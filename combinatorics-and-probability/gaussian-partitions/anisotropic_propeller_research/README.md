@@ -1,34 +1,16 @@
 # An anisotropic Gaussian propeller law
 
-Research report, 2 December 2026. Derived from the Gaussian propeller theorem (OpenAI family 096) in the ProveIt theorem collection, including its `web` subdirectory.
+[Gaussian partitions](../README.md) · [Paper](anisotropic_propeller.pdf) · [TeX](anisotropic_propeller.tex) · [Inputs](SOURCES.md)
 
-## Contents
+For a positive semidefinite weight of rank at most two, the maximizing partition changes from two halfspaces to three sectors when the smaller eigenvalue exceeds two thirds of the larger one. The paper gives two derivations of the energy formula, recovers the full planar moment spectrum by deterministic radial switching and characterizes equality in the low-trace envelope.
 
-- `anisotropic_propeller.tex`: complete LaTeX manuscript and proofs.
-- `anisotropic_propeller.pdf`: compiled 10-page manuscript.
-- `phase_diagram.pdf`: vector figure used in the manuscript.
-- `verify_and_plot.py`: exact symbolic identity checks, reproducible random-angle sanity checks, Gaussian sector Hermite quadrature, and figure generator.
-- `verification.txt`: output of the executed verification script.
-- `requirements.txt`: Python dependencies.
+For small positive correlation, distinguish the unrestricted cubic lower bound in Theorem 10 from the sharp asymptotic for **symmetric sectors** in Theorem 11. The exact transition for arbitrary partitions remains open. The high-trace estimates use the stated all-dimensional isotropic propeller theorem. Binary comparisons use Borell’s inequality.
 
-## Build
+## Files and reproduction
 
-The manuscript can be compiled directly because its figure is included:
+Build twice with pdfLaTeX or run `make paper`. The [figure](phase_diagram.pdf) is included. The [Makefile](Makefile) also provides a `verify` target using [these Python dependencies](requirements.txt).
 
-```sh
-pdflatex -interaction=nonstopmode -halt-on-error anisotropic_propeller.tex
-pdflatex -interaction=nonstopmode -halt-on-error anisotropic_propeller.tex
-```
+- [Angle and Hermite checks](verify_and_plot.py) produce the figure and [recorded comparisons](verification.txt).
+- [Additional quadrature checks](verify.py) give a [sector plot](sector_diagram.pdf), [recorded output](quadrature.txt) and [critical-noise comparisons](critical_noise_checks.csv). The truncation bound in the table excludes rounding errors.
 
-To regenerate the figure and verification output (Python 3):
-
-```sh
-python -m pip install -r requirements.txt
-python verify_and_plot.py
-```
-
-## Status and limitations
-
-The rank-two sharp spectral formula, equality classification, trace envelope for trace at most twice the largest eigenvalue, and second-order expansion have direct mathematical proofs in the manuscript. For larger trace the sharp envelope imports the all-dimensional Gaussian propeller bound, accepted as stipulated. The comparison with every binary partition in the cubic-gain theorem uses classical Borell Gaussian noise stability. The cubic coefficient is a proved lower bound for the optimal value, not a matching upper bound; the precise positive-correlation transition remains open here. No new Lean verification is claimed. Symbolic checks establish algebraic identities only, while random-angle tests and numerical quadrature are sanity checks, not proofs or certified numerical bounds.
-
-A targeted search of the ProveIt catalog and external literature was conducted; no identical anisotropic result was located, but this is not an exhaustive novelty certification. The source statement and its pinned upstream manuscript are linked in the references; the report records the blob SHA of the catalog statement. No repository writes were made.
+The checks illustrate the formulas. The proofs of the optimization and limiting statements are in the paper. [File digests](SHA256SUMS) cover the manuscript and supporting files.

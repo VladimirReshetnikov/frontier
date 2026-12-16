@@ -2,16 +2,11 @@
 
 [Up one level](../README.md) · [Library](../../README.md) · [Source dates](../../REGISTRY.md)
 
-Weighted first moments determine the leading agreement of Gaussian labels at weak correlation. Both papers find a transition from two to three cells at eigenvalue ratio 2/3.
+The [anisotropic Gaussian propeller law](anisotropic_propeller_research/README.md) treats weighted first moments and Gaussian label agreement at weak correlation. See the [paper](anisotropic_propeller_research/anisotropic_propeller.pdf) or its [LaTeX source](anisotropic_propeller_research/anisotropic_propeller.tex).
 
-**Reading order.** Read the trace-envelope paper for a dimension-free upper bound. Use the feasible-spectrum paper for explicit planar realizations and the critical finite-noise gain. They develop different extensions of the same rank-two calculation.
-
-## Papers
-
-| Paper and guide | Problem and result | Files | Source date (Pacific) |
-| --- | --- | --- | --- |
-| [Anisotropic Gaussian propellers and feasible moment spectra](anisotropic_gaussian_propeller/README.md) | For weights of rank at most two, the optimizer changes from a binary partition to a three-sector partition at eigenvalue ratio 2/3. The paper realizes the entire planar moment spectrum and estimates the finite-noise gain at criticality. | [PDF](anisotropic_gaussian_propeller/anisotropic_propeller.pdf) · [TeX](anisotropic_gaussian_propeller/anisotropic_propeller.tex) | 2026-12-02 |
-| [Gaussian partition thresholds and the trace envelope](anisotropic_propeller_research/README.md) | The direct rank-two calculation classifies planar maximizers and finds a cubic gain over binary partitions at criticality. The high-trace envelope uses the all-dimensional Gaussian propeller theorem. | [PDF](anisotropic_propeller_research/anisotropic_propeller.pdf) · [TeX](anisotropic_propeller_research/anisotropic_propeller.tex) | 2026-12-02 |
+- Sections 2–3 derive the transition at eigenvalue ratio 2/3 by Gaussian scores, perimeter duality and direct integration of boundary rays.
+- Section 4 realizes the full planar moment spectrum. Section 5 bounds the optimum given the trace and characterizes low-trace equality.
+- Sections 6–8 treat the centered noise expansion, comparison with arbitrary binary rules and the sharp cubic gain within the symmetric sector family.
 
 ## Related topics
 

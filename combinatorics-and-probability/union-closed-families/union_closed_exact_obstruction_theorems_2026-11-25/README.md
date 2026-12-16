@@ -1,32 +1,19 @@
 # Exact linear obstruction bounds for robust abundance
 
-Research note, 25 November 2026. Start with **paper.pdf**. This package answers the optimal obstruction-size question in ProveIt's `union_closed_five_type_obstructions_2026-11-25.zip`: the worst-case minimum witness size at marked overlap t is exactly t for t >= 2, not merely bounded by the number of meet-irreducible traces. The marked points are certified in every distinct-union translate when no obstruction exists.
+[Union-closed families](../README.md) · [Paper](paper.pdf) · [TeX](paper.tex) · [Review](../../REVIEW.md)
 
-Further results:
-- Exact characterization of all inclusion-minimal bad subcollections, with c = 2^j and q = 2^j - 1.
-- Rank-sensitive frequency bounds, sharp binomial deficits, and an exact even-size half-frequency criterion when only tests through order t-1 pass.
-- Helly reduction to low-order tests independent of t; a quadratic interval test and exact higher-order missing-label class characterization.
-- Unbounded ordered-layer examples with no private points, arbitrarily large minimum member size and overlap, and a robust pair at exact half-frequency.
-- Quantitative transfer across distinguishable translates.
+Call a fixed pair of points with missing-generator types T and S robust if its mean frequency is at least one half in every translate. Theorem 3.2 gives an exact obstruction test for this property. At overlap t ≥ 2, some failing pairs require all t auxiliary types in the shortest witness. This resolves the question left by the [five-type study](../union_closed_five_type_obstructions_2026-11-25/README.md).
 
-## Files and reproduction
+- **Sections 3–4** classify minimal obstructions. They give additive and trace-weighted deficits, a sharp mean-frequency bound after tests through order t−1 and an even-cardinality half-frequency criterion.
+- **Sections 5–7** give Helly tests, a higher-order equivalence, two large-overlap constructions and a transfer theorem across distinguishable translates.
+- **Section 8** proves coNP-completeness on antichains with at most two types per co-singleton trace. For small overlap and few essential exterior constraints, Theorem 8.2 gives a bit-mask algorithm. The last proposition relates the dependence on the overlap to choosing a bounded number of sets in Set Cover.
 
-- `paper.tex`, `paper.pdf`: self-contained proofs and compiled manuscript.
-- `verify.py`, `verification.json`: exact integer finite tests and recorded full output.
-- `example_overlap4.json`, `example_overlap4_result.json`: an actual shortest-obstruction input and result.
-- `provenance.md`: review scope, attribution, and novelty limitations.
-- `Makefile`, `SHA256SUMS`: build commands and integrity checks.
+## Evidence
 
-Run from this directory with Python 3.10+ and TeX Live:
+[Inputs for the counting argument](provenance.md) and [inputs for the recognition problem](recognition_sources.md) describe the antecedents. The following finite checks supplement the proofs.
 
-```sh
-sha256sum -c SHA256SUMS
-python3 verify.py > verification-new.json
-diff -u verification.json verification-new.json
-python3 verify.py --input example_overlap4.json
-make pdf
-```
+- [Distinct-union and deficit checks](verify.py) · [recorded results](verification.json) · [sample input](example_overlap4.json) · [sample result](example_overlap4_result.json).
+- [Trace lifting, incidence and SAT reduction checks](verify_recognition.py) · [recorded results](verification.txt).
+- [Independent exterior-mask comparison](../../review_checks.py) against direct enumeration of distinct unions in every translate on small systems.
 
-`--quick` skips the exhaustive four-label minimal-mark sweep. The checker accepts JSON containing `full_mask` = 2^k-1, two distinct proper type masks `T`, `S`, and `auxiliaries` (a list of proper type masks). It returns the shortest obstruction and private label masks, or `robust: true` if no obstruction exists. A bad witness refutes robustness for the specified pair only, not Frankl's conjecture. A PDF rebuild can change its metadata and checksum.
-
-All general results are proved in the manuscript, not inferred from finite tests. No Lean/Rocq formalization, independent refereeing, or established publication priority is claimed. This is not a proof of the unrestricted conjecture, nor a new universal numerical frequency record. No GitHub files were modified.
+Build twice with pdfLaTeX or use the [Makefile](Makefile). A [SHA-256 list](SHA256SUMS) covers this directory. Recognition concerns a specified pair and gives no general existence theorem for Frankl’s conjecture.

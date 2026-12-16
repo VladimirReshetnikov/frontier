@@ -147,7 +147,7 @@ def make_figure():
         ax.set_xticks([0,1/3,2/3,1],['0','1/3','2/3','1'])
         ax.grid(alpha=.2)
         ax.spines[['top','right']].set_visible(False)
-    fig.savefig(OUT/'phase_diagram.pdf',metadata={'Title':'Anisotropic Gaussian propeller phase diagram'})
+    fig.savefig(OUT/'sector_diagram.pdf',metadata={'Title':'Anisotropic Gaussian propeller phase diagram'})
     plt.close(fig)
 
 if __name__=='__main__':

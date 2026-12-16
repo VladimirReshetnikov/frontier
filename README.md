@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **910 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **907 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -54,7 +54,7 @@ Find patterns forced by colorings of integers, graphs and Euclidean configuratio
 - **Graphs and densities** · [Off-diagonal Ramsey numbers and clique constraints](ramsey-theory/graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-theory/ramsey-multiplicity/README.md)
 - **Point configurations** · [Euclidean and fractal Ramsey theory](ramsey-theory/euclidean/README.md)
 
-### [Combinatorics and probability](combinatorics-and-probability/README.md) · 130 packages
+### [Combinatorics and probability](combinatorics-and-probability/README.md) · 127 packages
 
 Browse graphs, codes, finite vector spaces and random structures. For a statistical problem, choose the observed data and the type of recovery or test. Coloring questions have a separate Ramsey guide.
 

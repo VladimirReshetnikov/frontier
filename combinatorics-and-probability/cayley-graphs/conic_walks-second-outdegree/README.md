@@ -1,12 +1,12 @@
-# The second outdegree of a periodic Cayley walk
+# The first two connected outdegrees of periodic Cayley walks
 
 [Topic](../README.md) · [PDF](conic_walks.pdf) · [TeX](conic_walks.tex)
 
-For primes p ≡ 3 modulo 4, the least connected outdegree on the three-dimensional prime vector space with first return 2π/(p√p) is (p²−1)/2. For p ≥ 7 the next value is 3(p−1)²/4, with a geometric description of the extremal step sets.
+For a prime p ≡ 3 modulo 4 and dimension d ≥ 3, the prescribed spacing is p^(d−2)√(−p). The paper determines both smallest connected outdegrees, the equivalence classes attaining them, the spectra and the labelled counts in every dimension. At p = 3 the second degree has a second class starting in dimension four.
 
-The related first-two-outdegrees paper also treats the exceptional second value for p = 3. This account extends the geometric analysis to higher rank.
+For fixed spacing p√(−p) in higher dimension see [Cartesian products](../conic_walks-cartesian-products/README.md) and [the seven- and eleven-element fields](../periodic-cayley-walks/README.md).
 
-## Files
+## Exact checks
 
-- [`check.py`](check.py)
-- [`checks.json`](checks.json)
+- [Character counts and constructions](check.py) and [results](checks.json) cover conics, three-line walks and both ternary classes in dimension four.
+- [Integer scores and exhaustive ternary enumeration](verification.py) and [results](verification.json) also give the connected size distribution and the minimizer orbit for the three-dimensional ternary case.

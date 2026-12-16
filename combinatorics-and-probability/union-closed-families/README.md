@@ -4,7 +4,7 @@
 
 Frankl’s conjecture asks whether a point occurs in at least half the sets in a finite union-closed family containing a nonempty set. These studies address restricted classes, sharper local bounds and partial results. Choose the hypothesis below to find the relevant papers.
 
-**Reading order.** The three-omission criterion leads to five-type obstructions and then to two parallel all-overlap studies. For the local lemma approach, read joint laws, lopsided certificates, deletion, deletion-repair and occupancy corrections in that order. Several ZIPs were saved within milliseconds of each other.
+**Reading order.** The three-omission criterion leads to five-type obstructions and then to the exact all-overlap theorem. For the local lemma approach, read joint laws, lopsided certificates, deletion, deletion-repair and occupancy corrections in that order. Several ZIPs were saved within milliseconds of each other.
 
 The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
 
@@ -32,12 +32,14 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Circuit surplus for complements of matroid flats](matroid-flats/README.md) | Gives an elementwise sharp surplus bound graded by flat rank. Integer-flow certificates handle prescribed graph edges at simplicial vertices through degree 35. | [PDF](matroid-flats/flats.pdf) · [TeX](matroid-flats/flats.tex) · [Shared files](../../source-manifests/bundles/union_closed_structural_theorems/README.md) | 2026-11-25 18:24:48 |
 | [A prescribed edge in a union of graph edges](prescribed-edge/README.md) | Determines the sharp endpoint inclusion bound when the marked component has at least three vertices and the graph has bounded maximum degree. | [PDF](prescribed-edge/prescribed_edge.pdf) · [TeX](prescribed-edge/prescribed_edge.tex) · [Shared files](../../source-manifests/bundles/union_closed_three_results/README.md) | 2026-11-25 18:24:48 |
 | [Five exceptional generators and a localized witness](private-generators/README.md) | Establishes the half-frequency bound for families with at most five generators lacking private elements and locates a witness using the exceptional incidence types. | [PDF](private-generators/private-generators.pdf) · [TeX](private-generators/private-generators.tex) · [Shared files](../../source-manifests/bundles/union_closed_three_results/README.md) | 2026-11-25 18:24:48 |
-| [A 39 percent bound up to nine billion sets](nine-billion/README.md) | An entropy argument with finite rational certificates gives frequency strictly above 39 percent for families with a nonempty member and at most nine billion sets. | [PDF](nine-billion/nine_billion.pdf) · [TeX](nine-billion/nine_billion.tex) · [Shared files](../../source-manifests/bundles/union_closed_three_results/README.md) | 2026-11-25 18:24:48 |
+| [A 39 percent bound up to nine billion sets](nine-billion/README.md) | The recursive relative-entropy estimate supplies the starting point for the three-coordinate bound below. | [PDF](nine-billion/nine_billion.pdf) · [TeX](nine-billion/nine_billion.tex) · [Shared files](../../source-manifests/bundles/union_closed_three_results/README.md) | 2026-11-25 18:24:48 |
 | [Sharp endpoint frequencies in unions of graph edges](edge-union-frequencies/README.md) | Determines the minimum possible frequency of the more frequent endpoint of a marked edge at bounded degree and describes the component attaining equality. | [PDF](edge-union-frequencies/graph.pdf) · [TeX](edge-union-frequencies/graph.tex) · [Shared files](../../source-manifests/bundles/marked_abundance/README.md) | 2026-11-25 18:24:48 |
 | [Deletion costs for low frequencies on the Boolean cube](deletion-costs/README.md) | Counts how many sets must be deleted from the cube to force every point of a three- or four-element member below half by a prescribed shortfall. | [PDF](deletion-costs/local.pdf) · [TeX](deletion-costs/local.tex) · [Shared files](../../source-manifests/bundles/marked_abundance/README.md) | 2026-11-25 18:24:48 |
 | [Common abundance witnesses for translates](translate-witnesses/README.md) | A weighting of the exceptional core yields a common abundance certificate when all but at most five generators have private elements. | [PDF](translate-witnesses/tagged.pdf) · [TeX](translate-witnesses/tagged.tex) · [Shared files](../../source-manifests/bundles/marked_abundance/README.md) | 2026-11-25 18:24:48 |
 
 ## Entropy, extremizers and ranked frequencies
+
+For the largest finite range established here, read [A three-coordinate entropy bound through twenty billion sets](nine-billion/three_coordinate.pdf) · [TeX](nine-billion/three_coordinate.tex) · [Rational certificate](nine-billion/check_entropy.py). The [nine-billion proof](nine-billion/nine_billion.pdf) supplies the starting estimates. These bounds force a point of frequency strictly above 39 percent.
 
 | Study and package guide | Problem | Open | ZIP modified |
 | --- | --- | --- | --- |
@@ -82,8 +84,7 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | --- | --- | --- | --- |
 | [Three omitted generators](union_closed_dense_core_2026-11-25/README.md) | Studies a common abundance witness when a point belongs to all but three exceptional generators lacking private elements. | [PDF](union_closed_dense_core_2026-11-25/paper.pdf) · [TeX](union_closed_dense_core_2026-11-25/paper.tex) | 2026-11-25 18:24:48 |
 | [Five-type obstructions and four omissions](union_closed_five_type_obstructions_2026-11-25/README.md) | Studies marked pairs with three common labels and extends the search for robust abundance witnesses from three to four omissions. | [PDF](union_closed_five_type_obstructions_2026-11-25/paper.pdf) · [TeX](union_closed_five_type_obstructions_2026-11-25/paper.tex) | 2026-11-25 18:37:21 |
-| [Linear obstruction sizes and Helly certificates](union_closed_exact_obstruction_theorems_2026-11-25/README.md) | Studies how overlap controls the number of auxiliary missing-generator types needed to detect failure of a marked-pair certificate. | [PDF](union_closed_exact_obstruction_theorems_2026-11-25/paper.pdf) · [TeX](union_closed_exact_obstruction_theorems_2026-11-25/paper.tex) | 2026-11-25 19:22:30 |
-| [Trace obstructions at arbitrary overlap](union_closed_sharp_trace_obstructions_2026-11-25/README.md) | Analyzes minimal failures of a common certificate in translates, near-half bounds and the complexity of checking the trace condition. | [PDF](union_closed_sharp_trace_obstructions_2026-11-25/paper.pdf) · [TeX](union_closed_sharp_trace_obstructions_2026-11-25/paper.tex) | 2026-11-25 19:22:30 |
+| [Exact obstruction sizes, sharp deficits and recognition](union_closed_exact_obstruction_theorems_2026-11-25/README.md) | At overlap t ≥ 2 the worst-case shortest obstruction has t auxiliary types. Trace weights and Helly bounds refine the test. General recognition is coNP-complete, with an exact algorithm parameterized by overlap and the number of essential exterior constraints. | [PDF](union_closed_exact_obstruction_theorems_2026-11-25/paper.pdf) · [TeX](union_closed_exact_obstruction_theorems_2026-11-25/paper.tex) | 2026-11-25 19:22:30 |
 
 ## Lopsided, deletion and repair certificates
 
@@ -104,6 +105,6 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Complete multipartite transversals](union_closed_transversal_flow_2026-11-25/README.md) | Uses a flow on the Boolean cube and counterexamples to bracket the local forcing threshold for equal-sized blocks. | [PDF](union_closed_transversal_flow_2026-11-25/paper.pdf) · [TeX](union_closed_transversal_flow_2026-11-25/paper.tex) | 2026-11-25 19:22:30 |
 | [Complete uniform layers](union_closed_uniform_threshold/README.md) | Compares uniform layers that force abundance with those admitting rare extensions using downward-closed sets and rooted shadows. | [PDF](union_closed_uniform_threshold/uniform_threshold.pdf) · [TeX](union_closed_uniform_threshold/uniform_threshold.tex) | 2026-11-25 18:24:48 |
 
-## Related topics
+See the [comparative review](../REVIEW.md) for the distinction between pointwise bounds and common certificates.\n\n## Related topics
 
 [Probability and statistical information](../probability/README.md) · [Combinatorial coefficient calculus](../coefficient-calculus/README.md) · [Graph algorithms and exact counting](../../complexity-theory/counting/graph-algorithms/README.md)

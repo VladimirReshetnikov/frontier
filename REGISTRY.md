@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 857 sources in 909 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 857 sources in 906 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1237,7 +1237,7 @@ Choose vertex, pair or distance colorings first. For projections choose the vert
 
 ### [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md)
 
-The three-omission criterion leads to five-type obstructions and then to two parallel all-overlap studies. For the local lemma approach, read joint laws, lopsided certificates, deletion, deletion-repair and occupancy corrections in that order. Several ZIPs were saved within milliseconds of each other.
+The three-omission criterion leads to five-type obstructions and the all-overlap classification. The [three-coordinate entropy estimate](combinatorics-and-probability/union-closed-families/nine-billion/three_coordinate.pdf) extends the strict 39 percent bound through twenty billion sets. For the local lemma approach, read joint laws, lopsided certificates, deletion, deletion-repair and occupancy corrections in that order. Several ZIPs were saved within milliseconds of each other.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -1280,7 +1280,7 @@ The three-omission criterion leads to five-type obstructions and then to two par
 | 2026-11-25 19:22:30.9402855-08:00 | `union_closed_exchange_repair_2026-11-25.zip` | [Exchange multiplicities and local repairs](combinatorics-and-probability/union-closed-families/union_closed_exchange_repair_2026-11-25/README.md) |
 | 2026-11-25 19:22:30.9493025-08:00 | `union_closed_flexible_interfaces.zip` | [Flexible interfaces with exterior supports](combinatorics-and-probability/union-closed-families/union_closed_flexible_interfaces/README.md) |
 | 2026-11-25 19:22:30.9553055-08:00 | `union_closed_occupancy_certificates_2026-11-25.zip` | [Occupancy corrections to deletion bounds](combinatorics-and-probability/union-closed-families/union_closed_occupancy/README.md) |
-| 2026-11-25 19:22:30.9614308-08:00 | `union_closed_sharp_trace_obstructions_2026-11-25.zip` | [Trace obstructions at arbitrary overlap](combinatorics-and-probability/union-closed-families/union_closed_sharp_trace_obstructions_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9614308-08:00 | `union_closed_sharp_trace_obstructions_2026-11-25.zip` | [Trace obstructions at arbitrary overlap](combinatorics-and-probability/union-closed-families/union_closed_exact_obstruction_theorems_2026-11-25/README.md) |
 | 2026-11-25 19:22:30.9670104-08:00 | `union_closed_transversal_bounds.zip` | [Sharp transversal bounds for local abundance](combinatorics-and-probability/union-closed-families/union_closed_transversal/README.md) |
 | 2026-11-25 19:22:30.9730334-08:00 | `union_closed_transversal_flow_2026-11-25.zip` | [Complete multipartite transversals](combinatorics-and-probability/union-closed-families/union_closed_transversal_flow_2026-11-25/README.md) |
 
@@ -1311,14 +1311,14 @@ Begin with the exact deletion formula for strictly balanced hypergraphs and the 
 
 ### [Spectra and walks on Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md)
 
-The conic paper focuses on the minimum. The companion paper asks about both the first and second attainable outdegrees.
+Use the conic argument for the minimum. The second-outdegree study also gives the first two attainable values and labelled counts.
 
 The rank-three minimum has several conic proofs. The second-outdegree paper asks which value comes next and the Cartesian-product paper studies extremal constructions. The two conic_walks ZIP names differ only by a download suffix. Read the seven- and eleven-element field calculations for all ranks. For Hamiltonicity after edge deletions see the prime-generated graphs.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-05 13:17:21.6071837-08:00 | `conic_cayley_research.zip` | [Conic rigidity in oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/conic_cayley/README.md) |
-| 2026-12-05 13:17:46.8290544-08:00 | `cayley-outdegrees.zip` | [The first two Cayley graph outdegrees](combinatorics-and-probability/cayley-graphs/cayley-outdegrees/README.md) |
+| 2026-12-05 13:17:46.8290544-08:00 | `cayley-outdegrees.zip` | [The first two Cayley graph outdegrees](combinatorics-and-probability/cayley-graphs/conic_walks-second-outdegree/README.md) |
 | 2026-12-16 09:18:57.8354867-08:00 | `conic_walks (1).zip` | [The second outdegree of a periodic Cayley walk](combinatorics-and-probability/cayley-graphs/conic_walks-second-outdegree/README.md) |
 | 2026-12-16 09:18:57.8374859-08:00 | `conic_walks.zip` | [Cartesian products of extremal conic walks](combinatorics-and-probability/cayley-graphs/conic_walks-cartesian-products/README.md) |
 | 2026-12-16 09:18:57.9341497-08:00 | `prime_tours.zip` | [Hamilton cycles in prime-generated Cayley graphs](combinatorics-and-probability/cayley-graphs/prime_tours/README.md) |
@@ -1451,11 +1451,11 @@ Begin with the integer causal recovery paper for exact recognition by Schur comp
 
 ### [Gaussian partitions and noise stability](combinatorics-and-probability/gaussian-partitions/README.md)
 
-Read the trace-envelope paper for a dimension-free upper bound. Use the feasible-spectrum paper for explicit planar realizations and the critical finite-noise gain. They develop different extensions of the same rank-two calculation.
+The trace-envelope paper gives a dimension-free bound, explicit planar realizations and an optimized cubic asymptotic for symmetric sectors at critical noise.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-12-02 17:38:31.8669880-08:00 | `anisotropic_gaussian_propeller` | [Anisotropic Gaussian propellers and feasible moment spectra](combinatorics-and-probability/gaussian-partitions/anisotropic_gaussian_propeller/README.md) |
+| 2026-12-02 17:38:31.8669880-08:00 | `anisotropic_gaussian_propeller` | [Anisotropic Gaussian propellers and feasible moment spectra](combinatorics-and-probability/gaussian-partitions/anisotropic_propeller_research/README.md) |
 | 2026-12-02 17:38:31.8780698-08:00 | `anisotropic_propeller_research` | [Gaussian partition thresholds and the trace envelope](combinatorics-and-probability/gaussian-partitions/anisotropic_propeller_research/README.md) |
 
 ### [Broadcasting and reconstruction on trees](combinatorics-and-probability/tree-reconstruction/README.md)

@@ -4,13 +4,15 @@
 
 Browse graphs, codes, finite vector spaces and random structures. For a statistical problem, choose the observed data and the type of recovery or test. Coloring questions have a separate Ramsey guide.
 
-**130 reading directories** · [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](spectral-design/README.md) · [Common intersections and stability of subspace arrangements](subspace-arrangements/README.md) · [Spectra and walks on Cayley graphs](cayley-graphs/README.md) · [Combinatorial coefficient calculus](coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](ordinal-expressions/README.md) · [Universal integer and rational sequences](universal-sequences/README.md) · [Rank and nullity laws over finite fields](matrix-rank-laws/README.md) · [Schur powers, interpolation and code distance](schur-products/README.md) · [Testing dependence in symplectic graph observations](symplectic-observations/README.md) · [Spanning by translates and cyclic coverings](translate-selection/README.md) · [Extremal sums of complex Hadamard networks](hadamard-networks/README.md) · [Smith torsion of bipartite cacti](cactus-torsion/README.md) · [Probability and statistical information](probability/README.md) · [Information inequalities and experimental design](statistical-information/README.md) · [Integer mixtures and causal discovery](integer-unmixing/README.md) · [Gaussian partitions and noise stability](gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](tree-reconstruction/README.md) · [Ising models and sampling barriers](spin-systems/README.md) · [Random sets, spectral samples and matrix rank](random-structures/README.md)
+[Comparative review, proofs and checks](REVIEW.md) · [Reproducible calculations](review_checks.py)
+
+**127 reading directories** · [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](spectral-design/README.md) · [Common intersections and stability of subspace arrangements](subspace-arrangements/README.md) · [Spectra and walks on Cayley graphs](cayley-graphs/README.md) · [Combinatorial coefficient calculus](coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](ordinal-expressions/README.md) · [Universal integer and rational sequences](universal-sequences/README.md) · [Rank and nullity laws over finite fields](matrix-rank-laws/README.md) · [Schur powers, interpolation and code distance](schur-products/README.md) · [Testing dependence in symplectic graph observations](symplectic-observations/README.md) · [Spanning by translates and cyclic coverings](translate-selection/README.md) · [Extremal sums of complex Hadamard networks](hadamard-networks/README.md) · [Smith torsion of bipartite cacti](cactus-torsion/README.md) · [Probability and statistical information](probability/README.md) · [Information inequalities and experimental design](statistical-information/README.md) · [Integer mixtures and causal discovery](integer-unmixing/README.md) · [Gaussian partitions and noise stability](gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](tree-reconstruction/README.md) · [Ising models and sampling barriers](spin-systems/README.md) · [Random sets, spectral samples and matrix rank](random-structures/README.md)
 
 ## Discrete structure and enumeration
 
-### [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) (51)
+### [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) (50)
 
-Frankl’s conjecture asks whether a point occurs in at least half the sets in a finite union-closed family containing a nonempty set. These studies address restricted classes, sharper local bounds and partial results. Choose the hypothesis below to find the relevant papers.
+Frankl’s conjecture asks whether a point occurs in at least half the sets in a finite union-closed family containing a nonempty set. These studies address restricted classes, sharper local bounds and partial results. See the [20-billion-set bound](union-closed-families/nine-billion/three_coordinate.pdf) for strict 39 percent abundance or the [marked-pair test](union-closed-families/union_closed_exact_obstruction_theorems_2026-11-25/README.md) for a half-frequency certificate under all translations.
 
 ### [Hamming weights and conditional variance on the Boolean cube](boolean-cube/README.md) (3)
 
@@ -24,7 +26,7 @@ The design problem prescribes half the possible edges in each pair of vertex cla
 
 A hypergraph indexes a family of subspaces whose local span dimensions control the total linear redundancy. The stability problem asks how many dimensions must be removed before all dependence is concentrated in the common intersection.
 
-### [Spectra and walks on Cayley graphs](cayley-graphs/README.md) (7)
+### [Spectra and walks on Cayley graphs](cayley-graphs/README.md) (6)
 
 The periodic walk papers minimize the outdegree of a connected oriented Cayley graph with prescribed skew spectral spacing. The prime tour construction studies a separate connectivity question on multiplicative unit groups.
 
@@ -82,9 +84,9 @@ These papers measure information retained under noise, the entropy of a sum and 
 
 Recover an integer mixing matrix from an exact covariance, independent samples or contaminated observations. Check whether a causal order is known and which restrictions are imposed on source moments.
 
-### [Gaussian partitions and noise stability](gaussian-partitions/README.md) (2)
+### [Gaussian partitions and noise stability](gaussian-partitions/README.md) (1)
 
-Weighted first moments determine the leading agreement of Gaussian labels at weak correlation. Both papers find a transition from two to three cells at eigenvalue ratio 2/3.
+Weighted first moments determine the leading agreement of Gaussian labels at weak correlation. The first-moment optimum changes from two to three cells above eigenvalue ratio 2/3. The finite-noise calculation gives a sharp cubic gain within the symmetric sector family.
 
 ### [Broadcasting and reconstruction on trees](tree-reconstruction/README.md) (4)
 
