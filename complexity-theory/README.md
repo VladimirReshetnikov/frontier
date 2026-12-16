@@ -10,6 +10,8 @@ Start here for running time, circuit size, space, communication and reductions. 
 
 Compare the main results of 45 manuscripts in 43 packages across the ten topics below. The overview identifies the computational models, hypotheses and imported bounds behind the results. It reports the authors’ claims without independently verifying the proofs. Each entry links to the corresponding manuscript.
 
+**Part IV, pages 28–34**, traces the external results from OpenAI, Anthropic and Hexagon to the papers that use them. See the [correction to study 36](models-and-reductions/tfnp_equilibria_oracle_lp/CORRECTION.md) for the revised equilibrium selection result, proof and tests.
+
 ## Choose a problem
 
 ### [Boolean and arithmetic circuits](circuits/README.md) (5)

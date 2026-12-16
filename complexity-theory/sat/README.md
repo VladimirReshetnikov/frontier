@@ -4,6 +4,8 @@
 
 Find algorithms for Boolean satisfiability and counting assignments here. Follow the cycle papers for sparse incidence graphs, the per-literal work for unrestricted clause width, and the last two papers for related constraints.
 
+**Application to games.** The linear-density case of Corollary 1.3 in [the shallow circuit paper](layer_count/layer_count.pdf) is relevant to the [correction on equilibrium selection](../models-and-reductions/tfnp_equilibria_oracle_lp/CORRECTION.md). The correction also derives the needed bound directly from two counts of 3-CNF assignments.
+
 **Reading order.** The four December 14 SAT archives arrived within six minutes. Compare cyclic cores with cycle surplus for incidence graphs. The per-literal and parity-test papers take different approaches to the bounds.
 
 The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
