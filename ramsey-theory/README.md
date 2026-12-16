@@ -1,10 +1,10 @@
 # Ramsey theory
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 Find patterns forced by colorings of integers, graphs and Euclidean configurations. For an existence threshold start with the coloring model. For a count of monochromatic copies start with multiplicity.
 
-**40 reading directories** · [Arithmetic progressions and sparse Ramsey theory](arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) · [Geometric-progression avoidance over finite rings](progression-free-polynomials/README.md) · [Off-diagonal Ramsey numbers and clique constraints](graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-multiplicity/README.md) · [Euclidean and fractal Ramsey theory](euclidean/README.md)
+**37 reading directories** · [Arithmetic progressions and sparse Ramsey theory](arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) · [Geometric-progression avoidance over finite rings](progression-free-polynomials/README.md) · [Off-diagonal Ramsey numbers and clique constraints](graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-multiplicity/README.md) · [Euclidean and fractal Ramsey theory](euclidean/README.md)
 
 ## Colorings and progression avoidance
 
@@ -12,7 +12,7 @@ Find patterns forced by colorings of integers, graphs and Euclidean configuratio
 
 These papers ask when colorings or graph constraints force progressions in the integers, in the primes or in a random sample. In the random setting, the answer can change if the graph is chosen after the sample is revealed.
 
-### [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) (4)
+### [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) (2)
 
 A canonical tuple has equal pairwise greatest common divisors and is either monochromatic or rainbow in each prescribed coloring. Under the fixed-base sunflower premise, the leading growth constant agrees with the uncolored one for sufficiently few simultaneous colorings.
 
@@ -34,7 +34,7 @@ How few monochromatic copies of a graph or hypergraph can remain as the number o
 
 ## Point configurations
 
-### [Euclidean and fractal Ramsey theory](euclidean/README.md) (22)
+### [Euclidean and fractal Ramsey theory](euclidean/README.md) (21)
 
 Look up finite point configurations by their parametrization. The metric cone, anchor and orbit results describe different obstructions. The recognition papers specify what information about the coordinates is available.
 

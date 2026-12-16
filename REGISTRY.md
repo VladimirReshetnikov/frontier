@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 857 sources in 912 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 857 sources in 909 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1131,12 +1131,12 @@ For colorings, begin with the van der Waerden, Brauer and Rado bounds, then turn
 
 ### [Canonical equal-GCD tuples and sunflower capacity](ramsey-theory/equal-gcd-ramsey/README.md)
 
-Start with the uncolored identity in Study 42 and the factor-two gap in the sparse canonical paper. Three parallel solutions emphasize different regimes. Use the color-marker argument for small palettes, mixed capacity for the critical regime and decorated sunflowers for the full-interval transition and off-diagonal bounds.
+Start with the uncolored identity in Study 42. The mixed capacity theorem resolves the exponent gap in the sparse canonical paper and treats the transition to a full avoiding system. Use the joint alphabet theorem for simultaneous small and unrestricted palettes or polynomials over finite fields.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-12-02 18:31:38.4824412-08:00 | `canonical_gcd_ramsey` | [The equal-GCD exponent with simultaneous colorings](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey/README.md) |
-| 2026-12-02 18:31:38.4864399-08:00 | `canonical_gcd_ramsey_2026-12-02` | [Canonical equal-GCD thresholds at logarithmic scale](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_2026-12-02/README.md) |
+| 2026-12-02 18:31:38.4824412-08:00 | `canonical_gcd_ramsey` | [The equal-GCD exponent with simultaneous colorings](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_research/README.md) |
+| 2026-12-02 18:31:38.4864399-08:00 | `canonical_gcd_ramsey_2026-12-02` | [Canonical equal-GCD thresholds at logarithmic scale](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_research/README.md) |
 | 2026-12-02 18:31:38.4914417-08:00 | `canonical_gcd_ramsey_research` | [Mixed sunflower capacity and canonical equal-GCD thresholds](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_research/README.md) |
 
 ### [Geometric-progression avoidance over finite rings](ramsey-theory/progression-free-polynomials/README.md)
@@ -1226,12 +1226,12 @@ Begin with the linear-section theorem and the realization of rational polyhedral
 
 #### [Fractal distance sets and Ramsey colorings](ramsey-theory/euclidean/fractal-ramsey/README.md)
 
-For analytic colorings, begin with the pair-coloring dichotomy and the Kakeya deletion result. For Borel vertex colorings, continue to almost-everywhere projections and common intervals of differences and ratios. The distance-coloring results also cover arbitrary colorings that need not be measurable.
+Choose vertex, pair or distance colorings first. For projections choose the vertex class before the plane. At every sufficiently small scale the translation may vary. A fixed density point works at a set of scales of density one.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-02 17:38:31.7616006-08:00 | `fractal_euclidean_ramsey` | [Fractal distance patterns under vertex and pair colorings](ramsey-theory/euclidean/fractal-ramsey/fractal_euclidean_ramsey/README.md) |
-| 2026-12-02 21:18:11.2934965-08:00 | `euclidean_fractal_ramsey` | [Fractal distance sets, projections and canonical progressions](ramsey-theory/euclidean/fractal-ramsey/euclidean_fractal_ramsey/README.md) |
+| 2026-12-02 21:18:11.2934965-08:00 | `euclidean_fractal_ramsey` | [Fractal distance sets, projections and canonical progressions](ramsey-theory/euclidean/fractal-ramsey/fractal_euclidean_ramsey/README.md) |
 
 ## [Combinatorics and probability](combinatorics-and-probability/README.md)
 

@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **913 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **910 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -46,7 +46,7 @@ Start with zeros and primes for analytic questions, with local fields for p-adic
 - **Solutions and distributions** · [Diophantine geometry](number-theory/diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](number-theory/elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](number-theory/rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](number-theory/graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](number-theory/divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](number-theory/prime-patterns/README.md)
 - **Constants and foundations** · [Digits of π and Diophantine approximation](number-theory/pi-digits/README.md) · [Periods, transcendence and zeta values](number-theory/periods/README.md) · [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
 
-### [Ramsey theory](ramsey-theory/README.md) · 40 packages
+### [Ramsey theory](ramsey-theory/README.md) · 37 packages
 
 Find patterns forced by colorings of integers, graphs and Euclidean configurations. For an existence threshold start with the coloring model. For a count of monochromatic copies start with multiplicity.
 

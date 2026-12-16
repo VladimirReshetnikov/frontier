@@ -4,8 +4,8 @@ Research note, 2 December 2026.
 
 ## Contents
 
-- `paper.tex`: complete mathematical argument, with bibliography and further research questions.
-- `paper.pdf`: compiled 10-page paper.
+- [paper.tex](paper.tex) contains the complete mathematical argument, with bibliography and further research questions.
+- `paper.pdf`: [compiled paper](paper.pdf).
 - `verify.py`: standard-library Python finite checks (Python 3.8+).
 - `verification.txt`: output from executing the checker.
 - `SOURCES.md`: source provenance, comparison to the previous theorem, and scope.
@@ -30,4 +30,13 @@ python3 verify.py
 sha256sum -c SHA256SUMS
 ```
 
-The PDF was compiled with pdfTeX and all ten pages were rendered and visually inspected. The finite tests passed; they are not a formal proof of the asymptotic theorem.
+The checks cover finite examples. The asymptotic conclusions use the fixed-base sunflower input.
+
+## Finite bounds and mixed palettes
+
+The joint transfer theorem allows unrestricted colorings and palettes of fewer than r colors at the same time. Its proof works for positive integers and monic polynomials. The finite supersaturation estimate uses sampling without replacement.
+
+- [Marker and embedding checks](verify_markers.py) · [Recorded output](verification-markers.txt)
+- [Arithmetic and threshold checks](verify_threshold.py) · [Recorded output](verification-threshold.txt)
+- [Mixed capacities](verify.py) · [Recorded output](verification.txt)
+- [Equal-GCD reading order](../README.md)

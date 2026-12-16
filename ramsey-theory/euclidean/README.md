@@ -4,7 +4,7 @@
 
 Look up finite point configurations by their parametrization. The metric cone, anchor and orbit results describe different obstructions. The recognition papers specify what information about the coordinates is available.
 
-**22 reading directories** · [Algebraic anchors and Ramsey sets on spheres](ramsey-anchors/README.md) · [Ramsey samples of rotations and trigonometric curves](ramsey-orbits/README.md) · [Helly numbers and generic Euclidean Ramsey thresholds](ramsey-thresholds/README.md) · [Euclidean Ramsey recognition and derivative tests](ramsey-recognition/README.md) · [Metric cones and semidefinite constraints in Ramsey theory](ramsey-metrics/README.md) · [Fractal distance sets and Ramsey colorings](fractal-ramsey/README.md)
+**21 reading directories** · [Algebraic anchors and Ramsey sets on spheres](ramsey-anchors/README.md) · [Ramsey samples of rotations and trigonometric curves](ramsey-orbits/README.md) · [Helly numbers and generic Euclidean Ramsey thresholds](ramsey-thresholds/README.md) · [Euclidean Ramsey recognition and derivative tests](ramsey-recognition/README.md) · [Metric cones and semidefinite constraints in Ramsey theory](ramsey-metrics/README.md) · [Fractal distance sets and Ramsey colorings](fractal-ramsey/README.md)
 
 ## Rigidity and thresholds
 
@@ -31,7 +31,7 @@ The available coordinate information determines how Ramsey recognition can be de
 
 Keep the labeled points fixed and vary the positive-definite inner product that makes them a Euclidean Ramsey set. The inverse problem asks which systems of linear and semidefinite constraints can be realized by such configurations.
 
-### [Fractal distance sets and Ramsey colorings](fractal-ramsey/README.md) (2)
+### [Fractal distance sets and Ramsey colorings](fractal-ramsey/README.md) (1)
 
 Under the stated Falconer distance hypothesis, a countable analytic coloring of an analytic set of Hausdorff dimension above half the ambient dimension yields a class with a positive-measure distance set. The results depend on whether the coloring is applied to vertices, pairs or the distances themselves.
 
