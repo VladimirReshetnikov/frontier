@@ -70,7 +70,7 @@ All 125 root cases passed, covering 20,431,471 visited nodes with no unresolved 
 | `verification/finite_audit.json` | Completed audit of the new finite theorem and its full execution records. |
 | `verification/exploratory_1638/` | Failed higher-threshold exploratory records; these supply no proof premise. |
 | `inherited/reflected_contact_hulls/` | Earlier geometric development, source, audits, and complete inherited finite records. |
-| `inputs/` | The three supplied ZIP archives, preserved byte for byte. |
+| [Inputs](inputs/README.md) | Two tilted-variance ZIPs and the archive reference for the local-envelope paper. |
 | `PROOF_STATUS.md` | Precise separation of proofs, fresh executions, audits, and limitations. |
 | `SOURCES.md` | Input provenance, attribution, and literature references. |
 | `SHA256SUMS.txt` | Manifest of delivered file hashes, excluding itself. |

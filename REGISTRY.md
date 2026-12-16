@@ -2,11 +2,11 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 854 sources in 921 research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 854 sources in 913 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
-A file timestamp can differ from the writing date. Reading notes distinguish documented continuations from parallel studies. The two versions of *Four sections of a convex body*, for instance, are separate entries under [enclosing tetrahedra](geometry/tetrahedra/README.md).
+A file timestamp can differ from the writing date. Reading notes distinguish documented continuations from parallel studies. The two versions of *Four sections of a convex body*, for instance, share one reading copy under [enclosing tetrahedra](geometry/tetrahedra/README.md) and retain separate source entries.
 
 For unpacked folders the timestamp is the directory modification time. The [source manifests](source-manifests/README.md) record the original paths in the tagged snapshot, the individual file dates and hashes, and how to reproduce the folder digest. These dates can reflect extraction or copying. Use the topic notes for the mathematical reading order.
 
@@ -1489,16 +1489,16 @@ For stick sums, distinguish independent environments in the intersection theorem
 
 ### [Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md)
 
-After directed cuts (90/17), the December 12 and December 15 four-section papers give bounds of 1800/341 and 540/103 respectively. The margins paper uses the December 15 version. The cyclic edge-cone paper compares both refinements.
+The 65 dated sources lead to 57 papers. The [successor map](geometry/tetrahedra/README.md#review-and-successor-map) explains the eight redirected sources. The December 15 *Four sections* strengthens the December 12 computation from 1800/341 to 540/103. Both later refinements use the December 15 calculation. See the [overview](geometry/tetrahedra/tetrahedra-overview.pdf) for the parallel lines of research.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-10 14:18:17.0642747-08:00 | `tetrahedral_enclosure.zip` | [The universal enclosure problem and the cube conjecture](geometry/tetrahedra/tetrahedral_enclosure/README.md) |
 | 2026-12-10 14:18:51.4861287-08:00 | `circumscribed_tetrahedron.zip` | [Minimum-volume circumscribed tetrahedra](geometry/tetrahedra/circumscribed_tetrahedron/README.md) |
-| 2026-12-10 14:48:07.6258710-08:00 | `tetrahedral_enclosure_improved.zip` | [Quantitative facet contact and opposite simplices](geometry/tetrahedra/tetrahedral_enclosure_improved/README.md) |
+| 2026-12-10 14:48:07.6258710-08:00 | `tetrahedral_enclosure_improved.zip` | Quantitative facet contact and opposite simplices → [T09 · Averaging near-minimal star contacts](geometry/tetrahedra/tetrahedral_star_contacts/README.md) |
 | 2026-12-10 14:52:48.1472593-08:00 | `tetrahedral_bound_improvement.zip` | [An explicit improvement below nine](geometry/tetrahedra/tetrahedral_bound_improvement/README.md) |
 | 2026-12-10 15:11:52.2855842-08:00 | `tetrahedral_directional_bound.zip` | [Directional stability from three facet tilts](geometry/tetrahedra/tetrahedral_directional_bound/README.md) |
-| 2026-12-10 15:18:59.2609710-08:00 | `tilted_star_enclosure.zip` | [Tilted star tetrahedra and support inequalities](geometry/tetrahedra/tilted_star_enclosure/README.md) |
+| 2026-12-10 15:18:59.2609710-08:00 | `tilted_star_enclosure.zip` | Tilted star tetrahedra and support inequalities → [T10 · Localization on the normal skeleton](geometry/tetrahedra/tetrahedral_normal_skeleton/README.md) |
 | 2026-12-10 15:20:06.2378767-08:00 | `tetrahedral_refinement.zip` | [Four families of tilted enclosures](geometry/tetrahedra/tetrahedral_refinement/README.md) |
 | 2026-12-10 15:48:32.5985101-08:00 | `tetrahedral_centroid_averaging.zip` | [Averaging near-minimal tetrahedra](geometry/tetrahedra/tetrahedral_centroid_averaging/README.md) |
 | 2026-12-10 15:51:45.5861818-08:00 | `tetrahedral_star_contacts.zip` | [Averaging near-minimal star contacts](geometry/tetrahedra/tetrahedral_star_contacts/README.md) |
@@ -1519,16 +1519,16 @@ After directed cuts (90/17), the December 12 and December 15 four-section papers
 | 2026-12-10 21:48:00.4566862-08:00 | `tetrahedral_support_coupling.zip` | [Support optimality and contact subdivision](geometry/tetrahedra/tetrahedral_support_coupling/README.md) |
 | 2026-12-11 10:37:16.2180914-08:00 | `tetrahedral_shifted_contacts.zip` | [Weighted tangents and shifted contacts](geometry/tetrahedra/tetrahedral_shifted_contacts/README.md) |
 | 2026-12-11 10:37:22.9861324-08:00 | `tetrahedral_reflected_contact_hulls.zip` | [Reflected contact hulls](geometry/tetrahedra/tetrahedral_reflected_contact_hulls/README.md) |
-| 2026-12-11 10:38:24.5444046-08:00 | `tetrahedral_tilted_support.zip` | [Tilted product supports and effective excursions](geometry/tetrahedra/tilted_support/README.md) |
-| 2026-12-11 11:19:16.9295334-08:00 | `tetrahedral_local_envelopes.zip` | [Local envelopes for tilted products](geometry/tetrahedra/tetrahedral_local_envelopes/README.md) |
+| 2026-12-11 10:38:24.5444046-08:00 | `tetrahedral_tilted_support.zip` | Tilted product supports and effective excursions → [T27 · Joint tilted-support inequalities](geometry/tetrahedra/tetrahedral_tilted_variance/README.md) |
+| 2026-12-11 11:19:16.9295334-08:00 | `tetrahedral_local_envelopes.zip` | Local envelopes for tilted products → [T31 · Supporting depths and tilted products](geometry/tetrahedra/tetrahedral_depth_caps/README.md) |
 | 2026-12-11 11:19:25.4458615-08:00 | `tetrahedral_tilted_variance.zip` | [Joint tilted-support inequalities](geometry/tetrahedra/tetrahedral_tilted_variance/README.md) |
 | 2026-12-11 11:19:52.1579049-08:00 | `tetrahedral_tilted_variance(1).zip` | [Weighted tilted variance](geometry/tetrahedra/tetrahedral_tilted_variance_weighted/README.md) |
 | 2026-12-11 11:49:11.6469505-08:00 | `tetrahedral_asymmetric_contacts.zip` | [Asymmetric tilted contacts](geometry/tetrahedra/tetrahedral_asymmetric_contacts/README.md) |
 | 2026-12-11 11:49:50.3102380-08:00 | `tetrahedral_sharp_supports.zip` | [Quartic certificates for contact supports](geometry/tetrahedra/tetrahedral_sharp_supports/README.md) |
 | 2026-12-11 11:53:06.6921855-08:00 | `tetrahedral_depth_caps.zip` | [Supporting depths and tilted products](geometry/tetrahedra/tetrahedral_depth_caps/README.md) |
-| 2026-12-11 12:12:02.7872237-08:00 | `tetrahedral_convex_certificates.zip` | [Enriched convex contact certificates](geometry/tetrahedra/tetrahedral_convex_certificates/README.md) |
+| 2026-12-11 12:12:02.7872237-08:00 | `tetrahedral_convex_certificates.zip` | Enriched convex contact certificates → [T33 · Cubic contact amplification](geometry/tetrahedra/tetrahedral_cubic_amplification/README.md) |
 | 2026-12-11 12:21:55.8295960-08:00 | `tetrahedral_coupled_depths.zip` | [Coupling the depth caps](geometry/tetrahedra/tetrahedral_coupled_depths/README.md) |
-| 2026-12-11 12:31:05.9167106-08:00 | `tetrahedral_depth_profiles.zip` | [Joint profiles of supporting depths](geometry/tetrahedra/tetrahedral_depth_profiles/README.md) |
+| 2026-12-11 12:31:05.9167106-08:00 | `tetrahedral_depth_profiles.zip` | Joint profiles of supporting depths → [T33 · Cubic contact amplification](geometry/tetrahedra/tetrahedral_cubic_amplification/README.md) |
 | 2026-12-11 12:59:22.4082879-08:00 | `tetrahedral_cubic_amplification.zip` | [Cubic contact amplification](geometry/tetrahedra/tetrahedral_cubic_amplification/README.md) |
 | 2026-12-11 13:14:32.9785240-08:00 | `tetrahedral_contact_floors.zip` | [Contact floors for supporting depths](geometry/tetrahedra/tetrahedral_contact_floors/README.md) |
 | 2026-12-11 14:13:09.1831906-08:00 | `tetrahedral_gap_products.zip` | [Joint products of barycentric gaps](geometry/tetrahedra/tetrahedral_gap_products/README.md) |
@@ -1549,12 +1549,12 @@ After directed cuts (90/17), the December 12 and December 15 four-section papers
 | 2026-12-12 08:39:51.7814781-08:00 | `tetrahedral_areas.zip` | [Projected areas and mixed-volume increments](geometry/tetrahedra/tetrahedral_areas/README.md) |
 | 2026-12-12 09:26:07.1421317-08:00 | `tetrahedral_tilted_reflections.zip` | [Tilted reflected stars and mixed-volume ceilings](geometry/tetrahedra/tetrahedral_tilted_reflections/README.md) |
 | 2026-12-12 10:09:33.8779999-08:00 | `tetrahedral_endpoints.zip` | [Endpoint inequalities for projected supports](geometry/tetrahedra/tetrahedral_endpoints/README.md) |
-| 2026-12-12 11:15:15.8467805-08:00 | `tetrahedral_signed_projections.zip` | [Signed endpoint displacements](geometry/tetrahedra/tetrahedral_signed_projections/README.md) |
+| 2026-12-12 11:15:15.8467805-08:00 | `tetrahedral_signed_projections.zip` | Signed endpoint displacements → [T51 · Adaptive tilts and exposed faces](geometry/tetrahedra/tetrahedral_adaptive_tilts/README.md) |
 | 2026-12-12 12:01:30.6423296-08:00 | `tetrahedral_adaptive_tilts.zip` | [Adaptive tilts and exposed faces](geometry/tetrahedra/tetrahedral_adaptive_tilts/README.md) |
 | 2026-12-12 12:02:01.5332555-08:00 | `tetrahedral_profiles.zip` | [Facet-centroid profiles and limits of star tests](geometry/tetrahedra/tetrahedral_profiles/README.md) |
 | 2026-12-12 12:45:04.3916057-08:00 | `tetrahedral_cycles.zip` | [Cycles of supporting planes](geometry/tetrahedra/tetrahedral_cycles/README.md) |
 | 2026-12-12 15:04:46.7847111-08:00 | `tetrahedral_cuts.zip` | [Directed cuts and tetrahedral contact heights](geometry/tetrahedra/tetrahedral_cuts/README.md) |
-| 2026-12-12 16:11:14.4791513-08:00 | `tetrahedral_four_sections.zip` | [Four sections of a convex body, December 12](geometry/tetrahedra/tetrahedral_four_sections_2026-12-12/README.md) |
+| 2026-12-12 16:11:14.4791513-08:00 | `tetrahedral_four_sections.zip` | Four sections of a convex body, December 12 → [T55 · Four sections of a convex body, December 15](geometry/tetrahedra/tetrahedral_four_sections_2026-12-15/README.md) |
 | 2026-12-15 12:35:13.7760006-08:00 | `tetrahedral_four_sections (1).zip` | [Four sections of a convex body, December 15](geometry/tetrahedra/tetrahedral_four_sections_2026-12-15/README.md) |
 | 2026-12-15 13:30:38.9131809-08:00 | `tetrahedral_margins.zip` | [Tighter margins for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_margins/README.md) |
 | 2026-12-15 18:04:17.8998525-08:00 | `tetrahedral_cyclic_cones.zip` | [Cyclic edge cones for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_cyclic_cones/README.md) |

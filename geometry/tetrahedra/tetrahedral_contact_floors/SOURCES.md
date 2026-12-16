@@ -22,8 +22,10 @@ latest endpoint by 0.0000729937671062385473....
 The fourth archive also contains *Enriched Contact Certificates and Asymmetric
 Tilted Supports for Tetrahedral Enclosures*, whose endpoint is
 7.630916566245876... and whose completed finite theorem is inherited by the
-depth-profile and cubic reports. That embedded manuscript is included for
-source attribution. Comparison copies of all six TEX/PDF manuscripts are in `sources/`.
+depth-profile and cubic reports. The [reference map](../../../source-manifests/tetrahedra-references.tsv) gives the tagged locations of the
+depth-profile and enriched-contact manuscripts. The other four papers are
+available in the [source guide](sources/README.md). The [cubic report](../tetrahedral_cubic_amplification/README.md)
+extends the profile argument and includes the enriched finite proof.
 
 ## Inherited mathematics and code
 

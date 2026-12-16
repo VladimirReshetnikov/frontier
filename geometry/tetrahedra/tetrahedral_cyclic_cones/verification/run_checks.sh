@@ -11,7 +11,7 @@ echo "=== [2/6] Exact integer cubic partition certificate (104*delta bound, Lemm
 g++ -O3 -std=c++17 -fsanitize=signed-integer-overflow,undefined -fno-sanitize-recover=all partitions_104.cpp -o .bins/partitions_104
 .bins/partitions_104
 
-echo "=== [3/6] Balanced Edge-Cone Hierarchy, Section 8 Refutation & 3D Conical Lift ==="
+echo "=== [3/6] Balanced Edge-Cone Hierarchy, Triangle Area Correction & 3D Conical Lift ==="
 python3 cyclic_cones_check.py
 
 echo "=== [4/6] Exact 4-state asymmetric-rate large-A sub-5 certificate (Theorem 6.2) ==="

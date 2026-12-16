@@ -15,9 +15,10 @@ The exact filenames, byte sizes, and SHA-256 hashes are recorded in
    Domain for Tetrahedral Enclosures**. Final endpoint
    `(7231623046875/16257362402)^(1/3) = 7.633585326628922501...`.
 
-Their top-level TeX and PDF manuscripts are included in `sources/`.
-Older reports embedded in those archives are historical antecedents, not
-additional actual attachments to this request.
+The [source guide](sources/README.md) lists the cubic and coupled-depth papers.
+The [reference map](../../../source-manifests/tetrahedra-references.tsv) locates the archived depth-profile paper.
+[Cubic contact amplification](../tetrahedral_cubic_amplification/README.md)
+develops the profile argument and includes the enriched finite proof.
 
 ## Reused and new components
 

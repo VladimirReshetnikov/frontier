@@ -80,7 +80,7 @@ comparable.
 | verification/secondary/ | All secondary profile certificates. |
 | verification/ | Independent audits, records, review notes, and PDF checks. |
 | figures/ | Vector and PNG figure plus data. |
-| sources/ | Copies of the three actual input manuscripts and PDFs. |
+| sources/ | [Coupled-depth and cubic reports](sources/README.md) with the original three-input manifest. |
 | SOURCES.md | Attribution and input provenance. |
 | PROOF_STATUS.md | Completed proof components and verification limits. |
 | SHA256SUMS.txt | Hashes of packaged files except the hash manifest. |

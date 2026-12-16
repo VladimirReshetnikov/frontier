@@ -5,7 +5,7 @@ Self-contained LaTeX manuscript, compiled PDF, and exact fixed-point / rational 
 ## Summary of Main Results
 
 1. **Unrestricted global upper bound ($v_* \le 360/61$):**
-   $$\frac{9}{2} \;\le\; v_* \;\le\; \frac{225}{38} \;=\; 5.901639344262295\ldots \qquad \left(R = \frac{114}{25} = 4.575\right),$$
+   $$\frac{9}{2} \;\le\; v_* \;\le\; \frac{360}{61} \;=\; 5.901639344262295\ldots \qquad \left(R = \frac{183}{40} = 4.575\right),$$
    improving the prior bound $1125/188 \approx 5.984043$ ($R = 564/125 = 4.512$) by adjoining the four reflected contact normals $w_m = (B^{-1} + \Omega)n_m$ paired against outer-facet-tilted opposite edge normals $\widetilde{U}_{jk}^{(m)}(\beta) = U_{jk} + \beta(-n_i)$ at $\beta = 3/14$, with exact linear-quadratic polynomial isolation and trace-deviator spectral control across the skew-symmetry determinant ellipsoid $\tilde{\omega}^{\mathsf{T}} M^{-1} \tilde{\omega} \le \lambda^3 - \delta^{-1}$. The target $R = 4.575$ strictly exceeds both the anisotropic diagonal obstruction $L(t_0) \approx 4.512163$ and the untilted isotropic barrier $6\sqrt[3]{2} - 3 \approx 4.559526$, certified exhaustively in 5D $2^{-32}$ fixed-point arithmetic across $6{,}596{,}975$ nodes ($3{,}298{,}488$ leaves, maximum depth $45$).
 
 2. **Two-simplex mixed-volume ceilings ($3\sqrt{3} < 6$ and $H_* \approx 4.642334$):**
@@ -17,6 +17,8 @@ Self-contained LaTeX manuscript, compiled PDF, and exact fixed-point / rational 
 
 4. **Extremal contact-hull structure and trapezoid projections:**
    Every global maximizer $K_* \subset \mathbb{R}^d$ equals the closed convex hull of its contacts with $\mathcal{S}_{\min}(K_*)$, and every 3D convex body admitting a trapezoid projection of parallel-side ratio $a \in [0, (\sqrt{3}-1)/2] \cup \{1\}$ satisfies the sharp bound $m(K) \le \frac{9}{2}|K|$.
+
+   The finite-family corollary of Theorem 4 does not apply to the cube. [Proposition 8 in *Barriers and further inequalities*](../tetrahedral_barriers/tetrahedral_barriers.pdf#page=6) constructs a two-parameter family of its minimum-volume enclosing tetrahedra.
 
 ## Contents
 

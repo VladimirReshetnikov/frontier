@@ -109,7 +109,7 @@ formalization.
 | verification/replay/summary.json | Successful nine-step packaged replay |
 | verification/input_manifest.json | Exact names, sizes, and hashes of all four uploaded ZIP files |
 | verification/finite_scope.md | Current attachment and historical finite provenance |
-| sources/ | Four supplied TeX/PDF manuscripts and the embedded enriched-contact manuscript |
+| sources/ | [Comparison papers](sources/README.md) on asymmetric contacts, depth caps and sharp supports |
 | figures/ | Vector PDF figures and PNG previews |
 | PROOF_STATUS.md | Exact dependencies, independence, and trust boundary |
 | SOURCES.md | Input provenance and primary published references |

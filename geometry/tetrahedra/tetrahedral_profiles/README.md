@@ -4,7 +4,11 @@ Notes on upper bounds for m(K)/|K| (m(K) = least volume of a tetrahedron contain
 written in response to the reports `tetrahedral_areas`, `tetrahedral_tilted_reflections`, `tetrahedral_endpoints`
 and `tetrahedral_signed_projections`.
 
-## Status (read this first)
+## How this result fits the series
+
+The table below records the comparisons available to this paper. For the original verification argument used in the general rerun, see [Signed projections, Sections 9–10](https://github.com/VladimirReshetnikov/frontier/blob/52abba4f09ce5d65c742d4edf53593bc417a475b/geometry/tetrahedra/tetrahedral_signed_projections/tetrahedral_signed_projections.tex#L609-L808). The [general verifier](verification/general/README.md) is included here. [Adaptive tilts](../tetrahedral_adaptive_tilts/README.md) strengthens both bounds. The profile identity and twisted tests provide a separate reason to read this paper.
+
+## Status at the time of the comparison
 
 | Class | Best bound in the supplied reports | This package |
 | --- | ---: | ---: |

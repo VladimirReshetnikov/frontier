@@ -35,8 +35,8 @@ The exact extremal constant remains undetermined.
 - code/: primary and independent exact checkers, finite-record audit, and figure source.
 - verification/: exact certificates, completed logs, and independent mathematical reviews.
 - inherited/reflected_contact_hulls/: unchanged full finite package, including all 125 primary records and its arithmetic/domain audits.
-- inputs/: the three uploaded ZIP archives, preserved byte for byte.
-- sources/: convenient copies of the three top-level manuscripts and PDFs.
+- The [input guide](inputs/README.md) lists the two tilted-variance ZIPs. The manuscript describes the original three-archive delivery. The [reference map](../../../source-manifests/tetrahedra-references.tsv) locates the local-envelope input.
+- [Earlier sources](sources/README.md) include the two tilted-variance manuscripts and PDFs.
 - PROOF_STATUS.md: precise dependency and verification boundary.
 - SOURCES.md: source mapping and attribution.
 - SHA256SUMS.txt: hashes of the delivered files, excluding this manifest itself.

@@ -65,6 +65,6 @@ eta = 10 * eps / (1 - eps)
 assert (F('5.46') - eta - D_cal_hi) / ((1 - eps) ** 2) > F('5.4')
 assert (F('5.46') - eta) > F('5.4') * (1 + c_inv_m1)
 
-print(f"PASS constants_check: H_P >= {r.numerator}/{r.denominator} = {float(r):.12f}")
-print(f"PASS constants_check: v_3 <= {(27/r).numerator}/{(27/r).denominator} = {float(27/r):.12f}")
+print(f"PASS constants_check: H_P >= {r.numerator}/{r.denominator} ~= {float(r):.12f}")
+print(f"PASS constants_check: v_3 <= {(27/r).numerator}/{(27/r).denominator} ~= {float(27/r):.12f}")
 print(f"PASS constants_check: near-equal sub-5 range 1 - nu <= {eps} = {float(eps):.8f}")

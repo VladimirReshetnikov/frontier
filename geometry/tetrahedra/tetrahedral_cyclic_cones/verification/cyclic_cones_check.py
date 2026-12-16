@@ -1,6 +1,6 @@
 """Exact rational verification of:
   1. All five non-star Balanced Edge-Cone determinant formulas (Theorem 3.2),
-  2. Strict refutation of the Four-Sections Section 8 pairwise star model (Corollary 3.3(a)),
+  2. Area correction for the Four Sections triangle (Section 9) (Corollary 3.3(a)),
   3. Universal opposite-simplex triangle bound (Corollary 3.3(b)),
   4. Chiral 3D Farkas-Conical Sublinearity Lifting outside E_2^4 (Theorem 4.1 & Corollary 4.2).
 """
@@ -62,7 +62,7 @@ for alpha, c1, c2 in [(Q(1,3), Q(4,5), Q(7,10)), (Q(1,2), Q(3,4), Q(3,4))]:
     assert all(in_E2(u) for u in Ut)
     assert delta_mag(Ut) == abs((1 - alpha)*(c1 + c2 - 1))
 
-# 2. Exact rational cube-root bracketing for Section 8 refutation and y-triangle bound
+# 2. Rational checks for the three-edge area correction and y-triangle bound
 def cbrt_bounds(q, denom=10**12):
     num = q.numerator * (denom ** 3) // q.denominator
     z = int(round((float(q) ** (1.0 / 3.0)) * denom))
@@ -72,14 +72,13 @@ def cbrt_bounds(q, denom=10**12):
     assert lo**3 <= q < hi**3
     return lo, hi
 
-for r_test in [Q(1, 10), Q(9967, 100000)]:
-    c_t = r_test / (1 - r_test)
-    assert Q(0) < c_t < Q(1, 3)
-    _, hi_star = cbrt_bounds(1 - 3 * c_t)
-    lhs_lo = (1 - r_test) * (1 - hi_star)
-    lo_cyc, _ = cbrt_bounds((1 - r_test)**3 + r_test**3)
-    rhs_hi = 1 - lo_cyc
-    assert lhs_lo > rhs_hi
+# Both the root product and 1-3*r+3*r**2 decrease on (0,1/4).
+r_lo, r_hi = Q('0.0996700'), Q('0.0996701')
+def root_product(r):
+    return (1-r)**2 * (Q(4, 3)-r)
+assert root_product(r_lo) > 1 > root_product(r_hi)
+assert 1-3*r_hi+3*r_hi**2 > (Q('5.40442')/6)**3
+assert 6-6*r_lo < Q('5.402')
 
 lo_2c, hi_2c = cbrt_bounds(Q(2))
 tri_y_ub = 6 - 3 * lo_2c
@@ -98,5 +97,10 @@ assert u2 == add(add(N[1], N[3]), add(N[1], scale(-1, N[0])))
 assert u3 == add(add(N[1], N[2]), add(N[2], scale(-1, N[0])))
 lo_18c, _ = cbrt_bounds(Q(18))
 
-print("PASS cyclic_cones_check: all 5 edge-cone families, Section 8 refutation, y-triangle bound, and 3D chiral conical lift verified.")
-print(f"  y-triangle Deficit T_y(k) >= 3*(2^(1/3)-1) >= {float(tri_Ty_lb):.9f}; 3D chiral RHS 3*18^(1/3) >= {float(3*lo_18c):.9f}")
+def lower_decimal(x):
+    # A reported lower bound must round down, even on the last printed digit.
+    whole, digits = divmod((10**9 * x) // 1, 10**9)
+    return f"{whole}.{digits:09d}"
+
+print("PASS cyclic_cones_check: all 5 edge-cone families, Section 9 triangle correction, y-triangle bound, and 3D chiral conical lift verified.")
+print(f"  y-triangle Deficit T_y(k) >= 3*(2^(1/3)-1) >= {lower_decimal(tri_Ty_lb)}; 3D chiral RHS 3*18^(1/3) >= {lower_decimal(3*lo_18c)}")

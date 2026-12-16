@@ -87,8 +87,9 @@ inspection; their repeated cell totals are 318 and 373.
 - `verification/`: frozen rational certificates, final receipts, and reviews.
 - `finite/`: byte-preserved supplied finite dependency, including source,
   all 125 successful logs, manifests, and inherited auditors.
-- `sources/`: the five supplied top-level manuscripts and the embedded
-  enriched-contact manuscript, each as TEX and PDF.
+- [Earlier sources](sources/README.md) include four comparison papers in TeX and PDF.
+  The manuscript describes the original six-paper source inventory. The [reference map](../../../source-manifests/tetrahedra-references.tsv)
+  locates the depth-profile and enriched-contact papers.
 - `PROOF_STATUS.md`: completed proof and verification boundary.
 - `SOURCES.md`: provenance and bibliography.
 - `SHA256SUMS.txt`: hashes of delivered files, excluding the manifest itself.

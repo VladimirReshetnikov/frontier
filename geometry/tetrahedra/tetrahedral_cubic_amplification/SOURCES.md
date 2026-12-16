@@ -14,8 +14,9 @@ The exact original names, byte sizes, and SHA-256 hashes appear in
 
 The final row is the strongest input, supplied during the investigation.
 The current paper compares against its final theorem.
-The source manuscripts are preserved as TeX and PDF under **sources/**.
-Nested historical archives and intermediate experiments are not duplicated.
+The [source guide](sources/README.md) lists TeX and PDF copies of the first three reports.
+The [reference map](../../../source-manifests/tetrahedra-references.tsv) locates the depth-profile manuscript and the
+embedded enriched-contact report in their tagged archives.
 
 ## Finite provenance
 

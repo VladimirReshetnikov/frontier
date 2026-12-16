@@ -31,7 +31,7 @@ theta0 = 409/250. The final transfer target is theta = 81859/50000.
   and source, arithmetic, cap-cover, and execution-record audits.
 - `verification/`: exact certificate data, checker outputs, all 125 fresh
   finite logs, execution manifest, aggregate audit, and selected sanitizer run.
-- `sources/`: copies of the three input manuscripts for comparison.
+- [Earlier sources](sources/README.md) include both tilted-variance papers.
 - `PROOF_STATUS.md`: proof boundaries and verification details.
 - `SOURCES.md`: provenance and attribution.
 - `SHA256SUMS`: hashes of the packaged files, excluding the checksum list itself.
@@ -94,8 +94,9 @@ A standard LaTeX installation with the packages named in the preamble can
 also build it by running `pdflatex -interaction=nonstopmode -halt-on-error
 tetrahedral_asymmetric_contacts.tex` twice. The optional plot generator is
 `python3 code/make_figure.py`; it uses NumPy and Matplotlib. Plots do not
-decide proof acceptance. Files under `sources/` are comparison copies, not
-dependencies of the new paper's build.
+decide proof acceptance. The bibliography uses the original
+comparison paths. The [reference map](../../../source-manifests/tetrahedra-references.tsv) identifies the archived
+local-envelope paper. The build uses the main TeX file and the included figure.
 
 ## Scope
 

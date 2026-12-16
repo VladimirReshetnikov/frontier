@@ -35,12 +35,13 @@ four-variable product inequality to five cube-vertex checks by concavity.
 - `verification/input_provenance.json`: SHA256 hashes of the three inputs.
 - `inherited/reflected_contact_hulls/`: strongest supplied complete proof
   package, with the original finite verifier and all 125 execution records.
-- `sources/`: the other two supplied manuscripts and PDFs, for reference.
+- [Earlier sources](sources/README.md) include the shifted-contact TeX and PDF.
 - `PROOF_AUDIT.md`: proof dependencies and current verification scope.
 - `SHA256SUMS.txt`: hashes of delivered package files, excluding itself.
 
-The two manuscripts in `sources/` are reference copies; their earlier
-figure and computation packages are not needed to build the new paper.
+The bibliography uses the original archive layout. The [reference map](../../../source-manifests/tetrahedra-references.tsv)
+locates the earlier tilted-support manuscript and PDF. Sections 8–10
+develop that argument with a stronger product estimate.
 
 ## Reproduce the new analytic checks
 

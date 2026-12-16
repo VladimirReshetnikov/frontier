@@ -2,7 +2,7 @@
 
 ## Supplied reports
 
-The three uploaded archives are preserved unchanged in `inputs/`. Exact byte sizes and SHA-256 hashes are recorded in `verification/input_manifest.json`. The `sources/` directory provides convenient copies of the top-level TeX and PDF files.
+The [input manifest](verification/input_manifest.json) gives the exact byte sizes and SHA-256 hashes of all three uploads. The [input guide](inputs/README.md) and [source guide](sources/README.md) identify the two tilted-variance archives and their TeX and PDF files. The [reference map](../../../source-manifests/tetrahedra-references.tsv) gives the original locations of the first ZIP and its local-envelope manuscript.
 
 | Upload | Actual report title | Final threshold theta | Upper endpoint (rounded) |
 | --- | --- | --- | --- |

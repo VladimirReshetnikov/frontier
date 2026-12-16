@@ -237,7 +237,7 @@ The final decimal endpoint is enclosed by exact integer cube comparisons.
 | `finite/records/` | All 125 new logs and original manifest |
 | `verification/analytic/` | Complete new analytic certificates |
 | `verification/` | Audits, reviews, exact comparisons, and replay receipts |
-| `sources/` | The three supplied TeX/PDF manuscripts |
+| `sources/` | [Coupled-depth and cubic papers](sources/README.md) in TeX and PDF |
 | `figures/` | Vector figures and PNG previews |
 | `SOURCES.md` | Provenance and mathematical attribution |
 | `PROOF_STATUS.md` | Exact dependencies and trust boundary |

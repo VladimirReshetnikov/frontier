@@ -2,9 +2,9 @@
 
 ## The three supplied archives
 
-The supplied ZIP archives are preserved byte for byte under `inputs/`. Their uploaded names, sizes, and SHA-256 hashes are recorded in `verification/input_manifest.json`.
+The [input manifest](verification/input_manifest.json) records the original names, sizes and SHA-256 hashes. The paths in the manuscript and the table refer to the original delivery. The [input guide](inputs/README.md) lists the two local ZIPs. The [reference map](../../../source-manifests/tetrahedra-references.tsv) locates the archived first input. Its local-envelope method is developed further in [Supporting depths and tilted products](../tetrahedral_depth_caps/README.md).
 
-| Delivered copy | Original uploaded name | Main report | Final threshold | Upper endpoint |
+| Original path | Original uploaded name | Main report | Final threshold | Upper endpoint |
 |---|---|---|---:|---:|
 | `inputs/input_1.zip` | `tetrahedral_local_envelopes(3).zip` | *Tilted Supports and Local Product Envelopes for Tetrahedral Enclosures* | 81809/50000 | 7.6377507736323777... |
 | `inputs/input_2.zip` | `tetrahedral_tilted_variance(1)(3).zip` | *Tilted Variance and a Stronger Tetrahedral Enclosure Bound* | 409/250 | 7.6380308764689661... |

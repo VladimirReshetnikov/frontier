@@ -10,7 +10,7 @@ The baseline comparison uses the final theorem of each attachment, rather than o
 | tetrahedral_depth_profiles(3).zip | 40694834/24796875 | 8851bf2d13af43f090f43a5c7f37a7c1d851565ede3a161a28a3b244ec837c0c |
 | tetrahedral_cubic_amplification(2).zip | 13565334/8265625 | bff531eb7fcddffa0cb31acbe7d64c1c175c66da5ea945d018507940724e56ed |
 
-Copies of their top-level TeX and PDF manuscripts are under `sources/`. The original archives remain unchanged.
+The manuscript describes the original three-paper inventory. The [source guide](sources/README.md) lists the coupled-depth and cubic manuscripts. The [reference map](../../../source-manifests/tetrahedra-references.tsv) locates the archived depth-profile manuscript. [Cubic contact amplification](../tetrahedral_cubic_amplification/README.md) extends that profile argument.
 
 ## Inherited mathematics and code
 

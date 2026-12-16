@@ -62,3 +62,7 @@ In the second delivery 93 missing checksum lists were regenerated over 1,298 sup
 
 
 In the fifth delivery, 11 packages named absent checksum lists. The library regenerated eight files named `SHA256SUMS` and three named `SHA256SUMS.txt` from the original members alone. The reference map points to the recovered checksum list for Study 320. In the edited paper, the nested list uses local paths.
+
+## References in the tetrahedra papers
+
+The [reference manifest](tetrahedra-references.tsv) pairs each exact duplicate with the matching original ZIP or member by SHA-256. Both Git source columns use `tag:path`. A dash under `matching_member` means the entire ZIP. Of 21 matches, 20 copies are available in the tagged sources and one `test-input` also stays in place for a delivery check. See the [reading guide](../geometry/tetrahedra/README.md#review-and-successor-map) for the papers that carry the earlier results forward.

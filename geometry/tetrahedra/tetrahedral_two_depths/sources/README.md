@@ -2,14 +2,14 @@
 
 [Library](../../../../README.md) › [Minimum-volume enclosing tetrahedra](../../README.md) › [The two largest supporting depths](../README.md)
 
-These files document the earlier arguments and calculations used as inputs to this enclosure bound.
+The coupled-depth and cubic papers provide two different starting points for the two-depth argument. [Cubic contact amplification](../../tetrahedral_cubic_amplification/README.md) develops the earlier profile method. The input manifest records all three original reports.
+
+The [reference map](../../../../source-manifests/tetrahedra-references.tsv) identifies each archived comparison copy by its original path, tagged ZIP and SHA-256 digest.
 
 ## Files
 
 - [tetrahedral_coupled_depths.pdf](tetrahedral_coupled_depths.pdf)
 - [tetrahedral_cubic_amplification.pdf](tetrahedral_cubic_amplification.pdf)
-- [tetrahedral_depth_profiles.pdf](tetrahedral_depth_profiles.pdf)
 - [tetrahedral_coupled_depths.tex](tetrahedral_coupled_depths.tex)
 - [tetrahedral_cubic_amplification.tex](tetrahedral_cubic_amplification.tex)
-- [tetrahedral_depth_profiles.tex](tetrahedral_depth_profiles.tex)
 - [input_manifest.json](input_manifest.json)
