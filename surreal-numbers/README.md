@@ -1,6 +1,6 @@
 # Surreal numbers, surcomplex numbers and omnific integers
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Archive registry](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 This collection brings together the algebra and geometry of Conway’s surreal numbers and their extensions. Start with the omnific integers for divisibility and matrix groups, or with distance geometry for the surcomplex plane and surreal three-space.
 

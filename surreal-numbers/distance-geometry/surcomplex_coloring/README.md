@@ -6,6 +6,8 @@ Relates chromatic numbers for multiple Conway monomial distances to lexicographi
 
 [PDF](surcomplex_coloring.pdf) · [TeX](surcomplex_coloring.tex)
 
+The uniform palette theorem bounds every number of scales and every starting multiplicity from one finite coloring. Its root limit is uniform even if the requested multiplicity grows with the number of scales.
+
 The finite examples are accompanied by a Python checker and a record of its output.
 
 ## Companion files

@@ -3,7 +3,7 @@ Research manuscript prepared for Vladimir Reshetnikov
 12 December 2026
 
 Contents
-  surcomplex_coloring.pdf    Compiled paper, 29 pages
+  surcomplex_coloring.pdf    Compiled paper, 30 pages
   surcomplex_coloring.tex    Self-contained LaTeX source with TikZ figures
   checks.py                  Optional finite calculations
   checks.txt                 Recorded output of the calculations
