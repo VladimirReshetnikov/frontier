@@ -4,12 +4,18 @@ These instructions apply to every directory in this repository. The library stor
 
 ## The `incoming/` directory
 
-[incoming/](incoming/README.md) is the repository’s temporary inbox for unsorted research reports. The user can drop ZIP archives and standalone PDFs here between imports. When asked to sort new reports, start here. Each file is a candidate for the next batch, even if its name resembles a previously filed report.
+[incoming/](incoming/README.md) is the repository’s temporary inbox for unsorted research reports. The user can drop ZIP archives, unpacked folders and standalone PDFs here between imports. When asked to sort new reports, start here. Each report or package is a candidate for the next batch, even if its name resembles a previously filed report.
 
 - Inventory the new files before changing them. Record the exact original names, modification times and hashes. Look up possible predecessors in [REGISTRY.md](REGISTRY.md) and [archives.tsv](archives.tsv). Inspect the research question to choose a permanent subject and topic.
 - Treat each ZIP as one package and each standalone PDF as a report needing an editable LaTeX reconstruction. Follow the preservation, extraction and verification steps below. Keep supplementary files within the ZIP’s own package.
 - After verifying the tagged originals and the filed copies, clear only the processed reports from `incoming/`. Leave unprocessed or newly arrived files for the next pass. Preserve `README.md`, `.gitkeep`, `.gitignore` and any unrelated local files such as Windows `desktop.ini`. The inbox itself stays in the repository, outside the subject hierarchy.
 - Point registry entries and reading guides to the permanent package directories. To recover an original from a later batch, use the recorded source tag and the Git path `incoming/<original filename>`. The first batch, tagged `original-archives`, predates the inbox and stores its ZIPs at the repository root.
+
+## Already unpacked packages
+
+The inbox may contain unpacked reports under provisional grouping folders. Inspect each research question. Treat the folder holding the paper and its companions as one package, including multi-paper bundles. Give it one primary home and index each paper by problem. Cross-link additional topics. Reuse an existing package when every original member path and hash matches.
+
+Capture directory and file modification times before filing. Commit and tag the original files at their exact nested paths. Record the basename, supplied directory time, original member count and reproducible package digest in the registries. Use the [source manifest format](source-manifests/README.md) for original paths, times and digests. A directory time is not an original ZIP timestamp. Verify the tagged and filed bytes before clearing processed files and empty provisional folders. Leave new arrivals and unrelated files untouched.
 
 ## Preserve the originals
 

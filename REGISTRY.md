@@ -2,11 +2,13 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-Each row represents one original ZIP or standalone PDF. Search for its exact filename, a research term or a report title. The study link opens the current package guide. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 478 sources in 471 research packages. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. The study link opens the current package guide. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
-Within each topic the rows run from oldest to newest by the original Windows file modification time, captured before extraction. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
+Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
 A file timestamp can differ from the writing date. Reading notes distinguish documented continuations from parallel studies. The two versions of *Four sections of a convex body*, for instance, are separate entries under [enclosing tetrahedra](geometry/tetrahedra/README.md).
+
+For unpacked folders the timestamp is the directory modification time. The [source manifests](source-manifests/README.md) record the original paths in the tagged snapshot, the individual file dates and hashes, and how to reproduce the folder digest. These dates can reflect extraction or copying. Use the topic notes for the mathematical reading order.
 
 Standalone PDF entries link to both the original export and a reconstructed TeX source. The file count in the TSV is one for these entries. ZIP counts cover the original extracted members. The initial snapshot stores originals at its root. Later batches keep their originals under `incoming/` in the recorded Git tag.
 
@@ -14,18 +16,33 @@ Standalone PDF entries link to both the original export and a reconstructed TeX 
 
 ### [Boolean and arithmetic circuits](complexity-theory/circuits/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:56.6565068-08:00 | `ai_theorem_consequences_2026-12-01` | [Clause-sensitive SAT and a circuit lower bound · Equal pairwise gcds and the sunflower base](complexity-theory/circuits/ai_theorem_consequences_2026-12-01/README.md) |
+| 2026-12-03 10:51:56.8379368-08:00 | `finite_characteristic_complexity_2026-12-02` | [Hitting sets in small characteristic](complexity-theory/circuits/finite_characteristic_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.9275543-08:00 | `pit-from-permanent-hardness` | [Permanent hardness and black-box identity testing](complexity-theory/circuits/pit-from-permanent-hardness/README.md) |
+| 2026-12-03 10:51:58.6836176-08:00 | `expander_cut_research` | [Formal cut hardness on expanders](complexity-theory/circuits/expander_cut_research/README.md) |
+| 2026-12-03 10:51:58.8048428-08:00 | `markov_parallel_complexity` | [Parallel complexity of Markov returns](complexity-theory/circuits/markov_parallel_complexity/README.md) |
+| 2026-12-03 10:51:58.8953337-08:00 | `robust_border_complexity` | [Finite test sets for border hardness](complexity-theory/circuits/robust_border_complexity/README.md) |
+| 2026-12-03 10:51:58.9023348-08:00 | `row_code_complexity` | [Rowwise codes for noncommutative determinants](complexity-theory/circuits/row_code_complexity/README.md) |
 | 2026-12-14 13:58:45.6362006-08:00 | `boolean_arithmetic_network_coding.zip` | [Boolean arithmetic and undirected network coding](complexity-theory/circuits/boolean_arithmetic_network_coding/README.md) |
 | 2026-12-14 15:05:46.2496213-08:00 | `box_circuits.zip` | [Box sums on multidimensional grids](complexity-theory/circuits/box_circuits/README.md) |
 | 2026-12-14 16:54:32.2682343-08:00 | `sqrtlog_package.zip` | [Boolean circuits for multiplication and barrel shifting](complexity-theory/circuits/sqrtlog_package/README.md) |
 | 2026-12-14 19:50:02.6762146-08:00 | `boundary_spins.zip` | [Circuit complexity of Ising boundary spins](complexity-theory/circuits/boundary_spins/README.md) |
 | 2026-12-14 20:15:30.2704995-08:00 | `vandermonde.zip` | [Complexity of the square Vandermonde permanent](complexity-theory/circuits/vandermonde/README.md) |
 
+For identity testing, compare the permanent input in characteristic zero with the Hamiltonian-cycle input in small characteristic. The equal-gcd article shares a package with the circuit lower bound. Its main question is combinatorial.
+
 ### [Tensors, matrices and data movement](complexity-theory/tensors/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:58.9767642-08:00 | `asymptotic_sum_formula` | [Asymptotic rank of matrix multiplication sums](complexity-theory/tensors/asymptotic_sum_formula/README.md) |
+| 2026-12-03 10:51:58.9950147-08:00 | `circumradius_law_2026-12-02` | [Circumradius bounds for rectangular tensors](complexity-theory/tensors/circumradius_law_2026-12-02/README.md) |
+| 2026-12-03 10:51:59.0560847-08:00 | `heterogeneous_matrix_batches` | [Logarithmic savings in heterogeneous batches](complexity-theory/tensors/heterogeneous_matrix_batches/README.md) |
+| 2026-12-03 10:51:59.1439600-08:00 | `sharp_kronecker_rank_law` | [Rank savings in heterogeneous Kronecker products](complexity-theory/tensors/sharp_kronecker_rank_law/README.md) |
+| 2026-12-03 10:51:59.2585445-08:00 | `tensor_three_cluster_research` | [Three clusters for planar spectral placements](complexity-theory/tensors/tensor_three_cluster_research/README.md) |
+| 2026-12-03 11:59:22.4599676-08:00 | `matrix_multiplication_obstructions` | [Rectangular obstructions to the triple product property](complexity-theory/tensors/matrix_multiplication_obstructions/README.md) |
 | 2026-12-13 16:15:48.5042124-08:00 | `local_bilinear.zip` | [Bilinear transforms with local constraints](complexity-theory/tensors/local_bilinear/README.md) |
 | 2026-12-13 16:18:42.3601482-08:00 | `singular_tensor_transforms.zip` | [Circuit complexity of singular tensor transforms](complexity-theory/tensors/singular_tensor_transforms/README.md) |
 | 2026-12-14 18:56:24.2385100-08:00 | `matrix_decompositions_pseudoinverse.zip` | [Matrix decompositions and the Moore–Penrose pseudoinverse](complexity-theory/tensors/matrix_decompositions_pseudoinverse/README.md) |
@@ -33,17 +50,30 @@ Standalone PDF entries link to both the original export and a reconstructed TeX 
 | 2026-12-15 14:10:33.2287193-08:00 | `odd_tensor_rank.zip` | [Asymptotic rank of odd-order tensors](complexity-theory/tensors/odd_tensor_rank/README.md) |
 | 2026-12-15 18:13:21.0821333-08:00 | `cuts_and_circuits.zip` | [Graph cuts and tensor contraction circuits](complexity-theory/tensors/cuts_and_circuits/README.md) |
 
+The circumradius argument leads to the planar three-cluster study. The heterogeneous batch paper is followed by the sharper leading constant in the game and batching paper. The bounded-dimension classification is closely related to study 15.
+
 ### [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md)
 
 For unrestricted batches see the [group transform paper](complexity-theory/fourier-algorithms/complexity_results/README.md). For the Bruhat construction see [rank-one groups](complexity-theory/fourier-algorithms/fourier_extensions/README.md).
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:56.4260278-08:00 | `proveit_complexity_2026-12-02` | [A return probability on binary Heisenberg groups · Exact quadratic regularization paths](complexity-theory/fourier-algorithms/proveit_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:57.8318402-08:00 | `gaussian_convolution_latency` | [Exact Gaussian convolution with bounded delay](complexity-theory/fourier-algorithms/gaussian_convolution_latency/README.md) |
+| 2026-12-03 10:51:58.4550657-08:00 | `characteristic_convolution` | [Characteristic gaps in nonabelian convolution](complexity-theory/fourier-algorithms/characteristic_convolution/README.md) |
+| 2026-12-03 10:51:58.4834694-08:00 | `hidden_complexity_2026-12-02` | [Hidden returns, star comparisons and twisted convolution](complexity-theory/fourier-algorithms/hidden_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.5062093-08:00 | `nonabelian_convolution_complexity` | [Entropy and rare blocks in nonabelian convolution](complexity-theory/fourier-algorithms/nonabelian_convolution_complexity/README.md) |
+| 2026-12-03 10:51:58.5635030-08:00 | `perfect_centerless_complexity_2026-12-02` | [Characteristic gaps in perfect centerless groups](complexity-theory/fourier-algorithms/perfect_centerless_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.6026530-08:00 | `subset_transform_complexity_2026-12-01` | [Subset convolution and component polynomials](complexity-theory/fourier-algorithms/subset_transform_complexity_2026-12-01/README.md) |
+| 2026-12-03 10:51:58.9875048-08:00 | `binary_kernel_complexity` | [Binary tensor-product transforms](complexity-theory/fourier-algorithms/binary_kernel_complexity/README.md) |
 | 2026-12-13 16:15:10.6392733-08:00 | `summary_complexity.zip` | [Precomputed summaries for grouped Fourier transforms](complexity-theory/fourier-algorithms/summary_complexity/README.md) |
 | 2026-12-14 17:00:45.3462917-08:00 | `fourier_depth.zip` | [Logarithmic-depth Fourier circuits over arbitrary fields](complexity-theory/fourier-algorithms/fourier_depth/README.md) |
 | 2026-12-14 20:51:03.6988243-08:00 | `complexity_results.zip` | [Group Fourier transforms and rectangular matrix batches](complexity-theory/fourier-algorithms/complexity_results/README.md) |
 | 2026-12-15 10:35:23.0267892-08:00 | `nonabelian_harmonic_complexity.zip` | [Fourier transforms on nonabelian groups](complexity-theory/fourier-algorithms/nonabelian_harmonic_complexity/README.md) |
 | 2026-12-15 11:28:46.5886799-08:00 | `fourier_extensions.zip` | [Bruhat FFTs and rank-one groups](complexity-theory/fourier-algorithms/fourier_extensions/README.md) |
+| 2026-12-16 06:33:24.0646015-08:00 | `parabolic_lie_fft.zip` | [Parabolic transforms beyond rank one](complexity-theory/fourier-algorithms/parabolic_lie_fft/README.md) |
+
+The parabolic transform paper (88) takes up the rank-two problem discussed in study 09. The perfect centerless construction strengthens the characteristic separation for convolution.
 
 ### [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md)
 
@@ -60,16 +90,26 @@ Use biconnected incidence blocks for CNF. The finite-state compiler also accepts
 
 ### [Projected counting and sampling](complexity-theory/projected-counting/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:57.4421997-08:00 | `projected_constraint_counting` | [Prime-power projectors for local constraints](complexity-theory/projected-counting/projected_constraint_counting/README.md) |
 | 2026-12-12 17:58:47.0696725-08:00 | `perfect_projection.zip` | [Uniform sampling from projected solutions](complexity-theory/projected-counting/perfect_projection/README.md) |
 | 2026-12-13 16:18:04.4058932-08:00 | `fiber_spectra.zip` | [Projected counting through multiplicity spectra](complexity-theory/projected-counting/fiber_spectra/README.md) |
 | 2026-12-13 16:19:10.0544227-08:00 | `spectral_counting.zip` | [Counting circuit images and quantum supports](complexity-theory/projected-counting/fiber_spectra/README.md) |
 
 ### [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:57.1488129-08:00 | `bounded_arboricity_complexity` | [Deletion to bounded arboricity](complexity-theory/graph-algorithms/bounded_arboricity_complexity/README.md) |
+| 2026-12-03 10:51:57.1793052-08:00 | `connected_counting_research` | [Relative counting of connected vertex sets](complexity-theory/graph-algorithms/connected_counting_research/README.md) |
+| 2026-12-03 10:51:57.2050411-08:00 | `connectivity_complexity_breakthrough` | [Approximation with connectivity gates](complexity-theory/graph-algorithms/connectivity_complexity_breakthrough/README.md) |
+| 2026-12-03 10:51:57.2363360-08:00 | `degree_constrained_forests` | [Degree-constrained spanning forests](complexity-theory/graph-algorithms/degree_constrained_forests/README.md) |
+| 2026-12-03 10:51:57.3168167-08:00 | `euler_tour_cycle_rank` | [Euler tours by cycle rank](complexity-theory/graph-algorithms/euler_tour_cycle_rank/README.md) |
+| 2026-12-03 10:51:57.5403355-08:00 | `quota_factor_research` | [Approximate counting with degree quotas](complexity-theory/graph-algorithms/quota_factor_research/README.md) |
+| 2026-12-03 10:51:57.5661634-08:00 | `signed_multicover_research` | [Minimal domination and minimal multicovers](complexity-theory/graph-algorithms/signed_multicover_research/README.md) |
+| 2026-12-03 10:51:58.6726184-08:00 | `exact_connectivity_and_hidden_state_reconstruction_2026-12-02` | [Exact connectivity profiles by independence number · Hidden linear systems at the optimal query horizon](complexity-theory/graph-algorithms/exact_connectivity_and_hidden_state_reconstruction_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.8862963-08:00 | `reliability_research` | [Reliability of cubic bipartite networks](complexity-theory/graph-algorithms/reliability_research/README.md) |
 | 2026-12-12 17:34:39.1075863-08:00 | `tour_spectra.zip` | [Distinct costs of Hamiltonian tours](complexity-theory/graph-algorithms/tour_spectra/README.md) |
 | 2026-12-12 17:59:47.3047676-08:00 | `long_paths.zip` | [Long paths, cycles and detours](complexity-theory/graph-algorithms/long_paths/README.md) |
 | 2026-12-12 18:37:39.6612390-08:00 | `feedback_sets.zip` | [Counting feedback vertex sets](complexity-theory/graph-algorithms/feedback_sets/README.md) |
@@ -78,16 +118,24 @@ Use biconnected incidence blocks for CNF. The finite-state compiler also accepts
 | 2026-12-14 11:38:15.0862003-08:00 | `bounded_degree_counts.zip` | [Counting vertex covers and bounded-degree deletions](complexity-theory/graph-algorithms/bounded_degree_counts/README.md) |
 | 2026-12-14 13:00:22.9612237-08:00 | `split_polar_counts.zip` | [Counting split graph deletions and colorings](complexity-theory/graph-algorithms/split_polar_counts/README.md) |
 
+The connected-subset counter leads to the connectivity-gate and linear-hashing papers. For degree constraints compare forest counts with the Euler-tour reduction. Path matrices have a separate topic.
+
 ### [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md)
 
 For sum-check see the transcript examples in Section 3 and the linear readout bounds in Section 5.
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:56.7471982-08:00 | `asymptotic_complexity_research_2026-12-02_2` | [Space for data-dependent random access · Exact smooth circuits on positive-measure sets · A parity law for tensor contraction](complexity-theory/models-and-reductions/asymptotic_complexity_research_2026-12-02_2/README.md) |
+| 2026-12-03 10:51:57.8670662-08:00 | `model_checking_tropical_shapley_apsp_2026-12-01` | [Model checking, tropical systems and shortest paths](complexity-theory/models-and-reductions/model_checking_tropical_shapley_apsp_2026-12-01/README.md) |
+| 2026-12-03 10:51:57.9580574-08:00 | `random_access_space_2026-12-02` | [Space simulation by paging random access](complexity-theory/models-and-reductions/random_access_space_2026-12-02/README.md) |
 | 2026-12-05 13:39:49.5791565-08:00 | `unitarity-and-sumcheck.zip` | [Two-qubit test of sum-check derandomization](complexity-theory/models-and-reductions/unitarity_and_sumcheck/README.md) |
 | 2026-12-05 13:40:47.9554269-08:00 | `unitarity_and_sumcheck.zip` | [Three-qubit tests of sum-check recurrences](complexity-theory/models-and-reductions/unitarity_and_sumcheck/README.md) |
 | 2026-12-14 16:53:08.5167492-08:00 | `tfnp_equilibria_oracle_lp.zip` | [Total search, Nash equilibria, and oracle optimization](complexity-theory/models-and-reductions/tfnp_equilibria_oracle_lp/README.md) |
 | 2026-12-14 17:38:55.0438402-08:00 | `automata_logspace_nc_pit.zip` | [Two-way automata and logspace identity testing](complexity-theory/models-and-reductions/automata_logspace_nc_pit/README.md) |
+| 2026-12-16 06:32:58.5998590-08:00 | `word_segmentation.zip` | [Two-way state costs of word segmentation](complexity-theory/models-and-reductions/word_segmentation/README.md) |
+
+Compare the serial replay and paging simulations. The word segmentation results in study 57 complement the fixed-alphabet simulation in study 31.
 
 ### [Discrete logarithms](complexity-theory/discrete-logarithms/README.md)
 
@@ -108,10 +156,344 @@ The ordinal paper covers output sizes, indexed access and matrix batches. Its ta
 
 ### [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
+| 2026-12-03 10:51:55.7726609-08:00 | `deterministic_roots_2026-12-02` | [Batched nonresidue search for square and cube roots](complexity-theory/computational-number-theory/deterministic_roots_2026-12-02/README.md) |
+| 2026-12-03 10:51:55.7861775-08:00 | `finite_fields_deterministic_2026-12-02` | [Building finite fields from prime-field factoring](complexity-theory/computational-number-theory/finite_fields_deterministic_2026-12-02/README.md) |
+| 2026-12-03 10:51:55.8542512-08:00 | `gram_and_transport_research_2026-11-30` | [Integral Gram factors with prescribed codimension · Truncation in simultaneous Euclidean couplings](complexity-theory/computational-number-theory/gram_and_transport_research_2026-11-30/README.md) |
+| 2026-12-03 10:51:55.8745649-08:00 | `integer_poly_factoring_2026-12-02` | [Recombining factors of integer polynomials](complexity-theory/computational-number-theory/integer_poly_factoring_2026-12-02/README.md) |
+| 2026-12-03 10:51:55.9075743-08:00 | `integral_sums_of_squares_research` | [Integral sums of squares with unrestricted row count](complexity-theory/computational-number-theory/integral_sums_of_squares_research/README.md) |
+| 2026-12-03 10:51:55.9326468-08:00 | `prime_pattern_complexity` | [Counting prime patterns and large prime factors](complexity-theory/computational-number-theory/prime_pattern_complexity/README.md) |
 | 2026-12-15 18:48:55.4806472-08:00 | `post2026_algebraic_complexity_monograph.zip` | [Algebraic and number-theoretic complexity](complexity-theory/computational-number-theory/post2026_algebraic_complexity_monograph/README.md) |
 | 2026-12-15 18:52:00.0312182-08:00 | `exact_lattice_count.zip` | [Exact lattice counts via dual characters](complexity-theory/computational-number-theory/exact_lattice_count/README.md) |
+
+The integral Gram problem fixes the number of additional rows. The sums-of-squares paper allows unrestricted row count. The finite-field construction separates the cost of factoring over a prime field from the cost of constructing an extension.
+
+### [Counting and lower bounds for dense circuits](complexity-theory/cnf-counting/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.6951464-08:00 | `ambiguity_gate_complexity` | [Existential gates with bounded ambiguity](complexity-theory/cnf-counting/ambiguity_gate_complexity/README.md) |
+| 2026-12-03 10:51:56.7914866-08:00 | `dense_cnf_gate_complexity` | [Counting circuits with dense CNF gates](complexity-theory/cnf-counting/dense_cnf_gate_complexity/README.md) |
+| 2026-12-03 10:51:56.8067942-08:00 | `dense_mixed_circuit_research` | [Dense mixed circuits with modular readouts](complexity-theory/cnf-counting/dense_mixed_circuit_research/README.md) |
+| 2026-12-03 10:51:56.8535261-08:00 | `finite_spectrum_circuit_bounds` | [Finite spectra in counting and quantum circuits](complexity-theory/cnf-counting/finite_spectrum_circuit_bounds/README.md) |
+| 2026-12-03 10:51:57.2531488-08:00 | `dense_counting_interactive_proofs_2026-12-02` | [Interactive proofs for dense model counting](complexity-theory/cnf-counting/dense_counting_interactive_proofs_2026-12-02/README.md) |
+| 2026-12-03 10:51:57.6414836-08:00 | `weighted_counting_transfer` | [Signed rational counting with dense hard clauses](complexity-theory/cnf-counting/weighted_counting_transfer/README.md) |
+
+The dense CNF reduction prices long clauses. Mixed gates, bounded ambiguity and finite spectra give different extensions. For contraction by incidence blocks see study 18.
+
+### [Sign-rank of projective incidence](complexity-theory/sign-rank/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.9495568-08:00 | `projective_signrank_2026-12-02` | [Sign-rank of projective incidence](complexity-theory/sign-rank/projective_signrank_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.9788865-08:00 | `signrank_extension_fields_2026-12-02` | [Projective incidence over extension fields](complexity-theory/sign-rank/signrank_extension_fields_2026-12-02/README.md) |
+
+The extension-field paper explicitly builds on the projective-incidence paper and treats the exponent gap in even dimensions.
+
+### [Queries, testing and Boolean degree](complexity-theory/query-complexity/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.7592008-08:00 | `coin_degree_research` | [Coin discrimination by exact real degree](complexity-theory/query-complexity/coin_degree_research/README.md) |
+| 2026-12-03 10:51:56.8875477-08:00 | `normalization_query_phase_diagram_2026-12-01` | [Query exponents for log-concave normalization](complexity-theory/query-complexity/normalization_query_phase_diagram_2026-12-01/README.md) |
+| 2026-12-03 10:51:56.9140871-08:00 | `ordered_matrix_testing` | [One-sided testing of ordered matrices](complexity-theory/query-complexity/ordered_matrix_testing/README.md) |
+| 2026-12-03 10:51:56.9645637-08:00 | `quantitative_fourier_degree_research` | [First-level Fourier sums at bounded degree](complexity-theory/query-complexity/quantitative_fourier_degree_research/README.md) |
+| 2026-12-03 12:39:35.9510136-08:00 | `ising_query_phase_transition_2026-12-03` | [Label queries for Ising sampling on trees](complexity-theory/query-complexity/ising_query_phase_transition_2026-12-03/README.md) |
+
+The coin paper uses qualitative violations of the square-root degree bound. The Fourier paper gives a quantitative two-parameter violation.
+
+### [Channel inference and population recovery](complexity-theory/population-recovery/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.7743471-08:00 | `deletion_population_research` | [Grouped deletion traces and population recovery](complexity-theory/population-recovery/deletion_population_research/README.md) |
+| 2026-12-03 10:51:56.9944885-08:00 | `spectral_population_recovery_2026-12-02` | [Spectral trace for noisy product observations](complexity-theory/population-recovery/spectral_population_recovery_2026-12-02/README.md) |
+| 2026-12-03 12:39:35.9430009-08:00 | `binary_information_channels_2026-12-03` | [Information in a binary channel summary](complexity-theory/population-recovery/binary_information_channels_2026-12-03/README.md) |
+| 2026-12-03 12:50:20.2366398-08:00 | `inverse_fisher_population_recovery_2026-12-03` | [Inverse Fisher geometry of population recovery](complexity-theory/population-recovery/inverse_fisher_population_recovery_2026-12-03/README.md) |
+| 2026-12-03 12:50:20.2677845-08:00 | `noisy_channel_minimax_2026-12-03` | [Minimax learning through noisy channels](complexity-theory/population-recovery/noisy_channel_minimax_2026-12-03/README.md) |
+
+The grouped deletion model leads to the spectral-trace estimate for product channels. The inverse-Fisher and noisy-channel papers then obtain parallel high-accuracy refinements. Their accuracy ranges and examples differ.
+
+### [Algebra multiplication and quivers](complexity-theory/algebra-multiplication/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.4312206-08:00 | `asymptotic_complexity_research_2026-12-02` | [Hard products with easy one-element calculus · Sparse two-local Hamiltonians without degree bounds · Arithmetic cost of one cubic coefficient](complexity-theory/algebra-multiplication/asymptotic_complexity_research_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.4451021-08:00 | `boolean_incidence_improvement` | [Adaptive Boolean incidence multiplication](complexity-theory/algebra-multiplication/boolean_incidence_improvement/README.md) |
+| 2026-12-03 10:51:58.4935917-08:00 | `incidence_complexity` | [Incidence products on product posets](complexity-theory/algebra-multiplication/incidence_complexity/README.md) |
+| 2026-12-03 10:51:58.5151919-08:00 | `path_algebra_complexity_2026-12-02` | [A longest-path law for acyclic quivers](complexity-theory/algebra-multiplication/path_algebra_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.5272371-08:00 | `path_algebra_instance_law` | [Reversing the path-algebra block decomposition](complexity-theory/algebra-multiplication/path_algebra_instance_law/README.md) |
+| 2026-12-03 10:51:58.5498849-08:00 | `path_algebra_instance_law_2` | [Instance bounds from a path potential](complexity-theory/algebra-multiplication/path_algebra_instance_law_2/README.md) |
+| 2026-12-03 10:51:58.5851152-08:00 | `proveit_complexity_results_2026-12-02` | [Multiplication beyond a semisimple quotient · Degree-constrained directed spanning forests](complexity-theory/algebra-multiplication/proveit_complexity_results_2026-12-02/README.md) |
+| 2026-12-03 10:51:59.0346050-08:00 | `gorenstein_tensor_complexity_2026-12-02` | [Universal rank in local Gorenstein algebras](complexity-theory/algebra-multiplication/gorenstein_tensor_complexity_2026-12-02/README.md) |
+| 2026-12-03 11:34:34.6512629-08:00 | `budgeted_tensor_sum_quiver_complexity_2026-12-03` | [Budgeted products and quiver layers](complexity-theory/algebra-multiplication/budgeted_tensor_sum_quiver_complexity_2026-12-03/README.md) |
+| 2026-12-03 12:39:35.9600632-08:00 | `symmetric_operator_complexity_2026-12-03` | [Permutation-invariant operator multiplication](complexity-theory/algebra-multiplication/symmetric_operator_complexity_2026-12-03/README.md) |
+
+For incidence products read the general poset paper before the Boolean improvement. For quivers, the longest-path law leads to two parallel instance analyses using masks and potentials. The budgeted paper uses both.
+
+### [Quantum simulation and observables](complexity-theory/quantum-computation/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.1287213-08:00 | `pauli_observable_complexity` | [Pauli observables and the commutation form](complexity-theory/quantum-computation/pauli_observable_complexity/README.md) |
+| 2026-12-03 10:51:57.3937360-08:00 | `interaction_cycle_rank_simulation` | [Quantum simulation by interaction cycle rank](complexity-theory/quantum-computation/interaction_cycle_rank_simulation/README.md) |
+| 2026-12-03 10:51:57.5293339-08:00 | `quantum_energy_density_2026-12-01` | [Quantum energy density from exact counting](complexity-theory/quantum-computation/quantum_energy_density_2026-12-01/README.md) |
+| 2026-12-03 11:34:34.6187574-08:00 | `many_particle_complexity` | [Many-particle amplitudes in permutation symmetry sectors](complexity-theory/quantum-computation/many_particle_complexity/README.md) |
+
+### [Rectangular products and graph speedups](complexity-theory/matrix-algorithms/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.8570052-08:00 | `matrix_speedups_extended` | [Bottleneck paths, equality products and dynamic rank](complexity-theory/matrix-algorithms/matrix_speedups_extended/README.md) |
+| 2026-12-03 10:51:57.9051284-08:00 | `online_matrix_latency_complexity` | [Latency limits for exact matrix queries](complexity-theory/matrix-algorithms/online_matrix_latency_complexity/README.md) |
+| 2026-12-03 10:51:57.9963914-08:00 | `rectangular_mm_speedups` | [Rectangular products for shortest paths and witnesses](complexity-theory/matrix-algorithms/rectangular_mm_speedups/README.md) |
+| 2026-12-03 10:51:58.0277726-08:00 | `sparse_dominance_lca_exponents_2026-12-02` | [Asymmetric sparse products, dominance and common ancestors](complexity-theory/matrix-algorithms/sparse_dominance_lca_exponents_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.0751838-08:00 | `weighted_threshold_research` | [Weighted threshold products and quantiles](complexity-theory/matrix-algorithms/weighted_threshold_research/README.md) |
+| 2026-12-03 11:34:34.6292598-08:00 | `exact_rectangular_matrix_exponents` | [Closed-form bounds for dynamic inverse and paths](complexity-theory/matrix-algorithms/exact_rectangular_matrix_exponents/README.md) |
+
+The papers on rectangular products give parallel applications, including different upper bounds for max-min products. Compare the output and preprocessing assumptions.
+
+### [Product correction, chains and powering](complexity-theory/matrix-products/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.7009516-08:00 | `displacement_rank_law` | [Correcting products with small displacement rank](complexity-theory/matrix-products/displacement_rank_law/README.md) |
+| 2026-12-03 10:51:57.8076641-08:00 | `folded_rank_correction` | [Decoding folded syndromes for product correction](complexity-theory/matrix-products/folded_rank_correction/README.md) |
+| 2026-12-03 10:51:57.8437759-08:00 | `low_rank_product_research` | [Rank-adaptive recovery of a matrix chain](complexity-theory/matrix-products/low_rank_product_research/README.md) |
+| 2026-12-03 10:51:57.9163186-08:00 | `optimal_matrix_powering` | [Joint dimension and exponent costs for powering](complexity-theory/matrix-products/optimal_matrix_powering/README.md) |
+| 2026-12-03 10:51:57.9779716-08:00 | `rank_error_verification` | [Verifying products with low-rank errors](complexity-theory/matrix-products/rank_error_verification/README.md) |
+| 2026-12-03 10:51:57.9891493-08:00 | `rank_residual_research` | [Rank-sensitive correction with arbitrary cancellations](complexity-theory/matrix-products/rank_residual_research/README.md) |
+| 2026-12-03 10:51:58.0073777-08:00 | `sharp_matrix_powering_laws` | [Powering low-rank perturbations of scalar matrices](complexity-theory/matrix-products/sharp_matrix_powering_laws/README.md) |
+| 2026-12-03 10:51:58.0217694-08:00 | `sparse_chain_complexity` | [Output sparsity in products of dense chains](complexity-theory/matrix-products/sparse_chain_complexity/README.md) |
+| 2026-12-03 11:34:34.6372633-08:00 | `matrix_sketch_rank_2026-12-03` | [Rigidity of optimal linear product sketches](complexity-theory/matrix-products/matrix_sketch_rank_2026-12-03/README.md) |
+
+Read low-rank verification before folded correction and the rank-residual paper. The last gives sharper bounds for integer inputs with cancellation.
+
+### [Graph structure and matrix algorithms](complexity-theory/graph-matrices/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:55.7506613-08:00 | `deterministic_global_rigidity` | [Recognizing generic global rigidity](complexity-theory/graph-matrices/deterministic_global_rigidity/README.md) |
+| 2026-12-03 10:51:57.6782474-08:00 | `clique_extension_research` | [Power laws for clique extension](complexity-theory/graph-matrices/clique_extension_research/README.md) |
+| 2026-12-03 10:51:57.6902720-08:00 | `cycle_rank_path_statistics` | [Path matrix statistics beyond trees](complexity-theory/graph-matrices/cycle_rank_path_statistics/README.md) |
+| 2026-12-03 10:51:57.8197937-08:00 | `four_cycle_research` | [Counting weighted four-cycles and edge sensitivity](complexity-theory/graph-matrices/four_cycle_research/README.md) |
+| 2026-12-03 10:51:57.9328112-08:00 | `persistent_triangle_research` | [Cross-version sparse products and triangle traces](complexity-theory/graph-matrices/persistent_triangle_research/README.md) |
+| 2026-12-03 10:51:58.0438342-08:00 | `tree_path_complexity` | [Batched path outer products on a tree](complexity-theory/graph-matrices/tree_path_complexity/README.md) |
+
+The tree-path algorithm is the starting point for the cycle-rank extension. The versioned triangle paper studies graph histories. For generic rigidity, see the permanent-based hitting set in study 39.
+
+### [Spectral invariants and matrix functions](complexity-theory/matrix-functions/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:55.9587330-08:00 | `affine_defect_matrix_functions` | [Affine defect for few known eigenvalues](complexity-theory/matrix-functions/affine_defect_matrix_functions/README.md) |
+| 2026-12-03 10:51:56.0462223-08:00 | `barrier_curvature_research` | [Computing log-determinant barrier curvature](complexity-theory/matrix-functions/barrier_curvature_research/README.md) |
+| 2026-12-03 10:51:56.0647321-08:00 | `cyclic_spectral_complexity_2026-12-03` | [Hiding global spectral invariants in a block cycle](complexity-theory/matrix-functions/cyclic_spectral_complexity_2026-12-03/README.md) |
+| 2026-12-03 10:51:56.0805928-08:00 | `determinant_coefficient_complexity` | [A single coefficient of a determinant series](complexity-theory/matrix-functions/determinant_coefficient_complexity/README.md) |
+| 2026-12-03 10:51:56.1020500-08:00 | `determinant_complexity_2026-12-02` | [Matrix and Fourier costs in determinant coefficients](complexity-theory/matrix-functions/determinant_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.1896580-08:00 | `principal_angle_complexity` | [Principal angles from frames versus projectors](complexity-theory/matrix-functions/principal_angle_complexity/README.md) |
+| 2026-12-03 10:51:56.2075088-08:00 | `principal_angle_complexity_2026-12-03` | [Principal-angle statistics with spare ambient dimension](complexity-theory/matrix-functions/principal_angle_complexity_2026-12-03/README.md) |
+| 2026-12-03 10:51:56.2415186-08:00 | `proveit_asymptotic_complexity_2026-12-01_2` | [Low-rank Gaussian normalization versus full inversion · Reporting every witness of a thin product](complexity-theory/matrix-functions/proveit_asymptotic_complexity_2026-12-01_2/README.md) |
+| 2026-12-03 10:51:56.4563379-08:00 | `remote_logdet_research` | [Remote coefficients of a log determinant](complexity-theory/matrix-functions/remote_logdet_research/README.md) |
+| 2026-12-03 10:51:56.4890797-08:00 | `scalar_matrix_complexity_2026-12-01` | [Scalar statistics of banded matrices and Gram matrices](complexity-theory/matrix-functions/scalar_matrix_complexity_2026-12-01/README.md) |
+| 2026-12-03 10:51:56.5642268-08:00 | `spectral_moment_hiding_2026-12-03` | [The first unknown spectral moment](complexity-theory/matrix-functions/spectral_moment_hiding_2026-12-03/README.md) |
+| 2026-12-03 10:51:56.5818498-08:00 | `stationary_variance_complexity_2026-12-02` | [One variance under rank-one forcing](complexity-theory/matrix-functions/stationary_variance_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.5991689-08:00 | `trace_invariant_complexity` | [Classifying rational functions of matrix traces](complexity-theory/matrix-functions/trace_invariant_complexity/README.md) |
+| 2026-12-03 10:51:58.9621911-08:00 | `asymptotic_complexity_research_2026-12-02_3` | [Drazin inverses after finite memory loss · Star tensors and polynomial comparison](complexity-theory/matrix-functions/asymptotic_complexity_research_2026-12-02_3/README.md) |
+| 2026-12-03 11:34:34.6117548-08:00 | `affine_defect_arbitrary_spectra` | [Affine defect on arbitrary spectra](complexity-theory/matrix-functions/affine_defect_arbitrary_spectra/README.md) |
+| 2026-12-03 11:34:34.6257580-08:00 | `sylvester_pole_rank` | [Pole rank and one Sylvester solution entry](complexity-theory/matrix-functions/sylvester_pole_rank/README.md) |
+
+For affine defect, begin with the few-eigenvalue model, then read the extension to arbitrary spectra. For principal angles, compare frames and projectors before adding spare ambient dimension.
+
+### [Sparse and structured linear algebra](complexity-theory/sparse-matrix-functions/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:56.0079673-08:00 | `asymptotic_complexity_2026-12-02` | [Gaussian normalization on every bounded-degree expander · One attention loss with variable labels](complexity-theory/sparse-matrix-functions/asymptotic_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.1782232-08:00 | `planar_laplacian_complexity_2026-12-02` | [Shifted planar Laplacians and local covariance](complexity-theory/sparse-matrix-functions/planar_laplacian_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.5229553-08:00 | `sparse_gaussian_9_8` | [Gaussian determinants on degree-three graphs](complexity-theory/sparse-matrix-functions/sparse_gaussian_9_8/README.md) |
+| 2026-12-03 10:51:56.5446640-08:00 | `spectral_complexity_2026-12-03` | [Thermal statistics on bounded-degree expanders](complexity-theory/sparse-matrix-functions/spectral_complexity_2026-12-03/README.md) |
+| 2026-12-03 10:51:56.6253164-08:00 | `treewidth_inverse_research_2026-12-02` | [Full Laplacian inversion and all-pairs resistances](complexity-theory/sparse-matrix-functions/treewidth_inverse_research_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.6423939-08:00 | `treewidth_laplacian_research` | [Treewidth bounds for Laplacian statistics](complexity-theory/sparse-matrix-functions/treewidth_laplacian_research/README.md) |
+| 2026-12-03 10:51:57.6547974-08:00 | `cauchy_displacement_research_2026-12-02` | [Scalar costs for Cauchy-like matrices](complexity-theory/sparse-matrix-functions/cauchy_displacement_research_2026-12-02/README.md) |
+| 2026-12-03 10:51:57.6682482-08:00 | `cauchy_pseudoinverse_research_2026-12-03` | [Compressed Moore--Penrose inversion](complexity-theory/sparse-matrix-functions/cauchy_pseudoinverse_research_2026-12-03/README.md) |
+| 2026-12-03 12:39:35.9359053-08:00 | `planar_spanning_tree_complexity` | [Weighted spanning trees through grid minors](complexity-theory/sparse-matrix-functions/planar_spanning_tree_complexity/README.md) |
+
+For bounded treewidth, begin with the Laplacian results and then the general inverse problem. The expander and planar results impose different restrictions.
+
+### [Tensor network contraction](complexity-theory/tensor-networks/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.0834666-08:00 | `anisotropic_theta_complexity` | [Variable bond dimensions on theta networks](complexity-theory/tensor-networks/anisotropic_theta_complexity/README.md) |
+| 2026-12-03 10:51:57.4702076-08:00 | `proveit_complexity_dec02` | [Articulation laws for block tensor networks](complexity-theory/tensor-networks/proveit_complexity_dec02/README.md) |
+| 2026-12-03 10:51:57.6065566-08:00 | `subcubic_tensor_complexity_2026-12-02` | [A minor threshold for tensor contraction](complexity-theory/tensor-networks/subcubic_tensor_complexity_2026-12-02/README.md) |
+
+The minor threshold and parity law concern fixed graphs. For varying edge dimensions read the articulation results followed by the theta-network case.
+
+### [Graph tensors and shared resources](complexity-theory/graph-tensors/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:59.0440174-08:00 | `graph_tensor_rigidity` | [Rigidity of the odd-cycle packing bound](complexity-theory/graph-tensors/graph_tensor_rigidity/README.md) |
+| 2026-12-03 10:51:59.0722080-08:00 | `multipartite_tensor_rank_research` | [Complete multipartite graph tensor ranks](complexity-theory/graph-tensors/multipartite_tensor_rank_research/README.md) |
+| 2026-12-03 10:51:59.0867985-08:00 | `permuted_tensor_rank_research_2026-12-03` | [Rank loss under permuting tensor legs](complexity-theory/graph-tensors/permuted_tensor_rank_research_2026-12-03/README.md) |
+| 2026-12-03 10:51:59.1083874-08:00 | `proveit_boundary_and_capacity_2026-12-01` | [Hypergraph shares and minimal spectral prices · Displacement of a spectral quantile transition](complexity-theory/graph-tensors/proveit_boundary_and_capacity_2026-12-01/README.md) |
+| 2026-12-03 10:51:59.1373774-08:00 | `proveit_graph_tensor_rank_hardness` | [Coloring gaps and graph tensor rank](complexity-theory/graph-tensors/proveit_graph_tensor_rank_hardness/README.md) |
+| 2026-12-03 10:51:59.2820677-08:00 | `tree_tensor_activation` | [Activation and subrank on a common tree](complexity-theory/graph-tensors/tree_tensor_activation/README.md) |
+| 2026-12-03 12:39:35.9830610-08:00 | `graph_tensor_amortization_research` | [Amortization across graph tensor libraries](complexity-theory/graph-tensors/graph_tensor_amortization_research/README.md) |
+
+Compare the graph coloring reduction with the subsequent result on permuting tensor legs. The hypergraph paper shares a package with the spectral-quantile study.
+
+### [Tensor conversion rates and decision problems](complexity-theory/tensor-conversion/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:59.0252070-08:00 | `cubical_tensor_conversion` | [Conversion rates on Boolean cubes](complexity-theory/tensor-conversion/cubical_tensor_conversion/README.md) |
+| 2026-12-03 10:51:59.1668308-08:00 | `sharp_tensor_simulation_research` | [Optimal overhead for simulating tensors by graphs](complexity-theory/tensor-conversion/sharp_tensor_simulation_research/README.md) |
+| 2026-12-03 10:51:59.2915823-08:00 | `tripartite_conversion` | [Conversion among tagged tripartite resources](complexity-theory/tensor-conversion/tripartite_conversion/README.md) |
+| 2026-12-03 11:34:34.6572632-08:00 | `tensor_real_algebraic_completeness_2026-12-03` | [Real-algebraic completeness of star conversion](complexity-theory/tensor-conversion/tensor_real_algebraic_completeness_2026-12-03/README.md) |
+
+The real-algebraic completeness paper answers the decision question in the star-tensor comparison paper. Compare planar conversion with the geometric rank bounds in the tensors topic.
+
+### [Coarsening and tensor spectra](complexity-theory/tensor-coarsening/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:59.0050255-08:00 | `coarsening_barrier` | [Transport bounds for switched matchings](complexity-theory/tensor-coarsening/coarsening_barrier/README.md) |
+| 2026-12-03 10:51:59.0122145-08:00 | `coarsening_spectrum_research` | [Finite spectral tests and invisible antichains](complexity-theory/tensor-coarsening/coarsening_spectrum_research/README.md) |
+| 2026-12-03 10:51:59.1750311-08:00 | `switched_wire_hierarchy` | [Exact levels of switched-wire coarsening](complexity-theory/tensor-coarsening/switched_wire_hierarchy/README.md) |
+| 2026-12-03 10:51:59.1946179-08:00 | `tensor_coarsening_hierarchy_2026-12-01` | [Grouping tests with a growing number of parties](complexity-theory/tensor-coarsening/tensor_coarsening_hierarchy_2026-12-01/README.md) |
+| 2026-12-03 10:51:59.2052207-08:00 | `tensor_dimension_hierarchies` | [Spectral dimension and grouping hierarchies](complexity-theory/tensor-coarsening/tensor_dimension_hierarchies/README.md) |
+| 2026-12-03 10:51:59.2292957-08:00 | `tensor_geometry_results_2026-12-01` | [Growing coarsenings on a product grid · Planar optima for cyclic tensor conversion](complexity-theory/tensor-coarsening/tensor_geometry_results_2026-12-01/README.md) |
+| 2026-12-03 10:51:59.2408095-08:00 | `tensor_order_universality` | [Boolean orders hidden by proper groupings](complexity-theory/tensor-coarsening/tensor_order_universality/README.md) |
+| 2026-12-03 10:51:59.2497992-08:00 | `tensor_spectrum_conversion_gap` | [Noncrossing spectra and three-party groupings](complexity-theory/tensor-coarsening/tensor_spectrum_conversion_gap/README.md) |
+| 2026-12-03 10:51:59.3062246-08:00 | `universal_tensor_sources` | [One source for every grouped perfect matching](complexity-theory/tensor-coarsening/universal_tensor_sources/README.md) |
+
+Start with the spectral conversion gap for three groups. Two parallel hierarchy constructions then increase the number of retained groups. Universal sources and transport bounds address the limitations of these tests.
+
+### [Permanents and Hamiltonian sums](complexity-theory/permanents/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.0210513-08:00 | `ProveIt_Asymptotic_Complexity_2026-12-01` | [Length distributions for sparse-plus-low-rank paths · Bounded-dimension tensor transforms](complexity-theory/permanents/ProveIt_Asymptotic_Complexity_2026-12-01/README.md) |
+| 2026-12-03 10:51:57.1207517-08:00 | `block_local_hamiltonian_2026-12-02` | [Hamiltonian sums with block-local sparse corrections](complexity-theory/permanents/block_local_hamiltonian_2026-12-02/README.md) |
+| 2026-12-03 10:51:57.2230255-08:00 | `cycle_profile_research` | [Cycle profiles of sparse-plus-low-rank matrices](complexity-theory/permanents/cycle_profile_research/README.md) |
+| 2026-12-03 10:51:57.3614240-08:00 | `hamiltonian_feedback_rank_2026-12-01` | [Hamiltonian sums by feedback edges](complexity-theory/permanents/hamiltonian_feedback_rank_2026-12-01/README.md) |
+| 2026-12-03 10:51:57.5761673-08:00 | `sparse_lowrank_exact_research` | [Sparse-plus-low-rank permanents and hafnians](complexity-theory/permanents/sparse_lowrank_exact_research/README.md) |
+| 2026-12-03 10:51:57.5889159-08:00 | `sparse_lowrank_hamiltonian` | [Hamiltonian sums by sparse entry count](complexity-theory/permanents/sparse_lowrank_hamiltonian/README.md) |
+| 2026-12-03 10:51:58.8224310-08:00 | `near_identity_permanent` | [Permanent hardness close to identity](complexity-theory/permanents/near_identity_permanent/README.md) |
+| 2026-12-03 10:51:58.9159741-08:00 | `spectral_permanent_no_exceptions_2026-12-01` | [Every balanced two-point spectrum](complexity-theory/permanents/spectral_permanent_no_exceptions_2026-12-01/README.md) |
+| 2026-12-03 10:51:58.9239708-08:00 | `spectral_permanent_research` | [Local hardness on fixed spectral orbits](complexity-theory/permanents/spectral_permanent_research/README.md) |
+| 2026-12-03 13:34:09.8449531-08:00 | `balanced_hamiltonian_permanents` | [Hamiltonian cycles in balanced positive matrices](complexity-theory/permanents/balanced_hamiltonian_permanents/README.md) |
+
+Begin with sparse-plus-low-rank permanents, then Hamiltonian sums by sparse entries, feedback edges and individual blocks. Cycle profiles and path distributions give other outputs. For spectral estimates read the initial paper before the no-exceptions version.
+
+### [Integer constraints, flows and matroids](complexity-theory/integer-counting/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.2682145-08:00 | `dense_global_capacity` | [Dense constraints at sparse capacity cost](complexity-theory/integer-counting/dense_global_capacity/README.md) |
+| 2026-12-03 10:51:57.3015961-08:00 | `determinant_partition_research` | [Common bases and determinant partition sums](complexity-theory/integer-counting/determinant_partition_research/README.md) |
+| 2026-12-03 10:51:57.3337891-08:00 | `exact_delta_network` | [Exact budgets in projected delta-matroid networks](complexity-theory/integer-counting/exact_delta_network/README.md) |
+| 2026-12-03 10:51:57.4091236-08:00 | `mass_budget_counting` | [Counting by total row capacity](complexity-theory/integer-counting/mass_budget_counting/README.md) |
+| 2026-12-03 10:51:57.4252001-08:00 | `pfaffian_monoid_complexity` | [Global monoid constraints on Pfaffian networks](complexity-theory/integer-counting/pfaffian_monoid_complexity/README.md) |
+| 2026-12-03 10:51:57.4542000-08:00 | `projected_flow_complexity` | [Distinct visible restrictions of optimal flows](complexity-theory/integer-counting/projected_flow_complexity/README.md) |
+| 2026-12-03 10:51:57.6274268-08:00 | `submodular_flow_research` | [Approximate counting of optimal submodular flows](complexity-theory/integer-counting/submodular_flow_research/README.md) |
+| 2026-12-03 12:50:20.2968096-08:00 | `gibbs_flow_research` | [Gibbs weights on bounded integral flows](complexity-theory/integer-counting/gibbs_flow_research/README.md) |
+
+Total-capacity counting is extended by the dense global constraints paper. For optimal submodular flows, read the full counter before the projection onto visible coordinates.
+
+### [Partition functions and interaction rank](complexity-theory/partition-functions/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:57.0674091-08:00 | `adaptive_rank_research` | [Adaptive contraction by interaction rank](complexity-theory/partition-functions/adaptive_rank_research/README.md) |
+| 2026-12-03 10:51:57.1036786-08:00 | `block_holant_research` | [Histogram constraints and block cycle rank](complexity-theory/partition-functions/block_holant_research/README.md) |
+| 2026-12-03 10:51:57.4832011-08:00 | `quadratic_sparsification_research` | [Certified histograms for quadratic energies](complexity-theory/partition-functions/quadratic_sparsification_research/README.md) |
+| 2026-12-03 10:51:57.5516278-08:00 | `rank_interaction_counting` | [Low-rank pair interactions on large domains](complexity-theory/partition-functions/rank_interaction_counting/README.md) |
+| 2026-12-03 10:51:57.6168517-08:00 | `subexponential_exact_counting` | [Potts polynomials and spin-glass energy counts](complexity-theory/partition-functions/subexponential_exact_counting/README.md) |
+
+The adaptive-rank algorithm develops the low-rank pair-interaction method by choosing the contraction basis locally.
+
+### [Matching and spanning tree hardness](complexity-theory/matching-hardness/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.6324735-08:00 | `checkerboard-permanent` | [The permanent on one checkerboard color](complexity-theory/matching-hardness/checkerboard-permanent/README.md) |
+| 2026-12-03 10:51:58.6594051-08:00 | `cubic_matching_research` | [Perfect matchings in cubic graphs of large girth](complexity-theory/matching-hardness/cubic_matching_research/README.md) |
+| 2026-12-03 10:51:58.9394738-08:00 | `stochastic_matching_research` | [Rare deficiencies in dense stochastic matching](complexity-theory/matching-hardness/stochastic_matching_research/README.md) |
+| 2026-12-03 10:51:58.9477312-08:00 | `stochastic_matching_research_2` | [Stochastic matching on nearly acyclic hosts](complexity-theory/matching-hardness/stochastic_matching_research_2/README.md) |
+| 2026-12-03 12:50:20.4324291-08:00 | `spanning_tree_overlap_research_2026-12-03` | [Overlap of two random spanning trees](complexity-theory/matching-hardness/spanning_tree_overlap_research_2026-12-03/README.md) |
+
+The two stochastic matching papers treat dense and sparse hosts in parallel. The download suffix gives no scientific ordering.
+
+### [Expected determinants and independence](complexity-theory/expected-determinants/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.6162199-08:00 | `annealed_determinant_precision_2026-12-02` | [A precision hierarchy for weak random determinants](complexity-theory/expected-determinants/annealed_determinant_precision_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.6252238-08:00 | `annealed_determinant_spectral_law` | [Weak noncommuting determinant updates](complexity-theory/expected-determinants/annealed_determinant_spectral_law/README.md) |
+| 2026-12-03 10:51:58.6929884-08:00 | `fixed_coupling_determinants_2026-12-02` | [Fixed-coupling hardness through long paths](complexity-theory/expected-determinants/fixed_coupling_determinants_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.7457116-08:00 | `limited_independence_determinants` | [Limited independence and rank-one updates](complexity-theory/expected-determinants/limited_independence_determinants/README.md) |
+| 2026-12-03 10:51:58.8129868-08:00 | `maximal_independence_determinant_2026-12-02` | [Maximal incomplete independence for determinants](complexity-theory/expected-determinants/maximal_independence_determinant_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.8758784-08:00 | `rank_two_annealed_determinant` | [A rank-two threshold for expected determinants](complexity-theory/expected-determinants/rank_two_annealed_determinant/README.md) |
+
+Start with rank-two updates. Coupling and precision give different hardness regimes. For correlated variables, compare the limited-independence construction with the maximal-independence threshold.
+
+### [Gaussian, optical and local inference](complexity-theory/inference-hardness/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.6453441-08:00 | `complexity_transfers_2026-12-02` | [Inverse assignment inference near uniformity · Linear hashing for connected subsets](complexity-theory/inference-hardness/complexity_transfers_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.7005612-08:00 | `gaussian_inference_research` | [Exact inference near a Gaussian density](complexity-theory/inference-hardness/gaussian_inference_research/README.md) |
+| 2026-12-03 10:51:58.7094989-08:00 | `gaussian_orthant_complexity` | [A single Gaussian orthant](complexity-theory/inference-hardness/gaussian_orthant_complexity/README.md) |
+| 2026-12-03 10:51:58.7234999-08:00 | `gaussian_random_observations_complexity` | [Gaussian leaf variance after random observations](complexity-theory/inference-hardness/gaussian_random_observations_complexity/README.md) |
+| 2026-12-03 10:51:58.7557912-08:00 | `local_inference_hardness_2026-11-30` | [One assignment marginal near uniformity](complexity-theory/inference-hardness/local_inference_hardness_2026-11-30/README.md) |
+| 2026-12-03 10:51:58.7757846-08:00 | `local_probabilities_and_rational_rank` | [Local optical transition probabilities · Rational orthogonal dimension with local realizations](complexity-theory/inference-hardness/local_probabilities_and_rational_rank/README.md) |
+| 2026-12-03 10:51:58.8480468-08:00 | `proveit_three_player_games_and_gaussian_moments_2026-12-01` | [Gaussian moment matching with hard normalization · Rational symmetric equilibria with three players](complexity-theory/inference-hardness/proveit_three_player_games_and_gaussian_moments_2026-12-01/README.md) |
+
+### [Spin systems and local observables](complexity-theory/spin-models/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.7365719-08:00 | `grid_spin_complexity` | [Weakly coupled square lattices](complexity-theory/spin-models/grid_spin_complexity/README.md) |
+| 2026-12-03 10:51:58.7955188-08:00 | `logarithmic_girth_hardcore_circuits` | [Hard-core polynomials on high-girth cubic graphs](complexity-theory/spin-models/logarithmic_girth_hardcore_circuits/README.md) |
+| 2026-12-03 10:51:58.8338348-08:00 | `planar_boundary_complexity` | [Boundary variables in planar hard-core models](complexity-theory/spin-models/planar_boundary_complexity/README.md) |
+| 2026-12-03 10:51:58.9314750-08:00 | `spin_hierarchy_research_2026-12-02` | [One spin interaction across the arithmetic hierarchy](complexity-theory/spin-models/spin_hierarchy_research_2026-12-02/README.md) |
+| 2026-12-03 12:39:35.9660697-08:00 | `homogeneous_parity_research_2026-12-03` | [Global parity under exact local independence](complexity-theory/spin-models/homogeneous_parity_research_2026-12-03/README.md) |
+| 2026-12-03 12:39:35.9750647-08:00 | `spin_threshold_research` | [A one-bit marginal decision at high temperature](complexity-theory/spin-models/spin_threshold_research/README.md) |
+| 2026-12-03 12:50:20.3618870-08:00 | `ising_screened_correlation_research` | [One screened Ising correlation](complexity-theory/spin-models/ising_screened_correlation_research/README.md) |
+| 2026-12-03 12:50:20.3896018-08:00 | `shared_interaction_hardness` | [One shared stochastic interaction](complexity-theory/spin-models/shared_interaction_hardness/README.md) |
+
+### [Equilibria and stochastic games](complexity-theory/games/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.1680365-08:00 | `asymptotic_complexity_2026-12-02_2` | [Mean-payoff games and sharp batch amortization](complexity-theory/games/asymptotic_complexity_2026-12-02_2/README.md) |
+| 2026-12-03 10:51:58.2538832-08:00 | `exact_parametric_stochastic_games` | [Polynomial delay for parametric stochastic games](complexity-theory/games/exact_parametric_stochastic_games/README.md) |
+| 2026-12-03 10:51:58.3124028-08:00 | `rational_optimal_policy_threshold` | [Rational optimal policies at short horizons](complexity-theory/games/rational_optimal_policy_threshold/README.md) |
+| 2026-12-03 10:51:58.3294554-08:00 | `rational_team_games` | [Rational symmetric equilibrium in four-player teams](complexity-theory/games/rational_team_games/README.md) |
+| 2026-12-03 10:51:58.3727080-08:00 | `three_player_equilibrium` | [Three-player equilibrium via paired multipliers](complexity-theory/games/three_player_equilibrium/README.md) |
+| 2026-12-03 10:51:58.3867087-08:00 | `three_player_team_games` | [Three-player equilibrium via an elliptic curve](complexity-theory/games/three_player_team_games/README.md) |
+| 2026-12-03 10:51:58.4020808-08:00 | `welfare_optimization_threshold` | [Rational welfare optimization in team games](complexity-theory/games/welfare_optimization_threshold/README.md) |
+
+Read the four-player rational team construction first. The paired-multiplier and elliptic-curve arguments give distinct three-player proofs. The welfare threshold uses both. A companion to the Gaussian moment paper treats symmetric equilibria.
+
+### [Integer, convex and semidefinite optimization](complexity-theory/optimization/README.md)
+
+| Modified (Pacific) | Original source | Study |
+| --- | --- | --- |
+| 2026-12-03 10:51:58.0993199-08:00 | `ai_math_research` | [Graver norms and normalized determinants · List recovery of integral lattice isometries](complexity-theory/optimization/ai_math_research/README.md) |
+| 2026-12-03 10:51:58.2114743-08:00 | `asymptotic_complexity_barriers_2026-12-02` | [Convex mixing in local face search · Counting hardness of group-algebra rank](complexity-theory/optimization/asymptotic_complexity_barriers_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.2416527-08:00 | `elliptope_rank_gap_2026-12-02` | [Rational correlation matrices of rank two or three](complexity-theory/optimization/elliptope_rank_gap_2026-12-02/README.md) |
+| 2026-12-03 10:51:58.2658899-08:00 | `geometric_sdp_lower_bounds` | [Common semidefinite relaxations for matching and tours](complexity-theory/optimization/geometric_sdp_lower_bounds/README.md) |
+| 2026-12-03 10:51:58.3390440-08:00 | `regular_graph_sdp_threshold` | [Cut-parity thresholds for regular graphs](complexity-theory/optimization/regular_graph_sdp_threshold/README.md) |
+| 2026-12-03 10:51:58.3631877-08:00 | `subquadratic_determinant_ilp_2026-12-01` | [Min-plus convolution for integer programs](complexity-theory/optimization/subquadratic_determinant_ilp_2026-12-01/README.md) |
+
+The local search and semidefinite papers address different models. For matrix games and stochastic policies use the games guide.
+
 
 ## [Persistent sequences](persistent-sequences/README.md)
 
@@ -441,12 +823,13 @@ The conic paper focuses on the minimum. The companion paper asks about both the 
 
 ### [Probability and statistical information](combinatorics-and-probability/probability/README.md)
 
-| Modified (Pacific) | Original file | Study |
+| Modified (Pacific) | Original source | Study |
 | --- | --- | --- |
 | 2026-11-22 20:51:14.8037058-08:00 | `one_game_any_table.zip` | [One game, any table of favorites](combinatorics-and-probability/probability/one_game_any_table/README.md) |
 | 2026-11-23 12:02:56.8728654-08:00 | `six-move-walk.zip` | [Forecasts for a six-move random walk](combinatorics-and-probability/probability/six-move-walk/README.md) |
 | 2026-11-24 08:39:38.2266324-08:00 | `Propose tournament theorem.pdf` | [The programmable tournament paradox](combinatorics-and-probability/probability/programmable_tournament/README.md) |
 | 2026-12-02 08:55:18.4942848-08:00 | `exact_degree_statistical_information (1).zip` | [Boolean degree and Fisher information](combinatorics-and-probability/probability/exact_degree_statistical_information/README.md) |
+| 2026-12-03 10:51:56.8217113-08:00 | `exact_degree_statistical_information` | [Boolean degree and Fisher information](combinatorics-and-probability/probability/exact_degree_statistical_information/README.md) |
 
 ### [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md)
 

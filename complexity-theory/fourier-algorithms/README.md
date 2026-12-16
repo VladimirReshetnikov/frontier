@@ -17,6 +17,33 @@ The numbers match the [overview](../complexity-overview.tex). Follow a title for
 | 10 | [Which group sums should be cached?](summary_complexity/README.md) | Choose intermediate group sums to store for repeated queries. | [PDF](summary_complexity/summary_complexity.pdf) · [TeX](summary_complexity/summary_complexity.tex) |
 | 11 | [How far matrix batch costs depart from additivity](complexity_results/README.md) | Compare joint cost with the sum of individual rectangular multiplication costs. | [PDF](complexity_results/matrix_batches.pdf) · [TeX](complexity_results/matrix_batches.tex) |
 
+## Group transforms and convolution · 80–89
+
+For nonabelian groups compare basis changes with products, characteristic restrictions and twisted algebras. The parabolic transform follows the rank-one construction in study 09.
+
+**Reading order.** The parabolic transform paper (88) takes up the rank-two problem discussed in study 09. The perfect centerless construction strengthens the characteristic separation for convolution.
+
+Study numbers follow [Part V of the overview](../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
+
+| Study | Problem | What to look for | Files |
+| --- | --- | --- | --- |
+| 80 | [Characteristic gaps in nonabelian convolution](characteristic_convolution/README.md) | Expanding a central cocycle in nilpotent variables gives a modular algorithm. Alternating commutator ranks control the complementary characteristic regime. | [PDF](characteristic_convolution/paper.pdf) · [TeX](characteristic_convolution/paper.tex) |
+| 81 | [Characteristic gaps in perfect centerless groups](perfect_centerless_complexity_2026-12-02/README.md) | Extends characteristic-sensitive convolution to perfect centerless groups with a continuously tunable exponent gap. | [PDF](perfect_centerless_complexity_2026-12-02/paper.pdf) · [TeX](perfect_centerless_complexity_2026-12-02/paper.tex) |
+| 82 | [A return probability on binary Heisenberg groups](proveit_complexity_2026-12-02/README.md) | Exposes matrix multiplication in a three-step return probability despite fixed earlier returns and nearly uniform steps. | [PDF](proveit_complexity_2026-12-02/papers/return_probabilities.pdf) · [TeX](proveit_complexity_2026-12-02/papers/return_probabilities.tex) |
+| 83 | [Arithmetic cost of one cubic coefficient](../algebra-multiplication/asymptotic_complexity_research_2026-12-02/README.md) | A single coefficient retains Fourier-scale cost except in characteristics two and three. A real-variable extension identifies a quadratic threshold. | [PDF](../algebra-multiplication/asymptotic_complexity_research_2026-12-02/papers/scalar_coefficients.pdf) · [TeX](../algebra-multiplication/asymptotic_complexity_research_2026-12-02/papers/scalar_coefficients.tex) |
+| 84 | [Binary tensor-product transforms](binary_kernel_complexity/README.md) | Counts nonmonomial factors to price binary transforms, including Boolean zeta and Möbius transforms in characteristic two. | [PDF](binary_kernel_complexity/paper.pdf) · [TeX](binary_kernel_complexity/paper.tex) |
+| 85 | [Entropy and rare blocks in nonabelian convolution](nonabelian_convolution_complexity/README.md) | Explains when rare Fourier blocks change the cost of matrix-valued convolution on direct powers of a fixed group. | [PDF](nonabelian_convolution_complexity/paper.pdf) · [TeX](nonabelian_convolution_complexity/paper.tex) |
+| 86 | [Exact Gaussian convolution with bounded delay](gaussian_convolution_latency/README.md) | Quantifies the price of low latency for one fixed Gaussian kernel and its causal inverse, uniformly across batch sizes. | [PDF](gaussian_convolution_latency/paper.pdf) · [TeX](gaussian_convolution_latency/paper.tex) |
+| 87 | [Hidden returns, star comparisons and twisted convolution](hidden_complexity_2026-12-02/README.md) | Studies three sources of hidden cost in tensor conversion, reversible Markov chains and twisted XOR convolution. The commutation rank sets the Fourier transition. | [PDF](hidden_complexity_2026-12-02/report.pdf) · [TeX](hidden_complexity_2026-12-02/report.tex) |
+| 88 | [Parabolic transforms beyond rank one](parabolic_lie_fft/README.md) | Extends the rank-one Bruhat construction of study 09 to rank-two linear and twisted rank-one groups. Also treats congruence lifts. | [PDF](parabolic_lie_fft/parabolic_lie_fft.pdf) · [TeX](parabolic_lie_fft/parabolic_lie_fft.tex) |
+| 89 | [Subset convolution and component polynomials](subset_transform_complexity_2026-12-01/README.md) | Applies faster Boolean transforms to graph coloring, partition profiles and weighted components. The binary-kernel paper handles characteristic-two transform lower bounds. | [PDF](subset_transform_complexity_2026-12-01/subset_transform_complexity.pdf) · [TeX](subset_transform_complexity_2026-12-01/subset_transform_complexity.tex) |
+
+## Other papers in these packages
+
+- [Study 259 · Exact quadratic regularization paths](proveit_complexity_2026-12-02/papers/quadratic_paths.pdf) in [Integer, convex and semidefinite optimization](../optimization/README.md)
+
 ## Related topics
+
+[Computational number theory and lattice algorithms](../computational-number-theory/README.md) · [Algebra multiplication and quivers](../algebra-multiplication/README.md) · [Quantum simulation and observables](../quantum-computation/README.md) · [Tensors, matrices and data movement](../tensors/README.md)
 
 [Tensors, matrices and data movement](../tensors/README.md) · [Boolean and arithmetic circuits](../circuits/README.md) · [Fabius and Rvachev functions](../../analysis/fabius-rvachev/README.md) · [Spectra of oriented Cayley graphs](../../combinatorics-and-probability/cayley-graphs/README.md)

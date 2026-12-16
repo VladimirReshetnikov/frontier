@@ -16,6 +16,30 @@ The numbers match the [overview](../complexity-overview.tex). Follow a title for
 | 04 | [Arithmetic hardness at a single spin](boundary_spins/README.md) | Track which partition functions retain arithmetic hardness after fixing a spin. | [PDF](boundary_spins/boundary_spins.pdf) · [TeX](boundary_spins/boundary_spins.tex) |
 | 05 | [Summing Cartesian products of intervals](box_circuits/README.md) | Analyze interval products on grids and density-dependent lower bounds. | [PDF](box_circuits/box_circuits.pdf) · [TeX](box_circuits/box_circuits.tex) |
 
+## Circuit bounds and identity testing · 39–47
+
+For black-box polynomial identity testing, compare characteristic zero with the individual-degree restriction in small characteristic. The permanent also supplies a lower bound for exact smooth computation.
+
+**Reading order.** For identity testing, compare the permanent input in characteristic zero with the Hamiltonian-cycle input in small characteristic. The equal-gcd article shares a package with the circuit lower bound. Its main question is combinatorial.
+
+Study numbers follow [Part V of the overview](../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
+
+| Study | Problem | What to look for | Files |
+| --- | --- | --- | --- |
+| 39 | [Permanent hardness and black-box identity testing](pit-from-permanent-hardness/README.md) | Approximate permanent hardness supplies deterministic integer hitting sets in characteristic zero, including border circuits. | [PDF](pit-from-permanent-hardness/paper/paper.pdf) · [TeX](pit-from-permanent-hardness/paper/paper.tex) |
+| 40 | [Hitting sets in small characteristic](finite_characteristic_complexity_2026-12-02/README.md) | Individual output degree below the characteristic permits black-box testing even when intermediate degrees grow freely. | [PDF](finite_characteristic_complexity_2026-12-02/paper.pdf) · [TeX](finite_characteristic_complexity_2026-12-02/paper.tex) |
+| 41 | [Clause-sensitive SAT and a circuit lower bound](ai_theorem_consequences_2026-12-01/README.md) | A local reduction turns a 3-SAT running time into a superlinear lower bound over the full binary basis. | [PDF](ai_theorem_consequences_2026-12-01/enp_circuits/paper.pdf) · [TeX](ai_theorem_consequences_2026-12-01/enp_circuits/paper.tex) |
+| 42 | [Equal pairwise gcds and the sunflower base](ai_theorem_consequences_2026-12-01/README.md) | The companion paper identifies the growth constant for sets avoiding r integers with the same pairwise gcd. | [PDF](ai_theorem_consequences_2026-12-01/equal_gcd/paper.pdf) · [TeX](ai_theorem_consequences_2026-12-01/equal_gcd/paper.tex) |
+| 43 | [Exact smooth circuits on positive-measure sets](../models-and-reductions/asymptotic_complexity_research_2026-12-02_2/README.md) | Permanent hardness transfers to smooth primitives even if success is required only on a set of positive measure. | [PDF](../models-and-reductions/asymptotic_complexity_research_2026-12-02_2/papers/smoothness_separation.pdf) · [TeX](../models-and-reductions/asymptotic_complexity_research_2026-12-02_2/papers/smoothness_separation.tex) |
+| 44 | [Finite test sets for border hardness](robust_border_complexity/README.md) | Random rational grids turn border lower bounds into finite-precision separation on linearly many points, even with complex circuit constants. | [PDF](robust_border_complexity/paper.pdf) · [TeX](robust_border_complexity/paper.tex) |
+| 45 | [Formal cut hardness on expanders](expander_cut_research/README.md) | Clique minors transfer formal hardness to expander cut polynomials even when selected finite-field evaluations are easy. | [PDF](expander_cut_research/paper.pdf) · [TeX](expander_cut_research/paper.tex) |
+| 46 | [Parallel complexity of Markov returns](markov_parallel_complexity/README.md) | A lifted matrix chain separates formula size and parallel depth from branching program size for rapidly mixing Markov chains. | [PDF](markov_parallel_complexity/markov_parallel_complexity.pdf) · [TeX](markov_parallel_complexity/markov_parallel_complexity.tex) |
+| 47 | [Rowwise codes for noncommutative determinants](row_code_complexity/README.md) | Layered matrix substitution decodes compressed row alphabets while preserving the conditional sharp exponent for noncommutative circuits. | [PDF](row_code_complexity/row_code_complexity.pdf) · [TeX](row_code_complexity/row_code_complexity.tex) |
+
+See also [128 · Recognizing generic global rigidity](../graph-matrices/deterministic_global_rigidity/deterministic_global_rigidity.pdf) · [61 · First-level Fourier sums at bounded degree](../query-complexity/quantitative_fourier_degree_research/paper.pdf).
+
 ## Related topics
+
+[Counting and lower bounds for dense circuits](../cnf-counting/README.md) · [Automata, search and proof systems](../models-and-reductions/README.md) · [Sign-rank of projective incidence](../sign-rank/README.md) · [Queries, testing and Boolean degree](../query-complexity/README.md) · [Channel inference and population recovery](../population-recovery/README.md) · [SAT, Max-SAT and circuit counting](../sat/README.md)
 
 [Fourier algorithms and convolution](../fourier-algorithms/README.md) · [Tensors, matrices and data movement](../tensors/README.md) · [SAT, Max-SAT and circuit counting](../sat/README.md)

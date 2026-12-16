@@ -21,3 +21,8 @@ These reports trace proposed reductions to primitive recursive arithmetic and it
 ## Related topics
 
 [Discrete logarithms](../complexity-theory/discrete-logarithms/README.md) · [Lerch zeros and polylogarithms](../analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](../analysis/q-series/README.md) · [Computational number theory and lattice algorithms](../complexity-theory/computational-number-theory/README.md) · [Diophantine encodings of computation](../logic-and-algebra/diophantine-computability/README.md)
+
+## Related papers in complexity theory
+
+- [Equal pairwise gcds and the sunflower base](../complexity-theory/circuits/ai_theorem_consequences_2026-12-01/equal_gcd/paper.pdf) · [Boolean and arithmetic circuits](../complexity-theory/circuits/README.md)
+- [Counting prime patterns and large prime factors](../complexity-theory/computational-number-theory/prime_pattern_complexity/paper.pdf) · [Computational number theory and lattice algorithms](../complexity-theory/computational-number-theory/README.md)
