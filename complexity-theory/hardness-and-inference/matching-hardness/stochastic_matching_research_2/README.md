@@ -1,5 +1,7 @@
 # Stochastic Matching on Almost-Acyclic Graphs
 
+[PDF](paper.pdf) · [TeX source](paper.tex) · For probabilities at most a fixed b < 1, a pendant marginal in a subcubic host is at least (1−b)². Long subdivisions also give a local relative approximation.
+
 Research note — 2 December 2026.
 
 ## Files

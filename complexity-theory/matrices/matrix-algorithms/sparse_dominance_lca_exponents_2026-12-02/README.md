@@ -20,7 +20,7 @@ All running times are `n^{e+o(1)}`.
 | | Statement | Exponent |
 |---|---|---|
 | Theorem 1.1 | product of two `n x n` matrices with `m_A m_B = n^{2 sigma}` nonzeros | `2` for `sigma <= 5/4`; `(6 sigma + 1 - sqrt((2 sigma - 1)^2 - 2))/4` for `5/4 <= sigma <= 13/8`; `9/4` beyond |
-| Theorem 1.1, lower bound | any arithmetic algorithm, `m_A = m_B = n^sigma`, `1 <= sigma <= 2` | `max(2, omega(1, sigma-1, 1))`; matches the upper bound for `sigma <= 5/4` and at `sigma = 2` |
+| Theorem 1.1, lower bound | division-free formal polynomial circuits on fixed supports of at most `n^sigma` allowed slots each, `1 <= sigma <= 2` | `max(2, omega(1, sigma-1, 1))`; matches the upper bound for `sigma <= 5/4` and at `sigma = 2` |
 | Theorem 1.2 | dominance product of two real `n x n` matrices | `(13 - sqrt 7)/4 = 2.58856...` |
 | Theorem 1.3(a) | minimum witnesses of a Boolean matrix product | `5/2` |
 | Theorem 1.3(b) | lowest common ancestors for all pairs in a DAG | `5/2` |
@@ -33,8 +33,7 @@ The upper bounds are not claimed optimal outside the ranges stated in Theorem 1.
 Remark 5.1 lists three further exponents obtained by plain substitution
 (`m^{18/13}` triangles, `n^{21/8}` (max,min)-product, `n^{9/4}` linear programming).
 
-Relation to the collection: `asymptotic_sum_formula` already records Zwick's `mu = 1/2` and the
-clique exponents; none of the statements above appear there or in the other packages.
+See [weighted paths and cliques](../rectangular_mm_speedups/README.md) for the bit-cost argument and [bottleneck paths](../matrix_speedups_extended/README.md) for the two-level product algorithm.
 
 ## Contents
 

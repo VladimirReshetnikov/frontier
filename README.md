@@ -6,7 +6,7 @@ Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 242 packages · 263 papers
+### [Complexity theory and algorithms](complexity-theory/README.md) · 242 packages · 246 papers · 263 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 

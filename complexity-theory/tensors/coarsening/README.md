@@ -4,15 +4,15 @@
 
 Start with a gap between grouping tests and global conversion. Compare the number of parties retained, permitted partitions and the spectral dimension of the tests.
 
-**Reading order.** Start with the spectral conversion gap for three groups. Two parallel hierarchy constructions then increase the number of retained groups. Universal sources and transport bounds address the limitations of these tests.
+**Reading order.** Begin with the spectral conversion gap for three groups. Studies 179 and 180 share the grid construction and its hierarchy bounds. Compare universal sources and transport bounds separately.
 
 Study numbers follow [Part V of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
 
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
 | 178 | [Noncrossing spectra and three-party groupings](tensor_spectrum_conversion_gap/README.md) | The three-group grid construction separates exact conversion cost from all noncrossing cut tests. The growing-group papers extend this example. | [PDF](tensor_spectrum_conversion_gap/paper.pdf) · [TeX](tensor_spectrum_conversion_gap/paper.tex) |
-| 179 | [Grouping tests with a growing number of parties](tensor_coarsening_hierarchy_2026-12-01/README.md) | Shows that many simultaneous grouping tests can miss a growing cost. A matching construction preserves the full intergroup edge table. | [PDF](tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX](tensor_coarsening_hierarchy_2026-12-01/paper.tex) |
-| 180 | [Growing coarsenings on a product grid](tensor_geometry_results_2026-12-01/README.md) | Short perfect matchings preserve intergroup wire multiplicities. Compare the quantitative hierarchy paper for explicit constants. | [PDF](tensor_geometry_results_2026-12-01/paper/coarsening_hierarchy.pdf) · [TeX](tensor_geometry_results_2026-12-01/paper/coarsening_hierarchy.tex) |
+| 179 | [Grouping tests for growing numbers of parties](tensor_coarsening_hierarchy_2026-12-01/README.md) | Shows that many simultaneous grouping tests can miss a growing cost. A matching construction preserves the full intergroup edge table. | [PDF](tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX source](tensor_coarsening_hierarchy_2026-12-01/paper.tex) |
+| 180 | [Grid routing and coarsening certificates](tensor_geometry_results_2026-12-01/README.md) | The growing-group hierarchy includes explicit grid routings and certificates for the wider parameter range. | [PDF](tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX source](tensor_coarsening_hierarchy_2026-12-01/paper.tex) |
 | 181 | [One source for every grouped perfect matching](universal_tensor_sources/README.md) | Strengthens the three-group obstruction to universal matching targets and gives a border-restriction lower bound. | [PDF](universal_tensor_sources/paper.pdf) · [TeX](universal_tensor_sources/paper.tex) |
 | 182 | [Transport bounds for switched matchings](coarsening_barrier/README.md) | Grid transport separates coarsening tests from conversion cost and identifies a lattice-dependent quarter-power regime. | [PDF](coarsening_barrier/paper.pdf) · [TeX](coarsening_barrier/paper.tex) |
 | 183 | [Boolean orders hidden by proper groupings](tensor_order_universality/README.md) | Realizes arbitrary finite partial orders inside a single class of tensors indistinguishable after every proper grouping. | [PDF](tensor_order_universality/tensor_order_universality.pdf) · [TeX](tensor_order_universality/tensor_order_universality.tex) |

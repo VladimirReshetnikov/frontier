@@ -1,5 +1,7 @@
 # A sharp parallel-complexity barrier for rapidly mixing Markov chains
 
+[PDF](markov_parallel_complexity.pdf) · [TeX source](markov_parallel_complexity.tex) · Short-tree hardness transfers to Markov returns even with regular division. Coefficient separation gives an effective precision threshold.
+
 Research note, 2 December 2026.
 
 ## Results

@@ -9,12 +9,17 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-PAPERS = ("linear_hash_connectivity", "inverse_assignment_inference")
+PAPERS = ("../../../counting/graph-algorithms/connectivity_complexity_breakthrough/paper", "inverse_assignment_inference")
 
 
 def run(command: list[str]) -> None:
     print("Running:", " ".join(command), flush=True)
-    subprocess.run(command, cwd=ROOT, check=True)
+    cwd = ROOT
+    if command[-1].endswith(".tex"):
+        target = (ROOT / command[-1]).resolve()
+        cwd = target.parent
+        command = [*command[:-1], target.name]
+    subprocess.run(command, cwd=cwd, check=True)
 
 
 def build_pdfs() -> None:

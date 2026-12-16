@@ -4,7 +4,7 @@
 
 These files document finite instances and computational checks. See the paper for the general statements and assumptions.
 
-**Study 180** · [PDF](../paper/coarsening_hierarchy.pdf) · [TeX source](../paper/coarsening_hierarchy.tex)
+**Study 180** · [PDF](../../tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX source](../../tensor_coarsening_hierarchy_2026-12-01/paper.tex)
 
 Short perfect matchings preserve intergroup wire multiplicities. Compare the quantitative hierarchy paper for explicit constants.
 

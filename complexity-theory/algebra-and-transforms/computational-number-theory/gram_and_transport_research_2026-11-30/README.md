@@ -1,10 +1,12 @@
 # Two research extensions: integral Gram recovery and sharp simultaneous transport
 
-Prepared for Vladimir Reshetnikov, November 30, 2026.
+[Integral Gram factors and minimum length](gram_factorization/README.md) · [Simultaneous transport](sharp_transport/README.md)
 
 ## Start here
 
 The principal result is in `gram_factorization/gram_factorization.pdf` and its complete LaTeX source. It develops a direct algorithmic extension of the accepted Anthropic lattice theorem.
+
+Section 8 of the Gram paper treats an unrestricted number of rows, up to deletion of zero rows, and determines minimum length. See the [companion examples and verification](../integral_sums_of_squares_research/README.md).
 
 The companion `sharp_transport/sharp_transport.pdf` gives a sharp transport law discovered while investigating the optimal-transport direction in OpenAI's collection. Its proof uses earlier coupling machinery, with the repository result serving as motivation and comparison. The two results are independent.
 

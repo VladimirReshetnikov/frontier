@@ -4,7 +4,7 @@
 
 These papers ask which restrictions still allow hard counting or exact inference. Identify the graph class, precision, coupling, independence assumption or local observable first.
 
-This area houses **26 packages**. Its topic guides index **26 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section F, for the later studies.
+This area houses **26 packages**. Its topic guides index **26 studies in 26 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section F, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

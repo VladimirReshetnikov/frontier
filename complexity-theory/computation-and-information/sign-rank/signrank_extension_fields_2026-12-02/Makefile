@@ -1,9 +1,10 @@
-.PHONY: all verify clean
-all: paper.pdf verify
-paper.pdf: paper.tex
-	pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-	pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+.PHONY: pdf all verify clean
+all: pdf verify
+pdf:
+	cd "../projective_signrank_2026-12-02" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
+	cd "../projective_signrank_2026-12-02" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
+	cd "../projective_signrank_2026-12-02" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
 verify:
 	python3 verify.py
 clean:
-	rm -f paper.aux paper.log paper.out
+	@echo "The manuscript is built in ../projective_signrank_2026-12-02."

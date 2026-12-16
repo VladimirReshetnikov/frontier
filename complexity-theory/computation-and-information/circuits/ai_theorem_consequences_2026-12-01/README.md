@@ -46,7 +46,7 @@ pairwise gcds are all equal (Erdős Problem #535, 1964).
 | `equal_gcd/paper.tex`, `paper.pdf`, `table.tex` | paper 1 (7 pages) |
 | `equal_gcd/code/` | `verify_encoding.py`, `exact_f.py`, `constructions.py`, `check_omega.py`, `make_table.py`, `common.py` |
 | `equal_gcd/data/` | recorded outputs (JSON), including extremal sets |
-| `enp_circuits/paper.tex`, `paper.pdf` | paper 2 (4 pages) |
+| `enp_circuits/paper.tex`, `paper.pdf` | paper 2 (5 pages) |
 | `enp_circuits/code/check_tseitin.py`, `.out` | checks for paper 2 |
 | `AUDIT.md` | what was and was not checked; novelty search; known weak points |
 | `SHA256SUMS` | checksums |

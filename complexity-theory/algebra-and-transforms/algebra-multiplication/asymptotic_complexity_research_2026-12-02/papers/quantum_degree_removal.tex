@@ -15,15 +15,15 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \newcommand{\HH}{\mathcal H}
 \title{Removing the degree restriction from subexponential quantum energy approximation}
-\author{Research derivation from the ProveIt theorem collection}
+\author{}
 \date{December 2, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 Assume the bounded-degree quantum energy-density algorithm in ProveIt's theorem collection, which in turn assumes its catalogued exact Boolean counting theorem. We prove a deterministic $2^{o(n)}$ algorithm for constant-additive-density approximation of an arbitrary two-local Hamiltonian with $O(n)$ bounded-norm terms. There is no bound on maximum interaction degree. A degree-gap decomposition, a quantum conditional-information argument, and a finite net of hub Pauli expectations reduce the problem to bounded-degree instances and semidefinite programs on a small subsystem. For each fixed cutoff $D$, the exponential part of the running time is
 \[
-2^{O_{C,\eps}(n\log(2+D)/D)+O_{C,\eps,D}(n/\sqrt{\log n})}.
-\] Uniform dovetailing removes the remaining linear exponential term. Extracting the source\textquotesingle s explicit degree dependence strengthens the time to $2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$. Matrix concentration further gives a randomized $2^{o(n)}$ approximation for arbitrary polynomial-size weighted two-local Hamiltonians, with error proportional to the sum of local interaction norms. The information-rounding and high/low-degree ideas have classical precedents; the new contribution is their quantitative transfer to the accepted subexponential solver, beyond the catalog's bounded-degree hypothesis. Global priority and formal verification are not asserted.
+2^{O_{C,\eps}(n/D)+O_{C,\eps,D}(n/\sqrt{\log n})}.
+\] Uniform dovetailing removes the remaining linear exponential term. Extracting the source\textquotesingle s explicit degree dependence strengthens the time to $2^{O_{C,\eps}(n\sqrt{\log\log n}/(\log n)^{1/4})}$. Matrix concentration further gives a randomized $2^{o(n)}$ approximation for arbitrary polynomial-size weighted two-local Hamiltonians, with error proportional to the sum of local interaction norms. The information-rounding and high/low-degree ideas have classical precedents; the new contribution is their quantitative transfer to the accepted subexponential solver, beyond the catalog's bounded-degree hypothesis. Global priority and formal verification are not asserted.
 \end{abstract}
 \tableofcontents
 
@@ -48,12 +48,12 @@ in time $2^{o(n)}$. The interaction graph may have vertices of degree $\Theta(n)
  \poly_{C,\eps,D}(L+n)
  2^{\kappa_{C,\eps}(D)n+
  O_{C,\eps,D}(n/\sqrt{\log(2+n)})},
- \qquad \kappa_{C,\eps}(D)=O_{C,\eps}\!\left(\frac{\log(2+D)}D\right).
+ \qquad \kappa_{C,\eps}(D)=O_{C,\eps}\!\left(\frac1D\right).
 \end{equation}
 Every member of this algorithm family is correct on every input in the stated sparse class, independently of its running time. Using the explicit source construction, the same problem has the stronger deterministic bit-time bound
 \[
  (L+n)^{O_{C,\eps}(1)}
- 2^{O_{C,\eps}\left(n\log\log\log n/\log\log n\right)}
+ 2^{O_{C,\eps}\left(n\sqrt{\log\log n}/(\log n)^{1/4}\right)}
 \]
 for sufficiently large $n$, as proved in Theorem~\ref{thm:explicit}.
 \end{theorem}
@@ -182,42 +182,48 @@ Let $H_0$ be the remaining Hamiltonian. Let $A_H$ contain all original-degree-$\
 \end{equation}
 The deleted middle qubits are isolated and irrelevant to the energy.
 
-If $h=0$, apply the accepted bounded-degree solver directly. Otherwise enumerate all sets $T\subseteq B_H$ with $|T|\le Ah$, or all subsets if $Ah>|B_H|$. Delete their incident terms as well, obtaining $H_T$. Write $\delta_T$ for the sum of absolute coefficients removed in this step. Uniformly over all enumerated sets,
+When $h=0$ use the bounded-degree solver directly. Otherwise the
+rounding lemma supplies a set $T\subseteq B_H$ of size at most $Ah$
+for the analysis only. Write $H_T$ for the Hamiltonian after deleting
+terms incident to it and $\delta_T$ for their total absolute weight. Then
 \begin{equation}\label{eq:deletion}
  \delta_T\le d_jAh\le\frac{2ACn}{R}\le\eps n/64.
 \end{equation}
-Use Lemma~\ref{lem:net} with grid mesh $\eta=\eps/(128C)$. Compute an upper approximation to every SDP value with error at most $\eps n/128$, and an accepted bounded-degree upper approximation to every light ground energy with fixed per-qubit tolerance $\eps/128$. Since at most $n$ light qubits remain, its total error is at most $\eps n/128$. The zero-qubit case is a scalar.
+Use Lemma~\ref{lem:net} on $H_0$ with all lights present and grid mesh $\eta=\eps/(128C)$. Compute an upper approximation to every SDP value with error at most $\eps n/128$, and an accepted bounded-degree upper approximation to every light ground energy with fixed per-qubit tolerance $\eps/128$. Since at most $n$ light qubits remain, its total error is at most $\eps n/128$. The zero-qubit case is a scalar.
 
-For every candidate $T,y$ form
+For each grid point $y$ form
 \[
- U_{T,y}=a^+(y)+E_B^+(y)+\delta_0+\delta_T,
+ U_y=a^+(y)+E_B^+(y)+\delta_0,
 \]
-where the superscript indicates a certified upper approximation. Set $U_H=\min_{T,y}U_{T,y}$ and $L_H=U_H-\eps n$, restoring the scalar term removed at the start.
+where the superscript indicates a certified upper approximation. Set $U_H=\min_y U_y$ and $L_H=U_H-\eps n$, restoring the scalar term removed at the start.
 
 \begin{proof}[Correctness and error ledger]
-Every candidate is an upper bound for the original ground energy: Lemma~\ref{lem:net} gives a product state of $H_T$ with energy at most $a^+(y)+E_B^+(y)$; adding back deleted terms changes its energy by at most $\delta_0+\delta_T$, independently of how isolated qubits are filled.
+Every candidate bounds the original ground energy above. The net
+lemma produces a product state on $H_0$ of energy at most
+$a^+(y)+E_B^+(y)$, and the discarded middle terms change that
+energy by at most $\delta_0$.
 
 For a good set $T$ supplied by Lemma~\ref{lem:round} with $\ell=Ah$, use $W\le Cn$ and~\eqref{eq:constants} to bound its information-rounding loss by
 \[
  3Cn\sqrt{2\log2/A}<\eps n/64.
 \]
-If all light qubits are deleted the loss is zero. The lemma says that the product optimum of $H_T$ is at most $E_0(H_0)+\delta_T+\eps n/64$. The grid error is at most $2Cn\eta=\eps n/64$; the two numerical upper errors sum to $\eps n/64$. Since $E_0(H_0)\le E_0(H)+\delta_0$, the selected candidate satisfies
+If all light qubits are deleted the loss is zero. The lemma says that the product optimum of $H_T$ is at most $E_0(H_0)+\delta_T+\eps n/64$. Tensor its light state with an arbitrary state on $T$.
+This preserves the product across hubs and lights, even when $T$
+contains all lights. Restoring the terms adds at most $\delta_T$,
+so the product optimum for $H_0$ is bounded above by
+$E_0(H_0)+2\delta_T+\eps n/64$. The grid error is at most $2Cn\eta=\eps n/64$; the two numerical upper errors sum to $\eps n/64$. Since $E_0(H_0)\le E_0(H)+\delta_0$, the selected candidate satisfies
 \[
  U_H\le E_0(H)+2\delta_0+2\delta_T+
  3\eps n/64
  \le E_0(H)+7\eps n/64<E_0(H)+\eps n.
 \]
-Together with the universal upper-bound property this proves the interval guarantee. The entropy argument is existential only; exhaustive enumeration of $T$ and the finite grid supplies the good candidate algorithmically.
+This proves the interval guarantee. The grid is the only
+enumeration needed. The entropy argument and $T$ certify existence.
 \end{proof}
 
 \begin{proof}[Running time of one cutoff algorithm]
-For sufficiently large fixed $D$, set $\alpha_D=2AC/(DR)\le1/2$. By~\eqref{eq:gap}, $Ah\le\alpha_D n$. Thus the number of candidate sets is at most
-\[
- \sum_{r\le\alpha_D n}\binom nr
- \le(n+1)\exp(n H_2(\alpha_D))
- =2^{O_{C,\eps}(n\log(2+D)/D)},
-\]
-where $H_2(x)=-x\log x-(1-x)\log(1-x)$. Rounding integer cutoffs changes only polynomial factors. There are at most $|Q_\eta|^{3h}=2^{O_{C,\eps}(n/D)}$ grid points. The SDP dimension contributes $2^{O(h)}=2^{O_C(n/D)}$. All light instances have maximum degree below $DR^J$, a constant for fixed $C,\eps,D$, and local norm at most one. Their precision is fixed relative to $n$, so~\eqref{eq:bd} costs the second exponential in~\eqref{eq:family}. Matrix construction, exact deletion norms, grid enumeration, and output arithmetic have the stated polynomial overhead. Multiplication of the costs proves~\eqref{eq:family}.
+
+There are at most $|Q_\eta|^{3h}=2^{O_{C,\eps}(n/D)}$ grid points. The SDP dimension contributes $2^{O(h)}=2^{O_C(n/D)}$. All light instances have maximum degree below $DR^J$, a constant for fixed $C,\eps,D$, and local norm at most one. Their precision is fixed relative to $n$, so~\eqref{eq:bd} costs the second exponential in~\eqref{eq:family}. Matrix construction, exact deletion norms, grid enumeration, and output arithmetic have the stated polynomial overhead. Multiplication of the costs proves~\eqref{eq:family}.
 \end{proof}
 
 \section{Uniformization to one subexponential machine}
@@ -235,140 +241,78 @@ Apply this lemma to~\eqref{eq:family}. All needed routines are effective in $D$:
 
 \section{An explicit subexponential rate}\label{sec:explicit}
 
-The uniform race establishes a safe qualitative theorem from an effective
-fixed-degree solver. The explicit constants in the accepted source yield a
-stronger quantitative result. This section uses those constants, not an
-unstated uniformity assumption about a big-$O_d$ expression.
 
-\begin{lemma}[Extracting the source's degree dependence]\label{lem:variable-degree}
-For every fixed rational accuracy $a>0$, the source's order-two construction
-is uniform for variable degree $d\ge1$. A Hamiltonian on $N$ qubits with
-term norms at most one and maximum term-incidence degree $d$ has a certified
-additive-$aN$ energy algorithm with bit time
+The next bound uses the order-two product estimate with the joint
+commutator expansion in the companion energy-density paper, its
+four-count contraction, and the uniform clause-count branch of AF-E01.
+The fixed-degree asymptotic statement alone would not suffice.
+
+\begin{lemma}[Variable degree with linearly many terms]\label{lem:variable-degree}
+For fixed $a,C_1>0$ a two-local problem on $N$ qubits with
+$M\le C_1N$ terms of norm at most one and maximum incidence
+degree $d\ge1$ has a certified upper estimate within $aN$
+of the optimum in bit time
 \begin{equation}\label{eq:variable-degree}
  (L+N+S)^{O(1)}2^{O(S/\sqrt{\log(2+S)})},
- \qquad
- S\le K_aN(d+1)^4 4^d.
+ \qquad S=O_{C_1,a}(N d\log(2+d)).
 \end{equation}
-The constants in the outer polynomial and exponential are independent of
-$d,N,L$; $K_a$ is effectively computable.
 \end{lemma}
 \begin{proof}
-We extract the parameters from the accepted paper's
-Lemma \texttt{lem:extensive-product},
-equation \texttt{eq:gate-bits}, and Sections
-\texttt{sec:four-counts} and \texttt{sec:algorithm}
-\cite{catalogquantum}. Set locality $k=2$ and product order $2p=2$.
-The source uses at most $q=2d-1$ disjoint-support layers and the explicit
-constants
-\[
- N_*=q2^{q+1},\qquad s_*=2^{q+1}+2+4d,\qquad
- a_*=d(s_*+2),
-\]
-\[
- t_0^{-1}=\max(4a_*,2N_*),\qquad
- B_*=2a_*^2+4da_*+2N_*^2,\qquad C_*=\frac{dB_*}{3}.
-\]
-The following deliberately loose inequalities hold for every $d\ge1$:
-\begin{equation}\label{eq:source-constants}
- N_*\le2d4^d,\quad a_*\le5d4^d,\quad
- t_0^{-1}\le20d4^d,\quad C_*\le26d^3 16^d.
-\end{equation}
-The first two follow by substitution; the last follows from
-$B_*\le78d^2 16^d$.
+Remove scalar terms exactly. Color the remaining terms greedily in
+at most $2d$ disjoint layers. Take a fixed rational inverse temperature
+$\beta\ge 8\log(2)/a$, and $m=\lceil K\beta d\rceil$ repetitions,
+where $K$ is a sufficiently large fixed integer depending only on
+$a,C_1$. Write $\tau=\beta/m$. Approximate the local
+$e^{-\tau h/2}$ by positive definite Hermitian rational gates so the
+effective local terms $h'=-(2/\tau)\log R$ have norm at most two
+and differ by at most $\min(1,a/(16(C_1+1)))$ from $h$.
+The spectrum of each exact gate stays in a fixed compact subinterval
+of $(0,\infty)$, so error $c_{a,C_1}\tau$ suffices by the logarithm
+estimate. Rational Taylor evaluation and rounding in dimension at most
+four use $O_{C_1,a}(\log(2+d))$ output bits per entry and polynomial
+bit time. Use the same gate in the reverse half of the symmetric product.
 
-The norm-two version used after rational rounding multiplies $C_*$ by
-eight and divides the allowed step by two. The source chooses a dyadic
-step within a factor two below
+Let $P$ be one resulting forward-and-reverse step. The joint expansion
+applied to $h'/2$ at time $2\tau$ has $A\le6d$. Hence
 \[
- \min\left\{\frac{t_0}{2},1,
-              \left(\frac{a}{128C_*}\right)^{1/2}\right\}.
+ \left\|-\tau^{-1}\log P-\sum h'\right\|
+ \le (16/3)MA^2\tau^2\le aN/16
 \]
-Consequently its reciprocal is at most
-$K'_a(d+1)^{3/2}4^d$. Inverse temperature is $8/a$, so the even number
-of repetitions is at most $K''_a(d+1)^{3/2}4^d$. At order two the
-positive forward-and-reverse product uses at most twice the number
-of local terms per repetition, hence
-\[
- G\le K'''_aN(d+1)^{5/2}4^d
-\]
-local gates. Each gate acts on at most two qubits.
-
-The source rounds each local half-step with error at most a fixed
-multiple of $a\tau/d$, where $\tau$ is the actual step. Its
-equation \texttt{eq:gate-bits} therefore gives numerator and denominator
-bit length
-\[
- b=O(1+\log(d+1)+\log(1/a)+\log(1/\tau))
-   =O_a(d+1).
-\]
-At order two no large powers or inverses of these gates are necessary.
-Idle wires are suppressed, giving $O(G+N)$ wire segments. The
-four-count construction thus has $O((G+N)(b+1))$ clauses, bounded
-by $K_aN(d+1)^4 4^d$. Its clause width is three, independent of $d$,
-and AF-E01 has an absolute constant for its clause-count branch.
-This yields the exponential in~\eqref{eq:variable-degree}.
-
-All other operations have polynomial bit cost with absolute polynomial
-degree: rational Taylor evaluation is on matrices of dimension at most
-four with precision $O_a(d+1)$; the circuits and formulas are explicitly
-constructed in their size; and at most $O(Nd)$ local matrix-unit
-contractions produce the energy upper endpoint. Exact count outputs
-and normalizations have polynomial length in $L+S$. This proves the
-uniform bit bound, including arbitrary input precision.
+by choosing $K$ large, also ensuring $2\tau\le1/(2A)$.
+Thus the effective Hamiltonian differs from the desired one by at
+most $aN/8$. Its free energy $-\beta^{-1}\log\operatorname{tr}(P^m)$
+is below its ground energy by between zero and $N\log(2)/\beta$.
+Compute the positive rational trace exactly by the four-count
+construction and enclose this free energy within $aN/16$ by
+rational logarithm approximation. Adding $aN/2$ to such an
+approximation gives a certified upper endpoint within $aN$.
+There are $O_{C_1,a}(Nd)$ gates and as many wire segments including
+idle wires. The four width-three formulas thus have $O_{C_1,a}
+(Nd\log(2+d))$ clauses and polynomial encoding size. The rational
+trace and normalizations have polynomial bit length. Apply AF-E01
+to obtain \eqref{eq:variable-degree}.
 \end{proof}
 
-\begin{theorem}[An explicit rate without a degree hypothesis]\label{thm:explicit}
-Under the explicit accepted source construction, for each fixed
-$C,\eps>0$, the sparse theorem has deterministic bit time
+\begin{theorem}[Explicit sparse rate]\label{thm:explicit}
+For fixed $C,\eps$ the sparse problem admits deterministic bit time
 \begin{equation}\label{eq:explicit}
  (L+n)^{O_{C,\eps}(1)}
- 2^{\,O_{C,\eps}\left(
-       n\,\dfrac{\log\log\log n}{\log\log n}\right)}
+ 2^{O_{C,\eps}(n\sqrt{\log\log n}/(\log n)^{1/4})}.
 \end{equation}
-for sufficiently large $n$. Equivalently, one may replace every
-logarithm's argument by a sufficiently large fixed additive constant
-to obtain an everywhere-positive all-size bound. The dense weighted
-corollary has the same exponential factor, with randomized success
-probability at least $2/3$. The exponent saving is in the original
-number of qubits.
+The sampled dense corollary has the same exponential factor.
 \end{theorem}
 \begin{proof}
-Keep the constants $A,R,J$ from~\eqref{eq:constants} fixed.
-Let $t(n)$ be a computable integer within one below
-$\log_2\log_2(n+16)$, and choose
-\[
- D(n)=\max\left\{1,\left\lfloor\frac{t(n)}{32R^J}\right\rfloor\right\}.
-\]
-Such $t(n)$ is obtained with two binary-length operations; replacing
-the inner logarithm by its integer floor changes the result by at
-most another constant. For sufficiently large $n$ we have
-$D(n)=\Theta_{C,\eps}(\log\log n)$ and every surviving light degree
-is below $D(n)R^J\le t(n)/32$.
-
-Using $a=\eps/128$ in Lemma~\ref{lem:variable-degree}, the largest
-counting parameter is bounded by
-\[
- S=O_{C,\eps}\left(
- n(\log\log n)^4(\log n)^{1/16}\right)
- =O_{C,\eps}\left(n(\log n)^{1/8}\right).
-\]
-Its counting exponent is consequently
-$O_{C,\eps}(n/(\log n)^{3/8})$.
-All source preparation costs are polynomial in $L+n+S$.
-
-The hub count is $O_{C,\eps}(n/\log\log n)$.
-The set enumeration bound in the preceding proof becomes
-$2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$.
-The moment grid and the hub SDPs contribute
-$2^{O_{C,\eps}(n/\log\log n)}$.
-Multiplying the costs gives~\eqref{eq:explicit}, because the
-set-enumeration exponent dominates both other exponential terms.
-All choices are explicit; no asymptotic race is required for this
-quantitative algorithm. Finitely many smaller sizes use the already
-correct fixed-cutoff algorithm and are absorbed into the constants.
-The dense extension below produces $O_\eps(n)$ sampled terms of
-polynomial bit length, so the same analysis applies to it.
+Pad each light problem by idle qubits to $n$. Substitution of hub
+moments preserves the bound $O_C(n)$ on term count, norm at most one,
+and degree at most $DR^J=O_{C,\eps}(D)$. Apply the preceding lemma
+with $a=\eps/128$. The grid and hub optimization cost $2^{O_{C,\eps}(n/D)}$
+up to polynomial factors. No sets of light qubits are enumerated.
+The counting exponent is $O_{C,\eps}(nD\log(2+D)/\sqrt{\log n})$.
+Take $D$ within a constant factor of
+$(\log n)^{1/4}/\sqrt{\log\log n}$, using integer bit lengths and
+rounding, and use a fixed cutoff for bounded sizes. This balances both
+terms and proves the claim. The sampling step below supplies linearly
+many terms for fixed accuracy.
 \end{proof}
 
 \section{Dense weighted Hamiltonians by operator sampling}
@@ -401,7 +345,7 @@ Sampling can be implemented with a fixed bit budget. Approximate the rational cu
 
 \section{Contribution, limitations, and comparison}
 
-The catalogued predecessor permits arbitrary bounded-degree topology, including expanders, and gives explicit vanishing-density-error rates. The new theorem permits unbounded degree at each fixed additive-density accuracy. The effective race first proves a qualitative result; Section~\ref{sec:explicit} then extracts the explicit running time $2^{O_{C,\eps}(n\log\log\log n/\log\log n)}$. It does not inherit the predecessor\textquotesingle s explicit logarithmic accuracy rate. Sparse inputs are deterministic. The passage from arbitrary weighted dense inputs uses randomness only in the operator sampler.
+The catalogued predecessor permits arbitrary bounded-degree topology, including expanders, and gives explicit vanishing-density-error rates. The new theorem permits unbounded degree at each fixed additive-density accuracy. The effective race first proves a qualitative result; Section~\ref{sec:explicit} then extracts the explicit running time $2^{O_{C,\eps}(n\sqrt{\log\log n}/(\log n)^{1/4})}$. It does not inherit the predecessor\textquotesingle s explicit logarithmic accuracy rate. Sparse inputs are deterministic. The passage from arbitrary weighted dense inputs uses randomness only in the operator sampler.
 
 High/low-degree decompositions and information-theoretic product-state approximations are established tools in quantum approximation. Brand\~ao and Harrow \cite{bh} and Bergamaschi \cite{bergamaschi} are direct precedents. Our one-qubit tomography argument is included to expose the precise asymmetric dependence on the number of hubs. The finite moment net with an $\ell_\infty$ penalty, the degree-gap deletion ledger, and the uniform race provide the transfer to the accepted solver. These components, together with the explicit degree-dependence extraction, are presented as a new deduction relative to the inspected ProveIt catalog, not as a claim that the underlying information-rounding technique is new.
 

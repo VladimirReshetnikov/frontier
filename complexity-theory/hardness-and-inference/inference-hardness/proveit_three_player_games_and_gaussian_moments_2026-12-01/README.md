@@ -1,76 +1,10 @@
-# Two constructive extensions of the ProveIt theorem collection
+# Paired actions and Gaussian normalization
 
-Research notes prepared for Vladimir Reshetnikov with AI assistance.  
-Date: December 1, 2026.  
-Inspected ProveIt snapshot: `2df1f4df10406ce14a833d94e6b42984e5020495`.
+[Topic](../../../games-and-optimization/games/README.md) · [Theorem overview](../../../complexity-overview.pdf) · [PDF](../../../games-and-optimization/games/three_player_equilibrium/paper.pdf) · [TeX source](../../../games-and-optimization/games/three_player_equilibrium/paper.tex)
 
-This archive contains two complete mathematical manuscripts, their LaTeX
-sources and compiled PDFs, executable exact-arithmetic constructions and
-checks, independent mathematical review notes, and a pinned source ledger.
-The recent foundational theorems in the supplied collection are accepted as
-premises, as requested. Each manuscript separates those premises from its new
-constructions and deductions.
+Part III of the cubic game manuscript gives the affine correspondence. The local [paired-action materials](three_player_games/README.md) contain the construction, examples and checks.
 
-## 1. The three-player threshold for rational symmetric equilibrium
-
-**Read:** `three_player_games/three_player_games.pdf` (11 pages).
-
-For any nonempty list of `s` integer quadratic equations in `n` variables,
-and any rational tolerances `0 < epsilon <= 1` and `0 < eta <= 1/4`, there
-is a polynomial-time construction of an anonymous common-payoff game with
-exactly three players and
-
-    N = 2(n + 3s + 19)
-
-actions per player. It has a rational symmetric Nash equilibrium if and only
-if the original quadratic equations have a common rational zero. Every
-rational symmetric equilibrium is fully mixed, satisfies
-
-    max_j |N p_j - 1| <= epsilon/4,
-
-and has common expected payoff exactly `1/2`. Every pure-profile payoff
-lies in `[1/2-eta, 1/2+eta]`. An explicit real equilibrium over `Q(sqrt(2))`
-is supplied independently of the equation coefficients. The rational
-equilibrium set is described exactly by a compact quadratic encoding, with
-explicit decoding to the original rational solutions.
-
-The essential new mechanism is a **cubic rational arithmetic gate** whose
-stationary equations give `b^2 = a - a^3`. Fermat's square-area obstruction
-forces its small rational stationary point to have `a=b=c=0`, thereby
-enforcing an arbitrary quadratic residual. A penalty on paired action
-masses prevents rational boundary equilibria from bypassing the gates.
-Cubic polarization then supplies three-player identical payoffs.
-
-Accepting the catalog's claimed negative solution to Hilbert's tenth problem
-over `Q`, rational symmetric equilibrium existence in this class is
-undecidable. Accepting its degree refinement, the problem has Turing degree
-`0'`. Every rational symmetric two-player game has a rational symmetric
-equilibrium, so this establishes the exact **two-versus-three-player
-threshold** for anonymous common-payoff games. The construction extends to
-every fixed number of players at least three. There is no total computable
-bound on the denominators needed by positive instances of the constructed
-family.
-
-### Scope of this advance
-
-The inspected `rational_team_games` source gives a four-player construction
-and explicitly leaves the three-player threshold open. The present result
-settles the threshold for the rational decision problem. It does **not**
-preserve the stronger source guarantee that every *real*, including
-irrational, symmetric equilibrium is interior. Nor does it assert that all
-rational equilibria maximize diagonal welfare. The number of actions is
-part of the input. General three-player equilibrium universality and general
-three-player rational-equilibrium reductions already appear in the earlier
-literature; common payoffs, the cubic arithmetic gate, and the exact rational
-locus with boundary control are the contribution here.
-
-The delivered compiler implements the construction using exact fractions.
-The positive example has 46 actions and includes all 17,296 unordered
-pure-profile payoff entries and a verified rational equilibrium. The
-negative example encodes `Y^2 = 2`; its lack of a rational equilibrium follows
-from the theorem and irrationality of `sqrt(2)`, not a finite search.
-
-## 2. Gaussian moments with hard normalization
+## Gaussian moments with hard normalization
 
 **Read:** `isotropic_normalization/gaussian_moment_hierarchy.pdf` (12 pages).
 
@@ -138,69 +72,14 @@ must have an eigenvalue below one somewhere and an eigenvalue above one
 somewhere. These need not occur at the same point or involve an entire
 Hessian matrix on one side of the identity.
 
-## Proof status, novelty, and source use
 
-The manuscripts contain complete mathematical arguments for the new
-constructions and reductions. Independent AI-assisted reviews checked the
-proofs and implementation consistency; their reports are included. This
-archive is not a Lean/Rocq formalization and has not undergone external
-peer review. The finite computations support the constructions and catch
-algebraic or implementation errors; they do not replace the proofs.
 
-The main catalog, its statement index, the `web` hierarchy and selected
-relevant manuscripts were inspected. The source ledger pins exact paths and
-Git blobs. Targeted primary-literature comparisons are discussed in both
-papers. The claims of new contribution are relative to the inspected
-collection and that comparison; worldwide historical priority is not
-certified. In particular, neither general Nash universality, Gaussian
-integral representations of permanents, nor finite Gaussian moment matching
-alone is claimed as new.
+[PDF](isotropic_normalization/gaussian_moment_hierarchy.pdf) · [TeX source](isotropic_normalization/gaussian_moment_hierarchy.tex)
 
-## Contents
+## Resources
 
-- `three_player_games/`: first manuscript, exact compiler, three source
-  examples, compiled descriptions, the full positive-example payoff tensor,
-  rational equilibrium, symbolic certificates, and two review notes.
-- `isotropic_normalization/`: second manuscript, standard-library exact
-  verification, results, pinned source manifest, and independent review.
-- `metadata/source_ledger.json`: source roles, commit and blob identifiers,
-  accepted premises, and nearby primary literature.
-- `metadata/verification_summary.json`: recorded checks and PDF inspection.
-- `Makefile`: aggregate build and verification targets.
-- `requirements-optional.txt`: optional dependency for the symbolic gate
-  certificates. The compiler and both core verification programs use only
-  Python's standard library.
-- `SHA256SUMS`: checksums of the delivered files, excluding this checksum
-  file itself.
-
-## Reproduction
-
-Python 3.10 or newer is recommended. From the extracted archive root:
-
-```sh
-make verify
-```
-
-This reruns both standard-library verification programs and refreshes the
-recorded results. For the additional symbolic certificates:
-
-```sh
-python3 -m pip install -r requirements-optional.txt
-make verify-symbolic
-```
-
-To rebuild the PDFs, install a normal TeX Live or MiKTeX distribution with
-`latexmk`, pdfLaTeX, Latin Modern, AMS packages, `geometry`, `microtype`,
-`booktabs`, `enumitem`, `xurl`, `hyperref`, and `fancyhdr`, then run:
-
-```sh
-make all
-```
-
-The compiled PDFs are already included. No network access is required for
-the verification programs. To check archive contents against their delivered
-hashes before rebuilding or refreshing reports:
-
-```sh
-sha256sum -c SHA256SUMS
-```
+- [isotropic_normalization](isotropic_normalization/README.md) · Gaussian moments and their normalizing constants
+- [metadata](metadata/README.md) · Source details and diagnostic information
+- [three_player_games](three_player_games/README.md) · Code and worked examples for the paired-action construction
+- [Makefile](Makefile) · Build and verification targets
+- [requirements-verification.txt](requirements-verification.txt)

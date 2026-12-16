@@ -14,7 +14,7 @@ Run [check_fft.py](check_fft.py) for small-group identities and [check_folds.py]
 
 [Paper](matrix_batches.pdf) · [LaTeX source](matrix_batches.tex)
 
-Theorems 1 and 7 compare joint asymptotic rank with the sum of individual costs. For the cost of moving the data through memory see [communication bounds](../../../tensors/rank-and-data-movement/euclidean_io_complexity/README.md).
+Theorem 1 gives the sharp loss between joint asymptotic rank and the sum of individual costs. Theorem 6 characterizes the extremal shapes, Corollary 7 treats near equality and Theorem 8 gives optimal probes. For the cost of moving the data through memory see [communication bounds](../../../tensors/rank-and-data-movement/euclidean_io_complexity/README.md).
 ## Build
 
 Both TeX files include their own diagrams and bibliographies. In the

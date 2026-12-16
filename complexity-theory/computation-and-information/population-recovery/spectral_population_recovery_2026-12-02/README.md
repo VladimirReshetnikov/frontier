@@ -1,12 +1,16 @@
 # The spectral-trace law for noisy population recovery
 
+[PDF](paper.pdf) · [TeX source](paper.tex) · Use the product law as a benchmark for asymmetric global estimates and independent fixed-error packings.
+
 Research extension, December 2, 2026.
 
 ## Main results
 
 Let `J_i` be the second moment of the posterior sign score under the equal mixture of the two known output laws of coordinate `i`. The original ProveIt deletion-population paper established a parity-testing law and learning bounds with homogeneous exponential bases `1/J` and `1+2/J`.
 
-This note proves a sharper minimax learning theorem in total variation. For `0 < eps <= 1/(100 sqrt(k))`, the sample complexity for learning populations whose density is between 1/2 and 3/2 relative to the uniform population is between
+For small error the [inverse-Fisher theorem](../inverse_fisher_population_recovery_2026-12-03/paper.tex) gives the sharp sample complexity in total variation, of order `(prod_i(1+1/J_i)-1)/eps^2` on the bounded-density class. When all third score moments vanish, this rate holds globally.
+
+The independent one-level packing argument in this paper gives a useful comparison. For `0 < eps <= 1/(100 sqrt(k))`, the sample complexity for learning populations whose density is between 1/2 and 3/2 relative to the uniform population is between
 
 ```
 c (prod_i(1+1/J_i)-1) / ((k+1) eps^2)
@@ -23,7 +27,7 @@ At any `0 < eps <= 1/32`, a bounded sign packing gives the heterogeneous lower b
 - `verify.py`, `verification.txt`: deterministic finite checks of the exact rational identities and bounds, with recorded output (13,950 assertions passed).
 - `SOURCES.md`: repository paths, retrieved blob IDs, conditional dependencies and literature screen.
 - `Makefile`: reproducible PDF build and verification targets.
-- `SHA256SUMS`: integrity manifest for the original payload, excluding itself.
+- `SHA256SUMS`: integrity manifest for the listed files, excluding itself.
 
 ## Reproduction
 

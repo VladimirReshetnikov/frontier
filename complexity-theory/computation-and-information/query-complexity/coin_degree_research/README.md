@@ -1,5 +1,7 @@
 # Beyond the square-root barrier
 
+[PDF](coin_degree.pdf) · [TeX source](coin_degree.tex) · Oddization converts the quantitative Fourier envelope into an explicit upper bound on the coin exponent.
+
 Research note, 30 November 2026.
 
 ## Contents

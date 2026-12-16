@@ -4,7 +4,7 @@
 
 Look first at the input representation and the required output. Computing a product, correcting a proposed answer and extracting one scalar from a matrix lead to different bounds.
 
-This area houses **46 packages**. Its topic guides index **48 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section C, for the later studies.
+This area houses **46 packages**. Its topic guides index **48 studies in 46 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section C, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

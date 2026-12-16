@@ -1,26 +1,18 @@
-# Counting with connectivity gates at the new #SAT scale
+# Counting with connectivity gates
 
-Research note dated December 2, 2026. All imported theorem claims are accepted as premises, as requested. The new results are mathematical reductions under those premises; this is not independent verification of the source model counters or an unconditional claim about their correctness.
+[Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf) · [PDF](paper.pdf) · [TeX source](paper.tex)
 
-## Contents
+A linear-variable parity projector improves relative counting of connected sets and permits negated connectivity gates. Separate exact algorithms require structural restrictions.
 
-- `paper.tex`: self-contained LaTeX manuscript with statements, proofs, complexity accounting, literature comparisons, limitations, and research questions.
-- `paper.pdf`: compiled manuscript.
-- `compiler.py`: reference CNF builder for ordinary gates, CNF-predicate gates, parity cuts, signed path markers, signed q-color projection, and sign splitting. Includes a small exact DPLL counter and DIMACS export. Does not implement an imported subexponential counter.
-- `verify.py`: finite regression suite using independent graph traversal, exact enumeration and rational arithmetic. The hash tests use dense affine hash maps **only as finite reference distributions**, not as the linear-size implementation needed by the asymptotic proof.
-- `verification.txt`: actual run of `verify.py`.
-- `sources.md`: source provenance and comparison notes.
-- `Makefile`: rebuild manuscript and rerun checks.
-- `SHA256SUMS`: checksums of delivered files.
+The following studies share this manuscript. Each package retains its own supporting files.
 
-## Reproduction
+- [Study 187 · Dense connected families](../connected_counting_research/README.md) · Count connected families with the same connectivity predicate used for nested circuits.
+- [Study 189 · Linear hashing and relative counting](../../../hardness-and-inference/inference-hardness/complexity_transfers_2026-12-02/README.md) · Use linear hashing for relative counting, almost-uniform sampling and capped enumeration.
 
-Python 3.10+ and a standard TeX Live installation with `pdflatex`, `amsmath`, `amsthm`, `booktabs`, `microtype`, `lmodern`, `xcolor`, and `hyperref` are sufficient.
+## Supporting material
 
-```sh
-make verify
-make pdf
-sha256sum -c SHA256SUMS  # before rebuilding, to verify the delivered bytes
-```
-
-The reference compiler is for correctness testing, not a performance benchmark. The imported #SAT algorithms and polynomial-uniform linear-size hash construction are specified and cited, not implemented in this package. No Lean formalization of the new results is supplied. The proofs are conditional on the catalogued premises. Priority beyond the focused source search is unverified.
+- [Makefile](Makefile) · Build and verification targets
+- [compiler.py](compiler.py)
+- [sources.md](sources.md)
+- [verification.txt](verification.txt)
+- [verify.py](verify.py) · Finite verification program

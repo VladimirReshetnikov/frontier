@@ -10,8 +10,8 @@ The numbers match the [overview](../../complexity-overview.tex). Follow a title 
 
 | Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| 31 | [The cost of a binary alphabet](automata_logspace_nc_pit/README.md) | Compare faithful encodings, rational coin simulation and noncommutative identity tests. | [PDF](automata_logspace_nc_pit/automata_logspace_nc_pit.pdf) · [TeX](automata_logspace_nc_pit/automata_logspace_nc_pit.tex) |
-| 32 | [Total search and the cost of oracle access](tfnp_equilibria_oracle_lp/README.md) | Count total search solutions and equilibria. Distinguish violated rows from implicit slab queries. | [PDF](tfnp_equilibria_oracle_lp/tfnp_equilibria_oracle_lp.pdf) · [TeX](tfnp_equilibria_oracle_lp/tfnp_equilibria_oracle_lp.tex) |
+| 31 | [The cost of a binary alphabet](automata_logspace_nc_pit/README.md) | Compare exact-image binary encodings, unrestricted liveness simulations and prime-field tests with explicit workspace costs. | [PDF](automata_logspace_nc_pit/automata_logspace_nc_pit.pdf) · [TeX source](automata_logspace_nc_pit/automata_logspace_nc_pit.tex) |
+| 32 | [Total search and the cost of oracle access](tfnp_equilibria_oracle_lp/README.md) | Count actual leaves and endpoints with pinned witnesses. Compare linear verifiers, dense gates and post-reduction size bounds. | [PDF](tfnp_equilibria_oracle_lp/tfnp_equilibria_oracle_lp.pdf) · [TeX source](tfnp_equilibria_oracle_lp/tfnp_equilibria_oracle_lp.tex) |
 | 33 | [When can a sum-check message recover its parent?](unitarity_and_sumcheck/README.md) | Test transcript dependence, cut dimension and simulation with a bounded causal cone. | [PDF](unitarity_and_sumcheck/unitarity_and_sumcheck.pdf) · [TeX](unitarity_and_sumcheck/unitarity_and_sumcheck.tex) |
 
 ## Automata, space and computational models · 54–57
@@ -25,8 +25,8 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
 | 54 | [Model checking, tropical systems and shortest paths](model_checking_tropical_shapley_apsp_2026-12-01/README.md) | Connects parity and mean-payoff games to model checking, max-plus systems and Shapley games. Separate reductions cover min-plus convolution and knapsack. | [PDF](model_checking_tropical_shapley_apsp_2026-12-01/paper.pdf) · [TeX](model_checking_tropical_shapley_apsp_2026-12-01/paper.tex) |
-| 55 | [Space for data-dependent random access](asymptotic_complexity_research_2026-12-02_2/README.md) | Serial replay bounds the work space of a RAM simulation, including data-dependent addresses. | [PDF](asymptotic_complexity_research_2026-12-02_2/papers/serial_memory_space.pdf) · [TeX](asymptotic_complexity_research_2026-12-02_2/papers/serial_memory_space.tex) |
-| 56 | [Space simulation by paging random access](random_access_space_2026-12-02/README.md) | Derives a two-thirds-power space simulation for random-access machines from a weighted-path evaluator. Includes multidimensional tape machines. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX](random_access_space_2026-12-02/paper.tex) |
+| 55 | [Serial replay and switching costs](asymptotic_complexity_research_2026-12-02_2/README.md) | The replay argument treats cap-independent input access and a controller switching between multiple tapes. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX source](random_access_space_2026-12-02/paper.tex) |
+| 56 | [Space simulation by paging and replay](random_access_space_2026-12-02/README.md) | The paging and serial proofs share the RAM and one-head exponents. Their interface assumptions differ. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX source](random_access_space_2026-12-02/paper.tex) |
 | 57 | [Two-way state costs of word segmentation](word_segmentation/README.md) | Kleene star, projection and identifying two letters incur double-exponential deterministic state costs. | [PDF](word_segmentation/word_segmentation.pdf) · [TeX](word_segmentation/word_segmentation.tex) |
 
 ## Other papers in these packages

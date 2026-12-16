@@ -1,5 +1,7 @@
 # A sharp semidefinite complexity threshold for regular-graph polytopes
 
+[PDF](paper.pdf) · [TeX source](paper.tex) · The regular-factor threshold persists up to exponentially small gaps under the quantitative matching estimate.
+
 Research note, 2 December 2026. Conditional on the two catalogued OpenAI manuscript results specified in SOURCES.md (as requested).
 
 ## Contents

@@ -126,6 +126,13 @@ time $T(n)=2^{n}n^{O(1)}$ such that $x\in L_0$ if and only if $M(x,y)=1$ for som
 $y\in\{0,1\}^{T(|x|)}$.  Apply Theorem~\ref{thm:jmv} to $M$ with $r=2$.  This gives circuits
 $D_x$ with $\ell=\ell(n)=n+O(\log n)$ inputs, with $v=v(n)=\Theta(n)$, and with every output
 bit depending on $O(1)$ input bits; so $D_x$ has at most $c_1n$ gates, for a constant $c_1$.
+This implementation can be constructed uniformly. Fix a constant $k$ bounding
+the number of relevant bits of any output. For each output enumerate all
+tables on subsets of at most $k$ index bits, testing agreement with the given
+circuit on all strings of weight at most $2k$. A discrepancy would persist on
+zeroing the bits outside the union of the two supports. Thus these polynomially
+many tests suffice, and each selected table takes constant size.
+Use a common padded name length for all descriptions at a given input length.
 Fix an integer $\kappa$ with $2n+1+v(n)\le\kappa n$ for all $n\ge1$.
 
 For $x\in\{0,1\}^n$ let $w_x$ be the following assignment to the $v$-bit variable names.  If
@@ -170,8 +177,12 @@ that $N(n)\ge N_1$ and \eqref{eq:hyp} holds; the finitely many shorter inputs ar
 table lookup.
 
 \begin{enumerate}
-\item Compute $D_x$.  Put $S=s(N(n))$.
-\item Guess a circuit $W$ with $v$ inputs and at most $S$ gates.
+\item Compute the small $D_x$. For the analysis write $S=s(N(n))$.
+There is no need to compute $S$. Clock the whole branch at
+$2^{\lceil 3n/4\rceil}$ steps, rejecting whenever the clock expires.
+\item Guess a self-delimiting circuit $W$ with $v$ inputs and at most
+$2^{\lceil n/2\rceil}$ gates. Check gate types and backward references
+as they arrive in topological order. Reject malformed descriptions.
 \item Build the circuit $E$ with $\ell$ inputs which, on $j$, computes
 $D_x(j)=(u_1,u_2,u_3,\sigma_1,\sigma_2,\sigma_3)$ and outputs $1$ exactly if
 $W(u_i)\ne\sigma_i$ for $i=1,2,3$, where $\sigma_i$ is the value of the variable $u_i$
@@ -186,13 +197,18 @@ circuit for $\cW$ on inputs of length $N(n)$, with the first $2n+1$ inputs fixed
 is a circuit with $v$ inputs and at most $s(N(n))=S$ gates that computes $w_x$.  For this
 guess no clause is violated, and the algorithm accepts.
 
-\emph{Running time.}  $E$ has at most $3S+c_1n+5\le(c_1+3)S+5$ gates, using $S\ge N(n)\ge n$.
+\emph{Time on the completeness branch.} For the good guess of size at most $S$, $E$ has at most $3S+c_1n+5\le(c_1+3)S+5$ gates, using $S\ge N(n)\ge n$.
 So $\Psi$ has $m\le 4(c_1+3)S+21\le a_0S$ clauses.  As $s$ is nondecreasing and
 $N(n)\le\kappa n\le a_0n$, we get $m\le a_0s(a_0n)$, and step~4 takes at most
 $\tau(m)\le\tau(a_0s(a_0n))\le2^{n/2}$ steps by \eqref{eq:hyp}.  Since
 $\tau(m)\ge m$ and $S\le a_0s(a_0n)$, \eqref{eq:hyp} also gives $S\le2^{n/2}$,
-so steps 1--3 and the conversion take $2^{n/2}n^{O(1)}$ steps.  Hence
-$L_0\in\NTIME(2^{n/2}n^{O(1)})\subseteq\NTIME(2^n/n^2)$, contradicting the choice of $L_0$.
+so steps 1--3 and the conversion take $2^{n/2}n^{O(1)}$ steps on this
+branch. In particular the three copies of $W$ can be emitted by sequential
+renumbering and the clauses by a constant number of scans. Thus this branch
+finishes within the clock for large $n$. No larger guess can cause a false
+acceptance, since acceptance requires a completed negative SAT answer.
+All branches together obey the nondeterministic time bound
+$2^{3n/4}n^{O(1)}$, contradicting $L_0\notin\NTIME(2^n/n^2)$.
 \qed
 
 \subsection{Proof of Theorem~\ref{thm:main}}
@@ -247,6 +263,14 @@ for linear-size circuits, which is open.  The counting ability of Theorem~\ref{t
 not used here.
 \end{remark}
 
+
+\paragraph{Counting comparison.}
+The finite-spectrum tradeoff in the companion study on counting and quantum
+circuits gives the same existential binary scale under its counting input.
+Use outputs $(f,0)$, no witness bits and spectrum size at most two.
+The transfer here requires only decision and allows general time bounds.
+Even for linearly many clauses the saving $\sqrt{\log n}$ in the exponent
+does not imply the fixed power saving excluded by variable-count Weak ETH.
 \begin{thebibliography}{9}
 \bibitem{ClaudeETH} Claude (Anthropic), A $2^{o(n)}$ time algorithm for 3-SAT, 26 October
 2026, with Lean formalization, \url{https://github.com/anthropics/formal-math} (folder

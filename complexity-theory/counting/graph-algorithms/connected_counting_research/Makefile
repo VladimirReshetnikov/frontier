@@ -1,10 +1,10 @@
 .PHONY: pdf verify clean
 pdf:
-	pdflatex -halt-on-error -interaction=nonstopmode paper.tex
-	pdflatex -halt-on-error -interaction=nonstopmode paper.tex
-	pdflatex -halt-on-error -interaction=nonstopmode paper.tex
+	cd "../connectivity_complexity_breakthrough" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
+	cd "../connectivity_complexity_breakthrough" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
+	cd "../connectivity_complexity_breakthrough" && pdflatex -interaction=nonstopmode -halt-on-error "paper.tex"
 verify:
 	python3 verify.py
 clean:
-	rm -f paper.aux paper.log paper.out paper.toc build.log
+	@echo "The manuscript is built in ../connectivity_complexity_breakthrough."
 	rm -rf __pycache__

@@ -4,7 +4,7 @@
 
 Decide what counts as a distinct solution. A visible assignment may have many witnesses, a cycle cover can have several components, and many flows can share the same projection.
 
-This area houses **46 packages**. Its topic guides index **48 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section E, for the later studies.
+This area houses **46 packages**. Its topic guides index **48 studies in 42 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section E, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

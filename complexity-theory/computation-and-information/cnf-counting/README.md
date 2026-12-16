@@ -22,3 +22,5 @@ See also [41 · Clause-sensitive SAT and a circuit lower bound](../circuits/ai_t
 ## Related topics
 
 [Boolean and arithmetic circuits](../circuits/README.md) · [Automata, search and proof systems](../models-and-reductions/README.md) · [Sign-rank of projective incidence](../sign-rank/README.md) · [Queries, testing and Boolean degree](../query-complexity/README.md) · [Channel inference and population recovery](../population-recovery/README.md) · [SAT, Max-SAT and circuit counting](../../counting/sat/README.md)
+
+With no exceptional gates and modulus two, study 49 covers the width-only counting regime of 48 after De Morgan duality. Keep the two-count construction for its tail of long clauses. Study 51 specializes to binary circuits via outputs (f, 0) without witnesses, under the stronger counting premise. See study 41 for the decision-only transfer.

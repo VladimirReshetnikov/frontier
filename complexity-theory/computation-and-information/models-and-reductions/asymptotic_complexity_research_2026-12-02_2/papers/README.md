@@ -2,7 +2,7 @@
 
 [Up one level](../README.md) · [Theorem overview](../../../../complexity-overview.pdf)
 
-**Study 55** · [PDF](serial_memory_space.pdf) · [TeX source](serial_memory_space.tex)
+**Study 55** · [PDF](../../random_access_space_2026-12-02/paper.pdf) · [TeX source](../../random_access_space_2026-12-02/paper.tex)
 
 Serial replay bounds the work space of a RAM simulation, including data-dependent addresses.
 

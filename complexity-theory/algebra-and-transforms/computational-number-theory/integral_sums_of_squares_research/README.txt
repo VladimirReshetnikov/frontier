@@ -1,14 +1,14 @@
-A DETERMINANT-PARAMETER QUANTUM ALGORITHM FOR INTEGRAL SUMS OF SQUARES
-Research note prepared for Vladimir Reshetnikov, December 1, 2026
+INTEGRAL GRAM FACTORS AND SUMS OF SQUARES
 
 START HERE
-  paper.pdf     Complete mathematical argument and literature positioning.
-  paper.tex     Editable LaTeX source, including bibliography.
+  The proof is in Section 8 of the shared manuscript.
+  ../gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.pdf
+  ../gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.tex
 
 RESULT
   Let G be a symmetric positive-definite integer n-by-n matrix, D=det(G),
-  and beta its total binary input length. Accepting the precise Anthropic
-  unit-vector theorem identified in the paper, all integer factors B^T B=G
+  and beta its total binary input length. Under either quantum premise in Section 2
+  of the manuscript, all integer factors B^T B=G
   can be enumerated, modulo row signs and permutations after removal of zero
   rows, in quantum time
 
@@ -32,7 +32,6 @@ RESULT
   dimension k is specified.
 
 CONTENTS
-  paper.pdf, paper.tex
   code/gram_reference.py        Exact classical small-instance gluing solver.
   code/verify_reference.py      Reproducible exact checks.
   code/verification_results.json
@@ -61,7 +60,7 @@ RUN THE REFERENCE CHECKS
 BUILD THE PAPER
   With Python 3 and TeX Live/MiKTeX providing the listed packages:
     sh build.sh
-  The bibliography is embedded in paper.tex; no BibTeX download is needed.
+  The source gram_factorization.tex includes the bibliography.
   The builder runs three TeX passes. On an incomplete Debian-style setup,
   it can reconstruct missing format/font caches from installed TeX files
   in a temporary directory without changing the system or using a network.

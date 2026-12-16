@@ -1,5 +1,7 @@
 # Local optical transition probabilities and Rational orthogonal dimension with local realizations
 
+[PDF](orthogonality/rational_orthogonal_rank.pdf) · [TeX source](orthogonality/rational_orthogonal_rank.tex) · Compare rational orthogonal representations and correlation ranks through their common rational feasibility degree.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
 **Study 238** · [PDF](optics/local_optical_probability.pdf) · [TeX source](optics/local_optical_probability.tex)

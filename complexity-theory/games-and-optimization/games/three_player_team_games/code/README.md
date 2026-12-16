@@ -4,7 +4,7 @@
 
 The programs implement the examples or finite checks for this study. Consult the package instructions for inputs and dependencies.
 
-**Study 250** · [PDF](../paper.pdf) · [TeX source](../paper.tex)
+**Study 250** · [PDF](../../three_player_equilibrium/paper.pdf) · [TeX source](../../three_player_equilibrium/paper.tex)
 
 An elliptic-curve construction controls all real symmetric equilibria, including boundary points, while forcing every rational equilibrium into the interior.
 

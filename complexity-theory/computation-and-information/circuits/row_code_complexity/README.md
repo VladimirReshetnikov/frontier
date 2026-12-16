@@ -1,11 +1,13 @@
 # Sharp Exponential Complexity Under Rowwise Compression
 
+[PDF](row_code_complexity.pdf) · [TeX source](row_code_complexity.tex) · Compare row kernels of equal rank. Triangular constants and inversion preserve colored-path hardness.
+
 Research note, 2 December 2026.
 
 ## Files
 
 - `row_code_complexity.tex` — complete mathematical paper with references.
-- `row_code_complexity.pdf` — compiled eight-page paper.
+- `row_code_complexity.pdf` — compiled nine-page paper.
 - `verify.py` — exact finite tests (Python 3.10+; standard library only).
 - `verification.txt` — observed test output.
 

@@ -1,8 +1,10 @@
 # Space simulation, smooth circuits and tensor networks
 
+[PDF](papers/smoothness_separation.pdf) · [TeX source](papers/smoothness_separation.tex) · Smooth-circuit agreement forces a degree-component representation. Integer separators quantify the derivative gap.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
-**Study 55** · [PDF](papers/serial_memory_space.pdf) · [TeX source](papers/serial_memory_space.tex)
+**Study 55 · Serial replay in the paging paper** · [PDF](../random_access_space_2026-12-02/paper.pdf) · [TeX source](../random_access_space_2026-12-02/paper.tex)
 
 Serial replay bounds the work space of a RAM simulation, including data-dependent addresses.
 

@@ -1,5 +1,7 @@
 # Min-plus convolution for integer programs
 
+[PDF](subquadratic_determinant_ilp.pdf) · [TeX source](subquadratic_determinant_ilp.tex) · A finer rational ellipsoid update lowers determinant loss. Enumeration uses a radius with rational square.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
 **Study 261** · [PDF](subquadratic_determinant_ilp.pdf) · [TeX source](subquadratic_determinant_ilp.tex)

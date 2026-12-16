@@ -1,5 +1,7 @@
 # The four-player threshold for rational welfare optimization
 
+[PDF](paper.pdf) · [TeX source](paper.tex) · Global cubic rational closures are finite unions of rational polytopes. The quartic switch isolates one rational optimum.
+
 Research package, December 1, 2026. Start with `paper.pdf` (full mathematical proof); `paper.tex` is the complete LaTeX source.
 
 ## Main contributions

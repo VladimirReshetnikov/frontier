@@ -1,18 +1,5 @@
-# LaTeX sections for mean-payoff games and sharp batch amortization
+# Concurrent game proofs
 
-[Up one level](../README.md) · [Theorem overview](../../../../complexity-overview.pdf)
+[Package](../README.md) · [PDF](../research.pdf) · [TeX source](../research.tex)
 
-These files are parts of the manuscript. Build the main TeX file in the parent package to read them in sequence.
-
-**Study 252** · [PDF](../research.pdf) · [TeX source](../research.tex)
-
-Gives certified stochastic-game approximation and independently sharpens the leading constant for heterogeneous matrix batching.
-
-## Files
-
-- [`dimension_cap.tex`](dimension_cap.tex)
-- [`ergodic_games.tex`](ergodic_games.tex)
-- [`rigidity.tex`](rigidity.tex)
-- [`sharp_constant.tex`](sharp_constant.tex)
-- [`tensor_diagnostics.tex`](tensor_diagnostics.tex)
-- [`verification.tex`](verification.tex)
+[Ergodic games](ergodic_games.tex) develops the recognition procedure, discounted span and pathwise certificate. See the main paper for the extension to opposing invariant sets. For the matrix batch constants and limiting shape proof, read [Study 11 · How far matrix batch costs depart from additivity](../../../../algebra-and-transforms/fourier-algorithms/complexity_results/README.md).

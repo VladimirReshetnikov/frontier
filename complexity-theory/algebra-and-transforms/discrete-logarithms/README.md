@@ -16,3 +16,5 @@ The numbers match the [overview](../../complexity-overview.tex). Follow a title 
 ## Related topics
 
 [Tensors, matrices and data movement](../../tensors/rank-and-data-movement/README.md) · [Computational number theory and lattice algorithms](../computational-number-theory/README.md)
+
+The weighted-incidence and vector-bundle arguments use identical copies of [the interpolation source](binary-logarithms/paper/interpolation.tex). Keep both proof routes. The main algorithm also specifies the exact order of the base. The copies can be compared with the [library checks](../../review_checks.py).

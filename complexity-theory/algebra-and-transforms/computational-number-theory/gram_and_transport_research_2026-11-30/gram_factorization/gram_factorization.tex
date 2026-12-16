@@ -20,10 +20,11 @@
 \newcommand{\disc}{\operatorname{disc}}\newcommand{\poly}{\operatorname{poly}}
 \newcommand{\bits}{\operatorname{bits}}\newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\ellog}[1]{\log_2(#1+2)}
-\title{Recovering every integral Gram realization\\[3pt]
-\large Quantum algorithms at small determinant and codimension}
-\author{Research prepared for Vladimir Reshetnikov}
-\date{November 30, 2026}
+\newcommand{\transpose}{\mathsf T}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Integral Gram factors and sums of squares\\[3pt]
+\large Prescribed codimension, complete recovery and minimum length}
+\author{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -33,29 +34,20 @@ listing every integral matrix $B\in\Z^{(n+c)\times n}$ satisfying
 $B^{\mathsf T}B=G$, modulo signed permutations of its rows. Its running time is
 \[
  (\beta+n+c+\log(1/\varepsilon)+2)^{O(1)}
- 2^{O(\log^2(n+c+2)+\log^2(\Delta+2)+c^3+c^2\log(\Delta+2))},
+ 2^{O(\log^2(n+c+2)+\log^2(\Delta+2)+c^2\log((c+2)(\Delta+2)))},
 \]
 where $\beta$ is the binary input length and the entire list is complete with
 probability at least $1-\varepsilon$. Every reported matrix is valid on every
 run. In particular, polynomial determinant and polylogarithmic codimension
 give quasipolynomial time, with polynomial dependence on entry bit length.
-The only recent algorithmic input is Anthropic's promised recovery algorithm
+The principal algorithmic input is Anthropic's promised recovery algorithm
 for rotations of the standard integral lattice. The new reduction enumerates
 primitive saturations, small-rank complements, and finite discriminant
-gluings, then verifies every recovered standard basis exactly. We prove the
-enumeration bounds, the completeness of the list, and the required height
-control. The accompanying code is an exact small-instance reference checker,
-not an implementation of the quantum subroutine.
+gluings, then verifies every recovered standard basis exactly.
+Every factor without zero rows has at most $n+\Delta-1$ rows.
+We bound the number of classes in terms of $\Delta$ alone and give a
+determinant-parameter algorithm for unrestricted recovery and minimum length.
 \end{abstract}
-
-\paragraph{Status.}
-This is a proved algorithmic deduction under the repository theorem accepted
-in the research request. The proof has received independent mathematical
-review within this session. The extension has not been formalized in Lean,
-and no claim of external refereeing or established literature priority is made.
-The proposed contribution is the explicit determinant--codimension complexity
-bound and complete recovery, not the classical theory of discriminant forms.
-
 \tableofcontents
 
 \section{Problem, result, and significance}
@@ -98,7 +90,7 @@ equivalence class occurs. On every run, its time is bounded by
 \end{equation}
 where all constants are absolute and
 \begin{equation}\label{eq:F}
- F=\log^2(n+c+2)+\log^2(\Delta+2)+c^3+c^2\log(\Delta+2),
+ F=\log^2(n+c+2)+\log^2(\Delta+2)+c^2\log((c+2)(\Delta+2)),
  \qquad \Delta=\det G.
 \end{equation}
 In particular, an empty output on a no-instance is certain. A false negative
@@ -122,8 +114,7 @@ $2^{O_{A,c}(\log^2(n+2))}$.
 \end{corollary}
 
 \begin{proof}
-Substitute the two bounds into \eqref{eq:F}. For fixed $c$, the last two
-terms are $O_c(1+\log(n+2))$; the two logarithmic squares dominate.
+Substitute the two bounds into \eqref{eq:F}. For fixed $c$, the last term is $O_c(1+\log(n+2))$; the two logarithmic squares dominate.
 \end{proof}
 
 The distinction between determinant and coefficient height matters. A
@@ -173,6 +164,16 @@ asymptotic bound. Nothing is assumed about the program's behavior outside
 the promise.
 \end{proof}
 
+\paragraph{A second recognizer.}
+Another input is \texttt{UnitVectorsFromGramTheorem}.
+On every positive definite integral Gram matrix $Q$ it returns $r$ candidates
+that, with probability at least $2/3$, include every norm-one vector up
+to sign, with the same resource bound. Filter by $u^{\mathsf T}Qu=1$ and
+identify opposite signs. Distinct unit directions are orthogonal by
+integrality and strict Cauchy--Schwarz. A standard lattice supplies exactly
+$r$ directions, which give the columns of $U$. Verify the same two
+identities as in Lemma~\ref{lem:recognizer}. This yields the identical
+soundness and success guarantees.
 \paragraph{Amplification.}
 After $t$ independent repetitions on a standard candidate, the probability
 of missing it is at most $3^{-t}$. If at most $N$ candidates will be tested,
@@ -369,49 +370,43 @@ to be guessed in advance.
 
 \section{A finite height bound for all complements}
 
-\begin{lemma}[Small-rank Gram representatives]\label{lem:height}
-Every positive definite integral lattice $K$ of rank $c\geq1$ and
-determinant $d\geq1$ has a Gram matrix $A$ with
+\begin{lemma}[Reduced Gram bound]\label{lem:height}
+Every positive-definite integral lattice of rank $k\geq1$ and determinant $d\leq D$ has a basis with Gram matrix $H$ satisfying
 \begin{equation}\label{eq:height}
- |A_{ij}|\leq M(c,d):=c\,2^c d\quad\hbox{for all }i,j.
+ |H_{ij}|\leq M_k(D):=k^2D.
 \end{equation}
 \end{lemma}
-
 \begin{proof}
-Choose a size-reduced LLL basis $b_1,\ldots,b_c$ with parameter $3/4$
-\cite{lll}. Write $g_i=\|b_i^*\|^2$ for its squared Gram--Schmidt
-lengths. Size reduction gives $|\mu_{ij}|\leq1/2$, and the Lovasz
-condition implies
+We first recall the elementary cube form of Minkowski's bound: a rank-$r$ Euclidean lattice of squared covolume $\delta$ has a nonzero vector of squared norm at most $r\delta^{1/r}$. To see the volume argument, a cube of side $a$ with $a^r$ larger than the covolume contains two distinct points congruent modulo the lattice. This follows by translating its intersections with fundamental domains into one domain and comparing volumes. Their difference is a nonzero lattice vector in $[-a,a]^r$, of squared norm at most $ra^2$. Let $a$ decrease to $\delta^{1/(2r)}$; discreteness gives the non-strict bound.
+
+Construct a basis recursively: at stage $i$, take a shortest nonzero vector in the projection of the lattice perpendicular to the first $i-1$ chosen vectors, and lift it to a lattice vector $b_i$. A shortest projected vector is primitive. Inductively, the chosen prefix is a primitive sublattice and extends to a basis, so the projected image is a lattice and the construction can continue. Size-reduce each lift by the earlier vectors, so its Gram--Schmidt coefficients satisfy $|\mu_{ij}|\leq1/2$. This does not change its projection or the lattice in the next quotient.
+
+Let $u_i=\|b_i^*\|^2$, and let $\Delta_{i-1}$ be the Gram determinant of the prefix $b_1,\ldots,b_{i-1}$, with $\Delta_0=1$. The prefix Gram matrix is integral and positive definite, so $\Delta_{i-1}\geq1$. The projected lattice at stage $i$ has rank $r=k-i+1$ and squared covolume $d/\Delta_{i-1}$, by the Gram--Schmidt determinant formula. The cube bound gives
 \[
- g_{i+1}\geq \tfrac12 g_i.
+ u_i\leq r\left(\frac{d}{\Delta_{i-1}}\right)^{1/r}
+      \leq kD.
 \]
-The product $\prod_{j<i}g_j$ is the determinant of the Gram matrix of
-$b_1,\ldots,b_{i-1}$. It is a positive integer, hence at least one;
-the empty product is one. Consequently,
-\begin{align*}
- d=\prod_{j=1}^c g_j
- &\geq\prod_{j=i}^c g_j\\
- &\geq g_i^{c-i+1}2^{-(c-i)(c-i+1)/2}.
-\end{align*}
-Thus
+Consequently
 \[
- g_i\leq2^{(c-i)/2}d^{1/(c-i+1)}\leq2^{c/2}d.
+ \|b_i\|^2=u_i+\sum_{j<i}\mu_{ij}^{2}u_j
+ \leq kD\left(1+\frac{i-1}{4}\right)\leq k^2D.
 \]
-Using size reduction once more,
-\[
- \|b_i\|^2=g_i+\sum_{j<i}\mu_{ij}^2g_j
- \leq\left(1+\frac{c-1}{4}\right)2^{c/2}d
- \leq c2^cd.
-\]
-Cauchy--Schwarz bounds each off-diagonal Gram entry by the same number.
+Cauchy--Schwarz gives the same bound on every Gram entry.
 \end{proof}
+Taking $k=c$ and $D=d$ gives the bound used below. For the
+small-rank reference computations one may also use an LLL basis
+\cite{lll}. With parameter $3/4$, the squared Gram--Schmidt lengths
+satisfy $u_i\le 2u_{i+1}$ and $u_c\le d$ by the integral prefix
+determinant. Thus $\|b_i\|^2\le 2^{c-i}d+
+\frac d4\sum_{j<i}2^{c-j}\le 2^{c-1}d$. Either bound can be used
+when enumerating a fixed rank.
 
 \begin{corollary}[Complement enumeration]\label{cor:compenum}
 For fixed rank $c\geq1$ and determinant $d$, an exhaustive list of
 Gram representatives, allowing isometric duplicates, can be generated
 within
 \[
- 2^{O(c^3+c^2\log(d+2))}
+ 2^{O(c^2\log((c+2)(d+2)))}
 \]
 times a polynomial in their bit lengths. Enumerate the symmetric integer
 matrices in the box \eqref{eq:height}, and keep exactly the positive
@@ -420,8 +415,8 @@ definite matrices of determinant $d$.
 
 \begin{proof}
 The box contains at most
-$(2c2^cd+1)^{c(c+1)/2}$ matrices. Taking a logarithm gives
-$O(c^3+c^2\log(d+2))$, since $\log(c+1)\leq c+1$.
+$(2c^2d+1)^{c(c+1)/2}$ matrices. Taking a logarithm gives
+$O(c^2\log((c+2)(d+2)))$, since $\log(c+1)\leq c+1$.
 Positive definiteness and the determinant can be checked by exact
 integer or rational elimination. Lemma~\ref{lem:height} supplies
 completeness.
@@ -492,14 +487,14 @@ candidate count makes all the needed recognizer successes simultaneous.
 There are at most $2^{O(\log^2(\Delta+2))}$ saturation tuples.
 For any one of them, $d\leq\Delta$. Complement enumeration contributes
 \[
- 2^{O(c^3+c^2\log(\Delta+2))}.
+ 2^{O(c^2\log((c+2)(\Delta+2)))}.
 \]
 For $P\mathbin\perp K$, the discriminant group has order $d^2$;
 its order-$d$ isotropic subgroups can be found using at most
 $2^{O(\log^2(d+2))}$ tuples. Thus the number of recognizer calls before
 amplification is bounded by
 \begin{equation}\label{eq:candidates}
- N\leq 2^{O(\log^2(\Delta+2)+c^3+c^2\log(\Delta+2))}.
+ N\leq 2^{O(\log^2(\Delta+2)+c^2\log((c+2)(\Delta+2)))}.
 \end{equation}
 All candidate descriptions have bit length polynomial in $\beta+n+c$:
 the complement entries have $O(c+\log(c+1)+\log(\Delta+2))$ bits,
@@ -527,9 +522,73 @@ found within the budget; on the simultaneous success event this is an
 exact negative conclusion. The time has the same form as
 \eqref{eq:time} with $c_0$, up to a polynomial factor.
 
-This does not give a comparable bound for unrestricted extra dimension:
-the $c^3$ term records the cost of enumerating all possible complements.
+\subsection{All nonzero rows, ambiguity and minimum length}
 
+Write $D=\Delta$. For arbitrary row counts we delete zero rows before
+testing equivalence. Thus an integral factor is a representation of
+$x^{\mathsf T}Gx$ as a sum of squares of nonzero integral linear forms,
+up to signs and ordering. Let $\ell(G)$ denote the minimum number of
+forms, or infinity if no factor exists.
+
+\begin{lemma}[Support bound]\label{lem:rows}
+If $B\in\Z^{m\times n}$ has rank $n$ and no zero row, then
+\begin{equation}\label{eq:rowbound}
+ m\leq n+\det(B^{\transpose}B)-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a set $J$ of $n$ linearly independent rows. For each index $i\notin J$, express its nonzero row in the basis of rows indexed by $J$. At least one coefficient is nonzero. Replacing the corresponding basis row by row $i$ produces a nonsingular $n\times n$ minor.
+
+The resulting $m-n$ minors have distinct index sets: each has its own single index outside $J$. Together with the original minor on $J$, at least $m-n+1$ maximal minors are nonzero. Every such minor is an integer with square at least one. Cauchy--Binet now gives
+\[
+ \det(B^{\transpose}B)
+ =\sum_{\substack{I\subseteq[m]\\ |I|=n}}\det(B_I)^2
+ \geq m-n+1.
+\]
+\end{proof}
+
+Consequently, every factorization without zero rows has $n\leq m\leq n+D-1$. This bounds all representations, not just a specially chosen minimal one. The statement is elementary; it is not presented as a new version of Cauchy--Binet.
+
+The bound for arbitrary representations is sharp. For
+$G=\diag(1,\ldots,1,D)$, take $n-1$ coordinate rows and $D$ copies of the final coordinate row. There are $n+D-1$ nonzero rows. This example does \emph{not} assert that the minimum length is $n+D-1$: scalar decompositions of $D$ can use fewer squares.
+
+\begin{theorem}[All representations and minimum length]
+Under either recognition premise of Section~\ref{sec:oracle}, listing all
+classes and finding $\ell(G)$ has time bound
+\[
+ 2^{O(\log^2(n+D+2)+D^2\log(D+2))}
+       \poly(\beta+\log(1/\varepsilon)+2).
+\]
+All factors returned are exact, and the list and minimum are correct
+simultaneously with probability at least $1-\varepsilon$. Independently of
+the algorithmic premise, the number of classes is at most
+\[
+ D^{1+2\lfloor\log_2 D\rfloor}(2D^3+1)^{D(D-1)/2}.
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:rows}, run the bounded search through $c_0=D-1$.
+Delete zero rows and remove duplicates before taking the minimum.
+An empty list yields infinity. Substitution into \eqref{eq:F}
+gives the claimed cost, quasipolynomial in the input length for
+polylogarithmic $D$ and polynomially bounded precision parameter.
+
+For the count one can omit the explicit saturation step. In each
+realization let $K$ be the integral orthogonal complement of the primitive
+closure. Its determinant $d$ is at most $D$ by
+Lemma~\ref{lem:complement}. Enumerate rank-$c$ Gram matrices of determinant
+at most $D$ in the box $|H_{ij}|\le c^2D$, keeping the unique empty
+matrix for $c=0$. There are at most $(2D^3+1)^{D(D-1)/2}$ choices per $c$.
+The ambient lattice is a unimodular overlattice of $L\perp K$, whose
+determinant $Dd$ is at most $D^2$. Its gluing subgroup has order
+$\sqrt{Dd}\le D$. Thus it has a generating tuple of length at most
+$\lfloor\log_2 D\rfloor$, padded by zeros if needed, drawn from a group
+of size at most $D^2$. Each standard completion yields a single class
+because its integral orthonormal bases differ by signed permutations.
+Multiplying these bounds by the $D$ row counts proves the assertion.
+Conversely, for any requested $c$, each class with at most $n+c$ rows
+can be padded by zeros to recover exactly one fixed-size class.
+\end{proof}
 \subsection{Small exact examples}
 
 The following identities illustrate the distinction between same-rank and
@@ -551,7 +610,7 @@ $\Z^2$, which is impossible. It does have a four-row realization,
 \]
 Thus square determinant alone is not a sufficient test.
 
-For $5I_2$, there are two signed-row equivalence classes. Representatives
+For $5I_2$, there are two square signed-row equivalence classes. Representatives
 are
 \[
  B_+=\begin{pmatrix}1&2\\2&-1\end{pmatrix},\qquad
@@ -574,6 +633,43 @@ can make entries arbitrarily large without changing the discriminant
 parameter. This explains why the theorem is more useful than a bounded
 coordinate brute-force search, even when the determinant is small.
 
+\subsection{An arbitrarily ill-conditioned family with determinant two}
+
+For any integer $T$, consider
+\[
+ G_T=\begin{pmatrix}1&T\\T&T^2+2\end{pmatrix},
+ \qquad \det G_T=2.
+\]
+It has the exact representation
+\begin{equation}\label{eq:shear}
+ q_{G_T}(x,y)=(x+Ty)^2+y^2+y^2,
+ \qquad
+ B_T=\begin{pmatrix}1&T\\0&1\\0&1\end{pmatrix}.
+\end{equation}
+A two-row factor would have determinant satisfying $(\det B)^2=2$, impossible over $\Z$. Thus $\ell(G_T)=3$.
+
+There is exactly one factorization class. In any factor the first column has squared norm one, so it has a single nonzero entry, equal to $\pm1$. After row signs and a permutation, this row must be $(1,T)$, by the off-diagonal inner product. Every remaining row is $(0,c_i)$, and $\sum_i c_i^2=2$. Hence precisely two remaining nonzero entries have magnitude one. This family illustrates that coefficient magnitude and geometric conditioning are not the search parameter. The input length still enters the theorem, as it must.
+
+\subsection{A nonprimitive embedding}
+
+For $G=(4)$, the two classes are
+\[
+ 4x^2=(2x)^2
+ \qquad\text{and}\qquad
+ 4x^2=x^2+x^2+x^2+x^2.
+\]
+The first has $n=1,k=0,D=4$ and nonprimitive image $2\Z\subset\Z$. It is recovered by an index-two unimodular overlattice of $L$. A method that required the input embedding to be primitive would miss the minimum.
+
+\subsection{Positive definite does not imply representable}
+
+Let $G_{E_8}$ be the $8\times8$ matrix with diagonal entries two and off-diagonal entries $-1$ on the edges
+\[
+ (1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(3,8),
+\]
+and zero otherwise. This is positive definite, even, and has determinant one; these properties can also be checked directly by exact arithmetic. If it had any integral factor, Lemma~\ref{lem:rows} would force exactly eight nonzero rows. The factor would be unimodular, so $G_{E_8}$ would have an integral vector of norm one, by taking the preimage of a coordinate vector. But every value $x^{\transpose}G_{E_8}x$ is even. Hence no factor exists, with any number of rows.
+
+This example also shows why reaching an integral unimodular completion is not enough: an additional test for isometry to the standard lattice is necessary.
+
 \subsection{Definite intersection forms}
 
 Same-rank embeddings into a standard definite lattice occur in
@@ -586,30 +682,7 @@ obstruction; it does not decide whether a rational homology ball exists,
 and it does not remove the topological hypotheses under which that
 obstruction applies.
 
-\section{What is new, what is reused, and what was checked}
-
-\begin{center}\small
-\begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
-\toprule
-Component & Status in this manuscript\\
-\midrule
-Quasipolynomial recovery for rotations of $\Z^r$ & Imported from the pinned Anthropic theorem.\\[3pt]
-Integral overlattices and discriminant subgroups & Classical; proof included.\\[3pt]
-Primitive complements and normal forms & Classical; the needed determinant and bit bounds are proved or cited.\\[3pt]
-Bounded-height complement enumeration & Elementary LLL consequence, with an explicit bound supplied here.\\[3pt]
-All-class recovery with determinant and codimension bound & The proposed algorithmic extension, proved in Sections 4--7.\\[3pt]
-Priority and breakthrough status & Not established by targeted searches. No external certification is claimed.\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The search covered the source statements, standard Gram-factorization and
-hypercubic-lattice literature, standard-lattice embedding criteria, and
-existing orthogonal-embedding software. It did not locate the exact
-displayed all-class quantum complexity theorem. An absence in such a search
-does not prove novelty. The main research value claimed here is a concrete,
-auditable extension with complete correctness and complexity arguments.
-
+\section{Verification and proof dependencies}
 \paragraph{Verification artifacts.}
 The archive includes an exact small-instance Python implementation and
 verification results. The reference program replaces the quantum recovery
@@ -640,7 +713,7 @@ subgroups, together with the index--determinant identity.
 enumerator with a coverage theorem.
 \item Primitive saturation, the primitive-complement determinant lemma,
 and transport of a distinguished embedded copy of $L$ through basis changes.
-\item The LLL Gram--Schmidt height lemma and a bounded matrix enumerator.
+\item The projected shortest-vector height lemma and a bounded matrix enumerator.
 \item A verified interface returning either an integer orthonormal
 basis or failure, followed by finite union-bound amplification.
 \item Soundness and completeness of the nested enumeration, then the

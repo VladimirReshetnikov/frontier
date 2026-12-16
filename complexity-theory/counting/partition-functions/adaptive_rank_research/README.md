@@ -1,6 +1,6 @@
 # Adaptive rank-sensitive contraction
 
-Start with `paper.pdf` (11 pages). Research note, 2 December 2026.
+Start with `paper.pdf` (12 pages). Research note, 2 December 2026.
 
 ## Results
 

@@ -4,7 +4,7 @@
 
 For strategic behavior choose equilibria and stochastic games. For feasible regions, relaxations and optimization algorithms choose integer, convex and semidefinite optimization.
 
-This area houses **13 packages**. Its topic guides index **16 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section G, for the later studies.
+This area houses **13 packages**. Its topic guides index **16 studies in 14 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section G, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

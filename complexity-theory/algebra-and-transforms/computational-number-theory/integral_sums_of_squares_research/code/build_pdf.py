@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build paper.tex with installed TeX only, including a missing-cache fallback.
+"""Build the integral Gram paper with installed TeX only, including a missing-cache fallback.
 
 Normal TeX Live/MiKTeX installations use their existing pdflatex format and
 font map. An incomplete Debian-style installation can rebuild its format
@@ -28,7 +28,7 @@ def find_tex_file(name: str, env: dict[str, str], fmt: str | None = None) -> str
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("source", nargs="?", type=Path,
-                        default=Path(__file__).resolve().parent.parent / "paper.tex")
+                        default=Path(__file__).resolve().parent / "../../gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.tex")
     args = parser.parse_args()
     source = args.source.resolve()
     if not source.is_file():

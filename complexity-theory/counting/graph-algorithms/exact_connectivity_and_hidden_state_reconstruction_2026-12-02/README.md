@@ -1,5 +1,7 @@
 # Exact connectivity profiles by independence number and Hidden linear systems at the optimal query horizon
 
+[PDF](papers/sharp_matrix_query_realization.pdf) · [TeX source](papers/sharp_matrix_query_realization.tex) · Recover a minimal system at horizon 2r−1. First-column detection in characteristic zero permits one probe of order (q+2)D.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
 **Study 195** · [PDF](papers/exact_component_profiles.pdf) · [TeX source](papers/exact_component_profiles.tex)

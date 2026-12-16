@@ -4,7 +4,7 @@
 
 These plots and diagrams illustrate the estimates in the manuscript. The PDF or TeX below gives their mathematical context.
 
-**Study 180** · [PDF](../paper/coarsening_hierarchy.pdf) · [TeX source](../paper/coarsening_hierarchy.tex)
+**Study 180** · [PDF](../../tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX source](../../tensor_coarsening_hierarchy_2026-12-01/paper.tex)
 
 Short perfect matchings preserve intergroup wire multiplicities. Compare the quantitative hierarchy paper for explicit constants.
 

@@ -4,7 +4,7 @@
 
 Choose the resource the algorithm can use. These papers bound gates, states, queries, polynomial degree, samples and work space.
 
-This area houses **37 packages**. Its topic guides index **42 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section A, for the later studies.
+This area houses **37 packages**. Its topic guides index **42 studies in 39 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section A, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

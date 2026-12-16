@@ -1,24 +1,14 @@
-# Permanent hardness on fixed spectral orbits
+# Permanent hardness on involutions
 
-Research note dated 2026-12-01. Read `paper.pdf` for the complete statements, proofs, source citations, assumptions, and research questions. `paper.tex` is self-contained LaTeX source.
+[Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf) · [PDF](../spectral_permanent_no_exceptions_2026-12-01/paper.pdf) · [TeX source](../spectral_permanent_no_exceptions_2026-12-01/paper.tex)
 
-## Contents
+Study 204 covers [permanent hardness on involutions](../spectral_permanent_no_exceptions_2026-12-01/paper.tex). Orthogonal involutions give a symmetric instance of the two-point spectrum construction.
 
-- `paper.tex`, `paper.pdf`: manuscript (10 pages).
-- `verify.py`, `verification.txt`: exact local gadget identities and a symbolic 4×4 example; high-precision small end-to-end tests.
-- `rational_demo.py`, `rational_verification.txt`: small rational-oracle reduction demonstrations, with exact orthogonality and integer recovery checks. The simulated oracle uses exponential Ryser evaluation, not a claimed efficient permanent algorithm.
+The full argument is part of [Permanent hardness on two-point spectra](../spectral_permanent_no_exceptions_2026-12-01/README.md). This folder holds the supporting material for this part of the paper.
 
-## Build and reproduce
+## Supporting material
 
-```sh
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-python verify.py
-python rational_demo.py
-```
-
-The Python scripts require Python 3, SymPy and mpmath (tested with SymPy 1.14.0 and mpmath 1.3.0). The finite checks supplement the mathematical proofs; they do not establish asymptotic bounds by themselves.
-
-## Assumptions and novelty
-
-The arithmetic results assume the claimed exact and Laurent-border permanent circuit lower bound in Anthropic's `vp-vnp/Statement.lean`, as requested. The rational #P-hardness reduction is independent of that assumption. The OpenAI, ProveIt and AxiomMath repositories were inspected through their catalogues/readmes; only the Anthropic theorem is a logical dependency. Some subsequent detailed ProveIt file requests returned 404. No comprehensive priority review or completed Lean formalization is claimed. Grier–Schaeffer's earlier hardness result for generic orthogonal permanents is acknowledged. The stronger fixed-spectrum claims are candidate research contributions, not certified historical firsts.
+- [rational_demo.py](rational_demo.py)
+- [rational_verification.txt](rational_verification.txt)
+- [verification.txt](verification.txt)
+- [verify.py](verify.py) · Finite verification program

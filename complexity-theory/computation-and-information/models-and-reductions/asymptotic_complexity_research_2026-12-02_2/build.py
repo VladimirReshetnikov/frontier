@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build all three papers and the combined research report."""
+"""Build the three papers and local research overview."""
 from pathlib import Path
 import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-PAPERS = ("serial_memory_space.tex", "tensor_contraction.tex", "smoothness_separation.tex")
+PAPERS = ("tensor_contraction.tex", "smoothness_separation.tex")
 
 
 def compile_tex(source: Path) -> None:
@@ -20,6 +20,7 @@ def compile_tex(source: Path) -> None:
 
 
 def main() -> None:
+    compile_tex((ROOT / "../random_access_space_2026-12-02/paper.tex").resolve())
     for name in PAPERS:
         compile_tex(ROOT / "papers" / name)
     compile_tex(ROOT / "asymptotic_complexity_research.tex")

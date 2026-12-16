@@ -4,7 +4,7 @@
 
 A rank problem asks how to represent a tensor. Contraction evaluates a network, conversion compares resources, and coarsening groups parties before making that comparison.
 
-This area houses **35 packages**. Its topic guides index **39 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section D, for the later studies.
+This area houses **35 packages**. Its topic guides index **39 studies in 38 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section D, for the later studies.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

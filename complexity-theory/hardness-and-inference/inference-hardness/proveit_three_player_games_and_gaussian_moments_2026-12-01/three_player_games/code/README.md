@@ -8,7 +8,7 @@ The programs implement the examples or finite checks for this study. Consult the
 
 Positive quadrature and parity filters keep all lower joint moments Gaussian while the normalizer and one higher moment encode the permanent.
 
-**Study 255** · [PDF](../three_player_games.pdf) · [TeX source](../three_player_games.tex)
+**Study 255** · [PDF](../../../../../games-and-optimization/games/three_player_equilibrium/paper.pdf) · [TeX source](../../../../../games-and-optimization/games/three_player_equilibrium/paper.tex)
 
 Cubic stationary equations encode rational feasibility in anonymous team games, yielding a conditional undecidability threshold at three players.
 

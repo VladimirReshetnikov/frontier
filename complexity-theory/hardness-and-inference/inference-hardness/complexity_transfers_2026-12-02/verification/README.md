@@ -8,7 +8,7 @@ These files document finite instances and computational checks. See the paper fo
 
 Local Taylor inversion transfers permanent hardness to assignment marginals and maximum entropy despite a well-conditioned inverse Jacobian.
 
-**Study 189** · [PDF](../linear_hash_connectivity.pdf) · [TeX source](../linear_hash_connectivity.tex)
+**Study 189** · [PDF](../../../../counting/graph-algorithms/connectivity_complexity_breakthrough/paper.pdf) · [TeX source](../../../../counting/graph-algorithms/connectivity_complexity_breakthrough/paper.tex)
 
 Circuit hashing and singleton isolation improve the connected-set exponent. This companion to the connectivity-gates result emphasizes sampling and explicit time limits.
 

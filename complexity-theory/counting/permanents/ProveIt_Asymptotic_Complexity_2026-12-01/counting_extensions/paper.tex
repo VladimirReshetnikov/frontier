@@ -22,13 +22,14 @@
 \newcommand{\poly}{\operatorname{poly}}
 \newcommand{\1}{\mathbf 1}
 \title{All-Length Simple Paths and Exact Sampling\\in Sparse-Plus-Low-Rank Matrices}
-\author{A research extension of the ProveIt theorem collection}
-\date{December 1, 2026}
+\author{}
+\date{}
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 \begin{abstract}
-Assume the signed routing contraction theorem in the ProveIt Hamiltonian
-feedback-rank package. We extend its exact Hamiltonian-cycle algorithm to
+We use a signed routing contraction and a complementary exterior
+message algorithm to compute
 the complete length distribution of simple directed cycles through a
 specified vertex and of all simple directed paths. If
 $A=S+UV^{\mathsf T}\in\Q^{n\times n}$, the low-rank factors have $r$
@@ -38,6 +39,9 @@ edge number $\beta$, the deterministic bit complexity is
  (L+1)^{O(1)}2^{O(\beta/\sqrt{\log_2(\beta+2)})}
  \binom{n+r}{r}^{O(1)}.
 \]
+For these profiles the clique-contraction premise also gives the
+same bound with the largest block cycle rank in place of $\beta$.
+
 The same bound supports exact weighted sampling in expected time, and
 deterministic ranking and unranking for zero-one instances, including
 specified lengths and mandatory vertices. A path-cover contraction
@@ -168,19 +172,11 @@ $2^{O(\beta+r+1)}$ times polynomial work; the factor $2^{O(r)}$ is absorbed
 by $\DD(n,r)^{O(1)}$. Every other step below is unconditional.
 \end{proof}
 
-\subsection{Precisely which catalog result is accepted}
-The source is \emph{Exact Hamiltonian-cycle sums with a low-rank part and
-few feedback edges}, at the pinned ProveIt revision
-\begin{center}\small\ttfamily
-56e6db45775ae9f89aa70c3a2a6f68da11a805c8.
-\end{center}
-Its Lemma \texttt{lem:solver}, ``Signed routing contraction,'' together
-with its specified network interface, is the only nonclassical
-algorithmic premise used here \cite{feedback}. Its origin is the uniform
-clique-contraction input stated in that paper. The repository's web
-catalog separately records the uniform counting results from the
-Anthropic ETH development \cite{webcount}; we do not replace the stronger
-routing interface by the weaker statement that ETH is false.
+\subsection{The signed routing premise}
+We use the signed routing contraction lemma of \cite{feedback},
+proved there under an explicit uniform clique-contraction premise.
+The network interface is recorded here. The input is stronger than
+the failure of ETH alone, see also \cite{webcount}.
 
 \begin{definition}[Accepted signed routing interface]\label{def:input}
 A signed routing network has an undirected multigraph with $m$ bonds,
@@ -204,9 +200,7 @@ evaluators, and weights have total binary description length $L'$.
 Here local evaluators are concrete finite-state formulas and are
 uniformly polynomial-time; their degrees and polynomial exponents do
 not depend on the instance. We prove below that the new inactive state
-fits precisely this interface. We accept the source theorem as requested,
-without asserting that its backend has been reimplemented or its Lean
-proof independently rebuilt.
+fits precisely this interface.
 
 \section{An all-length determinant--permanent identity}
 
@@ -495,6 +489,56 @@ Finally
 is polynomial in the dimensions. This proves both parts of
 Theorem~\ref{thm:profiles} with the stated common bound.
 
+\section{An alternative bound by the largest block}
+\begin{theorem}\label{thm:local-length}
+Let $b_*$ be the maximum cycle rank of an edge block of $G_S$,
+with bridges of rank zero and empty maximum zero.
+For both coefficient vectors in Theorem~\ref{thm:profiles} the
+bound holds with $b_*$ in place of $\beta$ under the uniform clique
+premise of \cite{feedback}. Unconditionally the corresponding
+structural factor is $2^{O(b_*)}$.
+\end{theorem}
+\begin{proof}
+Use the masked exterior reduction and block solver of \cite{feedback}
+at each interpolation point, with the following local change. Write
+$D=UV^{\mathsf T}$ and use the inactive weights of
+Lemma~\ref{lem:filter}. In the red part, when neither sparse
+incidence at $i$ has been used, replace the product of the two
+monomer weights by
+\[
+       (U_{i,*}x)(V_{i,*}y)+d_i .
+\]
+Keep the same exterior row--column pair at a red vertex. Other red
+states and all blue factors are unchanged. The added summand fills
+both red ports without contributing either dense linear form.
+Consequently the factorial completion acts only on the active
+unmatched ports. Expanding the added choices gives exactly the
+permanent with inactive diagonal, while the blue determinant is
+unchanged. In particular there is no extra inactive option at a
+vertex having a selected sparse incidence. The rank-minor masks,
+signs, boundary capacities and degrees of the interpolation polynomial
+are unchanged. The new local weights still have polynomial bit length.
+
+For clarity, scale all original arcs by $z$ by scaling $S$ and $U$,
+leaving $d_i$ unchanged. The block solver erases the sparse diagonal.
+By Lemma~\ref{lem:filter} all actual loops away from $o$ cancel.
+The missing term at $o$ is precisely
+$z S_{oo}\prod_{i\ne o}d_i$, since the dense diagonal was retained.
+Restore it after the contraction. With $d_o=0$ the empty term vanishes.
+Evaluation at $n+1$ distinct positive integers and ordinary rational
+interpolation now recover the entire vector. The order-one case can
+be evaluated directly.
+
+For paths use the isolated dummy root of the preceding construction.
+Scale only the original rows. A length-$k$ vertex sequence then has
+factor $z^k$. The two endpoint vectors add at most two to the rank
+width, hence only the polynomial factor already computed above.
+The sparse block parameter is unchanged.
+\end{proof}
+This bound concerns complete profiles. The separate conditioning
+argument below uses the total feedback number: contracting paths
+can change the block decomposition.
+
 \section{Path-cover contraction and the feedback bound}
 
 Let $\mathcal P$ be pairwise vertex-disjoint directed paths, allowing
@@ -667,23 +711,11 @@ original lexicographic order, rather than an order depending on the
 implementation's object names. This completes the proof of
 Theorem~\ref{thm:sampling}.
 
-\section{What is new here, and verification limits}
-
-The catalog source already proves the Hamiltonian count, weighted
-Hamiltonian path sums, and all edge participation weights. We do not
-relabel those as new. It explicitly declines to infer exact uniform
-sampling from its marginals because parameter stability under repeated
-conditioning was not proved there. The prefix contraction and the
-feedback bound above supply that missing stability argument. The
-all-length filter and its inactive state additionally obtain the whole
-simple-path and rooted simple-cycle length profiles without enumerating
-vertex subsets.
-
-These are proved consequences of an accepted source interface. Global
-priority and the adjective ``breakthrough'' are not established by this
-note. The local finite-state extension, algebraic identities and
-parameter estimates are provided so their substance can be checked
-independently of such a label. No claim of Lean verification is made.
+\section{Scope and finite checks}
+The inactive-state extension gives full rooted-cycle and path lengths.
+The explicit route construction and the block argument have different
+structural guarantees. For prefixes and forced path covers the proof
+uses the separate feedback estimate above.
 
 The accompanying standard-library Python checker independently enumerates
 small weighted directed cycles and compares the new formulas. Its
@@ -711,12 +743,7 @@ finite regression checks of the reductions. They do not establish the
 asymptotic bound, audit the imported theorem, or implement its fast solver.
 
 \begin{thebibliography}{9}
-\bibitem{feedback}
-ProveIt research package,
-\emph{Exact Hamiltonian-cycle sums with a low-rank part and few feedback
-edges}, December 1, 2026. In particular the cycle filter, rank expansion,
-and Lemma \texttt{lem:solver}.
-\url{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/hamiltonian_feedback_rank_2026-12-01/main.tex}.
+\bibitem{feedback} \emph{Block-local subexponential Hamiltonian counting}. Companion paper, sections on the rank reduction, signed routing contraction and block solver.
 \bibitem{webcount}
 ProveIt web catalog,
 \emph{A3. A subexponential algorithm for k-CNF counting: statements}.

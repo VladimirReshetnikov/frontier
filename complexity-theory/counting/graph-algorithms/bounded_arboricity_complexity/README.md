@@ -1,12 +1,13 @@
 # Subexponential vertex deletion to bounded arboricity
 
-Research note, 2 December 2026. Start with `paper.pdf` (10 pages).
+Research note, 2 December 2026. Start with `paper.pdf` (11 pages).
 
 ## Results
 
 Under OpenAI's catalogued Boolean tensor-contraction theorem, the paper proves:
 
 - Deterministic polynomial-space vertex-subexponential algorithms for minimum vertex deletion to any fixed arboricity or pseudoarboricity bound on arbitrary simple graphs; exact histograms of ordered forest decompositions and bounded-outdegree orientations.
+- Exact unweighted induced-pseudoforest counts by size with no cap on the number of cycles.
 - Exact unweighted induced-pseudoforest counts by size and a prescribed number of unicyclic components, even for every number up to `2^((log n)^(1/12))` at once, with an explicit uniform subexponential exponent.
 - Exact sparse-tail induced-edge histograms, with vertex pins and optional local degree lists.
 
@@ -24,4 +25,4 @@ Run `sha256sum -c SHA256SUMS` before rebuilding. Run `python3 verify.py` to repr
 
 ## Status
 
-The upstream theorem is assumed as requested. The new reductions are proved in the manuscript, not formally verified in Lean or Rocq. Wu and Wang (arXiv:2611.02548) already obtained exact induced-forest counts with a stronger exponent; no novelty claim is made for that case or the general signed forest/high-degree branching ideas. Novelty is a candidate, not a worldwide-priority certification. The certificate histograms for arboricity are not unweighted counts of retained vertex sets; the paper does not solve unrestricted unweighted pseudoforest counting. No repository was modified.
+The upstream theorem is assumed as requested. The new reductions are proved in the manuscript, not formally verified in Lean or Rocq. Wu and Wang (arXiv:2611.02548) already obtained exact induced-forest counts with a stronger exponent; no novelty claim is made for that case or the general signed forest/high-degree branching ideas. Novelty is a candidate, not a worldwide-priority certification. The certificate histograms for arboricity count decompositions. The undirected root-cycle formula counts induced pseudoforests without a cycle cap, and the canonical-root refinement distinguishes a prescribed number of unicyclic components.

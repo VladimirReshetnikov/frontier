@@ -14,7 +14,7 @@ for every fixed positive epsilon, over **every field**, for disjoint subset conv
 
 Compared with the standard `O(n^2 2^n)` arithmetic constructions, the saving is `n^(1/2-epsilon)` for any fixed epsilon below one half. The exponential base remains two.
 
-A companion theorem determines the logarithmic circuit exponent of Boolean-lattice zeta/Möbius transforms and union/intersection convolution: it is **exactly 1/2 in characteristic other than two**. The transform lower bound holds uniformly under arbitrary batching; the zeta bound also survives binary linear feedback, corrections of fixed positive fractional rank, and Zariski border limits.
+A companion theorem determines the logarithmic circuit exponent of Boolean-lattice zeta/Möbius transforms and union/intersection convolution: it is **exactly 1/2 over every field**. The transform lower bound holds uniformly under arbitrary batching; the zeta bound also survives binary linear feedback, corrections of fixed positive fractional rank, and Zariski border limits.
 
 ## Read first
 
@@ -26,7 +26,9 @@ A companion theorem determines the logarithmic circuit exponent of Boolean-latti
 
 ## What is proved and what is assumed
 
-The only substantive imported results are four explicitly stated parts of *The logarithmic exponent of finite Fourier transforms*, listed in ProveIt web catalog item 379.4:
+The all-field zeta lower bound uses the [binary-kernel theorem of Study 84](../binary_kernel_complexity/paper.tex) under its spectral-plane and finite-Fourier premises. The robust direct-sum form handles feedback and small fractional-rank errors. Differentiating the Bell and inverse Bell maps transfers the batched lower bound to both transforms. The Walsh argument provides another route outside characteristic two.
+
+The other inputs are four explicitly stated parts of *The logarithmic exponent of finite Fourier transforms*, listed in ProveIt web catalog item 379.4:
 
 1. Fast tensor products of invertible triangular Toeplitz matrices.
 2. Fast formal univariate polynomial multiplication.

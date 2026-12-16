@@ -1,5 +1,7 @@
 # Exact parametric stochastic games with polynomial delay
 
+[PDF](parametric_games.pdf) · [TeX source](parametric_games.tex) · Discounted approximation with rational reconstruction suffices for polynomial delay in the turn-based case.
+
 Research note, December 1, 2026.
 
 ## Main contribution

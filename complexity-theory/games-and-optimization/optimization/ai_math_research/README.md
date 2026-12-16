@@ -1,5 +1,7 @@
 # Graver norms and normalized determinants and List recovery of integral lattice isometries
 
+[PDF](determinant_bounds.pdf) · [TeX source](determinant_bounds.tex) · Cyclic Steinitz runs sharpen LP proximity using the actual number of fractional coordinates.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
 **Study 260** · [PDF](determinant_bounds.pdf) · [TeX source](determinant_bounds.tex)

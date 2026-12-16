@@ -4,7 +4,7 @@
 
 The programs implement the examples or finite checks for this study. Consult the package instructions for inputs and dependencies.
 
-**Study 55** · [PDF](../papers/serial_memory_space.pdf) · [TeX source](../papers/serial_memory_space.tex)
+**Study 55** · [PDF](../../random_access_space_2026-12-02/paper.pdf) · [TeX source](../../random_access_space_2026-12-02/paper.tex)
 
 Serial replay bounds the work space of a RAM simulation, including data-dependent addresses.
 

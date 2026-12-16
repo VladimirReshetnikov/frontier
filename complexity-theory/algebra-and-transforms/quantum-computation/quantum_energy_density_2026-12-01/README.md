@@ -1,5 +1,7 @@
 # Quantum energy density from exact counting
 
+[PDF](quantum_energy_density.pdf) · [TeX source](quantum_energy_density.tex) · A joint commutator expansion controls the logarithm of a symmetric product at growing degree.
+
 [Topic](../README.md) · [Theorem overview](../../../complexity-overview.pdf)
 
 **Study 103** · [PDF](quantum_energy_density.pdf) · [TeX source](quantum_energy_density.tex)

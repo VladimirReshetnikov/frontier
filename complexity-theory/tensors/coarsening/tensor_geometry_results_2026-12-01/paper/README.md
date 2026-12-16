@@ -2,7 +2,7 @@
 
 [Up one level](../README.md) · [Theorem overview](../../../../complexity-overview.pdf)
 
-**Study 180** · [PDF](coarsening_hierarchy.pdf) · [TeX source](coarsening_hierarchy.tex)
+**Study 180** · [PDF](../../tensor_coarsening_hierarchy_2026-12-01/paper.pdf) · [TeX source](../../tensor_coarsening_hierarchy_2026-12-01/paper.tex)
 
 Short perfect matchings preserve intergroup wire multiplicities. Compare the quantitative hierarchy paper for explicit constants.
 

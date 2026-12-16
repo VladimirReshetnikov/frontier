@@ -1,5 +1,7 @@
 # Three conditional advances in asymptotic complexity
 
+[PDF](papers/quantum_degree_removal.pdf) · [TeX source](papers/quantum_degree_removal.tex) · Sparse two-local energy approximation uses an existential deletion argument and a variable-degree trace calculation.
+
 Prepared for Vladimir Reshetnikov — December 2, 2026.
 
 This archive contains three complete research manuscripts derived from the
@@ -14,7 +16,7 @@ proof architecture, interpretation and scope.
 
 | Manuscript | Main conclusion |
 |---|---|
-| [quantum_degree_removal.pdf](papers/quantum_degree_removal.pdf) | Removes the maximum-degree restriction for subexponential approximation of sparse two-local quantum ground energies. For fixed C and epsilon, the deterministic bit time is polynomial in the input length times exp(O(n log log log n / log log n)). Includes a weighted dense corollary. |
+| [quantum_degree_removal.pdf](papers/quantum_degree_removal.pdf) | Removes the maximum-degree restriction for subexponential approximation of sparse two-local quantum ground energies. For fixed C and epsilon, the deterministic bit time is polynomial in the input length times 2^(O(n sqrt(log log n) / (log n)^(1/4))). Includes a weighted dense corollary. |
 | [scalar_coefficients.pdf](papers/scalar_coefficients.pdf) | One cubic coefficient has optimal logarithmic exponent 1/2 outside characteristics 2 and 3, linear complexity in characteristic 2, and constant complexity in characteristic 3. Establishes a broader quadratic threshold, including regular implicit computation. |
 | [local_algebras.pdf](papers/local_algebras.pdf) | Explicit commutative local algebras have multiplication exponent 9/8 in their dimension. In characteristic 2, an easy and a hard algebra on the same coordinate space have identical one-element functional calculus. |
 

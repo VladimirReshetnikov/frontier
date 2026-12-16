@@ -18,8 +18,8 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 
 ## Other papers in these packages
 
-- [Study 189 · Linear hashing for connected subsets](complexity_transfers_2026-12-02/linear_hash_connectivity.pdf) in [Graph algorithms and exact counting](../../counting/graph-algorithms/README.md)
-- [Study 255 · Rational symmetric equilibria with three players](proveit_three_player_games_and_gaussian_moments_2026-12-01/three_player_games/three_player_games.pdf) in [Equilibria and stochastic games](../../games-and-optimization/games/README.md)
+- [Study 189 · Linear hashing for connected subsets](../../counting/graph-algorithms/connectivity_complexity_breakthrough/paper.pdf) in [Graph algorithms and exact counting](../../counting/graph-algorithms/README.md)
+- [Study 255 · Rational symmetric equilibria with three players](../../games-and-optimization/games/three_player_equilibrium/paper.pdf) in [Equilibria and stochastic games](../../games-and-optimization/games/README.md)
 - [Study 263 · Rational orthogonal dimension with local realizations](local_probabilities_and_rational_rank/orthogonality/rational_orthogonal_rank.pdf) in [Integer, convex and semidefinite optimization](../../games-and-optimization/optimization/README.md)
 
 ## Related topics

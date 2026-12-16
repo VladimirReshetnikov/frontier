@@ -2,15 +2,38 @@
 
 [Library](../README.md) · [Source archive dates](../REGISTRY.md) · [Overview PDF](complexity-overview.pdf) · [Overview LaTeX source](complexity-overview.tex)
 
-The overview covers **263 main papers in 242 packages across 7 areas and 34 topics** and a vector-bundle supplement. Each numbered entry links to a manuscript and identifies its hypotheses. Part IV traces the external inputs from OpenAI, Anthropic and Hexagon. The statements are research claims. The [finite checks](research_checks.py) verify selected identities and boundary cases, including the interval for the binary wreath exponent.
+The overview covers **263 studies in 246 main papers from 242 packages across 7 areas and 34 topics** and a vector-bundle supplement. Each numbered entry links to its manuscript and states the hypotheses. Several entries may point to different results in the same paper. The package guides also locate the corresponding code and examples. Part IV traces the external inputs from OpenAI, Anthropic and Hexagon. The statements are research claims. The [finite checks](research_checks.py) verify selected identities and boundary cases, including the interval for the binary wreath exponent.
+
+The [additional finite checks](review_checks.py) exercise colored paths, relation encodings, the exceptional transvection, matching marginals and compressed probes. Run them with a standard Python 3.10 or newer interpreter. These checks cover examples and boundary cases.
+
+## Shared manuscripts
+
+Several study numbers can lead to the same theorem sequence. Select the entry for the question of interest.
+
+- [Space simulation by paging and replay](computation-and-information/models-and-reductions/random_access_space_2026-12-02/README.md) · studies 55, 56
+- [Sign-rank of finite projective incidence](computation-and-information/sign-rank/projective_signrank_2026-12-02/README.md) · studies 58, 59
+- [Inverse Fisher geometry of population recovery](computation-and-information/population-recovery/inverse_fisher_population_recovery_2026-12-03/README.md) · studies 68, 69
+- [Integral Gram factors and minimum length](algebra-and-transforms/computational-number-theory/gram_and_transport_research_2026-11-30/README.md) · studies 76, 77
+- [Incidence products on product posets](algebra-and-transforms/algebra-multiplication/incidence_complexity/README.md) · studies 90, 91
+- [Path algebra bounds from instance structure](algebra-and-transforms/algebra-multiplication/path_algebra_instance_law/README.md) · studies 93, 94
+- [Bottleneck paths, equality and dynamic inversion](matrices/matrix-algorithms/matrix_speedups_extended/README.md) · studies 107, 108
+- [Affine defect on arbitrary spectra](matrices/matrix-functions/affine_defect_arbitrary_spectra/README.md) · studies 131, 132
+- [Grouping tests for growing numbers of parties](tensors/coarsening/tensor_coarsening_hierarchy_2026-12-01/README.md) · studies 179, 180
+- [Counting with connectivity gates](counting/graph-algorithms/connectivity_complexity_breakthrough/README.md) · studies 187, 188, 189
+- [Hamiltonian counting by block rank](counting/permanents/block_local_hamiltonian_2026-12-02/README.md) · studies 199, 200, 201
+- [Permanent hardness on two-point spectra](counting/permanents/spectral_permanent_no_exceptions_2026-12-01/README.md) · studies 204, 205
+- [Global constraints in Pfaffian networks](counting/integer-counting/pfaffian_monoid_complexity/README.md) · studies 213, 215
+- [Cubic team games and rational equilibrium](games-and-optimization/games/three_player_equilibrium/README.md) · studies 249, 250, 255
+
+The two matrix-budget constants, their shape laws and the numerical checks in study 252 are discussed in [Study 11 · How far matrix batch costs depart from additivity](algebra-and-transforms/fourier-algorithms/complexity_results/README.md). The game paper gives the certificate construction.
 
 ## Find a paper by problem
 
 The first three parts of the overview cover studies 01–38. Part IV explains the external results. Part V covers studies 39–263. A paper stays with its supporting files even when a package spans several topics. The links below follow each paper’s main problem.
 
-Choose an area for a guided reading list, or go straight to a topic. Package counts use the folder that holds the files. Paper counts follow the question studied, including papers in shared packages.
+Choose an area for a guided reading list, or go straight to a topic. Package counts use the folder that holds the files. Study counts follow the question studied, including studies in shared packages.
 
-| Area | Packages | Papers | Direct topic links |
+| Area | Packages | Studies | Direct topic links |
 | --- | ---: | ---: | --- |
 | [Computation and information](computation-and-information/README.md) | 37 | 42 | [Boolean and arithmetic circuits](computation-and-information/circuits/README.md) · [Counting and lower bounds for dense circuits](computation-and-information/cnf-counting/README.md) · [Automata, search and proof systems](computation-and-information/models-and-reductions/README.md) · [Sign-rank of projective incidence](computation-and-information/sign-rank/README.md) · [Queries, testing and Boolean degree](computation-and-information/query-complexity/README.md) · [Channel inference and population recovery](computation-and-information/population-recovery/README.md) |
 | [Algebra and transforms](algebra-and-transforms/README.md) | 39 | 44 | [Computational number theory and lattice algorithms](algebra-and-transforms/computational-number-theory/README.md) · [Discrete logarithms](algebra-and-transforms/discrete-logarithms/README.md) · [Algorithms for ordinal arithmetic](algebra-and-transforms/ordinal-arithmetic/README.md) · [Fourier algorithms and convolution](algebra-and-transforms/fourier-algorithms/README.md) · [Algebra multiplication and quivers](algebra-and-transforms/algebra-multiplication/README.md) · [Quantum simulation and observables](algebra-and-transforms/quantum-computation/README.md) |
@@ -48,7 +71,7 @@ Choose the class that must remain after vertex deletion. For paths and tours, di
 
 ### 31–33 · [Automata, search and proof systems](computation-and-information/models-and-reductions/README.md)
 
-Check the available information first. The papers distinguish a faithful alphabet encoding, explicit circuits, a violated constraint and a single message in an interactive proof.
+Check the available information first. The papers distinguish a syntax-checked alphabet encoding, explicit circuits, a violated constraint and a single message in an interactive proof.
 
 ### 34–35 · [Discrete logarithms](algebra-and-transforms/discrete-logarithms/README.md)
 
