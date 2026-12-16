@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-The cached schedule gives time coefficient 37.592 and space coefficient 33.624. Updating only the affected matching products preserves each deterministic labeling decision. Start with Theorems 1.1 and 6.1.
+Incremental matching potentials admit arbitrary vertex orders with O(MQ+VQ) rational operations after initialization. The paper also analyzes multistage caching.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
@@ -20,3 +20,6 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 - **Source files**  [build_report.sh](build_report.sh) · [run_checks.py](run_checks.py)
 - **Inventory and checksums**  [MANIFEST.sha256](MANIFEST.sha256)
 - **Notes and documentation**  [README.txt](README.txt)
+
+
+See [interleaved_matching.py](code/interleaved_matching.py) for an independent finite check of the interleaved matching updates.

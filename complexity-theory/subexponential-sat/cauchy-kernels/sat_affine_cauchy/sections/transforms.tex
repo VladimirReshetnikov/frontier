@@ -69,7 +69,7 @@ In particular,
 \begin{equation}\label{eq:guards}
  H+\kappa\le2B+i,\qquad H+2\kappa\le2B+2i.
 \end{equation}
-The implementation uses the exact valuations, not merely these upper bounds.
+The implementation uses the exact valuations.
 
 \subsection{Synthesis by a rational Newton product tree}
 For a consecutive interval $I=[l,r)$ define
@@ -100,17 +100,17 @@ part of the denominator, and reduce modulo $2^p$. The guard leaves at
 least $p$ correct bits. All unit inverses can be obtained by one batch
 inverse and linear multiplication work.
 
-\subsection{The transpose requires a separate guard}
+\subsection{The transpose uses the same guard}
 It would be invalid simply to transpose an algorithm that contains
 divisions by powers of two. We instead derive a division-free linear
 map and justify its final divisions directly.
 
-Put $P=p+H+\kappa$. First build and evaluate $D_B$ at precision
-$P_{\rm high}=p+H+2\kappa$. Its normalized units
-$u_j=D_B(x_j)/2^{\kappa_j}$ are then known modulo $2^P$.
-Batch-invert them and set
+Put $P=p+H+\kappa$. Build and evaluate $D_B$ at precision $P$.
+Its normalized units $u_j=D_B(x_j)/2^{\kappa_j}$ are known modulo
+$2^p$. Batch-invert them at that precision, choose arbitrary lifts
+$\widehat u_j^{-1}$ of the inverse residues and set
 \[
- w_j=2^{\kappa-\kappa_j}u_j^{-1}v_j\pmod{2^P}.
+ w_j=2^{\kappa-\kappa_j}\widehat u_j^{-1}v_j\pmod{2^P}.
 \]
 For $N_b(X)=\prod_{0\le h<b}(X-z_h)\prod_{b<h<B}(T+X-z_h)$, compute
 $q_b=\sum_jN_b(x_j)w_j$ as follows. First obtain the first $B$ moments
@@ -134,11 +134,17 @@ are the $q_b$. Finally,
 \begin{equation}\label{eq:transposefinal}
  (F^{\mathsf T}v)_b=\frac{Tq_b}{2^{\kappa+E_b}}\pmod{2^p}.
 \end{equation}
-The numerator is divisible by the displayed power because $F$ is
-integral. Since $E_b\le H$, the core precision $P$ leaves at least $p$
-bits. The higher precision for denominator preparation is essential:
-normalizing a denominator first consumes $\kappa_j$ bits before its
-unit inverse is used at precision $P$.
+To justify the precision, observe the exact entrywise identity
+\[
+  2^{\kappa-\kappa_j} T N_b(x_j)
+    = 2^{\kappa+E_b} u_j F_{jb}.
+\]
+The right side is divisible by $2^{\kappa+E_b}$ even before
+summation, because $F_{jb}$ is integral. Thus an error in an inverse
+of order $2^p$ perturbs its individual contribution to $Tq_b$ by a
+multiple of $2^{p+\kappa+E_b}$. This proves both the divisibility and
+the independence of the lifts after the final division. The tree's
+own arithmetic at $P$ also leaves $p$ bits, since $E_b\le H$.
 
 \begin{theorem}[Fast guarded feature application]\label{thm:transform}
 Let $m=B+|J|$. Both synthesis and the transposed source-form map can be
@@ -149,8 +155,7 @@ computed without a dense feature table in
 arithmetic cost, plus linear unit arithmetic and a batch inverse, where
 $\mathsf M_{\mathcal A}$ is polynomial-multiplication cost over the actual
 coefficient algebra. A stored product tree uses $O(m\log(m+2))$
-coefficient storage. The required precisions are respectively
-$p+H+\kappa$ and $p+H+2\kappa$ for synthesis and transpose preparation.
+coefficient storage. One precision $p+H+\kappa$ suffices for either direction, including preparation.
 \end{theorem}
 \begin{proof}
 The preceding identities prove correctness. At each balanced-tree level
@@ -183,26 +188,60 @@ $D_j/D_{j-b-1}$, and $E_b=b+f_b$.
 \begin{theorem}[One-convolution source forms]\label{thm:oneconv}
 For all $N$ modes and ports at $i=0$, either $Fc$ or $F^{\mathsf T}v$
 is computable with one polynomial convolution, $O(N)$ preparation,
-and one batch inverse at precision $p+2f_{N-1}$.
+and one batch inverse at precision $p+\log_2 N$. For $N\le2$,
+precision $p$ suffices.
 \end{theorem}
 \begin{proof}
-Set $K=f_{N-1}$ and $V_t=2^{K-f_t}v_t$ at that precision.
-For synthesis convolve $V$ with
-$c'_b=c_b\epsilon^bT2^{K-f_b}$. Multiply coefficient $j$ by $u_j$ and
-divide by $2^{2K-f_j}$; equation~\eqref{eq:toeplitz} gives $(Fc)_j$.
-For the transpose correlate $V$ with $a_j=v^{\rm input}_j2^{f_j}u_j$.
-At index $b$, multiply by $\epsilon^bT$ and divide by $2^{K+f_b}$.
-Again \eqref{eq:toeplitz} gives exactly the desired answer. One reversed
-polynomial product yields all correlations. Each division is exact and
-consumes at most $2K$ bits. The odd parts $o_j$ and products $D_j$ are
-prepared by recurrence and batch inversion in linear work.
+Put $d_j=\pc(j)$, $k=\log_2 N$ and write $t=j-b$.
+The linear parts of the factorial valuations cancel:
+\[
+ f_j-f_b-f_t=d_b+d_t-d_j\ge0.
+\]
+Since $N$ is a power of two, $\max_{j<N}d_j=k$. Set
+$V_t=2^{d_t}v_t$. For synthesis convolve $V$ with
+$c'_b=c_b\epsilon^b T2^{d_b}$. Multiply coefficient $j$ by $u_j$
+and divide by $2^{d_j}$. For the transpose correlate $V$ with
+$a_j=v^{\rm input}_j2^{k-d_j}u_j$. At $b$ multiply this correlation
+by $\epsilon^b T$ and divide by $2^{k-d_b}$. The correlation
+$\sum_{j\ge b}a_jV_{j-b}$ is coefficient $N-1-b$ in the product
+of the reversed input with $V$, with missing trailing coefficients
+read as zero. Both divisions are exact term by term and consume
+at most $k$ bits. The odd parts $o_j$ and products $D_j$ are prepared
+by recurrence and batch inversion in linear work. For $N\le2$ the
+exponent vanishes on the whole triangle, so all shifts can be omitted.
 \end{proof}
 
+\paragraph{Sharpness for a single diagonally scaled convolution.}
+For $N\ge4$ suppose that the two input arrays are scaled by
+nonnegative integer powers of two and that the output is divided by
+such powers, with the odd factors unchanged. For synthesis the three
+shift sequences must satisfy
+\[
+ X_b+Y_t-Z_{b+t}=d_b+d_t-d_{b+t},\qquad b+t<N .
+\]
+Subtract the digit sums. Taking $t=0$ and then $t=1$ shows that
+$X_b=d_b+\alpha b+\beta$, $Y_t=d_t+\alpha t+\gamma$ and
+$Z_j=d_j+\alpha j+\beta+\gamma$, with integer $\alpha$ and
+$\beta,\gamma\ge0$. If $\alpha\ge0$ then $Z_{N-1}\ge k$.
+Otherwise $X_{N-1},Y_{N-1}\ge0$ force
+$Z_0\ge2(N-1-k)\ge k$.
+For the transpose the constraint is
+$X_{b+t}+Y_t-Z_b=d_b+d_t-d_{b+t}$.
+The same differencing gives $X_j=-d_j+\alpha j+\beta$,
+$Y_t=d_t-\alpha t+\gamma$ and $Z_b=-d_b+\alpha b+\beta+\gamma$.
+If $\alpha\le0$ then $\beta\ge k$ from $X_{N-1}\ge0$.
+Otherwise $\gamma\ge N-1-k$ from $Y_{N-1}\ge0$ and
+$Z_{N-1}\ge2(N-1-k)\ge k$.
+Thus $k$ is the smallest possible maximum output shift in this model.
+The argument concerns uniform precision for a direct exact shift
+of each convolution coefficient.
+
 In the scalar ring, quasi-linear integer multiplication with Kronecker
-substitution gives $\widetilde O(N(p+N))$ bit operations, including
-the guard. It is therefore $\widetilde O(Np)$ when $p\ge N$. The
-coefficient algebra's rank must be included for extension rings, or one
-can leave the cost as $\mathsf M_{\mathcal A}$. The executable supplied
+substitution gives $\widetilde O(N(p+\log N))=\widetilde O(Np)$ bit
+operations for all $p\ge1$, including the guard. The coefficient
+algebra's rank must be included for extension rings, or one can leave
+the cost as $\mathsf M_{\mathcal A}$.
+The executable supplied
 here implements the scalar ring with CPython integers. It does not
 implement an optimal FFT backend or an optimized extension-ring version.
 

@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-Joint covariance gives cached time and space coefficients below 31.253. The degree-flow identity tracks how substitution moves degree between groups. Start with Theorem 1.1 and Sections 4–6.
+Section 4 gives sharp five- and six-group separator estimates. Applying both to the schedule of Study 357 gives a streamed coefficient below 46.040. The cached coefficient remains below 31.253.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 

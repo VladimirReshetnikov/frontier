@@ -1,0 +1,313 @@
+\section{Support consistency and the exact ten-group optimum}
+\label{sec:consistency}
+
+\subsection{Classical matrix bounds and a joint selector}
+We now use the same ordered plans as in Section~\ref{sec:certificates}
+and the common input and entropy assumptions in Section~\ref{sec:interface}.
+Here and through Section~\ref{sec:low-degree}, $K(M,u)=\K(M,u)$,
+$L_*$ is the classical scale below and all plan coefficients refer to
+this backend. The certificate data and additional checks referenced
+in these sections are in the sibling directory \path{../3sat_consistency/}.
+The sharper minimax check \path{code/check_selector.py} accompanies
+the present manuscript.
+
+The retained rectangular backend uses fixed field bounds
+$\omega<19/8$ and dual exponent $\alpha>3/10$. These weaker rational
+allowances follow from the published bounds in \cite{matrix}.
+For sorted logarithmic dimensions $x\ge y\ge z\ge0$, set
+$\varepsilon=10^{-5}$. The reviewed implementation gives the exponent
+\begin{equation}\label{eq:rect-cost}
+ F(x,y,z)=\max\left\{
+ (1+\varepsilon/2)(x+y),\quad
+ x+(47/56+\varepsilon)y+(15/28)z
+ \right\}.
+\end{equation}
+The input/output term is included. As a function of the unsorted triple,
+this is the maximum of the distinct permutations of
+$(1+\varepsilon/2,1+\varepsilon/2,0)$ and
+$(1,47/56+\varepsilon,15/28)$, by the rearrangement inequality.
+
+The exact ring bridge lifts coordinates to bounded integers, uses finitely
+many nonexceptional odd primes for the fixed rational bilinear algorithms,
+reconstructs integer products by CRT, and reduces modulo $2^p$ after
+combining the ring structure constants. The number of coordinate products,
+primes, and bits per coordinate is polynomial in $s$. Thus the field
+algorithms yield the same displayed exponential coefficient over $R_p$
+without inverting a nonunit. A fixed bilinear recursion processes one
+recursive product at a time; its working storage is a polynomial factor
+times the largest relevant input/output table \cite{rectangular}.
+
+Put $L_*=1{,}400{,}000$. The integral triples are
+\begin{equation}\label{eq:triples}
+ (1400007,1400007,0),\qquad(1400000,1175014,750000).
+\end{equation}
+An operation produces nine vectors by assigning these permuted triples to
+its three crossing edge classes and zero to edges internal to a class.
+There are $r-2$ operations per plan. At $r=10$ this gives $72$ supports
+in dimension $\binom{10}2=45$. Denote their multiset by $\mathcal V_j$.
+The time score for plan $j$ is
+\[
+ F_j(g)=\frac1{L_*}\max_{v\in\mathcal V_j}v\cdot g.
+\]
+Repeated supports are harmless; their deterministic order is fixed by
+postorder traversal and lexicographic order of the nine triples.
+
+For each nonempty stored block $A$, let $b_A$ be the indicator of its
+edge boundary. There are $17$ distinct such vectors per ten-group plan,
+including all singleton tables. Define the storage score
+\begin{equation}\label{eq:space-score}
+ G_j(g)=\max_A b_A\cdot g.
+\end{equation}
+Every input and output of an internal matrix product is one of these
+boundary tables. The final three matrices are also included. Constantly
+many simultaneous tables change their size only by a constant factor.
+
+\subsection{Exact plan selection}
+
+The final algorithm chooses a plan minimizing
+\begin{equation}\label{eq:joint-selector}
+ J_j(g)=\max\{F_j(g),(21/20)G_j(g)\}.
+\end{equation}
+This one choice will achieve both the time and space bounds. It is not
+legitimate to choose one plan for time and another plan for space and
+combine their guarantees.
+
+There is an exact integer implementation. Set
+$d_{gh}=|\mathcal I_{gh}|\,|\mathcal I_{hg}|$ for unordered pairs.
+Augment each time support by the integer vectors $1{,}470{,}000\,b_A$.
+For every augmented support $v$, form $\prod_e d_e^{v_e}$, take the maximum
+within a plan, and choose the plan of smallest maximum, breaking ties by
+index. Taking a base-two logarithm shows equivalence to
+\eqref{eq:joint-selector}. The exponents, group count, and menu size are
+fixed constants; the integers have polynomial bit length in $s$.
+No floating-point comparison or optimization oracle is needed at runtime.
+
+
+\subsection{A general exact inequality}
+
+Let $\mathcal W_1,\ldots,\mathcal W_q$ be nonempty finite indexed families
+of vectors in $\R^d$, and let $p_i\ge0$, $\sum_i p_i=1$, $q\ge2$.
+Identical vectors may have distinct indices and distinct potentials.
+For $i<j$ define
+\[
+ c_{ij}(v,z)=\frac{p_i^2\norm v^2+p_j^2\norm z^2}{q-1}
+                     +2p_ip_j\langle v,z\rangle.
+\]
+Choose a function $\phi_{ij,i}$ on $\mathcal W_i$ and
+$\phi_{ij,j}$ on $\mathcal W_j$ for each unordered pair. Require
+\begin{equation}\label{eq:conservation}
+ \sum_{j\ne i}\phi_{\{i,j\},i}(v)=0
+ \qquad(i\in[q],\ v\in\mathcal W_i).
+\end{equation}
+Set
+\begin{equation}\label{eq:pair-certificate}
+ A_{ij}=\max_{v\in\mathcal W_i,z\in\mathcal W_j}
+ \{c_{ij}(v,z)+\phi_{ij,i}(v)+\phi_{ij,j}(z)\},
+ \qquad U=\sum_{i<j}A_{ij}.
+\end{equation}
+
+\begin{theorem}[Consistency certificate]\label{thm:consistency}
+For every simultaneous choice $v_i\in\mathcal W_i$,
+\[
+ \norm{\sum_i p_i v_i}^{\!2}\le U.
+\]
+If every vector is nonnegative and the entropy estimate
+\eqref{eq:unordered} applies, the plan minimizing
+$\max_{v\in\mathcal W_i}v\cdot g$ has local coefficient at most
+$\beta=\sqrt{2U}/r$.
+\end{theorem}
+\begin{proof}
+Each squared term $p_i^2\norm{v_i}^2$ occurs in $q-1$ pair costs, with
+coefficient $1/(q-1)$. Thus
+\[
+ \norm{\sum_i p_i v_i}^{\!2}
+ =\sum_{i<j}c_{ij}(v_i,v_j)
+ =\sum_{i<j}\{c_{ij}(v_i,v_j)+\phi_{ij,i}(v_i)+\phi_{ij,j}(v_j)\}.
+\]
+The second equality is exactly \eqref{eq:conservation}; it uses the same
+$v_i$ at every pair containing $i$. Bound each summand by its maximum to
+obtain the first conclusion.
+
+For a given $g$, choose a support $v_i$ maximizing each plan's score.
+The minimum of those scores is no larger than their convex average,
+which is $(\sum_i p_i v_i)\cdot g$. The averaged support is nonnegative
+and belongs to a fixed finite family. Apply
+\eqref{eq:unordered} and the first conclusion. No interchange of
+a minimum and maximum, or simultaneous realizability of arbitrary pair
+maximizers, is asserted.
+\end{proof}
+
+Zero potentials recover the incoming pair certificate. Nonzero potentials
+can decrease the sum of maxima while leaving every true simultaneous
+quadratic expression unchanged. Negative potential values are permitted;
+only the support vectors used in the entropy estimate need to be
+nonnegative.
+
+\subsection{The fixed ten-group family and exact data}
+
+We retain the incoming nine ordered plans. Their new proof weights have
+denominator $W=100000$:
+\begin{center}\small
+\begin{tabular}{crlll}
+\toprule $j$ & $w_j$ & First block & Second block & Third block\\
+\midrule
+0&12527&$(7,4,3,9)$&$(1,6,0)$&$(8,2,5)$\\
+1&11761&$(5,4,6,7)$&$(9,1,8)$&$(2,3,0)$\\
+2&13353&$(0,5,9,7)$&$(2,1,4)$&$(8,3,6)$\\
+3&11841&$(0,4,7,8)$&$(2,9,6)$&$(1,5,3)$\\
+4&10132&$(3,1,7,2)$&$(9,6,8)$&$(5,4,0)$\\
+5&12324&$(7,1,5,8)$&$(2,9,4)$&$(0,6,3)$\\
+6&11088&$(7,2,8,6)$&$(5,9,3)$&$(0,1,4)$\\
+7&10184&$(1,9,6,7)$&$(2,5,0)$&$(4,3,8)$\\
+8&6790&$(4,6,1,5)$&$(8,9,2)$&$(0,7,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use normalized supports $v/L_*$ in the theorem and weights $p_j=w_j/W$.
+The potentials are integers divided by $P=10^{12}$. The complete
+arrays are in \texttt{data/support\_consistency\_certificate.json}.
+
+To state the finite certificate without dependence on an optimizer, put
+\[
+ D_*=(q-1)W^2L_*^2=156800000000000000000000.
+\]
+For raw integral supports $v,z$ and potential numerators $a_{ij,i}(v)$,
+the exact pair numerator is
+\begin{align}\label{eq:integer-pair}
+ N_{ij}(v,z)={}&w_i^2\norm v^2+w_j^2\norm z^2
+             +16w_iw_j\langle v,z\rangle\notag\\
+ &+\frac{D_*}{P}\bigl(a_{ij,i}(v)+a_{ij,j}(z)\bigr).
+\end{align}
+$D_*/P$ is an integer. Exhaustively maximizing these integers for each
+pair and dividing their sum by $D_*$ gives
+\begin{equation}\label{eq:exact-U}
+ U=\frac{283611964650596186827}{17500000000000000000},\qquad
+ \boxed{\ \beta_{10}^2=\frac{2U}{10^2}
+       =\frac{283611964650596186827}{875000000000000000000}\ }.
+\end{equation}
+There are $9\cdot72=648$ conservation equations and
+$\binom92 72^2=186624$ time-support pairs. Their exact maxima and
+witnesses are recorded with the certificate. The supplied checkers
+reconstruct the supports from the ordered plans and
+\eqref{eq:triples}; they do not trust an externally supplied support matrix.
+
+\subsection{Joint storage control with the same certificate}
+
+For every stored-block boundary $b_A$, the original time family contains
+an input/output support $1400007\,b_A$. Append the support
+$1470000\,b_A$, and give it the same potentials as that input/output
+support. Conservation remains exact. The new normalized support is
+$(21/20)b_A$, so the maximum over this augmented family is precisely
+the score in \eqref{eq:joint-selector}.
+
+\begin{lemma}[Augmented certificate]\label{lem:joint}
+For the fixed data above, adding the $17$ boundary supports per plan does
+not increase any exact pair maximum. Therefore the selector
+\eqref{eq:joint-selector} simultaneously guarantees
+\[
+ F_j(g)\le(\beta_{10}+o(1))K(M,u),\qquad
+ G_j(g)\le\left(\frac{20}{21}\beta_{10}+o(1)\right)K(M,u).
+\]
+\end{lemma}
+\begin{proof}
+There are $89$ augmented supports per plan. The time--time choices have
+already been checked. The remaining number of choices is
+\[
+ \binom92(89^2-72^2)=98532.
+\]
+For each such choice the integer expression
+\eqref{eq:integer-pair} is at most the corresponding old maximum.
+The strict minimum margin is positive and is reproduced by both exact
+checkers; no numerical comparison is used. This finite inequality is the
+certificate premise of Theorem~\ref{thm:consistency}. There are $801$
+conservation equations in the enlarged family. Apply that theorem to the
+augmented score, then use the two terms in its defining maximum.
+\end{proof}
+
+\subsection{Discovery and its separation from verification}
+
+The discovery method is a finite potential redistribution. With current
+corrected pair matrix $M_{ij}(v,z)$, fix plan $i$ and define
+\[
+ a_{ij}(v)=\max_z M_{ij}(v,z),\qquad
+ \overline a_i(v)=\frac1{q-1}\sum_{j\ne i}a_{ij}(v).
+\]
+Update $\phi_{ij,i}(v)$ by adding
+$\overline a_i(v)-a_{ij}(v)$. The increments sum to zero for every $v$.
+Each incident pair's conditional maximum then becomes $\overline a_i(v)$,
+and the sum of its unconditional maxima cannot increase, because
+\[
+ (q-1)\max_v\overline a_i(v)
+ \le\sum_{j\ne i}\max_v a_{ij}(v).
+\]
+This supplies a simple descent procedure. Numerical sweeps and a short
+search over proof weights suggested the displayed data.
+
+For each plan, the potentials on all but its last incident pair were
+rounded to denominator $10^{12}$. The final potential was set to the
+negative exact sum of the preceding ones. All pair maxima were then
+recomputed as integers. The accepted certificate needs no floating-point
+tolerance, optimization software, convergence assertion, or optimality
+claim about the discovery procedure.
+
+\subsection{A sharp minimax certificate}\label{sec:weight-limit}
+
+Use zero-based support indices in the stated postorder, with the three
+coefficients assigned to $AB,AO,BO$ in that order. For the final
+triangle use the three displayed blocks in place of $A,B,O$.
+Let $t_i$ be support number $67,67,69,69,67,69,67,69,69$,
+respectively. Write $G_{ij}=\langle t_i,t_j\rangle$ and put
+\[
+ p=\frac{G^{-1}\mathbf1}{\mathbf1^TG^{-1}\mathbf1},
+ \qquad U_*=\frac{1}{L_*^2\mathbf1^TG^{-1}\mathbf1}
+ =16.206397979569626\ldots .
+\]
+These exact rational weights occur in
+\path{data/exact_optimal_weights.json} in the sibling directory.
+Equivalently one can use any positive solution of $Gp=L_*^2 U_*\mathbf1$,
+$\mathbf1^Tp=1$ and dispense with the inverse. The proof uses that
+system directly.
+
+\begin{theorem}[Sharp adaptive score]\label{thm:sharp}
+For the fixed nine plans with the classical supports,
+\[
+ \max_{g\ge0,\,\norm g\le1}\min_i F_i(g)
+ =\max_{g\ge0,\,\norm g\le1}\min_i J_i(g)=\sqrt{U_*}.
+\]
+Thus even the joint selector with the additional storage requirement
+has the same worst-case Euclidean score. The squared local coefficient
+in both cases can be taken as $2U_*/100$.
+\end{theorem}
+\begin{proof}
+For the lower bound take $z=\sum_i p_i t_i/L_*$. Its entries are
+nonnegative, $\norm z^2=U_*$ and $t_i\cdot z/L_*=U_*$ for each $i$.
+The single input $g=z/\norm z$ forces every plan to cost at least
+$\sqrt{U_*}$ already for $F$. This is a projection witness of the
+type used in Study~358.
+
+For the upper bound retain the same integer potentials, including
+the copies on the storage supports, but use the exact weights $p$.
+For every pair $i<j$ the two supports $t_i,t_j$ simultaneously
+attain its corrected maximum. The following finite verification
+specifies all arithmetic. Put $p_i=w_i/W$ with common denominator
+$W$ and set $D=8W^2L_*^2$. For each of the $36\cdot89^2=285156$
+pair choices $(v,u)$ compare
+\[
+ P\big(w_i^2\norm v^2+w_j^2\norm u^2+16w_iw_jv\cdot u\big)
+       +D\big(a_{ij,i}(v)+a_{ij,j}(u)\big)
+\]
+with its value on $(t_i,t_j)$. None exceeds this value. These integer
+comparisons, conservation and the projection equations are verified
+by \path{code/check_selector.py}. In particular no divisibility of
+$D$ by $P$ is needed with the new weights. Summing the pair maxima
+and dividing by $DP$ therefore gives exactly $\norm z^2$, by
+conservation. Theorem~\ref{thm:consistency} bounds the joint score by
+$\sqrt{U_*}$ on the unit ball. Since $F_i\le J_i$, this proves both
+equalities.
+\end{proof}
+The sharpness concerns the nonnegative Euclidean relaxation.
+Realizable mode lists may obey additional constraints. In particular
+this gives no running-time lower bound for SAT. For reproducibility
+the schedules below use the slightly larger rational upper estimate
+\eqref{eq:exact-U}, whose simpler integer weights give the same
+rounded time and space guarantees.

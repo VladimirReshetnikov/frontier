@@ -65,3 +65,6 @@ The formulas are classical adaptations, not claimed as newly discovered general
 permanent algorithms. Polynomial-space source integration is specified but no
 full SAT executable has been built. All timings are shared-executor medians of
 three calls after warmup, not isolated measurements or statistical significance.
+
+
+[zero_sum_filter.py](zero_sum_filter.py) checks the following result. A depth-dependent alphabet gives streamed coefficient 63.758. Section 7 treats half-grid extraction, including a zero-sum filter when a target exponent is one.

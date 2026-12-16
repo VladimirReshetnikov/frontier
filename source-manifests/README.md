@@ -31,7 +31,7 @@ python source-manifests/reassemble.py mathematical_research_notes ..\research-no
 
 ### SAT supporting files
 
-The [manifest reconciliation](archives-2026-12-16-05-references.tsv) covers 58 paths named by the original release manifests for studies 320, 326, 339 and 352 but absent from the delivered folders. Each row records the expected hash. A local path points to identical bytes in the library. An upstream URL points to a pinned copy verified against the expected digest. The recovered checksum file for Study 320 uses its historical path prefix. Only six temporary TeX or Python build products have no matching copy. A dash in `matching_location` marks these paths. The supplied manifests remain unchanged.
+The [manifest reconciliation](archives-2026-12-16-05-references.tsv) covers 58 paths named by the original release manifests for studies 320, 326, 339 and 352 but absent from the delivered folders. Each row records the expected hash. A snapshot URL identifies an exact match in Git at the cited commit. A local path points to identical bytes in the library. An upstream URL points to a pinned copy verified against the expected digest. The recovered checksum file for Study 320 uses its historical path prefix. Only six temporary TeX or Python build products have no matching copy. A dash in `matching_location` marks these paths. The source tag preserves the supplied manifests. Reading copies use checksums of the files now present.
 
 Several supporting files preserve project pages as they appeared at an earlier revision. Relative links inside those historical captures refer to the upstream checkout. Start at the [SAT guide](../complexity-theory/subexponential-sat/README.md) for the current reading copies. For tools that require an exact file inventory, use the original tagged directory. For example, the following command packages just Study 359.
 
@@ -61,4 +61,4 @@ The generated filenames are `SHA256SUMS` (118), `SHA256SUMS.txt` (17), `MANIFEST
 In the second delivery 93 missing checksum lists were regenerated over 1,298 supplied files. These are `SHA256SUMS` (68), `SHA256SUMS.txt` (19), `MANIFEST.sha256` (4), `CHECKSUMS.sha256` (2). For split sources, a list ending in `.original` records the hashes relative to the supplied package. Use the file map to check live paths.
 
 
-In the fifth delivery, 11 packages named absent checksum lists. The library regenerated eight files named `SHA256SUMS` and three named `SHA256SUMS.txt` from the original members alone. A separate nested list for Study 320 matches the earlier release manifest exactly.
+In the fifth delivery, 11 packages named absent checksum lists. The library regenerated eight files named `SHA256SUMS` and three named `SHA256SUMS.txt` from the original members alone. The reference map points to the recovered checksum list for Study 320. In the edited paper, the nested list uses local paths.

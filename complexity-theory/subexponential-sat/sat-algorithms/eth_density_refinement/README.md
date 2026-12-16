@@ -2,11 +2,15 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-Density-dependent checks use O(n log(2+B)) wires for m ≤ Bn at polylogarithmic density. Sampling gives an additive Max-SAT guarantee. Start with Theorem 1.1 and Corollaries 1.2 and 7.1.
+Lemma 5.1 constructs polynomially many candidate rows. Corollary 7.1 gives randomized additive Max-SAT approximation. Study 319 covers the density theorem in the same paper.
 
-**Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [318](../claude-2o-n-3sat/eth.pdf) · [319](../sat_density_improvement/density_aware_sat_improvement.pdf)
+**Shared paper**  [Density-sensitive exact counting with polynomially many parity tests](report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+[Study 319](../sat_density_improvement/README.md)
+
+**Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [318](../claude-2o-n-3sat/eth.pdf) · [319](report.pdf)
+
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 
@@ -19,3 +23,6 @@ The library generated `SHA256SUMS` over the original files recorded in the [sour
 - **Notes and documentation**  [integration_notes.txt](integration_notes.txt) · [LICENSE-UPSTREAM.txt](LICENSE-UPSTREAM.txt) · [README.txt](README.txt)
 - **Inventory and checksums**  [SHA256SUMS](SHA256SUMS)
 - **Data and records**  [source_manifest.json](source_manifest.json)
+
+
+See [check_parities.py](check_parities.py) for an independent finite check of the local code and parity sampler.

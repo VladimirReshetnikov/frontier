@@ -1,5 +1,10 @@
 # Rectangular contraction, streamed conditioning, and precision barriers
 
+[Reading guide](READING.md) · [Paper](report.pdf) · [Source](report.tex)
+
+Corollary 5.4 solves the finite integer jet-precision problem by balancing a tree of binary residue classes. Rectangular multiplication gives both cached coefficients below 34.
+
+
 Prepared for Vladimir Reshetnikov, October 26, 2026 (Pacific time).
 
 Start with **report.pdf**. Its complete source is **report.tex** and the files
@@ -105,3 +110,6 @@ The source deformation, SAT reductions, packing, Cauchy modes, newest
 separator identity, and external field-multiplication bounds remain
 explicit imported results. No Lean/Rocq build or independent end-to-end
 verification of the underlying ETH manuscript was performed.
+
+
+[Integer jet checker](code/check_integer_jets.py) compares the optimizer with exhaustive enumeration on small grids.

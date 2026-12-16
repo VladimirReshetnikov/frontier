@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex) · [Supplied guide](README.md)
 
-Rectangular products bring both cached coefficients below 34. Symmetrization shows why arbitrary Hermite-node multiplicities give no leading precision gain. Start with Theorems 3.2, 4.1 and 5.2–5.3.
+Corollary 5.4 solves the finite integer jet-precision problem by balancing a tree of binary residue classes. Rectangular multiplication gives both cached coefficients below 34.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 

@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-With L normalized literal occurrences, fifteen groups give time and space coefficients below 10.879 and 10.123. Full doubling lowers space below 9.978. Start with Theorem 1.1 and Sections 4–6.
+Partial duplication gives occurrence-based time and space estimates. For ordinary 3-CNF the incidence-block bound in Study 18 yields a smaller leading coefficient.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 

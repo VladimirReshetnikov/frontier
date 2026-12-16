@@ -1,6 +1,6 @@
 # Recorded computations · Study 329
 
-[Up](../README.md) · [Study 329](../READING.md) · [PDF](../report.pdf) · [TeX source](../report.tex)
+[Up](../README.md) · [Study 329](../READING.md) · [PDF](../../eth_balanced_packing/report.pdf) · [TeX source](../../eth_balanced_packing/report.tex)
 
 **Higher moments and nearly lossless packet padding**
 

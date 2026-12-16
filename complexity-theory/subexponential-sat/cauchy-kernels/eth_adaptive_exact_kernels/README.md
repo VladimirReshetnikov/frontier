@@ -8,7 +8,7 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 
 **Related studies**  [335](../subexponential_sat_kernel_improvements/report.pdf) · [336](../../adaptive-contraction/subsat_contraction_tree/report/report.pdf) · [338](../sat_frontier_improvements/report.pdf) · [340](../../adaptive-contraction/eth_adaptive_schedules/report.pdf) · [348](../sat_affine_cauchy/report.pdf) · [357](../../rectangular-contraction/eth_rectangular_portfolios/report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

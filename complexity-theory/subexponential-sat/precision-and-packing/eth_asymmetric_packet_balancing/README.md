@@ -8,7 +8,7 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 
 **Related studies**  [323](../../cauchy-kernels/cauchy_mode_improvement/report.pdf) · [330](../../cauchy-kernels/eth_joint_cauchy/report.pdf) · [332](../../cauchy-kernels/eth_recursive_refinement/report.pdf) · [334](../../adaptive-contraction/subexponential_sat_frontier/report.pdf) · [338](../../cauchy-kernels/sat_frontier_improvements/report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

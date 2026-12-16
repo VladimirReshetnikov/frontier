@@ -6,7 +6,7 @@ Punctured affine plans give cached time and space coefficients below 30.270 and 
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [345](../../adaptive-contraction/sat_adaptive_tree_certificate/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [349](../sat_affine_contraction/report.pdf) · [350](../sat_affine_plane/report.pdf)
+**Related studies**  [345](../../adaptive-contraction/sat_adaptive_tree_certificate/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [349](../sat_affine_contraction/report.pdf) · [350](../sat_affine_contraction/report.pdf)
 
 The [reference map](../../../../source-manifests/archives-2026-12-16-05-references.tsv) identifies the items named in the supplied manifest that were outside this delivery. Use the recorded hashes to find matching copies.
 

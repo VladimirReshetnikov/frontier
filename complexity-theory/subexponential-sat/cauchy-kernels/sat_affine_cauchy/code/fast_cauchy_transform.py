@@ -169,14 +169,17 @@ def guards(B,i,ports):
 
 def synthesize(coeffs,a,i,T,p,sign=1,ports=None,return_meta=False):
     """Return sum_b coeffs[b] F_b(sign*s_j) modulo 2**p."""
-    ss=slots(a,i); B=len(coeffs)
-    if not (0<B<=len(ss)) or v2(T)!=i: raise ValueError('invalid domain')
+    N=1<<(a-1); R=1<<i; B=len(coeffs)
+    if not (0<B<=N) or v2(T)!=i: raise ValueError('invalid domain')
     if sign not in (-1,1): raise ValueError('bad sign')
-    if ports is None: ports=list(range(len(ss)))
+    if ports is None: ports=list(range(N))
     es,H,ks,kmax=guards(B,i,ports)
     P=p+H+kmax
     ring=Poly(P)
-    nd=[sign*x for x in ss[:B]]; xs=[sign*ss[j] for j in ports]
+    if sign not in (-1,1) or not 0<=i<a or any(not 0<=j<N for j in ports):
+        raise ValueError('invalid feature domain')
+    def slot(j): return sign*(j%R+2*R*(j//R))
+    nd=[slot(b) for b in range(B)]; xs=[slot(j) for j in ports]
     weights=[(c*(1<<(H-es[b]))*T)&ring.mask for b,c in enumerate(coeffs)]
     tr=basis_tree(ring,nd,T,weights)
     nums=ring.evaluate(tr['C'],xs); dens=ring.evaluate(tr['B'],xs)
@@ -189,25 +192,28 @@ def synthesize(coeffs,a,i,T,p,sign=1,ports=None,return_meta=False):
     return (out,meta) if return_meta else out
 
 
-def analyze(values,a,i,T,p,sign=-1,ports=None,B=None,return_meta=False):
+def analyze(values,a,i,T,p,sign=-1,ports=None,B=None,return_meta=False,*,replay_guard=False):
     """Return all source forms sum_j values[j] G_b(s_j) modulo 2**p.
 
     sign=-1 gives G; sign=1 is the transpose F transform. Denominator
-    preparation gets an additional kmax guard before its unit divisions.
+    units need only p bits. replay_guard retains the archived timing protocol.
     """
-    ss=slots(a,i)
-    if ports is None: ports=list(range(len(ss)))
+    N=1<<(a-1); R=1<<i
+    if ports is None: ports=list(range(N))
     if len(values)!=len(ports): raise ValueError('shape mismatch')
-    if B is None: B=len(ss)
-    if not (0<B<=len(ss)) or v2(T)!=i: raise ValueError('invalid domain')
+    if B is None: B=N
+    if not (0<B<=N) or v2(T)!=i: raise ValueError('invalid domain')
     es,H,ks,kmax=guards(B,i,ports)
-    P=p+H+kmax; Phigh=p+H+2*kmax
+    P=p+H+kmax; Phigh=P+kmax if replay_guard else P
     high=Poly(Phigh); ring=Poly(P)
-    nd=[sign*x for x in ss[:B]]; xs=[sign*ss[j] for j in ports]
+    if sign not in (-1,1) or not 0<=i<a or any(not 0<=j<N for j in ports):
+        raise ValueError('invalid feature domain')
+    def slot(j): return sign*(j%R+2*R*(j//R))
+    nd=[slot(b) for b in range(B)]; xs=[slot(j) for j in ports]
     tr=basis_tree(high,nd,T)
     dens=high.evaluate(tr['B'],xs)
     weights=[]
-    inverses=batch_inverse([(d>>k)&ring.mask for d,k in zip(dens,ks)],ring.mod)
+    inverses=batch_inverse([d>>k for d,k in zip(dens,ks)],1<<p)
     for value,inv,k in zip(values,inverses,ks):
         weights.append((value*(1<<(kmax-k))*inv)&ring.mask)
     def reduce_tree(t):
@@ -221,21 +227,20 @@ def analyze(values,a,i,T,p,sign=-1,ports=None,B=None,return_meta=False):
         n=(T*z)&ring.mask; shift=kmax+es[b]
         if n% (1<<shift): raise ArithmeticError('failed transpose integrality guard')
         out.append((n>>shift)&mask)
-    meta={'working_precision':Phigh,'core_precision':P,'guard':H+2*kmax,
+    meta={'working_precision':Phigh,'core_precision':P,'guard':Phigh-p,
           'poly_multiplications':ring.muls+high.muls,'packed_multiplications':ring.packed_muls+high.packed_muls}
     return (out,meta) if return_meta else out
 
 
 def odd_level_transform(values,a,T,p,sign=-1,transpose=True,return_meta=False):
-    """One-convolution specialization for i=0 and all N ports/modes.
-
-    Exact factorization into diagonal scalings and a Toeplitz matrix after
-    clearing factorial powers of two. Core precision p+2*v2((N-1)!).
-    """
+    """Full odd-node application with one convolution and log N guard bits."""
     N=1<<(a-1)
-    if len(values)!=N or not T&1 or sign not in (-1,1): raise ValueError('invalid odd-level input')
-    f=[j-j.bit_count() for j in range(N)]; K=f[-1]
-    P=p+2*K; ring=Poly(P)
+    if len(values)!=N or not T&1 or sign not in (-1,1) or p<1:
+        raise ValueError('invalid odd-level input')
+    # For N<=2 all binomial coefficients in the triangle are odd.
+    bits=[j.bit_count() if N>=4 else 0 for j in range(N)]
+    K=max(bits)
+    P=p+K; ring=Poly(P)
     odd=[1]*N; D=[0]*N; d=1
     for j in range(N):
         if j: odd[j]=odd[j-1]*(j>>v2(j))&ring.mask
@@ -243,24 +248,26 @@ def odd_level_transform(values,a,T,p,sign=-1,transpose=True,return_meta=False):
     inv=batch_inverse(D+odd,ring.mod)
     u=[odd[j]*inv[j]&ring.mask for j in range(N)]
     v=[(D[j-1] if j else 1)*inv[N+j]&ring.mask for j in range(N)]
-    kernel=[(v[j]<<(K-f[j]))&ring.mask for j in range(N)]
+    kernel=[(v[j]<<bits[j])&ring.mask for j in range(N)]
     mask=(1<<p)-1; out=[]
     if transpose:
-        av=[(values[j]*u[j]<<f[j])&ring.mask for j in range(N)]
-        cv=ring.mul(list(reversed(av)),kernel)
+        av=[(values[j]*u[j]<<(K-bits[j]))&ring.mask for j in range(N)]
+        cv=ring.mul(list(reversed(av)),kernel,N)
+        # Polynomials may trim high zeros, even for a full-length vector.
+        cv += [0]*(N-len(cv))
         for b in range(N):
             z=cv[N-1-b]*T*(sign if b%2 else 1)&ring.mask
-            shift=K+f[b]
+            shift=K-bits[b]
             if z%(1<<shift): raise ArithmeticError('odd transpose divisibility')
             out.append((z>>shift)&mask)
     else:
-        cvect=[(values[b]*T*(sign if b%2 else 1)<<(K-f[b]))&ring.mask for b in range(N)]
+        cvect=[(values[b]*T*(sign if b%2 else 1)<<bits[b])&ring.mask for b in range(N)]
         cv=ring.mul(cvect,kernel,N); cv += [0]*(N-len(cv))
         for j in range(N):
-            z=cv[j]*u[j]&ring.mask; shift=2*K-f[j]
+            z=cv[j]*u[j]&ring.mask; shift=bits[j]
             if z%(1<<shift): raise ArithmeticError('odd synthesis divisibility')
             out.append((z>>shift)&mask)
-    meta={'working_precision':P,'guard':2*K,'poly_multiplications':ring.muls,'packed_multiplications':ring.packed_muls}
+    meta={'working_precision':P,'guard':K,'poly_multiplications':ring.muls,'packed_multiplications':ring.packed_muls}
     return (out,meta) if return_meta else out
 
 
@@ -347,7 +354,7 @@ def run_checks():
                         dense_a=dense_apply(vals,a,i,T,p,sign,ports,B,True)
                         if actual_s!=oracle_s or actual_a!=oracle_a or dense_s!=oracle_s or dense_a!=oracle_a:
                             raise AssertionError((a,i,T,B,p,sign,ports,actual_s,oracle_s,actual_a,oracle_a))
-                        if sm['guard']>2*B+i or am['guard']>2*B+2*i: raise AssertionError('guard bound')
+                        if sm['guard']>2*B+i or am['guard']!=sm['guard']: raise AssertionError('guard bound')
                         if sum(x*y for x,y in zip(vals,actual_s))%(1<<p)!=sum(x*y for x,y in zip(coeff,actual_a))%(1<<p): raise AssertionError('adjoint')
                         count+=1; features+=len(ports)*B
     # Larger independent recurrence cross-checks, including low-precision guards.
@@ -358,7 +365,9 @@ def run_checks():
                 T=(1<<i)+(1<<(a+1)); B=N-3
                 vals=[rng.randrange(1<<p) for _ in range(N)]
                 expected=dense_apply(vals,a,i,T,p,B=B)
-                actual,meta=analyze(vals,a,i,T,p,B=B,return_meta=True)
+                actual=analyze(vals,a,i,T,p,B=B)
+                conservative,meta=analyze(vals,a,i,T,p,B=B,return_meta=True,replay_guard=True)
+                if conservative!=actual: raise AssertionError('transpose guard disagreement')
                 if actual!=expected: raise AssertionError(('large',a,i,p))
                 checks.append({'N':N,'i':i,'p':p,'B':B,**meta})
     for a in range(1,9):
@@ -367,6 +376,8 @@ def run_checks():
             for sign in (-1,1):
                 T=1+(1<<(a+1)); vals=[rng.randrange(1<<p) for _ in range(N)]
                 for transpose in (True,False):
+                    if any(odd_level_transform([0]*N,a,T,p,sign,transpose)):
+                        raise AssertionError('zero vector with trimmed polynomial')
                     actual=odd_level_transform(vals,a,T,p,sign,transpose)
                     expected=dense_apply(vals,a,0,T,p,sign,transpose=transpose)
                     if actual!=expected: raise AssertionError(('odd-level',a,p,sign,transpose))
@@ -388,7 +399,7 @@ def benchmark():
             elif result!=expected: raise AssertionError('benchmark mismatch')
         _,meta=analyze(vals,a,i,T,p,return_meta=True)
         q=sorted(times['quadratic'])[1]; f=sorted(times['product_tree'])[1]; c=sorted(times['one_convolution'])[1]
-        rows.append({'N':N,'p':p,'i':i,'median_quadratic_seconds':q,'median_product_tree_seconds':f,'ratio_quadratic_over_tree':q/f,'median_one_convolution_seconds':c,'ratio_quadratic_over_convolution':q/c,'one_convolution_guard':2*((N-1)-(N-1).bit_count()),'one_convolution_working_precision':p+2*((N-1)-(N-1).bit_count()),'samples':times,**meta})
+        rows.append({'N':N,'p':p,'i':i,'median_quadratic_seconds':q,'median_product_tree_seconds':f,'ratio_quadratic_over_tree':q/f,'median_one_convolution_seconds':c,'ratio_quadratic_over_convolution':q/c,'one_convolution_guard':(N.bit_length()-1 if N>=4 else 0),'one_convolution_working_precision':p+(N.bit_length()-1 if N>=4 else 0),'samples':times,**meta})
     return rows
 
 if __name__=='__main__':

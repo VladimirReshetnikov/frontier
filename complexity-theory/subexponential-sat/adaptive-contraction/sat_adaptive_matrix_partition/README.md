@@ -1,10 +1,14 @@
 # Study 344 · Nine-group triangles and streamed separators
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../sat_adaptive_bounds/report/report.pdf) · [TeX source](../sat_adaptive_bounds/report/report.tex)
 
-Choose a triangle partition from the mode-list sizes. The cached coefficients match Study 342. A distinct streamed separator gives time coefficient 50.211. Start with Theorems 1.1–1.2 and 7.1.
+Theorems 4.2–4.4 and Section 5 of the joint paper cover balanced triangles and streamed separators. The isolated nine-group triangle factor is exactly √(57/175).
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
+
+**Shared paper**  [Adaptive triangles, linear flags and streamed separators](../sat_adaptive_bounds/report/report.pdf)
+
+[Study 342](../sat_adaptive_bounds/README.md)
 
 **Related studies**  [337](../sat_adaptive_contraction/adaptive_sat_review.pdf) · [342](../sat_adaptive_bounds/report/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf)
 
@@ -17,7 +21,6 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 
 ## Files
 
-- **LaTeX and tables**  [adaptive_streaming.tex](adaptive_streaming.tex) · [adaptive_triangle.tex](adaptive_triangle.tex)
 - **Build instructions**  [Makefile](Makefile)
 - **Inventory and checksums**  [MANIFEST.sha256](MANIFEST.sha256)
 - **Notes and documentation**  [README.txt](README.txt)

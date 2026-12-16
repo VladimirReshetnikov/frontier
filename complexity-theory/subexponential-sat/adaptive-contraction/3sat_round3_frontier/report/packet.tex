@@ -107,6 +107,64 @@ modulo $2^p$, multiply the prescribed source-mode powers as before, and retain
 that creation-time representative in later recursive calls. The root filter
 works in the existing ring and changes no recursive tensor identity.
 
+\subsection{A zero-sum interpolation grid for singleton targets}
+The uniform step-two rule (P1) is useful as a reference implementation.
+Study~335 gives an anisotropic rule with fewer guard bits for even
+coordinates. It also gives the projective character filter, of which
+(P2) is a special case. We can dispense with the character condition for
+a class of half-grids by making the first interpolation error vanish.
+
+\begin{theorem}[Zero-sum half-grid]\label{thm:zerosum}
+Let $h=\#\{j:\beta_j=1\}\ge1$. Suppose the reduction of $f$ modulo
+two is irreducible with residue field of size $q>2\beta_j$ for each
+$\beta_j\ge2$. The coefficient of $Z^\beta$ in $H$ modulo $2^p$ can
+be obtained from $G/2$ evaluations at precision $P=p+h-1$.
+The grid is deterministic, with polynomial setup in the row count,
+ring dimension and precision. For a unique singleton no guard bits
+are needed.
+\end{theorem}
+\begin{proof}
+Set $Z_k=1$ for one singleton $k$. At each other singleton use
+$D(X^a)=1^a-(-1)^a$. It vanishes at degrees zero and two, and gives
+two at degree one. For a coordinate with target $b\ge2$, choose a
+set $S$ of $b+1$ points of $A_P$ with distinct images in the residue
+field and $\sum_{x\in S}x=0$ in the ring. To do so, first choose
+$b-1$ distinct residues whose sum $s$ is nonzero. When choosing the
+last of these avoid the preceding residues and their sum. Then choose
+a residue $y$ outside these $b-1$ points and their translates by $s$.
+The residue $y+s$ is new and differs from $y$. Lift the first $b$
+points in the coefficient basis and take their exact negative sum
+as the last lift. Only $2b+1$ distinct test residues need be generated
+in a fixed basis order.
+
+Set $P_S(X)=\prod_{x\in S}(X-x)$ and
+$D_S(f)=\sum_{x\in S} f(x)/P'_S(x)$. Differences of distinct points
+are units, including in the presence of the nilpotent $V$. By Lagrange
+interpolation $D_S$ gives the coefficient of $X^b$ in the remainder
+modulo $P_S$. Thus it kills degrees below $b$, returns one at $b$ and
+kills $b+1$ because $[X^b]P_S=-\sum_{x\in S}x=0$.
+
+Apply these functionals in all coordinates except $k$. A surviving
+monomial must meet or exceed every filtered target. Homogeneity and
+$\beta_k=1$ allow at most one unit of excess in total, and every
+functional annihilates that first excess. Only the target survives,
+with multiplier $2^{h-1}$. Divide the canonical coordinates of the sum
+at precision $P$ by this power of two to recover the answer modulo
+$2^p$. There are $\prod_{j\ne k}(\beta_j+1)=G/2$ points. All univariate
+weights can be prepared by polynomially many unit inversions and ring
+operations. Streaming the grid in mixed-radix Gray order still permits
+$O(R)$ work per point for row sums and product evaluation.
+\end{proof}
+
+The residue field in the source has size at least $s^4$, more than
+twice any retained packet degree for sufficiently large $s$.
+For example a target $(1,3,4)$ uses ten evaluations without extra
+precision, and requires neither a fourth nor a fifth root of unity.
+The standalone \path{research_practical/zero_sum_filter.py} implements
+this rule for a degree-four extension and compares it with direct product
+coefficients on 132 examples. The measurements below concern (P1) and
+(P2), whose guard counts and dispatch costs differ.
+
 \subsection{Verification and honest same-operation measurements}
 The independent code executes no imported report program. A direct coefficient
 multiplication oracle checked 6,737 cases against three kernels, giving 20,211

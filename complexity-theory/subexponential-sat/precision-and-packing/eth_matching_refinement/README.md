@@ -1,14 +1,18 @@
 # Study 333 · Near-perfect packet packing via matchings
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../eth_balanced_packing/report.pdf) · [TeX source](../eth_balanced_packing/report.tex)
 
-A rational potential over matchings controls every pair load, including parallel edges, and reaches coefficient 94.7482 with polynomial-time labeling. Start with Theorem 2.1 and Lemma 3.1.
+Section 7 gives a rational potential over matchings, including parallel edges. Theorem 11.1 supplies the shared contraction bound.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [328](../eth_balanced_packing/report.pdf) · [329](../eth_high_moment/report.pdf) · [331](../eth_packet_refinement/report.pdf)
+**Shared paper**  [Balanced collision packing for exact counting](../eth_balanced_packing/report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+[Study 328](../eth_balanced_packing/README.md) · [Study 329](../eth_high_moment/READING.md) · [Study 331](../eth_packet_refinement/README.md)
+
+**Related studies**  [328](../eth_balanced_packing/report.pdf) · [329](../eth_balanced_packing/report.pdf) · [331](../eth_balanced_packing/report.pdf)
+
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

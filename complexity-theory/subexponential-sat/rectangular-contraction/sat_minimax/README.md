@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-An exact convex-hull characterization gives cached time coefficient 30.088 using the classical matrix bounds, or 28.973 with the stronger characteristic-zero input. Start with Theorem 3.1 and Sections 4–7.
+Use the convex-hull minimax formula for a finite menu. Theorem 6.1 of Study 18 rules out the proposed polynomial-size crossing improvement over fields.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 

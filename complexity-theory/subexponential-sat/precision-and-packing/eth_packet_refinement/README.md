@@ -1,14 +1,18 @@
 # Study 331 · Deterministic pair loads and additive precision reserves
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../eth_balanced_packing/report.pdf) · [TeX source](../eth_balanced_packing/report.tex)
 
-An explicit pair-load bound plus an additive precision reserve yields coefficient 95.66394 in polynomial space. Start with Theorems 3.1 and 6.2.
+Section 4 controls row loads. Section 12 compares the fixed schedule and the adaptive capacity rule.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [328](../eth_balanced_packing/report.pdf) · [329](../eth_high_moment/report.pdf) · [333](../eth_matching_refinement/report.pdf)
+**Shared paper**  [Balanced collision packing for exact counting](../eth_balanced_packing/report.pdf)
 
-The library generated `SHA256SUMS.txt` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+[Study 328](../eth_balanced_packing/README.md) · [Study 329](../eth_high_moment/READING.md) · [Study 333](../eth_matching_refinement/README.md)
+
+**Related studies**  [328](../eth_balanced_packing/report.pdf) · [329](../eth_balanced_packing/report.pdf) · [333](../eth_balanced_packing/report.pdf)
+
+Use `SHA256SUMS.txt` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

@@ -1,6 +1,6 @@
 # Input data and certificates · Study 354
 
-[Up](../README.md) · [Study 354](../READING.md) · [PDF](../report.pdf) · [TeX source](../report.tex)
+[Up](../README.md) · [Study 354](../READING.md) · [PDF](../../sat_rectangular_refinement/report.pdf) · [TeX source](../../sat_rectangular_refinement/report.tex)
 
 **Support consistency and degree-sensitive recursion**
 

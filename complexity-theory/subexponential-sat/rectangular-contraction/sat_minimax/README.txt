@@ -89,8 +89,7 @@ OPTIONAL INDIVIDUAL REPLAYS
 
 The modular checker uses trial division for small-prime validation; it is
 a reference implementation of the finite identities. The theoretical
-rank-factorization lemma takes a prime field as given. The conditional
-SAT route uses only primes polynomially bounded in the original input.
+rank-factorization lemma takes a prime field as given. Signed CRT uses only primes polynomially bounded in the original input.
 
 CONTENTS
   report.pdf, report.tex, sections/  Complete research report and source.
@@ -100,27 +99,23 @@ CONTENTS
   results/                         Executed production and replay receipts.
   audit/independent/                Separately written proofs and checks,
                                    all four inputs/results, Boson probes.
-  research/                        Conditional actual-rank route, complete
-                                   proof obligations and LaTeX note.
+  research/                        Modular compiler, rank obstruction and
+                                   signed reconstruction in Markdown and TeX.
   provenance/                      Pinned source hashes, closing commits,
                                    and bytewise relocation checks.
   INTEGRATION.txt                   Suggested placement and review sequence.
   MANIFEST.sha256.json              Hashes of the delivered files.
 
-LARGER-BREAKTHROUGH RESEARCH
-The separate research note proves a modular rank compiler and identifies
-an open rank-product target for Anthropic's completed crossing pieces.
-A uniform product bound 2^((8/3)*lambda)*lambda^O(1) would yield denominator
-power log2(3/2)=0.5849625... instead of 1/2, under its stated interfaces.
-THAT RANK BOUND IS NOT PROVED. Signed integer clique reconstruction must
-precede the original two-adic recovery. The note and code include that
-bridge and negative controls; no speculative faster SAT bound is claimed.
+RANK OBSTRUCTION
+The product exponent 8/3 cannot hold uniformly with polynomially
+many crossing pieces. The common crossing lower bound applies over
+each good prime field. The exact rank compiler and signed integer
+reconstruction remain useful without that hypothetical saving.
 
 DEPENDENCY BOUNDARY
 Imported: exact deformation, Hermite recovery, slope-four Cauchy modes,
 weighted entropy, entry-oracle conventions, asymmetric padding, and SAT
 reductions. New: finite support-hull identity, explicit menus/certificates,
-paid schedules and compatible matrix composition. Open: stronger rank
-theorem and a smaller worst-case logarithmic order. No measured SAT speedup,
+paid schedules and compatible matrix composition. Open: a smaller worst-case logarithmic order. No measured SAT speedup,
 polynomial-space improvement, full Lean check, or literature-wide novelty
 claim is made.

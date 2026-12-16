@@ -1,5 +1,10 @@
 # A sharper combined contraction frontier for exact SAT
 
+[Reading guide](READING.md) · [Paper](report/report.pdf) · [Source](report/report.tex)
+
+A depth-dependent alphabet gives streamed coefficient 63.758. Section 7 treats half-grid extraction, including a zero-sum filter when a target exponent is one.
+
+
 Read `report/report.pdf`; editable sources are in `report/`.
 
 ## Result and scope

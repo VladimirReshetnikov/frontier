@@ -2,11 +2,15 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report/report.pdf) · [TeX source](report/report.tex)
 
-Binary linear flags give polynomial-space time coefficient 46.185. Cached time drops below 13.38 at root degree at most ⌈s^(1/12)⌉. Start with Theorems 4.2–4.3 and 5.3–5.4.
+Theorem 4.2 proves a sharp bound for balanced triangles. Sections 4–5 compare cached contractions and streamed flags.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [337](../sat_adaptive_contraction/adaptive_sat_review.pdf) · [344](../sat_adaptive_matrix_partition/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf)
+**Shared paper**  [Adaptive triangles, linear flags and streamed separators](report/report.pdf)
+
+[Study 344](../sat_adaptive_matrix_partition/README.md)
+
+**Related studies**  [337](../sat_adaptive_contraction/adaptive_sat_review.pdf) · [344](report/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf)
 
 ## Subdirectories
 

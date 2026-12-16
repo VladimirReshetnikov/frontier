@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../eth_balanced_packing"
 mkdir -p build
 for pass in 1 2 3; do
   pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error \
@@ -8,4 +8,3 @@ for pass in 1 2 3; do
 done
 cp build/report.pdf report.pdf
 echo "Built report.pdf"
-

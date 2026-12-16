@@ -2,7 +2,7 @@
 
 [Topic](../README.md) · [Paper](subexponential_sat_progress.pdf) · [LaTeX source](subexponential_sat_progress.tex) · [Overview](../../../complexity-overview.pdf)
 
-The compiler encodes each ordered deterministic state path with a unique extension. Theorem 7.3 accounts for wires. Corollary 7.8 uses the [SAT contraction theorem](../subexponential_sat/README.md), with time coefficients 3.131 in polynomial space and 1.987 with stored tables. The schedules in Sections 5 and 6 have separate, explicit finite certificates.
+The compiler encodes each ordered deterministic state path with a unique extension. Theorem 7.3 accounts for wires. Corollary 7.8 uses the [SAT contraction theorem](../subexponential_sat/README.md), with time coefficients 3.131 in polynomial space and 1.827 with stored tables. The schedules in Sections 5 and 6 have separate, explicit finite certificates.
 
 [Sections](sections/README.md) · [Code](code/README.md) · [Plans and hull](data/README.md) · [Certificates](results/README.md) · [Figures](figures/README.md) · [Sources](provenance/README.md)
 

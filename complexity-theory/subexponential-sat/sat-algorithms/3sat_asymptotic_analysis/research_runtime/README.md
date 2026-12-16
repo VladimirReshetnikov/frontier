@@ -4,7 +4,7 @@
 
 **Limits of mode enumeration and conditional compression**
 
-Consult the source anchors, the conditional kernel statement and the method barriers together. The recovered checksum list uses the original eth_3sat_improvement_20261027/ prefix.
+Consult the source anchors, the conditional kernel statement and the method barriers together. The checksum list uses paths relative to this directory.
 
 ## Files
 

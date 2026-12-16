@@ -8,7 +8,7 @@ Compare [323](cauchy_mode_improvement/report.pdf), [332](eth_recursive_refinemen
 
 ## Papers
 
-Study numbers follow Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 7 studies below refer to 7 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Study numbers follow Part VII. The network coefficients use the [normalized wire
 | 335 | [Smith valuations and projective coefficient filters](subexponential_sat_kernel_improvements/README.md) · [Reading guide](subexponential_sat_kernel_improvements/READING.md) | Smith elimination minimizes the number of light modes at every precision on a fixed crossing matrix. Projective filters omit one grid dimension. | [PDF](subexponential_sat_kernel_improvements/report.pdf) · [TeX](subexponential_sat_kernel_improvements/report.tex) |
 | 338 | [Variable arities and quadratic Cauchy feature tables](sat_frontier_improvements/README.md) | An eight-group cache trades memory for time. Incremental updates fill both N-by-N Cauchy tables in O(N²+L) operations with one unit inversion. | [PDF](sat_frontier_improvements/report.pdf) · [TeX](sat_frontier_improvements/report.tex) |
 | 341 | [Streamed conditioning and fused Cauchy transitions](eth_adaptive_exact_kernels/README.md) | Streamed separators give time coefficient 55.332 in polynomial space. Fusing Cauchy transitions reduces the quadratic multiplication count, with linear setup. | [PDF](eth_adaptive_exact_kernels/report.pdf) · [TeX](eth_adaptive_exact_kernels/report.tex) |
-| 348 | [Affine and cyclic plans with fast Cauchy transforms](sat_affine_cauchy/README.md) | A four-stage schedule gives cached time and space coefficients below 30.414 and 29.467. At odd nodes, a normalized Cauchy transform needs one convolution. | [PDF](sat_affine_cauchy/report.pdf) · [TeX](sat_affine_cauchy/report.tex) |
+| 348 | [Affine and cyclic plans with fast Cauchy transforms](sat_affine_cauchy/README.md) | Affine and cyclic plans give the pair 30.414 and 29.467. At odd nodes the fast Cauchy transform and its transpose need only logarithmically many guard bits. | [PDF](sat_affine_cauchy/report.pdf) · [TeX](sat_affine_cauchy/report.tex) |
 
 ## Related topics
 

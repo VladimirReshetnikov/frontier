@@ -7,11 +7,11 @@
 \usepackage{enumitem,microtype,xcolor,xurl}
 \usepackage{tikz}
 \usepackage{hyperref,fancyhdr,listings}
-\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black,pdftitle={Affine-plane contraction plans for exact SAT},pdfauthor={Research prepared for Vladimir Reshetnikov with ChatGPT}}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!50!black,pdftitle={Affine-plane contraction plans for exact SAT},pdfauthor={}}
 \setlength{\headheight}{14pt}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small Affine-plane contraction plans}
-\fancyhead[R]{\small Research iteration, 26 October 2026}
+\fancyhead[R]{\small Exact SAT}
 \fancyfoot[C]{\thepage}
 \setlist{itemsep=3pt,topsep=5pt}
 \newtheorem{theorem}{Theorem}[section]
@@ -33,14 +33,12 @@
 \title{\textbf{Affine-Plane Contraction Plans}\\[4pt]
 \large Smaller Exponent Coefficients and a Joint Time--Space Certificate\\
 for the Exact SAT Contraction Framework}
-\author{Research prepared for Vladimir Reshetnikov with ChatGPT}
-\date{26 October 2026 (Pacific time)}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We review twenty placed refinement packets and nine newer incoming packets in
-ProveIt's SubexponentialSAT project, and incorporate the newly public Anthropic
-formalization identified during this session. A new four-plan construction
+A four-plan construction
 from the affine plane $\F_3^2$ improves the cached contraction bound. On the
 same generic normalized interface as the preceding coefficient comparisons,
 with $s$ Boolean wires, the resulting deterministic algorithm has
@@ -55,6 +53,8 @@ bound; it does not change the general SAT exponent's logarithmic order.
 The main new ingredient is an exact joint selector controlling both the
 matrix-operation supports and the actual table boundaries. A rational
 $9\to12\to9\to7\to4$ schedule pays for recursive entry evaluations.
+An alternative three-arity schedule trades time for slightly lower storage.
+We also compute the precision penalty for a single-residue odd-prime taper.
 The package supplies the proof, exact integer and rational checks, an exact
 selector, and finite contraction tests. It does not contain an end-to-end
 fast SAT solver or a new Lean formalization. The underlying deformation,
@@ -480,6 +480,40 @@ line boundary this is $12-(3/5)4=48/5$; smaller subsets and internal
 operations are no larger, as the complete finite check confirms.
 \end{proof}
 
+\paragraph{A geometric check on the time bound.}
+Let $P$, $L$ and $R$ denote a pair merge, completion of a line
+and the final triangle respectively. A direct count shows why no internal
+operation can equal the transverse root maximum of $288$ for the integer profiles.
+
+A $P$ profile is supported on edges incident to its chosen pair. An $L$
+profile is supported on edges incident to its line, except for the edge
+between the two points merged first. Transverse lines meet in one point.
+Two $P$ supports therefore share at most nine edges, and a $P$ and an
+$L$ share at most ten. Since coefficients are at most five, their inner
+products are at most $225$ and $250$. In a $P$--$R$ comparison, the
+selected points lie in distinct root blocks; eleven root-crossing edges
+meet the pair, giving at most $275$.
+
+Two full line-incidence sets share twelve edges: eight incident with their
+intersection and four joining their remaining pairs. If the intersection
+is not the singleton in at least one of the two line merges, an omitted internal edge is
+shared, leaving at most eleven edges and bound $275$. Otherwise the
+intersection is the singleton of both merges. Every possible discounted
+class contains at least two shared edges; each has product at most ten
+instead of twenty-five, so the bound is $300-30=270$.
+
+For $L$--$R$, the transverse line meets each root block once. Root weights
+sum to $48$ on its external incident edges and $12$ on its internal
+triangle. The line profile omits an internal edge of root weight at least
+two, so its undiscounted dot product is at most $5(60-2)=290$.
+Its discounted class has root-weight sum at least four, reducing this
+by at least $3\cdot4$ to $278$. Thus every mixed transverse inner
+product is strictly less than $288$. The two-root case was computed above. These arguments work for any ordering within a line.
+
+Of the $21^4$ tuples of integer profiles only the $3^4$ all-root tuples
+can attain the sum norm squared $5400$. Indeed an internal operation makes
+at least one self norm and one cross term strictly smaller.
+
 \begin{corollary}[Affine local time]\label{cor:affinetime}
 Selecting the least-time affine plan gives local aggregation exponent
 at most $(1/\sqrt3+o(1))\K(M,u)$.
@@ -771,6 +805,131 @@ Lemma~\ref{lem:workspace} and polynomial record lengths consequently give
 the maximum of these local space exponents, attained at the root.
 This proves \eqref{eq:spaceconstant} and the main bound \eqref{eq:main}.
 
+\subsection{A three-arity alternative with smaller storage}
+\label{sec:thirteen}
+Keep the joint selector at the root but use thirteen groups at depth one
+and seven thereafter. The smaller root storage comes from assigning the
+root a slightly larger share of the taper.
+
+For thirteen groups use the following four plans. In each block, recursively
+split the ordered list at its floor midpoint, build the two subblocks, and
+merge. Finish with the three-block triangle.
+\begin{center}\small
+\begin{tabular}{cl}
+\toprule Plan & Ordered blocks\\\midrule
+1 & $(0,1,2,3,4)\mid(5,6,7,8)\mid(9,10,11,12)$\\
+2 & $(12,10,1,6,4)\mid(9,0,3,8)\mid(5,2,7,11)$\\
+3 & $(0,8,11,12,1)\mid(7,10,4,3)\mid(5,2,6,9)$\\
+4 & $(1,7,0,6,9)\mid(5,10,11,3)\mid(12,8,4,2)$\\
+\bottomrule
+\end{tabular}\end{center}
+
+There are eleven operations and $33$ integer profiles per plan. The
+maximum individual squared norm is $1064$ and the maximum transverse
+inner product is $647$. The following finite recipe with integer arithmetic
+suffices to reproduce both bounds.
+\begin{lstlisting}
+for plan in plans:
+    operations = binary_merges_inside_blocks(plan) + [final_triangle(plan)]
+    profiles = [cross_class_weights(op, discount, high=5, low=2)
+                for op in operations for discount in range(3)]
+check(all(dot(v,v) <= 1064 for v in every_profile))
+check(all(dot(v,w) <= 647 for v,w in different_plan_pairs))
+check(dot(sum_of_four_displayed_root_profiles,
+          sum_of_four_displayed_root_profiles) == 12020)
+\end{lstlisting}
+
+The witness discounts the class between the two four-point blocks in
+every final triangle. Thus the squared sum norm is at most
+$4\cdot1064+12\cdot647=12020$, with equality, and
+$\beta_{13}^2=2\cdot12020/(25\cdot16\cdot169)=601/1690$.
+At seven groups the fixed midpoint plan
+$(0,1,2)\mid(3,4)\mid(5,6)$ has maximum integer squared norm $316$
+and $\beta_7^2=632/1225$. The fixed menus and finite checks are in
+the companion directory \path{sat_affine_plane}.
+
+Use the following taper fractions with $\lambda$ itself in place of
+$\Lambda$ in \eqref{eq:integerparams}. Here the stopping threshold is
+$H=\lceil s/\lambda^{3/4}\rceil$.
+\begin{align*}
+ r_0&=9,& \eta_0&=\frac{15773}{1000000},\\
+ r_1&=13,&\eta_1&=\frac9{800},\\
+ r_d&=7\quad(d\ge2),&
+ \eta_d&=\frac{8597}{1800000}
+                   \left(\frac49\right)^{d-2}\quad(d\ge2).
+\end{align*}
+
+The prefix sums after the first and second terms are $15773/10^6$ and
+$27023/10^6$, and the total is $1781/50000$. Using the strict upper
+bounds $3.16993,3.70044,2.80736$ on $\log_2 9,\log_2 13,\log_2 7$
+respectively (raise to power $10^5$), the dominant packing exponents
+$9/10+2\eta_0\log_2 9$, $9/10+(\eta_0+\eta_1)\log_2 13$ and
+$9/10+(1781/50000)\log_2 7$ are all below $1-10^{-6}$.
+The remaining gates are bounded by
+$(1781/50000)(2\cdot3.70044+1)+o(1)<1$.
+Through $3\log_3\lambda/4+O(1)$ hypothetical active tail levels, each taper
+is at least $\lambda^{1-3\ln(9/4)/(4\ln3)+o(1)}$, which diverges.
+The gates therefore hold uniformly including the guard and floors. The
+tail child ratio is eventually below $1/3$, closing the depth bootstrap.
+The inherited precision ratio is $O(\lambda^{15/4}2^{-B})=o(1)$.
+Entry costs and direct leaves have exponent $o(E(s))$ as above.
+
+Define the leading coefficients of $\mathcal K_d$ on the common scale
+$s/\sqrt\lambda$ by
+\[
+ K_0^*=\frac{\kappa}{\sqrt{\eta_0}},\qquad
+ K_1^*=\frac{2\kappa}{9\sqrt{\eta_1}},\qquad
+ K_2^*=\frac{4\kappa}{117\sqrt{\eta_2}}.
+\]
+After depth two the ratio is
+\[
+ \gamma=\frac{2/7}{\sqrt{4/9}}=\frac37.
+\]
+Unrolling the paid recurrence gives the maximum of three quantities:
+\begin{align*}
+ C_0&=\beta_9K_0^*,\\
+ C_1&=\alpha_9K_0^*+\beta_{13}K_1^*,\\
+ C_\infty&=\alpha_9K_0^*+\alpha_{13}K_1^*
+              +K_2^*\max\left\{\beta_7,
+                                  \frac{\alpha_7}{1-\gamma}\right\}.
+\end{align*}
+Indeed, the finite tail aggregation branches have tail part
+\[
+ K_2^*\left(\alpha_7\frac{1-\gamma^j}{1-\gamma}
+                 +\beta_7\gamma^j\right),\qquad j\ge0,
+\]
+and the terminal leaf route is the limit. Here
+$\alpha_7/(1-\gamma)=\sqrt3/2>\beta_7$, so the limit controls every tail
+branch. This also pays for the route containing all recursive cache calls.
+
+Exact radical expressions for these three coefficients are
+\begin{align*}
+ C_0&=\frac\pi{\ln2}\sqrt{\frac{2000000}{47319}},\\
+ C_1&=\frac\pi{\ln2}\left(
+      \sqrt{\frac{32000000}{1277613}}
+       +\sqrt{\frac{384640}{123201}}\right),\\
+ C_\infty&=\frac\pi{\ln2}\left(
+      \sqrt{\frac{32000000}{1277613}}
+       +\sqrt{\frac{51200}{41067}}
+       +\sqrt{\frac{1600000}{4358679}}\right).
+\end{align*}
+
+The resulting time coefficients are respectively $29.466031$,
+$30.691338$ and $30.489729$ rounded upward. These bounds follow, for
+example, by integer square-root enclosures to ten decimal places with
+$\pi<3.141592654$ and $\ln2>0.693147180$.
+Bounding space by local work would give $29.467$.
+The joint selector of Theorem~\ref{thm:joint} gives instead
+\[
+ \max\left\{\sqrt{7/27}\,K_0^*,\ \beta_{13}K_1^*,\
+     \beta_7K_2^*\right\}
+ =\frac{\sqrt7}{3}C_0=25.9865960610\ldots .
+\]
+Indeed the two later terms are below $8.009$ and $2.278$, and the
+rest decrease geometrically. Thus $30.692$ time and $25.987$ space are
+simultaneous eventual coefficients. The schedule of \eqref{eq:main}
+is faster, with slightly higher certified storage.
+
 \section{Reproducibility and the proof boundary}
 \label{sec:validation}
 
@@ -837,32 +996,98 @@ ordinary schedule retuning in that regime; it does not provide a
 substantive new polynomial-space result. The successful change here
 is to the cached plan geometry and simultaneous memory analysis.
 
+\subsection{The precision cost of changing the radix}
+For a prime $p$, consider digit labels $A,B:\F_p\to\mathcal C$.
+A shift $c$ is local if $A(x)=B(x+c)$ for all $x$.
+Two distinct local shifts would make their nonzero difference a period
+of $B$ and hence force both labels to be constant. Study~353 gives the
+general subgroup criterion. In particular, the binary digit construction
+with nonconstant labels cannot retain every nonzero shift at an odd prime.
+
+One can try to retain only leading digit $1$. The following exact
+calculation shows the resulting precision penalty for the ordinary linear
+taper. For integers $1\le u\le a+1$, $a\ge1$ and $h\ge1$, work on the complete grid $\{0,\ldots,p^{a+1}-1\}$, excluding
+zero from the interpolation nodes. Retain a node $q$ of valuation $j<u$
+only when its first nonzero base-$p$ digit is $1$, and give it multiplicity
+$m_j=h(u-j)$; all other multiplicities are zero. For an active node $t$
+of valuation $i$ set $D=p^{a-i}$ and $H=u-i$.
+
+\begin{proposition}[Loss of tapered cancellation]\label{prop:oddprime}
+For the Hermite prefactor
+\[
+ E_t(0)=\prod_{q\ne0,t}\left(\frac{-q}{t-q}\right)^{m(q)},
+\]
+its exact valuation is
+\begin{align}
+ v_p(E_t(0))
+ &=hD\sum_{j=1}^{a-i}\frac{j}{p^j}
+       \bigl((H-j)_+-(p-1)H\bigr)\notag\\
+ &=-hD\left((p-2)H\sum_{j=1}^{a-i}\frac{j}{p^j}
+       +\sum_{j=1}^{a-i}\frac{j\min(j,H)}{p^j}\right).
+ \label{eq:odd-loss}
+\end{align}
+For fixed odd $p$, at $i=0$ this has a term of order $hDu$;
+the binary case cancels that term exactly.
+\end{proposition}
+\begin{proof}
+Nodes of valuation less than $i$ have equal valuations in numerator and
+denominator and contribute zero. For $j\ge1$, the grid contains
+$D/p^j$ nodes of valuation $i+j$ with selected leading digit; their
+multiplicity is $h(H-j)_+$. It contains $(p-1)D/p^j$ nodes with
+$v_p(t-q)=i+j$; they all have valuation $i$ and the same leading digit
+as $t$, hence multiplicity $hH$. Subtract these contributions and sum
+the valuation level $j$. The second equality uses
+$(H-j)_+=H-\min(j,H)$.
+\end{proof}
+
+Covering a deformation of degree $\Theta(Mp^{a+1})$ requires
+$h=\Theta_p(M/u)$, since
+$\sum_{j<u}p^{a-j}h(u-j)=\Theta_p(hp^au)$.
+Thus for fixed odd $p$ the new term in \eqref{eq:odd-loss} has size
+$\Theta_p(MD)$, losing the helpful $1/u$ factor. This calculation
+does not rule out all nonbinary approaches. It rules out the tempting
+argument that changing the radix, while keeping this locality and
+one-digit taper, automatically improves the asymptotic order.
+
+\subsection{The separator obstruction}
+For the flag schedule, charge one on directed edges incident to a
+distinguished point and $2/3$ on the rest. The optimal maximum path
+charges with arbitrary binary splits are $26/3,98/3,370/3$ at
+$r=4,8,16$ respectively. The proof in Study~351 on unbalanced trees
+gives the formula $(r-1)(4r+10)/9$ for all powers of two. This is sharp
+on the Euclidean relaxation and does not require the split sizes to agree.
+The separate small-arity check in \path{sat_affine_plane} evaluates the
+same recurrence directly.
+
 \subsection{The newly public swap interface}
 The Anthropic paper makes a separate target concrete. Its integral
 crossing decompositions control a simultaneous row/column boundary
 tradeoff, and its quantitative recursion uses a parameter
 $\rho=1/\sqrt2$. In its stated interface the logarithmic-denominator
 power is $\log_2(1/\rho)$; this gives $1/2$ at the present value.
-A compatible decomposition with strictly smaller $\rho$, including
-degree, integrality, construction-time, and entry-access bounds, would
-therefore constitute an order improvement within that framework.
+Here $\rho$ denotes the crossing parameter, distinct from the storage
+weight in Theorem~\ref{thm:joint}.
 
-The paper's Appendix H already discusses improving the graded-dimension
-growth that controls this parameter. That observation is prior work in
-the newly supplied source, not a new result of this report. Our affine
-plan proof is about finite support geometry after mode lists have been
-formed; it does not establish a better swap decomposition or a smaller
-$\rho$. Mixing the numerical constants of the two interfaces without
-proving a translation would be unjustified.
+For the order-$2^\lambda$ crossing, let $R_i,C_i$ be the two
+flattening rank bounds of piece $i$. The weighted crossing theorem of
+Study~18 \cite[Theorem~6.1]{frontier18} gives
+\[
+ \sum_{i=1}^P\sqrt{R_i C_i}\ \ge\ 2^{\sqrt2\,\lambda}
+\]
+over every field, even for geometric border profiles. A nonzero scalar
+multiple over a field can be rescaled. Integral exact identities can be
+viewed over $\mathbb Q$. If every rank sum in bits is at most
+$4\rho\lambda+O(\log\lambda)$, then
+\[
+ \log_2 P\ \ge\ (\sqrt2-2\rho)\lambda-O(\log\lambda).
+\]
+Thus a fixed $\rho<1/\sqrt2$ requires exponentially many pieces.
 
-A useful next experiment is an exact search for small integral crossing
-decompositions, tracking both orientation ranks and coefficient/degree
-growth simultaneously, followed by a proof that the constructions compose.
-Such a search needs negative examples and exact rank witnesses. It should
-be evaluated against the public Definition 7/Theorem A interface, rather
-than against a single informal rank estimate. We leave this as an explicit
-research objective; the completed deliverable is the smaller joint
-time--space certificate proved above.
+This excludes a polynomial-size improvement by replacing the graded
+space in Appendix H while keeping the same two cuts. The affine selector
+acts on the mode lists after the crossing step. A different global
+aggregation or a structured sum over many pieces would need a separate
+complexity analysis.
 
 \appendix
 \section{Claim and dependency ledger}
@@ -929,8 +1154,7 @@ certificates}, 26 October 2026. Incoming archive
 support-averaging theorem and $9\to13\to7$ paid recurrence are the
 principal cached comparison.
 
-\bibitem{flags} \emph{Adaptive contraction beyond the October 26 SAT
-frontier}, 26 October 2026. Incoming
+\bibitem{flags} \emph{Adaptive contraction by linear flags and matrix partitions}, 26 October 2026. Incoming
 \path{sat_adaptive_bounds_2026-10-26.zip}; the complete binary linear-flag
 theorem and its polynomial-space schedule.
 
@@ -951,5 +1175,8 @@ SODA 2024. \url{https://arxiv.org/abs/2307.07970}.
 The stated bound $\omega\le2.371552$ is more than sufficient for the
 strict $12/5$ allowance retained here; no claim about the latest optimal
 matrix exponent is needed.
+\bibitem{frontier18} Study 18, \emph{Subexponential SAT by parity tests,
+cyclic cores and tensor contraction}. Frontier, Complexity Theory,
+\url{https://github.com/VladimirReshetnikov/frontier/blob/main/complexity-theory/counting/sat/subexponential_sat/subexponential_sat.pdf}.
 \end{thebibliography}
 \end{document}

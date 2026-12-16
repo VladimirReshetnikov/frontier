@@ -1,6 +1,6 @@
 # Programs and numerical checks · Study 344
 
-[Up](../README.md) · [Study 344](../README.md) · [PDF](../report.pdf) · [TeX source](../report.tex)
+[Up](../README.md) · [Study 344](../README.md) · [PDF](../../sat_adaptive_bounds/report/report.pdf) · [TeX source](../../sat_adaptive_bounds/report/report.tex)
 
 **Nine-group triangles and streamed separators**
 

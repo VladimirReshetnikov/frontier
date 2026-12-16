@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 328 packages · 337 indexed papers · 359 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 328 packages · 330 indexed papers · 359 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 

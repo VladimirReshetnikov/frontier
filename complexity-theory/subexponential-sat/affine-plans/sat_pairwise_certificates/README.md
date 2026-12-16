@@ -6,9 +6,9 @@ Pairwise support maximization gives cached coefficients below 29.812. A separate
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [353](../sat_compatible_affine/report.pdf) · [354](../../rectangular-contraction/3sat_consistency/report.pdf) · [359](../../rectangular-contraction/sat_rectangular_refinement/report.pdf)
+**Related studies**  [353](../sat_compatible_affine/report.pdf) · [354](../../rectangular-contraction/sat_rectangular_refinement/report.pdf) · [359](../../rectangular-contraction/sat_rectangular_refinement/report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

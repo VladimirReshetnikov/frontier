@@ -15,7 +15,7 @@ def selected_files():
 
 
 def main():
-    if not (ROOT / "report.pdf").is_file():
+    if not (ROOT / "../sat_adaptive_bounds/report/report.pdf").is_file():
         raise RuntimeError("compile the report first")
     files = selected_files()
     manifest = "".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " +

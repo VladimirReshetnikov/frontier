@@ -1,10 +1,14 @@
 # Study 350 · Sharp four-plan averaging on nine affine points
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../sat_affine_contraction/report.pdf) · [TeX source](../sat_affine_contraction/report.tex)
 
-Four parallel classes give the sharp local coefficient 1/√3. Full recursion gives cached time and space coefficients below 30.692 and 29.467. Start with Theorems 3.1 and 4.1.
+Sections 5–6 prove the sharp affine bound. Section 8.6 gives time 30.692 with storage 25.987 on the thirteen-group continuation. The separate time-only certificate in the data gives storage 29.467.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
+
+**Shared paper**  [Affine-plane contraction plans with joint time and storage bounds](../sat_affine_contraction/report.pdf)
+
+[Study 349](../sat_affine_contraction/READING.md)
 
 **Related studies**  [345](../../adaptive-contraction/sat_adaptive_tree_certificate/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [349](../sat_affine_contraction/report.pdf) · [352](../sat_affine_geometry/report.pdf)
 
@@ -14,7 +18,6 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 - [Figures for the paper](figures/README.md) (figures)
 - [Sources and revision history](provenance/README.md) (provenance)
 - [Recorded computations](results/README.md) (results)
-- [LaTeX sections](sections/README.md) (sections)
 
 ## Files
 

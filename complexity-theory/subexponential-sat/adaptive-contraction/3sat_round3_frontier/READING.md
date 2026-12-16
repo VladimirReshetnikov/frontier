@@ -2,7 +2,7 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report/report.pdf) · [TeX source](report/report.tex) · [Supplied guide](README.md)
 
-Vary the alphabet with recursion depth to get polynomial-space time coefficient 63.758, or 23.667 at root degree at most ⌈s^(1/12)⌉. Centered packets support antipodal extraction. Start with Theorems 4.1–4.2 and 5.1, Section 7.
+A depth-dependent alphabet gives streamed coefficient 63.758. Section 7 treats half-grid extraction, including a zero-sum filter when a target exponent is one.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
@@ -25,3 +25,6 @@ The [reference map](../../../../source-manifests/archives-2026-12-16-05-referenc
 ## Files
 
 - **Inventory and checksums**  [MANIFEST.sha256.json](MANIFEST.sha256.json)
+
+
+See [zero_sum_filter.py](research_practical/zero_sum_filter.py) for an independent finite check of the zero-sum coefficient filter.

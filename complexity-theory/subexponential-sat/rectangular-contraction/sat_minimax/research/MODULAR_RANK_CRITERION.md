@@ -1,20 +1,10 @@
-# A modular criterion for improving the Heisenberg crossing method
+# Modular crossing ranks and the two-cut obstruction
 
-## Status and scope
-
-This note proves a finite-field rank-compilation lemma and gives a precise
-sufficient rank theorem for a better logarithmic exponent. The sufficient
-rank theorem is **open in this work**. No improved unrestricted SAT running
-time, no lower bound for SAT, and no extension of the existing Lean
-formalization are claimed.
-
-The idea is to optimize the ranks of the *completed crossing pieces*, after
-all locality cancellations, instead of counting the Fock basis states used
-by the displayed factorization. Replacing rational elimination by modular
-elimination keeps every compiled coefficient small. The construction is a
-classical rank factorization; the proposed use and the uniform proof
-obligation are the contribution of this research note. No literature-wide
-priority claim is made.
+The compiler below gives exact factorizations over a prime field.
+The [rank obstruction in the paper](../report.pdf) shows that the
+combined index length cannot improve the logarithmic power in this
+method with polynomially many pieces. The signed reconstruction
+argument applies independently of that obstruction.
 
 ## 1. Pinned sources
 
@@ -34,10 +24,9 @@ The ProveIt review snapshot is
 archives. The earlier packet
 `Computability/SubexponentialSAT/Research/3sat_round2_refinement/research_alternate/heisenberg_entropy_barrier.md`
 already rules out several attempts to obtain smaller graded spaces while
-keeping the same Heisenberg relations/current. The present criterion does
-not change that representation: it asks for smaller actual ranks of the
-resulting pieces. The source's raw factor dimensions are upper bounds on
-those ranks, not lower bounds.
+keeping the same Heisenberg relations/current. The present obstruction applies to the actual ranks
+of the resulting pieces, even if those ranks fall below the dimensions
+of the given factorizations.
 
 The OpenAI packet-budget comparison below uses the vendored source at
 `openai/math@7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a` and the sharper
@@ -106,7 +95,7 @@ Multiplying the factors back verifies the factorization within the same
 bound. Reduction modulo p preserves (1), and the hypothesis on
 `d_lambda` permits its normalization. This proves the lemma.
 
-### Why not use rational Gaussian elimination as a free substitute?
+### Coefficient heights in rational elimination
 
 A generic rational rank factorization is usually bounded by determinants
 of minors of order as large as `D`. If the original entries have `B` bits,
@@ -128,41 +117,31 @@ not a polynomial-space routine in lambda, and this note makes no
 polynomial-space SAT claim. A time-space optimization may stream or
 recompute some tables, but that would require its own analysis.
 
-## 3. Uniform modular rank criterion
+## 3. A uniform lower bound for every good prime
 
-Write
+Fix a field and a nonzero normalizer. Let m denote the number of pieces.
+The row and column ranks of the i-th piece are r_i and c_i. Then
 
-    q_i(lambda,p) = b_i^row(p) + b_i^col(p).
+    sum_i sqrt(r_i c_i) >= 2^(sqrt(2) lambda),              (3)
+    max_i r_i c_i >= 2^(2 sqrt(2) lambda) / m^2.              (4)
 
-Fix a constant `rho` with `1/2 <= rho < 1/sqrt(2)`. The substantive new
-theorem that would suffice is the following uniform assertion:
+Divide the pieces by the normalizer. Take the h-th tensor power of
+the sum and group its words by the cheaper of their two cuts, assigning
+ties to the row group. The row rank of the first group and column rank
+of the other are both bounded above by the h-th power of the sum in (3).
+Indeed, ranks multiply on each word, and its smaller rank is bounded
+by their geometric mean. These two groups sum to the crossing on
+2^(h lambda) labels. The [sharp common crossing exponent](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/hilbert.tex)
+forces (3) by taking h-th roots and sending h to infinity at fixed
+field and fixed lambda. The maximum bounds the average, proving (4).
+See also [Study 18, Theorem 6.1](../../../../counting/sat/subexponential_sat/subexponential_sat.pdf).
 
-    q_i(lambda,p) <= 4 rho lambda + C log_2(2 lambda)         (3)
-
-for a fixed constant C, every piece i, every lambda used by the algorithm,
-and every prime in an explicitly available reconstruction family. The
-number of original pieces remains polynomial in lambda. The compiler
-does not split one piece into exponentially many different pieces.
-
-A uniform rational-rank theorem is a particularly clean way to establish
-the prime-uniform assertion. For an integer matrix M,
-`rank_Fp(M mod p) <= rank_Q(M)` for every prime p: all minors of order
-`rank_Q(M)+1` are exactly zero as integers and hence zero modulo p.
-Therefore a bound (3) on the two ranks over Q automatically supplies the
-same upper bound at every prime. The use of modular compilation then
-avoids any need to construct bounded-height rational factors. Conversely,
-a low rank observed at one prime need not bound the rational rank.
-
-For a concrete intermediate target, it would suffice to prove
-
-    max(1,rank_Q R_i) max(1,rank_Q C_i)
-        <= 2^((8/3) lambda) lambda^{O(1)}.
-
-The two ceiling operations add at most two bits, so this gives
-`rho = 2/3` and `alpha = log_2(3/2) = 0.5849625...`, already strictly
-larger than 1/2. It asks for a smaller rank-product exponent than the
-source's `2 sqrt(2) = 2.8284271...`, not for the much stronger limiting
-target rho = 1/2. This target is also unproved.
+Consequently the combined lengths in (2) cannot all be bounded by
+4 rho lambda + O(log lambda) for fixed rho below 1/sqrt(2) and
+polynomial m. The concrete product target 2^((8/3) lambda) times
+polynomial factors would require at least 2^((sqrt(2) - 4/3) lambda)
+pieces up to polynomial factors. This applies separately to every
+prime for which the normalizer is invertible, and also over the rationals.
 
 ### The signed-integer bridge required by Appendix D
 
@@ -207,11 +186,8 @@ polynomial time, a list `P_S` such that:
 2. Its length is polynomial in S and each prime is at most a fixed power
    of S; hence `log p = O(log S)`.
 3. `product_{p in P_S} p > 2^(E_max(S)+1)`.
-4. Bound (3) holds, with the same rho and C, for all those primes and all
-   relevant lambda.
 
-It is sufficient to prove (3) for *all* primes above `H(S)` in a suitable
-polynomial range. Standard prime-counting estimates then supply enough
+Standard prime-counting estimates supply enough
 such primes, and deterministic trial division constructs them with
 polynomial overhead. One can conservatively take `E_max(S)+2` primes,
 since their product exceeds `2^(E_max(S)+1)`. A smaller list only
@@ -223,55 +199,11 @@ could itself exceed the desired time. In an actual run, only the pieces
 needed by that run are compiled, exactly as the source's entry-routine
 costs are charged.
 
-### Conditional consequence
-
-The algebraic part of the Appendix A recursion uses additions,
-multiplications, and divisions by the explicitly known normalizer.
-Over `F_p` the same network identities hold whenever that normalizer is
-invertible. Replace its integer factors by the compiled factors. Their
-operation cost is `2^{O(lambda)} poly(log p)` and their scalar size is
-`O(log p)`. The source's cost induction can therefore be run with an
-additional polynomial factor in `log p`; the constants in its overhead
-and its starting clique size change, but its rank recurrence becomes
-
-    e_(ell+1) = (rho + O(2^(-ell))) e_ell + O(1/K_ell),
-    log_2 K_ell = Theta(2^ell).
-
-Hence
-
-    e_ell = O((log K_ell)^(-alpha)),
-    alpha = log_2(1/rho) > 1/2.                              (4)
-
-Using the signed-integer bridge (3a)-(3b), the source reductions then
-give, for every fixed clause width k,
-
-    poly(n,m) 2^{O_k(n log log n / (log n)^alpha)}
-
-and the corresponding fixed-density rate without `log log n`. This is
-a conditional transfer of the source's uniform recurrence and reductions;
-it also requires their standard parameter and arithmetic checks with
-the modular entry routines. No existing Lean theorem is claimed to
-have been generalized merely by this natural-language argument.
-
-For each prime the modular clique algorithm returns the requested integer
-clique value modulo p. Signed CRT reconstructs that value exactly using
-items 1-4. The original outer algorithm then sums the signed values,
-performs its reductions modulo powers of two, and makes its rational
-potential comparisons unchanged. Polynomially many prime runs per
-requested integer value and polynomial bit arithmetic preserve the
-exponential order in (4). For the direct clause-network route alone,
-whose network value is already a count in `[0,2^n]`, the smaller product
-bound `>2^n` suffices; it must not be substituted for the signed height
-bound in the arbitrary-density route.
-
-### What this establishes and what remains open
-
-The compiler and CRT transfer are rigorous and executable. Bound (3)
-with `rho < 1/sqrt(2)` is **not proved**. The point of the criterion is to
-locate a more concrete goal than replacing the entire Heisenberg algebra:
-prove a uniform drop in the two ranks of the completed piece. Favorable
-ranks at one small lambda or at one exceptional prime are insufficient.
-The original intermediate-state factorizations always remain a fallback.
+The rank obstruction does not prevent exact modular computation.
+Use the residues from all prime runs to recover each requested integer
+clique value by signed CRT before performing the original two-adic reductions. The smaller
+modulus bound 2^n suffices only when the value is already a nonnegative
+count of assignments. No new denominator power follows.
 
 ## 4. Straightforward hybrid composition still cancels
 
@@ -309,7 +241,7 @@ It states that optimizing the product of these existing bound functions
 cannot establish a smaller logarithmic order. A successful hybrid has to
 invalidate at least one of the premises describing that product, for
 example through joint processing across stages, a smaller actual mode
-representation, or the stronger rank theorem (3).
+representation or another contraction interface.
 
 ## 5. Executed checks
 

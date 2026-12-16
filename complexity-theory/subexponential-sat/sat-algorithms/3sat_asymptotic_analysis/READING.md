@@ -2,9 +2,9 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report/report.pdf) · [TeX source](report/report.tex) · [Supplied guide](README.md)
 
-An abstract inventory admits at least 2^(M/(8√u)) feasible tuples. A faster general count would require an additional compression theorem. Start with Propositions 1–4.
+Section 8 isolates the missing compressed deformation and recursive closure. It requires compatible lifts and enough residue-distinct evaluations to recover full jets.
 
-**Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [319](../sat_density_improvement/density_aware_sat_improvement.pdf) · [321](../../precision-and-packing/3sat_precision_refinement/report.pdf) · [322](../../precision-and-packing/3sat_refinement/3sat_refinement_report.pdf)
+**Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [319](../eth_density_refinement/report.pdf) · [321](../../precision-and-packing/3sat_precision_refinement/report.pdf) · [322](../../precision-and-packing/3sat_refinement/3sat_refinement_report.pdf)
 
 The [reference map](../../../../source-manifests/archives-2026-12-16-05-references.tsv) identifies the items named in the supplied manifest that were outside this delivery. Use the recorded hashes to find matching copies.
 

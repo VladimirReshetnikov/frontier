@@ -2,11 +2,15 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-Balancing rows before columns gives nearly uniform pair loads and contraction coefficient 94.7482 under the normalized hypotheses. Start with Theorems 3.1 and 7.1.
+Theorem 4.3 controls both signs of every cell error in polynomial time. Theorem 11.1 gives the common streamed coefficient about 94.7482.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [329](../eth_high_moment/report.pdf) · [331](../eth_packet_refinement/report.pdf) · [333](../eth_matching_refinement/report.pdf)
+**Shared paper**  [Balanced collision packing for exact counting](report.pdf)
+
+[Study 329](../eth_high_moment/READING.md) · [Study 331](../eth_packet_refinement/README.md) · [Study 333](../eth_matching_refinement/README.md)
+
+**Related studies**  [329](report.pdf) · [331](report.pdf) · [333](report.pdf)
 
 ## Subdirectories
 

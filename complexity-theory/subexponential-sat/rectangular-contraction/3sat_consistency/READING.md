@@ -1,10 +1,14 @@
 # Study 354 · Support consistency and degree-sensitive recursion
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex) · [Supplied guide](README.md)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../sat_rectangular_refinement/report.pdf) · [TeX source](../sat_rectangular_refinement/report.tex)
 
-Consistent support choices improve the generic cached pair to 29.747 and 28.330. At degree at most ⌈s^0.51⌉ a separate schedule permits 13.690 and 12.798. Start with Theorems 3.1, 4.1, 5.1 and 7.1.
+Sections 7–10 give the exact local ten-group optimum, the generic pair (29.747, 28.330) and the degree-sensitive continuation.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
+
+**Shared paper**  [Support certificates and degree-sensitive schedules for exact SAT contraction](../sat_rectangular_refinement/report.pdf)
+
+[Study 359](../sat_rectangular_refinement/READING.md)
 
 **Related studies**  [351](../../affine-plans/sat_pairwise_certificates/report.pdf) · [353](../../affine-plans/sat_compatible_affine/report.pdf) · [359](../sat_rectangular_refinement/report.pdf)
 
@@ -14,7 +18,6 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 - [Input data and certificates](data/README.md) (data)
 - [Sources and revision history](provenance/README.md) (provenance)
 - [Recorded computations](results/README.md) (results)
-- [LaTeX sections](sections/README.md) (sections)
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Programs and numerical checks · Study 350
 
-[Up](../README.md) · [Study 350](../README.md) · [PDF](../report.pdf) · [TeX source](../report.tex)
+[Up](../README.md) · [Study 350](../README.md) · [PDF](../../sat_affine_contraction/report.pdf) · [TeX source](../../sat_affine_contraction/report.tex)
 
 **Sharp four-plan averaging on nine affine points**
 

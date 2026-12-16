@@ -1,5 +1,10 @@
 # Affine-plane contraction plans for exact SAT
 
+[Reading guide](READING.md) · [Paper](report.pdf) · [Source](report.tex)
+
+Theorem 6.1 selects one affine plan for time and storage. Section 8 compares the pairs (30.258, 25.990) and (30.692, 25.987).
+
+
 Research for Vladimir Reshetnikov, 26 October 2026 (Pacific time).
 
 Start with **report.pdf**. The complete standalone LaTeX source is **report.tex**.

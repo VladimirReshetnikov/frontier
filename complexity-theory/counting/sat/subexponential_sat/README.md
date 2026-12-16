@@ -2,6 +2,8 @@
 
 [Topic](../README.md) · [Paper](subexponential_sat.pdf) · [LaTeX source](subexponential_sat.tex) · [Overview](../../../complexity-overview.pdf)
 
+Theorem 4.1 gives coefficients 3.131 in polynomial space and 1.827 with cached tables at small multiplicity. Section 5 absorbs each diagonal factor along one axis before the terminal clique contraction. For 3-CNF, Corollary 1.3 converts block rank to normalized occurrences or clauses. Section 6 gives the rank obstruction for proposed crossing improvements.
+
 For the October estimates in the comparison table, see [the SAT guide](../../../subexponential-sat/README.md). The cited predecessors on [rectangular portfolios](../../../subexponential-sat/rectangular-contraction/eth_rectangular_portfolios/report.tex) · [weighted triples](../../../subexponential-sat/rectangular-contraction/sat_rectangular_refinement/report.tex) · [low-degree streaming](../../../subexponential-sat/affine-plans/sat_pairwise_certificates/report.tex) · [equality networks](../../../subexponential-sat/rectangular-contraction/3sat_rectangular_research/report.tex) use different degree and storage assumptions. The table in Section 1 of this paper uses the unrounded constants from its cost analysis.
 
 For fixed-width formulas, use Theorem 1.1 and the density parameter. For arbitrary-width CNF, use the largest cycle rank of a biconnected incidence block in Theorem 1.2. Theorem 9.1 extends this parameter to signed variable and clause weights. Corollary 9.2 applies the contraction costs to the [finite-state compiler](../subexponential_sat_progress/README.md).

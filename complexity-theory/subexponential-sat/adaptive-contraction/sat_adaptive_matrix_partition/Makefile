@@ -1,12 +1,10 @@
 .PHONY: pdf check clean
 
 pdf:
-	pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error report.tex
-	pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error report.tex
-	pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error report.tex
+	cd ../sat_adaptive_bounds/report && latexmk -pdf -no-shell-escape -interaction=nonstopmode -halt-on-error report.tex
 
 check:
 	python3 code/verify_all.py
 
 clean:
-	rm -f report.aux report.log report.out report.toc
+	cd ../sat_adaptive_bounds/report && latexmk -c report.tex

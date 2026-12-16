@@ -2,11 +2,15 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex) · [Supplied guide](README.md)
 
-Choose one of four affine plans using both work and storage. The recursive bound gives time coefficient 30.258 and space coefficient 25.990. Start with Theorem 6.1 and Sections 7–8.
+Theorem 6.1 selects one affine plan for time and storage. Section 8 compares the pairs (30.258, 25.990) and (30.692, 25.987).
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [345](../../adaptive-contraction/sat_adaptive_tree_certificate/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [350](../sat_affine_plane/report.pdf) · [352](../sat_affine_geometry/report.pdf)
+**Shared paper**  [Affine-plane contraction plans with joint time and storage bounds](report.pdf)
+
+[Study 350](../sat_affine_plane/README.md)
+
+**Related studies**  [345](../../adaptive-contraction/sat_adaptive_tree_certificate/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [350](report.pdf) · [352](../sat_affine_geometry/report.pdf)
 
 ## Subdirectories
 

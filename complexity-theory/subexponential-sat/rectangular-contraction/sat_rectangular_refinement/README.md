@@ -1,5 +1,10 @@
 # Certified contraction refinements for 3-SAT
 
+[Reading guide](READING.md) · [Paper](report.pdf) · [Source](report.tex)
+
+Theorems 5.1–5.2 organize pair and triple certificates. Theorem 7.3 gives the exact ten-group optimum. The stronger matrix inputs in Theorem 1.1 give (28.434, 28.306).
+
+
 Research prepared for Vladimir Reshetnikov, 26 October 2026 (Pacific time).
 
 ## Outcome

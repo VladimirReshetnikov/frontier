@@ -9,3 +9,6 @@ Use these implementations to inspect the computations cited in the paper. Verifi
 ## Files
 
 - **Source files**  [build_report.py](build_report.py) · [check_quadratic_rectangular.py](check_quadratic_rectangular.py) · [independent_audit.py](independent_audit.py) · [rank_probe.py](rank_probe.py) · [run_checks.py](run_checks.py) · [verify_certificates.py](verify_certificates.py) · [verify_manifest.py](verify_manifest.py)
+
+
+[check_selector.py](check_selector.py) checks the following result. Theorems 5.1–5.2 organize pair and triple certificates. Theorem 7.3 gives the exact ten-group optimum. The stronger matrix inputs in Theorem 1.1 give (28.434, 28.306).

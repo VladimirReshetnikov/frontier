@@ -6,7 +6,7 @@ For the three four-block matchings the sharp Euclidean cost factor is √(244/75
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [337](../sat_adaptive_contraction/adaptive_sat_review.pdf) · [342](../sat_adaptive_bounds/report/report.pdf) · [343](../sat_adaptive_frontier/report.pdf) · [344](../sat_adaptive_matrix_partition/report.pdf) · [345](../sat_adaptive_tree_certificate/report.pdf) · [347](../../rectangular-contraction/subsat_rectangular/report.pdf)
+**Related studies**  [337](../sat_adaptive_contraction/adaptive_sat_review.pdf) · [342](../sat_adaptive_bounds/report/report.pdf) · [343](../sat_adaptive_frontier/report.pdf) · [344](../sat_adaptive_bounds/report/report.pdf) · [345](../sat_adaptive_tree_certificate/report.pdf) · [347](../../rectangular-contraction/subsat_rectangular/report.pdf)
 
 ## Subdirectories
 

@@ -1,12 +1,16 @@
 # Study 329 · Higher moments and nearly lossless packet padding
 
-[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex) · [Supplied guide](README.md)
+[Up](../README.md) · [All SAT topics](../../README.md) · [PDF](../eth_balanced_packing/report.pdf) · [TeX source](../eth_balanced_packing/report.tex)
 
-Higher moments give contraction coefficient 94.7482 with quasipolynomial labeling. Fixed moment order makes labeling polynomial at a small cost. Start with Theorem 2.1, Lemma 3.1 and Corollary 3.2.
+Sections 5–6 of the packing paper give the high-moment argument and orbit-dependent padding. Compare the polynomial-time construction in Theorem 4.3.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [328](../eth_balanced_packing/report.pdf) · [331](../eth_packet_refinement/report.pdf) · [333](../eth_matching_refinement/report.pdf)
+**Shared paper**  [Balanced collision packing for exact counting](../eth_balanced_packing/report.pdf)
+
+[Study 328](../eth_balanced_packing/README.md) · [Study 331](../eth_packet_refinement/README.md) · [Study 333](../eth_matching_refinement/README.md)
+
+**Related studies**  [328](../eth_balanced_packing/report.pdf) · [331](../eth_balanced_packing/report.pdf) · [333](../eth_balanced_packing/report.pdf)
 
 ## Subdirectories
 

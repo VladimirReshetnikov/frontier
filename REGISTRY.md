@@ -480,8 +480,8 @@ Use the independent integer-clique algorithm for a bound in variables or clauses
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-10-26 17:40:32.5136358-07:00 | `sat_density_improvement` | [Study 319 · Density-sensitive exact counting for fixed-width CNF](complexity-theory/subexponential-sat/sat-algorithms/sat_density_improvement/README.md) |
-| 2026-10-26 17:46:53.9659393-07:00 | `claude-2o-n-3sat` | [Study 318 · Subexponential exact counting by integer cliques](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/README.md) · [Original PDF](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth.pdf) · [Reconstructed TeX](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth_reconstructed.tex) |
+| 2026-10-26 17:40:32.5136358-07:00 | `sat_density_improvement` | [Study 319 · Density-sensitive exact counting for fixed-width CNF](complexity-theory/subexponential-sat/sat-algorithms/sat_density_improvement/README.md) · [Joint paper with 325](complexity-theory/subexponential-sat/sat-algorithms/eth_density_refinement/report.pdf) |
+| 2026-10-26 17:46:53.9659393-07:00 | `claude-2o-n-3sat` | [Study 318 · Subexponential exact counting by integer cliques](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/README.md) · [Reading PDF](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth.pdf) · [Reconstructed TeX](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth_reconstructed.tex) |
 | 2026-10-26 17:52:24.3837965-07:00 | `3sat_asymptotic_analysis` | [Study 320 · Limits of mode enumeration and conditional compression](complexity-theory/subexponential-sat/sat-algorithms/3sat_asymptotic_analysis/README.md) |
 | 2026-10-26 17:57:42.9984251-07:00 | `eth_density_refinement` | [Study 325 · Sparse parity checks and additive Max-SAT approximation](complexity-theory/subexponential-sat/sat-algorithms/eth_density_refinement/README.md) |
 
@@ -497,9 +497,9 @@ For reconstruction loss start with Hermite precision. For the number of packets,
 | 2026-10-26 18:57:15.2551437-07:00 | `3sat_round2_refinement` | [Study 326 · Matching potentials and a two-stage contraction schedule](complexity-theory/subexponential-sat/precision-and-packing/3sat_round2_refinement/README.md) |
 | 2026-10-26 18:57:15.4563667-07:00 | `eth_asymmetric_packet_balancing` | [Study 327 · Asymmetric child degrees and annular Cauchy modes](complexity-theory/subexponential-sat/precision-and-packing/eth_asymmetric_packet_balancing/README.md) |
 | 2026-10-26 18:57:15.5482869-07:00 | `eth_balanced_packing` | [Study 328 · Two-stage balancing of packet loads](complexity-theory/subexponential-sat/precision-and-packing/eth_balanced_packing/README.md) |
-| 2026-10-26 18:57:15.6241001-07:00 | `eth_high_moment` | [Study 329 · Higher moments and nearly lossless packet padding](complexity-theory/subexponential-sat/precision-and-packing/eth_high_moment/README.md) |
-| 2026-10-26 18:57:15.8658214-07:00 | `eth_packet_refinement` | [Study 331 · Deterministic pair loads and additive precision reserves](complexity-theory/subexponential-sat/precision-and-packing/eth_packet_refinement/README.md) |
-| 2026-10-26 19:02:04.1067058-07:00 | `eth_matching_refinement` | [Study 333 · Near-perfect packet packing via matchings](complexity-theory/subexponential-sat/precision-and-packing/eth_matching_refinement/README.md) |
+| 2026-10-26 18:57:15.6241001-07:00 | `eth_high_moment` | [Study 329 · Higher moments and nearly lossless packet padding](complexity-theory/subexponential-sat/precision-and-packing/eth_high_moment/README.md) · [Joint paper with 328](complexity-theory/subexponential-sat/precision-and-packing/eth_balanced_packing/report.pdf) |
+| 2026-10-26 18:57:15.8658214-07:00 | `eth_packet_refinement` | [Study 331 · Deterministic pair loads and additive precision reserves](complexity-theory/subexponential-sat/precision-and-packing/eth_packet_refinement/README.md) · [Joint paper with 328](complexity-theory/subexponential-sat/precision-and-packing/eth_balanced_packing/report.pdf) |
+| 2026-10-26 19:02:04.1067058-07:00 | `eth_matching_refinement` | [Study 333 · Near-perfect packet packing via matchings](complexity-theory/subexponential-sat/precision-and-packing/eth_matching_refinement/README.md) · [Joint paper with 328](complexity-theory/subexponential-sat/precision-and-packing/eth_balanced_packing/report.pdf) |
 
 #### [Cauchy modes and exact kernel algorithms](complexity-theory/subexponential-sat/cauchy-kernels/README.md)
 
@@ -528,7 +528,7 @@ Start with the separate costs of streamed evaluation and cached tables. The choi
 | 2026-10-26 20:13:02.0680239-07:00 | `eth_adaptive_schedules` | [Study 340 · Rational schedules and incremental matching potentials](complexity-theory/subexponential-sat/adaptive-contraction/eth_adaptive_schedules/README.md) |
 | 2026-10-26 20:13:06.8114801-07:00 | `sat_adaptive_bounds` | [Study 342 · Linear flags and adaptive matrix contraction](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_bounds/README.md) |
 | 2026-10-26 20:13:07.9093869-07:00 | `sat_adaptive_frontier` | [Study 343 · Adaptive quartets, joint covariance and degree flow](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_frontier/README.md) |
-| 2026-10-26 20:13:09.3986494-07:00 | `sat_adaptive_matrix_partition` | [Study 344 · Nine-group triangles and streamed separators](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_matrix_partition/README.md) |
+| 2026-10-26 20:13:09.3986494-07:00 | `sat_adaptive_matrix_partition` | [Study 344 · Nine-group triangles and streamed separators](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_matrix_partition/README.md) · [Joint paper with 342](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_bounds/report/report.pdf) |
 | 2026-10-26 20:13:10.5385584-07:00 | `sat_adaptive_tree_certificate` | [Study 345 · Adaptive tree averaging and exact full-table width](complexity-theory/subexponential-sat/adaptive-contraction/sat_adaptive_tree_certificate/README.md) |
 | 2026-10-26 20:13:12.9454114-07:00 | `subexponential_sat_adaptive_four` | [Study 346 · Sharp four-block contractions and adaptive separators](complexity-theory/subexponential-sat/adaptive-contraction/subexponential_sat_adaptive_four/README.md) |
 
@@ -539,7 +539,7 @@ Use finite affine planes to give several contraction plans for the same instance
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-10-26 20:53:43.1554091-07:00 | `sat_affine_contraction` | [Study 349 · Joint time and storage selection on the affine plane](complexity-theory/subexponential-sat/affine-plans/sat_affine_contraction/README.md) |
-| 2026-10-26 20:53:45.1333597-07:00 | `sat_affine_plane` | [Study 350 · Sharp four-plan averaging on nine affine points](complexity-theory/subexponential-sat/affine-plans/sat_affine_plane/README.md) |
+| 2026-10-26 20:53:45.1333597-07:00 | `sat_affine_plane` | [Study 350 · Sharp four-plan averaging on nine affine points](complexity-theory/subexponential-sat/affine-plans/sat_affine_plane/README.md) · [Joint paper with 349](complexity-theory/subexponential-sat/affine-plans/sat_affine_contraction/report.pdf) |
 | 2026-10-26 20:53:45.7029266-07:00 | `sat_pairwise_certificates` | [Study 351 · Weighted pair certificates and low-degree streaming](complexity-theory/subexponential-sat/affine-plans/sat_pairwise_certificates/README.md) |
 | 2026-10-26 20:54:04.5565354-07:00 | `sat_affine_geometry` | [Study 352 · Punctured affine menus and Toeplitz packet actions](complexity-theory/subexponential-sat/affine-plans/sat_affine_geometry/README.md) |
 | 2026-10-27 08:38:31.5744785-07:00 | `sat_compatible_affine` | [Study 353 · Twelve compatible plans from a ten-point extension](complexity-theory/subexponential-sat/affine-plans/sat_compatible_affine/README.md) |
@@ -552,7 +552,7 @@ Compare the matrix bounds used for each contraction tree, the degree promised at
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-10-26 20:13:14.1223091-07:00 | `subsat_rectangular` | [Study 347 · Rectangular tables and optimal independent-jet precision](complexity-theory/subexponential-sat/rectangular-contraction/subsat_rectangular/README.md) |
-| 2026-10-27 08:38:32.2148022-07:00 | `3sat_consistency` | [Study 354 · Support consistency and degree-sensitive recursion](complexity-theory/subexponential-sat/rectangular-contraction/3sat_consistency/README.md) |
+| 2026-10-27 08:38:32.2148022-07:00 | `3sat_consistency` | [Study 354 · Support consistency and degree-sensitive recursion](complexity-theory/subexponential-sat/rectangular-contraction/3sat_consistency/README.md) · [Joint paper with 359](complexity-theory/subexponential-sat/rectangular-contraction/sat_rectangular_refinement/report.pdf) |
 | 2026-10-27 08:38:33.3834233-07:00 | `3sat_rectangular_research` | [Study 356 · Exact rectangular products and a sparse equality encoding](complexity-theory/subexponential-sat/rectangular-contraction/3sat_rectangular_research/README.md) |
 | 2026-10-27 08:38:35.9473552-07:00 | `eth_rectangular_portfolios` | [Study 357 · Rectangular portfolios and separable matching potentials](complexity-theory/subexponential-sat/rectangular-contraction/eth_rectangular_portfolios/README.md) |
 | 2026-10-27 08:38:36.7941728-07:00 | `sat_minimax` | [Study 358 · Minimax contraction via support convex hulls](complexity-theory/subexponential-sat/rectangular-contraction/sat_minimax/README.md) |

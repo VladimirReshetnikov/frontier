@@ -6,7 +6,7 @@ A tenth point extends the affine plane to twelve plans. Consistent support choic
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [351](../sat_pairwise_certificates/report.pdf) · [354](../../rectangular-contraction/3sat_consistency/report.pdf) · [359](../../rectangular-contraction/sat_rectangular_refinement/report.pdf)
+**Related studies**  [351](../sat_pairwise_certificates/report.pdf) · [354](../../rectangular-contraction/sat_rectangular_refinement/report.pdf) · [359](../../rectangular-contraction/sat_rectangular_refinement/report.pdf)
 
 ## Subdirectories
 

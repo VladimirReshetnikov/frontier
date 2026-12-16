@@ -1,5 +1,10 @@
 # Sharper precision for subexponential 3SAT
 
+[Reading guide](READING.md) · [Paper](report.pdf) · [Source](report.tex)
+
+Theorem 6.2 minimizes integer precision by a backward sweep. The continuous taper and the actual worst precision have different objectives.
+
+
 Research memorandum for Vladimir Reshetnikov, October 26, 2026.
 
 **Start with `report.pdf`.** Its complete editable LaTeX source is `report.tex`.

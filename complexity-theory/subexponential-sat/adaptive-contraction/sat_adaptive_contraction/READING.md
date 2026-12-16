@@ -6,7 +6,7 @@ Partitioning nine groups after seeing the weights limits crossing weight to thre
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [334](../subexponential_sat_frontier/report.pdf) · [336](../subsat_contraction_tree/report/report.pdf) · [339](../3sat_round3_frontier/report/report.pdf) · [340](../eth_adaptive_schedules/report.pdf) · [342](../sat_adaptive_bounds/report/report.pdf) · [344](../sat_adaptive_matrix_partition/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf)
+**Related studies**  [334](../subexponential_sat_frontier/report.pdf) · [336](../subsat_contraction_tree/report/report.pdf) · [339](../3sat_round3_frontier/report/report.pdf) · [340](../eth_adaptive_schedules/report.pdf) · [342](../sat_adaptive_bounds/report/report.pdf) · [344](../sat_adaptive_bounds/report/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf)
 
 ## Subdirectories
 

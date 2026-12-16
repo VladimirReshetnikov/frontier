@@ -6,7 +6,7 @@ Three trees give time and space coefficients below 30.892 and 30.754. A separate
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
-**Related studies**  [343](../sat_adaptive_frontier/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf) · [347](../../rectangular-contraction/subsat_rectangular/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [349](../../affine-plans/sat_affine_contraction/report.pdf) · [350](../../affine-plans/sat_affine_plane/report.pdf) · [352](../../affine-plans/sat_affine_geometry/report.pdf)
+**Related studies**  [343](../sat_adaptive_frontier/report.pdf) · [346](../subexponential_sat_adaptive_four/report.pdf) · [347](../../rectangular-contraction/subsat_rectangular/report.pdf) · [348](../../cauchy-kernels/sat_affine_cauchy/report.pdf) · [349](../../affine-plans/sat_affine_contraction/report.pdf) · [350](../../affine-plans/sat_affine_contraction/report.pdf) · [352](../../affine-plans/sat_affine_geometry/report.pdf)
 
 ## Subdirectories
 

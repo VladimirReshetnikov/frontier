@@ -2,13 +2,13 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-Four plans give a generic cached pair below 30.492 and 28.854. A separate streamed schedule gives 46.072. Separable updates use linear work in the label count. Start with Theorem 7.1 and Sections 8–9.
+The cached coefficient 12.016 holds through root degree ⌈s^(36/125)⌉. Compare Study 343 for the sharper streamed separator and Study 340 for interleaved matching updates.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
 **Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [340](../../adaptive-contraction/eth_adaptive_schedules/report.pdf) · [341](../../cauchy-kernels/eth_adaptive_exact_kernels/report.pdf) · [347](../subsat_rectangular/report.pdf) · [356](../3sat_rectangular_research/report.pdf) · [358](../sat_minimax/report.pdf) · [359](../sat_rectangular_refinement/report.pdf)
 
-The library generated `SHA256SUMS` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

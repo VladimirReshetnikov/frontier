@@ -112,12 +112,9 @@ input/output entries.
 The transposed map needs a different precision argument; blindly transposing
 an algorithm containing divisions by powers of two would be invalid.
 
-Let `P=p+H+kappa`. First build and evaluate D at the higher precision
-`P_hi=p+H+2kappa`. Thus every normalized unit
-
-    u_j = D_B(x_j) / 2^kappa_j
-
-is known modulo `2^P`. Batch-invert these units at precision P and put
+Use P=p+H+kappa for the entire tree. Normalize the denominators by
+dividing out 2^kappa_j, invert their units u_j modulo 2^p and choose
+arbitrary lifts of those inverses. Set
 
     w_j = 2^(kappa-kappa_j) u_j^(-1) v_j  (mod 2^P).
 
@@ -143,10 +140,11 @@ Each is a polynomial correlation. At the leaves this yields q_b. Finally,
     (F^T v)_b = T q_b / 2^(kappa+E_b).
 
 Its numerator is divisible by the displayed power, because F is integral.
-The core precision P leaves at least p bits after this division. The high
-precision denominator preparation is necessary: the smaller synthesis guard
-alone does not in general make all normalized inverses known to core precision.
-This distinction is implemented and tested explicitly.
+The core precision P leaves at least p bits after this division. Each summand
+individually satisfies 2^(kappa-kappa_j) T N_b(x_j) =
+2^(kappa+E_b) u_j F[j,b]. Thus every error of order 2^p in a lifted
+inverse still vanishes modulo 2^p after the final shift. This avoids
+a second denominator guard.
 
 ## One-convolution specialization at valuation zero
 
@@ -161,19 +159,16 @@ All D_j and o_j are units. The exact feature formula becomes
     F[j,b] = epsilon^b T * 2^(f_j-f_b-f_(j-b)) u_j v_(j-b), j>=b.
 
 The exponent is `v2(binomial(j,b))>=0`. This is a diagonal/Toeplitz
-factorization with known factorial valuations. Let K=f_(N-1). At precision
-`p+2K`, set `V_t=2^(K-f_t) v_t`.
+factorization with known factorial valuations. Put d_j=popcount(j), K=log2 N.
+Then f_j-f_b-f_(j-b)=d_b+d_(j-b)-d_j. At precision p+K take
+V_t=2^d_t v_t.
 
-For synthesis, convolve
+For synthesis convolve c_b epsilon^b T 2^d_b with V, multiply
+coefficient j by u_j and divide by 2^d_j. For the transpose correlate
+v_input[j] 2^(K-d_j) u_j with V. Multiply coefficient b by epsilon^b T
+and divide by 2^(K-d_b). If N<=2 all binomial valuations in the
+triangle vanish and no shifts are needed.
 
-    c'_b = c_b epsilon^b T 2^(K-f_b)
-
-with V. At j, multiply the convolution coefficient by u_j, divide by
-`2^(2K-f_j)`, and reduce to p bits.
-
-For source forms, correlate `a_j=v_input[j] 2^f_j u_j` with V. At b,
-multiply that correlation by `epsilon^b T`, divide by `2^(K+f_b)`, and
-reduce to p bits. One reversed polynomial product supplies all correlations.
 Both exact divisions are justified by the feature identity. All preparation
 is linear work with one batch inverse, followed by one convolution. This
 specialization is particularly simple at the i=0 Hermite nodes and is useful
@@ -189,7 +184,7 @@ balanced product/remainder trees and the displayed transposed recurrences
 cost `O(M_A(m,p+O(B+i)) log m)` plus linear unit arithmetic and one unit
 inversion. A straightforward stored tree uses `O(m log m)` coefficient
 storage; no quadratic table is necessary. The i=0 specialization costs
-`O(M_A(N,p+2v2((N-1)!)))` plus linear unit arithmetic and one inversion.
+`O(M_A(N,p+log2 N))` plus linear unit arithmetic and one inversion.
 
 This is an asymptotic local improvement over the reviewed quadratic
 streamed application. It is not legitimate to say merely "quasi-linear at p
@@ -209,7 +204,7 @@ Consequently its empirical timing should not be advertised as an implementation
 of the optimal bit-complexity bound. Benchmarks compare full source-form
 application including preparation, guards, and output verification with a
 quadratic streamed baseline using one batch inverse and fused prefix ratios.
-The general product-tree prototype is slower at the supplied moderate sizes;
+The supplied timings used the conservative guards p+H+2kappa and p+2v2((N-1)!). The general product-tree prototype is slower at the supplied moderate sizes;
 those regressions are retained. The specialized one-convolution timings are
 reported separately.
 

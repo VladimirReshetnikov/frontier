@@ -2,13 +2,13 @@
 
 [Up](../README.md) · [All SAT topics](../../README.md) · [PDF](report.pdf) · [TeX source](report.tex)
 
-Equality trees use asymptotically one wire per literal occurrence. With the stated characteristic-zero inputs, both coefficients are below 10.337 on the occurrence scale. Start with Theorems 1.1–1.2, 4.4 and 7.1.
+The cached coefficient 10.337 holds up to root degree ⌈s^(4/25)⌉. Equality trees use L+o(L) wires. For 3-CNF compare Study 18, Corollary 1.3.
 
 For the coefficient scale, degree and storage conventions see [the comparison table](../../README.md#compare-like-quantities).
 
 **Related studies**  [18](../../../counting/sat/subexponential_sat/subexponential_sat.pdf) · [347](../subsat_rectangular/report.pdf) · [355](../../affine-plans/3sat_partial_affine/report.pdf) · [357](../eth_rectangular_portfolios/report.pdf) · [358](../sat_minimax/report.pdf) · [359](../sat_rectangular_refinement/report.pdf)
 
-The library generated `SHA256SUMS.txt` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS.txt` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

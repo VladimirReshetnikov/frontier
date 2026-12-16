@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../eth_balanced_packing"
 mkdir -p build
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build report.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build report.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory=build report.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory=build report.tex
 cp build/report.pdf report.pdf

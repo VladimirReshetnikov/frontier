@@ -1,96 +1,109 @@
 #!/usr/bin/env python3
-"""Rational upper bounds and the affine-plane certificate. Python 3.10+."""
+"""Verify the grid constants in Section 5 with rational upper endpoints."""
+from fractions import Fraction as Q
+from itertools import combinations, permutations
+from math import comb, isqrt
+
 if not __debug__:
-    raise RuntimeError("Run the finite checks with assertions enabled.")
+    raise RuntimeError('Assertions are required for certificate verification.')
 
-from fractions import Fraction as F
-from itertools import permutations, combinations
-from math import isqrt, comb
 
-def root(a):
-    """Outward square-root bound with absolute error <= 10^-18."""
-    d = 10**18
-    return F(isqrt((a.numerator*d*d)//a.denominator)+1,d)
+def ceil_root(v):
+    """Round the nonnegative square root upwards on a decimal grid."""
+    scale = 10 ** 18
+    t = isqrt(v.numerator * scale**2 // v.denominator)
+    ans = Q(t + 1, scale)
+    assert (ans - Q(1, scale))**2 <= v < ans**2
+    return ans
 
-def log_upper(n):
-    return F((n**8192 - 1).bit_length(),8192)
 
-def row(g,flags):
-    # path bound on equalities, and two old widths per rectangle
-    a = (1+2*(g-1))*(g-1)
-    b = (1+F(g-1,2))*comb(g-1,2)
-    return root((a+b*(F(4,9) if flags else 1))/comb(g*g,2))
+def streamed(m):
+    g = 2**m
+    cost = ceil_root(Q(4*g+10, 9*g))
+    for j in range(4):
+        h = g ** (2**j)
+        star = (h-1) * (2*h-1)
+        rest = Q((h-1)*(h-2)*(h+1), 4)
+        cost += ceil_root(2**(j+1) * (star + Q(4, 9)*rest) / comb(h*h, 2))
+    cost += 4 * ceil_root(32) / g**8
+    return ceil_root(2*(m+1)) * cost
 
-def check_poly():
-    values=[]
-    for m in range(5,10):
-        g=2**m
-        total=root(F(4*g+10,9*g))
-        for i in range(4):
-            total += root(F(2**(i+1)))*row(g**(2**i),True)
-        # for i >= 4, row(G^(2^i)) <= 2/G^(2^(i-1)), ratio < 1/2
-        total += 4*root(F(32))/g**8
-        values.append(root(F(2*(m+1)))*total)
-        print('streamed',m, 'upper',float(values[-1]))
-    caps = [300101,294684,297221,304010,313075]
-    assert all(v < F(u,100000) for v,u in zip(values,caps))
-    assert max(values)<F(3131,1000)
-    return max(values)
 
-edges=tuple(combinations(range(9),2))
-plans=[[(0,1,2),(3,4,5),(6,7,8)],
-       [(0,3,6),(1,4,7),(2,5,8)],
-       [(0,5,7),(1,3,8),(2,4,6)],
-       [(0,4,8),(2,3,7),(1,5,6)]]
-def supports(plan):
-    assert sorted(sum(plan,()))==list(range(9))
-    operations=[plan]
-    for a,b,c in plan:
-        for x,y in [((b,),(c,)),((a,),(b,c))]:
-            operations.append((x,y,tuple(sorted(set(range(9))-set(x+y)))))
-    for op in operations:
-        label={v:i for i,block in enumerate(op) for v in block}
-        for coeffs in sorted(set(permutations((4,4,0)))|set(permutations((4,3,2)))):
-            yield tuple(0 if label[x]==label[y] else coeffs[3-label[x]-label[y]] for x,y in edges)
+def affine_supports(triples):
+    """Form supports using sets of crossing edges in each of seven merges."""
+    points = set(range(9))
+    assert set().union(*triples) == points
+    parts = [tuple(map(set, triples))]
+    for x, y, z in triples:
+        parts.extend([({y}, {z}, points - {y,z}),
+                      ({x}, {y,z}, points - {x,y,z})])
+    edges = list(combinations(sorted(points), 2))
+    weights = set(permutations((0,4,4))) | set(permutations((2,3,4)))
+    for blocks in parts:
+        crossing = [{tuple(sorted((u,v))) for u in a for v in b}
+                    for a,b in combinations(blocks, 2)]
+        for w in weights:
+            vector = {edge: coeff for coeff, cut in zip(w, crossing) for edge in cut}
+            yield tuple(vector.get(e, 0) for e in edges)
 
-def certificate():
-    S=[list(supports(plan)) for plan in plans]
-    assert all(len(L)==63 for L in S)
-    M=[max(sum(x*x+y*y+6*x*y for x,y in zip(v,w)) for v in A for w in B)
-       for A,B in combinations(S,2)]
-    assert M == [1494]*6
-    B=F(sum(M),3*4**2*4**2)
-    print('affine pair maxima',M,'squared norm',B,'with slack',float(B*F(100001,100000)**2))
-    assert B*F(100001,100000)**2 < F(289,1000)*F(81,2)
-    return B
 
-def check_cached():
-    certificate()
-    values=[]
-    for g in range(13,169):
-        pairs=comb(g,2)
-        sizes=[g//9+(i<g%9) for i in range(9)]
-        scale=root(2*log_upper(g+1))
-        row_cost=root(F(2))*row(g,False)+root(F(2,g))
-        make=root(1-F(comb(g-max(sizes),2),pairs))
-        merge=root(F(289,1000)*F(81,2)*F(sum((x*y)**2 for x,y in combinations(sizes,2)),pairs**2))
-        values.append((row_cost*scale,make*scale,merge*scale))
-    for i,label in enumerate(['row','build','merge']):
-        val,g=max((v[i],g) for g,v in enumerate(values,13))
-        assert g == (13,163,168)[i]
-        assert val < F((1986502,1799995,1962613)[i],1000000)
-        print('cached',label, 'upper',float(val),'at',g)
-    a=max(max(z) for z in values)
-    assert a<F(1987,1000)
-    return a
+def affine_bound():
+    # Orders within a line determine its first merge.
+    lines = [
+        [(0,1,2), (3,4,5), (6,7,8)],
+        [(0,3,6), (1,4,7), (2,5,8)],
+        [(0,5,7), (1,3,8), (2,4,6)],
+        [(0,4,8), (2,3,7), (1,5,6)]]
+    supports = [list(affine_supports(row)) for row in lines]
+    assert all(len(menu)==63 for menu in supports)
+    maxima = [max(sum((x+y)**2 + 4*x*y for x,y in zip(v,w)) for v in a for w in b)
+              for a,b in combinations(supports, 2)]
+    assert maxima == [1494] * 6
+    bound = Q(sum(maxima), 3*16**2)
+    assert bound == Q(747,64)
+    print('Pair maxima', maxima, 'squared norm bound', bound)
+    return bound * Q(100001,100000)**2
 
-if __name__=='__main__':
-    p=check_poly()
-    c=check_cached()
-    for ratio,stream_cap,table_cap in [(F(1),3131,1987),(F(12,11),3270,2075),(F(10),9901,6282)]:
-        assert p*root(ratio) < F(stream_cap,1000)
-        assert c*root(ratio) < F(table_cap,1000)
-        print('loss squared',ratio,'upper',float(p*root(ratio)),float(c*root(ratio)))
-    assert 2*p<F(6262,1000) and 2*c<F(3974,1000)
-    assert F(754,100)*F(1987,1000) < F(1499,100)
-    print("All coefficient bounds passed.")
+
+def cached(g, d):
+    # Table construction from g^2 to g. The last row uses successive leg transforms.
+    n = [(g+j)//9 for j in range(9)]
+    e = comb(g,2)
+    make2 = 1 - Q(comb(g-max(n),2),e)
+    merge2 = d * Q(sum(a*a*b*b for a,b in combinations(n,2)),e*e)
+    leg2 = Q(g*(g-1)+1,comb(g*g,2))
+    assert Q(e*(g+1),2*comb(g*g,2)) == Q(1,2*g)
+    row2 = max(leg2, make2/(2*g), merge2/(2*g))
+    lg = Q(((g+1)**8192 - 1).bit_length(),8192)
+    scale = ceil_root(2*lg)
+    return (scale*(ceil_root(2*row2)+ceil_root(Q(2,g))),
+            scale*ceil_root(make2), scale*ceil_root(merge2),
+            scale*Q(6,g))
+
+
+def verify():
+    times = [streamed(m) for m in range(5,10)]
+    for m,t,cap in zip(range(5,10),times,[300101,294684,297221,304010,313075]):
+        assert t < Q(cap,100000)
+        print('Streamed, m =',m,'upper',float(t))
+    d = affine_bound()
+    values = {g:cached(g,d) for g in range(9,81)}
+    for col,(label,base,cap) in enumerate([
+            ('last build',9,1762262), ('form groups',73,1700613),
+            ('merge',80,1826884), ('earlier builds',9,1719000)]):
+        cost,g = max((row[col],g) for g,row in values.items())
+        print('Cached',label,'at',g,'upper',float(cost))
+        assert g==base and cost < Q(cap,1000000)
+    p = max(times)
+    c = max(max(row) for row in values.values())
+    for loss,stream,cache in [(1,3131,1827), (Q(12,11),3270,1909), (10,9901,5778)]:
+        print('Loss squared',loss,'upper',float(p*ceil_root(loss)),float(c*ceil_root(loss)))
+        assert p*ceil_root(loss) < Q(stream,1000)
+        assert c*ceil_root(loss) < Q(cache,1000)
+    assert 2*p < Q(6262,1000) and 2*c < Q(3654,1000)
+    assert Q(754,100)*Q(1827,1000) < Q(1378,100)
+    print('All coefficient bounds passed.')
+
+
+if __name__ == '__main__':
+    verify()

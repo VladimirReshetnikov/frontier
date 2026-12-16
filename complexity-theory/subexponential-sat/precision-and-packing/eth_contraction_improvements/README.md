@@ -8,7 +8,7 @@ For the coefficient scale, degree and storage conventions see [the comparison ta
 
 **Related studies**  [321](../3sat_precision_refinement/report.pdf) · [326](../3sat_round2_refinement/report/report.pdf) · [347](../../rectangular-contraction/subsat_rectangular/report.pdf)
 
-The library generated `SHA256SUMS.txt` over the original files recorded in the [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv). Added reading guides are excluded.
+Use `SHA256SUMS.txt` to check the local package. The [source manifest](../../../../source-manifests/archives-2026-12-16-05.tsv) records the supplied bytes.
 
 ## Subdirectories
 

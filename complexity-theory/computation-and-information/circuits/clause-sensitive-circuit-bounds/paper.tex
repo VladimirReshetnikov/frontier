@@ -58,7 +58,7 @@ formalization there; we have not verified it.  The other two are published theor
 
 \begin{theorem}[{\cite[Main Theorem and Corollary~11]{ClaudeETH}}]\label{thm:sat}
 There are an absolute constant $C_0\ge1$ and a deterministic Turing machine that, given a
-$3$-CNF with $m\ge2$ clauses in which $n\ge4$ variables occur, outputs its number of
+$3$-CNF with $m\ge2$ distinct clauses in which $n\ge4$ variables occur, outputs its number of
 satisfying assignments within $2^{3C_0m/\sqrt{\lt m}}$ steps.
 \end{theorem}
 
@@ -82,7 +82,7 @@ $\NTIME(t_1)\subsetneq\NTIME(t_2)$.
 \begin{theorem}[Transfer]\label{thm:transfer}
 There are a language $\cW\in\ENP$ and an integer $a_0\ge1$ with the following property.  Let
 $\tau:\mathbb{N}\to\mathbb{R}$ be nondecreasing with $\tau(m)\ge m$ and such that some deterministic Turing
-machine decides satisfiability of every $3$-CNF with $m$ clauses within $\tau(m)$ steps.  Let
+machine decides satisfiability of every $3$-CNF with $m$ clauses within $\tau(m)$ steps. Use a list of clauses with consecutive variable names for the occurring variables and $O(\log(m+2))$ bits per literal.  Let
 $s:\mathbb{N}\to\mathbb{N}$ be nondecreasing with $s(n)\ge n$, and suppose
 \begin{equation}\label{eq:hyp}
    \tau\bigl(a_0\,s(a_0n)\bigr)\le 2^{n/2}\qquad\text{for all sufficiently large }n .
@@ -119,7 +119,7 @@ Theorem~\ref{thm:sat}, and the conclusion of (a) on \cite{OAImul}.
 
 \section{Proofs}
 
-\subsection{The language $\cW$}
+\subsection{The language \texorpdfstring{$\cW$}{W}}
 By Theorem~\ref{thm:hier} with $t_1(n)=2^n/n^2$ and $t_2(n)=2^n$, fix
 $L_0\in\NTIME(2^n)\setminus\NTIME(2^n/n^2)$, and a deterministic verifier $M$ with running
 time $T(n)=2^{n}n^{O(1)}$ such that $x\in L_0$ if and only if $M(x,y)=1$ for some
@@ -204,7 +204,11 @@ $\tau(m)\le\tau(a_0s(a_0n))\le2^{n/2}$ steps by \eqref{eq:hyp}.  Since
 $\tau(m)\ge m$ and $S\le a_0s(a_0n)$, \eqref{eq:hyp} also gives $S\le2^{n/2}$,
 so steps 1--3 and the conversion take $2^{n/2}n^{O(1)}$ steps on this
 branch. In particular the three copies of $W$ can be emitted by sequential
-renumbering and the clauses by a constant number of scans. Thus this branch
+renumbering and the clauses by a constant number of scans. To compact the variable names, sort occurrences by identifier, assign
+consecutive names in one scan and sort back by output position. Multitape
+merge sorting takes $O(S\log^2(S+2))$ steps for these $O(S)$ records,
+which fits the same clock.
+Thus this branch
 finishes within the clock for large $n$. No larger guess can cause a false
 acceptance, since acceptance requires a completed negative SAT answer.
 All branches together obey the nondeterministic time bound
@@ -212,12 +216,19 @@ $2^{3n/4}n^{O(1)}$, contradicting $L_0\notin\NTIME(2^n/n^2)$.
 \qed
 
 \subsection{Proof of Theorem~\ref{thm:main}}
-Let $\tau(m)=\max_{2\le m'\le m}2^{3C_0m'/\sqrt{\lt m'}}$ for $m\ge 2$ and
-$\tau(m)=\tau(2)$ for $m<2$.  It is nondecreasing, and the machine of Theorem~\ref{thm:sat}
-decides satisfiability of a $3$-CNF with $m\ge2$ clauses within $\tau(m)$ steps (if fewer
-than four variables occur, or $m<2$, the instance is decided directly in constant time,
-which we absorb into the finitely many small cases).  The function $m\mapsto m/\sqrt{\lt m}$
-is increasing for $m\ge2$, so $\tau(m)=2^{3C_0m/\sqrt{\lt m}}$ for $m\ge2$.
+First extend Theorem~\ref{thm:sat} from its promise to the lists
+required by Theorem~\ref{thm:transfer}. Sort literals within clauses,
+remove repeated literals, discard tautologies, test for an empty clause,
+and coalesce identical clauses. Renumber the remaining occurring variables.
+These operations preserve satisfiability and take polynomial time in $m+2$.
+Write $m'\le m$ for the resulting clause count. If $m'<2$ or fewer
+than four variables occur, decide directly after the scan. Otherwise
+invoke the promised machine and test its output for positivity.
+The function $x/\sqrt{\lt x}$ is increasing for $x\ge2$. After increasing
+$C_0$ to cover preprocessing, machine simulation and bounded cases,
+the resulting decision time for all inputs is bounded by the nondecreasing
+function $\tau(m)=2^{3C_0m/\sqrt{\lt m}}$ for $m\ge2$ and $\tau(2)$
+for $m<2$. This also ensures $\tau(m)\ge m$.
 
 Let $\gamma=1/(12C_0a_0^2)$ and $s(n)=\max\bigl(n,\lceil\gamma n\sqrt{\log n}\,\rceil\bigr)$.
 For large $n$ (so large that $\gamma\sqrt{\log n}\ge1$) we have

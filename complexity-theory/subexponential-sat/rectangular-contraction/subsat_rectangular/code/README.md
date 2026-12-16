@@ -9,3 +9,6 @@ Use these implementations to inspect the computations cited in the paper. Verifi
 ## Files
 
 - **Source files**  [check_hermite.py](check_hermite.py) · [check_inventory.py](check_inventory.py) · [check_schedule.py](check_schedule.py) · [check_streamed.py](check_streamed.py)
+
+
+[Integer jet checker](check_integer_jets.py) tests Corollary 5.4 by exhaustive enumeration.

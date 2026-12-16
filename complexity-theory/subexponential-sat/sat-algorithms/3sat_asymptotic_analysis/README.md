@@ -1,5 +1,10 @@
 # Asymptotic improvement analysis for the October 2026 3 SAT preprint
 
+[Reading guide](READING.md) · [Paper](report/report.pdf) · [Source](report/report.tex)
+
+Section 8 isolates the missing compressed deformation and recursive closure. It requires compatible lifts and enough residue-distinct evaluations to recover full jets.
+
+
 **Outcome: no stronger unrestricted 3-SAT bound has been established.**
 **This archive contains no faster 3-SAT solver, no full implementation of Appendix D, and no new formal certificate.** The original scripts check finite algebra/combinatorics and artifact/source integrity only.
 

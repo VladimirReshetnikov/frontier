@@ -101,6 +101,84 @@ those lengths. The theorem's operation count does not assume constant-time
 large-integer arithmetic. Bit sizes are polynomial for explicit graphs and
 the concentration parameters used by the reviewed contraction schedules.
 
+\subsection{Sparse products in an arbitrary vertex order}
+The dense computation above is a baseline. Study~357 gives a cheaper
+factorized implementation when all left vertices precede the right
+vertices. We extend the update guarantee to an arbitrary interleaving.
+Its choices are compared with literal recomputation in the \emph{same}
+order. Changing the order itself can change the labels.
+
+\begin{theorem}[Two-sided matching updates]\label{thm:interleaved}
+Fix the matchings, positive integers $Q,\eta$ and nonnegative integer
+thresholds. For any sequence of the $V$ incident vertices, each taken
+once, we can compute all $Q$ candidate potentials at every step, and
+retain the least minimizing label and its potential, in
+$O(MQ+VQ)$ rational operations after initialization. The working state
+requires $O(M+V+Q)$ records, excluding any externally recorded output.
+\end{theorem}
+\begin{proof}
+Suppress the matching index. Let $z=1+1/(\eta Q^2)$, $u=1+1/(\eta Q)$,
+$t=1+1/\eta$. If $n$ edges are still free at both ends, put
+$s=t^{-h_j}z^n$. For a left label $a$ put $X_a=u^{n_a}$ with $n_a$
+the number of edges fixed only on the left with label $a$. Define $Y_b$
+symmetrically, and $B_{ab}=t^{n_{ab}}$ for edges fixed at both ends.
+The four endpoint states in \eqref{eq:matching-products} give exactly
+\[
+ P_{j,a,b}=s X_a Y_b B_{ab}.
+\]
+Store the two activities, their sums, and the nontrivial cells of $B$
+by row and column. Missing entries in all three arrays equal one.
+Maintain sparse excess sums
+\[
+ E_a=\sum_bY_b(B_{ab}-1),\qquad
+ F_b=\sum_aX_a(B_{ab}-1).
+\]
+A missing excess is zero. Initially the activity sums are both $Q$ and
+the potential is $\sum_j Q^2 s_j$.
+Assume a left vertex is current. Each incident matching contributes one
+edge and one of the following candidate-dependent increments for label $a$:
+\begin{align*}
+ \text{right endpoint free}\quad&
+  (s/z)(u-1)X_a\left(\sum_bY_b+E_a\right),\\
+ \text{right endpoint fixed at }b\quad&
+   s(Y_b/u)(t-1)X_a B_{ab}.
+\end{align*}
+Indeed the first transition removes one factor $z$ and increases $X_a$
+by factor $u$. The second removes one factor $u$ from $Y_b$ and
+increases $B_{ab}$ by factor $t$. The terms omitted in these increments
+are independent of $a$. Sum the increments to get $d_a$. Conditional
+averaging recovers the complete potential as
+$\Phi_a=\Phi+d_a-Q^{-1}\sum_c d_c$.
+Minimization with the original tie rule now gives the same decision.
+
+Apply the selected transitions in the stated order. A change in $X_a$
+by $\delta$ adds $\delta(B_{ab}-1)$ to each $F_b$ in that row, and
+changes the total by $\delta$. A change in $Y_b$ is symmetric. A cell
+change by $\delta$ adds $Y_b\delta$ to $E_a$ and $X_a\delta$ to $F_b$
+using the updated activities. Transpose all formulas when the next
+vertex is on the right. These identities maintain the invariants
+inductively through any interleaving.
+
+Each incident matching uses $O(Q)$ arithmetic, including score generation
+and updating a row or column. Only $2M$ incidences are processed. Activity,
+cell and excess keys arise from edges, so there are $O(M)$ such records.
+The graph, labels, selected trace and current scores meet the space bound.
+Binary powering initializes each matching with
+$O(\log(M+1)+\log(h_{\max}+1))$ rational multiplications. As above,
+rational operations incur bit costs. All products involve powers of the
+three displayed rational bases with exponents bounded by matching size
+and threshold. Common denominators for the sums have polynomial bit
+length under the same input assumptions as the dense algorithm.
+Sparse dictionaries can be replaced by ordered maps with logarithmic
+lookup overhead. The theorem counts arithmetic, independently of that
+choice.
+\end{proof}
+
+The implementation in \path{code/interleaved_matching.py} checks every
+candidate by direct multiplication at 893 decisions in 100 interleaved
+orders, including $Q=1$ and repeated edges across different matchings.
+The following timing comparisons still describe the dense kernel.
+
 \subsection{Common-denominator integer scores for column balancing}
 The two-stage exponential-potential construction first groups rows, producing
 nonnegative integer weights $w_{r,v}$ from row group $r$ to column vertex $v$.

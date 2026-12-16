@@ -1,5 +1,10 @@
 # Refining the October 25, 2026 subexponential SAT algorithm
 
+[Reading guide](READING.md) · [Paper](3sat_refinement_report.pdf) · [Source](3sat_refinement_report.tex)
+
+The scalar parity lift has a sharp incidence-degree cap k(n+a) for a tests. The row profile can impose a smaller cap.
+
+
 **Research status:** this package does not establish a better leading worst-case
 subexponential exponent. It contains a proved scalar parity replacement, executable
 checks of its algebra, and a precisely conditional proposal for a better exponent.
