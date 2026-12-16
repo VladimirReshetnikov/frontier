@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **142 research packages** across **6 subjects** and **29 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **142 research packages** across **7 subjects** and **29 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find a ZIP by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -24,17 +24,23 @@ Special functions, asymptotic series, zeros, Fourier decay, q-products and parti
 
 [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md)
 
-### [Geometry and topology](geometry/README.md) · 18 packages
+### [Geometry and topology](geometry/README.md) · 13 packages
 
-Convex bodies, rigidity, projection data, dissections and color patterns.
+Convex bodies, rigid motion, projection data, dissections and color patterns.
 
-[Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Surreal and surcomplex distance geometry](geometry/distance-geometry/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md)
+[Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md)
 
-### [Logic, order and algebra](logic-and-algebra/README.md) · 14 packages
+### [Logic, order and algebra](logic-and-algebra/README.md) · 9 packages
 
-Axioms and models, computability, orders of growth and the algebra of surreal integers.
+Axioms and models, computability, linear orders, eventual domination and hyperoperators.
 
-[Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Omnific integers and Hahn series](logic-and-algebra/omnific-integers/README.md)
+[Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md)
+
+### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 10 packages
+
+Divisibility and matrix groups over the omnific integers, distance rigidity, near-isometries and colorings in surreal and surcomplex spaces.
+
+[Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md) · [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
 
 ### [Combinatorics and probability](combinatorics-and-probability/README.md) · 16 packages
 

@@ -15,4 +15,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Surreal and surcomplex distance geometry](../distance-geometry/README.md) · [Combinatorial coefficient calculus](../../combinatorics-and-probability/coefficient-calculus/README.md)
+[Surreal and surcomplex distance geometry](../../surreal-numbers/distance-geometry/README.md) · [Combinatorial coefficient calculus](../../combinatorics-and-probability/coefficient-calculus/README.md)

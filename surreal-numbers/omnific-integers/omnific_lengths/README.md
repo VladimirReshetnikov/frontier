@@ -1,6 +1,6 @@
 # Shear lengths over the omnific integers
 
-[Library](../../../README.md) › [Logic, order and algebra](../../README.md) › [Omnific integers and Hahn series](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Omnific integers and Hahn series](../README.md)
 
 Studies the shortest factorizations of matrices into shears, commutators and unipotents using differential forms on polynomial loops.
 

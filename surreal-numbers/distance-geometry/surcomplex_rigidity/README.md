@@ -1,6 +1,6 @@
 # Automatic rigidity of surcomplex distance graphs
 
-[Library](../../../README.md) › [Geometry and topology](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
 
 Uses finite edge configurations to test whether edge-preserving maps must be injective and studies graph automorphisms and realization complexity.
 

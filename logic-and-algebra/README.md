@@ -2,7 +2,7 @@
 
 [Library](../README.md) · [Archive registry](../REGISTRY.md)
 
-Use this branch for set theory, computability, linear orders, eventual domination and algebra over the omnific integers.
+Use this branch for set theory, computability, linear orders and eventual domination. For algebra over the omnific integers, follow the link to the surreal numbers collection below.
 
 ## Choose a problem
 
@@ -14,10 +14,6 @@ Choose the model-theoretic or recursion-theoretic question first. For orders who
 
 These papers compare functions by their growth for all sufficiently large arguments. The sequence moves from constant-free exponentials through tetration to higher Knuth arrows. Pairs of manuscripts treat related function classes with different methods.
 
-### [Omnific integers and Hahn series](omnific-integers/README.md) (5)
-
-The five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
-
 ## Related topics
 
-[The Riemann hypothesis in PRA and iPRA](../number-theory/riemann-hypothesis/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [Surreal and surcomplex distance geometry](../geometry/distance-geometry/README.md)
+[Omnific integers and Hahn series](../surreal-numbers/omnific-integers/README.md) · [The Riemann hypothesis in PRA and iPRA](../number-theory/riemann-hypothesis/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md)

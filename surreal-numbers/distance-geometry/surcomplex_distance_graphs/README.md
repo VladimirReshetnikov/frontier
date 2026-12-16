@@ -1,6 +1,6 @@
 # Recovering the surcomplex plane from distances
 
-[Library](../../../README.md) › [Geometry and topology](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
 
 Studies how injective maps preserving unlabelled monomial-distance edges constrain midpoints, field embeddings, and semilinear similarities in the surcomplex plane.
 

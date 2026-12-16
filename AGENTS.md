@@ -11,6 +11,7 @@ These instructions apply to every directory in this repository. The library stor
 ## Classify and extract
 
 - Reuse the closest subject and subtopic in the [library guide](README.md). Keep complexity theory together under [complexity-theory](complexity-theory/README.md) and refine by problem. Create a clear subject or subtopic when existing ones do not fit. Prefer descriptive lowercase names separated by hyphens for new subject directories.
+- Keep research on surreal numbers, surcomplex numbers and omnific integers together under [surreal-numbers](surreal-numbers/README.md). Use the omnific integers or distance geometry subtopic where appropriate. Add subtopics here for new problems in these number systems and cross-link from algebra or geometry as needed.
 - Give each package one primary home. Keep companion code, data, proofs, figures, licenses and references with its paper. Link from related subjects for interdisciplinary work.
 - **One top-level directory** means place that directory directly in the topic directory. This also applies when the ZIP has only implicit directory entries. Never insert another enclosing directory named after the ZIP.
 - **Loose files or multiple roots** require one descriptive package directory, usually based on the ZIP stem. Preserve all relative member paths underneath it.

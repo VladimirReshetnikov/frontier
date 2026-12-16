@@ -241,18 +241,6 @@ After directed cuts (90/17), the December 12 and December 15 four-section papers
 | 2026-11-25 13:06:08.2002918-08:00 | `Prescribed_Xray_Directions.zip` | [Wires with prescribed X-ray directions](geometry/tomography/Prescribed_Xray_Directions/README.md) |
 | 2026-11-25 13:07:27.3700393-08:00 | `indistinguishable_wires.zip` | [Knots with indistinguishable X-rays](geometry/tomography/indistinguishable_wires/README.md) |
 
-### [Surreal and surcomplex distance geometry](geometry/distance-geometry/README.md)
-
-The distance-graph, automatic rigidity and three-space papers form a trilogy in that order. The coloring paper falls between the last two timestamps and addresses a separate question.
-
-| Modified (Pacific) | Original ZIP | Study |
-| --- | --- | --- |
-| 2026-12-12 15:17:03.6698820-08:00 | `surcomplex_distance_graphs.zip` | [Recovering the surcomplex plane from distances](geometry/distance-geometry/surcomplex_distance_graphs/README.md) |
-| 2026-12-12 15:54:18.4230889-08:00 | `surcomplex_rigidity.zip` | [Automatic rigidity of surcomplex distance graphs](geometry/distance-geometry/surcomplex_rigidity/README.md) |
-| 2026-12-12 16:34:09.1185666-08:00 | `surcomplex_coloring.zip` | [Coloring the surcomplex plane at separated scales](geometry/distance-geometry/surcomplex_coloring/README.md) |
-| 2026-12-12 18:27:25.1814918-08:00 | `surreal_space_rigidity.zip` | [Monomial distance rigidity in surreal three-space](geometry/distance-geometry/surreal_space_rigidity/README.md) |
-| 2026-12-14 15:05:14.7774457-08:00 | `surcomplex_extensions.zip` | [Extending near-isometries of the surcomplex plane](geometry/distance-geometry/surcomplex_extensions/README.md) |
-
 ### [Dissections and color patterns](geometry/discrete-geometry/README.md)
 
 | Modified (Pacific) | Original ZIP | Study |
@@ -285,17 +273,31 @@ Compare the two exponential treatments together, then the two tetration treatmen
 | 2026-12-02 21:35:15.1833169-08:00 | `hyperoperators_domination_article.zip` | [Eventual domination across higher hyperoperators](logic-and-algebra/growth-orders/hyperoperators_domination_article/README.md) |
 | 2026-12-03 08:56:25.8957426-08:00 | `tetration-eventual-domination.zip` | [Eventual domination of constant-free tetration expressions](logic-and-algebra/growth-orders/tetration-eventual-domination/README.md) |
 
-### [Omnific integers and Hahn series](logic-and-algebra/omnific-integers/README.md)
+## [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md)
+
+### [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md)
 
 The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
 
 | Modified (Pacific) | Original ZIP | Study |
 | --- | --- | --- |
-| 2026-12-12 11:32:53.1339501-08:00 | `omnific_towers.zip` | [Polynomial towers in the omnific integers](logic-and-algebra/omnific-integers/omnific_towers/README.md) |
-| 2026-12-12 12:34:11.9416313-08:00 | `omnific_refinement.zip` | [Refinement and divisor classes in Hahn series](logic-and-algebra/omnific-integers/omnific_refinement/README.md) |
-| 2026-12-12 13:16:12.2939599-08:00 | `omnific_intersections.zip` | [Common multiples of omnific integers](logic-and-algebra/omnific-integers/omnific_intersections/README.md) |
-| 2026-12-12 14:05:20.5226988-08:00 | `omnific_matrix_groups.zip` | [Rank and quotients of omnific matrix groups](logic-and-algebra/omnific-integers/omnific_matrix_groups/README.md) |
-| 2026-12-12 14:41:00.3292571-08:00 | `omnific_lengths.zip` | [Shear lengths over the omnific integers](logic-and-algebra/omnific-integers/omnific_lengths/README.md) |
+| 2026-12-12 11:32:53.1339501-08:00 | `omnific_towers.zip` | [Polynomial towers in the omnific integers](surreal-numbers/omnific-integers/omnific_towers/README.md) |
+| 2026-12-12 12:34:11.9416313-08:00 | `omnific_refinement.zip` | [Refinement and divisor classes in Hahn series](surreal-numbers/omnific-integers/omnific_refinement/README.md) |
+| 2026-12-12 13:16:12.2939599-08:00 | `omnific_intersections.zip` | [Common multiples of omnific integers](surreal-numbers/omnific-integers/omnific_intersections/README.md) |
+| 2026-12-12 14:05:20.5226988-08:00 | `omnific_matrix_groups.zip` | [Rank and quotients of omnific matrix groups](surreal-numbers/omnific-integers/omnific_matrix_groups/README.md) |
+| 2026-12-12 14:41:00.3292571-08:00 | `omnific_lengths.zip` | [Shear lengths over the omnific integers](surreal-numbers/omnific-integers/omnific_lengths/README.md) |
+
+### [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
+
+The distance-graph, automatic rigidity and three-space papers form a trilogy in that order. The coloring paper falls between the last two timestamps and addresses a separate question.
+
+| Modified (Pacific) | Original ZIP | Study |
+| --- | --- | --- |
+| 2026-12-12 15:17:03.6698820-08:00 | `surcomplex_distance_graphs.zip` | [Recovering the surcomplex plane from distances](surreal-numbers/distance-geometry/surcomplex_distance_graphs/README.md) |
+| 2026-12-12 15:54:18.4230889-08:00 | `surcomplex_rigidity.zip` | [Automatic rigidity of surcomplex distance graphs](surreal-numbers/distance-geometry/surcomplex_rigidity/README.md) |
+| 2026-12-12 16:34:09.1185666-08:00 | `surcomplex_coloring.zip` | [Coloring the surcomplex plane at separated scales](surreal-numbers/distance-geometry/surcomplex_coloring/README.md) |
+| 2026-12-12 18:27:25.1814918-08:00 | `surreal_space_rigidity.zip` | [Monomial distance rigidity in surreal three-space](surreal-numbers/distance-geometry/surreal_space_rigidity/README.md) |
+| 2026-12-14 15:05:14.7774457-08:00 | `surcomplex_extensions.zip` | [Extending near-isometries of the surcomplex plane](surreal-numbers/distance-geometry/surcomplex_extensions/README.md) |
 
 ## [Combinatorics and probability](combinatorics-and-probability/README.md)
 

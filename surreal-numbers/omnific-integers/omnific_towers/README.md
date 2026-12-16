@@ -1,6 +1,6 @@
 # Polynomial towers in the omnific integers
 
-[Library](../../../README.md) › [Logic, order and algebra](../../README.md) › [Omnific integers and Hahn series](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Omnific integers and Hahn series](../README.md)
 
 Studies finite tuples via towers of polynomial rings, with applications to lifting integral points, primitive Fermat triples and vector bundles.
 

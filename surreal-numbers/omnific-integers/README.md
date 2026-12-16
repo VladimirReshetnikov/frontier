@@ -1,6 +1,6 @@
 # Omnific integers and Hahn series
 
-[Library](../../README.md) › [Logic, order and algebra](../README.md) · [Archive registry](../../REGISTRY.md)
+[Library](../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../README.md) · [Archive registry](../../REGISTRY.md)
 
 The five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
 
@@ -20,4 +20,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Surreal and surcomplex distance geometry](../../geometry/distance-geometry/README.md)
+[Surreal and surcomplex distance geometry](../distance-geometry/README.md)

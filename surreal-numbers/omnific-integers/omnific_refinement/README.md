@@ -1,6 +1,6 @@
 # Refinement and divisor classes in Hahn series
 
-[Library](../../../README.md) › [Logic, order and algebra](../../README.md) › [Omnific integers and Hahn series](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Omnific integers and Hahn series](../README.md)
 
 Asks when equal products in Hahn integer parts admit a common refinement and computes divisor classes for rings of germs.
 

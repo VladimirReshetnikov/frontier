@@ -1,6 +1,6 @@
 # Coloring the surcomplex plane at separated scales
 
-[Library](../../../README.md) › [Geometry and topology](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
 
 Relates chromatic numbers for multiple Conway monomial distances to lexicographic powers of the ordinary Euclidean unit-distance graph.
 

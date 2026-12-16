@@ -1,6 +1,6 @@
 # Monomial distance rigidity in surreal three-space
 
-[Library](../../../README.md) › [Geometry and topology](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Surreal and surcomplex distance geometry](../README.md)
 
 Extends the Beckman–Quarles rigidity question to three surreal dimensions using the geometry of edge links and distant apexes.
 

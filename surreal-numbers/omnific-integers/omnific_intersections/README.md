@@ -1,6 +1,6 @@
 # Common multiples of omnific integers
 
-[Library](../../../README.md) › [Logic, order and algebra](../../README.md) › [Omnific integers and Hahn series](../README.md)
+[Library](../../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../../README.md) › [Omnific integers and Hahn series](../README.md)
 
 Classifies intersections of principal ideals in Conway’s omnific integers and their Gaussian extension, with applications to surcomplex involutions.
 

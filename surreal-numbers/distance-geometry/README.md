@@ -1,6 +1,6 @@
 # Surreal and surcomplex distance geometry
 
-[Library](../../README.md) › [Geometry and topology](../README.md) · [Archive registry](../../REGISTRY.md)
+[Library](../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../README.md) · [Archive registry](../../REGISTRY.md)
 
 Read the first three papers in order for rigidity over the surreal numbers, beginning in the surcomplex plane. The extension paper also treats Euclidean near-isometries. For chromatic numbers, go to the final paper.
 
@@ -20,4 +20,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Omnific integers and Hahn series](../../logic-and-algebra/omnific-integers/README.md) · [Dissections and color patterns](../discrete-geometry/README.md)
+[Omnific integers and Hahn series](../omnific-integers/README.md) · [Dissections and color patterns](../../geometry/discrete-geometry/README.md)
