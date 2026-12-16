@@ -10,4 +10,6 @@ Explores how knotted and linked wires can cast identical parallel-beam X-rays fr
 
 [Knots with indistinguishable X-rays](../indistinguishable_wires/README.md)
 
-Original archive `Prescribed_Xray_Directions.zip` · [Archive registry](../../../REGISTRY.md)
+Section 6 constructs all subset sums of a prescribed finite list of knots by changing crossings independently. Each original crossing switch is paired with dispensable curls to cancel the image differences along every chosen axis.
+
+[Archive registry](../../../REGISTRY.md)

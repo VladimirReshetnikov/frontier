@@ -2,6 +2,8 @@
 
 [Up one level](../README.md) · [Library](../../README.md) · [Source dates](../../REGISTRY.md)
 
+**Arbitrary derivative moduli.** The [endpoint proof](enclosure-modulus/papers/modulus_endpoint.pdf) ([TeX](enclosure-modulus/papers/modulus_endpoint.tex)) sums the low frequencies by blocks. It includes doubling by two and gives a sharp criterion for general increasing moduli after equal subdivision.
+
 How quickly may the semiaxes of an ellipsoid decay if it must contain a rigid copy of every curve of unit length? The answer for curves contrasts with a flat square in Hilbert space meeting each translated Hilbert–Schmidt ellipsoid in zero area.
 
 **Reading order.** Start with the harmonic ellipsoid and its inverse-linear semiaxes. Next read the continuously differentiable square construction and the finite-dimensional bound for Lipschitz images. The independent packing article asks which uncovered sets one family of squares can leave.

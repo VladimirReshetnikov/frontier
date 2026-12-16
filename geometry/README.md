@@ -1,10 +1,10 @@
 # Geometry and topology
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
-**82 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md) · [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) · [Integral Gram determinant minima](gram-extrema/README.md)
+**81 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md) · [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) · [Integral Gram determinant minima](gram-extrema/README.md)
 
 ## Convex geometry and motion
 
@@ -39,7 +39,7 @@ These papers relate algebraic cycles over finite fields to the action of Frobeni
 
 Choose the rectangle problem to count subdivisions up to symmetry. Choose the bullseye problem to ask which colored point configurations can be realized by translation.
 
-### [X-ray tomography of knots and links](tomography/README.md) (3)
+### [X-ray tomography of knots and links](tomography/README.md) (2)
 
 Study the ambiguity of X-ray measurements of wires and knots. For recognition from a knot diagram, see the separate unknot recognition collection.
 

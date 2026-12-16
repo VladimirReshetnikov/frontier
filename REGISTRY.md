@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 857 sources in 914 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 857 sources in 913 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1615,7 +1615,7 @@ Start with motives of abelian type to see how rational and numerical equivalence
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-11-24 22:00:29.1759557-08:00 | `Novel theorem proposal (4).pdf` | [The indistinguishable knots theorem](geometry/tomography/indistinguishable_knots/README.md) |
+| 2026-11-24 22:00:29.1759557-08:00 | `Novel theorem proposal (4).pdf` | [The indistinguishable knots theorem](geometry/tomography/Prescribed_Xray_Directions/README.md) |
 | 2026-11-25 13:06:08.2002918-08:00 | `Prescribed_Xray_Directions.zip` | [Wires with prescribed X-ray directions](geometry/tomography/Prescribed_Xray_Directions/README.md) |
 | 2026-11-25 13:07:27.3700393-08:00 | `indistinguishable_wires.zip` | [Knots with indistinguishable X-rays](geometry/tomography/indistinguishable_wires/README.md) |
 
