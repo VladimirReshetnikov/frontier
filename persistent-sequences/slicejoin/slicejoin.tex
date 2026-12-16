@@ -50,13 +50,13 @@ SliceJoin\\[3pt] Catenable sequences with\\ constant-time cuts\par}
 \vspace{5pt}
 {\sffamily\large\color{teal} Local density, ordered range products and the cost of joining\par}
 \vspace{6pt}
-{\small OpenAI ChatGPT \quad $\cdot$ \quad Prepared for Vladimir Reshetnikov}\par
+
 \hd{Abstract}
 Take any two slices of two old versions, independently transform or reverse them, and join them. How much of either index has to change? We study this question for the acted, measured sequence interface in ProveIt, particularly DirectSparseDeque. Its fast reads rely on a shallow layout whose preferred block size changes when a sequence shrinks. We give a layout in which every interval already satisfies the density bound it will need as a separate sequence.
 
 Our three-level implementation supports worst-case constant-time indexing, ordered range products in both directions, splitting, popping and whole-sequence actions. Arbitrary concatenation costs $O(n/(\log n\log\log n))$ in the worst case. Another fixed level buys another iterated logarithm. The bounds use current lengths, allow self-concatenation and branching, and charge all index construction immediately. Small slices can retain large allocations.
 
-We prove a converse for immutable arrays of opaque references. Constant access requires divergence of the normalized join costs along dyadic sizes. This rules out any fixed polynomial saving and bounds the exponent attainable at each finite logarithmic scale. A second design attains double-logarithmic access with polynomially sublinear edits.
+We prove a converse for immutable arrays of opaque references. Constant access requires divergence of the normalized join costs along dyadic sizes. This rules out any fixed polynomial saving and bounds the exponent attainable at each finite logarithmic scale. For polynomial savings, double-logarithmic access is both necessary and attained by Ladder (Section~\ref{sec:quant}).
 \callout{\textbf{Two measured wins.} Joining independent bulk roots of lengths 16,384 and 1,024 takes two monoid products in the three-level design versus 67,284 in DirectSparseDeque. Across seven mixed histories starting at 16,384 elements, the median time per edit and two reads was $242\,\mu$s versus $382\,\mu$s for the acted finger tree. DirectSparseDeque wins individual lookups and the finger tree wins the push workload.}
 \pg{The contract and the results}
 A sequence is an immutable value. Every operation can use any old root, including the same root twice. The elements may be opaque. A policy supplies a monoid of measurements, a lift of one element, and uniform actions. We count bounded-size operations on elements, summaries and tags at unit cost. Section~2 specifies the laws. Positions start at zero. Intervals are half open.
@@ -555,6 +555,62 @@ The proposed combination is an all-interval cut quota, bounded greedy deletions 
 \item How far can one specialize the construction for groups or idempotent products? The proofs deliberately permit a completely general ordered monoid, even when its extra metadata is expensive.
 \end{enumerate}
 \callout{\textbf{Scope.} The Python experiments compare specific programs and inputs. Theorems~\ref{th:main} and~\ref{th:ladder} describe algorithms in a unit-cost word model. Theorem~\ref{th:lower} additionally restricts how references and elements can be obtained.}
+
+\clearpage
+\section{Optimal probe order for polynomial savings}\label{sec:quant}
+\markboth{Optimal probe order for polynomial savings}{}
+A quantitative use of the bands from Section~9 determines the probe
+order at the edit budget of Ladder. Short paths are rare even if a
+lookup can select its best path after seeing the entire graph.
+
+\begin{theorem}[Uniform-index tail bound]
+In the model of Theorem~\ref{th:lower}, suppose
+$t_j\le C(1+j)^a2^{(1-\delta)j}$ for fixed $a\ge0$, $C>0$ and
+$0<\delta<1$. Build $n=2^H$ distinct atoms by balanced joins.
+There is an integer $b=\log_{1/\delta}H+O(1)$ such that the
+minimum path length $Q$ from the final handle to a uniform atom
+satisfies
+\[
+ \Pr\{Q\le b-k\}\le K\delta^k\quad(k=1,2,\dots),\qquad
+ \mathrm{E} Q\ge \log_{1/\delta}H-O(1).
+\]
+Constants depend only on the fixed budget and the reference model.
+A fixed number of free handle fields affects the bound by at most
+an additive constant in probe count.
+\end{theorem}
+\begin{proof}
+Put $r_0=1$ and set
+\[
+ r_{i+1}=\left\lceil
+ (r_i+(a+1)\log_2(1+r_i))/\delta\right\rceil.
+\]
+Use all bands $[r_i,r_{i+1}-1]$ with $r_{i+1}\le H$, and let $b$
+be their number. We have $r_{i+1}=O(r_i)$, hence $\log(1+r_i)=O(i+1)$.
+Consequently $\delta^i r_i$ starts at one, is nondecreasing, and
+has increments bounded by $O((i+1)\delta^i)$. Thus
+$r_i=\Theta(\delta^{-i})$, which proves the assertion about $b$.
+
+For band $i$ the fraction of atoms reachable by \emph{some} path
+missing this band is, by~\eqref{eq:skip}, at most
+\[
+ C'2^{r_i}\sum_{j\ge r_{i+1}}(1+j)^a2^{-\delta j}
+ \le C''(1+r_{i+1})^a 2^{r_i-\delta r_{i+1}}
+ =O((1+r_i)^{-1})=O(\delta^i).
+\]
+The sum estimate follows by writing $j=r_{i+1}+u$ and summing
+$(1+u)^a2^{-\delta u}$. Any path of length at most $b-k$ misses
+at least $k$ of the disjoint bands, hence one with index at least
+$k-1$. A union bound over that tail gives the claimed probability.
+Summing over $k$ bounds $\mathrm{E}[(b-Q)_+]$ by a constant.
+\end{proof}
+
+\lead{Consequence for Ladder.}
+For fixed $d\ge2$ take $\delta=1-1/d$ and $a=1$.
+Theorem~\ref{th:ladder} therefore has optimal $\Theta_d(\log\log n)$
+lookup order in this model, even against mean lookup on these
+balanced histories. The argument uses neither general split costs
+nor an upper bound on total retained space. It does not cover mutable
+address maps or arbitrary encodings of the atoms.
 
 \clearpage
 \markboth{Sources and artifact guide}{}

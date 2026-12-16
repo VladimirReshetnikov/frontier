@@ -1,6 +1,6 @@
 # Persistent sequences
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Archive registry](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 Start with SliceJoin for cuts and concatenation across versions, then TideSeq for end updates and reads. RankSort focuses on sorting a selected range and querying ranks.
 

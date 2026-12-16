@@ -86,3 +86,7 @@ SJ means depth two. SJ3 and SJ4 mean depths three and four. DSD, APFT, LLFD and 
 ## Paper build
 
 Run `make paper` with Tectonic and an accessible TeX bundle. An alternative is two runs of `xelatex -halt-on-error slicejoin.tex` with a full TeX Live installation. No external figures, generated tables or bibliography program are needed. The paper uses Latin Modern and TikZ. The distributed PDF is already compiled.
+
+## Optimality at the Ladder edit budget
+
+The [paper](slicejoin.pdf) proves a tail bound for the shortest path from a balanced root to a uniformly chosen opaque atom. With a fixed polynomial saving in join writes, mean access needs at least double-logarithmic order. Ladder attains this order. The construction pays for immutable arrays at allocation and assumes references cannot be forged.
