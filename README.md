@@ -1,16 +1,22 @@
 # Frontier research library
 
-Browse **272 research packages** across **9 subjects** and **38 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **272 research packages** across **10 subjects** and **38 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 46 packages
+### [Complexity theory and algorithms](complexity-theory/README.md) · 43 packages
 
-Running time, circuit size, space, reductions, data structures and exact algorithms.
+Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
-[Boolean and arithmetic circuits](complexity-theory/circuits/README.md) · [Tensors, matrices and data movement](complexity-theory/tensors/README.md) · [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md) · [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md) · [Projected counting and sampling](complexity-theory/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md) · [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md) · [Discrete logarithms](complexity-theory/discrete-logarithms/README.md) · [Persistent sequences](complexity-theory/persistent-sequences/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md) · [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)
+[Boolean and arithmetic circuits](complexity-theory/circuits/README.md) · [Tensors, matrices and data movement](complexity-theory/tensors/README.md) · [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md) · [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md) · [Projected counting and sampling](complexity-theory/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md) · [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md) · [Discrete logarithms](complexity-theory/discrete-logarithms/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md) · [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)
+
+### [Persistent sequences](persistent-sequences/README.md) · 3 packages
+
+Cutting and joining persistent sequences, updating their ends, sorting a slice and querying ranks across versions.
+
+[SliceJoin and constant-time sequence cuts](persistent-sequences/slicejoin/README.md) · [TideSeq and persistent sequence updates](persistent-sequences/tideseq/README.md) · [Persistent sorting and range statistics](persistent-sequences/ranksort/README.md)
 
 ### [Unknot recognition](unknot-recognition/README.md) · 4 packages
 

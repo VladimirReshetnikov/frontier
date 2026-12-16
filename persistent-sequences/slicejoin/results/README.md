@@ -1,6 +1,6 @@
 # Results and measurements
 
-[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [Persistent sequences](../../README.md) › [SliceJoin and constant-time sequence cuts](../README.md)
+[Library](../../../README.md) › [Persistent sequences](../../README.md) › [SliceJoin and constant-time sequence cuts](../README.md)
 
 These tables and JSON files record validation, timing, retained versions and operation counts across the sequence implementations.
 

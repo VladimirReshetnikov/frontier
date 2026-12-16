@@ -96,16 +96,6 @@ The December 5 sum-check notes are separate tests of the proposal. The hyphenate
 | 2026-12-15 13:36:57.9316908-08:00 | `hexagon-source.zip` | [Discrete logarithms on elliptic curves](complexity-theory/discrete-logarithms/hexagon-source/README.md) |
 | 2026-12-15 13:41:11.5974981-08:00 | `binary-logarithms-source.zip` | [Discrete logarithms in binary fields](complexity-theory/discrete-logarithms/binary-logarithms/README.md) |
 
-### [Persistent sequences](complexity-theory/persistent-sequences/README.md)
-
-TideSeq describes itself as a follow-up to SliceJoin and includes its code for comparison. RankSort studies sorting a slice.
-
-| Modified (Pacific) | Original file | Study |
-| --- | --- | --- |
-| 2026-12-12 17:31:56.8728601-08:00 | `ranksort.zip` | [Persistent sorting and range statistics](complexity-theory/persistent-sequences/ranksort/README.md) |
-| 2026-12-12 18:05:17.4127487-08:00 | `slicejoin.zip` | [SliceJoin and constant-time sequence cuts](complexity-theory/persistent-sequences/slicejoin/README.md) |
-| 2026-12-12 18:36:41.8680249-08:00 | `tideseq.zip` | [TideSeq and persistent sequence updates](complexity-theory/persistent-sequences/tideseq/README.md) |
-
 ### [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md)
 
 The fast multiplication paper names the Cantor normal form study as Part I. The last package has a task index on page 2 covering both output bounds and indexed access.
@@ -122,6 +112,16 @@ The fast multiplication paper names the Cantor normal form study as Part I. The 
 | --- | --- | --- |
 | 2026-12-15 18:48:55.4806472-08:00 | `post2026_algebraic_complexity_monograph.zip` | [Algebraic and number-theoretic complexity](complexity-theory/computational-number-theory/post2026_algebraic_complexity_monograph/README.md) |
 | 2026-12-15 18:52:00.0312182-08:00 | `exact_lattice_count.zip` | [Exact lattice counts via dual characters](complexity-theory/computational-number-theory/exact_lattice_count/README.md) |
+
+## [Persistent sequences](persistent-sequences/README.md)
+
+TideSeq describes itself as a follow-up to SliceJoin and includes its code for comparison. RankSort studies sorting a slice.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-12-12 17:31:56.8728601-08:00 | `ranksort.zip` | [Persistent sorting and range statistics](persistent-sequences/ranksort/README.md) |
+| 2026-12-12 18:05:17.4127487-08:00 | `slicejoin.zip` | [SliceJoin and constant-time sequence cuts](persistent-sequences/slicejoin/README.md) |
+| 2026-12-12 18:36:41.8680249-08:00 | `tideseq.zip` | [TideSeq and persistent sequence updates](persistent-sequences/tideseq/README.md) |
 
 ## [Unknot recognition](unknot-recognition/README.md)
 

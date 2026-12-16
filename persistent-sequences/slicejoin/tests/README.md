@@ -1,6 +1,6 @@
 # Tests
 
-[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [Persistent sequences](../../README.md) › [SliceJoin and constant-time sequence cuts](../README.md)
+[Library](../../../README.md) › [Persistent sequences](../../README.md) › [SliceJoin and constant-time sequence cuts](../README.md)
 
 The tests and measurement drivers cover comparison baselines, deep joins, histories and retention across versions.
 

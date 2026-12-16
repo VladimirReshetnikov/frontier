@@ -2,7 +2,13 @@
 
 [Library](../README.md) · [Archive registry](../REGISTRY.md)
 
-Start here for running time, circuit size, space, communication, reductions and data structures. For a counting problem, first identify what is counted and whether different witnesses for one solution are distinct.
+Start here for running time, circuit size, space, communication and reductions. For a counting problem, first identify what is counted and whether different witnesses for one solution are distinct.
+
+## Theorem overview
+
+[Read the overview](complexity-overview.pdf) · [Edit the LaTeX source](complexity-overview.tex)
+
+Compare the main results of 45 manuscripts in 43 packages across the ten topics below. The overview identifies the computational models, hypotheses and imported bounds behind the results. It reports the authors’ claims without independently verifying the proofs. Each entry links to the corresponding manuscript.
 
 ## Choose a problem
 
@@ -38,10 +44,6 @@ These problems compare computational models and the information available to an 
 
 Choose by the underlying group. The binary-field package includes an English guide and extensive Lean sources. The elliptic curve manuscript is supplied as LaTeX sections with main.tex as the entry point.
 
-### [Persistent sequences](persistent-sequences/README.md) (3)
-
-Start with SliceJoin for cuts and concatenation across versions, then TideSeq for end updates and reads. RankSort focuses on sorting a selected range and querying ranks.
-
 ### [Algorithms for ordinal arithmetic](ordinal-arithmetic/README.md) (3)
 
 Here CNF means Cantor normal form. Compare the two treatments of encoding and access costs below ε₀, then follow fast multiplication for batched operations. The related combinatorics papers count equivalent expressions.
@@ -52,4 +54,4 @@ Use the lattice paper for exact sums over rational polytopes. The monograph conn
 
 ## Related topics
 
-[Unknot recognition](../unknot-recognition/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [X-ray tomography of knots and links](../geometry/tomography/README.md) · [Spectra of oriented Cayley graphs](../combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](../combinatorics-and-probability/probability/README.md)
+[Persistent sequences](../persistent-sequences/README.md) · [Unknot recognition](../unknot-recognition/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [X-ray tomography of knots and links](../geometry/tomography/README.md) · [Spectra of oriented Cayley graphs](../combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](../combinatorics-and-probability/probability/README.md)

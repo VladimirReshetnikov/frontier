@@ -1,6 +1,6 @@
 # Results and measurements
 
-[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [Persistent sequences](../../README.md) › [TideSeq and persistent sequence updates](../README.md)
+[Library](../../../README.md) › [Persistent sequences](../../README.md) › [TideSeq and persistent sequence updates](../README.md)
 
 The CSV tables and validation report record assembly, timing, paired measurements and read costs. The text summary collects the reported results.
 
