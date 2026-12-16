@@ -25,6 +25,23 @@ These papers ask when class numbers stay small or vary independently in families
 - [Study 278 · Smooth forms and the sharper subexponential class-number bound](../../../complexity-theory/algebra-and-transforms/computational-number-theory/smooth_forms_class_numbers_2026-12-02/README.md) · [PDF](../../../complexity-theory/algebra-and-transforms/computational-number-theory/smooth_forms_class_numbers_2026-12-02/paper.pdf) · [TeX](../../../complexity-theory/algebra-and-transforms/computational-number-theory/smooth_forms_class_numbers_2026-12-02/paper.tex) · [Computational number theory and lattice algorithms](../../../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)
 - [Study 279 · Subexponential class numbers from a relation lattice](../../../complexity-theory/algebra-and-transforms/computational-number-theory/subexp_class_numbers_2026-12-02/README.md) · [PDF](../../../complexity-theory/algebra-and-transforms/computational-number-theory/subexp_class_numbers_2026-12-02/paper.pdf) · [TeX](../../../complexity-theory/algebra-and-transforms/computational-number-theory/subexp_class_numbers_2026-12-02/paper.tex) · [Computational number theory and lattice algorithms](../../../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)
 
+## Further papers
+
+The caliber census gives individual discriminants through 1,000 reduced forms. For inequalities uniform in the prime conductor, read the monotonicity result beginning at p = 19.
+
+| Study and reading guide | Research question and result | Files |
+| --- | --- | --- |
+| [Real quadratic fields of caliber at most 1,000](caliber_problem/README.md) | Using Dirichlet GRH for real quadratic characters and a finite enumeration of reduced forms, the paper lists 2,349,469 fields of caliber at most 1,000. Exactly 14 have caliber two and the largest discriminant in the census is 137,210,237. | [PDF](caliber_problem/paper/caliber.pdf) · [TeX](caliber_problem/paper/caliber.tex) |
+| [Monotonicity of the first factor of cyclotomic class numbers](first_factor_monotone/README.md) | Under Dirichlet GRH the relative class number of the pth cyclotomic field increases strictly on primes p ≥ 19. Its ratio to Kummer’s approximation lies between 1/log p and log p for every prime p ≥ 5. | [PDF](first_factor_monotone/first_factor_monotone.pdf) · [TeX](first_factor_monotone/first_factor_monotone.tex) |
+
+## See also in other topics
+
+- [Five terms in relative degree four through class number 100](../../singular-moduli/sparse-relations/quartic-five-terms-through-class-number-100/README.md) · [PDF](../../singular-moduli/sparse-relations/quartic-five-terms-through-class-number-100/report.pdf) · [TeX](../../singular-moduli/sparse-relations/quartic-five-terms-through-class-number-100/report.tex) · [Sparse annihilators of singular moduli](../../singular-moduli/sparse-relations/README.md)
+- [Coefficient subfields for all 101 class-number-six orders](../../singular-moduli/sparse-relations/sextic-coefficient-field-census/README.md) · [PDF](../../singular-moduli/sparse-relations/sextic-coefficient-field-census/report.pdf) · [TeX](../../singular-moduli/sparse-relations/sextic-coefficient-field-census/report.tex) · [Sparse annihilators of singular moduli](../../singular-moduli/sparse-relations/README.md)
+
+
 ## Related topics
 
 [Computational number theory and lattice algorithms](../../../complexity-theory/algebra-and-transforms/computational-number-theory/README.md) · [Prime values of quadratic expressions and sums of three squares](../quadratic-forms/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](../../elliptic-ranks/README.md)
+
+[Arithmetic equivalence and distinguishing primes](../arithmetic-equivalence/README.md)

@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.96in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\title{A fast rational sampler for the Barnes cubic rows}
+\author{An iPRA refinement proposal for ProveIt}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\noindent For rational \(x\ge1\), the cofinal value of the checked
+Barnes cubic rows admits a rational approximation with absolute error
+less than \(2^{-128}\), using 26 dyadic blocks and 95 polynomial terms
+per block. The blocks represent \(2^{26}-1\) rows without summing them
+individually. The approximation and its finite error estimates are
+proved here and replayable, but are not yet attached to the Lean name.
+
+\section*{1. A fifth-order correction on the original rows}
+Set \(c=x-1\), \(S_N=\sum_{n=0}^N 2(n+1)/(n+x)^3\), and
+\[
+ F(u)=2/u-c/u^2-1/(6u^3)+c/(4u^4).
+\]
+For \(a=N+x+1/2\), \(b=a+L\), the following rational inequality holds:
+\[
+ |S_{N+L}-S_N-F(a)+F(b)|\le \tfrac35(a^{-5}-b^{-5}).
+\tag{1}
+\]
+Here these are the rows of the
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/01acd53c08ee52ece82f1e76255a72d2e4210764/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Analysis/Barnes/Logarithms/PositiveAxis/ThirdDerivative/CubicSeries/GaussianBarnesCanonicalThirdLogarithmTail.lean}{canonical third-logarithm tail}.
+The uncorrected bound used for comparison is \(2/(N+x)\), which
+certifies the requested truncation error at \(N=2^{129}\). This is
+a comparison of sufficient bounds, not a runtime benchmark.
+
+For a proof of (1), write \(t=n+x\), \(v=t^2\) and
+\(\Delta H=H(t-1/2)-H(t+1/2)\). Put
+\(H_2(u)=u^{-1}-u^{-3}/12\), \(H_3(u)=u^{-2}/2-u^{-4}/8\).
+Direct subtraction gives
+\[
+ \Delta H_2-t^{-2}=\frac{3-28v}{192v(v-1/4)^3},
+ \qquad
+ \Delta H_3-t^{-3}=
+ \frac{-7v^2/16+v/16-1/256}{t^3(v-1/4)^4}.
+\]
+By \(v-1/4\ge3v/4\) for \(t\ge1\), both errors are nonpositive
+and their magnitudes are at most \((28/81)t^{-6}\) and
+\((112/81)t^{-7}\), respectively. The row equals
+\(2(t^{-2}-ct^{-3})\), and \(F=2H_2-2cH_3\). The errors subtract and
+\(0\le c\le t\), so the row error is at most
+\((224/81)t^{-6}<3t^{-6}\).
+With \(a_t=t-1/2,\ b_t=t+1/2\), expanding \(b_t^5-a_t^5\) around
+\(t\) gives at least \(5t^4\), while \(a_t^5b_t^5\le t^{10}\).
+Thus \(t^{-6}\le\Delta(u^{-5})/5\). Summing proves (1).
+In particular, the cofinal value differs from \(S_N+F(a)\) by
+at most \(3/(5a^5)\).
+
+\section*{2. Compute the prefix without enumerating its rows}
+For each \(j=0,\ldots,J-1\) take \(B=2^j\), \(D=B-1\) and rows
+\(n=D+i\), \(0\le i<B\). The blocks cover \(n=0,\ldots,2^J-2\).
+Set \(h=(B-1)/2\), \(U=D+h+x\) and \(q_i=(i-h)/U\). Then
+\(|q_i|\le1/3\) because \(x\ge1\). For \(k\ge0\) let
+\(C_k=\sum_{i=0}^{B-1}(i-h)^k\). The block is approximated by
+\[
+ \sum_{k=0}^{K-1}
+   \frac{2(-1)^k\binom{k+2}{2}}{U^{k+3}}
+   \big((D+h+1)C_k+C_{k+1}\big).
+\tag{2}
+\]
+There is no loop over rows to evaluate (2). With
+\(M_k=\sum_{i=0}^{B-1}i^k\), take \(M_0=B\) and compute
+\[
+ (k+1)M_k=B^{k+1}-\sum_{\ell=0}^{k-1}\binom{k+1}{\ell}M_\ell .
+\]
+This is the finite binomial telescope of \((i+1)^{k+1}-i^{k+1}\).
+Expand \((i-h)^k\) by the binomial theorem using these \(M_\ell\).
+
+\paragraph{A finite error certificate.}
+For \(w=-q_i\), subtract the first \(K\) terms of the cubic reciprocal.
+The exact remainder is \(w^K\) times
+\[
+ \frac{\binom{K+2}{2}}{1-w}
+   +\frac{(K+2)w}{(1-w)^2}+\frac{w^2}{(1-w)^3}.
+\]
+This follows by multiplying by \((1-w)^3\) and comparing
+coefficients. For \(K\ge3\), \(|w|\le1/3\), its magnitude is at most
+\(2\binom{K+2}{2}3^{-K}\). Indeed the three multipliers are bounded
+by \(3/2,\ 3/4,\ 3/8\) after including their displayed powers of
+\(w\) in the latter two. The weight \(2(n+1)/U^3\) is at most
+\((4/3)^3\) times the actual row, since \(n+x\le4U/3\).
+The sum of all actual rows up to any cutoff is at most 4, by
+\(2(n+1)/(n+x)^3\le2/(n+1)^2\) and telescoping
+\(1/k^2\le1/(k(k-1))\) for \(k\ge2\).
+The total error from (2) over every block is therefore less than
+\(19\binom{K+2}{2}3^{-K}\), uniformly in \(J\).
+
+\section*{3. Concrete clock and integration boundary}
+For \(J=26\) and \(K=95\), exact integers certify that the block
+error is at most \(2^{-133}\). With \(N=2^{26}-2\), one has
+\(a\ge(7/8)2^{26}\); hence \(3/(5a^5)<2^{-129}\).
+Summing (2) and adding \(F(a)\) gives error less than \(2^{-128}\),
+even after rounding once to a multiple of \(2^{-130}\).
+This uses 2,470 block terms and \(O(JK^2)\) rational operations
+for the power sums and transforms. No cost is claimed for Lean
+elaboration or for a particular implementation. All powers,
+divisions of positive rational numbers and loop bounds here have
+finite rational certificates. A Lean port would first establish
+(1), then (2) and the block estimate, then compare approximants to
+the original cofinal name without redefining that name.
+Classical background: \href{https://dlmf.nist.gov/25.11}{DLMF 25.11}.
+\end{document}

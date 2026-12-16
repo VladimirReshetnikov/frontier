@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem}
+\usepackage{xcolor,hyperref,fancyhdr}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Sparse rescaling repairs polynomial recovery under symmetric noise},pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Polynomial recovery under symmetric noise}\fancyhead[R]{\small Sparse rescaling}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\arank}{\operatorname{arank}}\newcommand{\prank}{\operatorname{prank}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cW}{\mathcal W}\newcommand{\cB}{\mathcal B}
+\newcommand{\abs}[1]{\left|#1\right|}\newcommand{\ind}{\mathbf1}
+\newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/ccf876bcf3fa69009e8b8b69e53ed4fd0093fb20/Analysis/GeneralizedRiemannHypothesis}
+\title{\textbf{Sparse rescaling repairs polynomial recovery\\under symmetric noise}\\[5pt]\large Exact invisible information, optimal sample counts,\\and an asymptotically minimal number of altered probes}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An additive symmetry of the noise can make exponentially many distinct polynomials indistinguishable from every ordinary point measurement. We identify the entire invisible space and prove that a vanishing fraction of rescaled measurements restores full recovery at the optimal total sample count, including its dispersion and logarithmic terms. For cubic polynomials in $n$ variables over $\F_4$, a binary noise symmetry hides exactly $w=(n+1)^2$ bits. While the total count $m$ remains optimal to a bounded remainder, the necessary and sufficient rescaling budget is $w/c+(1+o(1))\sqrt{(wv/c^3)\ln m}$, where $c=1-h_2(p)$ and $v$ is the binary-channel information variance. Thus requiring optimal total cost forces a sharp extra square-root-logarithmic repair cost. When the noise is uniform on $\F_2$, deterministic polynomial-time construction and decoding attain exactly $2\binom{n+3}{3}$ measurements, exactly $(n+1)^2$ of them rescaled; both numbers are optimal. We also prove the sharp sample law for recovery of the identifiable quotient under arbitrary fixed periodic additive noise.
+\end{abstract}
+
+\noindent\textbf{Scope and status.}
+These are unconditional mathematical statements: RH and GRH are not hypotheses. The starting point is the finite-field Fourier and likelihood method of the supplied project, especially its latest noisy-polynomial report~\cite{source}. The new contribution is the complete symmetry quotient and its sparse repair, including the sharp second repair scale in the cubic example. The subfield-code algebra, Hermitian forms, inverse-rank theorem, and coding normal approximation are credited to their existing sources. The proofs below are human-readable proofs with exact finite verification; no Lean verification or worldwide priority is claimed. The available evidence does not justify calling this a field-wide breakthrough.
+
+\clearpage
+\tableofcontents
+
+\section{What is measured and what can be learned}
+
+Fix $q=p^s$, a prime power, and a fixed integer $d\ge2$. Let $\cP=\cP_{n,\le d}$ be the $\F_q$-space of polynomial functions on $\F_q^n$ whose reduced representatives have total degree at most $d$. In a reduced representative every individual exponent is at most $q-1$. Put
+\begin{equation}\label{eq:D}
+ D=\dim_{\F_q}\cP
+ =\#\{\alpha\in\{0,\ldots,q-1\}^n:|\alpha|\le d\}
+ =\binom nd+O_{q,d}(n^{d-1}).
+\end{equation}
+An ordinary probe at $x$ returns $f(x)+Z$. A rescaled probe returns $af(x)+Z$, where the known multiplier $a\in\F_q^\times$ is applied \emph{before} the noise is added. Multiplying the observed noisy response afterwards is a different experiment and does not provide the repair proved here. All noises are independent with a fixed known law $\nu$ on $\F_q$.
+
+Define the additive period group and invisible polynomial space by
+\begin{equation}\label{eq:W}
+ K=\Per(\nu)=\{k:\nu(z+k)=\nu(z)\text{ for all }z\},\qquad
+ \cW=\{g\in\cP:g(x)\in K\text{ for every }x\}.
+\end{equation}
+Both are $\F_p$-spaces; they need not be $\F_q$-spaces. Throughout the asymptotic theorems, $\nu$ is nonuniform, so $K\ne\F_q$. Set
+\begin{equation}\label{eq:dimensions}
+ w=\dim_{\F_p}\cW,\qquad h=\log_q|\cW|=w/s,\qquad D_0=D-h.
+\end{equation}
+The logarithmic dimensions $h,D_0$ need not be integers. The channel quantities, in base $q$, are
+\begin{equation}\label{eq:CV}
+ C=1-H_q(\nu)>0,\qquad J(z)=\log_q(q\nu(z)),\qquad
+ V=\Var_{Z\sim\nu}J(Z).
+\end{equation}
+Only positive-probability values of $z$ are used in $J$. Let $\Phi$ denote the standard normal distribution function.
+
+\begin{theorem}[Exact information lost to the symmetry]\label{thm:invisible}
+Two polynomials $f,g$ give identical laws in every ordinary point-evaluation experiment, including adaptive randomized experiments, if and only if $f-g\in\cW$. For a uniform prior on $\cP$, the optimal full-message success probability for any fixed observation policy is exactly $|\cW|^{-1}$ times the optimal quotient-message success probability for that policy. In particular, no number of ordinary probes can make full-message success exceed $q^{-h}$.
+
+The quotient $f+\cW$ is identifiable, and
+\begin{equation}\label{eq:Wbound}
+ h\le D-\binom nd=O_{q,d}(n^{d-1}),\qquad D_0\ge\binom nd.
+\end{equation}
+For fixed $q,d$, a basis of $\cW$ and its exact dimension can be computed in time polynomial in $n,D$ by constant-size Frobenius-orbit linear systems, without enumerating $q^n$ points.
+\end{theorem}
+
+\begin{theorem}[Optimal recovery of the quotient]\label{thm:quotient}
+Fix $\varepsilon\in(0,1)$ and suppose $V>0$. The least number of ordinary probes in a deterministic design permitting error at most $\varepsilon$ for every quotient message satisfies
+\begin{equation}\label{eq:quotientcost}
+ m_{\rm quotient}
+ =\frac{D_0}{C}+\sqrt{\frac{D_0V}{C^3}}\,\Phi^{-1}(1-\varepsilon)
+ -\frac{\log_qD_0}{2C}+O(1).
+\end{equation}
+The same expansion is a lower bound for arbitrary adaptive field-valued noisy questions about $q^{D_0}$ equiprobable messages. Uniform independent point probes attain the corresponding normal approximation in ensemble average and in mean absolute error over designs. If $V=0$, the conclusion is $m_{\rm quotient}=D_0/C+O(1)$.
+\end{theorem}
+
+To state the repair quantitatively, define the overlap
+\begin{equation}\label{eq:overlap}
+ B(a)=\sum_z\sqrt{\nu(z)\nu(z-a)},\qquad
+ \rho_s=1-q^{-d}\left(1-\frac1{q-1}\sum_{a\ne0}B(a)\right)<1.
+\end{equation}
+For $m\ge2$, take $r=0$ if $\cW=\{0\}$; otherwise take
+\begin{equation}\label{eq:r}
+ r=r(n,m)=\left\lceil
+ \frac{\ln(|\cW|-1)+2\ln m}{-\ln\rho_s}\right\rceil.
+\end{equation}
+For $m=\Theta(D)$, this is $O(h+\log D)=o(D)$ and is less than $m$ eventually.
+
+\begin{theorem}[A vanishing fraction of rescalings repairs the full message]\label{thm:repair}
+Choose independent uniform points $X_1,\ldots,X_m$. At the first $r$ positions choose independent uniform $A_i\in\F_q^\times$ and measure $A_if(X_i)+Z_i$; measure $f(X_i)+Z_i$ at the remaining positions. Reveal the design to the decoder and use maximum likelihood with uniform ties.
+
+For $V>0$, uniformly for $m/D$ in a fixed compact subinterval of $(0,\infty)$, its design-dependent error $e(A)$ satisfies
+\begin{equation}\label{eq:normal}
+ \E_A\left|e(A)-\Phi\left(
+ \frac{D-\tfrac12\log_qm-mC}{\sqrt{mV}}\right)\right|
+ =O(m^{-1/2}).
+\end{equation}
+For every fixed design the error is the same for every true polynomial. Consequently the optimal total sample count, with at most \eqref{eq:r} positions designated for rescaling, is
+\begin{equation}\label{eq:fullcost}
+ \boxed{\quad
+ m_{\rm repair}=\frac D C+\sqrt{\frac{DV}{C^3}}\,\Phi^{-1}(1-\varepsilon)
+ -\frac{\log_qD}{2C}+O(1).\quad}
+\end{equation}
+Even arbitrary adaptive noisy field-valued questions about the full message cannot improve these three terms. The rescaled measurements are \emph{included} in this total, not added to it. If $V=0$, the optimal total is $D/C+O(1)$.
+
+Conversely, a strategy using at most $r$ rescaled probes, and any number of ordinary probes, obeys the arbitrary-channel converse for $r$ uses and $|\cW|$ messages. In particular, if $h\to\infty$ and the error is at most fixed $\varepsilon<1$, then
+\begin{equation}\label{eq:maskfirstlower}
+ r\ge(1-o(1))h/C.
+\end{equation}
+Thus the sufficient repair budget $O(h+\log D)$ has the necessary order whenever $h\gg\log D$.
+\end{theorem}
+
+The designated rescaling positions in the general random construction may occasionally have multiplier one. This only decreases the actual number of altered probes. The cubic specialization below uses one fixed multiplier different from one and gives the sharp leading repair constant.
+
+\section{A concrete cubic theorem with matching repair cost}
+
+Write $\F_4=\{0,1,\omega,\omega+1\}$ with $\omega^2=\omega+1$. Let $\Tr(z)=z+z^2\in\F_2$. Consider cubics, so
+\begin{equation}\label{eq:cubicdims}
+ D=\binom{n+3}{3},\qquad B=2D,\qquad w=(n+1)^2.
+\end{equation}
+Here $B$ is the total number of binary coefficient bits. For $0<p<1/2$, use the symmetric noise law
+\begin{equation}\label{eq:nup}
+ \nu(0)=\nu(1)=(1-p)/2,\qquad
+ \nu(\omega)=\nu(\omega+1)=p/2.
+\end{equation}
+Its period group is exactly $\F_2$. Put
+\begin{equation}\label{eq:bsc}
+ c=1-h_2(p),\qquad
+ v=p(1-p)\left(\log_2\frac{1-p}{p}\right)^2.
+\end{equation}
+
+\begin{theorem}[Cubic repair with an asymptotically minimal number of masks]\label{thm:cubic}
+Every ordinary-probe procedure has full-message success at most $2^{-(n+1)^2}$ under the uniform prior. Nevertheless, there are deterministic designs with all altered probes of the form $\omega f(x)+Z$ such that full-message error is at most any fixed $\varepsilon\in(0,1)$, with
+\begin{align}
+ m&=\frac Bc+\sqrt{\frac{Bv}{c^3}}\,\Phi^{-1}(1-\varepsilon)
+       -\frac{\log_2B}{2c}+O(1),\label{eq:cubicm}\\
+ r&=\frac wc+O\bigl(\sqrt{w\log B}+\log B\bigr).
+ \label{eq:cubicr}
+\end{align}
+The total count \eqref{eq:cubicm} is optimal through the bounded remainder. For \emph{any} adaptive strategy with error at most $\varepsilon$, every deterministic pathwise upper bound $r$ on its number of altered probes must satisfy
+\begin{equation}\label{eq:cubicrlower}
+ r\ge\frac wc+\sqrt{\frac{wv}{c^3}}\,\Phi^{-1}(1-\varepsilon)
+       -\frac{\log_2w}{2c}-O(1).
+\end{equation}
+In particular \eqref{eq:cubicr} has the optimal leading constant: $r\sim w/c$. The fraction of altered measurements is asymptotic to
+\begin{equation}\label{eq:fraction}
+ \frac wB=\frac{3(n+1)}{(n+2)(n+3)}\sim\frac3n.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[The sharp second repair scale at optimal total cost]\label{thm:secondmask}
+Keep $0<p<1/2$ and $\varepsilon\in(0,1)$ fixed, and let
+\[
+ M_n=\frac Bc+\sqrt{\frac{Bv}{c^3}}\,\Phi^{-1}(1-\varepsilon)
+       -\frac{\log_2B}{2c}.
+\]
+For every sequence of procedures with deterministic total count $m_n=M_n+O(1)$, uniform-prior error at most $\varepsilon$, and a pathwise upper bound of $r_n$ altered probes,
+\begin{equation}\label{eq:secondlower}
+ \liminf_{n\to\infty}
+ \frac{r_n-w/c}{\sqrt{(wv/c^3)\ln m_n}}\ge1.
+\end{equation}
+The lower bound allows adaptive locations, adaptive nonzero multipliers, and independent randomization. Conversely there exist deterministic nonadaptive designs, all altered multipliers equal to $\omega$, with uniform-in-message error at most $\varepsilon$ and
+\begin{equation}\label{eq:secondachieve}
+ m_n=M_n+O(1),\qquad
+ r_n=\frac wc+(1+o(1))\sqrt{\frac{wv}{c^3}\ln m_n}.
+\end{equation}
+Here $\ln$ is the natural logarithm, whereas $c,v$ are in bits. The assertion is a sharp second-scale limit for $r_n$, not a bounded-remainder expansion for $r_n$.
+\end{theorem}
+
+The correction in \eqref{eq:secondachieve} is of order $n\sqrt{\log n}$. It is larger than the usual order-$n$ dispersion of a separate $w$-bit recovery problem: the additional requirement is to preserve the full-message optimum through its bounded remainder.
+
+\begin{theorem}[Exact finite optimum when the symmetry is the entire noise]\label{thm:exact}
+If $Z$ is uniform on $\F_2\subset\F_4$, then for every $n\ge1$ one can recover every cubic polynomial with zero error from exactly
+\[
+ m=2\binom{n+3}{3},\qquad r=(n+1)^2
+\]
+measurements, where exactly $r$ use multiplier $\omega$ and every other multiplier is one. Both numbers are separately necessary, including for adaptive zero-error schemes. A deterministic algorithm constructs such a design and decodes it in polynomial time in $D$.
+\end{theorem}
+
+For example, $n=100$ gives $B=353\,702$ coefficient bits and $w=10\,201$ invisible bits. In \cref{thm:exact}, exactly $353\,702$ probes suffice, only $10\,201$ of them altered. All statements concern field-valued polynomial functions; no real-number rounding or numerical conditioning is involved.
+
+\section{The invisible space and its algebra}
+
+\subsection{Identical experiments and a sufficient quotient}
+
+At a fixed point $x$, the response laws under $f,g$ agree exactly when $f(x)-g(x)\in K$. Equality for every $x$ is precisely $f-g\in\cW$. Sufficiency for adaptive experiments follows by induction: after an identical past transcript, the policy chooses the same next-query distribution and the next-response laws again agree. Necessity follows from any one point where the difference leaves $K$.
+
+Under a uniform prior, all members of each class $f+\cW$ have equal posterior mass, for every transcript. The maximum full-message posterior is therefore the maximum class posterior divided by $|\cW|$. Maximizing the decoder, and then the policy, proves the success identity in \cref{thm:invisible}. Distinct classes have distinct one-point laws somewhere. Repeating all points distinguishes these finitely many classes to arbitrarily high probability, proving identifiability.
+
+More explicitly, put $G=\F_q/K$ and $\bar\nu(z+K)=|K|\nu(z)$. The coset $Y+K$ is a sufficient statistic: given it, $Y$ is uniform on that coset independently of the message. This also permits simulation in adaptive experiments. In particular
+\[
+ C=\log_q|G|-H_q(\bar\nu),\qquad
+ J(Z)=\log_q\bigl(|G|\bar\nu(Z+K)\bigr).
+\]
+No inaccessible information is hidden in the discarded within-coset label.
+
+\subsection{Why the invisible dimension is lower order}
+
+For $f\in\cP$, define its $d$-fold difference
+\begin{equation}\label{eq:topdiff}
+ T_f(h_1,\ldots,h_d)=
+ \sum_{S\subseteq[d]}(-1)^{d-|S|}
+ f\left(\sum_{i\in S}h_i\right).
+\end{equation}
+Expanding the polynomial and applying inclusion--exclusion leaves terms involving every increment slot. Total degree at most $d$ forces degree exactly one in each slot and leaves no base-point variable. Thus $T_f$ is $\F_q$-multilinear, and taking the difference at any base point gives the same tensor. For distinct coordinate indices,
+\begin{equation}\label{eq:readcoefficient}
+ T_f(e_{i_1},\ldots,e_{i_d})=[X_{i_1}\cdots X_{i_d}]f.
+\end{equation}
+There is no division by $d!$, so this remains valid in small characteristic.
+
+If $f\in\cW$, every value of \eqref{eq:topdiff} belongs to the additive group $K$. A nonzero $\F_q$-multilinear tensor takes every field value, by fixing all but one slot and scaling the remaining nonzero functional. Since $K$ is proper, $T_f=0$. Its $\binom nd$ squarefree top coefficients therefore vanish. This proves \eqref{eq:Wbound}.
+
+\subsection{An exact coefficient algorithm for any additive period group}
+
+Let $\sigma$ act on reduced exponent vectors by multiplying each positive coordinate by $p$ modulo $q-1$, represented in $\{1,\ldots,q-1\}$; zero remains zero. Then $\sigma^s=1$. Let $\mathcal A$ be the degree-at-most-$d$ exponent set. Its orbit closure has at most $sD$ elements. Choose an $\F_p$-basis $a_1,\ldots,a_{s-k}$ of the trace annihilator $K^\perp$, where $k=\dim_{\F_p}K$.
+
+For $f=\sum_{\alpha\in\mathcal A}c_\alpha X^\alpha$, the condition $f\in\cW$ is equivalent to $\Tr_{q/p}(a_\ell f)=0$ for every $\ell$. Equating reduced coefficients gives
+\begin{equation}\label{eq:orbitmatrix}
+ \sum_{j=0}^{s-1}\ \sum_{\substack{\alpha\in\mathcal A\\\sigma^j\alpha=\beta}}
+ (a_\ell c_\alpha)^{p^j}=0
+ \qquad(\ell,\beta).
+\end{equation}
+These equations are $\F_p$-linear and split by $\sigma$-orbits. Each block has at most $s^2$ scalar coefficient variables; all block sizes are bounded in terms of fixed $q$. Constructing the orbits and solving the blocks is polynomial in $n,D$. This computes $w$ exactly and supplies a basis of $\cW$.
+
+When $K=\F_{p^t}$, $t\mid s$, a simpler classical subfield-subcode description applies~\cite{galindo,toric}. Use the orbits of $\sigma^t$. An orbit $O$ contributes if and only if $O\subseteq\mathcal A$. If its length is $\ell$, its coefficients are
+\[
+ c,\ c^{p^t},\ \ldots,\ c^{p^{t(\ell-1)}}
+ \quad\text{with }c\in\F_{p^{t\ell}},
+\]
+giving $t\ell$ dimensions over $\F_p$. Consequently
+\begin{equation}\label{eq:classicalorbits}
+ w=t\sum_{O\subseteq\mathcal A}|O|.
+\end{equation}
+Indeed $f^{p^t}=f$ gives the coefficient recurrence, including all-or-none support on an orbit and the final fixed-field condition. For a general additive subgroup $K$ the complete-orbit criterion is not valid; use \eqref{eq:orbitmatrix} instead.
+
+\subsection{The cubic Hermitian space}
+
+For $q=4,d=3,K=\F_2$, the complete Frobenius orbits are the constant; $\{X_i,X_i^2\}$; $\{X_i^3\}$; and $\{X_i^2X_j,X_iX_j^2\}$ for $i<j$. No other orbit stays in degree at most three. Hence
+\begin{equation}\label{eq:hermitian}
+ \cW=\left\{
+ c+\sum_i\Tr(a_iX_i)+\sum_i b_iX_i^3
+ +\sum_{i<j}\Tr(c_{ij}X_i^2X_j)
+ \right\},
+\end{equation}
+where $c,b_i\in\F_2$ and $a_i,c_{ij}\in\F_4$. The dimension is
+\[
+ 1+2n+n+2\binom n2=(n+1)^2.
+\]
+Equivalently these are the Hermitian forms in the augmented vector $(1,X_1,\ldots,X_n)$. Hermitian-form and trace-code constructions are established mathematics~\cite{mercier}; the new assertion here is their exact role as statistical ambiguity and the optimal sparse repair of that ambiguity.
+
+\section{Finite likelihood estimates}
+
+\begin{lemma}[Support and overlap gaps]\label{lem:gap}
+A nonzero reduced polynomial of total degree at most $e$ is nonzero on at least $q^{-e}$ of $\F_q^n$. For $B$ in \eqref{eq:overlap}, $B(a)\le1$ with equality exactly for $a\in K$. If $f\notin\cW$, then
+\begin{equation}\label{eq:rhounmasked}
+ \E_X B(f(X))\le\rho_u
+ :=1-q^{-d|K|}\left(1-\max_{a\notin K}B(a)\right)<1.
+\end{equation}
+If $f\ne0$ and $A$ is independent uniform on $\F_q^\times$, then
+\begin{equation}\label{eq:rhomasked}
+ \E_{A,X}B(Af(X))\le\rho_s<1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the support bound, view the polynomial as a univariate polynomial of degree $j<q$ whose leading coefficient has degree at most $e-j$. Induction gives at least $q^{-(e-j)}$ good specializations, each nonzero at a fraction $(q-j)/q\ge q^{-j}$ of the last coordinates. Reduced representatives are unique by the same induction.
+
+The overlap is the inner product of two unit vectors of nonnegative square roots of masses. Equality in Cauchy--Schwarz is exactly invariance under the shift. For $f\notin\cW$, the function represented by $\prod_{k\in K}(f-k)$ is nonzero and has degree at most $d|K|$ after reduction. It vanishes exactly where $f\in K$, proving \eqref{eq:rhounmasked}. On $f(X)\ne0$, $Af(X)$ is uniform on the nonzero field elements. The support bound and averaging give \eqref{eq:rhomasked}. A nonuniform law has some nonperiod, so the average overlap in \eqref{eq:overlap} is strictly below one.
+\end{proof}
+
+For a sequence of evaluations $L=(L_1,\ldots,L_m)$, a candidate difference $g$ defeats or ties the truth exactly when $\nu^m(Z-Lg)\ge\nu^m(Z)$. The probability of this event for fixed $Lg=a$ is at most $\prod_i B(a_i)$: bound the event indicator by the square root of the likelihood ratio and average over actual positive-probability noise. Thus independent probes give the product of their overlap bounds. Translation of all candidates by the true message preserves the likelihood list and the uniform tie rule, proving equality of error over messages.
+
+Fix a nontrivial additive character $\psi$ of $\F_q$, and define
+\[
+ b(g)=\max_{a\ne0}|\E_X\psi(ag(X))|.
+\]
+If $b(g)\le\eta$, Fourier inversion gives
+\begin{equation}\label{eq:dom}
+ \PP(g(X)=z)\le q^{-1}(1+(q-1)\eta).
+\end{equation}
+The same bound holds after any fixed nonzero scalar multiplication, and after averaging independent known scalar multipliers. Independence between different candidates is never required.
+
+Put
+\begin{equation}\label{eq:Im}
+ I_m(z)=\log_q(q^m\nu^m(z)),\qquad
+ U_m(z)=q^{-m}\#\{u:\nu^m(u)\ge\nu^m(z)\}.
+\end{equation}
+Suppose the candidate set has $N$ elements forming an additive group of functions (or quotient representatives with identical likelihood under the quotient). If all but an exceptional set of differences satisfy \eqref{eq:dom}, union bound and clipping at one yield
+\begin{equation}\label{eq:finiteupper}
+ \E e(L)\le L_{\mathrm{exc}}
+ +\E_Z\min\{1,N(1+(q-1)\eta)^mU_m(Z)\},
+\end{equation}
+where $L_{\mathrm{exc}}$ is the sum of the exceptional overlap bounds. This also bounds the event that any nonzero competitor defeats or ties the truth. Since $U_m(z)\le q^{-I_m(z)}$, for $\gamma>0$ the bulk term is at most
+\begin{equation}\label{eq:coarse}
+ \PP(I_m\le\log_qN+\gamma)
+ +(1+(q-1)\eta)^m q^{-\gamma}.
+\end{equation}
+
+\begin{lemma}[An adaptive converse]\label{lem:converse}
+Every strategy making exactly $m$ arbitrary field-valued questions about $N$ equiprobable messages, with independent additive noise $\nu$, has average error
+\begin{equation}\label{eq:converse}
+ e\ge\PP(I_m\le\log_qN-\gamma)-q^{-\gamma}
+ \qquad(\gamma>0).
+\end{equation}
+The questions can depend on previous responses and independent randomness.
+\end{lemma}
+\begin{proof}
+Condition on the independent randomness. For message $g$ and transcript $y$, its likelihood is
+\[
+ P_g(y)=\prod_i\nu\bigl(y_i-F_i(g,y_1,\ldots,y_{i-1})\bigr).
+\]
+Along the actual experiment the residuals are the independent noises, so $\log_q(q^mP_g(Y))$ has the law of $I_m$. If the decoder assigns probability $d_g(y)$ to $g$, then $\sum_gd_g(y)\le1$. The uniform-prior correct mass on $q^mP_g(y)\le Nq^{-\gamma}$ is at most
+\[
+ N^{-1}\sum_y\sum_g Nq^{-m-\gamma}d_g(y)\le q^{-\gamma}.
+\]
+Subtract this from the probability of the low-likelihood event, and average the independent randomness.
+\end{proof}
+
+\section{Counting the exceptional polynomials}
+
+We reproduce the needed argument so that the present theorems do not depend on an unchecked claim in the merged article. The deep external input is the published polynomial bound between analytic rank and partition rank~\cite{milicevic,janzer}. A multilinear tensor has partition rank one if it factors into tensors on two nonempty complementary sets of slots; partition rank is the least number of such terms in a sum. For fixed $q,d$ there are constants $a,b$ such that
+\begin{equation}\label{eq:rankinverse}
+ \prank(T)\le a(\arank(T)^b+1).
+\end{equation}
+For a $d$-linear tensor on $(\F_q^n)^d$, conditioning on the first $d-1$ slots shows that its distribution is $\beta(T)\delta_0+(1-\beta(T))\operatorname{Unif}(\F_q)$, where $\beta$ is the probability that its remaining functional is zero. Thus $\arank(T)=-\log_q\beta(T)$, independently of the nontrivial additive character.
+
+There are $2^{d-1}-1$ unordered nontrivial slot partitions. For each one, the two tensor coefficient spaces have total dimension at most $n+n^{d-1}$. Counting all ordered partition-rank decompositions of length $O((1+R)^b)$ therefore gives
+\[
+ \#\{T:\arank(T)\le R\}
+ \le q^{O_{q,d}(n^{d-1}(1+R)^b)}.
+\]
+Repeated Cauchy--Schwarz in the $d$ difference variables gives
+\[
+ |\E\psi(af(X))|^{2^d}\le\beta(T_f)\qquad(a\ne0).
+\]
+The top-difference map has fibers of size at most $q^{D-\binom nd}$ by \eqref{eq:readcoefficient}. Consequently
+\begin{equation}\label{eq:biascount}
+ \#\{f\in\cP:b(f)>q^{-R}\}
+ \le q^{O_{q,d}(n^{d-1}(1+R)^b)}.
+\end{equation}
+All constants are independent of $n$. At $\eta=m^{-3}$, $R=3\log_qm$, and $m=\Theta(D)$, this is $\exp(o(m))$. Every $g\in\cW$ has $b(g)=1$, because a nontrivial additive character annihilates the proper subgroup $K$.
+
+For sparse repair split the exceptional set into $\cW\setminus\{0\}$ and its complement. By \cref{lem:gap},
+\begin{equation}\label{eq:exccost}
+ L_{\mathrm{exc}}\le(|\cW|-1)\rho_s^r
+ +\exp(o(m))\rho_u^{m-r}
+ =O(m^{-2})+\exp(-\Omega(m)).
+\end{equation}
+This is the crucial extra estimate. The number $r$ is lower order, so the second term still decays exponentially; the first term repairs precisely the otherwise invisible space. The bulk domination factor is
+\begin{equation}\label{eq:Km}
+ (1+(q-1)m^{-3})^m=1+O_q(m^{-2}).
+\end{equation}
+
+For quotient recovery choose an $\F_p$-linear complement to $\cW$ as representatives. Its cardinality is $q^{D_0}$, and every nonzero representative lies outside $\cW$. The same biased-polynomial count and \eqref{eq:rhounmasked} give exponentially small exceptional cost with no altered probes. This use of a complement does not assert $\F_q$-linearity.
+
+\section{Keeping the logarithmic term}
+
+The classical Berry--Esseen inequality~\cite{berry} gives, if $V>0$,
+\begin{equation}\label{eq:BE}
+ \sup_t\left|\PP\left(\frac{I_m-mC}{\sqrt{mV}}\le t\right)-\Phi(t)\right|
+ =O_\nu(m^{-1/2}).
+\end{equation}
+It also gives $O(m^{-1/2})$ probability for every interval of length one, including arbitrary endpoint conventions. This covers lattice information distributions and zero entries in $\nu$.
+
+For independent $Z'$, exact change of measure yields
+\[
+ U_m(z)=\E\bigl[q^{-I_m(Z')}\ind_{I_m(Z')\ge I_m(z)}\bigr].
+\]
+Partition the half-line into unit intervals and sum the geometric weights. There is a constant $B_1$ such that
+\begin{equation}\label{eq:volgain}
+ U_m(z)\le B_1m^{-1/2}q^{-I_m(z)}.
+\end{equation}
+The same interval argument proves, uniformly in real $a$,
+\begin{equation}\label{eq:smoothing}
+ \E\min\{1,q^{a-I_m}\}\le\PP(I_m\le a)+O(m^{-1/2}).
+\end{equation}
+Changing $a$ by a bounded constant also changes the distribution function by $O(m^{-1/2})$.
+
+Use \eqref{eq:finiteupper}, \eqref{eq:exccost}, \eqref{eq:Km}, and \eqref{eq:volgain}. If $L=\log_qN$, the ensemble error is at most
+\begin{equation}\label{eq:normup}
+ \Phi\left(\frac{L-\tfrac12\log_qm-mC}{\sqrt{mV}}\right)+O(m^{-1/2}).
+\end{equation}
+The adaptive converse with $\gamma=\tfrac12\log_qm$ gives the matching lower bound for every deterministic design and every adaptive scheme. Combining a pointwise lower bound with the upper bound on the ensemble mean gives the mean absolute error bound of \eqref{eq:normal}.
+
+Near any fixed target error $\varepsilon\in(0,1)$ the normal density is positive. Shifting $m$ by a sufficiently large fixed constant changes the normal approximation by a constant multiple of $m^{-1/2}$, enough to absorb its error. Thus the optimal sample count is characterized to $O(1)$ by
+\[
+ L=mC-\sqrt{mV}\,\Phi^{-1}(1-\varepsilon)+\tfrac12\log_qm+O(1).
+\]
+Inverting gives \eqref{eq:fullcost} with $L=D$, and \eqref{eq:quotientcost} with $L=D_0$. Some deterministic design achieves the ensemble bound, and translation invariance makes its error uniform over messages. These are the standard coding first-, second-, and third-order terms~\cite{ppv,tan}; the contribution is attaining them with the stated restricted probes.
+
+If $V=0$, the noise is uniform on a support of size $a<q$, so $I_m=mC$ and $U_m(Z)=q^{-mC}$ deterministically. The upper bound gives error at most $L_{\mathrm{exc}}+(1+o(1))q^{L-mC}$. Conversely each message has transcript atoms at most $a^{-m}$, so success is at most $\min(1,q^{mC-L})$. This proves the $L/C+O(1)$ assertions. No logarithmic term is asserted in the zero-variance case.
+
+For the mask converse, disclose $f+\cW$ to the decoder and condition on that class. Every ordinary reply is independent of the remaining uniform $\cW$-message, even after conditioning on the history; the known class representative permits its simulation using private random noise. Only the rescaled replies carry information. Hence \cref{lem:converse} applies with $N=|\cW|$ and $m=r$. If $r/h$ stays below $1/C$, choose a threshold gap proportional to $h$ and apply the law of large numbers to obtain success tending to zero. This proves \eqref{eq:maskfirstlower}; the stronger normal inversion gives \eqref{eq:cubicrlower}. Fano's inequality alone would give only a weaker fixed-error constant.
+
+\section{Why the cubic repair cost has the sharp constant}
+
+For the noise \eqref{eq:nup}, tracing a response yields a binary symmetric channel of crossover probability $p$:
+\[
+ \Tr(Y)=\Tr(af(X))+E,\qquad E\sim\operatorname{Bernoulli}(p).
+\]
+The other output bit is independent and uninformative. The information density in bits has mean $c$, variance $v$, and range length
+\[
+ a=\log_2((1-p)/p)>0.
+\]
+For a difference $g\in\cW$, ordinary replies have identical likelihood. At an $\omega$-probe, $\Tr(\omega g)=g$, since $g\in\F_2$ and $\Tr(\omega)=1$. Its likelihood comparison is therefore exactly that of observing the binary function $g$ through the binary symmetric channel.
+
+Write $X_i=u_i+\omega v_i$ with $u_i,v_i\in\F_2$. Every member of \eqref{eq:hermitian} is a Boolean polynomial of degree at most two in $N=2n$ variables: Frobenius is $\F_2$-linear, $X_i^3=u_i+u_iv_i+v_i$, and the cross terms are bilinear. This is a $w=(n+1)^2$-dimensional subspace of all Boolean quadratics.
+
+\begin{lemma}[Elementary quadratic exceptional count]\label{lem:quadratic}
+For a Boolean quadratic $g$ with polar matrix of rank $t$, its bias is either zero or $2^{-t/2}$. The number of Boolean quadratics on $N$ variables whose polar rank is at most $R$ is at most $2^{2NR+N+1}$. Every nonzero Boolean quadratic has support at least $1/4$.
+\end{lemma}
+\begin{proof}
+Square the bias and substitute the difference $h$ between two inputs. The average over the first input vanishes unless $h$ belongs to the radical of the polar matrix. On that radical the remaining exponent is a linear function; its average is zero or one. This gives squared bias zero or $2^{-t}$. A matrix of rank at most $R$ has a factorization as an $N\times R$ matrix times an $R\times N$ matrix, giving at most $2^{2NR}$ choices. Its alternating polar matrix determines the quadratic cross terms; the linear and constant terms give at most $2^{N+1}$ choices. The support bound is \cref{lem:gap} with $q=2,e=2$.
+\end{proof}
+
+Take the bias cutoff $\eta=m^{-4}$ and $R=\lceil8\log_2m\rceil$. Among the $\cW$ differences, the exceptional count is at most $2^{2NR+N+1}=\exp(O(n\log m))$. Their overlap per altered probe is at most
+\[
+ \rho=1-\tfrac14\bigl(1-2\sqrt{p(1-p)}\bigr)<1.
+\]
+For $r\asymp n^2$ their union cost is exponentially small. For the other $\cW$ differences apply \eqref{eq:coarse} to the $r$ altered probes in base two, with $N=2^w$ and $\gamma=4\log_2m$. It suffices to ensure
+\begin{equation}\label{eq:rcondition}
+ rc-w-\gamma\ge a\sqrt{2r\ln m}.
+\end{equation}
+Hoeffding's inequality~\cite{hoeffding} then makes the information-density lower tail at most $m^{-4}$, while the second term is $(1+o(1))m^{-4}$. One explicit sufficient choice is
+\begin{equation}\label{eq:rexplicit}
+ r=\left\lceil\left(
+ \frac{a\sqrt{2\ln m}+\sqrt{2a^2\ln m+4c(w+\gamma)}}{2c}
+ \right)^2\right\rceil
+ =\frac wc+O(\sqrt{w\log m}+\log m).
+\end{equation}
+This bounds the probability of \emph{any} invisible competitor tying or beating the truth, not just the error of a separate decoder.
+
+Use this bound in place of the first term of \eqref{eq:exccost}. Non-invisible exceptional differences are still rejected by the $m-r$ ordinary probes. The low-bias bulk still uses all $m$ probes and preserves \eqref{eq:volgain}. The full-message third-order sample expansion therefore remains unchanged. The conditional-$\cW$ converse is now an $r$-use binary symmetric-channel converse for $2^w$ messages, yielding \eqref{eq:cubicrlower}. This proves \cref{thm:cubic} without claiming a sharp second-order expansion for $r$ itself.
+
+\section{A joint converse and the sharp second repair scale}\label{sec:secondmask}
+
+Two separate marginal converses do not prove \cref{thm:secondmask}: the events that defeat full-message and invisible-message recovery could overlap. The following argument controls their union in the actual experiment.
+
+\subsection{Two transcript reference laws}
+
+Discard the independent fair output bit of each $\F_4$ response, simulating it as private randomness if the policy uses it. The remaining channel is the binary symmetric channel. Condition first on all independent randomization, including these simulated fair bits, and average over it after the bounds below. Mark exactly $r$ slots, including all altered probes. For a policy with at most $r$ altered slots pathwise, ordinary slots may be marked too: mark extra ordinary slots whenever all remaining slots are needed to fill the quota. This is predictable and changes no physical query. The discussion concerns $r\le m$; larger budgets make the lower bound immediate.
+
+Let $J(0)=\log_2(2(1-p))$ and $J(1)=\log_2(2p)$. Against the uniform reference law on binary transcripts, the actual likelihood ratio under each message is $2^{I_m}$, where $I_m$ is the sum of $J$ over all $m$ residual noises. As in \cref{lem:converse}, correct-decoding mass on
+\[
+ E_{\rm all}=\{I_m\le B-\gamma\}
+\]
+is at most $2^{-\gamma}$ under the uniform message prior.
+
+For each class $f_0+\cW$, introduce a second reference law: at unmarked slots use the actual $f_0$-shifted binary channel; at marked slots use a fresh uniform bit. This is a probability law on adaptive transcripts. Ordinary trace values of every member of the class agree with those of $f_0$. Thus the actual likelihood ratio against this reference is exactly $2^{I_r}$, with $I_r$ the sum of $J$ over marked residuals. Summing the decoder probabilities over the $2^w$ members of each class proves that correct mass on
+\[
+ E_W=\{I_r\le w-\gamma'\}
+\]
+is at most $2^{-\gamma'}$ within that class. Averaging classes and bounding correct mass on the union gives
+\begin{equation}\label{eq:jointconverse}
+ e\ge\PP(E_{\rm all}\cup E_W)-2^{-\gamma}-2^{-\gamma'}.
+\end{equation}
+This argument uses the decoder's total mass at a transcript being at most one, so it applies to average error without any uniformity assumption on its class errors.
+
+Predictable allocation of exactly $r$ marked and $m-r$ unmarked noises can be implemented by two independent queues of independent Bernoulli noises. Each queue is consumed for its fixed number of entries. Therefore
+\begin{equation}\label{eq:queues}
+ I_m=I_r+I_{m-r},\qquad I_r\text{ and }I_{m-r}\text{ are independent sums},
+\end{equation}
+also for adaptive marking. Their joint law is independent of the true message. A bound only on the \emph{expected} number of altered probes would not justify this step and is not a hypothesis of the theorem.
+
+\subsection{Optimal total count forces a small invisible-message tail}
+
+Take $\gamma=\gamma'=\tfrac12\log_2m$. If $m=M_n+O(1)$, Berry--Esseen and the expansion defining $M_n$ give
+\[
+ \PP(E_{\rm all})=\varepsilon+O(m^{-1/2}).
+\]
+Hence \eqref{eq:jointconverse} and $e\le\varepsilon$ imply
+\begin{equation}\label{eq:intersection}
+ \PP(E_W\cap E_{\rm all}^c)=O(m^{-1/2}).
+\end{equation}
+The separate invisible-message converse already gives $r\ge w/c-O(\sqrt w)$. To prove the claimed lower limit it is enough to consider a subsequence with $r\le w/c+O(\sqrt{w\ln m})$; otherwise the lower limit cannot fail. On such a subsequence $r\sim w/c=\Theta(n^2)$, whereas $m=\Theta(n^3)$.
+
+Set $H=\sqrt r\ln m$ and $a=\log_2((1-p)/p)$. Hoeffding gives
+\[
+ \PP(I_r<rc-H)\le\exp(-2(\ln m)^2/a^2),\qquad H/\sqrt m\longrightarrow0.
+\]
+For every $I_r\ge rc-H$, independence in \eqref{eq:queues} gives
+\[
+ \PP(E_{\rm all}^c\mid I_r)
+ \ge\PP(I_{m-r}>B-\gamma-rc+H)=1-\varepsilon+o(1).
+\]
+The last equality follows by centering and scaling the independent sum: its standardized threshold tends to $-\Phi^{-1}(1-\varepsilon)$. Combining this estimate with \eqref{eq:intersection} yields
+\begin{equation}\label{eq:smallWtail}
+ \PP(I_r\le w-\tfrac12\log_2m)=O(m^{-1/2}).
+\end{equation}
+
+\subsection{The needed binomial estimate}
+
+For fixed $p\in(0,1)$, $S_r\sim\operatorname{Bin}(r,p)$ and $\sigma^2=p(1-p)$, uniformly for $1\le t=o(r^{1/6})$,
+\begin{equation}\label{eq:moddev}
+ \ln\PP(S_r\ge rp+t\sigma\sqrt r)
+ =-t^2/2+O_p\bigl(\ln(1+t)+1+t^3/\sqrt r\bigr).
+\end{equation}
+Here and below an integer threshold is rounded upward. To see this, the Chernoff bound gives the upper estimate from
+\[
+ r\,D(p+t\sigma/\sqrt r\,\|\,p)=t^2/2+O_p(t^3/\sqrt r).
+\]
+For the lower estimate sum the binomial masses from the first allowed integer through $\lfloor\sqrt r/(1+t)\rfloor$ further integers. Two-sided Stirling bounds give each mass at least a constant times $r^{-1/2}$ times its relative-entropy exponential. Across that interval the standardized deviation changes by $O_p((1+t)^{-1})$, so the exponential loses only $O_p(1+t^3/\sqrt r)$. The number of terms cancels the factor $r^{-1/2}$ except for $(1+t)^{-1}$. Taking logarithms proves \eqref{eq:moddev}. Bounded nonnegative standardized thresholds have tails bounded below by a positive constant; a negative threshold only enlarges the tail.
+
+Since $I_r=rc-a(S_r-rp)$ and $v=a^2p(1-p)$, a failure of \eqref{eq:secondlower} by a fixed proportion $\delta>0$ would put the threshold in \eqref{eq:smallWtail} at most
+\[
+ (1-\delta+o(1))\sqrt{\ln m}
+\]
+standard deviations above $rp$ in the binomial representation. The term $\tfrac12\log_2m$ is negligible on this scale. Equation~\eqref{eq:moddev} then gives
+\[
+ \PP(E_W)\ge m^{-(1-\delta)^2/2+o(1)},
+\]
+contradicting \eqref{eq:smallWtail}. This proves the necessary coefficient one.
+
+\subsection{Matching designs}
+
+First choose $m=\lceil M_n+A\rceil$ with a sufficiently large fixed constant $A$, then put
+\[
+ \delta_n=(\ln m)^{-1/4},\qquad
+ r=\left\lceil\frac wc+(1+\delta_n)\sqrt{\frac{wv}{c^3}\ln m}\right\rceil.
+\]
+Use multiplier $\omega$ at the first $r$ independent uniform points. In the invisible-competitor bound from \cref{lem:quadratic}, choose instead
+\[
+ \gamma'=\tfrac12\log_2m+2\log_2\ln m,\qquad\eta=m^{-4}.
+\]
+Its smoothing cost is $O(m^{-1/2}/(\ln m)^2)$, and the exceptional quadratic cost is $\exp(-\Omega(n^2))$. The binomial standardized deviation for its lower information tail is
+$(1+\delta_n+o(\delta_n))\sqrt{\ln m}$. The Chernoff relative-entropy expansion has error $O((\ln m)^{3/2}/n)=o(1)$, whereas $\delta_n\ln m\to\infty$. The tail is therefore $o(m^{-1/2})$.
+
+Non-invisible exceptions and the full uniform bulk are treated exactly as before. Thus the additional invisible-competitor cost is $o(m^{-1/2})$ and the full normal approximation has its original $O(m^{-1/2})$ error. A sufficiently large fixed $A$ makes the ensemble error at most $\varepsilon$; some deterministic design attains it for every message. This proves \eqref{eq:secondachieve} and completes \cref{thm:secondmask}.
+
+\section{The exact finite design and decoder}
+
+Suppose $Z$ is uniform on $\F_2$. Then $\Tr(Z)=0$, so each reply supplies the exact bit $\Tr(af(x))$ plus an independent fair bit. View the polynomial coefficient space as a binary vector space of dimension $B=2D$. Ordinary trace-evaluation rows have joint kernel $\cW$ and hence span a dual subspace of dimension $B-w$. Adding the $\omega$-trace rows spans the full dual: if both traces vanish at every $x$, then $f(x)=0$ everywhere because $z\mapsto(\Tr z,\Tr(\omega z))$ is an isomorphism $\F_4\to\F_2^2$.
+
+Select a basis from ordinary rows, then extend it to a full dual basis using $\omega$-rows. This selects exactly $B-w$ ordinary and $w$ altered probes. Tracing the responses and solving the nonsingular binary linear system recovers every coefficient with zero error.
+
+To construct the rows efficiently, it is unnecessary to inspect $4^n$ points. Write the inputs in $2n$ binary coordinates and consider only the points of Hamming weight at most three. Both $\Tr f$ and $\Tr(\omega f)$ have Boolean degree at most three. A Boolean polynomial of degree at most three is determined by its values on those points, since its coefficient on $S$ is the subset sum of the values at the indicator vectors of subsets of $S$ (M\"obius inversion over $\F_2$). Therefore the selected candidate set preserves both ranks. It has
+\[
+ \sum_{j=0}^3\binom{2n}{j}=O(n^3)=O(D)
+\]
+points, and binary Gaussian elimination constructs and decodes the design in polynomial time. The same reasoning works for any fixed degree with the corresponding Hamming ball and invisible dimension.
+
+For necessity, each response has only one informative binary coordinate. Condition on all independent random coins, including the independent within-coset output bits; an adaptive depth-$m$ binary decision tree has at most $2^m$ leaves. Zero error on $2^B$ messages forces $m\ge B$. Disclose the ordinary quotient: ordinary replies then carry no residual information and at most $r$ altered trace bits must distinguish $2^w$ messages, forcing $r\ge w$. This proves \cref{thm:exact}.
+
+\section{Relationship to the repository, novelty, and verification}
+
+The source snapshot is
+\begin{center}\small\texttt{ccf876bcf3fa69009e8b8b69e53ed4fd0093fb20}.\end{center}
+Its incoming report \texttt{optimal\_noisy\_tensor\_polynomial\_recovery.zip} proves the sharp noisy polynomial sample law under aperiodicity and gives the constant-shift obstruction under periodic noise~\cite{source}. The current paper identifies the whole obstruction, recovers its quotient optimally, and removes it with asymptotically minimal sparse rescaling in the cubic model. The finite likelihood technique and the biased-polynomial count are source methods, reproduced here with their actual hypotheses.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{.61\linewidth}}
+\toprule
+Ingredient & Attribution and contribution\\
+\midrule
+Partition rank versus analytic rank & Published theorem of Mili\'cevi\'c and Janzer; used as an external input.\\
+Subfield and Hermitian code algebra & Classical; used to calculate exact statistical ambiguity, not claimed as new.\\
+Coding Gaussian and logarithmic terms & Classical terms; attained here by the specified sparse repair designs.\\
+Periodic polynomial recovery & New extension relative to the inspected source: full quotient, sharp sample law, and vanishing repair density.\\
+Cubic repair & Sharp square-root-logarithmic mask overhead at optimal total cost, and an exact finite polynomial-time design in the uniform-subgroup case.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Random puncturing of low-bias codes and its stochastic-channel consequences are established by Guruswami and Mosheiff~\cite{gm}. Here the full polynomial space contains persistent biased differences and an entire invisible subspace; the exceptional sets are controlled explicitly. The bounded literature comparison did not establish worldwide priority for the combined theorem. Neither the word ``breakthrough'' nor resolution of a famous conjecture follows from the proof.
+
+The archive supplies standard-library Python programs for exact $\F_4$ arithmetic, independent ambiguity-rank versus orbit checks, the deterministic optimal design and decoder, and finite rational-likelihood checks. Their machine-readable output records actual tested sizes and distinguishes exhaustive finite checks from symbolic linear-rank certificates. The tests check finite ingredients and constructions; they do not prove the asymptotic inverse-rank input or replace the arguments above. No uncompiled Lean file is presented as a formal proof.
+
+For noisy channels with $0<p<1/2$, the decoder in the asymptotic theorem is maximum likelihood, and no polynomial-time noisy decoding claim is made. Degree, field, and noise are fixed; the constants need not be practical. The necessary pre-noise multiplier is an additional allowed measurement operation. If only ordinary probes are available, the quotient theorem is the applicable conclusion. Fixed sample lengths, rather than expected lengths under stopping-time feedback, are considered throughout.
+
+\begin{thebibliography}{99}
+\bibitem{repo} V. Reshetnikov, \emph{ProveIt}, Generalized Riemann Hypothesis project, snapshot \texttt{ccf876bcf3fa}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/ccf876bcf3fa69009e8b8b69e53ed4fd0093fb20/Analysis/GeneralizedRiemannHypothesis}{Repository snapshot}.
+\bibitem{source} ProveIt incoming research report, \emph{Optimal noisy recovery from tensor and polynomial evaluations}, November 28, 2026. \href{\base/docs/incoming/optimal_noisy_tensor_polynomial_recovery.zip}{Source archive}, internal file \texttt{optimal\_noisy\_tensor\_polynomial\_recovery/paper.tex}. Blob SHA-1 \texttt{5b3a758f1e6fd3ac97921cb109696ecf88a864bf}.
+\bibitem{milicevic} L. Mili\'cevi\'c, \emph{Polynomial bound for partition rank in terms of analytic rank}, Geom. Funct. Anal. \textbf{29} (2019), 1503--1530. \href{https://arxiv.org/abs/1902.09830}{arXiv:1902.09830}; \href{https://doi.org/10.1007/s00039-019-00505-4}{doi:10.1007/s00039-019-00505-4}.
+\bibitem{janzer} O. Janzer, \emph{Polynomial bound for the partition rank vs the analytic rank of tensors}, Discrete Analysis 2020:7. \href{https://arxiv.org/abs/1902.11207}{arXiv:1902.11207}.
+\bibitem{galindo} C. Galindo, F. Hernando and D. Ruano, \emph{New quantum codes from evaluation and matrix-product codes}, Finite Fields Appl. \textbf{36} (2015), 98--120. \href{https://arxiv.org/abs/1406.0650}{arXiv:1406.0650}.
+\bibitem{toric} F. Hernando, M. E. O'Sullivan, E. Popovici and S. Srivastava, \emph{Subfield-subcodes of generalized toric codes}, ISIT 2010, 1125--1129. \href{https://arxiv.org/abs/1005.1871}{arXiv:1005.1871}.
+\bibitem{mercier} D.-J. Mercier, \emph{Hermitian forms, trace equations and application to codes}, 2001, revised 2003. \href{https://arxiv.org/abs/math/0111191}{arXiv:math/0111191}.
+\bibitem{gm} V. Guruswami and J. Mosheiff, \emph{Punctured low-bias codes behave like random linear codes}, Discrete Analysis 2024:4. \href{https://eccc.weizmann.ac.il/report/2021/139/}{ECCC TR21-139, revision 2}; \href{https://doi.org/10.19086/da.117574}{doi:10.19086/da.117574}.
+\bibitem{ppv} Y. Polyanskiy, H. V. Poor and S. Verd\'u, \emph{Channel coding rate in the finite blocklength regime}, IEEE Trans. Inform. Theory \textbf{56} (2010), 2307--2359. \href{https://doi.org/10.1109/TIT.2010.2043769}{doi:10.1109/TIT.2010.2043769}.
+\bibitem{tan} M. Tomamichel and V. Y. F. Tan, \emph{A tight upper bound for the third-order asymptotics for most discrete memoryless channels}, IEEE Trans. Inform. Theory \textbf{59} (2013), 7041--7051. \href{https://arxiv.org/abs/1212.3689}{arXiv:1212.3689}.
+\bibitem{berry} A. C. Berry, \emph{The accuracy of the Gaussian approximation to the sum of independent variates}, Trans. Amer. Math. Soc. \textbf{49} (1941), 122--136. \href{https://doi.org/10.1090/S0002-9947-1941-0003498-3}{doi:10.1090/S0002-9947-1941-0003498-3}.
+\bibitem{hoeffding} W. Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

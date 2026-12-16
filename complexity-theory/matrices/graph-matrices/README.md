@@ -17,6 +17,13 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | 127 | [Power laws for clique extension](clique_extension_research/README.md) | Optimizes a three-way clique-extension recurrence. Includes signed weighted counts of four- and five-cliques with edge sensitivities. | [PDF](clique_extension_research/paper.pdf) · [TeX](clique_extension_research/paper.tex) |
 | 128 | [Recognizing generic global rigidity](deterministic_global_rigidity/README.md) | Reduces generic global rigidity to polynomial identity testing with an integer stress certificate. Uses the hitting sets from the permanent-hardness paper. | [PDF](deterministic_global_rigidity/deterministic_global_rigidity.pdf) · [TeX](deterministic_global_rigidity/deterministic_global_rigidity.tex) |
 
+## See also in other topics
+
+- [The loop threshold for delayed stabilization in graph towers](../../../number-theory/graph-towers/graph_threshold/README.md) · [PDF](../../../number-theory/graph-towers/graph_threshold/report.pdf) · [TeX](../../../number-theory/graph-towers/graph_threshold/report.tex) · [Spanning trees and sandpile ranks in graph towers](../../../number-theory/graph-towers/README.md)
+- [Smallest bipartite cacti with prescribed Smith torsion](../../../combinatorics-and-probability/cactus-torsion/cactus-smith-torsion/README.md) · [PDF](../../../combinatorics-and-probability/cactus-torsion/cactus-smith-torsion/cactus_phase.pdf) · [TeX](../../../combinatorics-and-probability/cactus-torsion/cactus-smith-torsion/cactus_phase.tex) · [Shared files](../../../source-manifests/bundles/invariant_derivatives_and_companion_results/README.md) · [Smith torsion of bipartite cacti](../../../combinatorics-and-probability/cactus-torsion/README.md)
+- [The loop threshold for delayed stabilization in rank-three graph towers](../../../number-theory/graph-towers/rank_three_onset_2026-11-29/README.md) · [PDF](../../../number-theory/graph-towers/rank_three_onset_2026-11-29/rank_three_onset.pdf) · [TeX](../../../number-theory/graph-towers/rank_three_onset_2026-11-29/rank_three_onset.tex) · [Spanning trees and sandpile ranks in graph towers](../../../number-theory/graph-towers/README.md)
+
+
 ## Related topics
 
 [Rectangular products and graph speedups](../matrix-algorithms/README.md) · [Product correction, chains and powering](../matrix-products/README.md) · [Spectral invariants and matrix functions](../matrix-functions/README.md) · [Sparse and structured linear algebra](../sparse-matrix-functions/README.md) · [Graph algorithms and exact counting](../../counting/graph-algorithms/README.md)

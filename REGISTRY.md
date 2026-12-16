@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 670 sources in 722 research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 808 sources in 881 research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -54,7 +54,6 @@ The dense CNF reduction prices long clauses. Mixed gates, bounded ambiguity and 
 
 For sum-check see the transcript examples in Section 3 and the linear readout bounds in Section 5.
 Compare the serial replay and paging simulations. The word segmentation results in study 57 complement the fixed-alphabet simulation in study 31.
-
 Study 265 answers the fixed-square question left in Study 57 and sharpens its binary Kleene-star rate. Compare Studies 31 and 264 for exact encodings versus ambiguity on unrestricted input. The binary-cycle construction below isolates the effect of adding one transition.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -72,7 +71,6 @@ Study 265 answers the fixed-square question left in Study 57 and sharpens its bi
 #### [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md)
 
 The grouped deletion model leads to the spectral-trace estimate for product channels. The inverse-Fisher and noisy-channel papers then obtain parallel high-accuracy refinements. Their accuracy ranges and examples differ.
-
 For integer unmixing, start with recovery from the covariance, then compare clean Gaussian samples and contaminated observations. The robust sample guarantee makes no polynomial-time claim. Study 69 and the one-bit information paper ask distinct questions about a common noise source.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -86,8 +84,11 @@ For integer unmixing, start with recovery from the covariance, then compare clea
 #### [Queries, testing and Boolean degree](complexity-theory/computation-and-information/query-complexity/README.md)
 
 The coin paper uses qualitative violations of the square-root degree bound. The Fourier paper gives a quantitative two-parameter violation.
-
 Distinguish recovering ranks from subfield queries from learning about a permutation through an irreducible representation.
+
+Start with alternating matrices and scalar pairings. The tensor and polynomial extension keeps the third-order logarithmic correction and explains when translation symmetry in the noise prevents recovery.
+
+For noisy recovery, compare scalar pairings with higher-degree evaluations before studying symmetry-breaking rescalings. The Euler-packet and rank papers ask how much information remains after adaptive queries.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -96,6 +97,8 @@ Distinguish recovering ranks from subfield queries from learning about a permuta
 | 2026-12-03 10:51:56.9140871-08:00 | `ordered_matrix_testing` | [One-sided testing of ordered matrices](complexity-theory/computation-and-information/query-complexity/ordered_matrix_testing/README.md) |
 | 2026-12-03 10:51:56.9645637-08:00 | `quantitative_fourier_degree_research` | [First-level Fourier sums at bounded degree](complexity-theory/computation-and-information/query-complexity/quantitative_fourier_degree_research/README.md) |
 | 2026-12-03 12:39:35.9510136-08:00 | `ising_query_phase_transition_2026-12-03` | [Label queries for Ising sampling on trees](complexity-theory/computation-and-information/query-complexity/ising_query_phase_transition_2026-12-03/README.md) |
+| 2026-12-16 09:18:57.9094016-08:00 | `noisy_pairings_2026-11-28.zip` | [Study 307 · Optimal noisy recovery of alternating matrices from pairings](complexity-theory/computation-and-information/query-complexity/noisy_pairings/README.md) |
+| 2026-12-16 09:18:57.9114061-08:00 | `optimal_noisy_tensor_polynomial_recovery.zip` | [Study 308 · Optimal noisy tensor and polynomial evaluations](complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/README.md) |
 
 #### [Sign-rank of projective incidence](complexity-theory/computation-and-information/sign-rank/README.md)
 
@@ -128,8 +131,9 @@ For incidence products read the general poset paper before the Boolean improveme
 #### [Computational number theory and lattice algorithms](complexity-theory/algebra-and-transforms/computational-number-theory/README.md)
 
 The integral Gram problem fixes the number of additional rows. The sums-of-squares paper allows unrestricted row count. The finite-field construction separates the cost of factoring over a prime field from the cost of constructing an extension.
-
 For imaginary quadratic class groups, follow the deterministic fifth-power estimate, the relation method, then the smooth-form refinement. The structure and certificate papers address generators and verification. For the distribution of class numbers see the number-fields guide.
+
+Compare conductor recovery from noisy magnitudes with sparse character mixtures. Both prime sampling results invoke Dirichlet GRH. The p-adic root test uses a short window of moments for fixed support.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -253,7 +257,6 @@ For affine defect, begin with the few-eigenvalue model, then read the extension 
 #### [Product correction, chains and powering](complexity-theory/matrices/matrix-products/README.md)
 
 Read low-rank verification before folded correction and the rank-residual paper. The last gives sharper bounds for integer inputs with cancellation.
-
 The power-series study treats polynomial coefficients, composition and inversion. For fixed chains with a small final rank, use Study 121.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -360,7 +363,6 @@ The circumradius argument leads to the planar three-cluster study. The heterogen
 #### [Tensor crossings and partial-transpose rank](complexity-theory/tensors/tensor-crossings/README.md)
 
 Begin with the simultaneous two-rank construction over arbitrary fields. For three wires, compare deleting a cut with assigning separate budgets to ordinary and transposed terms, then vary the wire dimensions. For equal wires in powers of two, read the cut-count theorem before the asymmetric Hadamard budget region.
-
 Start with simultaneous crossings before comparing a specified set of admissible cuts with a freely chosen set. Check the field, wire dimensions and individual budget constraints.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -427,7 +429,6 @@ The adaptive-rank algorithm develops the low-rank pair-interaction method by cho
 #### [Permanents and Hamiltonian sums](complexity-theory/counting/permanents/README.md)
 
 Begin with sparse-plus-low-rank permanents, then Hamiltonian sums by sparse entries, feedback edges and individual blocks. Cycle profiles and path distributions give other outputs. For spectral estimates read the initial paper before the no-exceptions version.
-
 For restricted input families, compare low-rank perturbations of symmetric circulants with prescribed spectra. The elliptic twist application encodes perfect matching counts as densities.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -483,6 +484,8 @@ Start with rank-two updates. Coupling and precision give different hardness regi
 #### [Gaussian, optical and local inference](complexity-theory/hardness-and-inference/inference-hardness/README.md)
 
 Compare the observable, precision model and hardness premise before transferring a bound between optical amplitudes, sign correlations, volume and moment computations.
+
+The nearest-zero paper gives a complexity barrier on flat tori of varying dimension. The symplectic observation paper compares efficient tests after different forms of linear compression.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -541,7 +544,6 @@ Read the four-player rational team construction first. The paired-multiplier and
 #### [Integer, convex and semidefinite optimization](complexity-theory/games-and-optimization/optimization/README.md)
 
 The local search and semidefinite papers address different models. For matrix games and stochastic policies use the games guide.
-
 Compare the limits of finite semidefinite representability with quantitative lower bounds for approximating sets close to the Euclidean ball.
 
 | Modified (Pacific) | Original source | Study and reading copies |
@@ -578,6 +580,108 @@ The open-resolution paper cites the December 2 diagram compiler. The short-produ
 
 ## [Number theory](number-theory/README.md)
 
+### [Analytic number theory and L-functions](number-theory/analytic/README.md)
+
+#### [Consequences of Dirichlet GRH](number-theory/analytic/dirichlet-grh/README.md)
+
+Start with the shorter selection of results. The full article marks assumptions and distinguishes reductions to open estimates.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.6401069-08:00 | `Article` | [Beyond the Riemann hypothesis for Dirichlet L-functions](number-theory/analytic/dirichlet-grh/beyond-dirichlet-grh/README.md) |
+
+#### [Detecting zeta zeros through primes and subfields](number-theory/analytic/zeta-detection/README.md)
+
+Compare octave samples, exact powers of two and local prime data for Dirichlet zeros. For Galois extensions, begin with split-torus detection in characteristic three. The PSL₂ papers give optimal field counts and a divisibility obstruction. The virtual characters alone do not exhibit a missed zero. Fibonacci bounds address alternating groups.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8467552-08:00 | `dirichlet_zeros_from_sparse_primes.zip` | [Dirichlet zeros from one prime count per octave](number-theory/analytic/zeta-detection/prime-octaves/README.md) · [Signed zero ordinates from one real moment sequence](number-theory/analytic/zeta-detection/one-filter/README.md) · [Sharp endpoints from sparse spectral moments](analysis/spectral-moments/spectral-moment-endpoints/README.md) · [Prime-power bias and real critical points of Ramanujan’s L-function](number-theory/analytic/ramanujan-l-functions/ramanujan-prime-bias/README.md) · [Shared material](source-manifests/bundles/dirichlet_zeros_from_sparse_primes/README.md) |
+| 2026-12-16 09:18:57.8931735-08:00 | `local_prime_spectrum.zip` | [Local recovery of Dirichlet zeros from primes](number-theory/analytic/zeta-detection/local_prime_spectrum/README.md) |
+| 2026-12-16 09:18:57.9569925-08:00 | `proveit_research_extensions_2026-11-29.zip` | [Fibonacci multiplicity bounds for detecting subfields](number-theory/analytic/zeta-detection/fibonacci-detectors/README.md) · [Conditioned spectral sums and gamma approximation](number-theory/analytic/zeta-zero-statistics/spectral-conditioning/README.md) · [Shared material](source-manifests/bundles/proveit_research_extensions_2026-11-29/README.md) |
+| 2026-12-16 09:18:57.9649974-08:00 | `psl2_zeta_detectors.zip` | [Optimal subfields for detecting zeros in PSL₂ extensions](number-theory/analytic/zeta-detection/psl2_zeta_detectors/README.md) |
+| 2026-12-16 09:18:58.0438151-08:00 | `torus_zero_detection.zip` | [Detecting Dedekind zeta zeros in torus fixed fields](number-theory/analytic/zeta-detection/torus_zero_detection/README.md) |
+
+#### [Distinguishing complete Euler factors](number-theory/analytic/euler-agreement/README.md)
+
+Start with the fixed-degree minima and isolation results. For a fixed finite abelian character group and unrestricted degree, find the saturation density and the first degree attaining it. The accumulation and query papers address limit points and finite comparisons.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8502294-08:00 | `euler_agreement_and_fourier_zeros.zip` | [Sharp Euler-factor disagreement in consecutive dimensions](number-theory/analytic/euler-agreement/consecutive-dimensions/README.md) · [Study 305 · Hardness of finding the nearest torus eigenfunction zero](analysis/fourier-support/nearest-zero-hardness/README.md) · [Shared material](source-manifests/bundles/euler_agreement_and_fourier_zeros/README.md) |
+| 2026-12-16 09:18:57.8522294-08:00 | `euler_factor_density_spectra.zip` | [Accumulation of Artin local-factor densities](number-theory/analytic/euler-agreement/artin-density-spectrum/README.md) · [Accumulation of Dirichlet Euler-factor densities](number-theory/analytic/euler-agreement/dirichlet-density-spectrum/README.md) · [Shared material](source-manifests/bundles/euler_factor_density_spectra/README.md) |
+| 2026-12-16 09:18:57.8532299-08:00 | `euler_gap_research.zip` | [Isolation of the minimum Euler-factor disagreement](number-theory/analytic/euler-agreement/euler_gap_research/README.md) |
+| 2026-12-16 09:18:57.8542302-08:00 | `euler_packets_and_fourier_forests.zip` | [Study 306 · Query complexity of comparing Euler packets](number-theory/analytic/euler-agreement/euler-packet-queries/README.md) · [Exact peaks of Hadamard networks on forests](combinatorics-and-probability/hadamard-networks/hadamard-forest-peaks/README.md) · [Shared material](source-manifests/bundles/euler_packets_and_fourier_forests/README.md) |
+| 2026-12-16 09:18:57.9536580-08:00 | `proveit_new_results_2026-11-29.zip` | [Exact Euler-factor agreement for finite abelian character groups](number-theory/analytic/euler-agreement/abelian-saturation/README.md) · [Three detection laws for finite-field cycle observations](combinatorics-and-probability/symplectic-observations/symplectic-trichotomy/README.md) · [The sharp fourth-root loss in spectral variance inversion](number-theory/analytic/zeta-zero-statistics/tauberian-sharpness/README.md) · [Shared material](source-manifests/bundles/proveit_new_results_2026-11-29/README.md) |
+
+#### [Reconstruction from prime samples](number-theory/analytic/prime-recovery/README.md)
+
+Compare magnitude recovery and severe erasures before allowing sparse mixtures. For mixtures the small-bias population under Dirichlet GRH permits sampling without replacement. Check the decoding cost and the subgroup obstruction separately. Fourier sampling at prime logarithms instead concerns a general measure and the tail conditions for recovering it.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8405037-08:00 | `dirichlet_magnitude_recovery.zip` | [Study 304 · Dirichlet characters from sparse magnitude samples](number-theory/analytic/prime-recovery/dirichlet_magnitude_recovery/README.md) |
+| 2026-12-16 09:18:57.9056338-08:00 | `magnitude_rigidity_2026-11-29.zip` | [Dirichlet magnitudes after almost complete erasure](number-theory/analytic/prime-recovery/magnitude_rigidity_2026-11-29/README.md) |
+
+#### [Statistical observations of zeta zeros](number-theory/analytic/zeta-zero-statistics/README.md)
+
+Start with the Gaussian paths and observation windows. For sharp counts from variance use the fourth-root obstruction. For inverse-square weights compare coordinate sampling with the critical block size in the conditioned gamma approximation. Use the gamma model for a late mass quantile and compare its displaced median with Study 70 on general spectra. For a fixed sample size, separate the first omitted zero, typical height and last selected zero. The extreme processes become independent after conditioning.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8414862-08:00 | `dirichlet_prime_observation_threshold.zip` | [Observation thresholds for Gaussian paths from Dirichlet zeros](number-theory/analytic/zeta-zero-statistics/dirichlet_prime_observation_threshold/README.md) |
+| 2026-12-16 09:18:57.8434858-08:00 | `dirichlet_zero_staircase.zip` | [A staircase in Dirichlet zero energies](number-theory/analytic/zeta-zero-statistics/dirichlet_zero_staircase/README.md) |
+| 2026-12-16 09:18:57.8622292-08:00 | `first_differing_prime_and_companion_theorems.zip` | [The first differing prime as an observation horizon](number-theory/analytic/zeta-zero-statistics/observation-horizon/README.md) · [Prime powers in the covariation of a Gaussian zeta path](number-theory/analytic/zeta-zero-statistics/stationary-zeta-path/README.md) · [A conic proof of the three-dimensional Cayley minimum](combinatorics-and-probability/cayley-graphs/cayley-conic-minimum/README.md) · [Quantum codes from quadratic residues of small primes](physics/prime-quantum-codes/prime-graph-states/README.md) · [Shared material](source-manifests/bundles/first_differing_prime_and_companion_theorems/README.md) |
+| 2026-12-16 09:18:57.8783886-08:00 | `grh_shrinking_phase_windows.zip` | [Zeros and poles in shrinking prime-phase windows](number-theory/analytic/zeta-zero-statistics/grh_shrinking_phase_windows/README.md) |
+| 2026-12-16 09:18:57.9777893-08:00 | `riemann_zero_quantile_transition.zip` | [Displaced mass quantiles for Riemann zeros](number-theory/analytic/zeta-zero-statistics/zero_quantiles/README.md) |
+| 2026-12-16 09:18:58.0496289-08:00 | `zeta_selection_research.zip` | [Three scales for inverse-square sampling of Riemann zeros](number-theory/analytic/zeta-zero-statistics/zeta_selection/README.md) |
+
+#### [Theta signs and central derivative matrices](number-theory/analytic/theta-inertia/README.md)
+
+Begin with the leading threshold for the first negative eigenvalue. The inertia curve recovers the sign intervals by Abel inversion. For finer asymptotics use the log log m correction and the finite checks at conductor 53.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8813908-08:00 | `hankel_threshold_second_term.zip` | [The second term in the Hankel negativity threshold](number-theory/analytic/theta-inertia/hankel_threshold_second_term/README.md) |
+| 2026-12-16 09:18:58.0418161-08:00 | `theta_inertia_and_lorentz_degree.zip` | [Theta signs from the inertia of central derivative matrices](number-theory/analytic/theta-inertia/theta-inertia/README.md) · [An endpoint formula for the Lorentz degree of scaled Chebyshev polynomials](analysis/lorentz-degree/chebyshev-lorentz/README.md) · [Shared material](source-manifests/bundles/theta_inertia_and_lorentz_degree/README.md) |
+
+#### [Prime-power bias and Ramanujan’s L-function](number-theory/analytic/ramanujan-l-functions/README.md)
+
+Begin with the negative weighted sum at each dilation. The gamma comparison leads to total positivity and the classification of real critical points.
+
+These papers arrived in mixed sources. Follow the [topic guide](number-theory/analytic/ramanujan-l-functions/README.md) or [paper index](source-manifests/bundle-papers.tsv) to their entries.
+
+#### [Record discrepancies in prime races](number-theory/analytic/prime-races/README.md)
+
+Start with global recurrence for prime powers. The cusp and prime-only conductor papers turn small changes of scale into a test for a single changing prime-power coordinate. The reflected tables identify prime-power quotients, and the split-prime deficit profile recovers four abelian field invariants.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9261410-08:00 | `prime_deficit_research.zip` | [Split-prime deficits and the root discriminant](number-theory/analytic/prime-races/prime_deficit_research/README.md) |
+| 2026-12-16 09:18:57.9271454-08:00 | `prime_divisibility_profile_2026-11-28.zip` | [Prime-power divisibility from extremal discrepancies](number-theory/analytic/prime-races/prime_divisibility_profile/README.md) |
+| 2026-12-16 09:18:57.9291449-08:00 | `prime_extremal_cusps.zip` | [Conductor cusps in extremal prime remainders](number-theory/analytic/prime-races/prime_extremal_cusps/README.md) |
+| 2026-12-16 09:18:57.9321450-08:00 | `prime_race_conductors.zip` | [Prime-only races and the conductor cusp](number-theory/analytic/prime-races/prime_race_conductors/README.md) |
+| 2026-12-16 09:18:57.9331454-08:00 | `prime_race_rigidity.zip` | [Record prime excess and global recurrence](number-theory/analytic/prime-races/prime_race_rigidity/README.md) |
+
+#### [Positive averages and covariance of prime errors](number-theory/analytic/prime-averages/README.md)
+
+For sparse balancing, read the Laplace-transform estimate before its application to d residue classes and the sharpness example. For quadratic twists, start with the covariance kernel at bounded separations, then the stronger estimate for filters whose coefficients sum to zero.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9997909-08:00 | `sharp_prime_balance.zip` | [Sparse positive averages of prime-counting errors](number-theory/analytic/prime-averages/positive_balance/README.md) |
+| 2026-12-16 09:18:58.0458149-08:00 | `twist_covariance_research.zip` | [A uniform covariance floor for quadratic-twist prime errors](number-theory/analytic/prime-averages/twist_covariance_research/README.md) |
+
+#### [Disjoint prime products and finite group allocations](number-theory/analytic/prime-products/README.md)
+
+Read residue profiles for the limiting laws and fixed quotas for the improved error and covariance correction. The cutoff law treats a growing number of boxes. Positive matrix lifts use disjoint prime factors to realize an invertible matrix with a squarefree determinant.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9301456-08:00 | `prime_matrix_lifts_2026-11-28.zip` | [Positive matrix lifts with smooth squarefree determinants](number-theory/analytic/prime-products/prime_matrix_lifts/README.md) |
+| 2026-12-16 09:18:57.9311452-08:00 | `prime_product_cutoff.zip` | [A cutoff law for simultaneous prime products](number-theory/analytic/prime-products/prime_product_cutoff/README.md) |
+| 2026-12-16 09:18:57.9361497-08:00 | `proveit-research-results.zip` | [Removing fixed quotas from finite abelian sums](number-theory/analytic/prime-products/fixed-quotas/README.md) · [Residue profiles of disjoint products of small primes](number-theory/analytic/prime-products/prime-quota-profiles/README.md) · [Minimum outdegrees of periodic Cayley walks](combinatorics-and-probability/cayley-graphs/periodic-cayley-walks/README.md) · [Shared material](source-manifests/bundles/proveit-research-results/README.md) |
+
 ### [Quadratic forms and number fields](number-theory/number-fields/README.md)
 
 #### [Prime values of quadratic expressions and sums of three squares](number-theory/number-fields/quadratic-forms/README.md)
@@ -595,6 +699,8 @@ For prime values, compare problem 1140, which allows zero and varies the coeffic
 
 Begin with the Artin formalism paper for the reach of the Hecke hypotheses, then read the CM finiteness theorem or the small-class-number census for real quadratic fields. For cubic fields, distinguish the nearby-discriminant construction from the shared discriminants of elliptic curves and cubic fields.
 
+The caliber census gives individual discriminants through 1,000 reduced forms. For inequalities uniform in the prime conductor, read the monotonicity result beginning at p = 19.
+
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-03 10:51:53.3454370-08:00 | `artin-real-cm` | [Artin L-functions of totally real and CM fields](number-theory/number-fields/class-numbers/artin-real-cm/README.md) |
@@ -602,6 +708,8 @@ Begin with the Artin formalism paper for the reach of the Hecke hypotheses, then
 | 2026-12-03 10:51:53.4334266-08:00 | `cubic_class_number_clusters` | [Independent class-number contrasts among nearby cubic fields](number-theory/number-fields/class-numbers/cubic_class_number_clusters/README.md) |
 | 2026-12-03 10:51:53.4446672-08:00 | `erd_class_numbers_2026-12-01` | [Small class numbers of extended Richaud–Degert fields](number-theory/number-fields/class-numbers/erd_class_numbers_2026-12-01/README.md) |
 | 2026-12-03 10:51:53.5327184-08:00 | `stark-cm-class-numbers` | [Effective finiteness for CM fields of fixed class number](number-theory/number-fields/class-numbers/stark-cm-class-numbers/README.md) |
+| 2026-12-16 09:18:57.8344856-08:00 | `caliber_problem.zip` | [Real quadratic fields of caliber at most 1,000](number-theory/number-fields/class-numbers/caliber_problem/README.md) |
+| 2026-12-16 09:18:57.8713888-08:00 | `first_factor_monotone_2026-11-29.zip` | [Monotonicity of the first factor of cyclotomic class numbers](number-theory/number-fields/class-numbers/first_factor_monotone/README.md) |
 
 #### [Arithmetic equivalence and distinguishing primes](number-theory/number-fields/arithmetic-equivalence/README.md)
 
@@ -616,9 +724,11 @@ For effective tests, begin with the second-moment argument, then add a prescribe
 | 2026-12-03 10:51:54.8422900-08:00 | `prime_fingerprints` | [Distinguishing fields in a prescribed progression](number-theory/number-fields/arithmetic-equivalence/prime_fingerprints/README.md) |
 | 2026-12-03 10:51:55.2392770-08:00 | `sextic-prime-densities` | [Sharp density thresholds for sextic fields](number-theory/number-fields/arithmetic-equivalence/sextic-prime-densities/README.md) |
 
-#### [Collecting prime-splitting patterns and preimage trees](number-theory/number-fields/prime-splitting/README.md)
+#### [Prime splitting, field recovery and preimage trees](number-theory/number-fields/prime-splitting/README.md)
 
 Start with the one-occurrence Gumbel law before the partial-coverage paper, whose supplied folder time is earlier. Compare the Poisson-process and gamma waiting-time proofs of the repeated-coverage threshold. The covering-array paper combines repetitions and subsets. For quadratic dynamics, study the single preimage tree before forests conditioned on a growing split level.
+
+Compare direct observations of splitting types with the weighted-sum theorem. In the latter, start with square-root separation in each large dyadic interval and then pass to sparse complete sampling blocks to recover the field and all nontrivial zero multiplicities.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -629,6 +739,7 @@ Start with the one-occurrence Gumbel law before the partial-coverage paper, whos
 | 2026-12-03 10:51:55.1824134-08:00 | `repeated_prime_splitting` | [Gamma waiting times for repeated prime splitting](number-theory/number-fields/prime-splitting/repeated_prime_splitting/README.md) |
 | 2026-12-03 10:51:55.2082077-08:00 | `robust_prime_fingerprints` | [Robust identification from splitting fingerprints](number-theory/number-fields/prime-splitting/robust_prime_fingerprints/README.md) |
 | 2026-12-03 12:39:35.9227598-08:00 | `prime_covering_transition` | [Repeated coverage of partial prime-splitting patterns](number-theory/number-fields/prime-splitting/prime_covering_transition/README.md) |
+| 2026-12-16 09:18:58.0368162-08:00 | `split-prime-recovery.zip` | [Recovering Galois fields from sparse split-prime sums](number-theory/number-fields/prime-splitting/split-prime-recovery/README.md) |
 
 #### [Primitive roots, multiplicative orders and rational rotations](number-theory/number-fields/primitive-roots/README.md)
 
@@ -638,6 +749,101 @@ Begin with the applications to Queneau numbers, shuffles and cyclic numbers. The
 | --- | --- | --- |
 | 2026-12-03 10:51:55.2552507-08:00 | `simultaneous_primitive_rotations` | [Simultaneous primitive roots on rational tori](number-theory/number-fields/primitive-roots/simultaneous_primitive_rotations/README.md) |
 | 2026-12-03 10:51:55.6344231-08:00 | `prime_progressions_research` | [Prime progressions with a common primitive root](number-theory/number-fields/primitive-roots/prime_progressions_research/README.md) |
+
+### [Local fields and p-adic polynomials](number-theory/local-fields/README.md)
+
+#### [Geometric roots of sparse p-adic polynomials](number-theory/local-fields/padic-geometric-roots/README.md)
+
+Begin with residue multiplicities and the first digit jump, then the attainable spectrum and prime-square threshold. Dilation at the first two cyclotomic boundaries extends to every boundary. The digit scan, first scalar failure and short moment test explain the deeper maximum. One exchanged exponent and one exceptional exponent illustrate different support constraints.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9114061-08:00 | `padic-all-boundaries.zip` | [Exact sparse root counts at every cyclotomic boundary](number-theory/local-fields/padic-geometric-roots/padic-all-boundaries/README.md) |
+| 2026-12-16 09:18:57.9134059-08:00 | `padic-boundary-spectrum.zip` | [Attainable counts at the closed exponential boundary](number-theory/local-fields/padic-geometric-roots/padic-boundary-spectrum/README.md) |
+| 2026-12-16 09:18:57.9134059-08:00 | `padic-closed-boundary.zip` | [Residue multiplicities and the first boundary jump](number-theory/local-fields/padic-geometric-roots/padic-closed-boundary/README.md) |
+| 2026-12-16 09:18:57.9144060-08:00 | `padic-exact-digit-scan.zip` | [A digit scan for sparse p-adic root maxima](number-theory/local-fields/padic-geometric-roots/padic-exact-digit-scan/README.md) |
+| 2026-12-16 09:18:57.9164059-08:00 | `padic-first-scalar-failure.zip` | [The first failure of the digit-weight cutoff](number-theory/local-fields/padic-geometric-roots/padic-first-scalar-failure/README.md) |
+| 2026-12-16 09:18:57.9174065-08:00 | `padic-one-exchange.zip` | [Changing one exponent in a consecutive support](number-theory/local-fields/padic-geometric-roots/padic-one-exchange/README.md) |
+| 2026-12-16 09:18:57.9184062-08:00 | `padic-pure-dilation.zip` | [Dilation at the first two cyclotomic boundaries](number-theory/local-fields/padic-geometric-roots/padic-pure-dilation/README.md) |
+| 2026-12-16 09:18:57.9194061-08:00 | `padic-short-moment-window.zip` | [Study 309 · A short moment window for sparse p-adic root counts](number-theory/local-fields/padic-geometric-roots/padic-short-moment-window/README.md) |
+| 2026-12-16 09:18:57.9224092-08:00 | `padic-square-threshold.zip` | [The first prime-square jump at the closed boundary](number-theory/local-fields/padic-geometric-roots/padic-square-threshold/README.md) |
+| 2026-12-16 09:18:57.9451497-08:00 | `proveit_graph_detection_and_padic_roots.zip` | [Simultaneous p-adic root maxima for an exceptional exponent](number-theory/local-fields/padic-geometric-roots/exceptional-exponent/README.md) · [Testing dependence in symplectic pairings on sparse graphs](combinatorics-and-probability/symplectic-observations/symplectic-girth/README.md) · [Shared material](source-manifests/bundles/proveit_graph_detection_and_padic_roots/README.md) |
+
+#### [Sparse p-adic roots over a prescribed field](number-theory/local-fields/padic-split-roots/README.md)
+
+For odd primes move from the cubic to the fourth-power range and then to prime-power windows. The window formula reaches p⁵−5 terms for p ≥ 11. Consult the earlier papers for smaller primes, and the binary calculation for the gap already at four terms.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9124060-08:00 | `padic-binary-field.zip` | [Sparse roots over the 2-adic ground field](number-theory/local-fields/padic-split-roots/padic-binary-field/README.md) |
+| 2026-12-16 09:18:57.9184062-08:00 | `padic-prescribed-field.zip` | [Sparse root maxima over the p-adic numbers for odd primes](number-theory/local-fields/padic-split-roots/padic-prescribed-field/README.md) |
+| 2026-12-16 09:18:57.9204056-08:00 | `padic-split-fourth.zip` | [Splitting witnesses through the fourth-power range](number-theory/local-fields/padic-split-roots/padic-split-fourth/README.md) |
+| 2026-12-16 09:18:57.9204056-08:00 | `padic-split-window.zip` | [Exact split root maxima in prime-power windows](number-theory/local-fields/padic-split-roots/padic-split-window/README.md) |
+
+#### [Simultaneous specialization at p-power torsion](number-theory/local-fields/torsion-specialization/README.md)
+
+Start with the fixed-loss bound of order Bⁿ for n polynomials. Vary the tolerance to see the large-loss endpoint, then compare unequal budgets and the extensions to power series, several variables and Lubin–Tate torsion.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:58.0007958-08:00 | `sharp_torsion_selection_research.zip` | [Optimal order bounds for simultaneous torsion specialization](number-theory/local-fields/torsion-specialization/torsion_selection/README.md) |
+
+#### [Divisibility of invariant derivatives](number-theory/local-fields/invariant-derivatives/README.md)
+
+At height two, compare the operator bound with the polynomial attaining it at all orders. Then read the finite-height congruences and the application to split and inert primes.
+
+These papers arrived in mixed sources. Follow the [topic guide](number-theory/local-fields/invariant-derivatives/README.md) or [paper index](source-manifests/bundle-papers.tsv) to their entries.
+
+### [Singular moduli and sparse relations](number-theory/singular-moduli/README.md)
+
+#### [Sparse annihilators of singular moduli](number-theory/singular-moduli/sparse-relations/README.md)
+
+Begin with the rational census of 95 of the 101 class-number-six orders. Continue through the quadratic and cubic subfields and then arbitrary coefficient fields. For relative degree four, the 11,841-order analysis precedes the 53,862-order theorem and its supplement through class number 100. For dyadic conductors, start with exact supports along the fixed-cubic subsequence. Factorial cuts enlarge this to density statements, then the deficit law quantifies missed cases. Restricting to powers divisible by 91 certifies the first 3,688,964 indices.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8467552-08:00 | `dyadic-cm-exact-support-for-powers.zip` | [Exact sparse supports for powers at dyadic CM conductors](number-theory/singular-moduli/sparse-relations/dyadic-cm-exact-support-for-powers/README.md) |
+| 2026-12-16 09:18:57.8552298-08:00 | `factorial-cut-density-and-fixed-cubics.zip` | [Factorial cuts for singular moduli over two fixed cubics](number-theory/singular-moduli/sparse-relations/factorial-cut-density-and-fixed-cubics/README.md) |
+| 2026-12-16 09:18:57.8562294-08:00 | `factorial-excess-and-support-deficit.zip` | [Limiting laws for sparse support deficits](number-theory/singular-moduli/sparse-relations/factorial-excess-and-support-deficit/README.md) |
+| 2026-12-16 09:18:57.8713888-08:00 | `fixed-cubic-exact-sparse-support.zip` | [Three exact support sizes over a fixed cubic field](number-theory/singular-moduli/sparse-relations/fixed-cubic-exact-sparse-support/README.md) |
+| 2026-12-16 09:18:57.9669961-08:00 | `quartic-five-terms-through-class-number-100.zip` | [Five terms in relative degree four through class number 100](number-theory/singular-moduli/sparse-relations/quartic-five-terms-through-class-number-100/README.md) |
+| 2026-12-16 09:18:57.9679974-08:00 | `quartic-sparse-support-11841-orders.zip` | [Five terms for 11,841 orders of class number two modulo four](number-theory/singular-moduli/sparse-relations/quartic-sparse-support-11841-orders/README.md) |
+| 2026-12-16 09:18:57.9689975-08:00 | `quartic-sparse-support-53862-orders.zip` | [Relative quartic support for 53,862 imaginary quadratic orders](number-theory/singular-moduli/sparse-relations/quartic-sparse-support-53862-orders/README.md) |
+| 2026-12-16 09:18:57.9893009-08:00 | `sextic-coefficient-field-census.zip` | [Coefficient subfields for all 101 class-number-six orders](number-theory/singular-moduli/sparse-relations/sextic-coefficient-field-census/README.md) |
+| 2026-12-16 09:18:57.9902730-08:00 | `sextic-sparse-census.zip` | [Three more rational support minima at class number six](number-theory/singular-moduli/sparse-relations/sextic-sparse-census/README.md) |
+| 2026-12-16 09:18:57.9972710-08:00 | `sextic-sparse-support-arbitrary-fields.zip` | [Arbitrary coefficient fields at class number six](number-theory/singular-moduli/sparse-relations/sextic-sparse-support-arbitrary-fields/README.md) |
+
+#### [Six-power independence at five exceptional discriminants](number-theory/singular-moduli/sextic-gaps/README.md)
+
+Start with the paired −339 and −348 study. Follow the parity result at −432 with the common 3-adic test at −432 and −1323. Compare the different 4–1–1 restriction at −675, then read the free-exponent argument. The final block results allow width 128 at every gap at −1323 and width 64 at −675.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:58.0017958-08:00 | `smd1323-and-432-three-adic.zip` | [A common 3-adic test at −432 and −1323](number-theory/singular-moduli/sextic-gaps/smd1323-and-432-three-adic/README.md) |
+| 2026-12-16 09:18:58.0017958-08:00 | `smd339-348-six-power-certificates.zip` | [Local independence certificates at −339 and −348](number-theory/singular-moduli/sextic-gaps/smd339-348-six-power-certificates/README.md) |
+| 2026-12-16 09:18:58.0078210-08:00 | `smd432-1323-translated-blocks.zip` | [Counting dependent block translations at −432 and −1323](number-theory/singular-moduli/sextic-gaps/smd432-1323-translated-blocks/README.md) |
+| 2026-12-16 09:18:58.0098170-08:00 | `smd432-parity-and-span.zip` | [Parity and unique completion at −432](number-theory/singular-moduli/sextic-gaps/smd432-parity-and-span/README.md) |
+| 2026-12-16 09:18:58.0128179-08:00 | `smd675-1323-arbitrary-gaps.zip` | [One free exponent at −675 and −1323](number-theory/singular-moduli/sextic-gaps/smd675-1323-arbitrary-gaps/README.md) |
+| 2026-12-16 09:18:58.0178179-08:00 | `smd675-all-consecutive-splits.zip` | [All five consecutive gap positions at −675](number-theory/singular-moduli/sextic-gaps/smd675-all-consecutive-splits/README.md) |
+| 2026-12-16 09:18:58.0198179-08:00 | `smd675-three-adic-and-span.zip` | [The 4–1–1 residue condition at −675](number-theory/singular-moduli/sextic-gaps/smd675-three-adic-and-span/README.md) |
+
+#### [Six powers of a singular modulus at discriminant −87](number-theory/singular-moduli/discriminant-87/README.md)
+
+For local arguments, follow the 2-adic obstruction with unit steps modulo 504, then the nonunit extension and the simultaneous three-prime obstruction. The fourth-power result feeds the exact coverage census. For gaps, start with full span 320, then read the two-sided outliers, two triples, lower pair and lower quartet in that order. Together they cover all five gap positions at block width 20.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:58.0214863-08:00 | `smd87-fourth-powers.zip` | [Fourth powers and balanced residue pairs at −87](number-theory/singular-moduli/discriminant-87/smd87-fourth-powers/README.md) |
+| 2026-12-16 09:18:58.0224905-08:00 | `smd87-local-obstruction.zip` | [An exact 2-adic zero in an independent family at −87](number-theory/singular-moduli/discriminant-87/smd87-local-obstruction/README.md) |
+| 2026-12-16 09:18:58.0238074-08:00 | `smd87-pair-quartet.zip` | [A lower pair and upper quartet at −87](number-theory/singular-moduli/discriminant-87/smd87-pair-quartet/README.md) |
+| 2026-12-16 09:18:58.0258117-08:00 | `smd87-progression.zip` | [Progression slots with nonunit steps at −87](number-theory/singular-moduli/discriminant-87/smd87-progression/README.md) |
+| 2026-12-16 09:18:58.0268117-08:00 | `smd87-quartet-pair.zip` | [A lower quartet and upper pair at −87](number-theory/singular-moduli/discriminant-87/smd87-quartet-pair/README.md) |
+| 2026-12-16 09:18:58.0278118-08:00 | `smd87-span-gap.zip` | [Full span 320 and a free upper exponent at −87](number-theory/singular-moduli/discriminant-87/smd87-span-gap/README.md) |
+| 2026-12-16 09:18:58.0288120-08:00 | `smd87-three-prime-census.zip` | [Exact coverage of three-prime tests at −87](number-theory/singular-moduli/discriminant-87/smd87-three-prime-census/README.md) |
+| 2026-12-16 09:18:58.0298123-08:00 | `smd87-three-prime-limit.zip` | [Simultaneous finite-precision failure at 2, 3 and 5 for −87](number-theory/singular-moduli/discriminant-87/smd87-three-prime-limit/README.md) |
+| 2026-12-16 09:18:58.0308121-08:00 | `smd87-three-primes.zip` | [Unit-step progressions modulo 504 at −87](number-theory/singular-moduli/discriminant-87/smd87-three-primes/README.md) |
+| 2026-12-16 09:18:58.0318121-08:00 | `smd87-two-sided-outliers.zip` | [A free exponent at either end of the support at −87](number-theory/singular-moduli/discriminant-87/smd87-two-sided-outliers/README.md) |
+| 2026-12-16 09:18:58.0338113-08:00 | `smd87-two-triple.zip` | [Two triples with an unrestricted middle gap at −87](number-theory/singular-moduli/discriminant-87/smd87-two-triple/README.md) |
 
 ### [Diophantine geometry](number-theory/diophantine-geometry/README.md)
 
@@ -728,6 +934,18 @@ Read the quadratic census before the cubic extension, even though the cubic fold
 | 2026-12-03 10:51:54.5605269-08:00 | `rank_fluctuations_2026-12-01` | [Two quadratic rank laws with identical moments](number-theory/rank-fluctuations/rank_fluctuations_2026-12-01/README.md) |
 | 2026-12-03 10:51:55.0296093-08:00 | `proveit_extensions_2026-12-01` | [Critical collision laws for random arithmetic measures](combinatorics-and-probability/random-structures/critical-collisions/README.md) · [Odd-order numerical-range trace formulas](analysis/numerical-range/odd-trace-bounds/README.md) · [Elliptic rank fluctuations along random subfield flags](number-theory/rank-fluctuations/rank-flag-fluctuations/README.md) · [Shared material](source-manifests/bundles/proveit_extensions_2026-12-01/README.md) |
 | 2026-12-03 10:51:55.1356217-08:00 | `proveit_fluctuation_theorems_2026-12-01` | [Rank fluctuations over a complete field flag](number-theory/rank-fluctuations/functional-rank-flags/README.md) · [Brownian records at the collision threshold](combinatorics-and-probability/random-structures/collision-records/README.md) · [Shared material](source-manifests/bundles/proveit_fluctuation_theorems_2026-12-01/README.md) |
+
+### [Spanning trees and sandpile ranks in graph towers](number-theory/graph-towers/README.md)
+
+Use the determinant bound before the equality and rigidity cases. Delaying the onset of the growth law in rank three needs max(4, p) bouquet loops. The p(d − 1) threshold concerns vanishing μ and positive λ in rank d. The sandpile period theorem gives a 2p-step threshold over a rank-two, one-vertex base.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8743898-08:00 | `graph_iwasawa_threshold.zip` | [The loop threshold for delayed stabilization in graph towers](number-theory/graph-towers/graph_threshold/README.md) |
+| 2026-12-16 09:18:57.8823891-08:00 | `higher_rank_moment_rigidity.zip` | [Rigidity at the higher-rank moment bound](number-theory/graph-towers/higher_rank_moment_rigidity/README.md) |
+| 2026-12-16 09:18:57.9075374-08:00 | `moment_rank_breakthrough.zip` | [A sharp rank bound for vanishing moments](number-theory/graph-towers/moment_rank_breakthrough/README.md) |
+| 2026-12-16 09:18:57.9767888-08:00 | `rank_three_onset_2026-11-29.zip` | [The loop threshold for delayed stabilization in rank-three graph towers](number-theory/graph-towers/rank_three_onset_2026-11-29/README.md) |
+| 2026-12-16 09:18:57.9787888-08:00 | `sandpile_rank_periods.zip` | [Periods of the sandpile rank in abelian graph towers](number-theory/graph-towers/sandpile_rank_periods/README.md) |
 
 ### [Random divisors and Poisson–Dirichlet limits](number-theory/divisor-laws/README.md)
 
@@ -825,6 +1043,14 @@ Start with the uncolored identity in Study 42 and the factor-two gap in the spar
 | 2026-12-02 18:31:38.4824412-08:00 | `canonical_gcd_ramsey` | [The equal-GCD exponent with simultaneous colorings](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey/README.md) |
 | 2026-12-02 18:31:38.4864399-08:00 | `canonical_gcd_ramsey_2026-12-02` | [Canonical equal-GCD thresholds at logarithmic scale](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_2026-12-02/README.md) |
 | 2026-12-02 18:31:38.4914417-08:00 | `canonical_gcd_ramsey_research` | [Mixed sunflower capacity and canonical equal-GCD thresholds](ramsey-theory/equal-gcd-ramsey/canonical_gcd_ramsey_research/README.md) |
+
+### [Geometric-progression avoidance over finite rings](ramsey-theory/progression-free-polynomials/README.md)
+
+Begin with the obstruction in degree two and its lift by a monic factor. Then follow the extension to finite products and longer progressions.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8572298-08:00 | `finite-ring-density-gap.zip` | [A density gap for progression-free polynomials over finite rings](ramsey-theory/progression-free-polynomials/finite-ring-density-gap/README.md) |
 
 ### [Off-diagonal Ramsey numbers and clique constraints](ramsey-theory/graph-ramsey/README.md)
 
@@ -988,14 +1214,19 @@ Begin with the exact deletion formula for strictly balanced hypergraphs and the 
 | --- | --- | --- |
 | 2026-12-01 21:16:29.0966490-08:00 | `sharp_common_core_research_2026-11-28` | [Sharp common-core repair of subspace arrangements](combinatorics-and-probability/subspace-arrangements/sharp_common_core_research_2026-11-28/README.md) |
 
-### [Spectra of oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md)
+### [Spectra and walks on Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md)
 
 The conic paper focuses on the minimum. The companion paper asks about both the first and second attainable outdegrees.
+
+The rank-three minimum has several conic proofs. The second-outdegree paper asks which value comes next and the Cartesian-product paper studies extremal constructions. The two conic_walks ZIP names differ only by a download suffix. Read the seven- and eleven-element field calculations for all ranks. For Hamiltonicity after edge deletions see the prime-generated graphs.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-05 13:17:21.6071837-08:00 | `conic_cayley_research.zip` | [Conic rigidity in oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/conic_cayley/README.md) |
 | 2026-12-05 13:17:46.8290544-08:00 | `cayley-outdegrees.zip` | [The first two Cayley graph outdegrees](combinatorics-and-probability/cayley-graphs/cayley-outdegrees/README.md) |
+| 2026-12-16 09:18:57.8354867-08:00 | `conic_walks (1).zip` | [The second outdegree of a periodic Cayley walk](combinatorics-and-probability/cayley-graphs/conic_walks-second-outdegree/README.md) |
+| 2026-12-16 09:18:57.8374859-08:00 | `conic_walks.zip` | [Cartesian products of extremal conic walks](combinatorics-and-probability/cayley-graphs/conic_walks-cartesian-products/README.md) |
+| 2026-12-16 09:18:57.9341497-08:00 | `prime_tours.zip` | [Hamilton cycles in prime-generated Cayley graphs](combinatorics-and-probability/cayley-graphs/prime_tours/README.md) |
 
 ### [Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md)
 
@@ -1033,6 +1264,66 @@ For integer sequences, start with the reflection construction. The signed-patter
 | 2026-11-24 18:22:37.8673005-08:00 | `Universal Integer Sequence Theorem.pdf` | [The universal integer sequence theorem](combinatorics-and-probability/universal-sequences/universal_integer_sequence/README.md) |
 | 2026-11-24 18:23:42.3170413-08:00 | `Infinite Reusable Sequence Theorem.pdf` | [The infinitely reusable sequence theorem](combinatorics-and-probability/universal-sequences/reusable_rational_sequence/README.md) |
 | 2026-11-24 18:24:49.9531030-08:00 | `Integer Sequence Theorem.pdf` | [The integer sequence that survives arithmetic](combinatorics-and-probability/universal-sequences/integer_sequence_arithmetic/README.md) |
+
+### [Rank and nullity laws over finite fields](combinatorics-and-probability/matrix-rank-laws/README.md)
+
+Begin with rank mixing and compressed observations. Compare the simplex of rank laws after k queries with the Grassmannian examples of hidden bias. In the binary orthogonal model, extreme nullity controls erasures and pair swaps address sampling bias. The symplectic result allows growing radicals.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8753893-08:00 | `grassmann_return_mixing.zip` | [Return probabilities and mixing of finite-field matrix ranks](combinatorics-and-probability/matrix-rank-laws/grassmann_return_mixing/README.md) |
+| 2026-12-16 09:18:57.9234069-08:00 | `pair_swap_universality.zip` | [Random pair swaps for uniform self-dual codes](combinatorics-and-probability/matrix-rank-laws/pair_swap_universality/README.md) |
+| 2026-12-16 09:18:57.9629971-08:00 | `proveit_threshold_results_2026-11-28.zip` | [Poisson extremes of binary orthogonal submatrix nullities](combinatorics-and-probability/matrix-rank-laws/orthogonal-poisson/README.md) · [Tail thresholds for Fourier sampling at prime logarithms](number-theory/analytic/prime-recovery/prime-sampling/README.md) · [Shared material](source-manifests/bundles/proveit_threshold_results_2026-11-28/README.md) |
+| 2026-12-16 09:18:57.9709969-08:00 | `rank_camouflage.zip` | [Rank camouflage on finite Grassmannians](combinatorics-and-probability/matrix-rank-laws/rank_camouflage/README.md) |
+| 2026-12-16 09:18:57.9737853-08:00 | `rank_profile_grh_2026-11-28.zip` | [A rank-sensitive Fourier bound for compressed matrix laws](combinatorics-and-probability/matrix-rank-laws/rank_profile_grh_2026-11-28/README.md) |
+| 2026-12-16 09:18:57.9757884-08:00 | `rank_query_rigidity.zip` | [Study 311 · Rank ambiguity after adaptive matrix queries](combinatorics-and-probability/matrix-rank-laws/rank_query_rigidity/README.md) |
+| 2026-12-16 09:18:58.0398148-08:00 | `symplectic_universality.zip` | [Symplectic compressions with growing radicals](combinatorics-and-probability/matrix-rank-laws/symplectic_universality/README.md) |
+
+### [Schur powers, interpolation and code distance](combinatorics-and-probability/schur-products/README.md)
+
+For rank-one products, compare the bounded-offset law with the coupling at all sample sizes. The two higher_schur_universality archives treat a fixed-degree kernel estimate and a process through unique interpolation. The latter uses the former regime. The Boolean model allows growing degree. For minimum distance, compare the Gilbert–Varshamov and geometric branches, the binary correction and the finite-size transition.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.7911673-08:00 | `boolean_interpolation_and_code_powers.zip` | [Random Boolean interpolation at growing degree](combinatorics-and-probability/schur-products/boolean_interpolation_and_code_powers/README.md) |
+| 2026-12-16 09:18:57.8602292-08:00 | `finite_size_code_transitions.zip` | [Finite-size transitions in the minimum distance of code powers](combinatorics-and-probability/schur-products/finite_size_code_transitions/README.md) |
+| 2026-12-16 09:18:57.8843890-08:00 | `higher_schur_universality (1).zip` | [A quantitative kernel law for fixed Schur powers](combinatorics-and-probability/schur-products/higher_schur_universality-quantitative/README.md) |
+| 2026-12-16 09:18:57.8860476-08:00 | `higher_schur_universality.zip` | [The kernel process for random polynomial interpolation](combinatorics-and-probability/schur-products/higher_schur_universality-kernel-process/README.md) |
+| 2026-12-16 09:18:57.9699968-08:00 | `random_schur_powers.zip` | [Minimum distance and critical rank of random Schur powers](combinatorics-and-probability/schur-products/random_schur_powers/README.md) |
+| 2026-12-16 09:18:57.9719962-08:00 | `rank_one_code_products.zip` | [Critical rank of random code products at every aspect ratio](combinatorics-and-probability/schur-products/rank_one_code_products/README.md) |
+| 2026-12-16 09:18:57.9812719-08:00 | `schur_products_and_powers.zip` | [Rank processes and minimum distance of random Schur products](combinatorics-and-probability/schur-products/schur_products_and_powers/README.md) |
+
+### [Testing dependence in symplectic graph observations](combinatorics-and-probability/symplectic-observations/README.md)
+
+Begin with sparse graphs and the first likelihood correction. On cacti, odd cycles, squares and longer even cycles give different laws. On binary cliques, compare retaining cycle parities with subclique compression, which can lose testing power even when nearly every independent coordinate is retained.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:58.0388156-08:00 | `symplectic_information_and_prime_recovery_2026-11-28.zip` | [Study 312 · Testing symplectic edge observations after linear compression](combinatorics-and-probability/symplectic-observations/cycle-information/README.md) · [Study 313 · Sparse Dirichlet mixtures from nearly linear prime samples](number-theory/analytic/prime-recovery/prime-sparse-recovery/README.md) · [Shared material](source-manifests/bundles/symplectic_information_and_prime_recovery_2026-11-28/README.md) |
+
+### [Spanning by translates and cyclic coverings](combinatorics-and-probability/translate-selection/README.md)
+
+Begin with the moment bounds for a fixed number of translates. Compare cyclic examples with sampling without replacement, then study erasures. The covering result counts shift runs to sharpen the loss in prime cyclic groups.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8763886-08:00 | `grh_optimal_translate_spanning.zip` | [Optimal span of a fixed number of translates](combinatorics-and-probability/translate-selection/grh_optimal_translate_spanning/README.md) |
+| 2026-12-16 09:18:57.8793888-08:00 | `grh_spectral_erasure_2026-11-28.zip` | [Erasing translated subspaces under a spectral gap](combinatorics-and-probability/translate-selection/grh_spectral_erasure_2026-11-28/README.md) |
+| 2026-12-16 09:18:58.0448156-08:00 | `translate_selection_and_cyclic_coverings.zip` | [Sharp translate selection and cyclic coverings](combinatorics-and-probability/translate-selection/translate_selection/README.md) |
+
+### [Extremal sums of complex Hadamard networks](combinatorics-and-probability/hadamard-networks/README.md)
+
+The forest formula reduces the answer to the smallest disjoint path cover. Continue to the triangle for an example where relabeling a Fourier edge changes the peak.
+
+These papers arrived in mixed sources. Follow the [topic guide](combinatorics-and-probability/hadamard-networks/README.md) or [paper index](source-manifests/bundle-papers.tsv) to their entries.
+
+### [Smith torsion of bipartite cacti](combinatorics-and-probability/cactus-torsion/README.md)
+
+Start with the restriction to abelian 2-groups, then distinguish the 6s construction from the elementary abelian exception. The final examples hide torsion from shallow dyadic observations.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8901679-08:00 | `invariant_derivatives_and_companion_results.zip` | [Smallest bipartite cacti with prescribed Smith torsion](combinatorics-and-probability/cactus-torsion/cactus-smith-torsion/README.md) · [Resolving Dirichlet zeros at exact powers of two](number-theory/analytic/zeta-detection/dyadic-zeros/README.md) · [Exact divisibility of height-two invariant derivatives](number-theory/local-fields/invariant-derivatives/height-two-derivatives/README.md) · [Shared material](source-manifests/bundles/invariant_derivatives_and_companion_results/README.md) |
 
 ### [Probability and statistical information](combinatorics-and-probability/probability/README.md)
 
@@ -1250,7 +1541,91 @@ Start with the linear relations that partition the space of directions. Then exa
 | --- | --- | --- |
 | 2026-12-01 21:16:37.1252132-08:00 | `projection_dimension_research` | [Projection dimension spectra and Cantor convolutions](geometry/fractal-projections/projection_dimension_research/README.md) |
 
+### [Ehrhart numerators and fractional matchings](geometry/lattice-polytopes/README.md)
+
+Read the simplex-dilate formula first and then specialize to graph polytopes to obtain the matching criterion.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8723891-08:00 | `fractional_matchings.zip` | [Fractional perfect matchings and Ehrhart numerators](geometry/lattice-polytopes/fractional_matchings/README.md) |
+
+### [Integral Gram determinant minima](geometry/gram-extrema/README.md)
+
+The algebraic limit paper reduces every interior density to finitely many directions on compact intervals. For densities from 5/36 up to one half, the sharp phase formulas evaluate the minimum explicitly and locate the change of slope at one sixth.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8878940-08:00 | `integral_gram_phases_2026-11-28.zip` | [Sharp phases of the integral Gram determinant](geometry/gram-extrema/integral_gram_phases/README.md) |
+| 2026-12-16 09:18:57.9381496-08:00 | `proveit_algebraic_limits_and_sparse_repair.zip` | [Algebraic limits of integral Gram determinants](geometry/gram-extrema/gram-limits/README.md) · [Study 310 · Recovering polynomials by sparse rescaling under symmetric noise](complexity-theory/computation-and-information/query-complexity/sparse-rescaling/README.md) · [Shared material](source-manifests/bundles/proveit_algebraic_limits_and_sparse_repair/README.md) |
+
 ## [Analysis and special functions](analysis/README.md)
+
+### [Zero-free intervals of trigonometric polynomials](analysis/power-frequency-gaps/README.md)
+
+For square frequencies, the general power bound gives an upper estimate of about 0.238826. The [positive-filter paper](analysis/positive-filters/positive_filters/README.md) proves existence of the limit C₂ and gives C₂ < 0.236798230916. The [rational covering certificate](analysis/power-frequency-gaps/power_gap_extension/README.md) gives 0.23621. For the tightest interval in this collection, see the [asymmetry paper](analysis/positive-filters/spectral_asymmetry/README.md), which reports **0.23345675 < C₂ < 0.235687**. Its Fourier-weighted argument improves the lower bound √3 − 3/2. The exact value remains open.
+
+For arithmetic progressions begin just above step ratio two, then use the fractional-power expansion at every positive even resonance. The wide-step minimax formula treats all phases uniformly when the ratio grows and the number of frequencies is fixed.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-03 10:51:55.4685729-08:00 | `power_frequency_gaps_2026-12-02` | [Zero-free intervals for power frequencies](analysis/power-frequency-gaps/power_frequency_gaps_2026-12-02/README.md) |
+| 2026-12-03 10:51:55.4970982-08:00 | `power_gap_extension` | [Rational covering certificates for square frequencies](analysis/power-frequency-gaps/power_gap_extension/README.md) |
+| 2026-12-16 09:18:57.8901679-08:00 | `kozma_oravecz_even_resonances_2026-11-28.zip` | [Zero-free gaps near all even resonances](analysis/power-frequency-gaps/kozma_oravecz_even_resonances_2026-11-28/README.md) |
+| 2026-12-16 09:18:57.8911745-08:00 | `kozma_oravecz_resonance_2026-11-28.zip` | [The zero-free gap just above resonance two](analysis/power-frequency-gaps/kozma_oravecz_resonance_2026-11-28/README.md) |
+| 2026-12-16 09:18:57.9639969-08:00 | `proveit_wide_progression_minimax_2026-11-29.zip` | [A minimax law for wide zero-free progressions](analysis/power-frequency-gaps/proveit_wide_progression_minimax_2026-11-29/README.md) |
+
+### [Positive filters with prescribed transform zeros](analysis/positive-filters/README.md)
+
+Begin with the strip inequality and the arithmetic band asymptotic. The asymmetry paper uses a retained Fourier coefficient to bound the excess width. For two frequencies compare the convergence rates under their stated hypotheses. The dyadic paper treats a missing odd channel.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8477612-08:00 | `dyadic_filter_deletion_research.zip` | [Deleting one odd channel from a dyadic filter](analysis/positive-filters/dyadic_filter_deletion_research/README.md) |
+| 2026-12-16 09:18:57.9261410-08:00 | `positive_filters.zip` | [Degree and discriminant from optimal zeta-zero filters](analysis/positive-filters/positive_filters/README.md) |
+| 2026-12-16 09:18:57.9546606-08:00 | `proveit_quantitative_width_law_2026-11-29.zip` | [Rates for two-frequency zero-filter widths](analysis/positive-filters/proveit_quantitative_width_law_2026-11-29/README.md) |
+| 2026-12-16 09:18:58.0358144-08:00 | `spectral_asymmetry.zip` | [The width penalty for asymmetric positive zero filters](analysis/positive-filters/spectral_asymmetry/README.md) |
+
+### [Fourier zeros and minimal support radii](analysis/fourier-support/README.md)
+
+Start with directional bounds and the full one-dimensional deficit profile. Move from signed pairs and coordinate differences to doubled axes, then higher harmonics and the sharp lattice correction. For uniform marginals read all coordinate harmonics before the disk and dimension 14 result, then mixed harmonics. The torus hardness theorem treats arbitrary instances in growing dimension.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.9391500-08:00 | `proveit_fourier_all_axis_harmonics_2026-11-30.zip` | [Fourier support with all coordinate harmonics](analysis/fourier-support/proveit_fourier_all_axis_harmonics_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9391500-08:00 | `proveit_fourier_bc_radius_2026-11-30.zip` | [A period-three correction for the type BC Fourier radius](analysis/fourier-support/proveit_fourier_bc_radius_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9401491-08:00 | `proveit_fourier_disk_and_rank14_2026-12-01.zip` | [Fourier support in a disk and an obstruction in dimension 14](analysis/fourier-support/proveit_fourier_disk_and_rank14_2026-12-01/README.md) |
+| 2026-12-16 09:18:57.9411495-08:00 | `proveit_fourier_higher_harmonics_2026-11-30.zip` | [Higher coordinate harmonics and Fourier support radii](analysis/fourier-support/proveit_fourier_higher_harmonics_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9421501-08:00 | `proveit_fourier_mixed_harmonics_2026-12-01.zip` | [Mixed harmonics and constant-energy Fourier support](analysis/fourier-support/proveit_fourier_mixed_harmonics_2026-12-01/README.md) |
+| 2026-12-16 09:18:57.9421501-08:00 | `proveit_fourier_root_radii_2026-11-30.zip` | [Fourier support for coordinate differences and doubled axes](analysis/fourier-support/proveit_fourier_root_radii_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9431505-08:00 | `proveit_fourier_sharp_lattice_correction_2026-11-30.zip` | [The sharp lattice correction for higher harmonics](analysis/fourier-support/proveit_fourier_sharp_lattice_correction_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9589969-08:00 | `proveit_signed_pair_radius_2026-11-30.zip` | [Exact Fourier support radii for signed pairs](analysis/fourier-support/proveit_signed_pair_radius_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9599968-08:00 | `proveit_support_finite_deficit_2026-11-29.zip` | [The exact transport profile for a Fourier-zero deficit](analysis/fourier-support/proveit_support_finite_deficit_2026-11-29/README.md) |
+| 2026-12-16 09:18:57.9609972-08:00 | `proveit_support_uncertainty_2026-11-29.zip` | [Transport stability and directional Fourier support bounds](analysis/fourier-support/proveit_support_uncertainty_2026-11-29/README.md) |
+
+### [Spectral endpoints from sparse moments](analysis/spectral-moments/README.md)
+
+Read the multiplicity criterion and root-splitting argument before the exact degree-three calculation. Apply the large-stride criterion to the distances of the first positive zeta zeros.
+
+These papers arrived in mixed sources. Follow the [topic guide](analysis/spectral-moments/README.md) or [paper index](source-manifests/bundle-papers.tsv) to their entries.
+
+### [Laplace cancellation on short windows](analysis/cutoff-windows/README.md)
+
+Begin with inverse powers and logarithmic windows. The simultaneous theorem gives optimal finite sample counts, and the stretched-exponential theorem replaces log T by T^θ for accuracy exp(−T^θ).
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8385033-08:00 | `cutoff_frontier_2026-11-28.zip` | [Cancellation windows at stretched-exponential accuracy](analysis/cutoff-windows/cutoff_frontier/README.md) |
+| 2026-12-16 09:18:57.8773901-08:00 | `grh_sharp_logarithmic_cutoff.zip` | [Sharp logarithmic windows for local Laplace cancellation](analysis/cutoff-windows/logarithmic_cutoff/README.md) |
+| 2026-12-16 09:18:57.8961719-08:00 | `logarithmic_window_cancellation_2026-11-28.zip` | [Simultaneous cancellation with finitely many samples](analysis/cutoff-windows/logarithmic_window_cancellation/README.md) |
+
+### [Certified sampling of the Barnes G derivative](analysis/barnes-sampling/README.md)
+
+The dyadic method groups 2²⁶−1 rows into 26 polynomial blocks. The midpoint method reaches 128 absolute bits with 20 direct rows and 22 correction terms.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.7878140-08:00 | `barnes-cubic-dyadic.zip` | [Dyadic sampling of the Barnes cubic series](analysis/barnes-sampling/barnes-cubic-dyadic/README.md) |
+| 2026-12-16 09:18:57.7891629-08:00 | `barnes-midpoint-sampler.zip` | [A 42-term sampler for the Barnes G derivative](analysis/barnes-sampling/barnes-midpoint-sampler/README.md) |
 
 ### [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md)
 
@@ -1266,15 +1641,6 @@ The inversion paper uses the asymptotic expansion at zero. For the Fourier work,
 | 2026-12-14 09:50:20.5151323-08:00 | `rvachev_peaks.zip` | [Fourier peaks on dyadic annuli](analysis/fabius-rvachev/rvachev_peaks/README.md) |
 | 2026-12-14 10:03:49.6836301-08:00 | `fabius_fourier_frontiers.zip` | [Fourier valleys of the Fabius–Rvachev function](analysis/fabius-rvachev/fabius_fourier_frontiers/README.md) |
 | 2026-12-14 11:31:33.5019559-08:00 | `rvachev_lobes.zip` | [Fourier lobes of the Rvachev up-function](analysis/fabius-rvachev/rvachev_lobes/README.md) |
-
-### [Zero-free intervals of trigonometric polynomials](analysis/power-frequency-gaps/README.md)
-
-Read the general power-frequency bound of approximately 0.238826 first. The rational covering certificate sharpens the upper bound for squares to 0.23621. The lower constant remains approximately 0.232051, so the limiting constant is still open.
-
-| Modified (Pacific) | Original source | Study and reading copies |
-| --- | --- | --- |
-| 2026-12-03 10:51:55.4685729-08:00 | `power_frequency_gaps_2026-12-02` | [Zero-free intervals for power frequencies](analysis/power-frequency-gaps/power_frequency_gaps_2026-12-02/README.md) |
-| 2026-12-03 10:51:55.4970982-08:00 | `power_gap_extension` | [Rational covering certificates for square frequencies](analysis/power-frequency-gaps/power_gap_extension/README.md) |
 
 ### [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md)
 
@@ -1314,6 +1680,19 @@ The two Stirling reports answer the same coefficient question. The longer treatm
 | 2026-11-25 15:15:04.6089510-08:00 | `Verify Integral Identities.pdf` | [Absolute integrals of products of sinc functions](analysis/special-function-identities/sinc_integrals/README.md) |
 | 2026-11-25 15:27:33.3607783-08:00 | `Alternative Stirling Coefficients.pdf` | [Alternative expressions for the Stirling coefficients](analysis/special-function-identities/stirling_coefficient_formulas/README.md) |
 | 2026-11-25 15:29:22.4396492-08:00 | `Alternative Stirling Coefficients (2).pdf` | [Alternative Stirling coefficients by coefficient extraction](analysis/special-function-identities/stirling_taylor_coefficients/README.md) |
+
+### [Lorentz degree and coefficient positivity](analysis/lorentz-degree/README.md)
+
+For powers of a quadratic, compare the bounded correction for positivity with the logarithmic cost of log-concavity. For scaled Chebyshev polynomials, the explicit rounding result gives the constant correction and the uniform law covers a wider family. The endpoint theorem compares a Gaussian multiplier with every endpoint coefficient. The ellipse papers distinguish aspects above and below the threshold.
+
+| Modified (Pacific) | Original source | Study and reading copies |
+| --- | --- | --- |
+| 2026-12-16 09:18:57.8941755-08:00 | `log_concavity_thresholds.zip` | [The extra cost of log-concavity under binomial smoothing](analysis/lorentz-degree/log_concavity_thresholds/README.md) |
+| 2026-12-16 09:18:57.8971740-08:00 | `lorentz_degree_thresholds.zip` | [Exact Lorentz degree of a scaled Chebyshev family](analysis/lorentz-degree/lorentz_degree_thresholds/README.md) |
+| 2026-12-16 09:18:57.9244063-08:00 | `positive-powers.zip` | [The bounded cost of making coefficients nonnegative](analysis/lorentz-degree/positive-powers/README.md) |
+| 2026-12-16 09:18:57.9461498-08:00 | `proveit_lorentz_exact_ellipse_2026-11-30.zip` | [Exact Lorentz degrees in open ellipses](analysis/lorentz-degree/proveit_lorentz_exact_ellipse_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9471497-08:00 | `proveit_lorentz_fixed_aspect_2026-11-30.zip` | [The fixed-aspect limit for elliptic Lorentz degree](analysis/lorentz-degree/proveit_lorentz_fixed_aspect_2026-11-30/README.md) |
+| 2026-12-16 09:18:57.9580013-08:00 | `proveit_scaled_chebyshev_lorentz_2026-11-30.zip` | [The constant correction for scaled Chebyshev Lorentz degrees](analysis/lorentz-degree/proveit_scaled_chebyshev_lorentz_2026-11-30/README.md) |
 
 ### [Numerical ranges and perturbation trace formulas](analysis/numerical-range/README.md)
 
@@ -1474,6 +1853,12 @@ Start with the copy-cost paper for the weighted donor identity. Then compare the
 | 2026-12-01 21:16:31.5130492-08:00 | `minimax_bosonic_networks_2026-12-01` | [Minimax entropy in passive bosonic networks](physics/quantum-information/minimax_bosonic_networks_2026-12-01/README.md) |
 | 2026-12-01 21:16:32.9581852-08:00 | `quantum_decorrelation_2026-11-28` | [The exact copy cost of quantum decorrelation](physics/quantum-information/quantum_decorrelation_2026-11-28/README.md) |
 | 2026-12-01 21:16:33.0972151-08:00 | `quantum_recombination_phase_transition` | [Entanglement thresholds in quantum recombination](physics/quantum-information/quantum_recombination_phase_transition/README.md) |
+
+### [Quantum codes from quadratic residues](physics/prime-quantum-codes/README.md)
+
+Use the 17-prime example to see how 15 output qubits protect two logical qubits against three erasures. Then read the real-character GRH argument for the open Gilbert–Varshamov region.
+
+These papers arrived in mixed sources. Follow the [topic guide](physics/prime-quantum-codes/README.md) or [paper index](source-manifests/bundle-papers.tsv) to their entries.
 
 ### [Computability of particle averages in fluid flows](physics/fluid-dynamics/README.md)
 

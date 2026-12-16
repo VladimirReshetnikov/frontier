@@ -4,7 +4,7 @@
 
 Start with the quantity being observed. A class number or a representation count belongs with forms and class groups. For the information revealed by Frobenius types and residue data, use prime splitting or arithmetic equivalence.
 
-**29 reading directories** · [Prime values of quadratic expressions and sums of three squares](quadratic-forms/README.md) · [Class numbers, discriminants and Artin L-functions](class-numbers/README.md) · [Arithmetic equivalence and distinguishing primes](arithmetic-equivalence/README.md) · [Collecting prime-splitting patterns and preimage trees](prime-splitting/README.md) · [Primitive roots, multiplicative orders and rational rotations](primitive-roots/README.md)
+**32 reading directories** · [Prime values of quadratic expressions and sums of three squares](quadratic-forms/README.md) · [Class numbers, discriminants and Artin L-functions](class-numbers/README.md) · [Arithmetic equivalence and distinguishing primes](arithmetic-equivalence/README.md) · [Prime splitting, field recovery and preimage trees](prime-splitting/README.md) · [Primitive roots, multiplicative orders and rational rotations](primitive-roots/README.md)
 
 ## Forms and ideal classes
 
@@ -12,9 +12,9 @@ Start with the quantity being observed. A class number or a representation count
 
 The Erdős problems ask when subtracting an allowed multiple of a square always gives a prime. The representation problems ask which integers are sums of three positive squares and which admit three distinct positive squares.
 
-### [Class numbers, discriminants and Artin L-functions](class-numbers/README.md) (5)
+### [Class numbers, discriminants and Artin L-functions](class-numbers/README.md) (7)
 
-These papers ask when class numbers stay small or vary independently in families of quadratic, cubic and CM fields. Check which results rely on zero-free regions or squarefree values, and which finite ranges have been verified unconditionally.
+Caliber counts reduced quadratic forms across all ideal classes. The first factor is a relative class number of a cyclotomic field. Both reports use Dirichlet GRH for explicit ranges.
 
 
 ## Prime observations
@@ -23,9 +23,9 @@ These papers ask when class numbers stay small or vary independently in families
 
 How small a prime can distinguish two number fields, and how frequently do splitting types differ? A count of degree-one factors detects less information at an individual prime than a full splitting type. The sextic examples give different sharp densities for these tests.
 
-### [Collecting prime-splitting patterns and preimage trees](prime-splitting/README.md) (10)
+### [Prime splitting, field recovery and preimage trees](prime-splitting/README.md) (11)
 
-For a family of quartic fields, one prime gives a row of splitting types. The coverage papers ask how many rows reveal every pattern, possibly on subsets of the fields or with repeated observations. Identification instead asks how many rows distinguish fields despite errors and erasures.
+Completely split primes can identify a Galois field even after individual prime observations have been replaced by weighted sums. The admissible sampling pattern and noise scale determine what information survives.
 
 ### [Primitive roots, multiplicative orders and rational rotations](primitive-roots/README.md) (4)
 

@@ -4,7 +4,7 @@
 
 Choose the physical observable. Gibbs traces, equilibrium and temperature thresholds belong with thermodynamics. For topological indices, gaps, kinetic energy or information transport, use the quantum sections.
 
-**29 reading directories** · [Computability of Gibbs traces and thermal thresholds](computable-thermodynamics/README.md) · [Spectral gaps and ground-state computability](quantum-spectra/README.md) · [Fermionic kinetic energy and matrix currents](fermionic-currents/README.md) · [Quantum correlations and bosonic channels](quantum-information/README.md) · [Computability of particle averages in fluid flows](fluid-dynamics/README.md) · [Newtonian dynamics and gravitational fields](classical-mechanics/README.md) · [Null-cone quantum gravity](null-cone-gravity/README.md)
+**30 reading directories** · [Computability of Gibbs traces and thermal thresholds](computable-thermodynamics/README.md) · [Spectral gaps and ground-state computability](quantum-spectra/README.md) · [Fermionic kinetic energy and matrix currents](fermionic-currents/README.md) · [Quantum correlations and bosonic channels](quantum-information/README.md) · [Quantum codes from quadratic residues](prime-quantum-codes/README.md) · [Computability of particle averages in fluid flows](fluid-dynamics/README.md) · [Newtonian dynamics and gravitational fields](classical-mechanics/README.md) · [Null-cone quantum gravity](null-cone-gravity/README.md)
 
 ## Equilibrium and quantum systems
 
@@ -23,6 +23,10 @@ These papers minimize kinetic energy subject to density and current constraints.
 ### [Quantum correlations and bosonic channels](quantum-information/README.md) (5)
 
 How much correlation can a quantum operation remove, and how much communication survives a noisy environment? Distinguish routing between copies, mixing optical ports and transmitting through a bath.
+
+### [Quantum codes from quadratic residues](prime-quantum-codes/README.md) (1)
+
+A short list of primes specifies the graph state of a quantum code. Quadratic characters govern whether a low-weight stabilizer can survive the unexposed vertices.
 
 
 ## Dynamics and gravitation

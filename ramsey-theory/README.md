@@ -4,9 +4,9 @@
 
 Find patterns forced by colorings of integers, graphs and Euclidean configurations. For an existence threshold start with the coloring model. For a count of monochromatic copies start with multiplicity.
 
-**39 reading directories** · [Arithmetic progressions and sparse Ramsey theory](arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) · [Off-diagonal Ramsey numbers and clique constraints](graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-multiplicity/README.md) · [Euclidean and fractal Ramsey theory](euclidean/README.md)
+**40 reading directories** · [Arithmetic progressions and sparse Ramsey theory](arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) · [Geometric-progression avoidance over finite rings](progression-free-polynomials/README.md) · [Off-diagonal Ramsey numbers and clique constraints](graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-multiplicity/README.md) · [Euclidean and fractal Ramsey theory](euclidean/README.md)
 
-## Colorings of numbers
+## Colorings and progression avoidance
 
 ### [Arithmetic progressions and sparse Ramsey theory](arithmetic-ramsey/README.md) (6)
 
@@ -15,6 +15,10 @@ These papers ask when colorings or graph constraints force progressions in the i
 ### [Canonical equal-GCD tuples and sunflower capacity](equal-gcd-ramsey/README.md) (4)
 
 A canonical tuple has equal pairwise greatest common divisors and is either monochromatic or rainbow in each prescribed coloring. Under the fixed-base sunflower premise, the leading growth constant agrees with the uncolored one for sufficiently few simultaneous colorings.
+
+### [Geometric-progression avoidance over finite rings](progression-free-polynomials/README.md) (1)
+
+Avoiding nonunit geometric progressions in a polynomial ring produces two extremal densities. The papers distinguish sets with a limiting density from those optimized only along a subsequence of degree bounds.
 
 
 ## Graphs and densities

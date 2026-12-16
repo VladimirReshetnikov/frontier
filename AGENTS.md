@@ -43,6 +43,10 @@ Keep genuinely common build scripts, overviews, source inventories and other sha
 - Preserve original member bytes, names, line endings and executable flags. For splits, record relocated paths in the file map so the original layout can be recovered. Keep original documentation and checksum files intact. If an author guide needs more context, put the additional reading guidance in the topic index or a linked companion guide.
 - For a standalone PDF, make one descriptive package directory. Preserve the PDF and reconstruct an editable, standalone LaTeX source ending in `_reconstructed.tex`. Omit prompts, chat controls and unrelated headers or footers. Preserve the mathematical meaning, hypotheses, proof steps, examples and references. Exact pagination and typography are secondary. Compile the source in a separate build directory, check the formulas against the PDF and identify the reconstruction in the guide.
 
+## Reference copies in a delivery
+
+When a paper includes predecessor reports or prerequisite ZIPs, compare their SHA-256 digests with the originals before unpacking them again. For an exact duplicate, link the reading guide to the earlier paper. Preserve the original relative path, digest and the matching source in a [member map](source-manifests/archives-2026-12-16-03-members.tsv). Keep the input intact in its tag so the original filenames and checksums remain reproducible. Keep any file required in place by a manuscript, its build or its tests. Different papers with similar filenames or overlapping bounds need separate review.
+
 ## Maintaining edited papers
 
 The preservation rules above apply to intake. When the user asks for substantive revisions, keep the tagged inputs intact. Maintain one reading copy of each resulting paper, with its editable sources, supporting data and checks. Update all affected links, bibliographic references, checksum lists and overview entries, and rebuild the PDFs. Keep a separate dated registry row for every source even when several rows now point to one package. Use Git history for the superseded text.

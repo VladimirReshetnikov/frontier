@@ -15,6 +15,12 @@ The tables below follow the subject matter. Original file modification times are
 | [The programmable shuffle theorem](programmable_shuffle/README.md) | Constructs a fixed rational series and nearly local permutation whose iterates realize arbitrary two-sided sequences of sums after an initial set of disjoint swaps. | [Original PDF](programmable_shuffle/programmable_shuffle.pdf) · [Reconstructed TeX](programmable_shuffle/programmable_shuffle_reconstructed.tex) | 2026-11-24 17:32:12 |
 | [A signal that every sampling rate can read as anything](universal_sampling/README.md) | Builds a continuous signal whose time shifts realize arbitrary readings on every uniformly separated sampling schedule. | [Original PDF](universal_sampling/universal_sampling.pdf) · [Reconstructed TeX](universal_sampling/universal_sampling_reconstructed.tex) | 2026-11-24 17:53:28 |
 
+## See also in other topics
+
+- [Dyadic sampling of the Barnes cubic series](../barnes-sampling/barnes-cubic-dyadic/README.md) · [PDF](../barnes-sampling/barnes-cubic-dyadic/report.pdf) · [TeX](../barnes-sampling/barnes-cubic-dyadic/report.tex) · [Certified sampling of the Barnes G derivative](../barnes-sampling/README.md)
+- [A 42-term sampler for the Barnes G derivative](../barnes-sampling/barnes-midpoint-sampler/README.md) · [PDF](../barnes-sampling/barnes-midpoint-sampler/report.pdf) · [TeX](../barnes-sampling/barnes-midpoint-sampler/report.tex) · [Certified sampling of the Barnes G derivative](../barnes-sampling/README.md)
+
+
 ## Related topics
 
 [Universal integer and rational sequences](../../combinatorics-and-probability/universal-sequences/README.md) · [Probability and statistical information](../../combinatorics-and-probability/probability/README.md)

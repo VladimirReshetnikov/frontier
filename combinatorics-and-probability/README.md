@@ -2,9 +2,9 @@
 
 [Library](../README.md) · [Source dates](../REGISTRY.md)
 
-Choose the discrete structure or the source of randomness. The probability papers cover Gaussian partitions, integer unmixing, noisy trees, spin systems and random sets. Coloring and monochromatic patterns have a dedicated Ramsey theory guide.
+Browse graphs, codes, finite vector spaces and random structures. For a statistical problem, choose the observed data and the type of recovery or test. Coloring questions have a separate Ramsey guide.
 
-**103 reading directories** · [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](spectral-design/README.md) · [Common intersections and stability of subspace arrangements](subspace-arrangements/README.md) · [Spectra of oriented Cayley graphs](cayley-graphs/README.md) · [Combinatorial coefficient calculus](coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](ordinal-expressions/README.md) · [Universal integer and rational sequences](universal-sequences/README.md) · [Probability and statistical information](probability/README.md) · [Information inequalities and experimental design](statistical-information/README.md) · [Integer mixtures and causal discovery](integer-unmixing/README.md) · [Gaussian partitions and noise stability](gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](tree-reconstruction/README.md) · [Ising models and sampling barriers](spin-systems/README.md) · [Random sets, spectral samples and matrix rank](random-structures/README.md)
+**130 reading directories** · [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](spectral-design/README.md) · [Common intersections and stability of subspace arrangements](subspace-arrangements/README.md) · [Spectra and walks on Cayley graphs](cayley-graphs/README.md) · [Combinatorial coefficient calculus](coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](ordinal-expressions/README.md) · [Universal integer and rational sequences](universal-sequences/README.md) · [Rank and nullity laws over finite fields](matrix-rank-laws/README.md) · [Schur powers, interpolation and code distance](schur-products/README.md) · [Testing dependence in symplectic graph observations](symplectic-observations/README.md) · [Spanning by translates and cyclic coverings](translate-selection/README.md) · [Extremal sums of complex Hadamard networks](hadamard-networks/README.md) · [Smith torsion of bipartite cacti](cactus-torsion/README.md) · [Probability and statistical information](probability/README.md) · [Information inequalities and experimental design](statistical-information/README.md) · [Integer mixtures and causal discovery](integer-unmixing/README.md) · [Gaussian partitions and noise stability](gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](tree-reconstruction/README.md) · [Ising models and sampling barriers](spin-systems/README.md) · [Random sets, spectral samples and matrix rank](random-structures/README.md)
 
 ## Discrete structure and enumeration
 
@@ -24,9 +24,9 @@ The design problem prescribes half the possible edges in each pair of vertex cla
 
 A hypergraph indexes a family of subspaces whose local span dimensions control the total linear redundancy. The stability problem asks how many dimensions must be removed before all dependence is concentrated in the common intersection.
 
-### [Spectra of oriented Cayley graphs](cayley-graphs/README.md) (2)
+### [Spectra and walks on Cayley graphs](cayley-graphs/README.md) (7)
 
-Study degree minima subject to connectivity and prescribed spectral spacing. The second report focuses on rigidity at the minimum and the role of projective conics.
+The periodic walk papers minimize the outdegree of a connected oriented Cayley graph with prescribed skew spectral spacing. The prime tour construction studies a separate connectivity question on multiplicative unit groups.
 
 ### [Combinatorial coefficient calculus](coefficient-calculus/README.md) (7)
 
@@ -39,6 +39,33 @@ The same ordinal may have many expressions. Start with collisions of permutation
 ### [Universal integer and rational sequences](universal-sequences/README.md) (6)
 
 These papers construct one enumeration that works for many transformations at once. Compare shifts, repeated neighbor operations and polynomial perturbations on the integers. The rational construction treats both sums and products.
+
+
+## Finite groups, matrices and codes
+
+### [Rank and nullity laws over finite fields](matrix-rank-laws/README.md) (7)
+
+These papers ask what random matrix ranks reveal under compression, changes of coordinates or selection of principal submatrices. The binary orthogonal case gives two applications to labelled self-dual codes.
+
+### [Schur powers, interpolation and code distance](schur-products/README.md) (7)
+
+Coordinatewise products of codewords generate a Schur product, with repeated copies giving a Schur power. The rank question concerns dependencies among evaluations, while the distance question asks for the least positive weight attained by the resulting words.
+
+### [Testing dependence in symplectic graph observations](symplectic-observations/README.md) (3)
+
+Edge labels record alternating pairings of independent random nonzero vectors. The comparison experiment has independent labels with the same one-edge distributions. Graph structure, field size and the choice of retained observations change the detection threshold.
+
+### [Spanning by translates and cyclic coverings](translate-selection/README.md) (3)
+
+Given moment bounds for a linear map and a finite group action, how much dimension can a prescribed number of translates span? Coordinate subspaces turn the missing dimension into the number of uncovered points in a cyclic group.
+
+### [Extremal sums of complex Hadamard networks](hadamard-networks/README.md) (1)
+
+A graph carries a Hadamard matrix on each edge and adjustable phases at the vertices. The problem is to maximize the absolute value of the resulting sum over all colorings.
+
+### [Smith torsion of bipartite cacti](cactus-torsion/README.md) (1)
+
+A bipartite cactus has a biadjacency matrix whose Smith factors can be detected by phase distributions modulo integers. The extremal question asks for the smallest graph realizing a prescribed torsion group.
 
 
 ## Probability and inference

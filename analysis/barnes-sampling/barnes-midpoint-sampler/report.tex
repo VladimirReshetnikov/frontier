@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\Large\bf A 42-summand Barnes \(G\) derivative sampler}\\[4pt]
+\textit{Finite rational certificate at 128 absolute bits}
+\end{center}
+
+For \(x\ge1\), write \(S_N(x)=\sum_{n=0}^N 2(n+1)/(n+x)^3\). We approximate the limit, the third log derivative of \(G(x)\), with 20 unchanged rows and a single 22-term endpoint correction. All data for evaluation on rational inputs are rational. The uniform unrounded error is \(<2^{-129}\).
+
+\section*{Evaluator}
+Put \(K=21,\ N=19,\ a=N+x+1/2\). For \(s=2,3\) set \(h_i=s-1+2i\) and compute
+\[
+ a_{s,0}=\frac1{s-1},\qquad
+ a_{s,k}=-\frac1{s-1+2k}
+          \sum_{i=0}^{k-1}
+          a_{s,i}\binom{s+2k-1}{2(k-i)+1}4^{-(k-i)}
+          \quad(1\le k\le K).
+\]
+Let \(\Phi_s(u)=\sum_{i=0}^K a_{s,i}u^{-h_i}\). The table satisfies
+\(2a_{3,i}=(2i+1)a_{2,i}\) (also checked exactly), so the correction is
+\[
+ F_x(u)=2(\Phi_2(u)-(x-1)\Phi_3(u))
+       =\frac2u\sum_{i=0}^{21}a_{2,i}
+       \left(1-\frac{(2i+1)(x-1)}{2u}\right)(u^{-2})^i.
+\]
+Return \(S_{19}(x)+F_x(a)\), rounded to the nearest multiple of \(2^{-129}\).
+Rounding adds at most \(2^{-130}\), so the absolute error is \(<2^{-128}\).
+
+\section*{Polynomial certificate}
+For \(t=n+x\), write \(v=t^2,\ H=s-1+2K,\ D=H-K-1\), and construct
+\[
+ \begin{split}
+ P_s(v)=-(v-\tfrac14)^H+
+  \sum_{i=0}^K a_{s,i}\!
+  \sum_{\ell=0}^{\lfloor(h_i-1)/2\rfloor}
+   \binom{h_i}{2\ell+1}4^{-\ell}
+   v^{(s+h_i-2\ell-1)/2}(v-\tfrac14)^{H-h_i}.
+ \end{split}
+\]
+Combining denominators and expanding the odd binomial terms gives the exact identity
+\[
+ \Phi_s(t-\tfrac12)-\Phi_s(t+\tfrac12)-t^{-s}
+ =\frac{P_s(t^2)}{t^s(t^2-\tfrac14)^H}.
+\]
+The degree is at most \(D\): the coefficient of \(t^{-h-2\ell-1}\) in the centered difference of \(t^{-h}\) is \(4^{-\ell}\binom{h+2\ell}{2\ell+1}\). The recurrence sets the first \(K+1\) centered-difference coefficients to those of \(t^{-s}\). For this fixed sampler the replay independently forms \(P_s\) by finite binomial expansion and checks every coefficient above degree \(D\) is zero, so the finite checker does not need any infinite-series lemmas.
+
+\newpage
+\section*{Uniform finite-block enclosure}
+Write \(P_s(v)=\sum_{j=0}^D p_{s,j}v^j\) (padding with zeros if needed), and set
+\[
+ C_s=\left(1-\frac1{4V}\right)^{-H}
+              \sum_{j=0}^D |p_{s,j}|V^{j-D},
+ \qquad V=21^2 .
+\]
+For \(n\ge N+1\), we have \(v\ge V\), so the polynomial identity bounds the centered-difference residual by \(C_st^{-s-2K-2}\).
+Exact rational comparisons give \(C_2\le M_2=2^{71}\) and \(C_3\le M_3=2^{76}\).
+For each positive integer \(j\), the numerator in the odd-binomial expansion of
+\((t-1/2)^{-j}-(t+1/2)^{-j}\) is at least \(jt^{j-1}\), and its denominator is at most \(t^{2j}\). Thus \(t^{-j-1}\) is bounded by this difference divided by \(j\).
+
+Keep the two row terms separate, rather than bounding \(x-1\) by \(t\).
+Set \(h=2K+3=45,\ U=2M_2/h,\ W=2M_3/(h+1)\).
+Telescope the two residual bounds over \(n=N+1,\ldots,N+L\), with \(b=a+L\):
+\[
+ \left|S_{N+L}(x)-S_N(x)-F_x(a)+F_x(b)\right|
+  \le U(a^{-h}-b^{-h})+W(x-1)(a^{-h-1}-b^{-h-1}).
+\]
+For the infinite sum, \(F_x(b)\to0\). Write \(A=N+3/2=41/2\) and \(y=A/a\in(0,1]\); then \((x-1)/a=1-y\). The right side is bounded by \(A^{-h}y^h[U+W(1-y)]\). The finite geometric sum gives \(1-y^h\ge h(1-y)y^h\), and \(W\le hU\), so the expression is at most \(U A^{-h}<2^{-129}\).
+Keeping one additional endpoint coefficient (\(K=22\)) and the same 20 rows gives the stronger bound \(<2^{-132}\) with caps \(2^{77}\) and \(2^{82}\) and \(h=47\). The replay certifies both versions.
+
+\section*{Reproducibility and formalization}
+The accompanying Python script builds the coefficient table, certifies the caps and the precision budget, and checks 864 literal finite blocks, 144 exact residual identities, and an independent Machin enclosure at \(x=1\), where the sum is \(\pi^2/3\). The optional benchmark compares with the earlier \(26\) panels of \(95\) terms, using identical rounding grids and a cached Horner variant of the dyadic evaluator with exactly the same rational output. Its timings characterize those Python implementations only.
+
+A Lean port can start with the fixed finite polynomial certificate and prove the block inequality over positive rational inputs before connecting to the existing canonical sum. For the latter use the existing tail modulus together with a finite upper bound for \(|F_x(b)|\). No new Lean theorem has been checked here. The analytic comparison is the classical Hurwitz-zeta Euler--Maclaurin expansion; the point of this certificate is to get the stated bound on the literal constructive rows using only finite rational identities and inequalities.
+
+\medskip
+\textbf{Sources.}
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/5d1655f0cbc2e3f260bd2585d87fe4e0efe7ed90/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Analysis/Barnes/Logarithms/PositiveAxis/ThirdDerivative/CubicSeries/GaussianBarnesCanonicalThirdLogarithmTail.lean\#L23}{ProveIt finite-block tail at commit \texttt{5d1655f0}}.
+\href{https://dlmf.nist.gov/25.11\#iii}{NIST DLMF, Hurwitz zeta Euler--Maclaurin representations}.
+\end{document}

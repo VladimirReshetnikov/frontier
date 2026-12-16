@@ -1,0 +1,651 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,microtype,xurl,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Almost every parity bit can survive while all testing power is lost},pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\setlength{\emergencystretch}{2em}
+\graphicspath{{../figures/}{figures/}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\nullity}{\operatorname{null}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\qbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{\!2}}
+\title{Almost every parity bit can survive\protect\\while all testing power is lost\protect\\[4pt]
+\large Symplectic graph observations and the information missed by cycles}
+\author{Research note prepared for Vladimir Reshetnikov}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Choose independent nonzero vectors in a high-dimensional binary symplectic space and observe their pairings along the edges of a graph. Compare these observations with independent bits having exactly the same one-edge marginals. We prove an explicit first-order likelihood formula for every finite observation graph over every finite field: after the one-edge bias is removed, precisely the nonstar rank-two alternating frequency matrices survive. This identifies the leading information retained by every linear summary. For a complete binary graph on $s$ vertices, retaining all cycle parities keeps a fraction tending to $1/4$ of this information, although it keeps $\binom{s-1}{2}$ of the original $\binom{s}{2}$ independent linear coordinates. Already on four vertices the information coefficients are $13$ and $7$: six diamond parities are invisible to all cycle parities. Uniform estimates yield exact Gaussian testing profiles for $s=o(\sqrt n)$ and a stronger separation. An explicit linear compression retaining a fraction tending to one of the available coordinates can turn asymptotically perfect distinguishability into asymptotic indistinguishability. Full proofs, finite formulas, polynomial-time scores, and independent exact enumeration checks are provided. The results are unconditional; they use a finite-field idea from the ProveIt project and do not assume RH or GRH. Global priority and breakthrough significance have not been established.
+\end{abstract}
+
+\section{Introduction and principal conclusions}
+
+Consider a collection of bits attached to the edges of a complete graph. Each bit is produced by pairing two hidden random vectors. Every single bit has a known distribution, and the question is whether the entire collection can be distinguished from independent bits with those same distributions. On a tree the edge observations are exactly independent. On a cycle, the parity around the cycle captures its leading dependence in the binary model. These facts suggest summarizing a general graph by all of its cycle parities.
+
+That summary can discard much of the relevant information. For a complete graph with many vertices, it discards asymptotically three quarters of the local testing information. A slightly smaller cycle summary, still retaining almost every available independent linear coordinate, can discard all asymptotic testing power. Here ``information'' has the precise likelihood and testing meaning developed below; it is not a claim about the fraction of Shannon entropy retained.
+
+The mechanism is concrete. A first-order dependence need not be supported on a cycle. Over $\F_2$, every nonstar complete bipartite or complete tripartite support of rank two contributes at the same order. On $K_4$ this gives four triangles, three squares and six diamonds, where a diamond is $K_4$ with one edge removed. A diamond has two vertices of odd degree, so its parity is not a function of the cycle parities. The extra terms are orthogonal in the Fourier expansion and therefore contribute separately to the leading information.
+
+The main results are as follows. Theorem~\ref{th:likelihood} gives a quantitative likelihood expansion for an arbitrary graph over $\F_q$. Theorem~\ref{th:summary} gives the exact leading coefficient after any linear summary. Theorem~\ref{th:clique} computes the coefficients and scores for complete binary graphs. Theorem~\ref{th:growing} turns them into Gaussian testing profiles for growing cliques. Theorem~\ref{th:separation} gives the almost-all-coordinates separation described in the title.
+
+\subsection{Source and scope}
+
+The starting point is the ProveIt article's discussion of symplectic observations in \path{Article/sections/cmp.tex}, pinned at commit
+\begin{center}\small\texttt{22cb158b557d0da140ca73059e58aeb3e887f832}.\end{center}
+Its statements \texttt{spn:thm:cycle-fourier}, \texttt{spn:thm:cycle-law} and \texttt{spn:thm:cycle-distances} give exact one-cycle laws; \texttt{spn:thm:cactus} and \texttt{spn:thm:cactus-detection} give factorization and testing profiles for cacti; \texttt{spn:rem:binary-parity} identifies cycle parity as an asymptotically sufficient binary score there. The discussion headed ``Overlapping cycles'' treats complete bipartite anchor observations. The open question \texttt{spn:q:dependence} asks about more general overlapping cycles \cite{proveit}.
+
+This note develops the general first-order graph law and its compression consequences. It does not require any theorem about zeros of an $L$-function. The finite-field Fourier identity, alternating-form counts and the rank-two character sum are classical ingredients in the setting of alternating association schemes \cite{DG}. Related finite-field spectral analysis appears in He's work on symplectic forms \cite{He}. The real-valued masked Wishart problem of Brennan, Bresler and Huang also shows that observation-graph structure affects distinguishability \cite{BBH}. These are relevant precedents, and no claim is made that graph-dependent testing or rank-dependent Fourier analysis is new in itself.
+
+The proposed contribution is the specific nonstar rank-two likelihood rule, its exact behavior under linear summaries, and the resulting cycle-information and compression theorems. A recent nearby result is Ding, King and Schuster's bound on all nontrivial square-free commutation-sign moments for random Pauli labels, including the identity \cite[Appendix B.2, Lemma B.7]{DKS}. The present experiment excludes zero labels, matches the true one-edge marginals, and computes the surviving likelihood coefficient and its loss under summaries. Section~\ref{sec:status} records the bounded novelty check and validation status.
+
+\section{The experiment and its exact Fourier transform}
+
+Let $G=(V,E)$ be a finite simple graph, with $v=|V|$ vertices, $e=|E|$ edges and an arbitrary fixed orientation of each edge. Let $q$ be a prime power, $n\ge1$ and
+\[
+ N=q^{2n},\qquad \mathcal V=\F_q^{2n}.
+\]
+Equip $\mathcal V$ with a nondegenerate alternating bilinear form $\langle\ ,\ \rangle$. Independently choose $X_i$ uniformly in $\mathcal V\setminus\{0\}$ for every $i\in V$, and observe
+\[
+ Y_{ij}=\langle X_i,X_j\rangle\qquad ((i,j)\in E).
+\]
+Let $P_N$ be the law of $Y\in\F_q^E$, and let $U$ be uniform measure on $\F_q^E$.
+
+For fixed $X_i\ne0$, the functional $z\mapsto\langle X_i,z\rangle$ has $N/q$ elements in every fibre. Removing $z=0$ therefore gives the one-edge law
+\begin{equation}\label{eq:marginal}
+ p_N(0)=\frac{N-q}{q(N-1)},\qquad
+ p_N(a)=\frac{N}{q(N-1)}\quad(a\ne0).
+\end{equation}
+Our comparison is always
+\[
+ Q_N=p_N^{\otimes E}.
+\]
+Thus a test cannot exploit a difference in any one-edge marginal. Since $N\ge q^2$, every atom of $Q_N$ is positive.
+
+Fix a nontrivial additive character $\psi$ of $\F_q$. For $t\in\F_q^E$, let $A_t$ be the alternating matrix whose $(i,j)$ entry is $t_{ij}$ on a chosen oriented edge, whose $(j,i)$ entry is $-t_{ij}$, and whose other entries are zero. For a probability law $P$ write
+\[
+ \widehat P(t)=\E_P\psi(t\cdot Y).
+\]
+If $S\subseteq V$, write $A_t[S]$ for the principal submatrix indexed by $S$.
+
+\begin{theorem}[Exact graph Fourier law]\label{th:fourier}
+For every graph, field, dimension and frequency,
+\begin{equation}\label{eq:fourier}
+ \widehat P_N(t)=\frac1{(N-1)^v}
+ \sum_{S\subseteq V}(-1)^{v-|S|}
+ N^{|S|-\rank A_t[S]/2}.
+\end{equation}
+Every exponent in this expression is an integer.
+\end{theorem}
+
+\begin{proof}
+First allow the vectors indexed by $S$ to range over all of $\mathcal V$. In standard symplectic coordinates, the phase is the sum of $n$ independent expressions $u^{\mathsf T}A_t[S]w$, where $u,w$ range uniformly and independently over $\F_q^S$. Additive orthogonality gives
+\[
+ \E_{u,w}\psi(u^{\mathsf T}Aw)=\Pp(Aw=0)=q^{-\rank A}.
+\]
+Multiplying the $n$ factors, the unnormalized character sum over the $N^{|S|}$ assignments is $N^{|S|-\rank A_t[S]/2}$. Inclusion-exclusion for the conditions $X_i\ne0$ gives \eqref{eq:fourier}. Alternating matrices have even rank over every field, including characteristic two.
+\end{proof}
+
+Formula~\eqref{eq:fourier} is useful even when no asymptotic is taken. It gives exact rational Fourier coefficients and hence, by inversion, every probability in the binary model. Its role here is to identify the first coefficient after the one-edge terms cancel.
+
+\section{The nonstar rank-two likelihood rule}
+
+Call a nonempty edge support a \emph{star support} when all of its edges have a common incident vertex. A single edge is included in this definition. Define
+\begin{align}
+ \mathcal R(G,q)&=\{t\in\F_q^E:\rank A_t=2,
+                  \ \supp(t)\text{ is not a star support}\},\label{eq:Rdef}\\
+ R(G,q)&=|\mathcal R(G,q)|,\qquad
+ f_G(y)=\sum_{t\in\mathcal R(G,q)}\psi(-t\cdot y).\label{eq:fdef}
+\end{align}
+The set $\mathcal R(G,q)$ is closed under negation. Consequently $f_G$ is real, and orthogonality gives
+\begin{equation}\label{eq:scoremoments}
+ \E_U f_G=0,\qquad \E_U f_G^2=R(G,q),\qquad
+ |f_G|\le R(G,q).
+\end{equation}
+
+\begin{theorem}[Uniform likelihood expansion]\label{th:likelihood}
+Assume $v\ge1$ and
+\begin{equation}\label{eq:Ncondition}
+ N\ge\max\{2v,\ 2e(q-1)+2\}.
+\end{equation}
+Set
+\begin{equation}\label{eq:Dconstant}
+ D=D(G,q):=q^e\bigl(8e(q-1)+2^{v+4}\bigr).
+\end{equation}
+Then, uniformly for $y\in\F_q^E$,
+\begin{equation}\label{eq:likelihood}
+ \left|\frac{P_N(y)}{Q_N(y)}-1-\frac{f_G(y)}N\right|
+ \le\frac D{N^2}.
+\end{equation}
+If $R=R(G,q)>0$, then
+\begin{equation}\label{eq:chierror}
+ \left|\frac{\chi^2(P_N\Vert Q_N)}{R/N^2}-1\right|
+ \le\frac{4e(q-1)}N+
+       \frac{2\sqrt2D}{N\sqrt R}+\frac{D^2}{N^2R}.
+\end{equation}
+In particular, for fixed $G,q$,
+\begin{equation}\label{eq:fixedlimits}
+ N^2\chi^2(P_N\Vert Q_N)\longrightarrow R,
+ \qquad
+ N\TV(P_N,Q_N)\longrightarrow\frac12\E_U|f_G|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $t\ne0$, write \eqref{eq:fourier} with the deleted vertex set $D_0=V\setminus S$:
+\begin{equation}\label{eq:deleted}
+ \widehat P_N(t)=(1-N^{-1})^{-v}
+ \sum_{D_0\subseteq V}(-1)^{|D_0|}
+ N^{-|D_0|-\rank A_t[V\setminus D_0]/2}.
+\end{equation}
+Every exponent on the right is at least one. The coefficient of $N^{-1}$ is
+\[
+ a_t=\one_{\{\rank A_t=2\}}-c(t),
+\]
+where $c(t)$ is the number of vertices incident to every active edge. For a single active edge $c(t)=2$. For a star with at least two edges $c(t)=1$. Otherwise $c(t)=0$. Every nonempty star matrix has rank two: it has the form $e_i u^{\mathsf T}-u e_i^{\mathsf T}$ with $u\ne0$ and $u_i=0$. Hence $a_t=-1$ for one active edge, $a_t=1$ for $t\in\mathcal R(G,q)$, and $a_t=0$ otherwise.
+
+All other terms in the sum in \eqref{eq:deleted} have exponent at least two, so their absolute sum is at most $2^v/N^2$. Bernoulli's inequality and $N\ge2v$ imply
+\[
+ (1-N^{-1})^{-v}\le2,\qquad
+ (1-N^{-1})^{-v}-1\le2v/N.
+\]
+Since $|a_t|\le1$,
+\begin{equation}\label{eq:Phatbound}
+ \left|\widehat P_N(t)-a_t/N\right|
+ \le\frac{2(v+2^v)}{N^2}\le\frac{2^{v+2}}{N^2}.
+\end{equation}
+If $w(t)$ is the number of active edges, \eqref{eq:marginal} and independence give
+\[
+ \widehat Q_N(t)=\left(-\frac1{N-1}\right)^{w(t)}.
+\]
+Its coefficient of $N^{-1}$ is $-1$ for a single active edge and zero otherwise. The error is at most $4/N^2$. Fourier inversion therefore gives
+\begin{equation}\label{eq:uniformdensity}
+ \left|\frac{P_N-Q_N}{U}(y)-\frac{f_G(y)}N\right|
+ \le\frac{E_0}{N^2},\qquad E_0=2^{v+3}q^e.
+\end{equation}
+
+Define $\kappa(0)=q-1$ and $\kappa(a)=-1$ for $a\ne0$. The reference density relative to uniform is
+\[
+ h_Q(y):=\frac{Q_N(y)}{U(y)}
+ =\prod_{j\in E}\left(1-\frac{\kappa(y_j)}{N-1}\right).
+\]
+Condition~\eqref{eq:Ncondition} gives
+\begin{equation}\label{eq:hQ}
+ \frac12\le h_Q\le2,\qquad
+ |h_Q-1|\le\exp\left(\frac{e(q-1)}{N-1}\right)-1
+            \le\frac{4e(q-1)}N.
+\end{equation}
+For the lower bound use the product inequality $\prod(1-x_j)\ge1-\sum x_j$ for $0\le x_j\le1$. For the upper estimate use $e(q-1)/(N-1)\le1/2$ and $e^x-1\le2x$ on $[0,1/2]$. Dividing \eqref{eq:uniformdensity} by $h_Q$ and using $|f_G|\le R\le q^e$ proves \eqref{eq:likelihood} with \eqref{eq:Dconstant}.
+
+Write $u=P_N/Q_N-1=f_G/N+r_N$, with $|r_N|\le D/N^2$. Equations~\eqref{eq:scoremoments} and \eqref{eq:hQ} give
+\[
+ |\E_{Q_N}f_G^2-R|\le\frac{4e(q-1)R}N,
+ \qquad \E_{Q_N}f_G^2\le2R.
+\]
+Expanding $\E_{Q_N}u^2$ and bounding the cross term by Cauchy--Schwarz yields \eqref{eq:chierror}. For a fixed graph, the same uniform expansion and $Q_N\to U$ give both limits in \eqref{eq:fixedlimits}.
+\end{proof}
+
+\begin{proposition}[Which graphs contribute at first order?]\label{prop:shortcycles}
+One has $R(G,q)>0$ exactly when $G$ contains a triangle or a four-cycle, with neither subgraph required to be induced. Nevertheless $R(G,q)$ is generally not the number of such cycles, even after weighting the cycles by their field-dependent coefficients.
+\end{proposition}
+
+\begin{proof}
+A rank-two alternating matrix has a factorization $A=uv^{\mathsf T}-vu^{\mathsf T}$ with $u,v$ independent. Give vertex $i$ the label $(u_i,v_i)\in\F_q^2$. Two active vertices have a nonzero matrix entry exactly when their labels lie on different projective lines. The nonisolated support is therefore complete multipartite, with at most $q+1$ parts. If there are at least three parts it contains a triangle. If there are two parts and the support is not a star, both parts have size at least two and it contains a four-cycle. Conversely a triangle admits a rank-two alternating weighting, as does a four-cycle by its bipartite rank-one weighting. Larger complete multipartite supports are also permitted; Section~\ref{sec:K4} gives the first example of their extra contribution.
+\end{proof}
+
+\section{What a linear summary retains}
+
+Let $T:\F_q^E\to\F_q^d$ be surjective and linear. Denote pushforward laws by $P_N^T,Q_N^T$. The reference for a summary is the actual pushforward $Q_N^T$; no independence assumption is made about its coordinates. Let
+\[
+ W_T=\im(T^{\mathsf T})\subseteq\F_q^E,\qquad
+ R_T=|\mathcal R(G,q)\cap W_T|.
+\]
+Define a function on the summary space by
+\begin{equation}\label{eq:projectedscore}
+ f_T(Ty)=\sum_{t\in\mathcal R(G,q)\cap W_T}\psi(-t\cdot y).
+\end{equation}
+Each character is constant on a fibre of $T$, so the definition is unambiguous.
+
+\begin{theorem}[Linear-summary information rule]\label{th:summary}
+Under \eqref{eq:Ncondition},
+\[
+ \left|\frac{P_N^T(z)}{Q_N^T(z)}-1-\frac{f_T(z)}N\right|
+ \le\frac{D(G,q)}{N^2}
+\]
+uniformly in $z$. If $R_T>0$, bound~\eqref{eq:chierror} holds for the summary with $R$ replaced by $R_T$, using the same $D(G,q)$. In particular, for fixed $G,q,T$,
+\[
+ N^2\chi^2(P_N^T\Vert Q_N^T)\longrightarrow R_T.
+\]
+\end{theorem}
+
+\begin{proof}
+Uniform measure gives equal mass to every fibre. Average \eqref{eq:uniformdensity} over a fibre. Orthogonality on $\ker T$ retains exactly the characters with frequencies in $W_T$, producing \eqref{eq:projectedscore}; the error cannot increase. The summary reference density relative to uniform is the fibre average of $h_Q$, so all bounds in \eqref{eq:hQ} remain valid. Repeat the division and second-moment argument of Theorem~\ref{th:likelihood}. Uniform orthogonality on the summary space gives $\E f_T^2=R_T$.
+\end{proof}
+
+This statement isolates the information loss without requiring reconstruction of the hidden vectors. It is a counting question about the intersection of a specified linear subspace with a rank-two family. The next section evaluates that count for all cycle parities.
+
+\section{Complete binary graphs and the cycle obstruction}
+
+Take $q=2$, $G=K_s$ and $s\ge3$. Regard an edge observation as a symmetric zero-diagonal binary matrix $Y$. Let
+\[
+ r(Y)=\dim\ker Y,\qquad z(Y)=\#\{i:\text{row }i\text{ of }Y\text{ is zero}\},
+ \qquad w(Y)=\#\{i<j:Y_{ij}=1\}.
+\]
+Thus $r(Y)$ denotes \emph{nullity}, not rank. Put $e_s=\binom s2$ and
+\begin{align}
+ R_s&=\frac{(2^s-1)(2^s-2)}6-s(2^{s-1}-1)+\binom s2,\label{eq:Rs}\\
+ C_s&=\frac{(2^{s-1}-1)(2^{s-1}-2)}6.\label{eq:Cs}
+\end{align}
+
+Every cycle parity is a sum of the triangle parities rooted at vertex $s$. Assemble those independent coordinates into an alternating $(s-1)\times(s-1)$ matrix
+\begin{equation}\label{eq:Z}
+ Z_{ij}=Y_{ij}+Y_{is}+Y_{js}\quad(1\le i<j<s),
+ \qquad Z_{ji}=Z_{ij},\quad Z_{ii}=0.
+\end{equation}
+The map $Y\mapsto Z$ is surjective: prescribe the entries among vertices $1,\dots,s-1$ and set the last row and column to zero.
+
+\begin{theorem}[Full and cycle scores]\label{th:clique}
+For $K_s$ the coefficient $R(G,2)$ equals $R_s$, and its first-order score is
+\begin{equation}\label{eq:fullscore}
+ f_s(Y)=\frac{2^{s+r(Y)}-3\cdot2^s+2}6
+        -2^{s-1}z(Y)+s+e_s-2w(Y).
+\end{equation}
+For the summary retaining all cycle parities, the coefficient of Theorem~\ref{th:summary} is $C_s$, and its score is
+\begin{equation}\label{eq:cyclescore}
+ g_s(Z)=\frac{2^{s-1+\dim\ker Z}-3\cdot2^{s-1}+2}6.
+\end{equation}
+Consequently $C_s/R_s\to1/4$ as $s\to\infty$.
+\end{theorem}
+
+\begin{proof}
+Every rank-two alternating matrix over $\F_2$ is $uv^{\mathsf T}+vu^{\mathsf T}$ for an independent pair $u,v$. Exactly $|\SL_2(\F_2)|=6$ ordered pairs give the same matrix. Indeed the column space determines the two-dimensional span, and changing a basis preserves the alternating matrix precisely when the determinant is one. Thus the number of rank-two matrices is
+\[
+ \qbinom s2=\frac{(2^s-1)(2^s-2)}6.
+\]
+There are $s(2^{s-1}-1)$ choices of a star center and a nonempty set of incident edges. Only the single-edge supports are counted twice, so the number of star matrices is $s(2^{s-1}-1)-e_s$. Their removal gives \eqref{eq:Rs}.
+
+To compute the score, first sum all rank-two characters. For any alternating $Y$ of nullity $r$, orthogonality gives
+\[
+ \sum_{u,v\in\F_2^s}(-1)^{u^{\mathsf T}Yv}=2^{s+r}.
+\]
+The dependent ordered pairs consist of $u=0$ with arbitrary $v$, and $u\ne0$ with $v\in\{0,u\}$. There are $3\cdot2^s-2$ such pairs; their phases are all one because $Y$ is alternating. Therefore the rank-two character sum is
+\begin{equation}\label{eq:Fscore}
+ F_s(Y)=\frac{2^{s+r(Y)}-3\cdot2^s+2}6.
+\end{equation}
+For a fixed star center $i$, the sum over all nonempty incident supports is $2^{s-1}\one_{\{\text{row }i=0\}}-1$. Correcting the single-edge double count, the sum over star frequencies is
+\[
+ 2^{s-1}z(Y)-s-\sum_{i<j}(-1)^{Y_{ij}}.
+\]
+Subtract this expression from \eqref{eq:Fscore}, and use $\sum_{i<j}(-1)^{Y_{ij}}=e_s-2w(Y)$, to obtain \eqref{eq:fullscore}.
+
+The dual subspace retained by all cycle parities is the binary cycle space. Its frequencies satisfy even degree at every vertex, equivalently
+\begin{equation}\label{eq:cyclecondition}
+ A_t\one=0.
+\end{equation}
+No nonempty star satisfies this condition because it has a leaf of degree one. Alternating forms satisfying \eqref{eq:cyclecondition} descend to the quotient $\F_2^s/\langle\one\rangle$, which has dimension $s-1$, and the rank is unchanged by this descent. The number of rank-two such forms is therefore $\qbinom{s-1}2=C_s$.
+
+For the score, let $H$ be the $s\times(s-1)$ matrix with columns $e_i+e_s$. In a rank-two factorization, condition~\eqref{eq:cyclecondition} forces $u,v\in\one^\perp$, so $u=Ha,v=Hb$ for independent $a,b$. The phase becomes
+\[
+ u^{\mathsf T}Yv=a^{\mathsf T}(H^{\mathsf T}YH)b,
+ \qquad H^{\mathsf T}YH=Z.
+\]
+Apply \eqref{eq:Fscore} in dimension $s-1$ to get \eqref{eq:cyclescore}. Finally $R_s\sim4^s/6$ and $C_s\sim4^{s-1}/6$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$s$ & Original bits $\binom s2$ & Cycle bits $\binom{s-1}2$ & $R_s$ & $C_s$\\
+\midrule
+3&3&1&1&1\\
+4&6&3&13&7\\
+5&10&6&90&35\\
+6&15&10&480&155\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[Computation and general fields]
+Both scores are computable in polynomial time per block. Gaussian elimination gives the nullity in $O(s^3)$ field operations; zero rows and edge weight need $O(s^2)$. Over a general field the full clique coefficient is
+\[
+ R(K_s,q)=\frac{(q^s-1)(q^s-q)}{q(q^2-1)}
+           -s(q^{s-1}-1)+\binom s2(q-1).
+\]
+The first term counts rank-two alternating matrices by independent pairs modulo $\SL_2(\F_q)$, and the other terms remove weighted stars. The cycle statements in this note are specifically binary.
+\end{remark}
+
+\section{Exact testing profiles and growing cliques}
+
+For two laws $P,Q$ on a finite space, write
+\[
+ \TV(P,Q)=\frac12\sum_y|P(y)-Q(y)|,
+ \qquad
+ \chi^2(P\Vert Q)=\E_Q\left(\frac PQ-1\right)^2.
+\]
+Under equal prior probabilities, the minimum testing error is $(1-\TV(P,Q))/2$. Let $\Phi$ denote the standard normal distribution function.
+
+\begin{lemma}[Many small likelihood increments]\label{lem:LAN}
+Let $P_n,Q_n$ be finite probability laws with $Q_n>0$. Put
+\[
+ u_n=P_n/Q_n-1,\quad v_n=\E_{Q_n}u_n^2,\quad
+ \delta_n=\norm{u_n}_\infty,\quad I_n=B_n v_n,
+\]
+where $B_n$ is a positive integer. Suppose $\delta_n\to0$. If $I_n\to\tau\in[0,\infty)$, then
+\begin{equation}\label{eq:profile}
+ \TV(P_n^{\otimes B_n},Q_n^{\otimes B_n})
+ \longrightarrow 2\Phi(\sqrt\tau/2)-1.
+\end{equation}
+For $\tau>0$, the log likelihood ratio converges to $\mathcal N(-\tau/2,\tau)$ under $Q_n^{\otimes B_n}$ and to $\mathcal N(\tau/2,\tau)$ under $P_n^{\otimes B_n}$. If $I_n\to\infty$, the total variation tends to one.
+\end{lemma}
+
+\begin{proof}
+The identity $\E_{Q_n}u_n=0$ is exact. For $|u|\le\delta<1/2$, Taylor's theorem gives
+\[
+ \log(1+u)=u-\tfrac12u^2+O(\delta u^2),\qquad
+ |\log(1+u)|\le2|u|.
+\]
+It follows that the one-block log likelihood has mean $-v_n/2+O(\delta_n v_n)$, variance $v_n+O(\delta_n v_n)$, and centered third absolute moment $O(\delta_n v_n)$ under $Q_n$. The squared mean is absorbed because $v_n\le\delta_n^2$. Weighting expectations by $1+u_n$ gives mean $+v_n/2+O(\delta_n v_n)$ and the same variance and third-moment bounds under $P_n$. For $0<\tau<\infty$, Lyapunov's triangular-array central limit theorem proves both normal limits.
+
+If $Z_n$ is the total log likelihood, then
+\[
+ \TV(P_n^{\otimes B_n},Q_n^{\otimes B_n})
+ =\E_{Q_n^{\otimes B_n}}(1-e^{Z_n})_+.
+\]
+The integrand is bounded and continuous. For $Z\sim\mathcal N(-\tau/2,\tau)$, direct integration gives $\E(1-e^Z)_+=2\Phi(\sqrt\tau/2)-1$. This proves \eqref{eq:profile} when $\tau>0$. If $I_n\to0$, use
+\[
+ 1+\chi^2(P_n^{\otimes B_n}\Vert Q_n^{\otimes B_n})
+ =(1+v_n)^{B_n}\le e^{I_n}
+\]
+and Cauchy--Schwarz.
+
+Finally Taylor's theorem for $\sqrt{1+u}$ and $\E_Q u=0$ imply
+\[
+ \E_Q\sqrt{1+u}\le1-\frac{\E_Q u^2}{8(1+\delta)^{3/2}}.
+\]
+The product Hellinger affinity is at most $\exp[-I_n/(8(1+\delta_n)^{3/2})]$. Since $1-\TV$ is bounded by this affinity, $I_n\to\infty$ proves the final assertion.
+\end{proof}
+
+\begin{theorem}[The growing-clique cycle loss]\label{th:growing}
+Let $s_n\ge3$ satisfy $s_n=o(\sqrt n)$, set $N_n=2^{2n}$, and take $B_n$ independent $K_{s_n}$ blocks. If
+\[
+ \frac{B_nR_{s_n}}{N_n^2}\longrightarrow\tau\in[0,\infty),
+\]
+the full experiment has limiting total variation $2\Phi(\sqrt\tau/2)-1$. If also $s_n\to\infty$, retaining all cycle parities in every block has limiting total variation
+\begin{equation}\label{eq:cycleprofile}
+ 2\Phi(\sqrt\tau/4)-1.
+\end{equation}
+The corresponding minimum equal-prior errors tend to $\Phi(-\sqrt\tau/2)$ and $\Phi(-\sqrt\tau/4)$. For a fixed clique size $s$, the cycle profile instead uses information $\tau C_s/R_s$.
+\end{theorem}
+
+\begin{proof}
+With $e_s=\binom s2$, the explicit constant of Theorem~\ref{th:likelihood} is
+\[
+ D_s=2^{e_s}(8e_s+2^{s+4}),\qquad
+ \log_2D_s=e_s+O(s+\log(s+1)).
+\]
+Thus $s=o(\sqrt n)$ gives $D_s=N_n^{o(1)}$. Also $R_s,C_s\ge1$ for $s\ge3$, and both are at most $N_n^{o(1)}$. Conditions~\eqref{eq:Ncondition} hold eventually. Equations~\eqref{eq:likelihood} and \eqref{eq:chierror}, including their summary versions, imply uniformly along the sequence
+\begin{align*}
+ \chi^2(P_n\Vert Q_n)&=\frac{R_{s_n}}{N_n^2}(1+o(1)),&
+ \norm{P_n/Q_n-1}_\infty&\longrightarrow0,\\
+ \chi^2(P_n^{\rm cyc}\Vert Q_n^{\rm cyc})&=
+        \frac{C_{s_n}}{N_n^2}(1+o(1)),&
+ \norm{P_n^{\rm cyc}/Q_n^{\rm cyc}-1}_\infty&\longrightarrow0.
+\end{align*}
+Apply Lemma~\ref{lem:LAN}; Theorem~\ref{th:clique} gives $C_{s_n}/R_{s_n}\to1/4$ when $s_n\to\infty$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/cycle_information.pdf}
+\caption{The number of retained cycle coordinates approaches the full number of edge coordinates, while the retained local testing coefficient approaches one quarter of the full coefficient. The Gaussian profiles translate that difference into optimal testing performance.}\label{fig:information}
+\end{figure}
+
+\begin{proposition}[An efficient asymptotically optimal score]\label{prop:scoretest}
+In Theorem~\ref{th:growing}, suppose $0<\tau<\infty$ and put
+\[
+ S_n=\frac1{N_n}\sum_{b=1}^{B_n}
+ \bigl(f_{s_n}(Y_b)-\E_{Q_n}f_{s_n}\bigr).
+\]
+If $I_n=B_n\chi^2(P_n\Vert Q_n)$, then
+\[
+ \log\frac{dP_n^{\otimes B_n}}{dQ_n^{\otimes B_n}}
+   =S_n-\frac{I_n}2+o_{Q_n}(1)=S_n-\frac{I_n}2+o_{P_n}(1).
+\]
+Hence the threshold $S_n>I_n/2$ is asymptotically optimal. The same assertion holds for the cycle score $g_s$, with its own information parameter.
+\end{proposition}
+
+\begin{proof}
+Write $u=f_s/N+r$ with $\norm r_\infty\le D_s/N^2$. Because $\E_Q u=0$, the difference between $u$ and $(f_s-\E_Qf_s)/N$ is $r-\E_Qr$ and has $L^2(Q)$ norm at most $2D_s/N^2$. The sum over $B_n$ blocks therefore has variance at most
+\[
+ \frac{4B_nD_s^2}{N^4}
+ =O\left(\frac{D_s^2}{R_sN^2}\right)=o(1).
+\]
+Under $P$, its accumulated mean is bounded by Cauchy--Schwarz by $O(\sqrt{I_n}\sqrt{B_nD_s^2/N^4})=o(1)$, and its variance also tends to zero because $1+u$ is uniformly bounded. Meanwhile $\sum_bu_b^2-I_n$ tends to zero under both laws, using $\norm{u}_\infty\to0$ and $I_n=O(1)$. The sum of Taylor remainders in $\log(1+u)$ is $o(1)$ under both laws. Combining the three estimates proves the assertion.
+\end{proof}
+
+\begin{remark}[Why centering matters]
+A bound $r=O(D_s/N^2)$ cannot simply be multiplied by $B_n$, because $B_n$ is of order $N^2/R_s$. The preceding argument uses exact mean zero and an $L^2$ estimate for the centered remainder. This is the step that makes the likelihood expansion valid over the full testing horizon.
+\end{remark}
+
+\begin{remark}[An explicit threshold and consistency]
+The test does not require an exact expectation or chi-square computation. Every frequency in either score has at least three edges, so
+\[
+ |\E_{Q_n}f_{s_n}|\le\frac{R_{s_n}}{(N_n-1)^3}.
+\]
+For $\widetilde S_n=N_n^{-1}\sum_b f_{s_n}(Y_b)$ and $\widetilde I_n=B_nR_{s_n}/N_n^2$, the raw-score threshold $\widetilde S_n>\widetilde I_n/2$ is asymptotically equivalent to the preceding threshold when $0<\tau<\infty$. Indeed $|\widetilde S_n-S_n|=O(\widetilde I_n/N_n^2)$ and $I_n/\widetilde I_n\to1$. It is also consistent whenever $\widetilde I_n\to\infty$ under the same growth condition. To see this, the likelihood expansion gives
+\[
+ \E_{P_n}f_{s_n}-\E_{Q_n}f_{s_n}
+   =\frac{R_{s_n}}{N_n}(1+o(1)),\qquad
+ \max\{\Var_{P_n}f_{s_n},\Var_{Q_n}f_{s_n}\}=O(R_{s_n}).
+\]
+Thus the two raw-score means are $o(\widetilde I_n)$ and $(1+o(1))\widetilde I_n$, while both variances are $O(\widetilde I_n)$; Chebyshev's inequality proves consistency. Replace $f_{s_n},R_{s_n}$ by $g_{s_n},C_{s_n}$ for the cycle test. Both implementations use only Gaussian elimination and the explicit coefficient formulas.
+\end{remark}
+
+The same block experiments can be realized as connected observation graphs. Attach successive cliques at single articulation vertices, and optionally add bridges. Conditional on a nonzero vector at an articulation vertex, the distribution of all labels inside a leaf block does not depend on that vector, by transitivity of $\Sp(2n,\F_q)$ on nonzero vectors. Removing leaf blocks proves that their edge-label vectors are exactly independent. This is the same factorization principle used for cacti in the source article.
+
+\section{Almost every independent coordinate, no asymptotic power}
+
+Keeping all cycles loses a constant fraction of information while losing only $s-1$ of the $\binom s2$ independent linear coordinates. A small additional reduction yields a complete testing separation.
+
+\begin{theorem}[Almost-all-coordinates compression separation]\label{th:separation}
+Let $s_n\to\infty$ with $s_n=o(\sqrt n)$, and choose integers $r_n\to\infty$ such that $r_n=o(s_n)$ and $1\le r_n\le s_n-2$. In each complete graph $K_{s_n}$ retain all cycle parities only on a fixed subclique of size
+\[
+ k_n=s_n-r_n+1.
+\]
+The summary is a surjective linear map with
+\[
+ d_n=\binom{s_n-r_n}{2},\qquad
+ \frac{d_n}{\binom{s_n}{2}}\longrightarrow1.
+\]
+Set $N_n=2^{2n}$, $J_n=C_{k_n}$ and
+\begin{equation}\label{eq:Bchoice}
+ B_n=\left\lfloor\frac{N_n^2}{\sqrt{R_{s_n}J_n}}\right\rfloor.
+\end{equation}
+For $B_n$ independent blocks, full observations satisfy
+\[
+ \TV(P_n^{\otimes B_n},Q_n^{\otimes B_n})\longrightarrow1,
+\]
+whereas the retained observations satisfy
+\[
+ \TV((P_n^T)^{\otimes B_n},(Q_n^T)^{\otimes B_n})\longrightarrow0.
+\]
+Thus the minimum equal-prior error tends to zero with full data and to $1/2$ with the summary.
+\end{theorem}
+
+\begin{proof}
+The triangle basis on the chosen subclique has $\binom{k_n-1}2=d_n$ independent coordinates. Its frequency subspace consists of cycle frequencies supported on that subclique. The rank-two nonstar count is exactly $C_{k_n}=J_n$, so Theorem~\ref{th:summary} applies with the full graph's uniform error constant.
+
+Since $r_n=o(s_n)$ and both tend to infinity,
+\[
+ \frac{J_n}{R_{s_n}}\sim4^{-r_n}.
+\]
+All constants are $N_n^{o(1)}$, as in Theorem~\ref{th:growing}. Therefore the floor in \eqref{eq:Bchoice} is negligible and
+\begin{align*}
+ B_n\chi^2(P_n\Vert Q_n)&\sim
+             \sqrt{R_{s_n}/J_n}\sim2^{r_n}\longrightarrow\infty,\\
+ B_n\chi^2(P_n^T\Vert Q_n^T)&\sim
+             \sqrt{J_n/R_{s_n}}\sim2^{-r_n}\longrightarrow0.
+\end{align*}
+The full and summary likelihood increments both tend uniformly to zero. The infinite-information and zero-information cases of Lemma~\ref{lem:LAN} give the two total-variation conclusions. Finally $r_n/s_n\to0$ gives the claimed coordinate ratio.
+\end{proof}
+
+For a completely explicit choice, take $s_n=\lfloor n^{1/3}\rfloor$ and $r_n=\lfloor\sqrt{s_n}\rfloor$ for all sufficiently large $n$. The theorem describes an explicit compression with this behavior. It does not assert that every compression discarding a small fraction of coordinates behaves the same way, or that no other compact statistic can retain the testing information. In fact Proposition~\ref{prop:scoretest} provides such a statistic. Restricting to a smaller subclique already causes an exponential information loss if all of that subclique's edges are retained; taking its cycle summary supplies an additional asymptotic factor of $1/4$. The complete loss in Theorem~\ref{th:separation} should therefore not be attributed solely to discarding noncycle parities.
+
+\section{A complete four-vertex example}\label{sec:K4}
+
+For $K_4$, the full coefficient is $R_4=13$. Its frequencies are the four triangles, the three squares and the six diamonds. The cycle coefficient is $C_4=7$, because a diamond's two degree-three vertices prevent its frequency from belonging to the cycle space. These six extra terms are orthogonal to all functions of the cycle parities under uniform edge labels.
+
+The exact Fourier law is particularly small. Use the edge order $(01,02,03,12,13,23)$. All $64$ frequencies are covered by Table~\ref{tab:K4fourier}; the forest count in the second row is listed for one, two and three edges.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrl}
+\toprule
+Frequency support & Number & $\widehat P_N(t)$\\
+\midrule
+Empty &1&$1$\\
+Forest with $j=1,2,3$ edges &$6,15,16$&$(-1/(N-1))^j$\\
+Triangle &4&$(N+1)/(N-1)^2$\\
+Triangle with a pendant edge &12&$-(N+1)/(N-1)^3$\\
+Square &3&$(N^2-N-1)/(N-1)^3$\\
+Diamond &6&$(N^2-2N-1)/(N-1)^3$\\
+$K_4$ &1&$-(3N+1)/(N-1)^3$\\
+\bottomrule
+\end{tabular}
+\caption{Every Fourier coefficient of the four-vertex experiment.}\label{tab:K4fourier}
+\end{table}
+
+The table follows by substituting the principal-submatrix ranks in \eqref{eq:fourier}. Inverse Walsh transformation gives the exact probabilities, with comparison
+\[
+ Q_N(y)=\frac{N^{w(y)}(N-2)^{6-w(y)}}{64(N-1)^6}.
+\]
+
+\begin{proposition}[Exact four-vertex distances]\label{prop:K4TV}
+For $n\ge2$, so $N=2^{2n}\ge16$,
+\begin{equation}\label{eq:K4TV}
+ \TV(P_N,Q_N)=
+ \frac{N^2(89N^3-381N^2+567N-284)}{64(N-1)^6}.
+\end{equation}
+For every $n\ge1$,
+\begin{equation}\label{eq:K4cycleTV}
+ \TV(P_N^{\rm cyc},Q_N^{\rm cyc})=
+ \frac{N^2(7N-10)}{8(N-1)^4}.
+\end{equation}
+At $n=1$, the full distance is $152/243$. In particular,
+\[
+ N\TV(P_N,Q_N)\to\frac{89}{64},\quad
+ N\TV(P_N^{\rm cyc},Q_N^{\rm cyc})\to\frac78,
+ \quad N^2\chi^2(P_N\Vert Q_N)\to13,
+ \quad N^2\chi^2(P_N^{\rm cyc}\Vert Q_N^{\rm cyc})\to7.
+\]
+\end{proposition}
+
+\begin{proof}
+For completeness, the difference $P_N(y)-Q_N(y)$ takes the nine values $N^2p(N)/[64(N-1)^6]$ shown in Table~\ref{tab:poly}. They follow directly from the $64$-term Walsh inversion of Table~\ref{tab:K4fourier}. This also supplies an exact finite certificate of the calculation.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rl}
+\toprule
+Number of outcomes & Polynomial $p(N)$\\
+\midrule
+1&$13N^3-69N^2+107N-52$\\
+6&$-(5N^3-31N^2+53N-28)$\\
+15&$N^3-9N^2+19N-12$\\
+4&$7N^3-21N^2+19N-4$\\
+16&$-(N^3-3N^2+5N-4)$\\
+12&$-(3N^3-11N^2+13N-4)$\\
+3&$5N^3-13N^2+11N-4$\\
+6&$3N^3-9N^2+11N-4$\\
+1&$-(7N^3-15N^2+13N-4)$\\
+\bottomrule
+\end{tabular}
+\caption{Exact difference probabilities for $K_4$.}\label{tab:poly}
+\end{table}
+For $N\ge16$, the signs are the displayed leading signs: substitute $N=16+x$ to obtain positive coefficients in every unsigned polynomial. Summing the positive differences gives \eqref{eq:K4TV}. At $N=4$, only the class of size $15$ switches sign; substituting with that correction gives $152/243$.
+
+For the cycle distance let $u,v,w\in\{\pm1\}$ be the signs of the three rooted triangle parities, and put
+\[
+ a=\frac{N+1}{(N-1)^2},\qquad
+ c=\frac{N^2-N-1}{(N-1)^3},\qquad b=-\frac1{N-1}.
+\]
+The exact summary probabilities are
+\begin{align*}
+ P_N^{\rm cyc}&=\tfrac18[1+a(u+v+w+uvw)+c(uv+uw+vw)],\\
+ Q_N^{\rm cyc}&=\tfrac18[1+b^3(u+v+w+uvw)+b^4(uv+uw+vw)].
+\end{align*}
+Now $a-b^3=N^2/(N-1)^3$ and $c-b^4=N^2(N-2)/(N-1)^4$. The only positive difference occurs at $u=v=w=1$; there it equals \eqref{eq:K4cycleTV}. The total-variation limits follow from the formulas, and the chi-square limits follow from Theorem~\ref{th:clique} and Theorem~\ref{th:summary}.
+\end{proof}
+
+If $B_n/N_n^2\to\tau$, the full and cycle experiments on four-vertex blocks therefore have information parameters $13\tau$ and $7\tau$. Their limiting optimal equal-prior errors are respectively $\Phi(-\sqrt{13\tau}/2)$ and $\Phi(-\sqrt{7\tau}/2)$. To reach the same nontrivial limiting error, the all-cycle summary requires $13/7$ times as many blocks in this example. For growing cliques the corresponding factor tends to four.
+
+\section{Verification, novelty boundary and remaining questions}\label{sec:status}
+
+All the mathematical conclusions above have complete finite or asymptotic proofs in this note. The accompanying standard-library Python program \texttt{code/verify\_graph\_rank.py} checks the exact Fourier formula against a separate direct enumeration of nonzero-vector assignments for $K_3$ at $N=4$, $K_4$ at $N=4$ and $N=16$, and $C_5$ at $N=4$: a total of $50{,}976$ assignments. It also checks every first-order score on $K_3,K_4,K_5$, the full and retained frequency counts, and the exact four-vertex distance formulas. Its output is \texttt{data/graph\_rank\_checks.json}. The finite checks support the algebra and catch normalization errors; the proofs establish the uniform statements.
+
+The separate program \texttt{code/verify\_odd\_field.py} independently checks $881$ Fourier coefficients over $\F_3$ and $\F_5$ against $18{,}432$ direct vector assignments. For a $4\times4$ alternating binary matrix with edge entries $a_{ij}$, its determinant is $(a_{01}a_{23}+a_{02}a_{13}+a_{03}a_{12})^2$. Since the rank is even, a nonzero such matrix has rank two exactly when this Pfaffian vanishes. This is the predicate encoded in the finite certificate \texttt{formal/K4Certificate.lean}, checked with Lean~4.35.0 using ordinary kernel reduction. It proves eleven finite assertions about the four-vertex frequency counts, score energies and orthogonality. It uses no \texttt{sorry} and no \texttt{native\_decide}. This certificate verifies the stated finite combinatorial encoding; the identification with alternating-matrix rank and all asymptotic arguments remain human proofs. The build record is \texttt{verification/lean\_kernel\_check.txt}.
+
+The repository comparison covered all $32$ section files of the current merged article and the locally extracted text of $54$ incoming packets at the pinned commit. Fourteen GRH-project archives were not inspected: twelve p-adic packets outside the selected direction and two packets whose binary contents exceeded the available retrieval route's limit. Two nearby packets deserve explicit distinction. \texttt{noisy\_pairings\_2026-11-28} studies information-theoretic recovery of an unknown alternating form from noisy scalar pairing queries. \texttt{euler\_packets\_and\_fourier\_forests} studies extrema of complex Hadamard sums on forests and related Euler-factor questions. Neither is the observation-law and cycle-summary experiment studied here. No matching rank-two information rule or all-cycle loss theorem was found in this bounded comparison. This statement does not certify worldwide publication priority.
+
+The results should be assessed as a proposed research contribution to finite-field dependence testing, not as a resolution of a named prominent conjecture. The proof has not been formalized completely in Lean. No successful fresh build of the repository's entire RH development is asserted or needed. The main general-graph constant is deliberately coarse, to keep uniformity elementary and checkable.
+
+Several sharper questions remain. First, can the range $s=o(\sqrt n)$ be extended toward the natural ambient-dimension boundary by replacing uniform Fourier bounds with rank-distribution estimates? Second, for graphs without triangles or squares the first-order term vanishes; an exact classification of the first nonzero higher-order term would extend the information rule. Third, among linear summaries of a prescribed dimension, which retain the most nonstar rank-two frequencies? Finally, nonlinear summaries can perform much better than the cycle map: the polynomial-time scores here already show that coordinate count alone is a poor guide to testing performance.
+
+\begin{thebibliography}{9}
+
+\bibitem{proveit}
+V.~Reshetnikov, \emph{ProveIt: Generalized Riemann Hypothesis project},
+\texttt{Article/sections/cmp.tex}, commit
+\texttt{22cb158b557d0da140ca73059e58aeb3e887f832}, accessed November 28, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/22cb158b557d0da140ca73059e58aeb3e887f832/Analysis/GeneralizedRiemannHypothesis/Article/sections/cmp.tex}.
+
+\bibitem{DG}
+P.~Delsarte and J.-M.~Goethals,
+\emph{Alternating bilinear forms over GF$(q)$},
+Journal of Combinatorial Theory, Series A \textbf{19} (1975), 26--50.
+\url{https://doi.org/10.1016/0097-3165(75)90090-4}.
+
+\bibitem{He}
+J.~He, \emph{Random walk on the symplectic forms over a finite field},
+Algebraic Combinatorics \textbf{3} (2020), no.~5, 1165--1181.
+\url{https://doi.org/10.5802/alco.131}.
+
+\bibitem{BBH}
+M.~Brennan, G.~Bresler and B.~Huang,
+\emph{De Finetti-style results for Wishart matrices: combinatorial structure and phase transitions},
+preprint, 2021, arXiv:2103.14011.
+\url{https://arxiv.org/abs/2103.14011}.
+
+\bibitem{DKS}
+M.~Ding, R.~King and T.~Schuster,
+\emph{Classical algorithms for sparse random Hamiltonians via free probability},
+preprint, November 24, 2026, arXiv:2611.33128v1, Appendix~B.2.
+\url{https://arxiv.org/abs/2611.33128v1}.
+
+\end{thebibliography}
+\end{document}

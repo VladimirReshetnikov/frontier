@@ -4,7 +4,7 @@
 
 Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
-**87 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md)
+**90 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md) · [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) · [Integral Gram determinant minima](gram-extrema/README.md)
 
 ## Convex geometry and motion
 
@@ -50,6 +50,17 @@ Start with the globe for almost-everywhere metric preservation or the bowl for s
 ### [Projection dimensions of self-similar measures](fractal-projections/README.md) (1)
 
 As the direction of projection varies, how many Hausdorff dimensions can the projected measure have? Under the one-dimensional entropy-rate premise, scalar self-similar measures have at most countably many projection dimensions, even with exact overlaps.
+
+
+## Lattices and integral geometry
+
+### [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) (1)
+
+Lattice-point counts of dilated polytopes connect to fractional perfect matchings in graphs. The face of coordinate sum two determines which coordinate subsets contribute.
+
+### [Integral Gram determinant minima](gram-extrema/README.md) (2)
+
+For a rank-two integer matrix, fixing the number of zero two-column minors constrains its possible Gram determinant. Dividing by the squared gcd of all minors removes a lattice scaling factor.
 
 ## Related topics
 

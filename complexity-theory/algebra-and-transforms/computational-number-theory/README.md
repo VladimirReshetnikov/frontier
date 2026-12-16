@@ -19,7 +19,7 @@ Compare deterministic factoring over the integers and finite fields. Integral Gr
 
 **Reading order.** Read the integral Gram results together for bounded excess and minimum length. The finite-field and lattice papers address separate computational models.
 
-Study numbers follow [Part V of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
+Study numbers follow [Parts V and VI of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
 
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
@@ -44,6 +44,21 @@ For imaginary quadratic class groups, follow the deterministic fifth-power estim
 | 279 | [Subexponential class numbers from a relation lattice](subexp_class_numbers_2026-12-02/README.md) | A lower bound on the subgroup of smooth forms identifies the unique class-number multiple in a short interval. This avoids assuming generation by small prime forms. | [PDF](subexp_class_numbers_2026-12-02/paper.pdf) · [TeX](subexp_class_numbers_2026-12-02/paper.tex) |
 | 280 | [Rank censuses for all subfields and twists](../../../number-theory/elliptic-ranks/rank_flag_census/README.md) | A compressed restriction graph counts rank-constrained field flags and inherited twists in polynomial time from succinct minimal-rank data. The arithmetic interpretation assumes the rank-pattern theorem. | [PDF](../../../number-theory/elliptic-ranks/rank_flag_census/paper.pdf) · [TeX](../../../number-theory/elliptic-ranks/rank_flag_census/paper.tex) |
 | 281 | [Simultaneous ranks and joint character counts](../../../number-theory/elliptic-ranks/simultaneous_multiquadratic_ranks/README.md) | Under the shared-cubic classification, bounds divisibility of simultaneous rank-zero counts and the number of rank vectors on index-two subfields. A Walsh computation counts all joint character patterns. | [PDF](../../../number-theory/elliptic-ranks/simultaneous_multiquadratic_ranks/simultaneous_multiquadratic_ranks.pdf) · [TeX](../../../number-theory/elliptic-ranks/simultaneous_multiquadratic_ranks/simultaneous_multiquadratic_ranks.tex) |
+
+## Additional studies in Part VI
+
+Compare conductor recovery from noisy magnitudes with sparse character mixtures. Both prime sampling results invoke Dirichlet GRH. The p-adic root test uses a short window of moments for fixed support.
+
+| Study | Problem | Where to start | Files |
+| --- | --- | --- | --- |
+| 304 | [Dirichlet characters from sparse magnitude samples](../../../number-theory/analytic/prime-recovery/dirichlet_magnitude_recovery/README.md) | Magnitudes on any nonconstant real polynomial schedule to the right of one identify a finite primitive Dirichlet packet despite constant calibration and finitely many Euler omissions. Under Dirichlet GRH, polylogarithmically many noisy readings suffice for a single character of bounded conductor. | [PDF](../../../number-theory/analytic/prime-recovery/dirichlet_magnitude_recovery/dirichlet_magnitude_recovery.pdf) · [TeX](../../../number-theory/analytic/prime-recovery/dirichlet_magnitude_recovery/dirichlet_magnitude_recovery.tex) |
+| 309 | [A short moment window for sparse p-adic root counts](../../../number-theory/local-fields/padic-geometric-roots/padic-short-moment-window/README.md) | At rational depth r above 1/(p−1), the exact geometric maximum for a given support uses a matrix whose size grows only logarithmically in the term count at fixed depth. A search over truncated reciprocal polynomials handles unrestricted supports. | [PDF](../../../number-theory/local-fields/padic-geometric-roots/padic-short-moment-window/report.pdf) · [TeX](../../../number-theory/local-fields/padic-geometric-roots/padic-short-moment-window/report.tex) |
+| 313 | [Sparse Dirichlet mixtures from nearly linear prime samples](../../../number-theory/analytic/prime-recovery/prime-sparse-recovery/README.md) | Under Dirichlet GRH, a mixture of k characters in a dictionary of size D admits stable recovery from order k log(eD) log²(2k) distinct prime samples for fixed accuracy. Exhaustive decoding approaches the sharp worst-case corruption fraction 1/(4k) for dictionaries with the subgroup obstruction. | [PDF](../../../number-theory/analytic/prime-recovery/prime-sparse-recovery/papers/prime_sparse_recovery.pdf) · [TeX](../../../number-theory/analytic/prime-recovery/prime-sparse-recovery/papers/prime_sparse_recovery.tex) · [Shared files](../../../source-manifests/bundles/symplectic_information_and_prime_recovery_2026-11-28/README.md) |
+
+## See also in other topics
+
+- [Beyond the Riemann hypothesis for Dirichlet L-functions](../../../number-theory/analytic/dirichlet-grh/beyond-dirichlet-grh/README.md) · [PDF](../../../number-theory/analytic/dirichlet-grh/beyond-dirichlet-grh/article.pdf) · [TeX](../../../number-theory/analytic/dirichlet-grh/beyond-dirichlet-grh/article.tex) · [Consequences of Dirichlet GRH](../../../number-theory/analytic/dirichlet-grh/README.md)
+
 
 ## Related topics
 

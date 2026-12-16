@@ -1,0 +1,546 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{microtype,booktabs,array,enumitem,xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+ pdftitle={Optimal noisy recovery from tensor and polynomial evaluations},
+ pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Noisy tensor and polynomial recovery}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\arank}{\operatorname{arank}}
+\newcommand{\prank}{\operatorname{prank}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt}
+\newcommand{\pin}{c47209b280d82973a0d818d093198b9e1a46f6fc}
+\newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/c47209b280d82973a0d818d093198b9e1a46f6fc/Analysis/GeneralizedRiemannHypothesis}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Optimal noisy recovery from\\[3pt] tensor and polynomial evaluations}\par
+\vspace{9pt}
+{\large Capacity, dispersion, a sharp logarithmic term,\\and the exact obstruction from periodic noise}\par
+\vspace{12pt}
+Research note prepared for Vladimir Reshetnikov\par
+November 28, 2026
+\end{center}
+
+\begin{abstract}
+An unknown multilinear form of any fixed order over a fixed finite field can be recovered from independent random product evaluations corrupted by fixed independent additive noise with the same optimal sample count, through a bounded additive remainder, as arbitrary adaptive field-valued noisy questions. The same statement holds for every polynomial function of a fixed bounded degree, in every characteristic, provided the noise law has no nonzero translation symmetry. If the message space has dimension $D$, the channel capacity is $C>0$, the information variance is $V>0$, and the prescribed error is $\varepsilon\in(0,1)$, the optimal count is
+\[
+ \frac{D}{C}+\sqrt{\frac{DV}{C^3}}\,\Phi^{-1}(1-\varepsilon)
+ -\frac{\log_q D}{2C}+O(1).
+\]
+The proof combines a finite likelihood bound with the published polynomial relation between analytic rank and partition rank. It keeps all exceptional tensors and polynomials. In the polynomial case, a finite-difference argument preserves the necessary counting estimate even when the characteristic is at most the degree. Periodic noise gives an exact impossibility result for polynomial evaluation, explaining the additional hypothesis. We prove a normal approximation for the ensemble, concentration of its error over designs, and an adaptive converse. The results extend two explicit unfinished directions in the inspected ProveIt reports: higher-order tensor measurements and noisy polynomial interpolation.
+\end{abstract}
+
+\noindent\textbf{Status.} This is a mathematical research contribution with a complete human-readable argument apart from the explicitly cited, published partition-rank theorem and standard Berry--Esseen inequality. The small finite instances are checked by exact programs. It is not a complete Lean formalization. The extension was not found in the bounded source comparison recorded with the archive; worldwide priority and field-wide breakthrough status are not established.
+
+\tableofcontents
+
+\section{The contribution and its source}
+
+The finite-field part of the supplied repository uses a useful dichotomy: a small exceptional collection of forms has substantial Fourier bias, while the other forms give nearly uniform constraints. The incoming report \emph{Noise-optimal recovery from random pairings} already transfers that dichotomy to noisy bilinear measurements, including the second- and third-order sample terms \cite{pairings}. The incoming \emph{Higher Schur universality} reports develop polynomial bias counting for noiseless interpolation, and explicitly leave noisy interpolation open \cite{schur}. The present note joins these two directions and proves the tensor and polynomial statements below.
+
+The comparison is pinned to the repository commit
+\begin{center}\small\texttt{c47209b280d82973a0d818d093198b9e1a46f6fc}.\end{center}
+We inspected the main article's source sections and materialized the TeX/Markdown contents of all 63 ZIP files in its incoming directory at that revision. The source inventory, exact paths, and hashes are included in \texttt{evidence/source\_comparison.json}. In particular, the bilinear result is prior work within this repository; its statement and likelihood mechanism are not claimed as new here.
+
+The genuinely additional work is to verify the likelihood hypotheses for arbitrary fixed-order tensors, to pass to arbitrary fixed-degree polynomial functions in small and large characteristic, and to isolate the precise noise-symmetry obstruction. This extends the range of the existing result substantially: the unknown is an arbitrary table with $n^d$ interactions or an arbitrary polynomial with $\asymp n^d$ coefficients. No restriction to low-rank targets or typical coefficients is imposed.
+
+All results here are unconditional mathematical statements. No RH, GRH, zero-distribution assertion, or unverified claim from the article is a hypothesis. The link to the supplied project is its finite-field Fourier method and its explicitly stated research directions.
+
+\subsection{Relation to published work}
+
+The information-theoretic first-, second-, and third-order terms themselves are classical \cite{ppv,tt}. Guruswami and Mosheiff prove that random punctures of sufficiently low-bias codes emulate random linear codes, including on additive stochastic channels \cite{gm}. Our full spaces have persistent high-bias members, such as a product of linear forms and constant polynomials. Thus a hypothesis requiring all nonzero members to have sufficiently small bias does not directly settle the full spaces arbitrarily close to capacity. We count and control the exceptional members instead of deleting them.
+
+The deep input is the polynomial bound on partition rank in terms of analytic rank, due independently to Mili\'cevi\'c and Janzer \cite{milicevic,janzer}. The finite-difference counting idea has already been developed in the repository's higher-power reports; we give a self-contained version tailored to the present full polynomial spaces. Recent tensor Reed--Muller constructions achieve capacity with efficient decoding in a different full-evaluation regime \cite{tensorRM}. We make no claim to be the first capacity theorem for tensor codes, and we do not obtain an efficient decoder.
+
+\section{Models and main statements}\label{sec:models}
+
+Fix a prime power $q$ and an integer $d\ge2$. A noise law $\nu$ on $\F_q$ is fixed as the dimension grows. Zero probabilities are allowed. Write
+\begin{align}
+ C&=1-H_q(\nu),& H_q(\nu)&=-\sum_{a\in\supp\nu}\nu(a)\log_q\nu(a),\label{eq:capacity}\\
+ J(a)&=\log_q(q\nu(a)),&V&=\Var_{Z\sim\nu}J(Z).\label{eq:variance}
+\end{align}
+Thus $\E J(Z)=C$. Unless otherwise specified, $C>0$, equivalently $\nu$ is not uniform on the whole field. All noise variables are independent of the known queries and of each other.
+
+\paragraph{Tensor evaluations.}
+Let $\cT_{n,d}$ be the space of $d$-linear forms on $(\F_q^n)^d$. Its dimension is $n^d$. The unknown $T$ belongs either to this full space or to a specified linear subspace $\cV_n\subseteq\cT_{n,d}$ with
+\begin{equation}\label{eq:dense}
+ D_n:=\dim_{\F_q}\cV_n\ge c n^d
+\end{equation}
+for some fixed $c>0$ and all sufficiently large $n$. For each query choose independent uniform vectors $X_{i,1},\ldots,X_{i,d}\in\F_q^n$ and observe
+\begin{equation}\label{eq:tensorobs}
+ Y_i=T(X_{i,1},\ldots,X_{i,d})+Z_i.
+\end{equation}
+All $d$ input vectors are revealed to the decoder. They are independent across queries. Any fixed nonuniform noise law is allowed in this model.
+
+\paragraph{Polynomial evaluations.}
+Let $\cP_{n,\le d}$ be the space of polynomial functions $f:\F_q^n\to\F_q$ whose unique reduced representative has total degree at most $d$. Reduced means that every individual exponent lies in $\{0,\ldots,q-1\}$. Its dimension is
+\begin{equation}\label{eq:polydim}
+ D_{n,d,q}=\#\{\alpha\in\{0,\ldots,q-1\}^n:|\alpha|\le d\}
+ =\binom nd+O_{q,d}(n^{d-1}).
+\end{equation}
+For uniform independent $X_i\in\F_q^n$, observe
+\begin{equation}\label{eq:polyobs}
+ Y_i=f(X_i)+Z_i.
+\end{equation}
+The unknown may also belong to any specified linear subspace of dimension at least $c n^d$. In the polynomial theorem require
+\begin{equation}\label{eq:aperiodic}
+ \Per(\nu):=\{a\in\F_q:\nu(z+a)=\nu(z)\text{ for every }z\}=\{0\}.
+\end{equation}
+For a prime field, every nonuniform noise law satisfies this condition. Over a nonprime field it is a real extra condition; \cref{sec:periodic} proves why it is needed for the full polynomial space.
+
+Both models are linear evaluation maps $A:\cV_n\to\F_q^m$. Maximum likelihood chooses a maximizer of $\nu^m(Y-Af)$ over $f\in\cV_n$, with uniform random tie-breaking. Write $e(A)$ for its error probability. As proved below, this error is the same for every true $f$, for each fixed design, including designs with a kernel.
+
+\begin{theorem}[Normal approximation and concentration over designs]\label{thm:normal}
+Use either model with the hypotheses just stated, and suppose $V>0$. For every fixed $0<c_1<c_2<\infty$, there is a constant $K$ such that, for all sufficiently large $n$ and $c_1D_n\le m\le c_2D_n$, putting
+\begin{equation}\label{eq:normalargument}
+ \tau_{n,m}=\frac{D_n-\tfrac12\log_q m-mC}{\sqrt{mV}},
+\end{equation}
+one has
+\begin{equation}\label{eq:normalL1}
+ \E_A\abs{e(A)-\Phi(\tau_{n,m})}\le\frac K{\sqrt m}.
+\end{equation}
+In particular the same normal approximation holds for ensemble-average error with error $O(m^{-1/2})$.
+
+For comparison, every procedure making exactly $m$ adaptive field-valued queries about a uniformly chosen message from $q^{D_n}$ possibilities, each response corrupted by fresh additive noise $\nu$, has average error at least
+\begin{equation}\label{eq:normalconverse}
+ \Phi(\tau_{n,m})-\frac K{\sqrt m}.
+\end{equation}
+These comparison queries may be arbitrary functions of the message and earlier noisy responses.
+\end{theorem}
+
+\begin{theorem}[Optimal sample count to a bounded remainder]\label{thm:cost}
+Fix $\varepsilon\in(0,1)$ and $V>0$. Let $m_{\rm eval}(n,\varepsilon)$ be the smallest length of a deterministic list of the allowed tensor or polynomial evaluation queries admitting error at most $\varepsilon$ for every message. Let $m_{\rm any}(n,\varepsilon)$ allow arbitrary adaptive field-valued queries, requiring only uniform-prior average error at most $\varepsilon$. Then, in either model,
+\begin{equation}\label{eq:main}
+ \boxed{\quad
+ m_*(n,\varepsilon)=\frac{D_n}{C}
+ +\sqrt{\frac{D_nV}{C^3}}\,\Phi^{-1}(1-\varepsilon)
+ -\frac{\log_q D_n}{2C}+O(1).\quad}
+\end{equation}
+The formula holds for both $m_*=m_{\rm eval}$ and $m_*=m_{\rm any}$. Its constants may depend on $q,d,\nu,c,\varepsilon$ and are uniform over the specified subspaces satisfying \eqref{eq:dense}. It is an existence and statistical optimality statement, with maximum-likelihood decoding.
+\end{theorem}
+
+\begin{corollary}[The sharp first-order threshold]\label{cor:capacity}
+For either model, if $m/D_n\to\lambda>1/C$, random evaluations recover every fixed message with error tending to zero, also in probability over designs. If $m/D_n\to\lambda<1/C$, every fixed-length strategy in the larger adaptive comparison class has uniform-prior success tending to zero. If $V>0$ and $(mC-D_n)/\sqrt{mV}\to z$, the random-design success probability converges in probability to $\Phi(z)$.
+\end{corollary}
+
+The subtraction of $\log_q D_n/(2C)$ is part of the claim. An unspecified $O(\log D_n)$ error would lose precisely this third-order conclusion. The bounded remainder in \eqref{eq:main} concerns optimal deterministic designs and ensemble achievability. It does not assert that every typical individual design has the same bounded sample overhead.
+
+\section{A finite decoding argument}\label{sec:finite}
+
+We first isolate a reusable finite result. Let $\cV$ be a $D$-dimensional space of $\F_q$-valued functions on a finite sampling space $\Omega$. The sample $X$ has a specified distribution. Define
+\begin{equation}\label{eq:overlap}
+ B_\nu(a)=\sum_{z\in\F_q}\sqrt{\nu(z)\nu(z-a)},\qquad
+ r(f)=\E_X B_\nu(f(X)).
+\end{equation}
+Let $\mathcal E\subseteq\cV\setminus\{0\}$ be exceptional differences, and suppose that every other nonzero $f$ has
+\begin{equation}\label{eq:domsingle}
+ \PP\{f(X)=a\}\le q^{-1}(1+(q-1)\eta)\quad(a\in\F_q).
+\end{equation}
+Set
+\begin{align}
+ L_m&=\sum_{f\in\mathcal E}r(f)^m,& M&=q^D-1-|\mathcal E|,
+ &K_m&=(1+(q-1)\eta)^m,\label{eq:LMK}\\
+ I_m(z)&=\log_q(q^m\nu^m(z)),&&
+ U_m(z)=q^{-m}\#\{w:\nu^m(w)\ge\nu^m(z)\}.\label{eq:information}
+\end{align}
+Expressions involving $I_m(z)$ are only evaluated at noise vectors of positive probability.
+
+\begin{lemma}[Translation and likelihood]\label{lem:likelihood}
+For each fixed design, maximum likelihood with uniform ties has equal error for all messages. Averaging over independent queries and noise, a fixed nonzero difference $f$ defeats or ties the truth with probability at most $r(f)^m$.
+\end{lemma}
+\begin{proof}
+If the true message is $g$, the candidate $g+f$ has likelihood $\nu^m(Z-Af)$. Translating candidates by $g$ preserves the set of maximizers and the uniform tie rule. This proves the first claim.
+
+For a fixed shift vector $a$, the indicator of $\nu^m(Z-a)\ge\nu^m(Z)$ is bounded by the square root of the likelihood ratio. Its expectation is at most $\prod_iB_\nu(a_i)$. Actual noise has positive mass, so division by a zero mass is unnecessary; terms outside the support contribute zero. Averaging independent $a_i=f(X_i)$ proves the bound.
+\end{proof}
+
+\begin{proposition}[Finite upper and lower bounds]\label{prop:finite}
+For the random-evaluation ensemble,
+\begin{equation}\label{eq:finiteupper}
+ \E_Ae(A)\le L_m+\E_Z\min\{1,MK_mU_m(Z)\}.
+\end{equation}
+In particular, for $\gamma>0$,
+\begin{equation}\label{eq:coarseupper}
+ \E_Ae(A)\le L_m+\PP\{I_m\le D+\gamma\}+K_mq^{-\gamma}.
+\end{equation}
+Every fixed-length adaptive strategy with $q^D$ possible messages satisfies
+\begin{equation}\label{eq:finiteconverse}
+ e_{\rm any}\ge\PP\{I_m\le D-\gamma\}-q^{-\gamma}.
+\end{equation}
+Upper bounds can be clipped at one and lower bounds at zero.
+\end{proposition}
+\begin{proof}
+The exceptional competitors cost at most $L_m$ by \cref{lem:likelihood} and a union bound. For a nonexceptional competitor the vector of evaluations is pointwise at most $q^{-m}K_m$ by independence of queries and \eqref{eq:domsingle}. Conditional on $Z=z$, the set of shifts causing a likelihood at least that of the truth is in bijection with the set counted in $U_m(z)$. Union bound over $M$ competitors and clip the probability at one. This gives \eqref{eq:finiteupper}, with no independence assumption between competitors. Since every accepted $w$ has mass at least $\nu^m(z)$, one has $U_m(z)\le q^{-I_m(z)}$. Splitting at $I_m=D+\gamma$ proves \eqref{eq:coarseupper}.
+
+For the converse, condition on all independent randomness in the strategy. Under message $g$ the probability of a transcript $y$ is
+\[
+ P_g(y)=\prod_{i=1}^m\nu\bigl(y_i-f_i(g,y_1,\ldots,y_{i-1})\bigr).
+\]
+Its actual residuals are the independent noise variables. Therefore $\log_q(q^mP_g(Y))$ has exactly the law of $I_m$ even under adaptive queries. Let $d_g(y)$ be the decoder's probability of outputting $g$; $\sum_gd_g(y)\le1$. The correct-decoding mass on $q^mP_g(y)\le q^{D-\gamma}$, averaged over uniform messages, is at most
+\[
+ q^{-D}\sum_y\sum_g q^{D-\gamma-m}d_g(y)\le q^{-\gamma}.
+\]
+The low-likelihood event has probability $\PP(I_m\le D-\gamma)$, proving \eqref{eq:finiteconverse}. Average over the strategy's independent randomness to finish. The number of noisy responses is fixed; this argument does not impose the same bound on variable stopping times.
+\end{proof}
+
+\subsection{Fourier bias supplies pointwise domination}
+Fix a nontrivial additive character $\psi:\F_q\to\C^\times$, and set
+\begin{equation}\label{eq:biasmax}
+ b(f)=\max_{a\in\F_q^\times}\abs{\E_X\psi(af(X))}.
+\end{equation}
+The characters $\psi(a\,\cdot)$, $a\in\F_q$, are all additive characters. Orthogonality gives
+\begin{equation}\label{eq:fourierlaw}
+ \PP(f(X)=z)=\frac1q\sum_{a\in\F_q}\E\psi(af(X))\psi(-az).
+\end{equation}
+Consequently $b(f)\le\eta$ implies \eqref{eq:domsingle}. Complex-valued biases cause no difficulty: the triangle inequality bounds the $q-1$ nontrivial Fourier terms.
+
+\section{Exceptional tensor counts}\label{sec:tensors}
+
+For a $d$-linear form $T$, conditioning on its first $d-1$ inputs shows that
+\begin{equation}\label{eq:tensormixture}
+ \mathcal L(T(X_1,\ldots,X_d))
+ =\beta(T)\delta_0+(1-\beta(T))\Unif(\F_q),
+\end{equation}
+where
+\[
+ \beta(T)=\PP\{T(X_1,\ldots,X_{d-1},\,\cdot\,)=0\}.
+\]
+In particular every nontrivial Fourier coefficient equals the same nonnegative real number $\beta(T)$; it is independent of the chosen nontrivial character. Define $\arank(T)=-\log_q\beta(T)$, with $\arank(0)=0$.
+
+\begin{lemma}[A gap uniform over nonzero tensors]\label{lem:tensorgap}
+For every nonzero $T$,
+\begin{equation}\label{eq:betamax}
+ \beta(T)\le\beta_*:=1-(1-q^{-1})^{d-1}<1.
+\end{equation}
+Equality is attained by a nonzero product of $d$ linear forms. With
+\begin{equation}\label{eq:rhoT}
+ b_\nu=\frac1q\left(\sum_z\sqrt{\nu(z)}\right)^2,
+ \qquad \rho_T=\beta_*+(1-\beta_*)b_\nu,
+\end{equation}
+one has $r(T)\le\rho_T<1$ for every nonzero tensor and every nonuniform noise law.
+\end{lemma}
+\begin{proof}
+A nonzero vector-valued multilinear map of $k$ uniform vector inputs is nonzero with probability at least $(1-q^{-1})^k$. For the induction, choose a scalar component and fix a value of the last argument so that the resulting $(k-1)$-linear map is nonzero. On the event that this component is nonzero, the last-variable map is a nonzero linear map; its kernel occupies at most $q^{-1}$ of its domain. This proves the induction, starting from the same kernel fact for $k=1$. Apply it to the contraction map in the definition of $\beta(T)$. A product of nonzero linear forms attains equality because its first $d-1$ scalar factors must all be nonzero.
+
+One has $B_\nu(0)=1$ and $q^{-1}\sum_aB_\nu(a)=b_\nu$. Thus \eqref{eq:tensormixture} gives $r(T)=\beta(T)+(1-\beta(T))b_\nu$. Cauchy--Schwarz gives $b_\nu<1$ unless $\nu$ is uniform on all $\F_q$. This proves the final claims, including noise with a nontrivial period.
+\end{proof}
+
+\begin{definition}[Partition rank]
+A $d$-linear form has partition rank at most $s$ if it is a sum of $s$ expressions
+\[
+ A((x_i)_{i\in I})B((x_i)_{i\notin I}),
+ \qquad\varnothing\ne I\subsetneq\{1,\ldots,d\},
+\]
+with $A,B$ multilinear on their respective arguments. The split may vary among terms.
+\end{definition}
+
+\begin{theorem}[Published inverse theorem]\label{thm:inverse}
+For fixed $d,q$ there are constants $a\ge1$ and $b\ge1$ such that every $d$-linear form satisfies
+\begin{equation}\label{eq:inverse}
+ \prank(T)\le a\bigl(\arank(T)^b+1\bigr).
+\end{equation}
+\end{theorem}
+This is the external input from Mili\'cevi\'c \cite[Theorem 3]{milicevic}; Janzer's independently proved theorem also suffices \cite{janzer}. We only need the fixed-field, fixed-order polynomial bound. No newer or stronger rank estimate is required.
+
+\begin{lemma}[Counting tensors of noticeable bias]\label{lem:tensorcount}
+Let $R>0$, $s(R)=\lceil a(R^b+1)\rceil$ and $h_d=2^{d-1}-1$. Then
+\begin{equation}\label{eq:tensorcount}
+ \#\{T\in\cT_{n,d}:\beta(T)>q^{-R}\}
+ \le\left[h_dq^{\,n+n^{d-1}}\right]^{s(R)}.
+\end{equation}
+The same upper bound holds within every linear subspace.
+\end{lemma}
+\begin{proof}
+Such a tensor has partition rank at most $s(R)$. There are $h_d$ unordered nontrivial splits. For a split with part sizes $j,d-j$, the two coefficient spaces have dimensions $n^j$ and $n^{d-j}$, whose sum is at most $n+n^{d-1}$. Thus one partition-rank-one term has at most $h_dq^{n+n^{d-1}}$ representations. Pad a shorter representation with zero terms to length $s(R)$ and count all ordered representations. Overcounting and nonuniqueness can only enlarge the upper bound.
+\end{proof}
+
+For $m=\Theta(D_n)$, $D_n\ge c n^d$, take
+\begin{equation}\label{eq:cutoff}
+ R=3\log_q m,\qquad\eta=q^{-R}=m^{-3}.
+\end{equation}
+Then \eqref{eq:tensorcount} has logarithm $O(n^{d-1}(\log n)^b)=o(D_n)$. Together with \cref{lem:tensorgap}, this gives
+\begin{equation}\label{eq:smallremainders}
+ L_m\le\exp(-\kappa m),\qquad K_m=1+O_q(m^{-2})
+\end{equation}
+for some $\kappa>0$ and all sufficiently large $n$, uniformly for $m/D_n$ in a fixed compact subinterval of $(0,\infty)$. This is the required tensor extension of the bilinear rank separation.
+
+\section{Polynomial functions in every characteristic}\label{sec:polynomials}
+
+There are two separate issues: a nonzero polynomial must be detectably nonzero, and polynomials with noticeable additive-character bias must be sufficiently few. Neither issue requires dividing by $d!$.
+
+\begin{lemma}[Reduced representatives and a support bound]\label{lem:support}
+Distinct reduced polynomials represent distinct functions on $\F_q^n$. Every nonzero reduced polynomial of total degree at most $d$ satisfies
+\begin{equation}\label{eq:support}
+ \PP_X(f(X)\ne0)\ge q^{-d}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on the number of variables, viewing a reduced polynomial as a univariate polynomial of degree $j<q$ with reduced coefficients in the other variables. If its leading coefficient is nonzero as a function, a nonzero univariate specialization has at most $j$ roots. This proves uniqueness by induction.
+
+For the support estimate use induction on the number of variables occurring. If $j\ge1$ is the highest exponent of a selected variable, its leading coefficient has degree at most $d-j$ and is nonzero on at least a fraction $q^{-(d-j)}$ of the remaining inputs. For each such input the polynomial is nonzero at at least $q-j$ values. Since $(q-j)/q\ge q^{-j}$ for $1\le j<q$, the product is at least $q^{-d}$. A nonzero constant has support one.
+\end{proof}
+
+\begin{lemma}[Noise aperiodicity gives a likelihood gap]\label{lem:polygap}
+If \eqref{eq:aperiodic} holds, then
+\[
+ b^*:=\max_{a\ne0}B_\nu(a)<1,
+ \qquad r(f)\le\rho_P:=1-q^{-d}(1-b^*)<1
+\]
+for every nonzero polynomial in $\cP_{n,\le d}$.
+\end{lemma}
+\begin{proof}
+Each $B_\nu(a)$ is an inner product of two unit vectors consisting of nonnegative square roots of probabilities. Equality in Cauchy--Schwarz holds exactly when $\nu(z)=\nu(z-a)$ for all $z$. Thus $B_\nu(a)<1$ for $a\ne0$ under aperiodicity. Average $B_\nu(f(X))$ and use \cref{lem:support}.
+\end{proof}
+
+For $f\in\cP_{n,\le d}$ define its top finite difference by
+\begin{equation}\label{eq:derivative}
+ T_f(h_1,\ldots,h_d)=
+ \sum_{S\subseteq[d]}(-1)^{d-|S|}f\left(\sum_{i\in S}h_i\right).
+\end{equation}
+
+\begin{lemma}[A top tensor with small fibers]\label{lem:derivative}
+The map $T_f$ is $\F_q$-multilinear, and the same $d$-fold difference with any base point $x$ is independent of $x$ and equals \eqref{eq:derivative}. For distinct coordinate indices $i_1,\ldots,i_d$,
+\begin{equation}\label{eq:squarefree}
+ T_f(e_{i_1},\ldots,e_{i_d})
+ =[X_{i_1}\cdots X_{i_d}]f.
+\end{equation}
+Consequently every fiber of the linear map $f\mapsto T_f$ has cardinality at most
+\begin{equation}\label{eq:fibers}
+ q^{D_{n,d,q}-\binom nd}=q^{O_{q,d}(n^{d-1})}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the formal polynomial $f(x+\sum_{i\in S}h_i)$ and apply inclusion--exclusion. Every surviving monomial contains at least one variable from each of the $d$ increment slots. The total degree is at most $d$, so it has degree exactly one in each slot and contains no base-point variable. This proves multilinearity over $\F_q$, not merely over its prime field.
+
+Evaluating on distinct coordinate directions kills every monomial missing one of these coordinates. The only possible surviving monomial of degree at most $d$ is their product, and its coefficient in the alternating difference is one. This proves \eqref{eq:squarefree}. It supplies $\binom nd$ independent coefficient readings, hence the kernel of $f\mapsto T_f$ has dimension at most $D_{n,d,q}-\binom nd$. Every monomial other than a squarefree degree-$d$ monomial has at most $d-1$ distinct variables, and there are $O_{q,d}(n^{d-1})$ such monomials. This also proves the asymptotic in \eqref{eq:polydim}.
+\end{proof}
+
+\begin{remark}[The small-characteristic issue]
+For example, a term $X_i^p$ in characteristic $p$ can disappear from the top difference. Injectivity of $f\mapsto T_f$ would therefore be false. The proof only needs its fibers to have $q^{O(n^{d-1})}$ elements, which follows from the squarefree readings. In \eqref{eq:squarefree} there is no factorial to invert.
+\end{remark}
+
+\begin{lemma}[Bias bounds the analytic rank of the top tensor]\label{lem:polybiastensor}
+For every nonzero $a\in\F_q$,
+\begin{equation}\label{eq:gowers}
+ \abs{\E_X\psi(af(X))}^{2^d}\le\beta(T_f).
+\end{equation}
+Thus $b(f)>q^{-R}$ implies $\arank(T_f)<2^dR$.
+\end{lemma}
+\begin{proof}
+On the finite additive group $\F_q^n$, repeated Cauchy--Schwarz, or equivalently monotonicity of the Gowers uniformity norms, gives for a unit-modulus function $g$
+\[
+ |\E g|^{2^d}\le
+ \E_{x,h_1,\ldots,h_d}
+ \prod_{S\subseteq[d]}\mathcal C^{|S|}
+ g\left(x+\sum_{i\in S}h_i\right),
+\]
+where $\mathcal C$ is complex conjugation. This is obtained by translation averaging followed by Cauchy--Schwarz in one new difference variable at each step. For $g=\psi\circ(af)$ the product is $\psi(\pm aT_f(h_1,\ldots,h_d))$, by \cref{lem:derivative}. Its mean equals the nonnegative number $\beta(T_f)$, by \eqref{eq:tensormixture}; multiplying a tensor by a nonzero field scalar does not change this number. Taking logarithms proves the second claim.
+\end{proof}
+
+\begin{proposition}[Few biased polynomials]\label{prop:polycount}
+For $R>0$,
+\begin{equation}\label{eq:polycount}
+ \#\{f\in\cP_{n,\le d}:b(f)>q^{-R}\}
+ \le q^{D_{n,d,q}-\binom nd}
+ \left[h_dq^{\,n+n^{d-1}}\right]^{s(2^dR)}.
+\end{equation}
+For $R=3\log_qm$ and $m=\Theta(D_n)$ with $D_n\ge cn^d$, the logarithm of this upper bound is $o(D_n)$. Together with \cref{lem:polygap}, it yields \eqref{eq:smallremainders} for polynomial evaluations.
+\end{proposition}
+\begin{proof}
+Use \cref{lem:polybiastensor} to restrict the possible top tensors, \cref{lem:tensorcount} to count them, and \cref{lem:derivative} to count each fiber. This overcounts tensors not arising as derivatives, which is harmless. The logarithm is $O(n^{d-1}(1+R)^b)$ with constants depending on fixed $q,d$. At logarithmic $R$ it is $o(n^d)$; multiplying the exceptional count by $\rho_P^m$ proves the exponential bound on $L_m$.
+\end{proof}
+
+\section{The Gaussian and logarithmic terms}\label{sec:third}
+
+All remaining steps apply to both models and use only \cref{prop:finite} and \eqref{eq:smallremainders}. We give them explicitly to preserve the bounded remainder.
+
+\begin{lemma}[Concentration on short intervals]\label{lem:BE}
+If $V>0$, uniformly in real $t$,
+\[
+ \PP\left(\frac{I_m-mC}{\sqrt{mV}}\le t\right)
+ =\Phi(t)+O_\nu(m^{-1/2}).
+\]
+There is a constant $B$ such that every interval of length at most one, with any endpoint convention, has $I_m$-probability at most $B/\sqrt m$.
+\end{lemma}
+\begin{proof}
+$I_m$ is a sum of independent copies of the finite-support random variable $J(Z)$, with variance $V>0$ and a finite third centered absolute moment. Berry--Esseen gives the first statement. A normal interval of unscaled length one has probability at most $(2\pi mV)^{-1/2}$; the two distribution-function errors and one-sided endpoint limits prove the second. This also covers lattice distributions and noise with zero entries.
+\end{proof}
+
+\begin{lemma}[A square-root gain in competitor volume]\label{lem:volgain}
+For $V>0$ there is a constant $B_1$ such that
+\begin{align}
+ U_m(z)&\le B_1m^{-1/2}q^{-I_m(z)},\label{eq:volgain}\\
+ \E\min\{1,q^{a-I_m}\}&\le\PP(I_m\le a)+B_1m^{-1/2}
+ \quad(a\in\R).\label{eq:smooth}
+\end{align}
+Changing the threshold $a$ by a bounded amount changes the right-hand distribution function by $O(m^{-1/2})$.
+\end{lemma}
+\begin{proof}
+If $Z'$ is an independent noise vector and $t=I_m(z)$, exact change of measure gives
+\[
+ U_m(z)=\E\bigl[q^{-I_m(Z')}\ind_{I_m(Z')\ge t}\bigr].
+\]
+Indeed each accepted positive-mass word contributes $\nu^m(w)q^{-I_m(w)}=q^{-m}$. Partition $[t,\infty)$ into intervals $[t+j,t+j+1)$ and use \cref{lem:BE}; summing $q^{-j}$ gives \eqref{eq:volgain} with $B_1=B/(1-q^{-1})$. For \eqref{eq:smooth}, the integrand is one below $a$. Partition the remaining range into $(a+j,a+j+1]$, use the same concentration bound, and sum the geometric weights. Covering a bounded interval by finitely many unit intervals proves the last claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:normal}]
+Set the bias cutoff as in \eqref{eq:cutoff}. Both models satisfy \eqref{eq:smallremainders}. By \eqref{eq:finiteupper}, $M\le q^{D_n}$, and \eqref{eq:volgain},
+\[
+ \E_Ae(A)\le e^{-\kappa m}
+ +\E\min\{1,B_1K_m m^{-1/2}q^{D_n-I_m}\}.
+\]
+Apply \eqref{eq:smooth} at
+$a_m=D_n-\tfrac12\log_qm+\log_q(B_1K_m)$. The last term in $a_m$ is bounded, so \cref{lem:volgain,lem:BE} give
+\begin{equation}\label{eq:ensembleup}
+ \E_Ae(A)\le\Phi(\tau_{n,m})+O(m^{-1/2}).
+\end{equation}
+For every adaptive strategy choose $\gamma=\tfrac12\log_qm$ in \eqref{eq:finiteconverse}. The subtracted error is $m^{-1/2}$; Berry--Esseen proves \eqref{eq:normalconverse}. In particular, for every fixed design,
+$e(A)\ge\Phi(\tau_{n,m})-K_0/\sqrt m$. Combining this pointwise lower bound with \eqref{eq:ensembleup}, and writing the absolute value in terms of its positive and negative parts, gives
+\[
+ \E_A|e(A)-\Phi(\tau_{n,m})|\le 3K_0'/\sqrt m
+\]
+for a suitable constant. This proves the stronger assertion \eqref{eq:normalL1}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cost}]
+Put $z_\varepsilon=\Phi^{-1}(1-\varepsilon)$. Taking $m=D_n/C\pm M\sqrt{D_n}$ with a sufficiently large fixed $M$ brackets the target error by the normal bounds, so the optimum is first localized to $D_n/C+O(\sqrt{D_n})$. Near the target error the normal density is strictly positive. Moving $m$ by a sufficiently large fixed constant changes $\Phi(\tau_{n,m})$ by a constant multiple of $m^{-1/2}$, which dominates the remainder in \cref{thm:normal}. Thus the optimum is characterized, to a bounded additive remainder, by
+\begin{equation}\label{eq:invert}
+ D_n=mC-\sqrt{mV}\,z_\varepsilon+\tfrac12\log_qm+O(1).
+\end{equation}
+For the upper bound, the ensemble mean falls below $\varepsilon$ after the positive constant shift, so some deterministic design has error at most $\varepsilon$. Its error is equal for all messages by \cref{lem:likelihood}. For the lower bound, the negative constant shift is excluded for every adaptive procedure by the uniform-prior converse. Monotonicity under discarding extra observations extends this exclusion below the local window.
+
+First \eqref{eq:invert} gives $m=D_n/C+O(\sqrt{D_n})$. Expanding the square root one step further and using $\log_qm=\log_qD_n-\log_qC+o(1)$ gives exactly \eqref{eq:main}. The next square-root term is bounded; integer rounding is also absorbed by $O(1)$. Since $m_{\rm any}\le m_{\rm eval}$, the same lower and upper expansion controls both.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:capacity}]
+For a fixed positive rate gap choose $\gamma$ proportional to $D_n$ in \eqref{eq:coarseupper} or \eqref{eq:finiteconverse}. The law of large numbers for $I_m/m$ gives the two thresholds. If $m/D_n\to0$, the elementary count of $q^m$ possible transcripts gives success at most $q^{m-D_n}$. The design statement follows from Markov's inequality. In the Gaussian window, \eqref{eq:normalL1} gives the claimed convergence because the logarithmic term divided by $\sqrt m$ vanishes.
+\end{proof}
+
+\subsection{Noise with zero information variance}
+If $V=0$ and $C>0$, the law $\nu$ is uniform on its positive support, of some size $s<q$. Then $I_m=mC$ deterministically and $U_m(Z)=q^{-mC}$. The same finite upper bound gives error at most
+$L_m+K_mq^{D_n-mC}$. The adaptive converse implies success at most $\min(1,q^{mC-D_n})$: each message has transcript atoms bounded by $s^{-m}$ and there are $q^m$ transcripts. Consequently, whenever the relevant model hypotheses hold,
+\begin{equation}\label{eq:zeroV}
+ m_*(n,\varepsilon)=D_n/C+O(1).
+\end{equation}
+There is no asserted Gaussian or logarithmic term in this case. If $C=0$, every response is uniform independently of the message; success under a uniform prior is exactly at most $q^{-D_n}$, regardless of the number of queries.
+
+\section{The obstruction from periodic noise}\label{sec:periodic}
+
+\begin{proposition}[An exact polynomial indistinguishability bound]\label{prop:period}
+Let $K=\Per(\nu)$. In the full polynomial evaluation model, any strategy using any fixed number of possibly adaptive point evaluations has uniform-prior success at most $1/|K|$. This holds even if the query locations are chosen adaptively and independently randomized. In particular, when $K\ne\{0\}$, error below $1-1/|K|$ cannot be guaranteed uniformly over all polynomials by point evaluations.
+\end{proposition}
+\begin{proof}
+$K$ is an additive subgroup. For every $a\in K$ and every point $x$, the observations from $f(x)$ and $f(x)+a$ have the same law. Conditional on any past transcript, an adaptive strategy chooses the same next query distribution under these two hypotheses, and the next-response laws remain identical. Induction gives identical full transcript laws for the polynomials $f+a$, $a\in K$.
+
+Addition of constants acts freely on the full polynomial space, partitioning it into classes of size $|K|$. Given a class, all its members have equal prior and identical data laws. Any decoder can have average success at most $1/|K|$ within that class; averaging over classes proves the result.
+\end{proof}
+
+This obstruction applies to polynomial \emph{point evaluations}. It does not apply to arbitrary functions of the unknown message, which form the larger comparison class in \cref{thm:normal}. Over $\F_4$ with noise uniform on the additive subgroup $\{0,1\}$, for example, $C=1/2>0$, yet every polynomial and its translate by $1$ are indistinguishable from all point evaluations. Over a prime field every nonzero additive period generates the whole additive group, so a nonuniform law is automatically aperiodic.
+
+Tensors behave differently for a concrete reason: a nonzero multilinear difference has, with uniformly positive probability, a uniform field-valued output. Its overlap with the noise is therefore strictly below one for every nonuniform law, even a periodic one. This explains why the tensor theorem needs only $C>0$.
+
+\section{Consequences, examples, and scope}\label{sec:consequences}
+
+\subsection{Noisy recovery of arbitrary multipartite hypergraphs}
+Over $\F_2$, an arbitrary $d$-partite $d$-uniform hypergraph with $n$ vertices in each class is a tensor with $D=n^d$ bits. A product query independently selects one random subset in each class and returns the parity of the hyperedges in their Cartesian product. If that bit is independently flipped with fixed probability $p\in(0,1/2)$, then
+\begin{equation}\label{eq:binaryCV}
+ C=1-h_2(p),\qquad
+ V=p(1-p)\left(\log_2\frac{1-p}{p}\right)^2.
+\end{equation}
+The optimal query count is \eqref{eq:main}. Even arbitrary adaptive noisy yes/no questions about the unknown hypergraph cannot improve any of its three displayed terms. A product query is specified by only $dn$ binary coordinates rather than $n^d$ freely chosen measurement coefficients. This reduces the description of each measurement; it does not supply fast maximum-likelihood decoding.
+
+\subsection{Noisy learning of every fixed-degree Boolean polynomial}
+For $q=2$,
+\[
+ D_n=\sum_{j=0}^{d}\binom nj.
+\]
+Thus uniform noisy examples of an arbitrary Boolean polynomial of fixed degree $d$, with independent flips of probability $p\in(0,1/2)$, attain the same optimal sample count \eqref{eq:main}. The conclusion is uniform over all coefficient vectors. It makes no assumption that the polynomial is sparse or that its leading tensor has high rank.
+
+For illustration, at $p=0.1$ the leading number of observations per unknown binary coefficient is $1/(1-h_2(0.1))\approx1.8832$. For a target error of $5\%$, all three terms specialize to
+\[
+ m_*\approx1.8832D_n+4.0425\sqrt{D_n}-0.9416\log_2D_n+O(1).
+\]
+These rounded coefficients illustrate the asymptotic theorem. The omitted bounded term and the onset of the asymptotic regime have not been made into practical finite-size certificates.
+
+\subsection{Large linear subspaces and unequal tensor dimensions}
+The proofs are uniform for every known linear subspace of either ambient space with dimension at least $cn^d$. Examples include symmetric multilinear forms and alternating $d$-linear forms, whose dimensions are $\binom{n+d-1}{d}$ and $\binom nd$. In small characteristic, the symmetric multilinear model still uses independent input vectors; a single diagonal evaluation $T(x,\ldots,x)$ is a different observation model.
+
+For full rectangular tensors with side lengths $n_1,\ldots,n_d$, let $D=\prod_i n_i$ and $n_{\min}=\min_i n_i$. The factor coefficient count for any partition is at most $2D/n_{\min}$. Therefore the same proof works whenever
+\[
+ n_{\min}/(\log D)^b\longrightarrow\infty,
+\]
+where $b$ is an exponent in \eqref{eq:inverse}. Comparable side lengths satisfy this condition. No assertion for arbitrary extreme aspect ratios is included.
+
+\subsection{Why stochastic optimality does not settle adversarial errors}
+A pure tensor $T(x_1,\ldots,x_d)=\prod_j\ell_j(x_j)$ has nonzero evaluation probability exactly $(1-q^{-1})^d$. By the law of large numbers its measured word has that asymptotic relative Hamming weight. Thus the full tensor code has a persistent small-distance obstruction even though it attains the stochastic-noise optimum. The repository's general sampled-code distance proposition \cite{powers} can be combined with the exceptional counts above to derive a clipped Gilbert--Varshamov distance law. That is an application of an existing source proposition and is not used in our recovery theorem.
+
+The theorem does not establish an efficient decoder, optimal correction of adversarial errors, list-decoding capacity, variable-length feedback optimality, growing degree, or growing field size. Those are mathematically different conclusions. In particular, the constants from the published inverse theorem make the present general asymptotic counting proof a theoretical tool, not a practical sample-design recipe at small dimension.
+
+\section{Verification and reproducibility}\label{sec:verification}
+
+The archive contains this LaTeX source, its compiled PDF, three standard-library Python verification programs, exact JSON output, and a source comparison. The tensor script exhausts all $256$ binary $2\times2\times2$ tensors and all $64$ product probes for each, as well as selected ternary and genuine extension-field examples. It checks the exact mixture \eqref{eq:tensormixture}, the maximum bias, pure-tensor support, rational noise-overlap identities, and a tiny complete maximum-likelihood experiment including uniform ties.
+
+The polynomial script checks top differences and their squarefree coefficient readings over $\F_2,\F_3,\F_4$, including extension-field scalars and characteristics below the degree. It also exhausts small polynomial spaces to check support bounds, checks alternating-form examples, and verifies the periodic-noise obstruction. The third script independently checks 182 complete small affine designs and 728 threshold-converse inequalities with exact rational arithmetic. The scripts label exhaustive checks separately from deterministic sampled directions. They test finite ingredients; they are not substitutes for the asymptotic proof or a formal verification of the external inverse theorem.
+
+To rebuild and rerun from the archive directory:
+\begin{verbatim}
+python3 code/verify_tensor_exact.py
+python3 code/verify_polynomial_and_alternating.py
+python3 code/verify_likelihood_bounds.py
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+\end{verbatim}
+The included source comparison distinguishes the existing bilinear theorem, existing noiseless polynomial counts, the published rank theorem, and the new noisy tensor/polynomial transfer. Full formalization would additionally require the probability and coding lemmas and either a formalized partition-rank theorem or an explicit parameterized assumption for that input. No uncompiled Lean file is presented as a checked proof.
+
+\begin{thebibliography}{99}
+\bibitem{repo} V. Reshetnikov, \emph{ProveIt}, Generalized Riemann Hypothesis project, pinned commit \texttt{c47209b280d8}. \href{\repo/tree/\pin/Analysis/GeneralizedRiemannHypothesis}{Repository snapshot}. In particular \href{\base/Article/sections/cmp.tex}{\texttt{Article/sections/cmp.tex}} and the incoming reports below.
+
+\bibitem{pairings} ProveIt incoming research report, \emph{Noise-optimal recovery from random pairings: Alternating forms, a Gaussian transition, and the exact third-order measurement term}, November 28, 2026. \href{\base/docs/incoming/noisy_pairings_2026-11-28.zip}{\texttt{noisy\_pairings\_2026-11-28.zip}}, internal file \texttt{noisy\_pairings/paper.tex}. The bilinear theorem and finite likelihood proof are source results. Its final section lists general higher-order tensor measurements among the unfinished directions.
+
+\bibitem{schur} ProveIt incoming research reports, \emph{Higher Schur universality}, both versions present at the pinned revision. \href{\base/docs/incoming/higher_schur_universality.zip}{\texttt{higher\_schur\_universality.zip}} and the archive with suffix \texttt{(1)}. The sections on polynomial bias, source comparisons, and limitations establish noiseless results and identify noisy interpolation as requiring additional arguments.
+
+\bibitem{powers} ProveIt incoming research report, \emph{Random Schur powers: A phase transition at the Gilbert--Varshamov curve}, November 2026. \href{\base/docs/incoming/random_schur_powers.zip}{\texttt{random\_schur\_powers.zip}}. Proposition \texttt{prop:sample} concerns minimum weight after sampling; it is distinct from the noisy likelihood theorem proved here.
+
+\bibitem{milicevic} L. Mili\'cevi\'c, \emph{Polynomial bound for partition rank in terms of analytic rank}, Geometric and Functional Analysis \textbf{29} (2019), 1503--1530. \href{https://doi.org/10.1007/s00039-019-00505-4}{doi:10.1007/s00039-019-00505-4}. \href{https://arxiv.org/abs/1902.09830}{arXiv:1902.09830}, Theorem 3.
+
+\bibitem{janzer} O. Janzer, \emph{Polynomial bound for the partition rank vs the analytic rank of tensors}, Discrete Analysis 2020:7, 18 pp. \href{https://doi.org/10.19086/da.12935}{doi:10.19086/da.12935}. \href{https://arxiv.org/abs/1902.11207}{arXiv:1902.11207}.
+
+\bibitem{gm} V. Guruswami and J. Mosheiff, \emph{Punctured Low-Bias Codes Behave Like Random Linear Codes}, Discrete Analysis 2024:4. \href{https://doi.org/10.19086/da.117574}{doi:10.19086/da.117574}. Earlier conference version: FOCS 2022. \href{https://eccc.weizmann.ac.il/report/2021/139/}{ECCC TR21-139, revision 2}, especially the additive-channel result and its low-bias hypothesis.
+
+\bibitem{ppv} Y. Polyanskiy, H. V. Poor and S. Verd\'u, \emph{Channel Coding Rate in the Finite Blocklength Regime}, IEEE Transactions on Information Theory \textbf{56} (2010), 2307--2359. \href{https://doi.org/10.1109/TIT.2010.2043769}{doi:10.1109/TIT.2010.2043769}.
+
+\bibitem{tt} M. Tomamichel and V. Y. F. Tan, \emph{A Tight Upper Bound for the Third-Order Asymptotics for Most Discrete Memoryless Channels}, IEEE Transactions on Information Theory \textbf{59} (2013), 7041--7051. \href{https://arxiv.org/abs/1212.3689}{arXiv:1212.3689}.
+
+\bibitem{tensorRM} E. Abbe, C. Sandon and O. Sprumont, \emph{Tensor Reed--Muller Codes: Achieving Capacity with Quasilinear Decoding Time}, 2026. \href{https://arxiv.org/abs/2601.16164}{arXiv:2601.16164}. This concerns full-evaluation tensor-product Reed--Muller constructions with efficient decoding, rather than the random evaluation and bounded-remainder statements here.
+\end{thebibliography}
+\end{document}

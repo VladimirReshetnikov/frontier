@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\calL}{\mathcal L}
+\DeclareMathOperator{\im}{im}
+\title{A sharp spectral erasure law for translated subspaces\\[4pt]\large From the second-moment argument in the Alp\"oge--Claude GRH proof to resilient spanning and prime samples}
+\author{Research note for ProveIt}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The second-moment step in the readable formal proof of Dirichlet GRH supplies an almost full-dimensional orbit of images of a linear map. We show that this orbit carries substantially more structure. Normalize its covariance on its actual range and use the resulting positive-type overlap kernel as a reversible Markov operator. If the orbit spans dimension $r$ and the gap of that operator is $\lambda$, erasing a fraction $\delta<1$ of the group elements leaves dimension at least $\lceil r(1-\delta)/(1-\lambda\delta)\rceil$. There are accompanying Ky Fan and determinant bounds, a classification of equality in the gap-free estimate, and sharp examples at the threshold for losing any specified block dimension. The original two moment hypotheses alone imply a robust rank estimate even after a common source restriction. We also prove a balanced basis-packing theorem and a nonuniform sampling version, applicable under Dirichlet GRH to primes. The finite-dimensional results are unconditional; only the prime-height estimate uses GRH. We give proofs, exact small-case checks, and a precise comparison with the existing source and article; literature priority is not asserted.
+\end{abstract}
+
+\section{Source and main question}
+
+The readable Lean development \cite{lean,guide} constructs a family $P\rho(g)B:S\to W$, where $G$ is a finite group, $\rho$ a unitary representation on a finite-dimensional complex Hilbert space $T$, and $P$ the orthogonal projection onto a stable subspace $W\subseteq T$. Write $N=|G|$, $h=\dim S>0$ and $d=\dim W>0$. The two estimates at the core of the spanning step are
+\begin{align}
+ \|PB P_U\|_{\HS}^2&\ge \dim U-u h &&(U\le S),\label{eq:near}\\
+ \frac dN\sum_{g\in G}\|B^*\rho(g)B\|_{\HS}^2&\le z h^2,\qquad z=1+v,\label{eq:moment}
+\end{align}
+where $0\le u<1$, $v\ge0$. Here $P_U$ is orthogonal projection and $\|X\|_{\HS}^2=\tr(X^*X)$. In particular, the first estimate is stronger than a single trace bound. The source's `FewTranslates.lean' uses a positive-type identity, Cauchy--Schwarz and greedy selection to find a small collection of translates whose images span almost all of $W$. The source's `SpanningTheorem.lean' gives $u=5b^{-4}$ and $v=9b^{-4}$ for its scaled Poincar\'e map, and the guide's chapter `rank.tex' explains how these enter the determinant comparison.
+
+The existing article's section on spanning \cite{article} already sharpens the greedy constants and identifies the least possible total rank. It does not, in that section, establish the gap-dependent adversarial-deletion law below. Rather than repeat its greedy result, we retain the full overlap kernel and exploit the spectral gap of an exactly normalized family. The key distinction is between choosing a good set of translates and certifying \emph{every} surviving set of a given size. The latter is the subject of this note.
+
+\section{The normalized overlap graph}
+
+The following construction applies to any map $C:S\to T$ with nonzero image, independently of \eqref{eq:near}--\eqref{eq:moment}. In the source application $C=PB$ (or its restriction to a source subspace). Set
+\[
+ F_g=\im(\rho(g)C),\qquad R=\sum_{g\in G}F_g,\qquad r=\dim R>0,
+ \qquad M=\frac1N\sum_g\rho(g)CC^*\rho(g)^*.
+\]
+The operator $M$ is positive semidefinite, has image $R$, and commutes with $\rho$. Indeed, the kernel of its sum is the intersection of the kernels of its positive summands, namely $R^\perp$, and left multiplication permutes the summands. All inverses below are on $R$ only, where $M$ is positive definite. Define the whitened maps and matrices on $R$ by
+\[
+ D_g=M^{-1/2}\rho(g)C,\qquad A_g=D_gD_g^*,\qquad K_g=\frac{A_g}{N}.
+\]
+Thus $D_g=\rho(g)D_e$, $A_g=\rho(g)A_e\rho(g)^*$, and
+\begin{equation}
+ \sum_g K_g=I_R,\qquad \tr A_g=r,\qquad \tr K_g=r/N.\label{eq:parseval}
+\end{equation}
+The invertible whitening changes no dimensions of sums of images. The matrices are positive semidefinite and each is bounded by $I_R$ after division by $N$.
+
+Define the $N\times N$ symmetric matrix
+\begin{equation}
+ Q_{g,t}=\frac{\tr(A_gA_t)}{Nr}=\frac Nr\tr(K_gK_t).
+ \label{eq:markov}
+\end{equation}
+It is a stochastic matrix: its entries are real nonnegative (write $\tr(A_g^{1/2}A_t A_g^{1/2})$), its rows sum to one by \eqref{eq:parseval}, and its symmetry is trace cyclicity. Moreover it is positive semidefinite, as a scaled Gram matrix in the Hilbert--Schmidt inner product. It is left-translation invariant; $Q_{g,t}=w(g^{-1}t)$ for $w(a)=\tr(A_eA_a)/(Nr)$. Let $\lambda\in[0,1]$ be the gap on the orthogonal complement of constants, so that
+\[
+ \lambda=1-\|Q|_{\mathbf1^\perp}\|_{\rm op}.
+\]
+If $N=1$, use $\lambda=1$. In particular $\lambda=0$ is allowed, and occurs if the overlap graph is disconnected. No assumption of irreducibility or simplicity of the representation is made.
+
+For a set $J\subseteq G$ write $p=|J|/N$, $\delta=1-p$, and $K_J=\sum_{g\in J}K_g$. Its range has dimension $f=\dim\sum_{g\in J}F_g$. We have $0\le K_J\le I_R$ and $\tr K_J=pr$.
+
+\section{Spectral erasure and volume bounds}
+
+\begin{theorem}[Spectral erasure law]\label{thm:rank}
+For every nonempty $J\subseteq G$,
+\begin{equation}
+ f\ge \left\lceil\frac{rp}{1-\lambda(1-p)}\right\rceil .\label{eq:rank}
+\end{equation}
+In particular if $r-f\ge c$, where $1\le c\le r$, then
+\begin{equation}
+ \delta\ge\frac{c}{c+(r-c)(1-\lambda)}.\label{eq:defect}
+\end{equation}
+Consequently $f=r$ whenever $\delta<1/[1+(r-1)(1-\lambda)]$. The empty set has rank zero; it satisfies \eqref{eq:defect} directly.
+\end{theorem}
+\begin{proof}
+On $\C^G$ use the normalized inner product $N^{-1}\sum_g\overline{x_g}y_g$. Write $j=\mathbf1_J$, so $\|j-p\mathbf1\|^2=p(1-p)$. The Poincar\'e inequality for $Q$ gives
+\begin{align*}
+ \tr(K_J(I-K_J))
+ &=\sum_{g\in J,t\notin J}\tr(K_gK_t)\\
+ &=r\langle j,(I-Q)j\rangle\ge r\lambda p(1-p).
+\end{align*}
+It follows that $\tr K_J^2\le rp[1-\lambda(1-p)]$. Applying Cauchy--Schwarz to its $f$ positive eigenvalues gives $(rp)^2\le f\tr K_J^2$. Because $p>0$ and $1-\lambda(1-p)\ge p>0$, division and integrality prove \eqref{eq:rank}. Substituting $f\le r-c$ and rearranging proves \eqref{eq:defect} (the denominator $r-\lambda(r-c)$ is positive). The last assertion is the case $c=1$.
+\end{proof}
+
+The gap-free conclusion is already stronger than a naive use of Cauchy--Schwarz on the unnormalized surviving family: every fraction $p$ retains at least the same fraction of the actual orbit rank. This is a transitivity statement, not a claim that an arbitrary family with the same total moment has this property.
+
+\begin{theorem}[All lower spectral sums]\label{thm:kyfan}
+For every $1\le c\le r$ the sum of the $c$ smallest eigenvalues of $K_J$ is at least
+\begin{equation}
+ pc-\sqrt{p(1-p)(1-\lambda)c(r-c)}.\label{eq:kyfan}
+\end{equation}
+In particular put $L=p-\sqrt{p(1-p)(1-\lambda)(r-1)}$. If $L>0$, all singular values of the concatenated normalized surviving maps $N^{-1/2}D_g$, $g\in J$, are at least $\sqrt L$ on their $r$ output directions. If also $p<1$, then
+\begin{equation}
+ \det K_J\ge L^{\delta r/(1-L)}.\label{eq:det}
+\end{equation}
+For $p=1$, the determinant is one. These bounds refer to the whitened metric, not to the original arithmetic covolume.
+\end{theorem}
+\begin{proof}
+Let $\mathcal H$ be the real Hilbert space of Hermitian matrices on $R$ with inner product $\tr(XY)$. Define $\calL:\mathcal H\to\mathbb R^G$ by $(\calL X)(g)=\tr(A_gX)$. Its adjoint with the normalized inner product is $\calL^*f=N^{-1}\sum_g f(g)A_g$. Hence $\calL\calL^*=rQ$, $\calL I=r\mathbf1$, and $\calL^*\mathbf1=I$. On trace-zero matrices the range of $\calL$ is orthogonal to constants, and the largest squared singular value is at most $r(1-\lambda)$ (use the nonzero eigenvalue correspondence for $\calL\calL^*$ and $\calL^*\calL$).
+
+Let $P_0$ be any rank-$c$ orthogonal projection, and $X=P_0-(c/r)I$. Then $\|X\|_{\HS}^2=c(1-c/r)$, and the function $g\mapsto\tr(P_0 A_g)$ has mean $c$ and variance at most $(1-\lambda)c(r-c)$. Therefore
+\[
+ \tr(P_0 K_J)=pc+\langle j-p\mathbf1,\calL X\rangle
+ \ge pc-\sqrt{p(1-p)(1-\lambda)c(r-c)}.
+\]
+Take $P_0$ to project onto the $c$ least eigenvectors, which gives \eqref{eq:kyfan}. The squared nonzero singular values of the concatenated maps are the eigenvalues of $K_J$. For the determinant bound, every eigenvalue $x$ lies in $[L,1]$; concavity of $\log$ gives $\log x\ge (1-x)\log L/(1-L)$. Sum over the $r$ eigenvalues and use $\tr K_J=pr$.
+\end{proof}
+
+There is a useful determinant interpretation. Fix any orthonormal basis of $S$ and form the $r\times Nh$ matrix $Z$ of columns $N^{-1/2}D_g e_i$. It satisfies $ZZ^*=I$. By Cauchy--Binet, assigning an $r$-element column subset $I$ weight $|\det Z_I|^2$ defines a probability measure on bases (dependent subsets receive zero). The probability that such a basis uses only surviving labels is exactly $\det K_J$. Thus \eqref{eq:det} controls the loss of normalized determinant mass, rather than only existence of a spanning family. This has no unproved lattice-integrality implication.
+
+\begin{proposition}[A complementary local bound]\label{prop:local}
+Let $a_1\ge\cdots\ge a_r\ge0$ be the eigenvalues of $A_e$. If the deleted labels cause a loss of at least $c$ dimensions, then
+\[
+ \delta\ge \frac{c}{a_1+\cdots+a_c}.
+\]
+\end{proposition}
+\begin{proof}
+Take a rank-$c$ projection $P_0$ onto a subspace orthogonal to the whitened surviving images. By \eqref{eq:parseval}, $c=\tr(P_0\sum_{g\notin J}K_g)$. Each $\tr(P_0A_g)$ is at most the sum of its $c$ largest eigenvalues (expand in an eigenbasis: the weights are in $[0,1]$ and sum to $c$). They equal those of $A_e$. Divide.
+\end{proof}
+The maximum of this bound and \eqref{eq:defect} is valid. In a tight orbit of rank-$k$ orthogonal projections $A_g=(r/k)P_{F_g}$ the local full-rank threshold is $k/r$; the spectral bound additionally accounts for inter-block mixing. Exact moment estimates alone do not force a positive gap.
+
+\section{Equality and sharp examples}
+\begin{proposition}[Structure of equality at zero gap]\label{prop:equality}
+For any $J$, equality $f=pr$ as real numbers occurs exactly when every surviving whitened image is orthogonal to every deleted whitened image. Equivalently $J$ is a union of connected components of the graph having edges where $Q_{g,t}>0$. Its components are left cosets of $H=\langle\{a:w(a)>0\}\rangle$. The component spans are mutually orthogonal, are permuted transitively by $G$, and each has dimension $r/[G:H]$.
+\end{proposition}
+\begin{proof}
+Since $0\le K_J\le I$, $\tr K_J=f$ iff its nonzero eigenvalues are all one, i.e. $K_J$ is a projection. Equivalently $\tr(K_J(I-K_J))=0$. All terms of the cross sum in the proof of Theorem~\ref{thm:rank} are nonnegative; $\tr(A_g A_t)=\|D_g^*D_t\|_{\HS}^2$, so they vanish exactly when the corresponding image spaces are orthogonal. The graph is the Cayley graph with symmetric support of $w$ and its components are the stated cosets. The representation permutes the corresponding spans, and their orthogonal direct sum is $R$.
+\end{proof}
+
+\begin{theorem}[Exact attainment of the defect threshold]\label{thm:sharp}
+Fix $m\ge2$, $1\le k<m$ and an integer $c\ge1$. On $R=\C^m\otimes\C^c$ let $G=S_m$ permute the first factor, and take $C$ to be the isometric inclusion of the first $k$ coordinate blocks. Then $r=mc$ and
+\[
+ 1-\lambda=\frac{m-k}{k(m-1)}.
+\]
+Erasing exactly a fraction $k/m$ (all translates containing the first coordinate block) leaves rank $r-c$ and attains \eqref{eq:defect} for this $c$. No smaller fraction can lose $c$ dimensions. For $c=1$ this proves exact sharpness of the full-rank threshold for every $m,k$. The lower spectral sum in \eqref{eq:kyfan} is zero at the same deletion and is attained.
+\end{theorem}
+\begin{proof}
+Let $x_g$ be the $0$--$1$ vector of the $k$-subset of coordinates used by translate $g$. The uniform covariance is $(k/m)I$, so $A_g=(m/k)P_{F_g}$. Thus $Q_{g,t}=m\langle x_g,x_t\rangle/(Nk^2)$. Its nonzero eigenvalues agree with those of the $m\times m$ matrix $m\E_g[x_gx_g^{\mathsf T}]/k^2$, which has diagonal $1/k$ and off-diagonal $(k-1)/(k(m-1))$. Its constant-vector eigenvalue is one and its other eigenvalue is $(m-k)/(k(m-1))$. Exactly $k/m$ of the translates contain a fixed coordinate. The remaining images span the other $m-1$ coordinate blocks, because $k\le m-1$. Substitution gives
+\[
+ \frac{c}{c+(mc-c)(1-\lambda)}=\frac{1}{1+(m-k)/k}=\frac{k}{m}.
+\]
+For the spectral sum the left side is zero. Substitution of $p=(m-k)/m$ into \eqref{eq:kyfan} gives $pc-\sqrt{p(k/m)c^2(m-k)/k}=0$.
+\end{proof}
+
+For example, $r=100$, $k=50$, $c=1$ gives $\lambda=98/99$ and full rank after any erasure of less than half the labels, with rank loss possible at exactly half. At the opposite extreme, cyclic rotation of a single coordinate line has $M=I/r$, $\lambda=0$ and surviving rank exactly $pr$ (take $N=r$). Both examples meet \eqref{eq:near}--\eqref{eq:moment} with $u=v=0$ and $P=I$ for their respective source dimensions. In particular the original moment interface cannot by itself promise a positive gap.
+
+\section{Consequences for the original spanning interface}
+\begin{theorem}[Robust rank from the original two moments]\label{thm:source}
+Assume \eqref{eq:near}--\eqref{eq:moment}. Let $S_0\le S$ have dimension at least $(1-\theta)h$ with $0\le\theta<1-u$. For every $J\subseteq G$ of density $p$, the span of $P\rho(g)B(S_0)$, $g\in J$, has dimension at least
+\begin{equation}
+ \left\lceil p\,\max\left\{\left\lceil(1-u-\theta)h\right\rceil,
+ \left\lceil\frac{(1-u-\theta)^2d}{z}\right\rceil\right\}\right\rceil.\label{eq:sourcebound}
+\end{equation}
+If $J$ is nonempty it also has dimension at least $\lceil(1-u-\theta)h\rceil$. If the normalized overlap gap $\lambda_0$ of the restricted family is known, replace the factor $p$ in \eqref{eq:sourcebound} by $p/[1-\lambda_0(1-p)]$ for $p>0$.
+\end{theorem}
+\begin{proof}
+Let $M_B=N^{-1}\sum_g\rho(g)BB^*\rho(g)^*$. The identity at the heart of `FewTranslates.lean' is
+\[
+ \tr(M_B^2)=N^{-1}\sum_g\|B^*\rho(g)B\|_{\HS}^2\le zh^2/d.
+\]
+It follows by expanding the square and changing variables $t=g a$. With $C=PB|_{S_0}$, the restricted covariance $M_C$ on $W$ satisfies $0\le M_C\le P M_B P$ as operators on $T$ (extend by zero). In turn $\tr(M_C^2)\le\tr((P M_B P)^2)\le\tr(M_B^2)$. The first inequality uses $\tr(Y^2-X^2)=\tr((Y-X)(Y+X))\ge0$ for $0\le X\le Y$; the second follows by expanding in the block decomposition $W\oplus W^\perp$. By \eqref{eq:near}, $\tr M_C=\|PB P_{S_0}\|_{\HS}^2\ge(1-u-\theta)h$. Thus its actual rank $r_0$ satisfies $r_0\ge(\tr M_C)^2/\tr M_C^2\ge(1-u-\theta)^2d/z$. Applying \eqref{eq:near} to the kernel of $PB|_{S_0}$ gives $\rk C\ge (1-u-\theta)h$. Theorem~\ref{thm:rank} and the rank of any one translate finish the proof.
+\end{proof}
+
+In the raw moment estimates of the source take $u=5/b^4$, $z=1+9/b^4$. For the unrestricted family the lower rank fraction is $(1-5/b^4)^2/(1+9/b^4)$; after a common source restriction of relative codimension at most $b^{-8}$, use
+\[
+ \frac{(1-5/b^4-b^{-8})^2}{1+9/b^4}
+ \ge 1-19b^{-4}-2b^{-8}
+\]
+whenever $1-5/b^4-b^{-8}>0$. This follows by expanding the square and bounding the deficit by $2u+2\theta+v$. Hence even adversarial loss of $20\%$ of the group elements leaves at least $0.8(1-19b^{-4}-2b^{-8})d$ dimensions of the restricted family. This is a statement about the entire surviving collection. It does not replace Theorem B's bound on the number of translates or the arithmetic index budget. For any specific implementation, identification of the source subspace and all scalar coordinate changes is needed as in the guide; no claim of an improved end-to-end GRH proof is made.
+
+\section{A balanced supply of bases}
+The gap-free result also turns the spanning interface into a quota statement. We include a proof to distinguish the new application from the classical independent-representative theorem.
+\begin{lemma}[Linear Hall--Rado lemma]\label{lem:rado}
+For subspaces $V_1,\dots,V_n$ of a finite-dimensional space, independent representatives $v_i\in V_i$ exist iff $\dim\sum_{i\in I}V_i\ge|I|$ for every $I\subseteq\{1,\dots,n\}$.
+\end{lemma}
+\begin{proof}
+Necessity is immediate. Induct on $n$, the case $n=1$ following from $\dim V_1\ge1$. If a nonempty proper subset $I$ is tight, solve it by induction; its representatives span $U=\sum_{i\in I}V_i$. In the quotient by $U$, every subset $J$ of remaining indices has sum dimension $\dim(U+\sum_{j\in J}V_j)-\dim U\ge |J|$. Induct again and lift. Otherwise all nonempty proper subsets have sum dimension at least $|I|+1$. Choose a nonzero vector in $V_n$, quotient by its line, and apply induction to the remaining subspaces (quotient decreases dimension by at most one). Together with the chosen vector the lifts are independent.
+\end{proof}
+
+\begin{theorem}[Balanced basis packing]\label{thm:pack}
+For any integer $\ell\ge1$, there exist $\ell$ bases of $R$, each consisting of vectors taken from the translated images $F_g$, with every group label used in total either $\lfloor\ell r/N\rfloor$ or $\lceil\ell r/N\rceil$ times across all bases. If $N\ge \ell r$, the labels across all bases can be made pairwise distinct. Thus any capacity of $q$ vector uses per label permits $\ell$ full bases precisely when $Nq\ge\ell r$ (repeated vectors in different bases are permitted when labels are reused).
+\end{theorem}
+\begin{proof}
+Let $a=\lfloor\ell r/N\rfloor$ and $t=\ell r-aN$, $0\le t<N$. Work in $R^{\oplus\ell}\oplus H_0$, $\dim H_0=N-t$. Introduce for every $g$ precisely $a$ mandatory slots with subspace $F_g^{\oplus\ell}$ and one optional slot with subspace $F_g^{\oplus\ell}\oplus H_0$. There are $(a+1)N=\ell r+\dim H_0$ slots.
+
+For any collection of slots, let $J$ be the set of its labels. If no optional slot occurs, its size is at most $a|J|\le\ell\dim\sum_{g\in J}F_g$ by the gap-free rank law. If at least one optional slot occurs, its sum dimension is $\ell\dim\sum_{g\in J}F_g+N-t$; subtracting $(a+1)|J|$ gives at least $(N-t)(1-|J|/N)\ge0$. Lemma~\ref{lem:rado} yields a basis with one representative from each slot. Expand its nonzero determinant by multilinearity into terms in which every representative is supported in a single summand of $R^{\oplus\ell}\oplus H_0$. One term remains nonzero. In it, exactly $N-t$ optional slots are used in $H_0$ and none of the mandatory slots are used there. Each of the $\ell$ other summands gets $r$ independent vectors, giving a basis of $R$. Each label contributes $a$ or $a+1$ times to those bases. Counting total slots proves necessity of the capacity bound and the construction proves sufficiency.
+\end{proof}
+The vectors may be chosen from any specified spanning set of each $F_g$, by another determinant expansion. This includes images of short source vectors if those span the source. This result optimizes a per-label vector-use capacity, not the number of distinct translates in the original arithmetic proof. Classical matroid theory already supplies the representative and packing principles \cite{rado,devriendt}; the result is an application of those principles to the normalized orbit, not a claim that Hall--Rado or uniform density is new.
+
+\section{Nonuniform sampling and the prime consequence}
+\label{sec:prime}
+We now transfer the spectral law to small-bias samples, retaining explicit control of the error. Let $G$ be abelian and keep the orbit matrices $A_g$ on $R$. For a probability law $\nu$ on $G$, set
+\[
+ \eta=\max_{\chi\ne1}|\E_\nu\chi(g)|,\quad
+ V=\|A_e-I\|_{\HS}^2=\tr A_e^2-r,\quad \beta=1-\lambda.
+\]
+Use $\eta=0$ if $G$ is trivial. A sample may have repeated residues: formally use a probability space of labeled observations with group-valued map $g$ of law $\nu$. Retain an arbitrary event $J$ of probability $p=1-\delta$ and let $K_{\nu,J}=\E[\mathbf1_J A_g]$. Its range is the whitened surviving span when the sample is finite and every included point has positive weight.
+
+\begin{theorem}[Small-bias spectral erasure law]\label{thm:bias}
+For $1\le c\le r$ put $q_c=c(1-c/r)$,
+\[
+ m_c=c-\eta\sqrt{Vq_c},\qquad s_c^2=(r\beta+\eta V)q_c.
+\]
+The sum of the $c$ least eigenvalues of $K_{\nu,J}$ is at least
+\begin{equation}
+ p m_c-\sqrt{p\delta\,s_c^2}.\label{eq:biasmin}
+\end{equation}
+If the surviving rank is at most $r-c$ and $m_c>0$, then necessarily
+\begin{equation}
+ \delta\ge \frac{m_c^2}{m_c^2+s_c^2}.\label{eq:biasdef}
+\end{equation}
+In particular the right side at $c=1$ certifies full rank for strictly smaller deletion fractions if $m_1>0$. At $\eta=0$ these are exactly \eqref{eq:kyfan} and \eqref{eq:defect}.
+\end{theorem}
+\begin{proof}
+We use the following elementary averaging fact. For a unitary representation $U$ of a finite abelian group on a complex Hilbert space, simultaneous diagonalization decomposes it into orthogonal character spaces. Therefore
+\[
+ \left\|\E_\nu U(g)x-\E_{\rm unif}U(g)x\right\|
+ \le\eta\left\|x-\E_{\rm unif}U(g)x\right\|.
+\]
+It also applies to real orthogonal representations by complexification. Put $B_g=A_g-I$. The matrices $B_g$ are conjugates of $B_e$, have trace zero, uniform mean zero and squared norm $V$. Apply the averaging fact to conjugation on the real Hermitian space to obtain $\|\E_\nu B_g\|_{\HS}\le\eta\sqrt V$.
+
+Consider also the rank-one operator $T_g:X\mapsto\langle B_g,X\rangle B_g$ on the Hermitian space. These are conjugate under the induced orthogonal representation. The averaging fact in Hilbert--Schmidt norm gives $\|\E_\nu T_g-\E_{\rm unif}T_g\|_{\rm op}\le\eta\|T_e\|_{\HS}=\eta V$. On trace-zero matrices the uniform operator is $\calL^*\calL$ from Theorem~\ref{thm:kyfan}, so its norm is at most $r\beta$. For any rank-$c$ projection $P_0$, put $X=P_0-(c/r)I$ and $f(g)=\tr(P_0 A_g)=c+\langle B_g,X\rangle$. Then $\|X\|^2=q_c$, $\E_\nu f\ge m_c$, and $\Var_\nu f\le \E_\nu(f-c)^2\le s_c^2$. The covariance inequality with the indicator of $J$ gives
+\[
+ \tr(P_0K_{\nu,J})\ge p\E_\nu f-\sqrt{p\delta\Var_\nu f}\ge p m_c-\sqrt{p\delta s_c^2}.
+\]
+Choosing the least $c$ eigenvectors proves \eqref{eq:biasmin}. If rank is at most $r-c$, choose a rank-$c$ projection in the kernel. The left side vanishes. If $p>0$, square $p m_c\le\sqrt{p\delta s_c^2}$ and rearrange; if $p=0$ the conclusion holds directly.
+\end{proof}
+
+\paragraph{Application to prime sampling.}
+Take $G=(\mathbb Z/q\mathbb Z)^\times$, $q\ge2$, and choose a fixed nonnegative, nonzero $C^\infty$ function $W_0$ supported in $(1,2)$, with integral one. Weight each prime $p'\nmid q$ in $(X,2X)$ by $(\log p')W_0(p'/X)$ and normalize the weights to total one. Only primes with positive weight are observations. Dirichlet GRH implies, uniformly in $q$ and in characters modulo $q$,
+\begin{equation}
+ \sum_{p'\nmid q}(\log p')W_0(p'/X)\chi(p')
+ =\mathbf1_{\chi=1}X+O_{W_0}(\sqrt X\log(2q)).\label{eq:smooth}
+\end{equation}
+For completeness, for a primitive character the smoothed explicit formula with Mellin transform $\widehat W_0(s)=\int W_0(t)t^{s-1}dt$ gives the principal residue $X\widehat W_0(1)$ and the zero sum $-\sum_\rho X^\rho\widehat W_0(\rho)$, together with trivial-zero/gamma terms $O_{W_0}(\log(2q))$ for $X\ge2$. Under GRH the zero sum is $O_{W_0}(\sqrt X\log(2q))$, since on the line the transform decays faster than any power of $1+|\Im\rho|$ and the standard unit-height zero count is $O(\log(2q(2+|\Im\rho|)))$. One may obtain the formula by integrating $-L'/L$ against $X^s\widehat W_0(s)$ and moving the contour to the left of zero along heights avoiding zeros; rapid decay justifies the limit. The prime powers of exponent at least two contribute $O_{W_0}(\sqrt X)$: the squares are bounded by Chebyshev's $\sum_{p'\le y}\log p'\ll y$, and the higher powers by $O(X^{1/3}\log X)=O(\sqrt X)$. Imprimitive characters are handled via their inducing characters, with the omitted powers at primes dividing $q$ costing $O(\log q)$ because each such prime contributes at most one power in the open dyadic interval. This proves \eqref{eq:smooth} using standard explicit-formula inputs \cite{mv,article}. The project article uses precisely this type of smooth prime sample in `prd.tex'.
+
+For any $0<\eta_0\le1$, $X\ge C_{W_0}\eta_0^{-2}\log^2(2q)$ ensures that the total weight is positive and the residue distribution has bias $\eta\le\eta_0$. Theorem~\ref{thm:bias} thus gives a uniform, adversarial prime-block erasure criterion for every fixed unitary representation and seed, with constants independent of the representation. The bound in \eqref{eq:biasdef} is monotone nonincreasing in $\eta$ on the range $m_c>0$, so $\eta_0$ may replace $\eta$ throughout.
+
+\begin{corollary}[Sparse frequency sets with a controlled difference profile]\label{cor:sidon}
+Let $\mathcal S$ be $r\ge2$ distinct Dirichlet characters modulo $q$, and define
+\[
+ L_0=\max_{\xi\ne1}|\mathcal S\cap\xi\mathcal S|.
+\]
+For the weighted prime observations above, every linear subspace of the $r$-dimensional space of character sums supported in $\mathcal S$ that vanishes on all retained primes has dimension $c$ satisfying \eqref{eq:biasdef} if $m_c>0$, with
+\[
+ V=r(r-1),\qquad r\beta=L_0.
+\]
+For the uniform group measure, the support of every nonzero such character sum has density at least $1/[1+L_0(1-1/r)]$. In particular if all ordered nonidentity character ratios are distinct ($L_0=1$), that density is at least $r/(2r-1)>1/2$.
+
+Moreover for any fixed $0<\epsilon<1/2$ there is an absolute constant (depending only on the chosen weight) such that for $L_0=1$ and
+\[
+ X\ge C_{W_0}\epsilon^{-2}r^4\log^2(2q),
+\]
+all nonzero sums are nonzero on a prime weight of at least $1/2-\epsilon$, simultaneously for every such $\mathcal S$ and every coefficient vector. Consequently an adversary erasing a smaller weight cannot destroy injectivity of the evaluations on each prescribed support.
+\end{corollary}
+\begin{proof}
+Let the representation on $\C^r$ be diagonal with entries $\chi(g)$ for $\chi\in\mathcal S$, and let the seed be the all-ones column. Character orthogonality gives $M=I$, $A_g$ has entries $\chi(g)\overline{\psi(g)}$, and $A_e$ is the all-ones matrix. Therefore $V=r^2-r$. The overlap kernel is convolution by $w(g)=|\sum_{\chi\in\mathcal S}\chi(g)|^2/(Nr)$, with eigenvalues $|\mathcal S\cap\xi\mathcal S|/r$ on characters $\xi$. In particular $\beta=L_0/r$. The orthogonal complement of surviving columns corresponds, by conjugating coefficients if necessary, to the space of character sums vanishing on surviving observations. Apply Theorem~\ref{thm:bias}. The uniform result follows from $c=1$, $\eta=0$.
+
+For the last assertion choose $\eta_0=\epsilon/(8r^2)$. Then $m_1\ge 1-\epsilon/8$, $s_1^2\le1+\epsilon/8$, and $m_1^2\ge1-\epsilon/4$. Hence the deletion threshold is at least $(1-\epsilon/4)/(2-\epsilon/8)\ge1/2-\epsilon$. The height condition follows from \eqref{eq:smooth} with the constant enlarged by $64$. The small-bias estimate is uniform over all characters, so no union bound over supports or coefficient vectors is needed.
+\end{proof}
+
+The single-sum uniform support estimate is closely related to the classical fourth-moment argument for Sidon frequency sets. The content here is the whole rank-defect profile, its derivation from the overlap gap, and the extension to arbitrary orbit maps and weighted adversarial prime samples, rather than a priority claim about that classical special case. The prime conclusion requires Dirichlet GRH, not general automorphic GRH. If the supplied formal proof is accepted, its \texttt{LFunction\_eq\_zero\_re} and \texttt{riemannHypothesis} supply that hypothesis. No independent Lean replay was performed in preparing this note.
+
+\section{Verification, scope and further questions}
+\paragraph{Checks.} The accompanying Python script checks small coordinate-subspace examples exhaustively over all nonempty retained subfamilies, using exact rational arithmetic for rank, the threshold, and squared Ky Fan inequalities. It checks the overlap eigenvalue formula from the rational incidence matrix, including repeated-coordinate-block examples, and verifies example sparse frequency ratios. It also checks the nonuniform theorem numerically for seeded abelian unitary orbits and random deletion masks; these numerical checks are illustrations, not proofs. All the theorems above have independent written proofs. No Lean formalization or arithmetic determinant improvement is claimed.
+
+\paragraph{Relation to prior work.} Frame erasure and fusion-frame robustness are established subjects \cite{holmes,kutyniok}. Positive-type kernels, the spectral Poincar\'e inequality, Cauchy--Binet, and the Rado representative criterion are standard. The known uniform-density literature \cite{devriendt} explains the gap-free combinatorial phenomenon. The precise gap-dependent rank and determinant statement, the sharp block-defect construction, and the biased spectral erasure transfer are the candidate new contributions of this note. A targeted literature search and inspection of the existing `spn.tex' and `prd.tex' sections did not establish priority for these combined statements; a comprehensive priority search is not claimed. The finite-dimensional theorem does not rely on RH or on any unverified new automorphic estimate.
+
+\paragraph{Further research questions.}
+\begin{enumerate}
+\item Bound the gap of the \emph{actual} normalized overlap kernel of the source's projected Poincar\'e maps. The second moment alone does not bound the gap away from zero. Analyze its nontrivial Fourier blocks using the same local orbital integrals that enter the spanning calculation.
+\item Can a small collection of translates retain a spectral gap under erasure while meeting the index budget of `ShortAndEnough.lean'? The present result controls the entire orbit; sparse selection with both volume and erasure guarantees would require additional work.
+\item Optimize the small-bias estimate using the Fourier support of $B_g$ and of its rank-one covariance instead of $V$. In particular determine the optimal prime cutoff and sharp defect profile for Sidon supports.
+\item Determine which pairs $(r,\lambda)$ and nontrivial defect levels admit equality in \eqref{eq:defect}; the block construction proves exact attainment for a substantial discrete family, not for every possible pair.
+\item Formalize the covariance normalization, Gram stochasticity, spectral bound and representative lemma in Mathlib. These steps are finite-dimensional and can be developed independently of the large automorphic files.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{lean} Levent Alp\"oge with Claude, readable Lean development, ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/GeneralizedRiemannHypothesis/Lean/grh}{Lean/grh}. In particular \texttt{src/New/Spanning/SecondMoment/FewTranslates.lean}, blob \texttt{d2484c22de0e6be37a7a08229d0e9e4408549255}; \texttt{SpanningTheorem.lean}, blob \texttt{4b47ff63873e2e0b0a349be79900a1e47e5b1933}; \texttt{src/Main.lean}, blob \texttt{1adf4187a938510363cdb0dde0a6d628ff39c600}.
+\bibitem{guide} ProveIt, \emph{Theta lifts, prime sums, and the critical line}, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/GeneralizedRiemannHypothesis/docs/guide}{docs/guide}, chapter \texttt{rank.tex} (blob \texttt{5412a5ea4dc993dfbf7132fedbc9b5abfc7ac11a}).
+\bibitem{article} ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/GeneralizedRiemannHypothesis/Article/sections}{Article/sections}, \texttt{spn.tex}, especially ``A sharp spanning interface'' (blob \texttt{c73b6febb4930ce7381df22806077baf35e387f0}), and \texttt{prd.tex}, ``Prime samples as codes for sparse character sums''. Accessed 28 November 2026.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, \emph{Multiplicative Number Theory I: Classical Theory}, Cambridge University Press, 2007 (Dirichlet explicit formula and zero counts).
+\bibitem{rado} R. Rado, A theorem on independence relations, \emph{Quart. J. Math. Oxford Ser.} 13 (1942), 83--89.
+\bibitem{devriendt} K. Devriendt and R. Mulas, Uniform density in matroids, matrices and graphs, \emph{Australas. J. Combin.} 94 (2026), 145--176. \url{https://arxiv.org/abs/2306.15267}.
+\bibitem{holmes} R. B. Holmes and V. I. Paulsen, Optimal frames for erasures, \emph{Linear Algebra Appl.} 377 (2004), 31--51. \url{https://doi.org/10.1016/j.laa.2003.07.012}.
+\bibitem{kutyniok} G. Kutyniok, A. Pezeshki, R. Calderbank and T. Liu, Robust dimension reduction, fusion frames, and Grassmannian packings, \emph{Appl. Comput. Harmon. Anal.} 26 (2009), 64--76. \url{https://arxiv.org/abs/0709.2340}.
+\end{thebibliography}
+\end{document}

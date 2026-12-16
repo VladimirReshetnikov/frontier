@@ -22,6 +22,11 @@ How much correlation can a quantum operation remove, and how much communication 
 - [Study 283 · Exact message cost of matching channels](../../complexity-theory/algebra-and-transforms/quantum-computation/matching_channel_research/README.md) · [PDF](../../complexity-theory/algebra-and-transforms/quantum-computation/matching_channel_research/paper.pdf) · [TeX](../../complexity-theory/algebra-and-transforms/quantum-computation/matching_channel_research/paper.tex) · [Quantum simulation and observables](../../complexity-theory/algebra-and-transforms/quantum-computation/README.md)
 - [Six conditional transfers from Ising ground states to operator algebras](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/README.md) · [PDF](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/paper.pdf) · [TeX](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/paper.tex) · [Ising models and sampling barriers](../../combinatorics-and-probability/spin-systems/README.md)
 
+## See also in other topics
+
+- [Quantum codes from quadratic residues of small primes](../prime-quantum-codes/prime-graph-states/README.md) · [PDF](../prime-quantum-codes/prime-graph-states/prime_graph_states.pdf) · [TeX](../prime-quantum-codes/prime-graph-states/prime_graph_states.tex) · [Shared files](../../source-manifests/bundles/first_differing_prime_and_companion_theorems/README.md) · [Quantum codes from quadratic residues](../prime-quantum-codes/README.md)
+
+
 ## Related topics
 
 [Quantum simulation and observables](../../complexity-theory/algebra-and-transforms/quantum-computation/README.md) · [Information inequalities and experimental design](../../combinatorics-and-probability/statistical-information/README.md) · [Gaussian, optical and local inference](../../complexity-theory/hardness-and-inference/inference-hardness/README.md)

@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx,microtype,xcolor}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Sharp gamma approximation thresholds for conditioned spectral sums},
+ pdfauthor={Research report prepared with ChatGPT},
+ pdfsubject={Generalized gamma weights, optimal product approximation, and zeta-zero spectra}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pbb}{\mathbb P}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\TV}{d_{\mathrm{TV}}}
+\DeclareMathOperator{\Ga}{Gamma}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Gprofile}{\mathcal G}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Conditioned spectral sums}
+\fancyhead[R]{\small Sharp gamma approximation}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+{\color{teal!65!black}\large Research report\par}
+\vspace{1.0cm}
+{\huge\bfseries Sharp gamma approximation thresholds\\[0.3em]
+for conditioned spectral sums\par}
+\vspace{0.55cm}
+{\Large Optimal rates and an application to zeta-zero ordinates\par}
+\vspace{0.8cm}
+{\large Research report prepared with ChatGPT\\November 29, 2026\par}
+\vspace{0.7cm}
+\begin{abstract}
+The ProveIt repository proves a four-fifths threshold for approximating a growing
+block of gamma-weighted zeta-zero coordinates, conditioned on a small total, by
+independent unit-rate gamma variables. We extend the mechanism to independent
+weights with density proportional to \(g^{\theta-1}e^{-b g^r}\).
+For a regularly varying spectrum of index \(\alpha\) and reciprocal-power weights
+\(\gamma_j^{-p}\), \(p>\alpha\), we prove the exact total-variation profile
+\(2\Phi(\tau/2)-1\), where
+\(\tau^2=b^2\Var(Z^r)\sum_{\gamma_j\le h}(\gamma_j/u)^{2pr}\)
+and \(Z\sim\Ga(\theta,1)\).
+For a zeta-type spectrum with \(p=2\), this gives the continuum of critical count exponents
+\(4r/(4r+1)\).
+
+We also solve the asymptotic optimization over \emph{all} independent gamma
+rates, retaining the shape \(\theta\). The optimal profile replaces
+\(\Var(Z^r)\) by
+\(\Var(Z^r)-\Cov(Z^r,Z)^2/\theta\).
+This residual variance is positive exactly when \(r\ne1\). Consequently, fitting
+every coordinate's rate changes the leading constant but cannot remove the
+gamma approximation threshold for any non-gamma member of this family.
+Ordinary gamma weights are the exact exception.
+
+For bounded beta weights, we prove a different endpoint: a Gumbel
+total-variation transition at block size \(n/\sqrt{\log n}\), using
+the classical remainder in the zeta zero-counting formula.
+
+All probability arguments are proved here, including the infinite-array local
+limit theorem and the lower bound against arbitrary rates. The zeta application
+uses only the classical zero-counting formula, with no assumption on zero
+spacing or simplicity.
+\end{abstract}
+\vfill
+\noindent\textbf{Status.} Complete mathematical arguments and reproducible
+finite-product checks are supplied. The result extends specific statements
+in the inspected repository. Worldwide novelty and a significant-breakthrough
+designation have not been established by the literature check. This report is
+not a Lean formalization or an external peer review.
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\section{The question and the contribution}
+
+Consider a positive infinite sum
+\[
+ X=\sum_{j\ge1}\frac{G_j}{\gamma_j^p},
+ \qquad 0<\gamma_1\le\gamma_2\le\cdots\longrightarrow\infty.
+\]
+The \(G_j\) are independent before conditioning. We observe the rare event
+\(X\le x\), where \(x\downarrow0\), and ask how many of the low-index
+coordinates can still be modeled by independent simple distributions after
+the appropriate rescaling.
+
+For the spectrum of positive ordinates of the nontrivial zeros of the Riemann
+zeta function, and for ordinary gamma weights, the repository identifies a
+critical block size of order \(n^{4/5}\), where \(n\) is the number of ordinates
+up to the saddle scale. Its exact tilted gamma rates remain valid on every
+block with \(o(n)\) coordinates \cite{ProveIt}. This distinction is essential:
+a block can fail to resemble \emph{unit-rate} independent gammas while still
+being well approximated by independent gammas with different rates.
+
+The present report answers two further questions. Does the exponent \(4/5\)
+persist if the input weights change? If it does not, can fitting one gamma
+rate per coordinate repair the approximation? The answers are an explicit
+hierarchy of exponents and an exact minimax formula. In particular, the
+exceptional behavior of ordinary gamma weights is characterized within the
+whole generalized-gamma family.
+
+The main new work in the proof is the uniform lower bound over arbitrary rate
+vectors. A local likelihood expansion alone only compares prescribed nearby
+rates. We first prove that every competitive rate vector must be close to the
+unit-rate vector outside a negligible set of coordinates. This reduction
+makes the local calculation a genuine minimax result.
+
+\subsection{Relationship to established work}
+
+Gibbs conditioning, its extensions to growing blocks, and conditional limit
+theorems for exponential families are classical
+\cite{DiaconisFreedman,DemboZeitouni}. General small deviations of weighted
+positive series also have an extensive literature; see, for example,
+Rozovsky \cite{Rozovsky}. We do not claim novelty for exponential tilting,
+local normal approximation, or the likelihood-ratio normal limit.
+
+The precise extension proved here consists of the generalized-gamma
+spectral threshold, its exact total-variation transition, and its optimization
+over every independent gamma rate vector. The case \(r=1,b=1\) of the
+unit-rate theorem reproduces the repository's
+\texttt{ana:thm:block}; the zeta specialization reproduces
+\texttt{ana:cor:fourfifths}. The rate-optimization theorem identifies the
+additional obstruction when \(r\ne1\). \Cref{sec:provenance} records the
+repository revision and the scope of the duplication and literature checks.
+
+\section{Precise statements}\label{sec:statements}
+
+\subsection{Spectrum, weights, and the exact saddle}
+
+Assume that the counting function
+\[
+ N(T)=\#\{j:\gamma_j\le T\}
+\]
+is finite for every finite \(T\) and regularly varying with index \(\alpha>0\):
+\begin{equation}\label{eq:RV}
+ \frac{N(cT)}{N(T)}\longrightarrow c^\alpha
+ \qquad(T\longrightarrow\infty),\quad c>0.
+\end{equation}
+The sequence includes repetitions. Fix
+\[
+ p>\alpha,\qquad \theta>0,\qquad b>0,\qquad r>0.
+\]
+The independent random variables \(G_j\) have density
+\begin{equation}\label{eq:GG}
+ f(g)=\frac{r b^{\theta/r}}{\Gamma(\theta/r)}
+       g^{\theta-1}e^{-b g^r},\qquad g>0.
+\end{equation}
+All parameters are fixed throughout the limiting argument. Define
+\begin{equation}\label{eq:saddle}
+ K(t)=-\log \E e^{-tX},\qquad K'(t)=x,\qquad u=t^{1/p}.
+\end{equation}
+For every \(0<x<\E X\), the saddle \(t=t(x)\) exists uniquely, and tends to
+infinity as \(x\downarrow0\); this is proved below.
+
+For a cutoff \(h=h(u)>0\), write
+\[
+ J_u=\{j:\gamma_j\le h\},\quad k=|J_u|=N(h),\quad n=N(u),
+ \quad Z_j=\frac{tG_j}{\gamma_j^p},\quad Y=t(x-X).
+\]
+Let \(Q_u\) be the conditional law of \((Z_j)_{j\in J_u}\) given \(X\le x\),
+and \(Q_u^+\) the joint conditional law of this block and \(Y\).
+The gamma convention in this report is
+\[
+ \Ga(\theta,\lambda)(\dd z)
+ =\frac{\lambda^\theta}{\Gamma(\theta)}
+   z^{\theta-1}e^{-\lambda z}\dd z,\qquad z>0.
+\]
+Thus the second parameter is the \emph{rate}, not the scale.
+We use
+\[
+ \TV(P,Q)=\sup_A|P(A)-Q(A)|=\frac12\int|p-q|,
+ \qquad
+ \mathcal G(a)=2\Phi(a/2)-1,\quad 0\le a\le\infty,
+\]
+where \(\Phi\) is the standard normal distribution function and
+\(\mathcal G(\infty)=1\).
+
+The following constants refer to a single \(Z\sim\Ga(\theta,1)\):
+\begin{align}
+ \mu&=\E Z^r=\frac{\Gamma(\theta+r)}{\Gamma(\theta)},\nonumber\\
+ v&=\Var(Z^r)=\frac{\Gamma(\theta+2r)}{\Gamma(\theta)}-\mu^2,\label{eq:constants}\\
+ C&=\Cov(Z^r,Z)=r\mu,\qquad
+ v_\perp=v-\frac{C^2}{\theta}.\nonumber
+\end{align}
+Set
+\begin{equation}\label{eq:energy}
+ \epsilon_j=b(\gamma_j/u)^{pr},\qquad
+ E_u=\sum_{j\in J_u}\epsilon_j^2
+    =b^2\sum_{\gamma_j\le h}(\gamma_j/u)^{2pr}.
+\end{equation}
+Empty products have their usual one-point interpretation.
+
+\subsection{The two sharp approximation theorems}
+
+\begin{theorem}[Unit-rate gamma profile]\label{thm:main}
+Assume \(h=o(u)\). Then
+\begin{align}
+ \TV\bigl(Q_u,\Ga(\theta,1)^{\otimes k}\bigr)
+     &=\mathcal G(\sqrt{vE_u})+o(1),\label{eq:main}\\
+ \TV\bigl(Q_u^+,\Ga(\theta,1)^{\otimes k}\otimes\mathrm{Exp}(1)\bigr)
+     &=\mathcal G(\sqrt{vE_u})+o(1).\label{eq:mainjoint}
+\end{align}
+The formulas hold even if \(E_u\) has no limit. In particular the distance
+tends to \(0\), \(\mathcal G(\sqrt{vE})\), or \(1\) as
+\(E_u\) tends to \(0\), \(E\in(0,\infty)\), or \(\infty\), respectively.
+\end{theorem}
+
+\begin{theorem}[Optimal independent gamma rates]\label{thm:minimax}
+Assume \(h=o(u)\).
+If \(r\ne1\), then \(v_\perp>0\) and
+\begin{equation}\label{eq:minimax}
+ \inf_{\lambda_j>0,\ j\in J_u}
+ \TV\left(Q_u,\bigotimes_{j\in J_u}\Ga(\theta,\lambda_j)\right)
+   =\mathcal G(\sqrt{v_\perp E_u})+o(1).
+\end{equation}
+The explicit rates
+\begin{equation}\label{eq:optimalrates}
+ \lambda_j=1+\frac{r\mu}{\theta}\epsilon_j
+\end{equation}
+attain the right side up to \(o(1)\). The same assertion holds after appending
+the slack \(Y\) to the conditional law and an independent
+\(\mathrm{Exp}(1)\) to every reference law.
+
+If \(r=1\), the infimum in \eqref{eq:minimax} tends to zero for every \(h=o(u)\),
+regardless of the size of \(E_u\). The exact tilted rates
+\(\lambda_j=1+\epsilon_j\) achieve this.
+\end{theorem}
+
+The shape \(\theta\) is held fixed in the infimum. No restriction is placed
+on the competing positive rates: they may vary arbitrarily with the
+coordinate and with \(u\). The theorem does not optimize over changing shapes
+or over all possible product distributions.
+
+For \(r\ne1\), asymptotically accurate independent gamma approximation is
+possible \emph{if and only if} \(E_u\to0\). Rate fitting improves the
+transition constant but leaves the critical scale unchanged.
+For ordinary gamma weights, rate fitting instead removes the entire
+local mismatch.
+
+\subsection{The conditional-product theorem used in the proof}
+
+Define \(P_\epsilon\) by
+\begin{equation}\label{eq:Peps}
+ \frac{\dd P_\epsilon}{\dd\Ga(\theta,1)}(z)
+       =\frac{e^{-\epsilon z^r}}{M(\epsilon)},\qquad
+ M(\epsilon)=\E_{Z\sim\Ga(\theta,1)}e^{-\epsilon Z^r}.
+\end{equation}
+Let \(P_u=\bigotimes_{j\in J_u}P_{\epsilon_j}\).
+These are the exact independent laws under the Laplace tilt of \(X\).
+
+\begin{theorem}[Removal of the conditioning on a small block]\label{thm:tilt}
+For every \(h=o(u)\),
+\begin{equation}\label{eq:tilt}
+ \TV\bigl(Q_u^+,P_u\otimes\mathrm{Exp}(1)\bigr)\longrightarrow0.
+\end{equation}
+If \(\sigma^2=\Var_t(tX)\), where
+\(\dd\Pbb_t=e^{-tX+K(t)}\dd\Pbb\), then
+\begin{equation}\label{eq:smallprob}
+ \Pbb(X\le x)\sim
+ \frac{\exp(tx-K(t))}{\sqrt{2\pi}\,\sigma}.
+\end{equation}
+\end{theorem}
+
+This theorem distinguishes two sources of approximation error. The constraint
+on the total is negligible on blocks with \(h=o(u)\). The nontrivial
+transition in \cref{thm:main,thm:minimax} comes from the accumulated
+difference between the tilted one-coordinate law \(P_{\epsilon_j}\)
+and the chosen gamma approximation.
+
+\input{sections/scales.tex}
+\input{sections/proof.tex}
+\input{sections/beta_endpoint.tex}
+\input{sections/discussion.tex}
+\input{sections/references.tex}
+\end{document}
+

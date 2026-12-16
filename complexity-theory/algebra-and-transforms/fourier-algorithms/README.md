@@ -42,6 +42,12 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 
 - [Binary convolution with arbitrary nuisance coefficients](../../../combinatorics-and-probability/statistical-information/binary_convolution_research/README.md) · [PDF](../../../combinatorics-and-probability/statistical-information/binary_convolution_research/binary_convolution.pdf) · [TeX](../../../combinatorics-and-probability/statistical-information/binary_convolution_research/binary_convolution.tex) · [Information inequalities and experimental design](../../../combinatorics-and-probability/statistical-information/README.md)
 
+## See also in other topics
+
+- [Study 305 · Hardness of finding the nearest torus eigenfunction zero](../../../analysis/fourier-support/nearest-zero-hardness/README.md) · [PDF](../../../analysis/fourier-support/nearest-zero-hardness/fourier_radius.pdf) · [TeX](../../../analysis/fourier-support/nearest-zero-hardness/fourier_radius.tex) · [Shared files](../../../source-manifests/bundles/euler_agreement_and_fourier_zeros/README.md) · [Fourier zeros and minimal support radii](../../../analysis/fourier-support/README.md)
+- [Tail thresholds for Fourier sampling at prime logarithms](../../../number-theory/analytic/prime-recovery/prime-sampling/README.md) · [PDF](../../../number-theory/analytic/prime-recovery/prime-sampling/prime_sampling.pdf) · [TeX](../../../number-theory/analytic/prime-recovery/prime-sampling/prime_sampling.tex) · [Shared files](../../../source-manifests/bundles/proveit_threshold_results_2026-11-28/README.md) · [Reconstruction from prime samples](../../../number-theory/analytic/prime-recovery/README.md)
+
+
 ## Related topics
 
 [Computational number theory and lattice algorithms](../computational-number-theory/README.md) · [Algebra multiplication and quivers](../algebra-multiplication/README.md) · [Quantum simulation and observables](../quantum-computation/README.md) · [Tensors, matrices and data movement](../../tensors/rank-and-data-movement/README.md)

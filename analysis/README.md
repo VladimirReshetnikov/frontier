@@ -2,19 +2,42 @@
 
 [Library](../README.md) · [Source dates](../REGISTRY.md)
 
-Study special functions, Fourier gaps, convolution and sampling, numerical ranges, transport regularity, and periodic orbits. The computational cost of producing transforms belongs with the algorithms.
+Find analytic identities, special functions, approximation, transport and dynamical systems. For Fourier gaps, choose between the length of a zero-free interval and the smallest support of a measure that cancels specified frequencies.
 
-**39 reading directories** · [Fabius and Rvachev functions](fabius-rvachev/README.md) · [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) · [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) · [q-series, q-products and partitions](q-series/README.md) · [Infinite series and universal sampling](series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](special-function-identities/README.md) · [Numerical ranges and perturbation trace formulas](numerical-range/README.md) · [Regularity of optimal transport](optimal-transport/README.md) · [Rational and integral periodic orbits](rational-dynamics/README.md) · [Geometric sequences in small periodic sets](geometric-patterns/README.md)
+**70 reading directories** · [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) · [Positive filters with prescribed transform zeros](positive-filters/README.md) · [Fourier zeros and minimal support radii](fourier-support/README.md) · [Spectral endpoints from sparse moments](spectral-moments/README.md) · [Laplace cancellation on short windows](cutoff-windows/README.md) · [Certified sampling of the Barnes G derivative](barnes-sampling/README.md) · [Fabius and Rvachev functions](fabius-rvachev/README.md) · [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) · [q-series, q-products and partitions](q-series/README.md) · [Infinite series and universal sampling](series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](special-function-identities/README.md) · [Lorentz degree and coefficient positivity](lorentz-degree/README.md) · [Numerical ranges and perturbation trace formulas](numerical-range/README.md) · [Regularity of optimal transport](optimal-transport/README.md) · [Rational and integral periodic orbits](rational-dynamics/README.md) · [Geometric sequences in small periodic sets](geometric-patterns/README.md)
 
-## Functions, series and frequencies
+## Frequencies, moments and cancellation
+
+### [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) (5)
+
+The maximal interval on which a trigonometric polynomial avoids zero depends on the spacing of its allowed frequencies. Positive annihilating measures certify the limiting length.
+
+### [Positive filters with prescribed transform zeros](positive-filters/README.md) (4)
+
+Positive measures can cancel specified frequencies or complex zeros of zeta and Dirichlet L-functions. The smallest support width reflects spacing, multiplicity and the imposed symmetry.
+
+### [Fourier zeros and minimal support radii](fourier-support/README.md) (11)
+
+Which probability measures annihilate a given set of frequencies with the smallest possible supporting interval or ball? The multivariate papers vary the coordinate harmonics and signed pairs independently, so check both frequency lists before comparing radii.
+
+### [Spectral endpoints from sparse moments](spectral-moments/README.md) (1)
+
+How tightly do evenly spaced power sums bound the largest value in a positive summable spectrum? Repeated values change when a polynomial bound is attainable.
+
+### [Laplace cancellation on short windows](cutoff-windows/README.md) (3)
+
+A Laplace transform analytic near zero forces local cancellation far along the positive ray. The key choices are the accuracy target and whether a single schedule must work for every input function.
+
+
+## Functions and approximation
+
+### [Certified sampling of the Barnes G derivative](barnes-sampling/README.md) (2)
+
+Both reports evaluate the third logarithmic derivative of Barnes G on the positive axis from a rational cubic series. Compare the number of direct rows, the tail approximation and the treatment of rounding.
 
 ### [Fabius and Rvachev functions](fabius-rvachev/README.md) (8)
 
 Use the first group for values and inversion near the origin. For the Fourier transform of the Rvachev up-function, choose between maxima on intervals and the distribution of small values.
-
-### [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) (2)
-
-How long can a real trigonometric polynomial avoid zero when its frequencies are consecutive squares or other powers? The square-frequency papers bound the length in circle units after rescaling by the first square root in the frequency block.
 
 ### [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) (5)
 
@@ -31,6 +54,10 @@ These constructions prescribe many outcomes at once. Choose the harmonic series 
 ### [Gamma asymptotics and sinc integrals](special-function-identities/README.md) (3)
 
 Compare the two approaches to Stirling coefficients for the Gamma function. The final report studies absolute integrals of products of sinc functions.
+
+### [Lorentz degree and coefficient positivity](lorentz-degree/README.md) (7)
+
+The least degree with a nonnegative Bernstein representation depends both on the zero set and on individual endpoint coefficients. Binomial smoothing also permits distinctions between positivity, log-concavity and higher-order total positivity.
 
 
 ## Operators, measures and dynamics

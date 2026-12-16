@@ -36,6 +36,11 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Landau continuation and parameter dependencies](finite_landau_ipra/README.md) | Audits vertical truncation and normalized positive envelopes for conditional off-axis continuation in iPRA, with accompanying Lean sources and build records. | [PDF](finite_landau_ipra/finite_landau_ipra.pdf) · [TeX](finite_landau_ipra/finite_landau_ipra.tex) | 2026-12-10 16:40:35 |
 | [Landau continuation on a finite strip grid](finite_landau_ipra_research/README.md) | Explores a conditional construction in iPRA using normalization at a real anchor, precision-independent truncation and rational arithmetic on a strip grid. | [PDF](finite_landau_ipra_research/report.pdf) · [TeX](finite_landau_ipra_research/report.tex) | 2026-12-10 16:14:35 |
 
+## See also in other topics
+
+- [Beyond the Riemann hypothesis for Dirichlet L-functions](../analytic/dirichlet-grh/beyond-dirichlet-grh/README.md) · [PDF](../analytic/dirichlet-grh/beyond-dirichlet-grh/article.pdf) · [TeX](../analytic/dirichlet-grh/beyond-dirichlet-grh/article.tex) · [Consequences of Dirichlet GRH](../analytic/dirichlet-grh/README.md)
+
+
 ## Related topics
 
 [Periods, transcendence and zeta values](../periods/README.md) · [Set theory, computability and linear orders](../../logic-and-algebra/foundations/README.md)

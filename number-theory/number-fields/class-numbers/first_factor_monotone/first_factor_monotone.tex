@@ -1,0 +1,815 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Lp}{\frac{L'}{L}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\llog}{\log\log}
+\newcommand{\RHodd}{\mathrm{RH}_{\mathrm{odd}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\re}{Re}
+
+\title[The first factor of the cyclotomic class number is increasing]{The first factor of the class
+number of the $p$-th cyclotomic field is increasing}
+\date{29 November 2026}
+\thanks{Research report for the ProveIt project, written by Claude (Anthropic). It has not been
+peer reviewed. The input theorem (Dirichlet GRH) is taken from the Lean development cited as
+\cite{Sernau}; it is not re-verified here.}
+
+\begin{document}
+
+\begin{abstract}
+Let $h_1(p)$ be the first factor (relative class number) of the class number of
+$\Q(e^{2\pi i/p})$ and $G(p)=2p\,(p/4\pi^2)^{(p-1)/4}$ Kummer's conjectural approximation.
+Taking as input the Riemann hypothesis for Dirichlet $L$-functions, in the form of the
+Lean-verified theorem of Alp\"oge and of Sernau et al., we prove two statements for
+\emph{every} prime, without an unspecified ``sufficiently large''.
+First, $h_1$ is strictly increasing on the primes $p\ge19$. Ankeny and Chowla (1951) proved
+this beyond an ineffective bound; Pajunen (1977) verified it for $p\le1097$; and Fung,
+Granville and Williams (1992), who computed $h_1(p)$ for $p<3000$, discussed how it might be
+proved for all~$p$. The obstruction was a possible Siegel zero. Secondly, $1/\log p<h_1(p)/G(p)<\log p$ for every prime $p\ge5$,
+and $|\log(h_1(p)/G(p))|\le\llog p-0.3846+o(1)$; this makes explicit, and sharpens by the
+factor $e^{-0.79}$, the conditional bound of Kandhil, Languasco, Moree, Saad Eddin and
+Sedunova. Only the odd characters modulo $p$ are used. The proof combines a smoothed explicit
+formula, the Brun--Titchmarsh inequality of Montgomery and Vaughan, a joint treatment of
+primes and prime powers, exact class numbers for $p<3000$, and certified enclosures of
+$h_1(p)/G(p)$ for the $78{,}404$ primes $500\le p\le1{,}000{,}003$ obtained by enumerating
+the primes and prime powers $kp\pm1$ with $k\le1000$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+For an odd prime $q$ let $h(q)$ be the class number of $\Q(\zeta_q)$, $\zeta_q=e^{2\pi i/q}$,
+and $h^+(q)$ the class number of its maximal real subfield. Kummer showed that
+$h_1(q)=h(q)/h^+(q)$ is an integer, the \emph{first factor} or \emph{relative class number},
+and asserted in 1851 \cite{Kummer} that
+\[
+ h_1(q)\sim G(q):=2q\Bigl(\frac{q}{4\pi^2}\Bigr)^{\frac{q-1}{4}}\qquad(q\to\infty).
+\]
+Write $R(q)=h_1(q)/G(q)$ for the \emph{Kummer ratio} and $r(q)=\log R(q)$. Kummer's
+conjecture $R(q)\to1$ is open and is expected to be false: Granville \cite{Granville}
+showed that it contradicts the Elliott--Halberstam and Hardy--Littlewood conjectures taken
+together. Unconditionally one has $r(q)=o(\log q)$ (Ankeny and Chowla
+\cite{AnkenyChowla,AnkenyChowla2}),
+$|r(q)|<7\log q$ for $q>200$ (Masley and Montgomery \cite{MasleyMontgomery}, which gave
+$h_1(q)=1\iff q\le19$, also due to Uchida \cite{Uchida}), and
+$r(q)=\log(1-\beta)+O(\llog q)$ (Debaene \cite{Debaene}), where $\beta$ is a possible
+Siegel zero of an odd character modulo~$q$. The best effective bound for the term
+$|\log(1-\beta)|$ is $\tfrac12\log q+O(\llog q)$ (see \cite[Remark~3]{KLMSS}).
+
+The values $h_1(q)$ grow very fast, and the tables suggest more: that they \emph{increase}.
+Ankeny and Chowla \cite{AnkenyChowla2} observed that $r(q)=o(\log q)$ implies the existence
+of a $q_0$ such that $h_1(q)<h_1(q')$ for all primes $q'>q>q_0$. Their $q_0$ is
+ineffective: the lower bound $r(q)\ge-\eps\log q$ contains Siegel's theorem for the odd
+quadratic character modulo $q\equiv3\pmod4$, so no finite computation could complete their
+statement. Pajunen \cite{Pajunen1,Pajunen2} showed by computation that $h_1$ is strictly
+increasing for $19\le q\le1097$. Fung, Granville and Williams \cite{FGW} computed $h_1(q)$ for all
+$q<3000$ and explained how an extension of the work of Goldfeld and of Gross and Zagier
+might be used to establish that $h_1$ is monotone increasing for all $q\ge19$. The difficulty is easy to locate. For consecutive primes
+$q<q'$ one has $\log G(q')-\log G(q)\ge\tfrac12\log q-1.34$, with near equality for twin
+primes, so monotonicity requires $r(q')-r(q)>-\tfrac12\log q+1.34$; a single Siegel zero
+modulo $q'$ could violate this, and excluding it effectively was out of reach. We have not
+found the statement for all $q\ge19$ in the literature, even conditionally on the Riemann
+hypothesis; this was checked by searches on the date of this report and is not a claim of
+priority.
+
+\subsection{The input}
+We use the following theorem and nothing else that is unproved.
+
+\begin{theorem}[Input: Dirichlet GRH; Alp\"oge \cite{Alpoge}, Sernau et al.\ \cite{Sernau}]
+\label{thm:input}
+For every $N\ge1$ and every Dirichlet character $\chi$ modulo $N$, every zero of $L(s,\chi)$
+with $0<\re s<1$ has real part $1/2$.
+\end{theorem}
+
+This is the statement \code{LFunction\_eq\_zero\_re} of the Lean development \cite{Sernau}
+(pinned in the ProveIt repository under
+\code{Analysis/GeneralizedRiemannHypothesis/Lean/grh}; it is part (c) of the input theorem of
+\cite{ProveIt}). Independent builds and kernel replays of it have been reported. We
+did not repeat them: every result below marked ``\emph{uses Theorem~\ref{thm:input}}'' is a
+theorem exactly to the extent that Theorem~\ref{thm:input} is. In fact we need much less.
+For an odd prime $q$ let
+\begin{quote}
+$\RHodd(q)$: every zero $\rho$ with $0<\re\rho<1$ of every $L(s,\chi)$, $\chi$ an odd
+character modulo $q$, has $\re\rho=\tfrac12$.
+\end{quote}
+Each proposition below about a prime $q$ assumes only $\RHodd(q)$ for that~$q$.
+
+\subsection{Results}
+
+\begin{theorem}[Monotonicity; uses Theorem~\ref{thm:input}]\label{thm:mono}
+If $19\le p<p'$ are primes, then $h_1(p)<h_1(p')$.
+\end{theorem}
+
+Since $h_1(p)=1$ for $p\le19$ and $h_1(23)=3$, the function $h_1$ is nondecreasing on all
+odd primes and strictly increasing from $19$ on.
+
+\begin{theorem}[Kummer's conjecture up to a factor $\log q$; uses Theorem~\ref{thm:input}]
+\label{thm:ratio}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every prime $q\ge5$,
+\[
+ \frac{G(q)}{\log q}<h_1(q)<G(q)\log q,\qquad\text{that is,}\qquad |r(q)|<\llog q .
+\]
+For $q\ge10^6$ one has the stronger inequality $|r(q)|<\llog q-0.11$.
+\item For every prime $q\ge10^6$,
+\[
+ |r(q)|\le\llog q-0.3846+\frac{2\llog q+1}{\log q}.
+\]
+In particular $\max\{R(q),R(q)^{-1}\}\le(e^{-0.3846}+o(1))\log q<0.681\log q$ for all
+large~$q$.
+\end{enumerate}
+\end{theorem}
+
+The prime $q=3$ is a true exception to (a): $R(3)=0.6046\ldots<1/\log3$. Under $\RHodd(q)$,
+Kandhil, Languasco, Moree, Saad Eddin and Sedunova \cite[Theorem~1(3)]{KLMSS} proved that
+\[
+ \max\{R(q),R(q)^{-1}\}<e^{0.41}\log q\qquad(q\ge q_1),
+\]
+with $q_1$ effectively computable but not computed. Part (a) is the statement for all $q$ with the constant $1$, and part (b)
+lowers the asymptotic constant from $e^{0.41}=1.507$ to $e^{-0.3846}=0.681$; the gain comes
+from treating primes and prime powers together (Lemma~\ref{lem:pp} and
+Proposition~\ref{prop:analytic}).
+
+\begin{corollary}[uses Theorem~\ref{thm:input}]\label{cor:inj}
+The map $p\mapsto h_1(p)$ is injective on the primes $p\ge19$. Hence a cyclotomic field
+$\Q(\zeta_p)$ with $p\ge23$ is determined, among the cyclotomic fields of prime conductor,
+by its relative class number; for every integer $H\ge1$ the set of primes $p$ with
+$h_1(p)\le H$ is an initial segment of the primes; and the equation $h_1(p)=H$ has at most
+one solution $p\ge23$.
+\end{corollary}
+
+Theorem~\ref{thm:mono} also contains the statement $h_1(p)>1$ for $p\ge23$, the relative
+part of the class-number-one theorem for prime cyclotomic fields
+\cite{MasleyMontgomery,Uchida}.
+
+\subsection{Method}
+By the class number formula $r(q)=\sum_{\chi\text{ odd}}\log L(1,\chi)$. Two explicit
+formulas of the kind used by Lamzouri, Li and Soundararajan \cite{LLS} for a single
+character combine, after summation over the odd characters, into
+\[
+ r(q)=\frac{q-1}{2}\sum_{\substack{n\le x\\ n\equiv\pm1\ (q)}}\pm\frac{\Lambda(n)}{n\log n}
+ \Bigl(1-\frac{n\log n}{x\log x}\Bigr)+\mathcal R(q,x),\qquad
+ |\mathcal R(q,x)|\le\bigl(\tfrac14+o(1)\bigr)\frac{q}{\sqrt x},
+\]
+under $\RHodd(q)$ (Proposition~\ref{prop:formula}); with $x=4q^2$ the error is at most
+$0.14$ for $q\ge53$ and below $0.13$ for $q\ge10^6$. The sum over $n\le x$ is bounded from each side by keeping only the terms of one
+sign. For the integers $n=kq\pm1$ with $k\le U$ we either use the trivial bound, one
+prime or prime power per integer (analytic range), or enumerate them (certified range).
+For $n>qU$ the primes are bounded by the Brun--Titchmarsh inequality of Montgomery and
+Vaughan \cite{MV73}, and the prime powers by a rearrangement argument that goes back to
+Granville \cite{Granville}. This gives $|r(q)|<\llog q$ in closed form for $q\ge10^6$ and
+an enclosure of $r(q)$ of half-width at most $1.06$ for each $500\le q\le10^6$, which is ample:
+monotonicity needs half-width below $\tfrac14\log q-0.67$.
+
+\subsection{Status}
+Theorems~\ref{thm:mono} and \ref{thm:ratio} and Corollary~\ref{cor:inj} depend on
+Theorem~\ref{thm:input}; on published results (the class number formula, the Hadamard
+factorisation and functional equation of $L(s,\chi)$, and the Brun--Titchmarsh inequality
+\cite{MV73}); and on the computations of Section~\ref{sec:comp}, which use exact integer
+arithmetic for $q<3000$ and a table of primes below $1.0001\cdot10^9$ together with
+double-precision sums whose margins exceed $0.5$ for $500\le q\le1{,}000{,}003$. The scripts
+and their outputs accompany this report. Nothing here bears on Kummer's conjecture itself,
+on $h^+(q)$, or on composite conductors.
+
+\subsection*{Notation}
+Throughout $q$ is an odd prime, $m=(q-1)/2$, logarithms are natural, $\gamma=0.5772\ldots$
+is Euler's constant, $\Lambda$ is the von Mangoldt function and
+$\lambda(n)=\Lambda(n)/\log n$, so that $\lambda(p^j)=1/j$. We put $\eps_q(n)=1$ if
+$n\equiv1$, $\eps_q(n)=-1$ if $n\equiv-1\pmod q$, and $\eps_q(n)=0$ otherwise. A character
+$\chi$ modulo $q$ is odd if $\chi(-1)=-1$; there are $m$ of them, all primitive, and
+\begin{equation}\label{eq:orth}
+ \sum_{\chi\text{ odd}}\chi(n)=m\,\eps_q(n)\qquad(n\in\Z).
+\end{equation}
+For $x>1$ and $1\le n\le x$ let $v_x(n)=1-\dfrac{n\log n}{x\log x}\in[0,1]$, and for
+$b\in\{1,-1\}$
+\[
+ M^{b}(x)=m\sum_{\substack{1<n\le x\\ n\equiv b\ (\mathrm{mod}\ q)}}\frac{\lambda(n)\,v_x(n)}{n}\ \ge0 .
+\]
+$H_n=\sum_{i\le n}1/i$ is the harmonic number.
+
+\section{The class number formula}
+
+\begin{lemma}\label{lem:cnf}
+For every odd prime $q$,
+\begin{equation}\label{eq:cnf}
+ h_1(q)=G(q)\prod_{\chi\ \mathrm{odd}}L(1,\chi),\qquad
+ r(q)=\sum_{\chi\ \mathrm{odd}}\log L(1,\chi),
+\end{equation}
+where $\log L(1,\chi):=-\int_1^\infty\Lp(\sigma,\chi)\dd\sigma$. Moreover, if $g$ is a
+primitive root modulo $q$ and $g_k\in[1,q-1]$ denotes the residue of $g^k$, then
+\begin{equation}\label{eq:res}
+ h_1(q)=\frac{\bigl|\Res\bigl(X^m+1,\ \sum_{k=0}^{m-1}(2g_k-q)X^k\bigr)\bigr|}{(2q)^{m-1}} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \cite[Theorem~4.17 and Corollary~4.13]{Washington},
+$h_1(q)=2q\prod_{\chi\text{ odd}}(-\tfrac12B_{1,\chi})$ with
+$B_{1,\chi}=\tfrac1q\sum_{a=1}^{q-1}a\chi(a)$, and by \cite[Theorem~4.9]{Washington}
+$|L(1,\chi)|=\pi|B_{1,\bar\chi}|/\sqrt q$ for odd $\chi$. Hence
+$h_1(q)=2q\,(\sqrt q/2\pi)^m\prod|L(1,\chi)|$, and $(\sqrt q/2\pi)^m=(q/4\pi^2)^{(q-1)/4}$.
+The product $\prod_{\chi\text{ odd}}L(1,\chi)$ is positive: nonreal characters occur in
+conjugate pairs and a real nonprincipal character has $L(1,\chi)>0$. For real $\sigma\ge1$
+and nonprincipal $\chi$ we have $L(\sigma,\chi)\ne0$, so
+$\sigma\mapsto-\int_\sigma^\infty\Lp(u,\chi)\dd u$ is the continuous logarithm of
+$L(\sigma,\chi)$ that tends to $0$ at infinity; it equals
+$\sum_n\Lambda(n)\chi(n)n^{-\sigma}/\log n$ for $\sigma>1$, and
+$\log L(1,\bar\chi)=\overline{\log L(1,\chi)}$. Thus the sum in \eqref{eq:cnf} is real and
+its exponential is $R(q)$. For \eqref{eq:res}, the odd characters are $\chi_j(g)=\omega^j$
+with $\omega=e^{2\pi i/(q-1)}$ and $j$ odd, the numbers $\omega^j$ ($j$ odd) are the roots
+of $X^m+1$, and for such a root $z$ we have
+$\sum_{a}a\chi_j(a)=\sum_{k=0}^{q-2}g_kz^k=\sum_{k=0}^{m-1}(g_k-g_{k+m})z^k$ with
+$g_{k+m}=q-g_k$. So $\prod_{\chi\text{ odd}}\sum_aa\chi(a)$ is the resultant in
+\eqref{eq:res}, and $h_1(q)=2q\,(2q)^{-m}$ times its absolute value.
+\end{proof}
+
+\section{Two explicit formulas}
+
+Let $\chi$ be an odd character modulo the odd prime $q$; it is primitive. Its nontrivial
+zeros $\rho$ are the zeros with $0<\re\rho<1$, and its trivial zeros are $-1,-3,-5,\dots$;
+in particular $L(0,\chi)\ne0$. Sums over $\rho$ are over nontrivial zeros with multiplicity.
+
+\begin{lemma}\label{lem:explicit}
+Let $x>1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every real $\sigma\ge1$,
+\[
+\sum_{n\le x}\frac{\Lambda(n)\chi(n)}{n^{\sigma}}\log\frac xn
+ =-\Lp(\sigma,\chi)\log x-\Bigl(\Lp\Bigr)'(\sigma,\chi)
+ -\sum_\rho\frac{x^{\rho-\sigma}}{(\rho-\sigma)^2}
+ -\sum_{k=0}^\infty\frac{x^{-2k-1-\sigma}}{(2k+1+\sigma)^2}.
+\]
+\item
+\[
+\sum_{n\le x}\Lambda(n)\chi(n)\Bigl(\frac1n-\frac1x\Bigr)
+ =-\Lp(1,\chi)+\frac1x\Lp(0,\chi)-\sum_\rho\frac{x^{\rho-1}}{\rho(\rho-1)}
+ -\sum_{k=0}^\infty\frac{x^{-2k-2}}{(2k+1)(2k+2)}.
+\]
+\end{enumerate}
+Both sums over $\rho$ converge absolutely.
+\end{lemma}
+
+\begin{proof}
+These are standard; (b) is a form of \cite[Lemma~2.3]{LLS} and (a) appears in the proof of
+\cite[Lemma~2.5]{LLS} (both are stated there under GRH, which is not used for the
+identities themselves). For
+$y>0$ and $c>0$,
+\[
+\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}\frac{y^w}{w^2}\dd w=\max(\log y,0),\qquad
+\frac1{2\pi i}\int_{c-i\infty}^{c+i\infty}\frac{y^w}{w(w+1)}\dd w=\max\Bigl(1-\frac1y,0\Bigr).
+\]
+With $c=1$ and the absolutely convergent Dirichlet series of $-L'/L$, the left side of
+(a) is $\frac1{2\pi i}\int_{(1)}-\Lp(\sigma+w,\chi)\,x^ww^{-2}\dd w$ and the left side of (b)
+is $\frac1{2\pi i}\int_{(1)}-\Lp(1+w,\chi)\,x^w(w(w+1))^{-1}\dd w$. One moves the line of
+integration to $\re w=-V$, $V\to\infty$ through values keeping distance $\ge\tfrac14$ from the
+poles, along rectangles of heights $T_j\to\infty$ on which
+$L'/L(\cdot,\chi)\ll\log^2(qT_j)$; to the left of the critical strip
+$L'/L(s,\chi)\ll\log(q|s|)$ away from the trivial zeros (see \cite[\S\S15, 16, 19]{Davenport},
+\cite[\S12.1]{MVbook}). Since the kernels are $O(|w|^{-2})$ and $x>1$, the integrals over
+the horizontal sides and over $\re w=-V$ tend to $0$. The residues are: in (a), a double
+pole at $w=0$ giving $-\Lp(\sigma)\log x-(\Lp)'(\sigma)$, and simple poles of $-L'/L$ with
+residue $-1$ at $w=\rho-\sigma$ and at $w=-(2k+1)-\sigma$; in (b), $-\Lp(1)$ at $w=0$,
+$+\tfrac1x\Lp(0)$ at $w=-1$, $-x^{\rho-1}/(\rho(\rho-1))$ at $w=\rho-1$, and
+$-x^{-2k-2}/((2k+2)(2k+1))$ at $w=-2k-2$. Absolute convergence follows from
+$\sum_\rho|\rho|^{-2}<\infty$.
+\end{proof}
+
+\begin{lemma}\label{lem:hadamard}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\displaystyle\sum_\rho\re\frac1{1-\rho}=\re\Lp(1,\chi)+\frac12\log\frac q\pi-\frac\gamma2$.
+\item $\displaystyle\Lp(0,\chi)=-\Lp(1,\bar\chi)-\log\frac q{2\pi}+\gamma$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $\xi(s,\chi)=(q/\pi)^{(s+1)/2}\Gamma(\tfrac{s+1}2)L(s,\chi)$ and
+$\psi=\Gamma'/\Gamma$. By the Hadamard factorisation of $\xi(s,\chi)$ \cite[\S12]{Davenport},
+$\re\Lp(s,\chi)=-\tfrac12\log\tfrac q\pi-\tfrac12\re\psi(\tfrac{s+1}2)+\sum_\rho\re\tfrac1{s-\rho}$;
+at $s=1$ this is (a), as $\psi(1)=-\gamma$. The functional equation
+$\xi(s,\chi)=\eps(\chi)\xi(1-s,\bar\chi)$ gives
+$\tfrac{\xi'}{\xi}(s,\chi)=-\tfrac{\xi'}{\xi}(1-s,\bar\chi)$, that is,
+$\Lp(s,\chi)+\tfrac12\psi(\tfrac{s+1}2)=-\log\tfrac q\pi-\Lp(1-s,\bar\chi)-\tfrac12\psi(\tfrac{2-s}2)$.
+At $s=0$, with $\psi(\tfrac12)=-\gamma-2\log2$, this is (b).
+\end{proof}
+
+\section{A smoothed formula for the Kummer ratio}
+
+For a prime $q\ge13$ and $x\ge q^2$ put $L=\log x$, $\ell=\log(q/\pi)-\gamma>0$ and
+\begin{align}
+ A^*(q,x)&=\frac{\tfrac L2\bigl(1+\log\tfrac{x+1}q\bigr)+m\ell\,(x^{-1/2}+x^{-1})+0.51\,mx^{-2}}
+ {1-2x^{-1/2}},\qquad Z^*(q,x)=m\ell+2A^*(q,x),\notag\\
+ \rho(q,x)&=\frac1L\Bigl[\Bigl(1+\frac1L\Bigr)x^{-1/2}Z^*+\frac{A^*+m\ell}{x}
+ +\Bigl(\frac{0.26}{L}+0.51\Bigr)\frac m{x^2}\Bigr].\label{eq:rho}
+\end{align}
+
+\begin{proposition}\label{prop:formula}
+Let $q\ge13$ be a prime for which $\RHodd(q)$ holds, and let $x\ge q^2$. Then
+\[
+ r(q)=M^+(x)-M^-(x)+\mathcal R(q,x),\qquad|\mathcal R(q,x)|\le\rho(q,x).
+\]
+Consequently $-M^-(x)-\rho(q,x)\le r(q)\le M^+(x)+\rho(q,x)$.
+\end{proposition}
+
+\begin{proof}
+Fix an odd $\chi$. Integrate Lemma~\ref{lem:explicit}(a) over $\sigma\in[1,\infty)$. On the
+left $\int_1^\infty n^{-\sigma}\dd\sigma=1/(n\log n)$. On the right
+$-\int_1^\infty\Lp(\sigma)\dd\sigma=\log L(1,\chi)$ and
+$-\int_1^\infty(\Lp)'(\sigma)\dd\sigma=\Lp(1,\chi)$. The sum over $\rho$ may be integrated
+termwise because $|\rho-\sigma|\ge|\rho-1|$ for $\sigma\ge1$ and
+$\sum_\rho|\rho-1|^{-2}<\infty$. Hence
+\begin{equation}\label{eq:I1}
+ \sum_{n\le x}\frac{\Lambda(n)\chi(n)}{n\log n}\log\frac xn
+ =\log x\cdot\log L(1,\chi)+\Lp(1,\chi)-\sum_\rho J_\rho-T_1,
+\end{equation}
+where $J_\rho=\int_1^\infty x^{\rho-\sigma}(\rho-\sigma)^{-2}\dd\sigma$ and
+$0<T_1=\sum_{k\ge0}\int_1^\infty x^{-2k-1-\sigma}(2k+1+\sigma)^{-2}\dd\sigma
+\le\sum_{k\ge0}\frac{x^{-2k-2}}{(2k+2)^2\log x}\le\frac{0.26}{x^2\log x}$.
+Eliminating $\Lp(1,\chi)$ between \eqref{eq:I1} and Lemma~\ref{lem:explicit}(b) and
+dividing by $\log x$,
+\begin{equation}\label{eq:single}
+\begin{aligned}
+ \log L(1,\chi)&=\sum_{n\le x}\frac{\chi(n)\lambda(n)v_x(n)}{n}+\mathcal R_\chi,\\
+ \mathcal R_\chi&=\frac1{\log x}\Bigl[\sum_\rho\Bigl(J_\rho+\frac{x^{\rho-1}}{\rho(\rho-1)}\Bigr)
+ -\frac1x\Lp(0,\chi)+T_1+T_2\Bigr],
+\end{aligned}
+\end{equation}
+with $0<T_2=\sum_{k\ge0}\frac{x^{-2k-2}}{(2k+1)(2k+2)}\le0.51\,x^{-2}$; indeed
+$\frac1{\log x}\bigl[\frac{\log(x/n)}{n\log n}+\frac1n-\frac1x\bigr]=\frac{v_x(n)}{n\log n}$.
+Summing \eqref{eq:single} over the odd characters and using \eqref{eq:orth} and
+\eqref{eq:cnf} gives $r(q)=M^+(x)-M^-(x)+\mathcal R$ with
+$\mathcal R=\sum_\chi\mathcal R_\chi$.
+
+Now assume $\RHodd(q)$, so that $\rho=\tfrac12+i\gamma_\rho$. Then
+$|\rho(\rho-1)|=|\rho-1|^2=\tfrac14+\gamma_\rho^2$, $|x^{\rho-1}|=x^{-1/2}$, and
+$|J_\rho|\le|\rho-1|^{-2}\int_1^\infty x^{1/2-\sigma}\dd\sigma=x^{-1/2}/((\tfrac14+\gamma_\rho^2)\log x)$.
+Let $Z=\sum_{\chi\text{ odd}}\sum_\rho(\tfrac14+\gamma_\rho^2)^{-1}$ and
+$A=\sum_{\chi\text{ odd}}\Lp(1,\chi)$, which is real. Since
+$\re\frac1{1-\rho}=\frac{1/2}{1/4+\gamma_\rho^2}$, Lemma~\ref{lem:hadamard}(a) gives
+$Z=2A+m\ell$, and Lemma~\ref{lem:hadamard}(b) gives
+$\sum_\chi\Lp(0,\chi)=-A-m(\log\frac q{2\pi}-\gamma)$, of absolute value at most
+$|A|+m\ell$ because $0<\log\frac q{2\pi}-\gamma<\ell$ for $q\ge13$. Therefore
+\begin{equation}\label{eq:Rbound}
+ |\mathcal R|\le\frac1{\log x}\Bigl[\Bigl(1+\frac1{\log x}\Bigr)x^{-1/2}Z+\frac{|A|+m\ell}{x}
+ +m(T_1+T_2)\Bigr].
+\end{equation}
+To bound $A$, sum Lemma~\ref{lem:explicit}(b) over the odd characters:
+\[
+ mD(x)=-A\Bigl(1+\frac1x\Bigr)-\frac mx\Bigl(\log\frac q{2\pi}-\gamma\Bigr)
+ -\sum_\chi\sum_\rho\frac{x^{\rho-1}}{\rho(\rho-1)}-mT_2,
+\]
+where $D(x)=\sum_{n\le x}\Lambda(n)\eps_q(n)\bigl(\frac1n-\frac1x\bigr)$. Here $D=D^+-D^-$,
+where $D^\pm\ge0$ is the part of the sum with $n\equiv\pm1$, and
+\[
+ mD^\pm\le m\log x\sum_{k\le(x+1)/q}\frac1{kq-1}\le\frac{\log x}2\sum_{k\le(x+1)/q}\frac1k
+ \le\frac{\log x}2\Bigl(1+\log\frac{x+1}q\Bigr),
+\]
+because $\frac m{kq-1}\le\frac1{2k}$. So $m|D(x)|$ is at most the right-hand side. The double
+sum is at most $x^{-1/2}Z\le x^{-1/2}(2|A|+m\ell)$ in absolute value. Solving for $|A|$ gives
+$|A|\le A^*(q,x)$, hence $Z\le Z^*(q,x)$, and \eqref{eq:Rbound} becomes
+$|\mathcal R|\le\rho(q,x)$. The last assertion holds because $M^\pm(x)\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:rho}
+Let $q\ge10^6$, $4\le c\le q$, $x=cq^2$ and $L=\log x$. Then
+\[
+ \rho(q,x)\le\frac{1+1/L}{4\sqrt c}+\frac{1.2\,L}{\sqrt c\,q}.
+\]
+In particular $\rho(q,4q^2)<0.1294$ for all $q\ge10^6$.
+\end{lemma}
+
+\begin{proof}
+We have $x^{-1/2}=1/(\sqrt cq)$, $L\ge29$ and $\ell<\log q\le L/2$. First
+$(1+\frac1L)\frac{x^{-1/2}m\ell}{L}<(1+\frac1L)\frac{\ell}{2\sqrt c\,L}<\frac{1+1/L}{4\sqrt c}$.
+Next $\log\frac{x+1}q\le L$, $m\ell(x^{-1/2}+x^{-1})\le q\ell x^{-1/2}\le\frac L{2\sqrt c}\le\frac L4$,
+$0.51mx^{-2}<1$ and $(1-2x^{-1/2})^{-1}<1+2\cdot10^{-6}$, so
+$A^*\le\frac{L^2}2+L\le0.535L^2$. Hence
+$(1+\frac1L)\frac{2x^{-1/2}A^*}{L}\le\frac{1.11L}{\sqrt cq}$,
+$\frac{A^*+m\ell}{xL}\le\frac{0.535L}{cq^2}+\frac1{4cq}\le\frac{0.01L}{\sqrt cq}$, and the
+last term of \eqref{eq:rho} is below $10^{-20}$. For $c=4$ the bound is decreasing in $q$,
+and at $q=10^6$ it equals $0.129308+0.000018$.
+\end{proof}
+
+\section{Primes and prime powers congruent to \texorpdfstring{$\pm1$}{+-1}}
+
+\begin{lemma}[Montgomery--Vaughan {\cite[Theorem~2]{MV73}}]\label{lem:BT}
+For coprime positive integers $k,a$ and real $t>k$,
+$\ \pi(t;k,a)<\dfrac{2t}{\varphi(k)\log(t/k)}$.
+\end{lemma}
+
+We apply it with $k=2q$, $\varphi(2q)=q-1=2m$: for $b=\pm1$ and $t>2q$,
+\begin{equation}\label{eq:BT}
+ \pi(t;2q,b)<\beta(t):=\frac{t}{m\log(t/2q)} .
+\end{equation}
+
+\begin{lemma}[Prime powers]\label{lem:pp}
+Let $q\ge53$ be prime, $b\in\{1,-1\}$ and $U\ge1$ an integer. Let $\mathcal P_b$ be the set of
+integers $n=p^j$ with $p$ an odd prime, $j\ge2$ and $n\equiv b\pmod q$. Put
+\[
+ \Psi^*(U)=\sum_{j\ge2}\frac1{\max\{j(j-1)/2,\,U\}},\qquad
+ \Psi_U=\sum_{j\ge2}\frac1{U+j(j-1)/2}.
+\]
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\displaystyle m\sum_{n\in\mathcal P_b}\frac{\lambda(n)}{\max\{n,qU\}}\le\frac12\Psi^*(U)+\frac{0.9}q$.
+\item $\displaystyle m\sum_{\substack{n\in\mathcal P_b\\ n=kq+b,\ k>U}}\frac{\lambda(n)}{n}\le\frac12\Psi_U+\frac{0.9}q$.
+\item $\displaystyle m\sum_{j\ge1:\ 2^j\equiv b\ (q)}\frac1{j\,2^j}\le\frac{q+1}{2q\log_2(q-1)}$,
+and the part of this sum with $2^j>qU$ is at most $\dfrac{0.51}{U\log_2(qU)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a), (b). Consider first the $n=p^j\in\mathcal P_b$ with $p>q$. For fixed $j$ the congruence
+$y^j\equiv b$ has at most $\gcd(j,q-1)\le j$ solutions modulo $q$, and a prime $p>q$ in the
+class of $c\in(0,q)$ is $c+iq$ with $i\ge1$, so $p>iq$. Their contribution to either sum is
+at most $m\sum_{j\ge2}\frac1j\cdot j\sum_{i\ge1}(iq)^{-j}=m\sum_{j\ge2}\zeta(j)q^{-j}\le0.9/q$.
+
+Now let $p<q$ and write $n=p^j=rq+b$ with $r\ge1$. The integer $r$ determines $n$, hence
+$(p,j)$; and for each $j$ at most $j$ primes $p<q$ satisfy $p^j\equiv b$. Thus the sets
+$\mathcal R_j=\{r:\ rq+b=p^j,\ p<q\}$, $j\ge2$, are pairwise disjoint with
+$|\mathcal R_j|\le j$. Moreover $\frac m{rq+b}\le\frac1{2r}$ for $r\ge1$ and
+$\frac m{qU}<\frac1{2U}$, so the two sums restricted to $p<q$ are at most
+$\frac12\sum_{j\ge2}\frac1j\sum_{r\in\mathcal R_j}w(r)$ with $w(r)=1/\max\{r,U\}$ in (a) and
+$w(r)=1/r$, $r\ge U+1$, in (b). List the available coefficients in nonincreasing order:
+$\tfrac12,\tfrac12,\tfrac13,\tfrac13,\tfrac13,\tfrac14,\dots$, the value $1/j$ occupying the
+positions $i$ with $j(j-1)/2\le i\le j(j+1)/2-1$. The $i$-th smallest element of
+$\bigcup_j\mathcal R_j$ is at least $i$ in (a) and at least $U+i$ in (b), and $w$ is
+nonincreasing, so by the rearrangement inequality the double sum is at most
+$\sum_{j\ge2}\frac1j\sum_{i=j(j-1)/2}^{j(j+1)/2-1}w_i$ with $w_i=1/\max\{i,U\}$,
+respectively $w_i=1/(U+i)$. Each inner sum has $j$ terms, each at most the first, which gives
+$\Psi^*(U)$ and $\Psi_U$.
+
+(c). Let $f\ge1$ be the order of $2$ modulo $q$; then $2^f\ge q+1$. The exponents $j$ with
+$2^j\equiv b$ form a progression $j_0,j_0+f,\dots$ with $2^{j_0}\ge q-1$, so
+$j_0\ge\log_2(q-1)$, and the sum is at most
+$\frac m{j_02^{j_0}}\sum_{i\ge0}(q+1)^{-i}\le\frac m{(q-1)\log_2(q-1)}\cdot\frac{q+1}{q}$. If only
+$2^j>qU$ is allowed, the first term is at most $\frac m{qU\log_2(qU)}<\frac1{2U\log_2(qU)}$
+and $\frac{q+1}q\le1.02$.
+\end{proof}
+
+For an even integer $U\ge4$ define
+\[
+ S^b_U(q)=m\sum_{k=1}^{U}\frac{\lambda(kq+b)\,v_{4q^2}(kq+b)}{kq+b}\qquad(b=\pm1),
+\]
+\[
+ \tau_U(q)=\llog(2q)+\frac1{\log(2q)}-\llog\frac U2+\frac12\Psi_U+\frac{0.9}q+\frac{0.51}{U\log_2(qU)} .
+\]
+
+\begin{proposition}[Certified enclosure]\label{prop:enclosure}
+Let $q\ge53$ be a prime for which $\RHodd(q)$ holds, and let $U$ be even with
+$4\le U<4q$. Then
+\[
+ \bigl|\,r(q)-\bigl(S^+_U(q)-S^-_U(q)\bigr)\bigr|\le\tau_U(q)+\rho(q,4q^2).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $x=4q^2$, so $x/2q=2q$ and $qU+1\le x$; thus every $n=kq+b$ with $k\le U$ is at most
+$x$. For $b=\pm1$ write
+$M^b(x)=S^b_U(q)+\mathrm{Tail}^b$, where $\mathrm{Tail}^b\ge0$ is the sum over $n=kq+b\le x$
+with $k>U$; in it we use $0\le v_x\le1$. Such an $n$ is larger than $qU$.
+
+\emph{Primes.} A prime $n=kq+b>qU$ is odd, so $n\equiv b\pmod{2q}$. Let
+$N(t)=\pi(t;2q,b)$. By partial summation and \eqref{eq:BT},
+\begin{align*}
+ \sum_{\substack{qU<p\le x\\ p\equiv b\ (2q)}}\frac mp
+ &=\frac{mN(x)}x-\frac{mN(qU)}{qU}+m\int_{qU}^x\frac{N(t)}{t^2}\dd t\\
+ &\le\frac{m\beta(x)}x+m\int_{qU}^x\frac{\beta(t)}{t^2}\dd t
+ =\frac1{\log 2q}+\llog 2q-\llog\frac U2 .
+\end{align*}
+\emph{Prime powers.} The odd proper prime powers contribute at most
+$\frac12\Psi_U+0.9/q$ by Lemma~\ref{lem:pp}(b), and the powers of $2$ at most
+$0.51/(U\log_2(qU))$ by Lemma~\ref{lem:pp}(c).
+
+Hence $0\le\mathrm{Tail}^b\le\tau_U(q)$, and by Proposition~\ref{prop:formula}
+$r(q)=S^+_U-S^-_U+\mathrm{Tail}^+-\mathrm{Tail}^-+\mathcal R$ with $|\mathcal R|\le\rho(q,4q^2)$.
+\end{proof}
+
+For an even integer $U\ge4$ let
+\[
+ g_U=\frac{H_{U/2}}4-\frac14-\llog\frac U2+\frac12\Psi^*(U).
+\]
+
+\begin{proposition}[Analytic bound]\label{prop:analytic}
+Let $q\ge53$ be prime, $b\in\{1,-1\}$, $U$ even with $U\ge4$, and $x=cq^2$ with $cq\ge U$.
+Then
+\[
+ M^b(x)\le\llog\frac{cq}2+\frac1{\log(cq/2)}+g_U+\frac{1.15}q+\frac{q+1}{2q\log_2(q-1)} .
+\]
+\end{proposition}
+
+\begin{proof}
+Since $v_x\le1$ it suffices to bound $m\sum_{1<n\le x,\ n\equiv b\,(q)}\lambda(n)/n$. The even
+$n$ in this sum are powers of $2$ and contribute at most the last term, by
+Lemma~\ref{lem:pp}(c). For the odd $n$, which are $\equiv b\pmod{2q}$, let
+$N_w(t)=\sum_{1<n\le t,\ n\equiv b\,(2q)}\lambda(n)$, so that the sum equals
+$mN_w(x)/x+m\int_1^xN_w(t)t^{-2}\dd t$. As $\lambda\le1$, we have
+$N_w(t)\le N_0(t):=\lfloor(t+1)/2q\rfloor$ for all $t$; and
+$N_w(t)=\pi(t;2q,b)+N_{pp}(t)<\beta(t)+N_{pp}(t)$ for $t>2q$, where
+$N_{pp}(t)=\sum_{n\in\mathcal P_b,\ n\le t}\lambda(n)$. Use the first bound for $t\le qU$ and
+the second for $t>qU$. The step function $N_0$ equals $j$ on $[2jq-1,2(j+1)q-1)$, so
+\[
+ m\int_1^{qU}\frac{N_0(t)}{t^2}\dd t=m\sum_{j=1}^{U/2}\frac1{2jq-1}-\frac m{2q}
+ \le\frac{H_{U/2}}4-\frac14+\frac1{4q}.
+\]
+As in the proof of Proposition~\ref{prop:enclosure},
+$\frac{m\beta(x)}x+m\int_{qU}^x\beta(t)t^{-2}\dd t=\frac1{\log(cq/2)}+\llog\frac{cq}2-\llog\frac U2$.
+Finally
+\[
+ \frac{mN_{pp}(x)}x+m\int_{qU}^x\frac{N_{pp}(t)}{t^2}\dd t
+ =m\sum_{n\in\mathcal P_b,\ n\le x}\frac{\lambda(n)}{\max\{n,qU\}}\le\frac12\Psi^*(U)+\frac{0.9}q
+\]
+by Lemma~\ref{lem:pp}(a). Adding the four contributions gives the claim.
+\end{proof}
+
+The point of the proof is that an integer $n=kq+b$ with $k\le U$ is charged at most once,
+whether it is a prime or a prime power, and that a prime power below $qU$ costs only
+$m/(qU)$ afterwards. Numerically $g_U$ is minimal over even $U\le2000$ at $U=256$, and
+\begin{equation}\label{eq:gU}
+ g_{256}=-0.384663\ldots,\qquad g_{260}=\frac{5.448591}{4}-\frac14-1.582588+\frac{0.171572}{2}=-0.384654\ldots
+\end{equation}
+(here $H_{130}=5.448591\ldots$, $\llog130=1.582588\ldots$ and
+$\Psi^*(260)=\frac{22}{260}+\frac2{23}$).
+
+\section{Proof of Theorem \ref{thm:ratio}}
+
+\subsection{Part (a) for \texorpdfstring{$q\ge10^6$}{q at least 10\textasciicircum 6}}
+By Theorem~\ref{thm:input}, $\RHodd(q)$ holds. Take $c=4$ and $U=260$.
+Propositions~\ref{prop:formula} and \ref{prop:analytic} and Lemma~\ref{lem:rho} give
+\begin{align*}
+ |r(q)|&\le\max\{M^+(4q^2),M^-(4q^2)\}+\rho(q,4q^2)\\
+ &<\llog(2q)+\frac1{\log 2q}+g_{260}+\frac{1.15}q+\frac{q+1}{2q\log_2(q-1)}+0.1294 .
+\end{align*}
+Therefore $\llog q-|r(q)|>D(q)$, where
+\[
+ D(q)=-\log\Bigl(1+\frac{\log2}{\log q}\Bigr)-\frac1{\log2q}-\frac{1.15}q
+ -\frac{1+1/q}{2\log_2(q-1)}-g_{260}-0.1294 .
+\]
+Each of the first four terms is increasing in $q$, and $D(10^6)=0.1122\ldots$ by
+\eqref{eq:gU}. So $|r(q)|<\llog q-0.11$ for every prime $q\ge10^6$.
+
+\subsection{Part (a) for \texorpdfstring{$5\le q<10^6$}{q below 10\textasciicircum 6}}
+For $5\le q<3000$ the inequality is checked on the exact values of $h_1(q)$
+(Proposition~\ref{prop:exact}(b)). For $3000\le q<10^6$ it follows from
+Proposition~\ref{prop:enclosure} with $U=1000$ and the computation recorded in
+Proposition~\ref{prop:cert}(A).
+
+\subsection{Part (b)}
+Let $q\ge10^6$, $c=(\log q)^2$ and $U=256$; then $4\le c\le q$ and $cq\ge U$. By
+Propositions~\ref{prop:formula} and \ref{prop:analytic},
+\[
+ |r(q)|\le\llog q+\log\Bigl(1+\frac{\log(c/2)}{\log q}\Bigr)+\frac1{\log(cq/2)}+g_{256}
+ +\frac{1.15}q+\frac{q+1}{2q\log_2(q-1)}+\rho(q,cq^2).
+\]
+Here $\log(1+\frac{\log(c/2)}{\log q})\le\frac{2\llog q-\log2}{\log q}$,
+$\frac1{\log(cq/2)}\le\frac1{\log q}$, $\frac{1.15}q\le\frac{10^{-4}}{\log q}$,
+$\frac{q+1}{2q\log_2(q-1)}\le\frac{0.3467}{\log q}$, and by Lemma~\ref{lem:rho}
+$\rho(q,cq^2)\le\frac{1+1/29}{4\log q}+\frac{1.2L}{q\log q}\le\frac{0.2587}{\log q}+\frac3q$,
+since $L\le2.5\log q$. As $-0.6931+1+0.0001+0.3467+0.2587+3\log q/q<1$ and
+$g_{256}<-0.3846$, part (b) follows. \qed
+
+\section{Proof of Theorem \ref{thm:mono} and Corollary \ref{cor:inj}}
+
+Let $q<q'$ be consecutive primes with $q\ge19$; it suffices to prove
+$\log h_1(q')-\log h_1(q)=\log G(q')-\log G(q)+r(q')-r(q)>0$.
+
+\emph{Case $q'<3000$.} This is Proposition~\ref{prop:exact}(a).
+
+\emph{Case $500\le q<q'\le1{,}000{,}003$.} By Proposition~\ref{prop:enclosure} with $U=1000$,
+$r(q)\le\mathrm{hi}(q)$ and $r(q')\ge\mathrm{lo}(q')$, where
+$\mathrm{hi},\mathrm{lo}=S^+_U-S^-_U\pm(\tau_U+\rho)$, and
+$\log G(q')-\log G(q)+\mathrm{lo}(q')-\mathrm{hi}(q)>0$ by Proposition~\ref{prop:cert}(B).
+
+\emph{Case $q\ge10^6$.} The function $t\mapsto\log G(t)=\log 2t+\frac{t-1}4\log\frac t{4\pi^2}$
+is increasing for $t\ge40$, and $q'\ge q+2$, so
+\begin{align*}
+ \log G(q')-\log G(q)&\ge\log G(q+2)-\log G(q)\\
+ &=\log\Bigl(1+\frac2q\Bigr)+\frac12\log\frac q{4\pi^2}+\frac{q+1}4\log\Bigl(1+\frac2q\Bigr)\\
+ &\ge\frac12\log q-\log2\pi+\frac12-\frac1{2q^2},
+\end{align*}
+using $\log(1+u)\ge u-u^2/2$. By Theorem~\ref{thm:ratio}(a) and Bertrand's postulate
+($q'<2q$), $r(q')-r(q)>-\llog q'-\llog q>-2\llog(2q)$. Hence
+\[
+ \log h_1(q')-\log h_1(q)>f(q):=\frac12\log q-\log2\pi+\frac12-\frac1{2q^2}-2\llog(2q).
+\]
+Now $f(10^6)=0.2203\ldots>0$ and $f'(q)=\frac1{2q}\bigl(1-\frac4{\log 2q}\bigr)+q^{-3}>0$ for
+$\log2q>4$. This proves Theorem~\ref{thm:mono}; the three cases cover all pairs because
+$q\ge10^6$ means $q\ge1{,}000{,}003$.
+
+Corollary~\ref{cor:inj} is immediate: a strictly increasing function is injective, and
+$h_1(p)=1<h_1(23)$ for $p\le19$. \qed
+
+\section{Computations}\label{sec:comp}
+
+The scripts are in the directory \code{code/} of the accompanying archive and their outputs in
+\code{logs/}; \code{README.md} explains how to rerun them. All of them together take about
+three minutes on one core.
+
+\begin{proposition}[Exact values; \code{exact\_h1.py}]\label{prop:exact}
+Let $h_1(q)$ be computed from \eqref{eq:res} in exact integer arithmetic for the $429$ odd
+primes $q<3000$ (file \code{data/h1\_exact.txt}). Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $h_1(q)=1$ for $q\le19$, $h_1(23)=3$, and $h_1(q)<h_1(q')$ for all consecutive primes
+$19\le q<q'<3000$;
+\item $\llog q-|r(q)|\ge0.2396$ for all primes $5\le q<3000$, the minimum being attained at
+$q=5$. On this range $r$ is smallest at $q=439$ $(r=-0.3786)$ and largest at $q=2741$
+$(r=0.4042)$.
+\end{enumerate}
+\end{proposition}
+
+This repeats, with a different method, the range of \cite{FGW}; the values agree with the
+classical tables \cite{Washington} (for instance $h_1(97)=411322824001$ and
+$h_1(101)=3547404378125$).
+
+\begin{proposition}[Certified enclosures; \code{enclosures.py}]\label{prop:cert}
+For each of the $78{,}404$ primes $500\le q\le1{,}000{,}003$ let $S^\pm_{1000}(q)$ be
+computed from a table of the primes and prime powers below $1{,}000{,}003{,}002$, and put
+\[
+ \mathrm{lo}(q),\ \mathrm{hi}(q)=S^+_{1000}(q)-S^-_{1000}(q)\mp\bigl(\tau_{1000}(q)+\rho(q,4q^2)\bigr)
+\]
+(file \code{data/enclosures.csv.gz}). Then:
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item $\max\{|\mathrm{lo}(q)|,|\mathrm{hi}(q)|\}\le\llog q-1.0498$ for all these $q$; the
+smallest value of $\llog q-\max\{|\mathrm{lo}(q)|,|\mathrm{hi}(q)|\}$ is $1.04984\ldots$, at
+$q=3331$;
+\item $\log G(q')-\log G(q)+\mathrm{lo}(q')-\mathrm{hi}(q)\ge0.5767$ for all consecutive
+primes $q<q'$ in this range; the smallest value is $0.57678\ldots$, at $(q,q')=(659,661)$.
+\end{enumerate}
+On this range $0.384\le\tau_{1000}+\rho\le1.0593$ and $|S^+_{1000}-S^-_{1000}|\le0.5044$.
+\end{proposition}
+
+\begin{remark}[Arithmetic]\label{rem:float}
+Proposition~\ref{prop:exact}(a) is a statement about integers. In
+Proposition~\ref{prop:exact}(b) the logarithms are evaluated with $60$ digits. In
+Proposition~\ref{prop:cert} the primality information is exact, and each $S^\pm_U(q)$ is a sum
+of at most $1000$ nonnegative terms evaluated in IEEE double precision, with relative error
+below $10^{-12}$; $\tau_U$ and $\rho$ are closed expressions. The inequalities (A) and (B)
+have margins above $0.5$, so rounding is immaterial.
+\end{remark}
+
+\begin{remark}[Cross-checks that are not part of the proof]\label{rem:checks}
+(i) \code{fft\_check.py} computes $r(q)$ in floating point from \eqref{eq:cnf} by a fast
+Fourier transform over the characters, for all primes below $30000$ and for nine further
+primes up to $1{,}000{,}003$. It agrees with the exact $\log h_1(q)$ to $10^{-12}$ for
+$q<3000$, lies inside the certified enclosure in all $3159$ cases where one is available,
+and $|r(q)-(S^+_{1000}-S^-_{1000})|\le0.016$ there: the true tails are far smaller than
+$\tau_U+\rho$.
+(ii) \code{spot\_check.py} recomputes $S^\pm_{1000}(q)$ for $160$ primes with an independent
+primality routine; the values agree to $5\cdot10^{-13}$.
+(iii) \code{tail\_test.py} evaluates $M^\pm(4q^2)$ by brute force for the $721$ primes
+$300\le q<6000$; the bounds of Propositions~\ref{prop:enclosure} and \ref{prop:analytic} hold
+with slack at least $0.22$ and $1.16$ respectively.
+(iv) \code{test\_formula.py} compares $r(q)$ with $M^+(x)-M^-(x)$ for seven primes and
+$x\in\{q^2,9q^2\}$: the observed $|\mathcal R(q,x)|$ is at most $0.0062$, against values of
+$\rho(q,x)$ between $0.21$ and $0.25$ for $x=q^2$ and between $0.06$ and $0.08$ for $x=9q^2$.
+(v) \code{pp\_test.py} evaluates the three sums of Lemma~\ref{lem:pp} by brute force for $66$
+primes $q<3000$ and six values of $U$; the bounds hold, with equality nearly attained in (c)
+for the Fermat prime $257$.
+(vi) \code{analytic.py} evaluates the constants of Sections~4--7.
+\end{remark}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$q$ & $S^+_{1000}$ & $S^-_{1000}$ & $\tau_{1000}+\rho$ & $\mathrm{lo}$ & $\mathrm{hi}$ & $r(q)$ (FFT)\\
+\midrule
+$503$ & $0.3642$ & $0.2699$ & $0.3842$ & $-0.2899$ & $0.4785$ & $0.0949$\\
+$659$ & $0.5052$ & $0.1789$ & $0.4162$ & $-0.0899$ & $0.7424$ & $0.3301$\\
+$661$ & $0.2817$ & $0.4565$ & $0.4165$ & $-0.5913$ & $0.2418$ & $-0.1798$\\
+$3331$ & $0.1631$ & $0.6121$ & $0.5944$ & $-1.0434$ & $0.1454$ & $-0.4425$\\
+$100003$ & $0.0989$ & $0.1255$ & $0.8961$ & $-0.9227$ & $0.8694$ & $-0.0263$\\
+$999983$ & $0.1599$ & $0.1404$ & $1.0592$ & $-1.0398$ & $1.0787$ & $0.0180$\\
+$1000003$ & $0.0929$ & $0.2097$ & $1.0592$ & $-1.1760$ & $0.9424$ & $-0.1246$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Sample enclosures $\mathrm{lo}\le r(q)\le\mathrm{hi}$ from
+Proposition~\ref{prop:cert}. The last column is the floating-point value of
+Remark~\ref{rem:checks}(i).}
+\end{table}
+
+\section{Remarks and questions}
+
+\begin{remark}[What is used of the Riemann hypothesis]
+Only $\RHodd(q)$ enters, through $|x^{\rho}|=x^{1/2}$ in Proposition~\ref{prop:formula}; the
+even characters and the zeta function play no role. A zero-free half-plane $\re s>\theta$
+with $\theta<1$ for the odd characters would give the same argument with $x$ a larger power
+of $q$, and so monotonicity for all sufficiently large primes, but with a threshold far
+beyond the reach of the enumeration in Proposition~\ref{prop:cert}. The full strength
+$\theta=\tfrac12$ is what makes $x=4q^2$ admissible and the theorem a statement about all
+primes.
+\end{remark}
+
+\begin{remark}[Limits of the method]
+The term $\llog q$ in Theorem~\ref{thm:ratio} is produced entirely by the factor $2$ in
+Lemma~\ref{lem:BT}, applied to the primes $kq\pm1$ with $U<k\le4q$, about which the
+Riemann hypothesis says nothing. Granville \cite{Granville} conjectured that
+$\max\{R(q),R(q)^{-1}\}<(\llog q)^{1/2+\eps}$ for large $q$, and showed conditionally that
+$r(q)$ does not tend to $0$; so neither Theorem~\ref{thm:ratio} nor Kummer's conjecture
+describes the expected truth. For monotonicity only $|r(q)|<\tfrac14\log q-0.67$ is needed.
+\end{remark}
+
+\begin{remark}[Questions]
+(1) Is the relative class number of $\Q(\zeta_n)$ increasing along other natural families of
+conductors, for instance prime powers, or all $n$ ordered by $\varphi(n)$? The formula for
+$r$ changes, since imprimitive and nonfaithful characters appear.
+(2) Is $h(q)=h_1(q)h^+(q)$ increasing? This requires information on $h^+(q)$ that
+Theorem~\ref{thm:input} does not give.
+(3) Proposition~\ref{prop:exact} and Proposition~\ref{prop:cert} are finite statements;
+Lemma~\ref{lem:pp}, Proposition~\ref{prop:analytic} and Sections~6--7 are elementary. A
+formalisation of the deduction of Theorems~\ref{thm:mono} and \ref{thm:ratio} from
+\code{LFunction\_eq\_zero\_re} would need Lemmas~\ref{lem:explicit}, \ref{lem:hadamard} and
+\ref{lem:BT} in Lean; this has not been attempted.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{Alpoge} L. Alp\"oge, \emph{Remark}, announcement of a Lean proof of the Riemann
+hypothesis and of GRH for Dirichlet $L$-functions, 20 November 2026,
+\url{https://alpo.ge/remark.pdf}.
+
+\bibitem{AnkenyChowla} N. C. Ankeny and S. Chowla, The class number of the cyclotomic field,
+\emph{Proc. Nat. Acad. Sci. U.S.A.} \textbf{35} (1949), 529--532.
+
+\bibitem{AnkenyChowla2} N. C. Ankeny and S. Chowla, The class number of the cyclotomic field,
+\emph{Canad. J. Math.} \textbf{3} (1951), 486--494.
+
+\bibitem{Davenport} H. Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by
+H. L. Montgomery, Graduate Texts in Mathematics 74, Springer, 2000.
+
+\bibitem{Debaene} K. Debaene, The first factor of the class number of the $p$-th cyclotomic
+field, \emph{Arch. Math. (Basel)} \textbf{102} (2014), 237--244.
+
+\bibitem{FGW} G. Fung, A. Granville and H. C. Williams, Computation of the first factor of
+the class number of cyclotomic fields, \emph{J. Number Theory} \textbf{42} (1992), 297--312.
+
+\bibitem{Granville} A. Granville, On the size of the first factor of the class number of a
+cyclotomic field, \emph{Invent. Math.} \textbf{100} (1990), 321--338.
+
+\bibitem{KLMSS} N. Kandhil, A. Languasco, P. Moree, S. Saad Eddin and A. Sedunova, The Kummer
+ratio of the relative class number for prime cyclotomic fields, \emph{J. Math. Anal. Appl.}
+(2024); arXiv:2402.13829.
+
+\bibitem{Kummer} E. E. Kummer, M\'emoire sur la th\'eorie des nombres complexes compos\'es de
+racines de l'unit\'e et de nombres entiers, \emph{J. Math. Pures Appl.} \textbf{16} (1851),
+377--498.
+
+\bibitem{LLS} Y. Lamzouri, X. Li and K. Soundararajan, Conditional bounds for the least
+quadratic non-residue and related problems, \emph{Math. Comp.} \textbf{84} (2015),
+2391--2412; arXiv:1309.3595.
+
+\bibitem{MasleyMontgomery} J. M. Masley and H. L. Montgomery, Cyclotomic fields with unique
+factorization, \emph{J. Reine Angew. Math.} \textbf{286/287} (1976), 248--256.
+
+\bibitem{MV73} H. L. Montgomery and R. C. Vaughan, The large sieve, \emph{Mathematika}
+\textbf{20} (1973), 119--134.
+
+\bibitem{MVbook} H. L. Montgomery and R. C. Vaughan, \emph{Multiplicative Number Theory I.
+Classical Theory}, Cambridge University Press, 2007.
+
+\bibitem{Pajunen1} S. Pajunen, Computations on the growth of the first factor for prime
+cyclotomic fields, \emph{BIT} \textbf{16} (1976), 85--87.
+
+\bibitem{Pajunen2} S. Pajunen, Computations on the growth of the first factor for prime
+cyclotomic fields II, \emph{BIT} \textbf{17} (1977), 113--114.
+
+\bibitem{ProveIt} ProveIt contributors, \emph{Beyond the Riemann hypothesis for Dirichlet
+$L$-functions: consequences, transfers and limits}, in the repository
+\url{https://github.com/VladimirReshetnikov/ProveIt}, directory
+\code{Analysis/GeneralizedRiemannHypothesis/Article}, November 2026.
+
+\bibitem{Sernau} L. Sernau et al., \emph{grh-lean}: a Lean~4 proof of the Riemann hypothesis
+and of the generalized Riemann hypothesis for Dirichlet $L$-functions,
+\url{https://github.com/lsernau/grh-lean}, commit
+\code{72fead102f663d5c7a407964a13dc0cf9d977207}, 25 November 2026.
+
+\bibitem{Uchida} K. Uchida, Class numbers of imaginary abelian number fields III,
+\emph{T\^ohoku Math. J.} \textbf{23} (1971), 573--580.
+
+\bibitem{Washington} L. C. Washington, \emph{Introduction to Cyclotomic Fields}, 2nd ed.,
+Graduate Texts in Mathematics 83, Springer, 1997.
+
+\end{thebibliography}
+
+\end{document}

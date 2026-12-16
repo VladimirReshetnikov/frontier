@@ -1,4 +1,4 @@
-# Collecting prime-splitting patterns and preimage trees
+# Prime splitting, field recovery and preimage trees
 
 [Up one level](../README.md) · [Library](../../../README.md) · [Source dates](../../../REGISTRY.md)
 
@@ -21,6 +21,22 @@ For a family of quartic fields, one prime gives a row of splitting types. The co
 | [Robust identification from splitting fingerprints](robust_prime_fingerprints/README.md) | Separates the sample threshold for distinguishing every field pair under errors and erasures from the threshold for identifying a typical field. The squarefree-conditioned result uses the cited quartic sampling law. | [PDF](robust_prime_fingerprints/paper.pdf) · [TeX](robust_prime_fingerprints/paper.tex) | 2026-12-03 |
 | [Repeated coverage of partial prime-splitting patterns](prime_covering_transition/README.md) | Combines large subsets and growing repetition counts. Common splitting events give a Poisson-shifted Gumbel law or a Gaussian limit under the stated sampling theorem and iterated height limit. | [PDF](prime_covering_transition/paper.pdf) · [TeX](prime_covering_transition/paper.tex) | 2026-12-03 |
 
+## Further papers
+
+Compare direct observations of splitting types with the weighted-sum theorem. In the latter, start with square-root separation in each large dyadic interval and then pass to sparse complete sampling blocks to recover the field and all nontrivial zero multiplicities.
+
+| Study and reading guide | Research question and result | Files |
+| --- | --- | --- |
+| [Recovering Galois fields from sparse split-prime sums](split-prime-recovery/README.md) | One fixed weighted sum over completely split primes, sampled on any infinite subsequence of specified complete blocks with errors o(√x), determines a finite Galois field over the rationals and its nontrivial Dedekind zeta zeros with multiplicities. Distinct fields of the same degree separate by at least a constant times √X in every sufficiently large dyadic interval. The recovery and lower bound are unconditional. The matching upper bound for abelian fields uses Dirichlet GRH. | [PDF](split-prime-recovery/split-prime-recovery.pdf) · [TeX](split-prime-recovery/split-prime-recovery.tex) |
+
+## See also in other topics
+
+- [Split-prime deficits and the root discriminant](../../analytic/prime-races/prime_deficit_research/README.md) · [PDF](../../analytic/prime-races/prime_deficit_research/prime_deficit.pdf) · [TeX](../../analytic/prime-races/prime_deficit_research/prime_deficit.tex) · [Record discrepancies in prime races](../../analytic/prime-races/README.md)
+- [Detecting Dedekind zeta zeros in torus fixed fields](../../analytic/zeta-detection/torus_zero_detection/README.md) · [PDF](../../analytic/zeta-detection/torus_zero_detection/torus_zeros.pdf) · [TeX](../../analytic/zeta-detection/torus_zero_detection/torus_zeros.tex) · [Detecting zeta zeros through primes and subfields](../../analytic/zeta-detection/README.md)
+
+
 ## Related topics
 
 [Arithmetic equivalence and distinguishing primes](../arithmetic-equivalence/README.md) · [Primitive roots, multiplicative orders and rational rotations](../primitive-roots/README.md) · [Prime progressions, polynomial grids and additive representations](../../prime-patterns/README.md)
+
+[Reconstruction from prime samples](../../analytic/prime-recovery/README.md)

@@ -1,0 +1,392 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=teal!60!black,urlcolor=teal!60!black,citecolor=teal!60!black]{hyperref}
+\usepackage{enumitem}
+\setlist{topsep=4pt,itemsep=3pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt/blob/22cb158b557d0da140ca73059e58aeb3e887f832/Analysis/GeneralizedRiemannHypothesis}
+\title{Nearly linear prime samples with\newline sharp sparse error correction}
+\author{}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+Under Dirichlet GRH, all sparse mixtures drawn from a dictionary of primitive Dirichlet characters can be recovered from a set of distinct, equally weighted small primes. For sparsity $k$, dictionary size $D$, conductor bound $Q$, and fixed accuracy $\varepsilon$, the number of primes is $O_\varepsilon(k\log(eD)\log^2(2k))$, while their height remains $O_\varepsilon(k^2\log^2(2Qk))$. Exhaustive sparse least-absolute-deviation decoding corrects every pattern of $e$ known erasures and $t$ arbitrary errors satisfying $e+2t<(1-\varepsilon)m/(2k)$, with an explicit stability bound for additional noise. The limiting corruption fraction $1/(4k)$ is sharp in dictionaries containing the usual subgroup obstruction. The proof sparsifies the repository's uniform small-bias prime set, using the bounded-row concentration theorem of Brugiapaglia, Dirksen, Jung and Rauhut and Hoeffding's convex-order comparison. This answers the repository's question about nearly linear sample counts in the exhaustive-decoding model. The probabilistic ingredients are established results; no polynomial-time decoder at the sharp radius or worldwide priority is claimed.
+\end{abstract}
+
+\section{The improvement and its scope}
+
+For a coefficient vector $c=(c_\chi)_{\chi\in\mathcal D}$ on a finite dictionary of Dirichlet characters, write
+\[
+ f_c(n)=\sum_{\chi\in\mathcal D}c_\chi\chi(n).
+\]
+The support of $c$ is the set of characters with nonzero coefficient. A vector is $k$-sparse if its support has at most $k$ members. One observation is the single complex number $f_c(p)$ at a selected prime $p$.
+
+The ProveIt article constructs uniformly reliable prime samples with $O_\varepsilon(k^2\log Q)$ rows, proves their sharp limiting arbitrary-error fraction, and asks whether the sample count can be made nearly linear in $k$ while retaining that fraction \cite{repo}. We reduce the count to $k$ times logarithmic factors, with the same prime-height scale. Each prime is used once and each observation has the same weight. The reduction does not come from improving the GRH estimate. It comes from controlling all sparse quadratic forms directly after a first arithmetic sampling step.
+
+The two stages serve different purposes. The first constructs a moderate-sized finite population of distinct primes whose average Gram matrix has very small entrywise error. The second chooses a much smaller uniform subset and retains only the weaker property needed by sparse recovery. This distinction is essential: a uniform sample without replacement from the original smooth, nonuniform prime measure would not have the same mean.
+
+The analytic input is Dirichlet GRH and the resulting small-bias prime-set lemma in the cited repository. The proof below does not replay the repository's large Lean development. Its new assertions are human-readable theorems conditional on that input. The numerical certificate at the end is unconditional and verifies only a finite example.
+
+\section{Main theorem}
+
+Let $Q\ge3$, and let $\mathcal D$ consist of $D\ge1$ distinct primitive Dirichlet characters with conductors at most $Q$, including the conductor-one character if desired. Values at primes dividing the conductor are zero. In particular $\abs{\chi(p)}\le1$. We use natural logarithms throughout.
+
+For an $m$-element set $P$ of primes, define the raw evaluation matrix
+\[
+ A_{p,\chi}=\chi(p),\qquad p\in P,\quad\chi\in\mathcal D.
+\]
+An estimate of the form below is often called a restricted isometry estimate. It means that the sample preserves the squared length of every sparse coefficient vector, simultaneously.
+
+\begin{theorem}[Distinct prime samples]\label{thm:prime}
+Assume Dirichlet GRH. Let $1\le k\le D$, $0<\varepsilon<1/2$, and $s=\min(2k,D)$. There is an absolute constant $C$ and a nonempty set $P$ of $m$ distinct primes such that
+\begin{align}
+ m&\le C\varepsilon^{-2}s\log(eD)\log^2(2s/\varepsilon),\label{eq:count}\\
+ \max P&\le C\varepsilon^{-2}s^2\log^2(2Qs/\varepsilon),\label{eq:height}
+\end{align}
+and every $s$-sparse $h\in\C^{\mathcal D}$ satisfies
+\begin{equation}\label{eq:rip}
+ (1-\varepsilon)\norm h_2^2
+ \le\frac1m\norm{Ah}_2^2
+ \le(1+\varepsilon)\norm h_2^2.
+\end{equation}
+For a dictionary of distinct characters of one modulus $q\ge2$, the primes can all be chosen coprime to $q$, and the height bound improves to
+\begin{equation}\label{eq:singleheight}
+ \max P\le C\varepsilon^{-2}s^2\log(2q)\log(2qs/\varepsilon).
+\end{equation}
+The count remains \eqref{eq:count}.
+\end{theorem}
+
+For fixed $\varepsilon$ and $k\le D\le Q^2$, the mixed-conductor height is $O_\varepsilon(k^2\log^2(2Q))$. Thus the smaller sample count retains the height order of the repository's earlier decoder. The theorem is uniform in the unknown support, the coefficients and the later error locations. The selected prime set depends on the dictionary and the prescribed parameters, and is then fixed.
+
+\begin{theorem}[Sharp sparse decoding and stability]\label{thm:decode}
+Let $0\le\varepsilon<1$, let $P,A,s$ satisfy \eqref{eq:rip} with $s=\min(2k,D)$, and let $c$ be $k$-sparse. Erase a known set $E\subseteq P$ of size $e$ and put $U=P\setminus E$. Suppose the received data have the form
+\[
+ y_U=(Ac)_U+b_U+w_U,
+\]
+where $b_U$ is supported on at most $t$ positions and has arbitrary magnitudes, while $w_U$ is arbitrary background noise. Set
+\begin{equation}\label{eq:margin}
+ \Delta=1-\varepsilon-\frac{s(e+2t)}m.
+\end{equation}
+If $\Delta>0$, the optimization problem
+\begin{equation}\label{eq:decoder}
+ \min_{\norm z_0\le k}\ \sum_{p\in U}\abs{(Az-y)_p}
+\end{equation}
+has a minimizer. Every minimizer $\widehat c$ obeys
+\begin{align}
+ \norm{\widehat c-c}_2
+ &\le\frac{2\sqrt s}{m\Delta}\sum_{p\in U}\abs{w_p},\label{eq:l2}\\
+ \norm{\widehat c-c}_1
+ &\le\frac{2s}{m\Delta}\sum_{p\in U}\abs{w_p}.\label{eq:l1}
+\end{align}
+In particular the recovery is exact when $w=0$. If $2k\le D$, the allowed error-and-erasure condition is
+\begin{equation}\label{eq:radius}
+ e+2t<\frac{(1-\varepsilon)m}{2k}.
+\end{equation}
+With no erasures, every error fraction below $(1-\varepsilon)/(4k)$ is corrected.
+\end{theorem}
+
+Here $\norm z_0$ denotes support size. Problem \eqref{eq:decoder} is an explicit exhaustive decoder: enumerate the possible supports and solve a least-absolute-deviation problem on each. For real data each such problem is a linear program; for complex data it is a second-order cone problem. The support enumeration can be exponential in $k$. The theorem does not claim an efficient decoder at the limiting sharp radius.
+
+\section{The arithmetic population}
+
+We state exactly which repository result supplies the first stage. Its normalization includes the diagonal, which matters when primitive characters have different conductors.
+
+\begin{lemma}[Prime population from the repository]\label{lem:population}
+Assume Dirichlet GRH. For $Q\ge3$ and $0<\mu\le1/2$, there is a nonempty finite set $P_0$ of distinct primes such that
+\begin{align*}
+ N_0=\abs{P_0}&\asymp\mu^{-2}\log(2Q),\\
+ \max P_0&\ll\mu^{-2}\log^2(2Q/\mu),
+\end{align*}
+and, for every two primitive characters $\chi,\psi$ of conductors at most $Q$,
+\begin{equation}\label{eq:population}
+ \left|\frac1{N_0}\sum_{p\in P_0}\overline{\chi(p)}\psi(p)
+      -\mathbf1_{\chi=\psi}\right|\le\mu.
+\end{equation}
+For characters of one modulus $q$, a population of primes coprime to $q$ can instead be chosen with size $\ll\mu^{-2}\log(2q)$, height $\ll\mu^{-2}\log(2q)\log(2q/\mu)$, and nonprincipal character means of modulus at most $\mu$.
+\end{lemma}
+
+This is \texttt{dir:lem:codesample}(b)--(c) in the pinned article \cite{repo}. Here and below, implied constants are absolute. The proof there starts with the smooth prime estimate
+\begin{equation}\label{eq:smooth}
+ \sum_p(\log p)W(p/X)\xi(p)
+ =\mathbf1_{\xi\text{ principal}}X
+   +O_W\bigl(\sqrt X\log(2h)\bigr),
+\end{equation}
+where $W$ is a fixed nonnegative smooth function supported in $(1,2)$ with integral one and $\xi$ is a character modulo $h$. Primitive inducing characters and the omitted conductor primes are included in this estimate. For distinct primitive $\chi,\psi$ of conductors at most $Q$, their product $\overline\chi\psi$ induces a nonprincipal character of modulus at most $Q^2$; identical characters yield the diagonal term. The weighted Gram error is consequently $O(\log(2Q)/\sqrt X)$, with the ramified-prime contribution absorbed.
+
+Take $X$ a large constant times $\mu^{-2}\log^2(2Q/\mu)$, and independently retain each candidate prime with probability proportional to $(\log p)W(p/X)$, with expected population size a large constant times $\mu^{-2}\log(2Q)$. The height ensures every inclusion probability is at most one. Bernstein concentration and a union bound over at most $Q^4$ character pairs give a realization satisfying \eqref{eq:population}, including the diagonal and a comparable nonzero sample size. Retention decisions are Bernoulli decisions on actual primes, so the population is a set. The one-modulus refinement uses the polynomial window and thinning argument given in the same source. We use this established population lemma; the improvement below is a further uniform sparsification of its output.
+
+\begin{lemma}[Sparse population control]\label{lem:popgram}
+Set $\mu=\varepsilon/(4s)$ in Lemma~\ref{lem:population}. If $X$ is a uniform random evaluation row from $P_0$, then for every $s$-sparse $h$,
+\begin{equation}\label{eq:poprip}
+ \left|\E\abs{\textstyle\sum_\chi h_\chi\chi(p)}^2-\norm h_2^2\right|
+ \le\frac\varepsilon4\norm h_2^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expand the squared absolute value. By \eqref{eq:population}, the error is at most $\mu\norm h_1^2$. Cauchy--Schwarz on the support gives $\norm h_1^2\le s\norm h_2^2$. For one modulus the diagonal is exactly one, and the same bound holds using only the off-diagonal terms.
+\end{proof}
+
+\section{Sparsification without repeated primes}
+
+The general concentration theorem needed here allows nontrivial covariance. This avoids an incorrect assumption that a short prime sample is an orthonormal system on the entire dictionary.
+
+\begin{lemma}[Bounded-row concentration, published input]\label{lem:bdrj}
+There are absolute constants $\kappa,c_0,c_1>0$ with the following property. Let $X\in\C^D$ be any random vector with $\abs{X_j}\le1$ for all $j$, let $X_1,\ldots,X_m$ be independent copies, and let $T\subseteq\sqrt s B_1^D$. If $0<\tau<\kappa$ and
+\[
+ m\ge c_0\tau^{-2}s\log(eD)\log^2(s/\tau),
+\]
+then, with probability at least $1-2\exp(-\tau^2m/s)$,
+\begin{align*}
+ &\sup_{h\in T}\left|\frac1m\sum_{i=1}^m\abs{\langle h,X_i\rangle}^2
+             -\E\abs{\langle h,X\rangle}^2\right|\\
+ &\hspace{2em}\le c_1\tau\left(1+\sup_{h\in T}\E\abs{\langle h,X\rangle}^2\right).
+\end{align*}
+\end{lemma}
+
+This is the $K=1$ case of Brugiapaglia--Dirksen--Jung--Rauhut, Theorem~1.1 \cite{bdjr}. Their theorem supplies the substantial probabilistic estimate; it is not reproved or claimed as new here. Complex conjugations in the row convention can be chosen so that $\langle h,X_p\rangle=\sum_\chi h_\chi\chi(p)$.
+
+\begin{lemma}[Convex-order comparison, published input]\label{lem:hoeffding}
+Let $v_1,\ldots,v_N$ be a finite population in a finite-dimensional real vector space, and let $m\le N$. Let $U_1,\ldots,U_m$ be a uniform ordered sample without replacement, and let $V_1,\ldots,V_m$ be independent uniform draws with replacement. For every continuous convex real-valued function $F$,
+\[
+ \E F\left(\sum_{i=1}^mU_i\right)
+ \le\E F\left(\sum_{i=1}^mV_i\right).
+\]
+\end{lemma}
+
+This is Hoeffding's comparison argument, in the vector form discussed explicitly by Gross and Nesme \cite{hoeffding,gn}. Hermitian matrices form a finite-dimensional real vector space. The population entries are labeled: some vectors or covariance matrices may coincide, while the sampled indices remain distinct. It applies to the uniform finite prime population provided by Lemma~\ref{lem:population}.
+
+\begin{proposition}[Uniform subset preserving sparse energy]\label{prop:subset}
+Suppose $x_1,\ldots,x_N\in\C^D$ have coordinates of modulus at most one and their uniform covariance satisfies \eqref{eq:poprip} on $s$-sparse vectors. There is a nonempty subset $I\subseteq\{1,\ldots,N\}$, of cardinality
+\[
+ \abs I\le C\varepsilon^{-2}s\log(eD)\log^2(2s/\varepsilon),
+\]
+whose uniform covariance satisfies \eqref{eq:rip}. No row index is repeated.
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+ T=\{h\in\C^D:\norm h_2=1,\ \abs{\supp h}\le s\},
+ \qquad\Gamma=\frac1N\sum_{j=1}^Nx_jx_j^*.
+\]
+This is a compact set contained in $\sqrt s B_1^D$. For independent uniform draws from the population, put
+\[
+ Z=\sup_{h\in T}\left|h^*\left(\frac1m\sum_{i=1}^mX_iX_i^*-\Gamma\right)h\right|.
+\]
+The population supremum in Lemma~\ref{lem:bdrj} is at most $1+\varepsilon/4$. Choose an absolute $a>0$ small enough that $a\varepsilon<\kappa$ and
+$c_1a(2+\varepsilon/4)\le1/8$ for $0<\varepsilon<1/2$. With $\tau=a\varepsilon$, the lemma gives
+\[
+ \Pp\{Z>\varepsilon/8\}\le2\exp(-a^2\varepsilon^2m/s)
+\]
+whenever $m\ge C_0\varepsilon^{-2}s\log(eD)\log^2(2s/\varepsilon)$.
+Also $Z\le s+2$ deterministically: $\abs{\langle h,x_j\rangle}^2\le\norm h_1^2\le s$ for $h\in T$, and the population energy is at most two. Hence
+\begin{equation}\label{eq:expectation}
+ \E Z\le\frac\varepsilon8+2(s+2)\exp(-a^2\varepsilon^2m/s)
+ \le\frac\varepsilon4
+\end{equation}
+after increasing the absolute constant in the sample bound. Indeed the required extra term $s\varepsilon^{-2}\log(16(s+2)/\varepsilon)$ is absorbed by that bound for $s\ge1$ and $0<\varepsilon<1/2$.
+
+For fixed $m$, define on Hermitian matrices
+\[
+ F(B)=\sup_{h\in T}\abs{h^*(B/m-\Gamma)h}.
+\]
+It is continuous and convex: each absolute value is the absolute value of a real affine function, and a supremum preserves convexity. Apply Lemma~\ref{lem:hoeffding} to the finite population $x_jx_j^*$ and $F$. Inequality \eqref{eq:expectation} holds also for sampling $m$ distinct indices uniformly without replacement. Markov's inequality then gives probability at least $1/2$ of deviation at most $\varepsilon/2$. Adding the population error $\varepsilon/4$ proves a total error at most $3\varepsilon/4<\varepsilon$.
+
+To cover small populations, put
+\[
+ M=\left\lceil C_0\varepsilon^{-2}s\log(eD)\log^2(2s/\varepsilon)\right\rceil.
+\]
+If $M<N$, choose a good $M$-element subset by the preceding argument. If $M\ge N$, take all $N$ rows: their covariance already satisfies the stronger estimate \eqref{eq:poprip}. The ceiling is absorbed by a larger absolute constant. Thus the asserted subset exists in every case.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prime}]
+Apply Lemma~\ref{lem:population} with $\mu=\varepsilon/(4s)$, restrict to the chosen dictionary, and use Lemma~\ref{lem:popgram}. Proposition~\ref{prop:subset} gives a subset of the original prime set satisfying \eqref{eq:rip} and \eqref{eq:count}. Every prime in the subset retains the original height bound, yielding \eqref{eq:height}. The one-modulus form follows from the last part of Lemma~\ref{lem:population}. In that case every original prime, and therefore every selected prime, is coprime to $q$.
+\end{proof}
+
+\section{Why the sharp correction fraction survives}
+
+The decoder needs a lower bound on the total absolute signal, not entrywise control of the sampled Gram matrix. Restricted energy and the coordinate bound suffice.
+
+\begin{lemma}[Sparse absolute-value bound]\label{lem:l1}
+If $h$ has support at most $s$ and satisfies the lower bound in \eqref{eq:rip}, then
+\begin{equation}\label{eq:l1signal}
+ \norm{Ah}_1\ge\frac{m(1-\varepsilon)}{\sqrt s}\norm h_2,
+ \qquad
+ \norm{Ah}_\infty\le\sqrt s\norm h_2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The second estimate follows from $\abs{A_{p,\chi}}\le1$ and $\norm h_1\le\sqrt s\norm h_2$. For nonzero $h$, use
+\[
+ \norm{Ah}_2^2\le\norm{Ah}_\infty\norm{Ah}_1
+\]
+and the lower restricted-energy bound. The zero vector is immediate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:decode}]
+For an arbitrary candidate $z$ with at most $k$ nonzero entries, set $h=z-c$. Its support has size at most $s$. Let $B\subseteq U$ be the support of the arbitrary error vector, so $\abs B\le t$. The triangle inequality, applied separately on $B$ and $U\setminus B$, gives the residual increase
+\begin{align*}
+ &\sum_{p\in U}\abs{(Az-y)_p}-\sum_{p\in U}\abs{(Ac-y)_p}\\
+ &\qquad\ge\norm{Ah}_1-\norm{(Ah)_E}_1-2\norm{(Ah)_B}_1
+                 -2\sum_{p\in U}\abs{w_p}\\
+ &\qquad\ge\left(\frac{m(1-\varepsilon)}{\sqrt s}-(e+2t)\sqrt s\right)\norm h_2
+                 -2\sum_{p\in U}\abs{w_p}\\
+ &\qquad=\frac{m\Delta}{\sqrt s}\norm h_2-2\sum_{p\in U}\abs{w_p}.
+\end{align*}
+The second inequality is Lemma~\ref{lem:l1}.
+
+Existence is not assumed. On each fixed support of size at most $k$, the objective in \eqref{eq:decoder} is continuous and coercive. To see this, the same estimate gives
+\[
+ \norm{(Az)_U}_1\ge\left(\frac{m(1-\varepsilon)}{\sqrt s}-e\sqrt s\right)\norm z_2,
+\]
+with strictly positive coefficient because $\Delta>0$. Subtracting the finite constant $\norm{y_U}_1$ proves coercivity of the residual. A continuous coercive function attains its minimum on each finite-dimensional support subspace. There are finitely many such subspaces, so their minima have a minimum.
+
+At any minimizing $\widehat c$, the residual increase relative to $c$ is nonpositive. The displayed bound gives \eqref{eq:l2}; then $\norm h_1\le\sqrt s\norm h_2$ gives \eqref{eq:l1}. When $w=0$ and $\Delta>0$, the only possible difference is $h=0$.
+\end{proof}
+
+\begin{remark}[Precision and approximate minimization]
+If the chosen candidate has objective at most the optimum plus $\zeta\ge0$, the numerator $2\sum_U\abs{w_p}$ in \eqref{eq:l2} is replaced by $2\sum_U\abs{w_p}+\zeta$. For integer coefficient vectors, any resulting $\ell^\infty$ error below $1/2$ permits exact rounding; the $\ell^1$ bound supplies a sufficient condition. These are quantitative stability statements, with the strict margin $\Delta$ exposed.
+\end{remark}
+
+\section{Optimality statements and their limits}
+
+The sharp radius is inherited from an exact Fourier obstruction already proved in the article. We include its short proof to make clear which claim is optimal.
+
+\begin{proposition}[The universal radius cannot exceed $1/(4k)$]\label{prop:sharp}
+Let a character dictionary on a finite abelian group $G$ contain a coset $\chi_0H$ of a subgroup $H$ of order $2k$. For every list of $m$ elements of $G$, two distinct $k$-sparse coefficient vectors have evaluation vectors differing in at most $\lfloor m/(2k)\rfloor$ positions. There is consequently a received vector consistent with each after at most
+\[
+ \left\lceil\frac{\lfloor m/(2k)\rfloor}{2}\right\rceil
+\]
+arbitrary errors. The conclusion also applies to prime samples through their residue classes.
+\end{proposition}
+
+\begin{proof}
+The annihilator $H^\perp=\{g:h(g)=1\text{ for all }h\in H\}$ has index $2k$. Some coset $aH^\perp$ contains at most $\lfloor m/(2k)\rfloor$ sampled elements. Character orthogonality gives
+\[
+ \sum_{h\in H}\overline{h(a)}(\chi_0h)(g)
+ =2k\chi_0(g)\mathbf1_{aH^\perp}(g).
+\]
+Split its $2k$ Fourier coefficients into two groups of $k$, with a minus sign on the second vector, so their difference is the displayed function. The two evaluations agree off the selected coset. Partition their differing coordinates into two parts of sizes differing by at most one and define the received vector to follow one codeword on each part. Each codeword then needs at most the asserted number of errors.
+\end{proof}
+
+For the mixed primitive dictionary, the source article supplies this obstruction by taking a prime $q\le Q$ with $q\equiv1\pmod{4k}$ and a suitable coset of order $2k$ inside its nonprincipal characters. Such a prime is available for $Q\ge Ck^2\log^2(2k)$ under the same GRH input \cite{repo}. The obstruction proves a worst-case limitation across these dictionaries. It does not assert that every dictionary has exactly the same minimum distance.
+
+The number of samples is also close to the usual necessary scale for a uniformly stable sparse embedding. For a fixed restricted-isometry error less than one, an $m\times D$ complex matrix preserving all $2k$-sparse lengths must satisfy
+\begin{equation}\label{eq:lowercount}
+ m\ge c k\log(eD/k),\qquad k\le D/2.
+\end{equation}
+Here is the packing argument. There are $2^k\binom Dk$ vectors with exactly $k$ coordinates equal to $\pm1/\sqrt k$. If two such vectors have Euclidean distance less than $1/2$, their inner product exceeds $7/8$, so they agree in sign at at least $j=\lceil7k/8\rceil$ support positions. Around a fixed vector there are therefore at most
+\[
+ \binom kj\binom{D-j}{k-j}2^{k-j}
+ \le 2^k(16eD/k)^{k/8}
+\]
+such neighbors; the inequality also holds when $k-j=0$. Greedy deletion of these neighborhoods, using $\binom Dk\ge(D/k)^k$, gives at least
+\[
+ (D/k)^{7k/8}(16e)^{-k/8}
+ \ge\exp\bigl(c_0k\log(eD/k)\bigr)
+\]
+vectors separated by $1/2$, for an absolute $c_0>0$ since $D/k\ge2$. Each pairwise difference is $2k$-sparse. Their images under the normalized measurement matrix therefore stay separated by an absolute positive distance and lie in a fixed-radius ball in $\C^m\cong\mathbb R^{2m}$. Disjoint balls of a smaller fixed radius around those images fit in a fixed larger ball. Comparing volumes bounds their number by $C_0^{2m}$, proving \eqref{eq:lowercount}.
+
+This lower bound concerns stable embeddings, such as \eqref{eq:rip}. It is not a lower bound for arbitrary exact sparse-injective measurements with infinite precision and no stability. Nor is \eqref{eq:height} shown to be the smallest possible prime height. Our sample bound is within logarithmic factors of \eqref{eq:lowercount}; only the limiting corruption fraction is sharp in the stated obstruction families.
+
+\section{An exact arithmetic example}
+
+Let $\chi_\ell(n)=(n/\ell)$ for $\ell=3,5,7,11$, and take the dictionary of all $16$ products of these four quadratic characters, including the empty product. Each is primitive at its conductor, the product of its selected local primes, and every conductor divides $1155$.
+
+The following $16$ distinct primes realize the $16$ possible quadruples of local signs exactly once:
+\[
+ \begin{gathered}
+ 2,13,17,19,23,29,31,37,\\
+ 41,43,47,59,71,79,97,331.
+ \end{gathered}
+\]
+The resulting evaluation matrix has integer entries and satisfies
+\[
+ A^{\mathsf T}A=16I_{16}
+\]
+exactly. This can be checked by modular exponentiation and integer matrix multiplication, with no analytic assumptions. For $k=2$, Theorem~\ref{thm:decode} therefore applies with zero restricted-energy error and condition $e+2t<4$. It corrects one arbitrary error and one known erasure simultaneously, or any three erasures.
+
+The distance bound is attained already by two products with positive integer multiplicities:
+\[
+ f_A=1+\chi_3\chi_5,\qquad f_B=\chi_3+\chi_5.
+\]
+Their difference $(1-\chi_3)(1-\chi_5)$ is nonzero at exactly four sample primes,
+\[
+ 2,17,23,47.
+\]
+Copying $f_A$ on two of these positions and $f_B$ on the other two produces a received vector at two errors from each. This makes the strict threshold visible in a small example.
+
+The accompanying standard-library Python program \texttt{checks/verify\_prime\_example.py} verifies primality, coprimality, all sign patterns and the exact Gram identity. It also enumerates all $136$ multisets of two dictionary characters and their $9{,}180$ unordered pairs, obtaining minimum Hamming distance four, and verifies the two-error ambiguity. Its JSON output contains the complete matrix and integer certificate. These computations are a finite illustration; they neither establish GRH nor replace the uniform proof.
+
+\section{Relation to the repository and remaining questions}
+
+The source checkpoint is
+\begin{center}\small
+\texttt{22cb158b557d0da140ca73059e58aeb3e887f832}.
+\end{center}
+The precise comparison is as follows.
+\begin{center}\small
+\begin{tabular}{@{}p{0.26\linewidth}p{0.31\linewidth}p{0.35\linewidth}@{}}
+\toprule
+Feature & Repository result & This note\\
+\midrule
+Prime count, fixed accuracy & $O(k^2\log Q)$ & $O(k\log(eD)\log^2(2k))$\\[3pt]
+Mixed-conductor prime height & $O(k^2\log^2(2Q))$ & Same order for $k\le D\le Q^2$\\[3pt]
+Prime observations & Distinct, equal weight & Distinct, equal weight\\[3pt]
+Limiting error fraction & $1/(4k)$ & $1/(4k)$\\[3pt]
+Decoder at this fraction & A convex program for its larger sample & Exhaustive sparse LAD for the smaller sample\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus we resolve the sample-count part of the article's question, rather than improving every aspect of its decoder. The exact source labels are \texttt{dir:lem:codesample}, \texttt{dir:thm:primedecoder}, \texttt{dir:thm:codeobstruction}, and item 7 of \texttt{prd:sec:open}. A scan of the successfully extracted incoming packets at this checkpoint found no overlapping bounded-row sparsification result; the nearby packet on Euler-factor queries gives chosen-direction histogram reconstruction and a full-window multiplicity decoder, with different observation and complexity guarantees.
+
+The bounded-row theorem and convex-order comparison are published tools. The arithmetic population and sharp subgroup obstruction are inherited from ProveIt. The contribution is their combination into distinct-prime sparsification at unchanged height, together with the exact sparse residual bound that preserves the limiting error radius. Broader literature priority has not been established. Open tasks include a polynomial-time decoder at the same radius and sample count, sharper logarithmic sample factors, and lower bounds that genuinely constrain prime height. The present paper proves none of those further assertions.
+
+\begin{thebibliography}{9}\small
+\bibitem{repo}
+V.~Reshetnikov, \emph{ProveIt: Beyond the Riemann hypothesis for Dirichlet $L$-functions},
+\href{\repo/Article/sections/prd.tex}{Article/sections/prd.tex},
+revision \texttt{22cb158b557d0da140ca73059e58aeb3e887f832}.
+See the small-bias prime-sample lemma, prime-decoder theorem, obstruction theorem and open question 7.
+The smooth estimate also appears in \href{\repo/Article/sections/eul.tex}{Article/sections/eul.tex}, equation \texttt{rec:eq:cgram}.
+
+\bibitem{bdjr}
+S.~Brugiapaglia, S.~Dirksen, H.~C.~Jung and H.~Rauhut,
+\emph{Sparse recovery in bounded Riesz systems with applications to numerical methods for PDEs},
+Applied and Computational Harmonic Analysis \textbf{53} (2021), 231--269.
+\href{https://doi.org/10.1016/j.acha.2021.01.004}{doi:10.1016/j.acha.2021.01.004};
+\href{https://arxiv.org/abs/2005.06994}{arXiv:2005.06994}.
+Theorem~1.1 is the concentration input.
+
+\bibitem{hoeffding}
+W.~Hoeffding, \emph{Probability inequalities for sums of bounded random variables},
+Journal of the American Statistical Association \textbf{58} (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+Theorem~4 gives the sampling comparison.
+
+\bibitem{gn}
+D.~Gross and V.~Nesme, \emph{Note on sampling without replacing from a finite collection of matrices},
+2010. \href{https://arxiv.org/abs/1001.2738}{arXiv:1001.2738}.
+Section D discusses the vector and matrix form of the convex-order argument.
+\end{thebibliography}
+\end{document}

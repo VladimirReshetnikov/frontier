@@ -23,6 +23,14 @@ python source-manifests/reassemble.py mathematical_research_notes ..\research-no
 
 - [16 December 2026, second delivery](archives-2026-12-16-02.tsv) records 189 unpacked packages in 13 provisional groups, with five further divisions in number theory, and three ZIPs. The Git tag `archives-2026-12-16-02` preserves the 2,127 supplied files. The group names serve only to recover the original paths.
 
+- [16 December 2026, third delivery](archives-2026-12-16-03.tsv) lists 137 ZIPs and the 98 files of the supplied `Article` folder. The snapshot `archives-2026-12-16-03` preserves all 235 files. Fourteen mixed archives supplied 35 papers. The [complete member index](archives-2026-12-16-03-members.tsv) locates all 1,632 source members. ZIP member names retain the original top-level prefix even where the reading directory has a more descriptive name.
+
+For this delivery `file` means the named file holds the original bytes. A `reference` points to the same file in a prerequisite study. For an `archive` row, the nested ZIP exactly matches another original ZIP. The filed path opens its extracted study and the hash covers the ZIP at `source_in_tag`. For reproducible checks using all the original names, extract the supplying ZIP from the tag. For example, the following command writes a container with one original ZIP under its incoming path. Extract the container first, then open the ZIP inside it.
+
+```powershell
+git archive --format=zip --output=quartic-original.zip archives-2026-12-16-03 -- incoming/quartic-five-terms-through-class-number-100.zip
+```
+
 ## Verifying the digests
 
 File and ZIP rows give the SHA-256 of the exact bytes. A package row gives the SHA-256 of a UTF-8 file list with no byte order mark. Sort paths by their UTF-8 bytes, relative to that package and using forward slashes. For each original file concatenate its lowercase hexadecimal SHA-256, two ASCII spaces, the relative path and one LF. Include the LF after the final line. Empty directories and guides added during filing contribute no lines. Use only the recorded source files when verifying a filed copy.

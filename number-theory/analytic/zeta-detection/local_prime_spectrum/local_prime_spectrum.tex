@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.03in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\sinc}{\operatorname{sinc}}\newcommand{\ord}{\operatorname{ord}}\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}\newcommand{\ii}{\mathrm i}\newcommand{\e}{\mathrm e}
+\title{Local prime reconstruction of the\\Dirichlet $L$-function spectrum}
+\author{Research note for ProveIt}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove a localization theorem using the critical-line conclusion of the Alp\"oge--Claude proof of Dirichlet GRH and its logarithmic-derivative and positive-averaging ideas. For any fixed modulus, any fixed height, and any function $R(x)\to\infty$, the prime data in $[x/R(x),xR(x)]$ suffice, for every sufficiently large $x$, to approximate all nontrivial zero ordinates in that height range and recover their multiplicities exactly. A single compactly supported convolution kernel is used for every character. An explicit prime-only formula removes the principal-character term and the prime-square bias. No hypothesis of simple zeros, nonvanishing at the center, or linear independence of ordinates is needed. The proof supplies a finite-grid reconstruction algorithm, quantitative spectral separation estimates, and a fixed-window variant for any prescribed accuracy. The classical explicit formula is proved in the form needed here. This is a research contribution, not a claim of established publication priority or a new machine-checked theorem.
+\end{abstract}
+
+\section{The reconstruction theorem}
+Fix $q\ge1$ and write $\chi$ for a Dirichlet character modulo $q$, $\delta_\chi=\one_{\chi\text{ principal}}$, and $M_\chi(\tau)=\ord_{1/2+\ii\tau}L(s,\chi)$ (zero if the point is not a zero). In the critical strip an imprimitive character and its inducing primitive character have the same zeros with multiplicity. All nontrivial zeros lie on the line $\Re s=1/2$ by the theorem \texttt{LFunction\_eq\_zero\_re} in the supplied Lean development \cite{proveit} and the independently checked upstream proof \cite{rubinstein,sutherland}. We use this GRH result as a mathematical input; we do not replay its Lean kernel here.
+
+Let $h>0$ be fixed. For an integer $m\ge8$, define the probability density
+\[
+ b_h(u)=\frac{\one_{[-h,h]}(u)}{2h},\qquad g_m=b_h^{*m},\qquad W=mh,
+\]
+where $*$ denotes convolution on $\R$. Define $\sinc z=\sin z/z$ and $\sinc 0=1$. Write $V=\log x$. For a real frequency $\tau$ set $z=1/2-\ii\tau$ and
+\begin{align}
+ P_\chi(V,m;\tau)&=\sum_{\substack{p\ \mathrm{prime}\\ |\log p-V|\le W}}
+  \frac{\chi(p)\log p}{\sqrt p}\,\e^{-\ii\tau\log p}g_m(\log p-V),\label{eq:p}\\
+ D_\chi(V,m;\tau)&=\delta_\chi\,\e^{zV}
+      \left(\frac{\sinh(hz)}{hz}\right)^m-P_\chi(V,m;\tau)\notag\\
+ &\hspace{1.4cm}-\frac{\delta_{\chi^2}}2\,\e^{-\ii\tau V}\sinc(h\tau)^m.\label{eq:stat}
+\end{align}
+The statistic uses primes, not prime powers. The last term is essential, including for real nonprincipal characters; it compensates for the removed prime squares. The same $g_m$ is used for all $\chi$ and $\tau$.
+
+\begin{theorem}[Uniform local spectral filter]\label{thm:filter}
+For fixed $q,h,T$, $T\ge0$, there is a constant $C_{q,h,T}$ such that for every $m\ge8$, $V-W\ge1$, character $\chi$ modulo $q$ and $|\tau|\le T$,
+\begin{equation}\label{eq:filter}
+ D_\chi(V,m;\tau)=\sum_{\gamma} M_\chi(\gamma)\,
+    \e^{\ii(\gamma-\tau)V}\sinc(h(\gamma-\tau))^m
+    +E_\chi(V,m;\tau),
+\end{equation}
+where the sum is over distinct nontrivial zero ordinates and is absolutely convergent, and
+\[
+ |E_\chi(V,m;\tau)|\le C_{q,h,T}\e^{-(V-W)/12}.
+\]
+The constant is independent of $m,V,\chi,\tau$ within the stated ranges.
+\end{theorem}
+
+\begin{theorem}[Local prime spectrum reconstruction]\label{thm:recon}
+Fix $q,h,T$ with $T>0$. Suppose $m=m(V)$ is any integer-valued function such that $m\to\infty$ and $mh\le V/2$ eventually. At each $V$, evaluate \eqref{eq:stat} on the finite grid
+\[
+ \mathcal G_m=\{j/m:j\in\mathbb Z,\ |j|\le\lfloor mT\rfloor\}.
+\]
+For each character separately, keep the grid points with $|D_\chi|\ge1/2$. Join two retained points if their distance is at most $m^{-1/4}$; take connected components. In each component choose a point maximizing $|D_\chi|$ and round that maximum to the nearest integer.
+
+For every sufficiently large $V$, the resulting components are in bijection with the distinct zero ordinates $\gamma\in[-T,T]$ of $L(s,\chi)$. The chosen points approximate those ordinates to $O_{q,h,T}(1/m)$, and the rounded maxima equal their multiplicities exactly. The threshold in $V$ works simultaneously for every character modulo $q$. The algorithm uses no zero ordinates or multiplicities as input.
+\end{theorem}
+
+\begin{corollary}[Arbitrarily slowly expanding prime windows]\label{cor:slow}
+For any positive function $R(x)\to\infty$, the prime data in $[x/R(x),xR(x)]$ determine the above estimates and eventually exact multiplicities for every fixed $q,T$. For example, take
+\[
+ m(V)=\left\lfloor\frac{\min(\log R(\e^V),V/2)}h\right\rfloor.
+\]
+The assertions concern sufficiently large $V$, so that $m\ge8$. No monotonicity or particular rate of divergence of $R$ is required.
+\end{corollary}
+
+\begin{corollary}[Exact integer queries in a fixed multiplicative window]\label{cor:fixed}
+For fixed $q$, finite set of real query frequencies $F$, and $h>0$, there exists a fixed integer $m\ge8$ such that, for every sufficiently large $x$, the nearest integer to $\Re D_\chi(\log x,m;\tau)$ equals $M_\chi(\tau)$ simultaneously for all $\chi\bmod q$ and $\tau\in F$. Thus for fixed $q$ all central zero orders can be recovered from the same fixed-ratio prime window $[x\e^{-mh},x\e^{mh}]$, with $F=\{0\}$. The existence assertion does not give an effective numerical threshold without further zero separation information.
+\end{corollary}
+
+\section{Origin in the Lean proof and the change of kernel}
+The proof in the specified repository uses a centered, smoothed prime-power remainder $R_{d,q}(x)$. Its weights are $\Lambda(n)(1-\chi_d(n))$ on $n\equiv1\bmod q$, where $\chi_d$ is the quadratic character of an auxiliary odd prime. The declaration \texttt{New.integral\_primeRemainder} computes the Laplace transform of $v\mapsto R_{d,q}(\e^v)$, and \texttt{New.isPolar\_primeRemainder} identifies its residues as differences of zero orders, divided by $\varphi(q)s(1-s)$. In the guide, these are the transform and residues in \texttt{chapters/transform.tex}.
+
+The analytic lemma \texttt{New.LSeriesHasSum\_mul\_vonMangoldt} supplies the single-character, unsmoothed logarithmic derivative underlying those identities. Specifically, for $\Re s>1$,
+\begin{equation}\label{eq:logder}
+ \sum_{n\ge1}\frac{\chi(n)\Lambda(n)}{n^s}
+ =\frac{\delta_\chi}{s-1}-\frac{E_\chi'(s)}{E_\chi(s)}
+ =-\frac{L'(s,\chi)}{L(s,\chi)},
+\end{equation}
+where $E_\chi=(s-1)L(s,\chi)$ for the principal character and $E_\chi=L(s,\chi)$ otherwise. The repository also proves \texttt{New.tendsto\_sub\_mul\_logDeriv\_entireL\_analyticOrderNatAt}, the exact zero-order residue identity. These two declarations, and the proved GRH conclusion, are the direct analytic starting point here.
+
+The proof uses the declarations \texttt{New.iteratedDeriv\_laplaceOn} and\par\noindent\texttt{New.eventually\_exists\_signed\_gammaWindow} to turn transform derivatives into positive moment averages, controlling cutoffs in a logarithmic window. Their aim is one-sided arithmetic estimates and then exclusion of off-line poles. Our aim is different: after GRH, separate individual poles on the vertical line. Replace the Gamma kernel by an $m$-fold convolution of a compactly supported uniform density; its transform $\sinc(h\tau)^m$ has an exactly preserved zero frequency, decays geometrically at every fixed nonzero frequency, and has exact finite support in the prime logarithm. This converts the pole-detection mechanism into a localized inverse spectral procedure. No assertion that the repository's Gamma-window theorem itself entails this reconstruction is made.
+
+\section{Kernel estimates}\label{sec:kernel}
+\begin{lemma}\label{lem:kernel}
+The function $g_m$ is nonnegative, supported on $[-mh,mh]$, even, and has integral $1$. It belongs to $C^{m-2}$; for $0\le j\le m-2$,
+\[
+ \|g_m\|_\infty\le (2h)^{-1},\qquad \|g_m^{(j)}\|_1\le h^{-j}.
+\]
+Moreover, for $t\in\R$ and $z\in\C$,
+\begin{equation}\label{eq:kernel}
+ \int g_m(u)\e^{\ii t u}\dd u=\sinc(ht)^m,
+ \qquad \int g_m(u)\e^{zu}\dd u=\left(\frac{\sinh(hz)}{hz}\right)^m,
+\end{equation}
+with removable values at $z=0$.
+\end{lemma}
+\begin{proof}
+Convolution preserves mass and positivity, adds supports, and does not increase the $L^\infty$ norm when convolving with a probability density. The distributional derivative of $b_h$ is the signed measure $(\delta_{-h}-\delta_h)/(2h)$, of total variation $1/h$. Hence $g_m^{(j)}=(b_h')^{*j}*b_h^{*(m-j)}$ with the displayed $L^1$ bound. The twofold convolution is continuous; convolution with the finite derivative measures shows continuity for $j\le m-2$. The transform of $b_h$ is computed by a single integration; Fubini gives the product formula. Evenness is preserved by convolution.
+\end{proof}
+
+For later use, for every $\eta>0$ define
+\[
+ r_h(\eta)=\sup_{|t|\ge\eta}|\sinc(ht)|<1.
+\]
+The strict inequality follows from $|\sin u|<|u|$ for $u\ne0$, continuity and decay at infinity. Also
+\begin{equation}\label{eq:sincbounds}
+ |\sinc(ht)|^2\le\frac{2\max(1,h^{-2})}{1+t^2},\qquad
+ 1-u^2/6\le\sinc u\le\e^{-u^2/7}\quad (|u|\le1).
+\end{equation}
+The first follows by combining the bounds $1$ and $(h|t|)^{-2}$; the second follows from the alternating Taylor series, using $1/6-1/120>1/7$.
+
+\section{A local explicit formula}\label{sec:explicit}
+We give the necessary form, including the uniformity in changing tests. The only classical background beyond \eqref{eq:logder} and GRH used here is the standard analytic continuation, functional equation, order-one Hadamard product of completed primitive Dirichlet $L$-functions, and the digamma expansion (see Davenport \cite{davenport}, Iwaniec--Kowalski \cite{ik}). In particular their zeros, counted with multiplicity, satisfy $\sum_\gamma(1+\gamma^2)^{-1}<\infty$. This also follows from the usual $O_q(U\log(U+2))$ zero count. The explicit-formula method is classical; cf. \cite{kadiri}.
+
+\begin{lemma}[Positive-logarithm test]\label{lem:explicit}
+Let $f\in C_c^4(\R;\C)$ be supported in $[a,\infty)$ with $a\ge1$. For every character modulo $q$,
+\begin{align}
+ \sum_{n\ge1}\frac{\Lambda(n)\chi(n)}{\sqrt n}f(\log n)
+ &=\delta_\chi\int f(v)\e^{v/2}\dd v
+   -\sum_\gamma M_\chi(\gamma)\int f(v)\e^{\ii\gamma v}\dd v
+   +\mathcal E_\chi(f),\label{eq:explicit}\\
+ |\mathcal E_\chi(f)|&\le C_q\e^{-a/2}(\|f\|_1+\|f\|_\infty).
+\end{align}
+The zero sum converges absolutely. All constants work for the finite family of characters modulo $q$.
+\end{lemma}
+\begin{proof}
+First take a primitive character of conductor $Q$, including the primitive principal character of conductor $1$ (zeta). Let $\kappa\in\{0,1\}$ be its parity, $\chi(-1)=(-1)^\kappa$, and form
+\[
+ \Xi(s)=(s(s-1))^{\delta_\chi}(Q/\pi)^{(s+\kappa)/2}
+ \Gamma((s+\kappa)/2)L(s,\chi).
+\]
+This entire order-one function has precisely the nontrivial zeros, is nonzero at $0$ and $1$, and admits a genus-one Hadamard product. Its logarithmic derivative is $B+\sum_\rho((s-\rho)^{-1}+\rho^{-1})$, with multiplicities included in the sum. Consequently on $\Re s=2$,
+\begin{align*}
+ -L'/L(s)&=-B-\sum_\rho\left(\frac1{s-\rho}+\frac1\rho\right)
+ +\delta_\chi\left(\frac1s+\frac1{s-1}\right)\\
+ &\quad+\tfrac12\log(Q/\pi)+\tfrac12\Gamma'/\Gamma((s+\kappa)/2).
+\end{align*}
+The last term expands as $-\gamma_E/2+\sum_{j\ge0}(1/(2(j+1))-1/(s+\kappa+2j))$.
+
+Set $\phi(v)=\e^{-v/2}f(v)$ and $F(s)=\int\phi(v)\e^{sv}\dd v$. Integrate the identity on $s=2+\ii t$ against $F(s)\dd t/(2\pi)$. Equation \eqref{eq:logder} and Fourier inversion make the left side the prime-power sum. A constant integrates to $\phi(0)=0$. For any $\Re b<2$, the term $1/(s-b)$ integrates to $\int_0^\infty\phi(v)\e^{bv}\dd v$ by its Laplace integral and Fourier inversion. All interchanges are legitimate: $F(2+\ii t)=O_f((1+|t|)^{-4})$, the Dirichlet series is absolutely convergent, and
+\[
+ \sum_\rho\left|\frac1{s-\rho}+\frac1\rho\right|
+ \le |s|\left(1+\frac{|s|}{3/2}\right)\sum_\rho |\rho|^{-2},
+\]
+since GRH gives $|s-\rho|\ge3/2$ and $|\rho|\le|s-\rho|+|s|$. The analogous paired digamma series is $O(1+|s|)$ on that line. Fubini for each resolvent follows from $\Re(s-b)>0$ and integrability of $F$. Thus the zeros contribute the displayed zero sum with a minus sign, and the principal pole at $1$ contributes the main term. The pole at $0$ in the zeta completion cancels the $j=0$ digamma term. The remaining trivial-zero terms have the form $-\int f(v)\e^{(b-1/2)v}\dd v$, with $b=-\kappa-2j$ for nonprincipal characters, and $b=-2,-4,\dots$ for zeta. Their total absolute value is bounded by
+\[
+ \int |f(v)|\frac{\e^{-v/2}}{1-\e^{-2v}}\dd v
+ \le (1-\e^{-2})^{-1}\e^{-a/2}\|f\|_1.
+\]
+Absolute convergence of the nontrivial-zero sum follows either from the preceding interchange or two integrations by parts and $\sum_\gamma(1+\gamma^2)^{-1}<\infty$.
+
+For an imprimitive character, remove the prime powers of primes dividing $q$ but not the inducing conductor. The missing terms have absolute sum at most
+\[
+ \|f\|_\infty\sum_{p\mid q}(\log p)
+ \sum_{k\ge1:\,k\log p\ge a}p^{-k/2}
+ \le C_q\|f\|_\infty\e^{-a/2}.
+\]
+The extra Euler factors have zeros only at $\Re s=0$, not in the critical strip, so the same nontrivial-zero multiset is used. The principal flag also agrees with that of the inducing character. This proves the lemma.
+\end{proof}
+
+\section{The prime-square subtraction and the filter}\label{sec:prime}
+We now prove Theorem~\ref{thm:filter}. Put $A=V-W\ge1$ and apply Lemma~\ref{lem:explicit} to $f(v)=\e^{-\ii\tau v}g_m(v-V)$. Lemma~\ref{lem:kernel} makes its main term precisely the first term in \eqref{eq:stat} and its zero terms precisely the sum in \eqref{eq:filter}. Its error is $O_{q,h}(\e^{-A/2})$, uniformly in $m,\tau$. This yields the formula for the sum over all prime powers. It remains to remove the powers of exponent at least two.
+
+For the prime squares, let $\eta=\chi^2$. Define
+\[
+ S_2=\sum_p \frac{\eta(p)\log p}{p}\e^{-2\ii\tau\log p}\,g_m(2\log p-V).
+\]
+First include all positive integers $n$ in place of primes, using $\Lambda(n)$ instead of $\log p$. The resulting sum equals the left side of \eqref{eq:explicit} for $\eta$ and the test
+\[
+ F_2(u)=\e^{-(1/2+2\ii\tau)u}g_m(2u-V).
+\]
+This test is supported in $[A/2,(V+W)/2]$. For $A\ge2$ use Lemma~\ref{lem:explicit}; the range $1\le A<2$ follows by the same proof with the denominator $1-\e^{-2u}\ge1-\e^{-1}$ (or enlarge the constant). Its principal contribution is
+\[
+ \delta_\eta\int\e^{-2\ii\tau u}g_m(2u-V)\dd u
+ =\frac{\delta_{\chi^2}}2\e^{-\ii\tau V}\sinc(h\tau)^m.
+\]
+For $j=0,1,2$, Leibniz' rule, a change of variables and Lemma~\ref{lem:kernel} give $\|F_2^{(j)}\|_1\ll_{h,T}\e^{-A/4}$ and $\|F_2\|_\infty\ll_h\e^{-A/4}$. For any $\gamma$,
+\[
+ \left|\int F_2(u)\e^{\ii\gamma u}\dd u\right|
+ \le\frac{2(\|F_2\|_1+\|F_2''\|_1)}{1+\gamma^2}.
+\]
+For $|\gamma|\le1$ this is the elementary integral bound; for larger $|\gamma|$ integrate twice by parts. Zero summability gives a total $O_{q,h,T}(\e^{-A/4})$, and the error in \eqref{eq:explicit} is at most this size. The extra powers of $n$ in this auxiliary sum have exponent $k\ge2$ with $k\log p\ge A/2$. Using $p^{-k}\le\e^{-A/8}p^{-3k/4}$, their total absolute contribution is $O_h(\e^{-A/8})$, since $\sum_{p,k\ge2}(\log p)p^{-3k/4}<\infty$. We conclude that
+\begin{equation}\label{eq:sq}
+ S_2=\frac{\delta_{\chi^2}}2\e^{-\ii\tau V}\sinc(h\tau)^m
+       +O_{q,h,T}(\e^{-A/8}).
+\end{equation}
+Finally, in the original sum the powers $p^k$ with $k\ge3$ have $k\log p\ge A$. Their total is bounded by
+\[
+ \|g_m\|_\infty\e^{-A/12}\sum_{p,k\ge3}\frac{\log p}{p^{5k/12}}
+ \ll_h \e^{-A/12},
+\]
+The series converges: sum geometrically in $k$, then compare to
+$\sum_{n\ge2}\log n/n^{5/4}$. Substituting \eqref{eq:sq} into the prime-power formula proves \eqref{eq:filter} with the sign of the square term as given. The exponent $1/12$ is convenient, not optimized. The proof also establishes all the asserted uniformity.
+
+\section{Spectral isolation and integer recovery}\label{sec:algorithm}
+Write the zero sum with multiplicity throughout. For each $q,h,T$ choose the finite constant
+\[
+ B_{q,h,T}=2\max(1,h^{-2})\max_{\chi\bmod q}
+   \sum_\gamma \frac{M_\chi(\gamma)}{1+(\max(|\gamma|-T,0))^2}.
+\]
+It is finite by zero summability, and \eqref{eq:sincbounds} implies
+\begin{equation}\label{eq:tail}
+ \sum_{|\gamma-\tau|\ge\eta} M_\chi(\gamma)
+   |\sinc(h(\gamma-\tau))|^m\le B_{q,h,T}r_h(\eta)^{m-2}
+ \quad (|\tau|\le T,\ m\ge2).
+\end{equation}
+For a finite set of queries, discreteness of each zero set supplies an $\eta>0$ such that all ordinates except a queried ordinate itself are at distance $\ge\eta$ from that query. Take a common $\eta$ over the finite family, so that the difference between $D_\chi$ and $M_\chi(\tau)$ is at most
+\begin{equation}\label{eq:query}
+ B_{q,h,T}r_h(\eta)^{m-2}+C_{q,h,T}\e^{-(V-mh)/12}.
+\end{equation}
+This tends to zero as $m\to\infty$ with $mh\le V/2$. Alternatively first choose a fixed $m$ making the first term $<1/4$, then take $V$ large enough that the second term is $<1/4$. Rounding the real part now proves Corollary~\ref{cor:fixed}. In particular no assumption that central orders vanish is needed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:recon}]
+For each character there are finitely many distinct ordinates in $[-T,T]$. Choose a single $\eta>0$, small enough that $h\eta\le1$, the $\eta$-neighborhoods of those ordinates for each character are disjoint with pairwise center separation $>3\eta$, and every ordinate outside $[-T,T]$ is at distance $>2\eta$ from the interval. The last condition holds by local finiteness, even when $\pm T$ themselves are zero ordinates. For a character with no zeros in the interval simply omit the neighborhood condition. Shrink $\eta$ over the finite set of characters.
+
+Put $\epsilon_m=B_{q,h,T}r_h(\eta)^{m-2}+C_{q,h,T}\e^{-(V-mh)/12}$. Because $V-mh\ge mh$, this is exponentially small in $m$, hence $o(1/m)$. If a grid point is outside all the $\eta$-neighborhoods, \eqref{eq:filter}--\eqref{eq:tail} imply $|D_\chi|\le\epsilon_m<1/2$. Inside a neighborhood of a zero of multiplicity $M$ at $\gamma$, all other zero ordinates are at distance at least $\eta$. Thus
+\begin{equation}\label{eq:peak}
+ \big|\,|D_\chi(V,m;\tau)|-M|\sinc(h(\gamma-\tau))|^m\,\big|
+ \le\epsilon_m.
+\end{equation}
+At a nearest grid point to $\gamma$, even at an endpoint, $|\tau-\gamma|\le1/m$ for all large $m$. By \eqref{eq:sincbounds} and Bernoulli's inequality its magnitude is at least $M(1-h^2/(6m))-\epsilon_m$. This point is retained for large $m$.
+
+Conversely, any retained point in that neighborhood has $M\exp(-mh^2(\gamma-\tau)^2/7)\ge1/4$ for all large $m$. Hence $|\tau-\gamma|\le \sqrt{7\log(4M)/(mh^2)}$. All retained grid points for one zero then have diameter $O(m^{-1/2})<m^{-1/4}$, and retained points for different zeros have distance bounded below by a positive constant, eventually larger than $m^{-1/4}$. Each component is exactly the retained cluster for one zero.
+
+The maximum in its cluster is between $M(1-h^2/(6m))-\epsilon_m$ and $M+\epsilon_m$, so rounding eventually gives $M$. If $\tau_*$ maximizes the magnitude, \eqref{eq:peak} implies
+\[
+ \exp(-mh^2(\gamma-\tau_*)^2/7)\ge 1-h^2/(6m)-2\epsilon_m/M.
+\]
+For large $m$, use $-\log(1-u)\le2u$ for $0\le u\le1/2$ to obtain $|\gamma-\tau_*|=O_{q,h,T}(1/m)$. The thresholds work for all characters because the family is finite. This also proves that multiplicities are read correctly without requiring zero simplicity or separation by a uniform gap at unbounded heights.
+\end{proof}
+
+\section{Interpretation, reproducibility, and scope}
+Only the primes in $[\e^{V-mh},\e^{V+mh}]$ occur in \eqref{eq:p}. In fact the data may be grouped into the reduced residue classes $a\bmod q$ and their weighted sums, after which the usual finite character Fourier transform supplies all $P_\chi$. The correction terms are elementary and depend only on the known character flags. For example, choosing $R(x)=\log\log x$ for large $x$ gives a window whose multiplicative expansion grows extremely slowly. Corollary~\ref{cor:slow} permits slower divergent choices as well. In the fixed-query variant, $m$ may even be fixed after choosing it from a sufficient zero-gap bound.
+
+The asymptotic reconstruction is not an efficient algorithm for calculating zeros compared with conventional $L$-function methods. The required prime interval may be huge; especially for principal characters, cancellation against the main term requires accurate arithmetic. The data-only procedure does not itself certify a finite $V$ at which recovery begins. If rigorous estimates for $B_{q,h,T}$, $C_{q,h,T}$, and a relevant zero gap are available, \eqref{eq:query} gives a checkable sufficient bound for a finite set of queries. Numerical evaluations to error $o(1/m)$ preserve the stated asymptotic location and multiplicity results by the same proof; fixed small numerical errors need not preserve the $O(1/m)$ location rate.
+
+\paragraph{Numerical illustration.}
+The included \texttt{demo.py} implements the uniform B-spline density and the prime-only formula. It uses no zero tables to compute the statistic. For $V=10$, $h=1/2$, $m=8$, the prime window is $[404,1202604]$ (93,038 primes). Examples from the resulting nonnegative grid peaks are shown below. The exact theoretical rounding guarantee is asymptotic; this small-scale computation is illustrative and is not certified.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Function & Frequency & Magnitude & Rounded \\
+\midrule
+$\zeta$ & 14.125 & 1.049550 & 1\\
+$\zeta$ & 21.000 & 0.915748 & 1\\
+$L(s,\chi_4)$ & 6.000 & 1.007070 & 1\\
+$L(s,\chi_4)$ & 10.125 & 0.992129 & 1\\
+$L(s,\chi_4)$ & 13.125 & 0.963904 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The central real statistics are approximately $0.067752$ for zeta and $-0.019826$ for $\chi_4$. The full grid, including less accurate higher peaks, is included in \texttt{demo.csv}. The small-scale demonstration reports local maxima rather than applying the asymptotic component rule, which is not guaranteed at $m=8$.
+
+\paragraph{Novelty and relationship to known methods.}
+The explicit formula, kernel positivity, Fourier filtering, and prime-square bias are classical, with related literature on smoothed prime races and prime sums. The contribution asserted here is the particular combined local prime-only estimator and its uniform reconstruction theorem (arbitrarily slowly diverging window ratio, all characters, finite-grid clustering, exact multiplicities, and rate $O(1/m)$). A focused literature search did not establish priority for this combination; it might already be known or follow from existing spectral-recovery arguments. We do not claim a major open conjecture is resolved. The mathematical proof above is complete subject to the proved Dirichlet GRH and standard analytic facts explicitly listed in Section~\ref{sec:explicit}. A Lean implementation is proposed in the accompanying source map; neither the extension nor the current ProveIt checkout was compiled in this environment.
+
+\begin{thebibliography}{9}
+\bibitem{proveit} V. Reshetnikov (repository maintainer), \emph{ProveIt}, the Dirichlet GRH Lean sources and guide. Read through GitHub on 28 November 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/GeneralizedRiemannHypothesis/Lean/grh}{Lean tree}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/GeneralizedRiemannHypothesis/docs/guide}{guide tree}. Declaration names and exact retrieved blob hashes are in the accompanying source map.
+\bibitem{rubinstein} M. Rubinstein, \emph{Alp\"oge/Claude proof of the Generalized Riemann Hypothesis}, verification reports and expository notes, November 2026. \url{https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/}.
+\bibitem{sutherland} A. V. Sutherland, \emph{Shorter GRH proof verification files}, MIT, November 2026. \url{https://math.mit.edu/~drew/shortgrh/}.
+\bibitem{davenport} H. Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H. L. Montgomery, Springer, 2000.
+\bibitem{ik} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publications 53, 2004, especially Chapter 5.
+\bibitem{kadiri} H. Kadiri, \emph{An explicit zero-free region for Dirichlet $L$-functions}, 2007 preprint, Section 2.1 on smoothed explicit formulas. \href{https://www.cs.uleth.ca/~kadiri/articles/zerosL-04-09-07.pdf}{Online preprint}.
+\end{thebibliography}
+\end{document}

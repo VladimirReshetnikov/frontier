@@ -1,0 +1,876 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr}
+\usepackage{xurl,hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,
+ urlcolor=teal!55!black,pdftitle={Sharp polynomial bounds for simultaneous torsion specialization},
+ pdfauthor={Research prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sharp bounds for simultaneous torsion specialization}
+\fancyhead[R]{\small 29 November 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Cp}{\mathbb C_p}
+\newcommand{\Qp}{\mathbb Q_p}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Gauss}{G_\rho}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt}
+\newcommand{\pin}{ef7dd0cf7be1ded73d26ec52e8b00e030a50c792}
+\newcommand{\base}{\repo/blob/\pin/Analysis/GeneralizedRiemannHypothesis}
+\newcommand{\srcfile}[2]{\href{\base/#1}{#2}}
+\newcommand{\PsiD}{\Psi_{p,\delta}}
+\newcommand{\Hp}{H_{n,\rho}(B,\delta;h_0)}
+\newcommand{\K}{K_{h_0,\delta}}
+\DeclareMathOperator{\ord}{ord}
+\title{\vspace{-1.4em}\textbf{Sharp polynomial bounds for\\simultaneous torsion specialization}\\[.35em]
+ \large A weighted residue-tree argument and a uniform budget--tolerance law}
+\author{Research prepared for Vladimir Reshetnikov}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve the order-of-growth question for simultaneous specialization of a fixed
+number of integral \(p\)-adic polynomials at \(p\)-power roots of unity, posed in the
+ProveIt article. If \(n\) polynomials have total reference valuation at most \(B\), and
+a fixed positive total valuation loss \(\delta\) is allowed, the least universally
+sufficient order exponent is \(\Theta(B^n)\). This removes the factor
+\((\log B)^2\log\log B\) from the article's upper bound. We prove an explicit endpoint,
+a product bound for unequal budgets and tolerances, and the uniform law
+\[
+ H_{n,\rho}(B,\delta;h_0)\asymp_{n,h_0}
+ B(1+B/\delta)^{n-1}\qquad(B\ge64n,\ \delta\ge1),
+\]
+with constants independent of the prime, polynomial degrees, coefficient ramification
+and comparison radius. At sufficiently large tolerance we determine the endpoint
+exactly. The key new step is a weighted least-occupied path in the tree of primitive
+roots, followed by a potential that is convex and has concave logarithm. We reproduce
+the matching lower construction, extend the theorem to power series, fixed
+multivariable dimension and Lubin--Tate torsion, and supply exact finite checks.
+The argument is unconditional: it uses a local mechanism from the GRH development,
+not RH or GRH as an assumption.
+\end{abstract}
+
+\section{The problem and the advance}\label{sec:statement}
+
+The \srcfile{Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}{torsion-selection
+module} of ProveIt finds roots of unity at which integral polynomials remain
+controlled relative to known interior values. Its endpoint is uniform in the
+polynomial degrees. This is a local input to the construction of arithmetic
+twists \cite{leanroots}. The associated article studies the sharp endpoint as a
+separate problem \cite{tors,cost}.
+
+The article's theorem \texttt{tors:thm:cardpos} proves, for fixed positive tolerance,
+\[
+ cB^n\le H_n(B,\delta)\le CB^n(\log B)^2\log\log B.
+\]
+Question \texttt{cost:q:cardinality(b)} explicitly asks whether the true order is
+\(\Theta(B^n)\). We answer that question affirmatively. The source's lower
+construction is retained and proved here; the weighted upper bound is the new
+argument. All repository comparisons in this paper use the exact snapshot
+\begin{center}\small\texttt{\pin}.\end{center}
+
+\subsection{Definitions and quantifiers}
+
+Fix a prime \(p\), and normalize the valuation \(v\) on \(\Cp\) by \(v(p)=1\),
+with \(v(0)=+\infty\). Write \(\OO=\{x\in\Cp:v(x)\ge0\}\). For \(h\ge1\), set
+\[
+ e_h=(p-1)p^{h-1},\qquad r_h=e_h^{-1},\qquad
+ Z_h=\{\zeta-1:\ord(\zeta)=p^h\}.
+\]
+Thus \(\#Z_h=e_h\), and every point of \(Z_h\) has valuation \(r_h\).
+For \(g(T)=\sum_j a_jT^j\ne0\) and \(\rho>0\), its Gauss valuation is
+\[
+ G_\rho(g)=\min_j\{v(a_j)+j\rho\}.
+\]
+Fix \(h_0\ge1\) and \(\rho\ge r_{h_0}\).
+
+\begin{definition}\label{def:packet}
+A packet consists of at most \(n\) nonzero polynomials \(g_i\in\OO[T]\) and
+finite real thresholds \(t_i\ge G_\rho(g_i)\). Its cost is
+\(\sum_i t_i\), and its total positive loss at \(z\) is
+\[
+ \loss(z)=\sum_i\pos{v(g_i(z))-t_i}.
+\]
+A packet blocks the shells \(h_0,\ldots,H\) at tolerance \(\delta\) if
+\(\loss(z)>\delta\) at every point in their union.
+Let \(\Hp\) be the least integer \(H\ge h_0\) such that every packet of cost
+at most \(B\) has a point in that union with \(\loss(z)\le\delta\).
+\end{definition}
+
+The thresholds can be known witness values: if \(v(x_i)\ge\rho\) and
+\(g_i(x_i)\ne0\), then \(t_i=v(g_i(x_i))\) is admissible. Coefficients may have
+arbitrarily large ramification, and the degrees are unrestricted. The quantity
+being bounded is \(H\); the actual order of the selected root is at most \(p^H\).
+
+\subsection{An explicit sharp-order theorem}
+
+Put
+\[
+ \alpha=\frac{p-1}{p},\qquad a=\frac p{p-1},\qquad c=\frac1{p-1},
+ \qquad \K=\max\{h_0-1,\delta+1\}.
+\]
+For \(\delta>0\) define the increasing function
+\begin{equation}\label{eq:psi}
+ \PsiD(x)=
+ \begin{cases}
+ (1+\alpha x/\delta)^{1/\alpha},&0\le x\le a,\\[3pt]
+ \displaystyle\frac{(\delta+1)^c}{\delta^a}(x+\delta-c),&x\ge a .
+ \end{cases}
+\end{equation}
+The two formulas and their first derivatives agree at \(a\).
+
+\begin{theorem}[Explicit upper bound and optimal growth]\label{thm:main}
+For \(B\ge0\), \(n\ge1\), \(\delta>0\), and \(\rho\ge r_{h_0}\),
+\begin{equation}\label{eq:upper}
+ \Hp\le
+ \fl{\K\,\PsiD(B/n)^n}+1.
+\end{equation}
+More precisely, every packet that blocks through \(H\) has
+\begin{equation}\label{eq:blockbound}
+ H\le\K\,\PsiD(B/n)^n.
+\end{equation}
+For \(B\ge8n(\delta+4)\),
+\begin{equation}\label{eq:lower}
+ \Hp\ge
+ \frac{B^n}{2n[4n(\delta+3)]^{n-1}}.
+\end{equation}
+Consequently, for fixed \(p,h_0,n,\delta>0\),
+\begin{equation}\label{eq:theta}
+ \Hp=\Theta_{p,h_0,n,\delta}(B^n)\qquad(B\longrightarrow\infty),
+\end{equation}
+uniformly in \(\rho\ge r_{h_0}\).
+\end{theorem}
+
+The expression on the right of \eqref{eq:upper} is always at least \(h_0\).
+The floor and the final \(+1\) are essential: \eqref{eq:blockbound} bounds a
+blocking endpoint, so a guaranteed successful endpoint must strictly exceed it.
+Theorem~\ref{thm:main} does not identify the leading asymptotic constant.
+
+\begin{corollary}[A simple dyadic bound]\label{cor:dyadic}
+If \(p=2\), \(h_0=1\), \(\delta=1\), and \(B\ge2n\), then
+\[
+ H_{n,\rho}(B,1;1)\le \fl{2(2B/n)^n}+1.
+\]
+In particular, two polynomials of total reference valuation at most \(B\ge4\)
+admit a common point with total positive loss at most \(1\) and order exponent
+at most \(\fl{2B^2}+1\), regardless of their degrees.
+\end{corollary}
+\begin{proof}
+For \(p=2,\delta=1\), the function in \eqref{eq:psi} is
+\((1+x/2)^2\) on \([0,2]\) and \(2x\) on \([2,\infty)\), while \(\K=2\).
+\end{proof}
+
+If \(C_{n,\rho}(H,\delta;h_0)\) denotes the infimum of blocking costs through
+\(H\), the same theorem gives \(C_{n,\rho}(H,\delta;h_0)=\Theta(H^{1/n})\)
+for fixed parameters. There is no assertion that finding or writing the
+polynomials or the selected torsion points takes polynomial time.
+
+\section{Reduction to weighted roots on finite shells}\label{sec:roots}
+
+We include the root reduction because the uniformity in degree and coefficient
+ramification depends on it. This is the root model of
+\texttt{cost:lem:cardmodel} and \texttt{cost:thm:cardfinite} in the source
+\cite{tors}.
+
+\begin{lemma}[Finite root reduction]\label{lem:reduction}
+If a packet blocks the finite interval \(h_0,\ldots,H\), it can be replaced by
+a packet of no greater cost and no smaller loss at every tested point, with:
+\begin{enumerate}[label=(\roman*)]
+\item each polynomial monic, all its roots in \(\bigcup_{h=h_0}^H Z_h\);
+\item at most \(e_h\) roots, counted with multiplicity, from any one member
+on shell \(h\);
+\item threshold \(t_i=G_\rho(g_i)=v(g_i(0))\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+First lower the original threshold to \(G_\rho(g_i)\). For a factorization
+\(g=b\prod_\gamma(T-\gamma)\),
+\[
+ G_u(g)=v(b)+\sum_\gamma\min\{u,v(\gamma)\}.
+\]
+If a root has valuation different from every tested radius, then at a point
+of radius \(r_h\) its contribution to \(v(g(z))-G_\rho(g)\) is
+\(\min\{r_h,v(\gamma)\}-\min\{\rho,v(\gamma)\}\le0\).
+Delete these factors and the leading coefficient, and reset the threshold.
+
+For a remaining root \(\gamma\) of valuation \(r_h\), choose \(\beta\in Z_h\)
+maximizing \(v(\gamma-\beta)\). The ultrametric inequality implies
+\(v(z-\gamma)\le v(z-\beta)\) for every \(z\in Z_h\): a strict reverse
+inequality would contradict the maximizing property. On all other shells,
+replacing \(\gamma\) by \(\beta\) preserves the factor's contribution because
+the radii differ. This replacement can only increase the loss.
+
+If a member has more than \(e_h\) roots on shell \(h\), replace them by one copy
+of every point of \(Z_h\). Its loss there becomes infinite. On other shells
+deleting the excess roots removes nonpositive contributions, so again the loss
+does not decrease. The new monic polynomials are integral, and their thresholds
+are their root-valuation sums. Those sums are bounded by the old thresholds,
+since
+\[
+ \sum_{h=h_0}^H m_h r_h
+ \le G_\rho(g)-G_0(g)\le G_\rho(g)\le t
+\]
+for an original integral polynomial. This proves the cost assertion.
+\end{proof}
+
+For a reduced packet, let \(m_{i,h}\) count the roots of member \(i\) on
+shell \(h\), and define
+\begin{align*}
+ w_{i,h}&=m_{i,h}r_h,&
+ W_i(h)&=\sum_{k=h_0}^h w_{i,k},\\
+ S_i(h)&=\sum_{k=h_0}^{h-1}(1-p^{k-h})w_{i,k},&
+ E_{i,h}(z)&=\sum_{\gamma\text{ on }Z_h}
+       \bigl(v(z-\gamma)-r_h\bigr).
+\end{align*}
+Empty sums are zero. Then
+\begin{equation}\label{eq:model}
+ 0\le w_{i,h}\le1,\qquad
+ \sum_i W_i(H)\le B,\qquad
+ v(g_i(z))-t_i=E_{i,h}(z)-S_i(h)\quad(z\in Z_h).
+\end{equation}
+The last equality follows by separating earlier, current and later shells.
+Later roots cancel against their entire contribution to the threshold.
+
+Write \(W=W_i(h-1)\). Two lower bounds for the previous-shell saving will be
+used simultaneously:
+\begin{equation}\label{eq:saving}
+ \max\{\alpha W,W-c\}\le S_i(h)\le W.
+\end{equation}
+Indeed \(p^{k-h}\le p^{-1}\) for \(k<h\), giving \(S_i(h)\ge\alpha W\).
+Also, by \(w_{i,k}\le1\),
+\[
+ W-S_i(h)=\sum_{k<h}p^{k-h}w_{i,k}
+ \le\sum_{\ell\ge1}p^{-\ell}=\frac1{p-1}=c.
+\]
+The reduction to at most one full shell of roots per member is what makes
+the second bound independent of the degree.
+
+\section{The weighted selection lemma}\label{sec:weighted}
+
+Fix a primitive \(p^h\)-th root \(\xi\), and identify \(Z_h\) with the units
+modulo \(p^h\) by \(b\mapsto\xi^b-1\). Unit classes modulo \(p^j\) form a
+rooted tree: there are \(p-1\) first branches and \(p\) children at every
+later split. There are \(e_j\) classes at depth \(j\).
+
+If \(a\ne b\) modulo \(p^h\), then
+\[
+ v(\xi^a-\xi^b)=p^{v_p(a-b)}r_h.
+\]
+For an unmarked leaf \(a\), let \(N_{i,j}(a)\) count, with multiplicity,
+the marks belonging to member \(i\) in its class modulo \(p^j\). Since
+\(p^\ell-1=\sum_{j=1}^{\ell}e_j\), one has the exact identity
+\begin{equation}\label{eq:treeidentity}
+ E_{i,h}(a)=\frac1{e_h}\sum_{j=1}^{h-1}e_jN_{i,j}(a).
+\end{equation}
+
+\begin{lemma}[Weighted least-occupied path]\label{lem:weighted}
+Let \(D_1,\ldots,D_n>0\). Give each root mark of member \(i\) weight \(1/D_i\),
+and put
+\[
+ A=\sum_i\frac{w_{i,h}}{D_i},\qquad D_{\max}=\max_iD_i.
+\]
+If \(A<1/D_{\max}\), there is an unmarked leaf \(a\) satisfying
+\begin{equation}\label{eq:weightedexcess}
+ \sum_i\frac{E_{i,h}(a)}{D_i}\le(h-1)A.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The total weighted mass is \(M=e_hA\). Choose a first branch of least mass,
+then at each depth choose a child of least mass. The selected class at depth
+\(j\) has mass at most \(M/e_j\), by induction through the regular branching.
+At depth \(h\) its mass is at most \(A\). Every individual mark has weight at
+least \(1/D_{\max}>A\), so the selected leaf contains no mark.
+Apply \eqref{eq:treeidentity} and sum with weights \(1/D_i\):
+\[
+ \sum_i\frac{E_{i,h}(a)}{D_i}
+ \le\frac1{e_h}\sum_{j=1}^{h-1}e_j\frac{M}{e_j}
+ =(h-1)A.
+\]
+This also covers repeated roots and \(p=2,h=1\); in that case the displayed
+sum over depths is empty.
+\end{proof}
+
+\begin{proposition}[Growth forced by a blocked shell]\label{prop:forced}
+If a reduced packet blocks shell \(h\) at tolerance \(\delta>0\), put
+\[
+ D_i=S_i(h)+\delta,\qquad
+ A_h=\sum_i\frac{w_{i,h}}{S_i(h)+\delta},\qquad
+ D_h=\max_i\{S_i(h)+\delta\}.
+\]
+Then
+\begin{equation}\label{eq:forced}
+ A_h\ge\frac1{\max\{h-1,D_h\}}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Suppose the strict reverse inequality holds. Lemma~\ref{lem:weighted}
+produces an unmarked leaf with
+\[
+ \sum_i E_{i,h}/(S_i(h)+\delta)<1.
+\]
+Each summand is nonnegative, hence each \(E_{i,h}<S_i(h)+\delta\).
+For \(0\le E\le S+\delta\), elementary algebra gives
+\begin{equation}\label{eq:positiveparts}
+ (E-S)_+\le\frac{\delta E}{S+\delta}.
+\end{equation}
+If \(E>S\), this is equivalent to \(S(E-S-\delta)\le0\); if \(E\le S\),
+it is immediate. Summing \eqref{eq:positiveparts}, the packet's loss at the
+selected leaf is less than \(\delta\), contrary to blocking.
+\end{proof}
+
+This is the decisive improvement over the source's capped-average inequality
+\[
+ 1\le h\sum_i\frac{w_{i,h}}{S_i(h)+\delta}+\sum_iw_{i,h}.
+\]
+The additional root-mass term in that inequality requires a logarithmic
+payment in its product-potential argument. The weighted path removes that
+term while preserving control of the \emph{sum of positive losses}.
+
+\section{A convex potential with concave logarithm}\label{sec:potential}
+
+\begin{lemma}[Properties of the potential]\label{lem:potential}
+The function \(\PsiD\) in \eqref{eq:psi} is positive, increasing, continuously
+differentiable and convex, and \(\log\PsiD\) is concave. Moreover,
+\begin{align}
+ \frac{\PsiD'(x)}{\PsiD(x)}
+   &=\frac1{\delta+\max\{\alpha x,x-c\}},\label{eq:logder}\\
+ \PsiD(x)&\ge1+x/\delta,\label{eq:tangentzero}\\
+ \PsiD(x)&\le1+C_\delta x,\qquad
+ C_\delta=\frac{(\delta+1)^c}{\delta^a}.\label{eq:slopeupper}
+\end{align}
+If \(S\ge\max\{\alpha W,W-c\}\), \(W,w\ge0\), then
+\begin{equation}\label{eq:step}
+ \frac{\PsiD(W+w)}{\PsiD(W)}
+ \ge1+\frac{w}{S+\delta}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two affine functions \(\alpha x\) and \(x-c\) meet at \(x=a\).
+Differentiation on the two intervals proves \eqref{eq:logder}. The first
+branch is a positive power \(1/\alpha>1\) of an affine function, so its
+derivative increases; at \(a\) this derivative equals the slope \(C_\delta\)
+of the second, affine branch. Thus \(\PsiD\) is convex. The denominator in
+\eqref{eq:logder} increases, so the logarithm is concave.
+The tangent at zero has slope \(1/\delta\), proving \eqref{eq:tangentzero}.
+The derivative never exceeds \(C_\delta\), proving \eqref{eq:slopeupper}.
+Finally convexity, followed by \eqref{eq:logder}, gives
+\[
+ \PsiD(W+w)\ge\PsiD(W)+w\PsiD'(W)
+ =\PsiD(W)\left(1+\frac{w}{\delta+\max\{\alpha W,W-c\}}\right).
+\]
+The assumed lower bound for \(S\) proves \eqref{eq:step}.
+\end{proof}
+
+Convexity of the function and concavity of its logarithm have different roles:
+the first supplies the lower bound on each increment, and the second combines
+the final budgets without increasing the power \(n\).
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+Suppose a packet blocks through \(H\), reduce it by Lemma~\ref{lem:reduction},
+and pad it to \(n\) members with constants at threshold zero. Define
+\[
+ P_h=\prod_{i=1}^n\PsiD(W_i(h)),\qquad P_{h_0-1}=1.
+\]
+Equations \eqref{eq:saving}, \eqref{eq:step} and \eqref{eq:forced} give
+\begin{equation}\label{eq:productstep}
+ \frac{P_h}{P_{h-1}}
+ \ge\prod_i\left(1+\frac{w_{i,h}}{S_i(h)+\delta}\right)
+ \ge1+A_h
+ \ge1+\frac1{\max\{h-1,D_h\}}.
+\end{equation}
+We claim that
+\begin{equation}\label{eq:induction}
+ P_h\ge h/\K\qquad(h_0-1\le h\le H).
+\end{equation}
+At the initial index this holds because \(\K\ge h_0-1\). If \(h\le\delta+1\),
+then \(P_h\ge1\ge h/\K\). For \(h>\delta+1\), there are two cases.
+
+If \(D_h\le h-1\), equation \eqref{eq:productstep} and the induction
+hypothesis imply
+\[
+ P_h\ge\frac h{h-1}P_{h-1}\ge h/\K.
+\]
+If \(D_h>h-1\), use \(S_i(h)\le W_i(h-1)\) to obtain
+\(\max_iW_i(h-1)>h-1-\delta\). By \eqref{eq:tangentzero},
+\[
+ P_h\ge P_{h-1}\ge1+\frac{\max_iW_i(h-1)}{\delta}
+ >\frac{h-1}{\delta}\ge\frac h{\delta+1}\ge\frac h\K.
+\]
+This proves \eqref{eq:induction}, including the shell \(h=1\) without any
+division by \(h-1\).
+
+By logarithmic concavity, monotonicity, and \(\sum_iW_i(H)\le B\),
+\[
+ P_H\le\PsiD\left(\frac{\sum_iW_i(H)}n\right)^n
+ \le\PsiD(B/n)^n.
+\]
+Together with \eqref{eq:induction} this proves \eqref{eq:blockbound}.
+Its contrapositive proves \eqref{eq:upper}.
+\end{proof}
+
+\section{A matching lower construction}\label{sec:lower}
+
+We reproduce the source's late-block construction to make the optimality claim
+self-contained \cite[lemma \texttt{tors:lem:lateblock}]{tors}. It also shows
+that the lower bound is compatible with algebraic integral coefficients and
+a common witness at zero.
+
+For \(0\le m<e_h\), define
+\[
+ U_h(m)=\frac1{e_h}\sum_{j=1}^{h-1}e_j\fl{m/e_j}.
+\]
+Mark the first \(m\) positive integers prime to \(p\), viewed modulo \(p^h\).
+Every unit class modulo \(p^j\) contains at least \(\fl{m/e_j}\) marks.
+Thus every unmarked point has on-shell excess at least \(U_h(m)\);
+marked points have infinite excess. In particular,
+\begin{equation}\label{eq:capacitylower}
+ U_h(m)\ge(h-1)\frac m{e_h}-\frac1{p-1}.
+\end{equation}
+
+\begin{lemma}[A late interval can be blocked cheaply]\label{lem:late}
+Let \(2\le b_0\le b_1\), and suppose
+\(\theta=(\delta+3)/(b_0-1)<1\). There is one monic integral polynomial
+blocking all shells \(b_0,\ldots,b_1\), at threshold its Gauss valuation,
+with cost at most
+\[
+ \theta(b_1-b_0+1)+1.
+\]
+\end{lemma}
+\begin{proof}
+On each shell \(h\) place \(m_h=\cl{\theta e_h}\) balanced prefix marks as
+above. If \(m_h=e_h\), the polynomial vanishes on the entire shell.
+Otherwise, by \eqref{eq:capacitylower},
+\[
+ E_h(z)\ge(h-1)\theta-1
+\]
+at every unmarked point. The saving from earlier shells is bounded by
+\[
+ S(h)\le\sum_{k=b_0}^{h-1}m_kr_k
+ \le\theta(h-b_0)+\sum_{k\ge b_0}r_k
+ \le\theta(h-b_0)+1,
+\]
+because \(b_0\ge2\) and
+\(\sum_{k\ge b_0}r_k=p^{2-b_0}/(p-1)^2\le1\).
+Hence \(E_h-S(h)\ge(b_0-1)\theta-2=\delta+1>\delta\).
+The same geometric sum bounds the total cost by the claimed expression.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:lower}]
+Set \(Q=\delta+3\), \(b_1=h_0\), \(\ell_1=\fl{B/n}\), and
+\(b_2=b_1+\ell_1\). The first member is
+\[
+ g_1(T)=\prod_{h=b_1}^{b_2-1}\Phi_{p^h}(1+T),
+\]
+where \(\Phi_m\) is the cyclotomic polynomial. It costs \(\ell_1\le B/n\)
+and vanishes at every point of its assigned shells.
+For \(i=2,\ldots,n\), set
+\[
+ \ell_i=\fl{\frac{(b_i-1)B}{2nQ}},\qquad b_{i+1}=b_i+\ell_i,
+\]
+and apply Lemma~\ref{lem:late} to the interval
+\([b_i,b_{i+1}-1]\). Its cost is at most \(B/(2n)+1\le B/n\).
+
+The hypothesis \(B\ge8n(\delta+4)\) ensures \(b_2-1\ge B/(2n)\),
+\(b_i\ge2\), \(Q/(b_i-1)<1\), and
+\((b_i-1)B/(2nQ)\ge2\). Therefore
+\[
+ b_{i+1}-1\ge(b_i-1)\frac B{4nQ}\qquad(2\le i\le n).
+\]
+The packet has cost at most \(B\) and blocks through \(b_{n+1}-1\):
+on each shell its assigned member alone has loss greater than \(\delta\).
+Thus
+\[
+ \Hp\ge b_{n+1}\ge
+ \frac B{2n}\left(\frac B{4nQ}\right)^{n-1}.
+\]
+Every root is torsion, so the coefficients lie in one finite cyclotomic
+extension. All root valuations are at most \(\rho\); hence the thresholds
+are exactly \(v(g_i(0))\).
+\end{proof}
+
+Since \(\PsiD\) is eventually affine, \eqref{eq:upper} is \(O(B^n)\);
+the construction proves the matching lower order.
+An elementary lower bound, useful at all tolerances, is
+\begin{equation}\label{eq:fullshell}
+ \Hp\ge h_0+\fl B.
+\end{equation}
+Indeed a single product of the cyclotomic factors for the first \(\fl B\)
+shells has cost \(\fl B\) and infinite loss on each of them.
+
+\section{Uniform dependence on the tolerance}\label{sec:phase}
+
+\begin{theorem}[The full regime \(\delta\ge1\)]\label{thm:phase}
+For \(B\ge64n\), \(\delta\ge1\), every prime \(p\), and every
+\(\rho\ge r_{h_0}\),
+\begin{equation}\label{eq:phase}
+ c_n B(1+B/\delta)^{n-1}\le\Hp
+ \le C_{n,h_0}B(1+B/\delta)^{n-1},
+\end{equation}
+where one may take
+\[
+ c_n=\frac1{2n(32n)^{n-1}},\qquad
+ C_{n,h_0}=1+(h_0+1)(1+2/n)^n.
+\]
+In particular the comparison constants are independent of \(p,\delta,\rho\).
+\end{theorem}
+\begin{proof}
+For \(\delta\ge1\), \(c\le1\) and
+\[
+ C_\delta=\frac1\delta(1+1/\delta)^c\le\frac2\delta.
+\]
+Thus \eqref{eq:slopeupper} gives \(\PsiD(x)\le1+2x/\delta\).
+When \(1\le\delta\le B\), put \(x=B/\delta\ge1\) and use
+\(\K\le(h_0+1)\delta\). The upper bound in
+Theorem~\ref{thm:main} yields
+\[
+ \Hp\le1+(h_0+1)\delta(1+2x/n)^n
+ \le1+(h_0+1)(1+2/n)^n Bx^{n-1},
+\]
+which implies the required upper estimate. If \(\delta>B\), monotonicity
+in tolerance gives \(H_{n,\rho}(B,\delta;h_0)\le H_{n,\rho}(B,B;h_0)\);
+the preceding estimate at \(\delta=B\) gives the same conclusion.
+
+For the lower estimate, first suppose \(\delta\le B/(16n)\).
+Since \(B\ge64n\), one has \(B\ge8n(\delta+4)\), so
+\eqref{eq:lower} applies. Also \(\delta+3\le4\delta\), giving
+\[
+ \Hp\ge\frac{B^n}{2n(16n\delta)^{n-1}}
+ \ge c_n B(1+B/\delta)^{n-1}.
+\]
+The last step uses \(1+B/\delta\le2B/\delta\).
+If instead \(\delta>B/(16n)\), then
+\((1+B/\delta)^{n-1}\le(1+16n)^{n-1}\), while \eqref{eq:fullshell}
+is at least \(B\). The chosen \(c_n\) is no greater than
+\((1+16n)^{-(n-1)}\), completing the proof.
+\end{proof}
+
+The theorem gives \(B^n/\delta^{n-1}\) when \(1\le\delta\ll B\), and
+linear growth in \(B\) when \(\delta\) is comparable to or larger than \(B\).
+It also covers tolerances that vary with the budget. The transition
+as \(\delta\) tends to zero is a different problem.
+
+\begin{theorem}[An exact large-tolerance endpoint]\label{thm:plateau}
+Let \(H_*=h_0+\fl B\). For every \(n\ge1\),
+\begin{equation}\label{eq:plateau}
+ \Hp=H_*
+ \quad\hbox{if}\quad
+ \delta\ge H_*-1-\frac1{p-1}+r_{H_*}.
+\end{equation}
+In particular \(\delta\ge H_*-1\) suffices. The conclusion is valid also
+at equality in the tolerance condition.
+\end{theorem}
+\begin{proof}
+Suppose a packet blocks through \(H_*\). After root reduction, the total
+root cost on the \(\fl B+1\) tested
+shells is at most \(B\). Some shell \(h\le H_*\) therefore has total
+root mass \(w_h<1\), so its total number of marks \(m\) is at most \(e_h-1\).
+Use an unweighted least-occupied path. At depth \(j\) it contains at most
+\(\fl{m/e_j}\) marks. Its unmarked terminal leaf has total on-shell excess
+at most
+\[
+ U_h(m)\le U_h(e_h-1)
+ =h-1-\frac1{p-1}+r_h.
+\]
+This expression increases with \(h\): its successive increment is
+\(1-p^{-h}>0\). Since each \(S_i(h)\ge0\), the total positive loss is at
+most the total on-shell excess, hence at most the tolerance in
+\eqref{eq:plateau}. This proves the upper bound \(H_*\).
+Equation \eqref{eq:fullshell} proves the reverse bound.
+\end{proof}
+
+\section{Unequal budgets and tolerances}\label{sec:unequal}
+
+The weighted argument does not require a common tolerance.
+
+\begin{theorem}[A product bound]\label{thm:unequal}
+Suppose \(t_i\ge G_\rho(g_i)\), \(t_i\le B_i\), and \(\delta_i>0\).
+Set
+\[
+ K_*=\max\{h_0-1,1+\max_i\delta_i\},\qquad
+ U_*=K_*\prod_{i=1}^n\Psi_{p,\delta_i}(B_i).
+\]
+There is a point \(z\) on a shell with
+\(h_0\le h\le\fl{U_*}+1\) such that
+\begin{equation}\label{eq:normalized}
+ \sum_i\frac{\pos{v(g_i(z))-t_i}}{\delta_i}\le1.
+\end{equation}
+In particular \(v(g_i(z))\le t_i+\delta_i\) for every \(i\).
+\end{theorem}
+\begin{proof}
+Reduce the roots as before. On a blocked shell for the normalized loss
+use \(D_i=S_i(h)+\delta_i\). If \(\sum_i E_i/D_i<1\), then
+\((E_i-S_i)_+/\delta_i\le E_i/D_i\), so the normalized loss is less than one.
+The weighted lemma therefore gives the same forced inequality, now with
+\(D_h=\max_iD_i\).
+
+Use \(P_h=\prod_i\Psi_{p,\delta_i}(W_i(h))\).
+The regular step \(D_h\le h-1\) is unchanged. In the other case, put
+\(\delta_{\max}=\max_i\delta_i\). If \(h\le1+\delta_{\max}\), use \(P_h\ge1\).
+Otherwise some \(S_i+\delta_i>h-1\), and
+\[
+ P_{h-1}\ge1+W_i(h-1)/\delta_i>
+ (h-1)/\delta_i\ge(h-1)/\delta_{\max}\ge h/(1+\delta_{\max}).
+\]
+Thus \(P_h\ge h/K_*\). Finally \(W_i(H)\le B_i\) gives
+\(P_H\le\prod_i\Psi_{p,\delta_i}(B_i)\). The same contradiction at the
+floor plus one proves the assertion.
+\end{proof}
+
+For fixed tolerances the upper bound grows as the product of the individual
+budgets. This order is sharp when every individual budget is sufficiently
+large. For a common \(\delta\), if each \(B_i\ge8(\delta+4)\), use a first
+full-shell block of length \(\fl{B_1}\), then the late-block construction
+with lengths \(\fl{(b_i-1)B_i/[2(\delta+3)]}\).
+The cost of member \(i\) is at most \(B_i\), and the resulting endpoint is
+at least
+\[
+ \frac{\prod_{i=1}^n B_i}{2[4(\delta+3)]^{n-1}}.
+\]
+Thus the product dependence is not an artifact of applying the
+arithmetic--geometric mean inequality to the total budget.
+For unequal fixed tolerances, apply the construction with
+\(\delta=\max_i\delta_i\); a loss greater than this value for any one
+member also blocks the normalized criterion \eqref{eq:normalized}.
+
+\section{Power series, several variables and formal groups}\label{sec:extensions}
+
+\subsection{Integral power series}
+
+The one-variable theorem is unchanged for nonzero integral series
+\(F_i\in\OO[[T]]\), evaluated in the complete field \(\Cp\).
+To see this, fix the finite endpoint in \eqref{eq:upper} and choose \(M\)
+so that
+\[
+ (M+1)r_H>\max_i(t_i+\delta).
+\]
+Truncations through degree \(M\) preserve the Gauss minima: an omitted
+term has weighted valuation greater than \(t_i+\delta\) since
+\(\rho\ge r_H\), while \(G_\rho(F_i)\le t_i\).
+At every tested point, the omitted tail also has valuation greater than
+\(t_i+\delta\).
+The polynomial theorem supplies a point where each truncated value has
+valuation at most \(t_i+\delta\). The ultrametric inequality then makes
+its valuation equal to that of the full series. This transfers the
+collective positive-loss bound exactly.
+
+\subsection{Fixed multivariable dimension}
+
+For \(d\ge1\), use the Gauss valuation
+\[
+ G_\rho(F)=\min_{\nu\in\NN^d}\{v(a_\nu)+\rho|\nu|\}.
+\]
+Let \(H^+_n(B,\varepsilon;h_0)\) denote the explicit right side of
+\eqref{eq:upper}.
+
+\begin{corollary}[The exponent is still \(n\) in every fixed dimension]\label{cor:multi}
+Let \(F_1,\ldots,F_n\in\OO[[T_1,\ldots,T_d]]\) be nonzero,
+\(t_i\ge G_\rho(F_i)\), and \(\sum_i t_i\le B\).
+There is a torsion tuple \(z=(z_1,\ldots,z_d)\), each coordinate on a shell
+between \(h_0\) and
+\[
+ H^+_n(B+\delta,\delta/d;h_0),
+\]
+with \(\sum_i(v(F_i(z))-t_i)_+\le\delta\).
+For fixed \(p,h_0,n,d,\delta>0\), the optimal universal exponent has order
+\(\Theta(B^n)\).
+\end{corollary}
+\begin{proof}
+First work with polynomials and let \(A_i\) be their current Gauss values.
+Write each as a polynomial in the remaining coordinates with coefficients
+in the next coordinate. Choose a coefficient \(g_i(T)\) at multi-index
+\(\nu_i\) satisfying \(G_\rho(g_i)+\rho|\nu_i|=A_i\).
+Apply the one-variable theorem with collective tolerance \(\delta/d\)
+to these \(n\) coefficient polynomials.
+
+After specialization, the new Gauss value \(A_i'\) is at most
+\(v(g_i(z))+\rho|\nu_i|\). Therefore
+\(\sum_i(A_i'-A_i)_+\le\delta/d\).
+In particular the total current Gauss value never exceeds \(B+\delta\);
+the same chosen endpoint works at every step, and the selected finite
+coefficient values ensure that every specialized polynomial remains nonzero.
+After \(d\) steps, the positive parts telescope subadditively to at most
+\(\delta\), including relative to the original larger thresholds \(t_i\).
+For series, truncate in total degree at the fixed finite endpoint exactly
+as above. Sharpness of the exponent follows from the one-variable
+construction, viewed as independent of the other \(d-1\) coordinates.
+\end{proof}
+
+The constant in this corollary depends on \(d\). We do not assert a
+dimension-independent positive-tolerance endpoint.
+
+\subsection{Lubin--Tate torsion}
+
+Let \(K/\mathbb Q_p\) be finite, with uniformizer \(\pi\), residue cardinality
+\(q\), and a Lubin--Tate formal group \(F\). Normalize \(v(\pi)=1\).
+For the primitive \(\pi^h\)-torsion shell,
+\[
+ e_h=(q-1)q^{h-1},\qquad r_h=e_h^{-1}.
+\]
+The standard torsion identities, also recorded in the source's
+\texttt{cost:lem:metric} \cite{tors}, give
+\[
+ v([u]t_h-[w]t_h)=q^{\ord_\pi(u-w)}r_h
+\]
+for different unit classes modulo \(\pi^h\). Ordinary subtraction and
+formal-group subtraction differ here by a unit factor.
+
+Every step of Sections~\ref{sec:roots}--\ref{sec:potential} therefore applies
+with \(q\) replacing \(p\). The root tree has \(q-1\) first branches and
+\(q\) children thereafter, and the saving bounds become
+\[
+ \max\{(1-q^{-1})W,W-(q-1)^{-1}\}\le S\le W.
+\]
+For the lower bound, enumerate unit residue classes with the first digit
+in a set of \(q-1\) representatives and the later digits in sets of \(q\)
+representatives, letting lower digits cycle first. Every block of \(e_j\)
+successive representatives covers all unit classes modulo \(\pi^j\).
+Consequently the first \(m\) marks put at least \(\fl{m/e_j}\) in every
+depth-\(j\) class, which proves \eqref{eq:capacitylower} with \(q\).
+The late-block proof is unchanged.
+
+Thus the explicit bound, the sharp power \(n\), the product bound and the
+uniform law for \(\delta\ge1\) all extend to Lubin--Tate torsion. Coefficients
+remain unrestricted in the valuation ring of the completed algebraic closure;
+imposing a prescribed coefficient field is a further constraint.
+
+\section{Provenance, significance and verification}\label{sec:verification}
+
+\subsection{What is new relative to the supplied source}
+
+\begin{center}\small
+\begin{tabular}{@{}p{.30\linewidth}p{.30\linewidth}p{.31\linewidth}@{}}
+\toprule
+Question or ingredient & Pinned source & This paper\\
+\midrule
+Fixed \(n,\delta>0\) & \(B^n\) lower; \(B^n(\log B)^2\log\log B\) upper
+ & Matching \(\Theta(B^n)\), explicit upper\\
+Blocked-shell estimate & Capped average with additive root mass
+ & Weighted leaf and maximum denominator\\
+Tolerance varying above \(1\) & Fixed-tolerance growth exponent
+ & Uniform \(B(1+B/\delta)^{n-1}\)\\
+Very large tolerance & Exact finite algorithms
+ & Closed-form sufficient plateau condition\\
+Lower construction & Balanced torsion roots on consecutive blocks
+ & Reproved and reused\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The central advance is a resolution of a specifically stated repository
+problem, together with an explicit and uniform strengthening. It is useful
+where a bounded number of arithmetic conditions must be met by one torsion
+specialization. The theorem controls the local search endpoint without
+dependence on polynomial degree. Turning it into a smaller conductor bound
+for a particular arithmetic twisting problem additionally requires its
+global realization and integrality estimates; no such improvement is
+claimed here.
+
+The local theorem does not use the repository's final RH or GRH statements.
+It uses the root-of-unity geometry appearing inside their proof, and the
+sharp-endpoint problem developed from it. Related literature includes
+Kriz--Nordentoft's discrete maximum modulus principle for \(p\)-adic measures
+\cite[Propositions 2.7 and 2.11]{kn} and Serban's torsion rigidity results
+for formal groups \cite{serban}. Those sources provide context for torsion
+specialization. The searches performed here did not establish an earlier
+instance of this exact fixed-cardinality minimax law. Global publication
+priority is not certified by that search.
+
+\subsection{What was checked}
+
+The source review included the consolidated article, the actual
+\texttt{RootsOfUnity.lean} module, and a text inventory extracted from
+all \(87\) incoming ZIP archives present at the pinned commit
+(\(747\) text artifacts). This is a targeted novelty comparison, not a
+complete verification of the article's many other results.
+
+Two independent mathematical review passes in this session checked the new
+weighted lemma, the potential, the induction, and the extensions. Their
+notes are included. They are not external peer reviews.
+The accompanying exact rational checker exhausts:
+\begin{itemize}
+\item \(39\,808\) weighted shell instances, including repeated roots;
+\item \(36\,828\) genuinely blocked instances of those tests;
+\item \(220\) strict good-point certificates;
+\item \(504\) integer-capacity configurations.
+\end{itemize}
+It covers all two-member multiplicity configurations through \(p=2,h=3\)
+for the stated savings and tolerances, and capacity checks through
+\(p=3,h=2\). A second checker verifies potential inequalities, endpoint
+algebra, and the explicit lower construction. Its detailed deterministic
+counts are in the supplied result file.
+
+The finite checks support the proof and test boundary conventions; they
+are not a proof of the universal theorem. This manuscript contains the
+complete ordinary mathematical proof. A Lean formalization plan is supplied,
+but the new theorem has not been formalized or kernel-checked in this work,
+and the upstream RH development was not rebuilt.
+
+\subsection{Remaining mathematical questions}
+
+The leading constant in \(H_n(B,\delta)/B^n\) is undetermined, as is
+whether this ratio always has a limit. The joint transition for
+\(\delta\downarrow0\) remains open; the present uniform phase theorem
+deliberately assumes \(\delta\ge1\). Prescribed coefficient fields impose
+Galois stability on root configurations and can change sharp lower bounds.
+The exact finite endpoint outside the plateau is also not determined by
+the displayed upper bound. These limits do not affect the proved sharp
+power or the uniform phase law.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{tors}
+ProveIt contributors, \emph{Torsion specialization I: shells, exact costs and
+selection}, consolidated article,
+\srcfile{Article/sections/tors.tex}{\texttt{Article/sections/tors.tex}},
+at snapshot \texttt{\pin}.
+Key labels: \texttt{cost:thm:cardfinite}, \texttt{cost:lem:cardmodel},
+\texttt{tors:lem:shifted}, \texttt{tors:thm:cardpos},
+\texttt{tors:lem:lateblock}, and \texttt{cost:thm:cardmulti}.
+
+\bibitem{cost}
+ProveIt contributors, \emph{Torsion specialization II: coefficient fields,
+characters and limits},
+\srcfile{Article/sections/cost.tex}{\texttt{Article/sections/cost.tex}},
+same snapshot. Questions \texttt{cost:q:cardinality}, parts (b) and (d).
+
+\bibitem{leanroots}
+ProveIt, \emph{Roots of unity with polynomials hardly more divisible at
+torsion points than at given points},
+\srcfile{Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}
+{\texttt{RootsOfUnity.lean}}, same snapshot.
+In namespace \texttt{New.Selmer}, see
+\texttt{exists\_rootOfUnity\_eval\_le\_gaussVal\_add} and
+\texttt{exists\_rootsOfUnity\_ellVal\_eval\_le\_add}.
+
+\bibitem{kn}
+D. Kriz and A. C. Nordentoft, \emph{Horizontal \(p\)-adic \(L\)-functions},
+\href{https://arxiv.org/html/2310.20678v3}{arXiv:2310.20678, version 3}.
+Sections 2.3.1--2.3.3, consulted 29 November 2026.
+
+\bibitem{serban}
+V. Serban, \emph{An infinitesimal \(p\)-adic multiplicative
+Manin--Mumford conjecture},
+Journal de Th\'eorie des Nombres de Bordeaux \textbf{30} (2018), 393--408.
+\href{https://doi.org/10.5802/jtnb.1030}{doi:10.5802/jtnb.1030}.
+\end{thebibliography}
+\end{document}

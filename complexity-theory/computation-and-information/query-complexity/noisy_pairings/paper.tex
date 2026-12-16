@@ -1,0 +1,603 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\hypersetup{pdftitle={Noise-optimal recovery from random pairings},pdfauthor={Prepared for Vladimir Reshetnikov},pdfsubject={Alternating bilinear queries, finite-blocklength recovery, and third-order optimality}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Noise-optimal recovery from random pairings}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\ML}{\mathrm{ML}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\qbin}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{q}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\title{Noise-optimal recovery from random pairings\\[4pt]
+\large Alternating forms, a Gaussian transition, and the exact third-order measurement term}
+\author{Prepared for Vladimir Reshetnikov}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let an arbitrary alternating $n\times n$ matrix over a fixed finite field be observed through independent noisy scalar pairings $u^\top Hv$, where each pair of known vectors is uniform. We prove that this restricted measurement ensemble attains the information-theoretic optimum through the third asymptotic order. If $D=\binom n2$, the noise has capacity $C>0$ and information variance $V>0$, and the allowed error is a fixed $\eps\in(0,1)$, the optimal measurement count is
+\[
+ \frac{D}{C}+\sqrt{\frac{DV}{C^3}}\,\Phi^{-1}(1-\eps)
+ -\frac{\log_q D}{2C}+O(1).
+\]
+The converse applies even to arbitrary adaptive field-valued observations of fixed length. The achievable bound uses only nonadaptive random pairings and maximum likelihood. For a random design we also identify the entire Gaussian transition, and prove that its error converges in probability to that transition. The proof handles all alternating forms, including characteristic two and a persistent low-rank sector that prevents uniform vanishing Fourier bias. An explicit finite-size bound, extensions, exact arithmetic checks, and reproducible numerical bounds are included. The theorem is unconditional. Its proposed novelty is specific to this structured ensemble; priority and breakthrough status have not been established.
+\end{abstract}
+
+\section{The result and its connection to the repository}
+
+\subsection{What is being recovered}
+An alternating form is a table of pairwise interactions with $D=\binom n2$ independent field entries. A measurement supplies two vectors and reports one noisy interaction between them. A general linear measurement could choose all $D$ coefficients independently. Here those coefficients must instead have the constrained form
+\begin{equation}\label{eq:wedge}
+ u_i v_j-u_j v_i,\qquad 1\le i<j\le n.
+\end{equation}
+Despite this restriction, the leading measurement count, the square-root correction, and the logarithmic correction are all optimal.
+
+For $q=2$, the unknown matrix can be the adjacency matrix of any simple undirected graph. A query chooses two vertex subsets, with indicator vectors $u,v$, and returns the parity $u^\top Hv$, independently flipped with probability $p$. Thus the theorem gives a sharp information-theoretic answer to learning an arbitrary graph from noisy subset-pair parity queries. Overlapping subsets are allowed: the matrix expression specifies precisely how an edge is counted.
+
+\subsection{The actual source dependency}
+This work was motivated by the finite-field/Fourier part of the ProveIt project, pinned at commit
+\begin{center}\small\texttt{1cc12846e422a552c874341eb0f718f426535be2}.\end{center}
+The relevant source is \texttt{Article/sections/cmp.tex}, in the linked GRH project. Its sections on structured random constraints and hidden source forms use ranks to describe Fourier coefficients and reconstruction. Its final question on growing symplectic compressions explicitly identifies noisy observations of a shared hidden form as unfinished \cite{proveit}.
+
+In particular, the proof of the source's \texttt{spn:thm:hidden-universality} already exploits the scarcity of low-rank forms and the small Fourier coefficients of higher-rank ones. We transfer that rank separation to likelihood decoding. The observation model proved here is the scalar experiment \eqref{eq:model} below. It is related to, but is not a solution of, the repository's entire noisy matrix-block experiment. No equivalence between those experiments is asserted. All finite-field facts needed here are proved below, and no statement about zeros of an $L$-function, RH, or GRH is a hypothesis. We have not independently rebuilt the repository's full Lean development, and this new theorem is not claimed to be Lean-formalized.
+
+\subsection{Prior work and the precise proposed contribution}
+Random rank-one matrices and products of random codes have an established noiseless spanning theory; see Randriambololona \cite{randri}. Guruswami and Mosheiff prove that randomly punctured sufficiently low-bias linear codes attain capacity for memoryless additive noise \cite[Theorem 6]{gm}. Finite-field matrix recovery under noisy dense or sparse sensing is studied by Tan, Balzano, and Draper \cite{tbd}. The normal approximation and third-order coding terms are classical information theory \cite{ppv,tt}. Partitioning exceptional codewords from a random-like bulk has established coding-theoretic precedents \cite{tss}; dependent-code-ensemble likelihood bounds and dispersion analyses also precede this work \cite{le}. None of that general machinery is claimed as a new invention here.
+
+The specific assertion established in this note is that the \emph{full alternating-form pairing ensemble}, without discarding low-rank differences, attains these optimal terms. Its rank-two differences have bias exactly $q^{-2}$, which stays positive as $n$ grows. Therefore the stated low-bias hypothesis of \cite[Theorem 6]{gm} cannot directly yield arbitrary approach to capacity for this full ensemble. The rank estimates below verify the additional argument needed to handle that obstruction. Our primary-source search did not locate an identical theorem. We also compared the main article and six relevant incoming archives; the exact scope and source identifiers are recorded in \texttt{evidence/source\_comparison.md}. This is a bounded literature and repository check, not certification of worldwide priority or a prominent open-problem breakthrough.
+
+\section{Model and main theorems}\label{sec:main}
+
+Fix a prime power $q$. Write
+\[
+ \mathcal H_n=\Alt_n(\F_q)
+ =\{H:H^\top=-H,\ H_{ii}=0\},\qquad D=\binom n2.
+\]
+The diagonal condition is explicit, including in characteristic two. The cardinality is $|\mathcal H_n|=q^D$. Let $\nu$ be a fixed probability law on $\F_q$, not uniform on the whole field. Zero probabilities are allowed. Define
+\begin{align}
+ H_q(\nu)&=-\sum_{a\in\supp\nu}\nu(a)\log_q\nu(a),
+ & C&=1-H_q(\nu)>0,\label{eq:CV}\\
+ J(a)&=\log_q(q\nu(a)),
+ &V&=\Var_{Z\sim\nu}J(Z).
+\end{align}
+All logarithms with subscript $q$ have base $q$; $\log$ without a subscript in estimates denotes the natural logarithm. Let $\Phi$ be the standard normal distribution function.
+
+For $1\le i\le N$ independently, draw $u_i,v_i$ uniformly from $\F_q^n$ and observe
+\begin{equation}\label{eq:model}
+ Y_i=u_i^\top H v_i+Z_i,\qquad Z_i\sim\nu.
+\end{equation}
+The design $A=((u_i,v_i))_{i=1}^N$ is known to the decoder and independent of the noise. It defines a linear map
+\[
+ A:\mathcal H_n\longrightarrow\F_q^N,
+ \qquad A(H)_i=u_i^\top H v_i.
+\]
+We use the same symbol for the design and its evaluation map. Write $\nu^N(z)=\prod_i\nu(z_i)$. Maximum likelihood returns an element of
+\[
+ \argmax_{H'\in\mathcal H_n}\nu^N(Y-A(H')).
+\]
+Ties are broken uniformly at random. Let $e(A)$ be its error probability for any fixed $H$; the equality of these probabilities for all $H$ is proved in \cref{lem:symmetry}.
+
+\begin{theorem}[Finite normal approximation for the structured ensemble]\label{thm:normal}
+Assume $V>0$. For every fixed $0<c_1<c_2<\infty$ there is a constant $K$, depending only on $q,\nu,c_1,c_2$, such that, for all sufficiently large $n$ and integers $c_1n^2\le N\le c_2n^2$, the following statements hold. Put
+\begin{equation}\label{eq:t}
+ t_{n,N}=\frac{D-\tfrac12\log_q N-NC}{\sqrt{NV}}.
+\end{equation}
+First, the ensemble satisfies
+\begin{equation}\label{eq:normal}
+ \left|\E_A e(A)-\Phi(t_{n,N})\right|\le\frac K{\sqrt N}.
+\end{equation}
+Second, every procedure that takes exactly $N$ adaptive, field-valued, noiseless functions of the unknown $H$, each passed through fresh additive noise $\nu$, has average error under uniform $H$ at least
+\begin{equation}\label{eq:universal-normal}
+ \Phi(t_{n,N})-\frac K{\sqrt N}.
+\end{equation}
+The procedure may use independent randomness and arbitrary decoding. Its observations may include all adaptive bilinear or linear measurements.
+\end{theorem}
+
+\begin{theorem}[Optimal measurement count through the third order]\label{thm:cost}
+Fix $\eps\in(0,1)$ and assume $V>0$. Let $N_{\rm pair}(n,\eps)$ be the smallest fixed length of a deterministic list of bilinear probes for which some possibly randomized decoder has error at most $\eps$ for every $H$. Let $N_{\rm all}(n,\eps)$ allow the arbitrary adaptive observations of \cref{thm:normal}, requiring only average error at most $\eps$ under uniform $H$. Then both quantities obey
+\begin{equation}\label{eq:cost}
+ \boxed{\quad N_*(n,\eps)
+ =\frac D C+\sqrt{\frac{DV}{C^3}}\,\Phi^{-1}(1-\eps)
+ -\frac{\log_q D}{2C}+O_{q,\nu,\eps}(1).\quad}
+\end{equation}
+In particular, nonadaptive bilinear probes have no first-, second-, or third-order measurement penalty relative to the larger adaptive class. No efficient decoding algorithm is asserted.
+\end{theorem}
+
+\begin{corollary}[Capacity and the Gaussian transition]\label[corollary]{cor:transition}
+If $N/D\to\lambda$ with $\lambda>1/C$, the random-pairing decoder succeeds with probability tending to one, and its error tends to zero in probability over designs. If $N/D\to\lambda<1/C$, every fixed-length strategy has average success tending to zero. If $V>0$ and
+\[
+ \frac{NC-D}{\sqrt{NV}}\longrightarrow z\in\mathbb R,
+\]
+then the success probability of a random design converges in probability to $\Phi(z)$, and its ensemble average has the same limit. The maximum-message and average-message errors of the specified decoder coincide.
+\end{corollary}
+
+These statements are asymptotic at fixed $q,\nu,\eps$. They do not claim uniformity as the noise law approaches the uniform distribution. The $O(1)$ term in \eqref{eq:cost} is bounded as $n\to\infty$; omitting it does not give a certified finite-size sample count.
+
+\section{Finite-field ingredients}\label{sec:algebra}
+
+\begin{lemma}[Translation symmetry]\label[lemma]{lem:symmetry}
+For every fixed design $A$, the maximum-likelihood decoder with uniform tie-breaking has the same error for every $H\in\mathcal H_n$.
+\end{lemma}
+\begin{proof}
+Under true message $H$, subtract $A(H)$ from the data. The likelihood of candidate $H+\Delta$ becomes $\nu^N(Z-A(\Delta))$. Translating every candidate by $H$ is a bijection and preserves the uniform rule on the set of maximizers. Hence the success probability depends only on $A$ and $\nu$, even if $A$ is not injective.
+\end{proof}
+
+\begin{lemma}[Exact rank-dependent evaluation law]\label[lemma]{lem:law}
+If $\Delta\in\mathcal H_n$ has rank $r$, then for independent uniform $u,v\in\F_q^n$,
+\begin{equation}\label{eq:mixture}
+ \mathcal L(u^\top\Delta v)
+ =q^{-r}\delta_0+(1-q^{-r})\Unif(\F_q).
+\end{equation}
+Thus, for every nontrivial additive character $\psi$ of $\F_q$,
+\[
+ \E\psi(u^\top\Delta v)=q^{-r}.
+\]
+If $r\ge R$, then, for every $b\in\F_q^N$,
+\begin{equation}\label{eq:domination}
+ \PP_A(A(\Delta)=b)\le q^{-N}K_R,
+ \qquad K_R=(1+(q-1)q^{-R})^N.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The row $u^\top\Delta$ vanishes with probability $q^{-r}$. Otherwise it is a nonzero linear functional of the independent uniform $v$ and has uniform output. This proves \eqref{eq:mixture} and the Fourier identity. The largest atom of \eqref{eq:mixture} is its atom at zero, namely $q^{-1}(1+(q-1)q^{-r})$. Independence over the $N$ probes gives \eqref{eq:domination}.
+\end{proof}
+
+\begin{lemma}[Number of alternating matrices of each rank]\label[lemma]{lem:rankcount}
+The possible ranks are even. Writing $a_n(r)=|\{\Delta\in\mathcal H_n:\rank\Delta=r\}|$, one has
+\begin{equation}\label{eq:rankcount}
+ a_n(2s)=\qbin n{2s}\,q^{s(2s-1)}
+ \prod_{j=1}^{s}(1-q^{-(2j-1)}),
+\end{equation}
+and $a_n(0)=1$. In particular,
+\begin{equation}\label{eq:coarsecount}
+ a_n(r)\le q^{nr},\qquad
+ \sum_{0<r<R}a_n(r)\le Rq^{nR}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The elementary alternating-basis argument splits off a nondegenerate two-plane whenever the form is nonzero. It works in characteristic two because $B(x,x)=0$, and proves that the rank is even. Choose the radical, a subspace of dimension $n-2s$, in $\qbin n{2s}$ ways. The induced form on the quotient must be nonsingular.
+
+For completeness, let $b_{2s}$ count nonsingular alternating forms on a fixed $2s$-dimensional space. The first row outside its diagonal has $q^{2s-1}-1$ nonzero choices. For each, choose a fixed partner to the first basis vector and a basis of the remaining kernel. The pairings between that partner and the remaining $2s-2$ vectors are arbitrary. Nonsingularity of the entire form is equivalent to nonsingularity of the residual alternating block. Therefore
+\[
+ b_{2s}=(q^{2s-1}-1)q^{2s-2}b_{2s-2},\qquad b_0=1.
+\]
+Multiplication gives $b_{2s}=q^{s(2s-1)}\prod_{j=1}^s(1-q^{-(2j-1)})$ and proves \eqref{eq:rankcount}.
+
+For the coarse bound, every rank-$r$ alternating matrix is $XJ_rX^\top$, where $J_r$ is one fixed nonsingular standard alternating matrix and $X$ is an $n\times r$ matrix. There are at most $q^{nr}$ choices for $X$. Summing over the allowed positive ranks proves \eqref{eq:coarsecount}.
+\end{proof}
+
+Define the noise overlap parameters
+\begin{equation}\label{eq:beta}
+ \beta=\frac1q\left(\sum_a\sqrt{\nu(a)}\right)^2,
+ \qquad \rho_r=q^{-r}+(1-q^{-r})\beta.
+\end{equation}
+Cauchy--Schwarz gives $\beta<1$ because $\nu$ is not uniform on the field. Thus $\rho_2<1$.
+
+\begin{lemma}[A likelihood bound for every low-rank competitor]\label[lemma]{lem:pairwise}
+For a fixed nonzero difference $\Delta$ of rank $r$,
+\begin{equation}\label{eq:pairwise}
+ \PP_{A,Z}\{\nu^N(Z-A(\Delta))\ge\nu^N(Z)\}\le\rho_r^N.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For one shift $d$, the square-root likelihood-ratio bound gives
+\[
+ \PP_Z\{\nu(Z-d)\ge\nu(Z)\}
+ \le\sum_z\sqrt{\nu(z)\nu(z-d)}=:B(d).
+\]
+The same argument for the product likelihood bounds the $N$-coordinate event by the product of these overlaps. Actual noise values have positive mass, so no division by zero is used; terms outside the support contribute zero. By \eqref{eq:mixture}, $B(0)=1$, and
+\[
+ \frac1q\sum_d B(d)=\frac1q\left(\sum_z\sqrt{\nu(z)}\right)^2=\beta,
+\]
+the mean one-coordinate overlap is $\rho_r$. The coordinates are independent, giving \eqref{eq:pairwise}.
+\end{proof}
+
+The function $B(d)$ is an autocorrelation of $\sqrt\nu$ and hence of positive type. This is the direct connection between the likelihood estimate and the positive-type Fourier viewpoint of the repository.
+
+\section{An explicit finite-size sandwich}\label{sec:finite}
+
+For a realized noise vector set
+\begin{equation}\label{eq:information}
+ I_N(Z)=\log_q(q^N\nu^N(Z))=\sum_{i=1}^N J(Z_i).
+\end{equation}
+Its mean is $NC$ and its variance is $NV$. For an integer cutoff $R\ge2$, let
+\begin{align}
+ L_R&=\sum_{\substack{0<r<R\\r\text{ even}}}a_n(r)\rho_r^N,
+ &M_R&=\sum_{\substack{r\ge R\\r\text{ even}}}a_n(r),\label{eq:LR}\\
+ U_N(z)&=q^{-N}\bigl|\{w\in\F_q^N:\nu^N(w)\ge\nu^N(z)\}\bigr|.
+ \label{eq:UN}
+\end{align}
+Empty sums are zero, and $r$ never exceeds $n$.
+
+\begin{theorem}[Finite achievability and a universal converse]\label{thm:finite}
+For every $R\ge2$,
+\begin{equation}\label{eq:ach-exact}
+ \E_A e(A)\le
+ L_R+\E_Z\min\{1,M_RK_R U_N(Z)\}.
+\end{equation}
+In particular, for every $\gamma>0$,
+\begin{equation}\label{eq:ach-simple}
+ \E_Ae(A)\le
+ \PP\{I_N\le D+\gamma\}+K_Rq^{-\gamma}+L_R.
+\end{equation}
+All right sides may be clipped at one. Conversely, every fixed-length strategy described in \cref{thm:normal} has average error
+\begin{equation}\label{eq:converse}
+ e_{\rm any}\ge\PP\{I_N\le D-\gamma\}-q^{-\gamma}
+ \qquad(\gamma>0).
+\end{equation}
+Negative lower bounds may be replaced by zero.
+\end{theorem}
+
+\begin{proof}[Achievability]
+Fix the true $H$ and write every other candidate as $H+\Delta$. An error entails a nonzero difference with likelihood at least that of $H$. The union bound over ranks below $R$ and \cref{lem:pairwise} give $L_R$.
+
+Condition on $Z=z$ for the remaining differences. For each $\rank\Delta\ge R$, the distribution of $A(\Delta)$ is at most $K_R$ times uniform at every vector, by \eqref{eq:domination}. The set of shifts causing a competing likelihood has uniform mass $U_N(z)$. Union bounding over $M_R$ differences and clipping at one gives \eqref{eq:ach-exact}. No independence between different competitors is assumed.
+
+The mass of each accepted $w$ is at least $\nu^N(z)$ and their total mass is at most one. Consequently $U_N(z)\le q^{-N}/\nu^N(z)=q^{-I_N(z)}$. As $M_R\le q^D$, the conditional bulk error on $I_N>D+\gamma$ is at most $K_Rq^{-\gamma}$. This proves \eqref{eq:ach-simple}.
+\end{proof}
+
+\begin{proof}[Converse, including adaptive queries]
+Give $H$ the uniform prior on its $q^D$ possibilities and condition on all independent randomness used by the strategy. Its $i$th noiseless output is some fixed function $f_i(H,y_1,\ldots,y_{i-1})$. Therefore the probability of a transcript $y$ under message $H$ is
+\[
+ P_H(y)=\prod_{i=1}^N\nu\bigl(y_i-f_i(H,y_1,\ldots,y_{i-1})\bigr).
+\]
+Under the true experiment, the residuals in this expression are exactly the independent $Z_i$. Thus $\log_q(q^NP_H(Y))$ has the law of $I_N$ for every strategy.
+
+Let $d_H(y)$ be the probability that the decoder outputs $H$ after transcript $y$, so $\sum_H d_H(y)\le1$. On the event $q^NP_H(y)\le q^{D-\gamma}$, the average correct-decoding mass is at most
+\[
+ q^{-D}\sum_y\sum_H
+ q^{D-\gamma-N}d_H(y)
+ \le q^{-\gamma-N}\sum_y1=q^{-\gamma}.
+\]
+The probability of that low-information event is $\PP(I_N\le D-\gamma)$, proving \eqref{eq:converse}. Averaging back over the independent randomness completes the argument. Only the number $N$ of noisy responses is fixed; the queries themselves may be adaptive. This is not a variable-stopping-time converse.
+\end{proof}
+
+\begin{remark}[The prior in the converse]
+A uniform-prior lower bound rules out a procedure with uniformly smaller error on every $H$. The achievable decoder has exactly equal error on every $H$ by \cref{lem:symmetry}, so the comparison between average-error converses and maximum-message achievability loses no asymptotic term.
+\end{remark}
+
+\begin{proposition}[A sharper finite converse by sorting noise masses]\label[proposition]{prop:packing}
+Order the $q^N$ probabilities of the noise vectors as $p_1\ge\cdots\ge p_{q^N}$, and let $F(t)$ be their fractional partial sum:
+\[
+ F(t)=\sum_{j=1}^{\lfloor t\rfloor}p_j+
+ (t-\lfloor t\rfloor)p_{\lfloor t\rfloor+1},\qquad 0\le t\le q^N,
+\]
+with the last term omitted at $t=q^N$. Every adaptive strategy of length $N$ satisfies
+\begin{equation}\label{eq:packing}
+ \PP(\text{correct recovery})\le F(q^{N-D}).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Condition on the strategy's independent randomness. For each fixed $H$, the map from a noise vector to its output transcript is a bijection: given the transcript, recover each residual in order, and conversely generate the transcript sequentially from the residuals. Thus $P_H$ is a permutation of the same list $(p_j)$.
+
+For any threshold $a\ge0$, the correct-decoding probability is bounded by
+\[
+ \frac1{q^D}\sum_{H,y}d_H(y)P_H(y)
+ \le\sum_z(\nu^N(z)-a)_++a q^{N-D}.
+\]
+Here $d_H(y)\le1$ controls the positive part, and $\sum_Hd_H(y)\le1$ controls the threshold term. The minimum over $a\ge0$ of the right side is precisely the fractional partial sum $F(q^{N-D})$: choose $a$ at the next ordered mass. Averaging over the strategy's randomness preserves the bound.
+\end{proof}
+
+\section{Why the logarithmic term is attained}\label{sec:third}
+
+The coarse threshold bound \eqref{eq:ach-simple} already proves capacity and the Gaussian transition. Its sharper version \eqref{eq:ach-exact} reveals the third-order term. We give the details, including the concentration step that is sometimes hidden in a reference to random coding.
+
+\begin{lemma}[Uniform short-interval concentration]\label[lemma]{lem:concentration}
+Assume $V>0$. There is a finite constant $B=B(q,\nu)$ such that, for every $N\ge1$ and every interval $T$ of length at most one, with any choice of endpoints,
+\begin{equation}\label{eq:concentration}
+ \PP(I_N\in T)\le B N^{-1/2}.
+\end{equation}
+Also, uniformly in $x\in\mathbb R$,
+\begin{equation}\label{eq:BE}
+ \PP\left(\frac{I_N-NC}{\sqrt{NV}}\le x\right)
+ =\Phi(x)+O_{q,\nu}(N^{-1/2}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The random variable $J(Z)$ has finite support, finite third absolute centered moment, and positive variance. Berry--Esseen gives \eqref{eq:BE}. The normal probability of an interval of unscaled length one is at most $(2\pi NV)^{-1/2}$; the two endpoint errors in \eqref{eq:BE} cost $O(N^{-1/2})$. Limits from the left or right handle atoms and all endpoint conventions. The proof is unchanged when $\nu$ has zero entries because only its positive support is sampled.
+\end{proof}
+
+\begin{lemma}[A square-root saving in the competitor probability]\label[lemma]{lem:saving}
+Let $B_1=B/(1-q^{-1})$. For every realized $z$ of positive noise probability,
+\begin{equation}\label{eq:saving}
+ U_N(z)\le B_1N^{-1/2}q^{-I_N(z)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $Z'$ is an independent noise sample and $t=I_N(z)$, exact change of measure gives
+\begin{equation}\label{eq:tilt}
+ U_N(z)=\E\left[q^{-I_N(Z')}\ind_{I_N(Z')\ge t}\right].
+\end{equation}
+Indeed, each $w$ of positive noise mass contributes
+$\nu^N(w)q^{-I_N(w)}=q^{-N}$, and the accepted $w$ all have positive mass. Partition $[t,\infty)$ into half-open intervals $[t+k,t+k+1)$, $k\ge0$. Their probabilities are at most $B/\sqrt N$ and their exponential weights at most $q^{-t-k}$. Summing the geometric series proves \eqref{eq:saving}.
+\end{proof}
+
+\begin{lemma}[Removing threshold smoothing]\label[lemma]{lem:smoothing}
+For every $a\in\mathbb R$,
+\begin{equation}\label{eq:smoothing}
+ \E\min\{1,q^{a-I_N}\}
+ \le\PP(I_N\le a)+B_1N^{-1/2}.
+\end{equation}
+Moving the threshold $a$ by any fixed bounded amount changes its distribution function by $O_{q,\nu}(N^{-1/2})$.
+\end{lemma}
+\begin{proof}
+The integrand is one on $I_N\le a$. On each interval $(a+k,a+k+1]$ its value is at most $q^{-k}$. Apply \cref{lem:concentration} and sum over $k\ge0$. A bounded interval is covered by a bounded number of unit intervals, proving the final assertion.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:normal}]
+For $N=\Theta(n^2)$ choose
+\[
+ R=\max\{2,\lceil3\log_qN\rceil\}.
+\]
+Eventually $R<n$, and
+\begin{align}
+ K_R&\le\exp((q-1)Nq^{-R})=1+O_q(N^{-2}),\label{eq:KRsmall}\\
+ L_R&\le Rq^{nR}\rho_2^N
+ =\exp\{-\Omega_{q,\nu,c_1}(n^2)\}.\label{eq:LRsmall}
+\end{align}
+For the second estimate, $nR=O(n\log n)=o(N)$ and $\rho_2<1$. Both estimates are uniform in the stated range of $N$.
+
+Combining \eqref{eq:ach-exact} and \eqref{eq:saving}, using $M_R\le q^D$, gives
+\[
+ \E_Ae(A)\le L_R+
+ \E\min\{1,B_1K_R N^{-1/2}q^{D-I_N}\}.
+\]
+Put $a_N=D-\frac12\log_qN+\log_q(B_1K_R)$. The last expectation is bounded by
+$\PP(I_N\le a_N)+B_1N^{-1/2}$ by \cref{lem:smoothing}. Since $\log_q(B_1K_R)$ is bounded, that lemma also permits replacing $a_N$ by $D-\frac12\log_qN$ at cost $O(N^{-1/2})$. Berry--Esseen now yields
+\[
+ \E_Ae(A)\le\Phi(t_{n,N})+O(N^{-1/2}).
+\]
+For every strategy, set $\gamma=\frac12\log_qN$ in \eqref{eq:converse} (the asymptotic range has $N>1$). It gives
+\[
+ e_{\rm any}\ge
+ \PP\left(I_N\le D-\tfrac12\log_qN\right)-N^{-1/2}
+ \ge\Phi(t_{n,N})-O(N^{-1/2}).
+\]
+This lower bound applies to each fixed design, hence also to the ensemble. The two inequalities prove both claims.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cost}]
+Let $z_\eps=\Phi^{-1}(1-\eps)$. At a fixed error level in $(0,1)$, \cref{thm:normal} and the strictly positive normal density at $-z_\eps$ give
+\begin{equation}\label{eq:invert}
+ D=NC-\sqrt{NV}\,z_\eps+\tfrac12\log_qN+O_{q,\nu,\eps}(1).
+\end{equation}
+Here is the bounded-error justification. Moving $N$ by a sufficiently large fixed constant moves the normal error by a constant multiple of $N^{-1/2}$ near its target quantile, which dominates the remainder in \cref{thm:normal}. Above that constant shift the ensemble mean error is at most $\eps$, so at least one fixed design works for every $H$. Below the opposite shift the universal converse excludes every strategy. Integer rounding changes only the constant.
+
+One first has $N=D/C+O(\sqrt D)$, and then expansion of the square root and logarithm in \eqref{eq:invert} gives
+\[
+ N=\frac D C+\sqrt{\frac{DV}{C^3}}z_\eps
+ -\frac{\log_qD}{2C}+O(1).
+\]
+The changes from $\log_qN$ to $\log_qD$ and from the next term in the square-root expansion are bounded. Monotonicity under discarding extra observations extends the converse below this neighborhood. Finally $N_{\rm all}\le N_{\rm pair}$, while the same expansion bounds both from below and above.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:transition}]
+For a fixed gap from capacity, take $\gamma$ proportional to $D$ in \eqref{eq:ach-simple} or \eqref{eq:converse} and use the law of large numbers for $I_N/N$. The low-rank and high-rank remainders vanish by the same rank choice as above. The case of a sublinear number of observations also follows directly from the $q^N$ possible transcripts, which give success at most $q^{N-D}$.
+
+In the Gaussian window, \cref{thm:normal} gives ensemble error tending to $\Phi(-z)$. More precisely, for each design the converse gives
+$e(A)\ge\Phi(t_{n,N})-K/\sqrt N$, while the ensemble upper bound is $\E e(A)\le\Phi(t_{n,N})+K/\sqrt N$. These imply
+\begin{equation}\label{eq:L1}
+ \E_A|e(A)-\Phi(t_{n,N})|\le3K/\sqrt N.
+\end{equation}
+Markov's inequality proves convergence in probability. This does not assert a uniform $O(1)$ query-count remainder for every typical individual design; the third-order bounded remainder in \cref{thm:cost} concerns the optimum and ensemble achievability.
+\end{proof}
+
+\section{Consequences and extensions}\label{sec:extensions}
+
+\subsection{Binary graph recovery}
+For binary flips $\nu(0)=1-p$, $\nu(1)=p$, with fixed $0<p<1/2$,
+\begin{equation}\label{eq:binary}
+ C=1-h_2(p),\qquad
+ V=p(1-p)\left(\log_2\frac{1-p}{p}\right)^2,
+ \qquad\beta=\tfrac12+\sqrt{p(1-p)}.
+\end{equation}
+
+\begin{corollary}[Noisy subset-pair queries learn any graph]\label[corollary]{cor:graph}
+For an arbitrary simple graph on $n$ labeled vertices, random independent subset-pair parity queries with independent flip probability $p$ attain \eqref{eq:cost}, with \eqref{eq:binary} and $D=\binom n2$. No adaptive fixed-length yes/no query scheme through the same flip channel improves any of its three displayed asymptotic terms.
+\end{corollary}
+\begin{proof}
+The adjacency matrix of a simple graph is exactly an alternating matrix over $\F_2$. Apply \cref{thm:cost} to its known subset indicators.
+\end{proof}
+
+The queries can be specified using $2nN$ field elements, compared with $DN$ coefficients for a fully random linear measurement matrix. This is a reduction in the randomness and storage needed to specify a design. It is not a claim of fast maximum-likelihood decoding: the direct decoder may examine $q^D$ candidates.
+
+\subsection{The low-rank sector remains visible}
+
+\begin{proposition}[A persistent distance obstruction]\label[proposition]{prop:distance}
+Fix a rank-two $\Delta\ne0$. As $N\to\infty$,
+\[
+ \frac1N|\{i:A(\Delta)_i\ne0\}|
+ \longrightarrow \delta_2:=(1-q^{-1})(1-q^{-2})
+\]
+in probability. Thus the normalized minimum distance between images of distinct messages is at most $\delta_2+o_{\PP}(1)$. For $q=2$, $\delta_2=3/8$.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:mixture} the displayed indicators are independent Bernoulli variables of mean $\delta_2$. The law of large numbers gives the claim; the minimum over all message differences is no larger than the weight of this fixed difference.
+\end{proof}
+This explains why attaining the stochastic-noise threshold here does not imply optimal minimum distance, list-decoding capacity, or correction of arbitrary adversarial errors. Low-rank competitors have been controlled, not removed from the model.
+
+\subsection{A promise of nonsingularity}
+
+\begin{corollary}[Nondegenerate hidden forms]\label[corollary]{cor:nonsingular}
+Along even $n$, suppose the unknown $H$ is promised to be nonsingular. Both optimal measurement counts of \cref{thm:cost}, with the message class restricted accordingly, have the same expansion \eqref{eq:cost}.
+\end{corollary}
+\begin{proof}
+The all-form decoder already gives the achievable bound uniformly. By \eqref{eq:rankcount}, the number of nonsingular messages is
+\[
+ q^D\prod_{j=1}^{n/2}(1-q^{-(2j-1)})=q^{D+O_q(1)},
+\]
+because the product converges to a positive constant. The converse proof works with any finite message set, replacing $D$ by its base-$q$ logarithm. A bounded change in that logarithm changes the measurement expansion only by $O(1)$.
+\end{proof}
+
+\subsection{Rectangular matrices and symmetric bilinear forms}
+
+\begin{corollary}[Rectangular bilinear recovery]\label[corollary]{cor:rectangular}
+Let $H$ range over all $a\times b$ matrices over fixed $\F_q$ and observe independent uniform $u\in\F_q^a$, $v\in\F_q^b$ through the same noise. Put $D=ab$. If $a,b\to\infty$ and
+\[
+ \frac{\min(a,b)}{\log(ab)}\longrightarrow\infty,
+\]
+then \cref{thm:cost} holds with this $D$. The corresponding normal approximation \eqref{eq:normal} holds for $N=\Theta(D)$, with $O(N^{-1/2})$ error, and the Gaussian convergence in probability also holds.
+\end{corollary}
+\begin{proof}
+The exact mixture law \eqref{eq:mixture} holds for every rectangular matrix of rank $r$. Now nonzero rank begins at one and the pairwise constant is $\rho_1<1$. Every rank-$r$ matrix factors as an $a\times r$ matrix times an $r\times b$ matrix, so there are at most $q^{(a+b)r}$ of them. With $R=\lceil3\log_qN\rceil$, the exceptional cost is at most
+\[
+ Rq^{(a+b)R}\rho_1^N=\exp\{-\Omega(D)\},
+\]
+because $(a+b)\log D=o(D)$. All remaining steps are unchanged.
+\end{proof}
+
+The same proof applies to all symmetric $n\times n$ \emph{bilinear} forms, with $D=n(n+1)/2$, using the rectangular rank-count upper bound $q^{2nr}$ and $\rho_1$. In characteristic two this is a statement about the known bilinear values $u^\top Hv$, not a claim that the single-variable quadratic values $u^\top Hu$ determine a symmetric matrix.
+
+\subsection{Noise of zero information variance}
+
+\begin{proposition}[The $V=0$ case]\label[proposition]{prop:zeroV}
+Suppose $\nu$ is not uniform on the whole field and $V=0$. Then both optimal measurement counts are
+\[
+ N_*(n,\eps)=D/C+O_{q,\nu,\eps}(1).
+\]
+This includes noiseless observations. No Gaussian or third-order logarithmic assertion is made in this case.
+\end{proposition}
+\begin{proof}
+Zero variance means that $\nu$ is uniform on its positive support, of some size $k<q$. Thus $I_N=NC$ deterministically and $C=1-\log_q k$. The same counting argument used for \eqref{eq:ach-exact} gives
+\[
+ \E_A e(A)\le K_Rq^{D-NC}+L_R.
+\]
+For $N=D/C+O(1)$, the rank choice of \cref{sec:third} makes $K_R=1+o(1)$ and $L_R=o(1)$, so a sufficiently large constant overhead reaches any fixed error $\eps$.
+
+For any adaptive strategy, each transcript under any message has probability at most $k^{-N}$. Summing correct-decoding probabilities over $q^N$ transcripts gives success at most $\min\{1,q^{NC-D}\}$. Success at least $1-\eps$ therefore requires $N\ge(D+\log_q(1-\eps))/C$. This proves the matching bounded-error statement.
+\end{proof}
+
+\section{Finite numerical bounds and reproducibility}\label{sec:numerics}
+
+The plotting code uses the exact finite inequality \eqref{eq:ach-exact}, not a fitted Gaussian curve. The additional standard-library script \texttt{finite\_bounds.py} harmlessly replaces $M_R$ by $q^D$ when the high-rank sector is nonempty. For binary flips with $0<p<1/2$, let $K\sim\operatorname{Bin}(N,p)$ and
+\[
+ F_N(k)=\PP\{\operatorname{Bin}(N,1/2)\le k\}.
+\]
+Maximum likelihood ranks noise vectors by Hamming weight, so $U_N(Z)=F_N(K)$. Thus the finite upper bound on error is
+\begin{equation}\label{eq:binarybound}
+ \min_R\left\{L_R+
+ \E_{K\sim\operatorname{Bin}(N,p)}
+ \min(1,M_RK_RF_N(K))\right\},
+\end{equation}
+clipped at one. An initial error lower bound is obtained by maximizing \eqref{eq:converse} over information atoms. In this case
+\[
+ I_N(k)=N\bigl(1+\log_2(1-p)\bigr)+k\log_2\frac p{1-p}.
+\]
+For every $k$ with $I_N(k)<D$, a valid candidate lower bound is
+\begin{equation}\label{eq:binaryconverse}
+ \PP(K\ge k)-2^{I_N(k)-D}.
+\end{equation}
+For the figure we further sharpen the converse using \cref{prop:packing}: fill the most likely Hamming shells up to a total of $2^{N-D}$ noise words, including the appropriate fraction of the last shell. Both numerical scripts implement this noise-mass bound, while the plot script also retains the information-threshold bound for comparison. The formulas are rigorous; their plotted floating-point evaluations are illustrations and are not interval-arithmetic certificates.
+
+\paragraph{Certified measurement brackets.}
+For flip probability $p=1/10$ and target success $9/10$, the separate program \texttt{code/certify\_endpoints.py} evaluates four endpoints with integer arithmetic throughout. It proves
+\[
+ 2406\le N_*(50,1/10)\le2411,
+ \qquad
+ 9532\le N_*(100,1/10)\le9536,
+\]
+for both optimal-query quantities of \cref{thm:cost}. The decisive bounds, with decimals rounded outward, are
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+$n$ & $N$ & Certified consequence \\
+\midrule
+50 & 2405 & Every strategy has success $\le0.897433638130$ \\
+50 & 2411 & Ensemble error $\le0.099524789272$ \\
+100 & 9531 & Every strategy has success $\le0.899709539327$ \\
+100 & 9536 & Ensemble error $\le0.099770628566$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The necessity bounds use \eqref{eq:packing}; the sufficiency bounds use \eqref{eq:ach-exact}, with rank cutoffs $20$ and $38$, respectively. Since $\beta=4/5$ at $p=1/10$, every quantity is rational. The script compares exact integers after clearing denominators and records outward intervals and integer hashes in \texttt{evidence/endpoints\_exact.json}. The upper endpoints prove existence of a deterministic bilinear design with the stated success for every message; they do not explicitly identify that design.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/finite_blocklength.pdf}
+ \caption{Bounds from \eqref{eq:binarybound} and \eqref{eq:packing}, and the third-order normal approximation. The achievable curve bounds ensemble-average success from below; the converse bounds every fixed-length strategy from above. The plot is not an empirical maximum-likelihood simulation. Numerical details and all data are supplied with the archive.}\label{fig:bounds}
+\end{figure}
+
+\paragraph{Exact finite checks.}
+The standard-library-only program \texttt{code/verify\_exact.py} checks the finite fields $\F_2$, $\F_3$, and $\F_4$; the last is represented as $\F_2[x]/(x^2+x+1)$. It exhausts all alternating $4\times4$ matrices to check the rank-count formula. It exhausts all matrix/vector choices at selected smaller parameters to check \eqref{eq:mixture}, checks exact rational likelihood overlaps and their positive-type Gram identity, verifies the change-of-measure identity \eqref{eq:tilt}, and compares the finite bounds with an exactly enumerated tiny decoding experiment. The recorded result is in \texttt{evidence/exact\_validation.json}.
+
+\paragraph{What the checks do and do not establish.}
+These are arithmetic checks of finite instances and of the implementation of the bounds. The proof for all $n$ is the mathematical argument above. The numerical figure does not establish novelty, asymptotic validity, or efficient decoding. No Lean or other proof-assistant certification is supplied.
+
+\paragraph{Rebuilding.}
+Run \texttt{python3 code/verify\_exact.py} and \texttt{python3 code/certify\_endpoints.py}; regenerate the numerical data and figure with the commands in \texttt{README.md}; then run \texttt{latexmk -pdf paper.tex}. The archive includes the compiled paper, source, figure, raw numerical data, exact-check reports, provenance, and a short review record. The paper uses no externally downloaded LaTeX inputs.
+
+\section{Scope of the conclusion}
+
+The result settles the optimal noisy sample count, through a bounded additive remainder, for the specific scalar bilinear observation model. It gives a graph-learning corollary, a uniform-in-message decoder, an adaptive converse, and extensions to nonsingular, symmetric, and suitably balanced rectangular forms. Its hypotheses include known probes, a known fixed independent noise law, and a fixed number of observations.
+
+Several larger questions remain open here: efficient decoding at these parameters, nonuniform or correlated probes, adversarial corruption, noise laws varying with dimension, the full noisy symplectic-block experiment in the source, and general higher-order tensor measurements. Priority and broader significance require further specialist review.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{proveit}
+V. Reshetnikov, \emph{ProveIt}, Analysis/GeneralizedRiemannHypothesis,
+commit \texttt{1cc12846e422a552c874341eb0f718f426535be2}.
+In particular \texttt{Article/sections/cmp.tex}, structured constraints, hidden forms, and open questions.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/1cc12846e422a552c874341eb0f718f426535be2/Analysis/GeneralizedRiemannHypothesis}{Pinned repository source}.
+
+\bibitem{randri}
+H. Randriambololona, \emph{Linear independence of rank 1 matrices and the dimension of $*$-products of codes}, 2015.
+\url{https://arxiv.org/abs/1501.05978}.
+
+\bibitem{gm}
+V. Guruswami and J. Mosheiff, \emph{Punctured Low-Bias Codes Behave Like Random Linear Codes}, Discrete Analysis 2024:4, 2024.
+\url{https://doi.org/10.19086/da.117574};
+\url{https://arxiv.org/abs/2109.11725}.
+
+\bibitem{tbd}
+V. Y. F. Tan, L. Balzano, and S. C. Draper, \emph{Rank Minimization over Finite Fields: Fundamental Limits and Coding-Theoretic Interpretations}, 2011--2012.
+\url{https://arxiv.org/abs/1104.4302}.
+
+\bibitem{ppv}
+Y. Polyanskiy, H. V. Poor, and S. Verd\'u,
+\emph{Channel Coding Rate in the Finite Blocklength Regime}, IEEE Transactions on Information Theory 56 (2010), 2307--2359.
+\url{https://doi.org/10.1109/TIT.2010.2043769}.
+
+\bibitem{tt}
+M. Tomamichel and V. Y. F. Tan,
+\emph{A Tight Upper Bound for the Third-Order Asymptotics for Most Discrete Memoryless Channels}, IEEE Transactions on Information Theory 59 (2013), 7041--7051.
+\url{https://arxiv.org/abs/1212.3689}.
+
+\bibitem{tss}
+M. Twitto, I. Sason, and S. Shamai,
+\emph{Tightened Upper Bounds on the ML Decoding Error Probability of Binary Linear Block Codes}, author manuscript, February 19, 2006.
+\url{https://ece.technion.ac.il/wp-content/uploads/2021/01/publication_574-1.pdf}.
+
+\bibitem{le}
+Y. Liu and M. Effros,
+\emph{Finite-Blocklength and Error-Exponent Analyses for LDPC Codes in Point-to-Point and Multiple Access Communication}, 2020.
+\url{https://arxiv.org/abs/2005.06428}.
+\end{thebibliography}
+\end{document}

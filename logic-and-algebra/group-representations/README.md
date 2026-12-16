@@ -18,6 +18,13 @@ The nilpotent group paper asks how small a rational matrix representation can be
 
 - [Six conditional transfers from Ising ground states to operator algebras](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/README.md) · [PDF](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/paper.pdf) · [TeX](../../combinatorics-and-probability/spin-systems/crossfield_consequences_2026-12-01/paper.tex) · [Ising models and sampling barriers](../../combinatorics-and-probability/spin-systems/README.md)
 
+## See also in other topics
+
+- [Optimal subfields for detecting zeros in PSL₂ extensions](../../number-theory/analytic/zeta-detection/psl2_zeta_detectors/README.md) · [PDF](../../number-theory/analytic/zeta-detection/psl2_zeta_detectors/paper.pdf) · [TeX](../../number-theory/analytic/zeta-detection/psl2_zeta_detectors/paper.tex) · [Detecting zeta zeros through primes and subfields](../../number-theory/analytic/zeta-detection/README.md)
+- [Detecting Dedekind zeta zeros in torus fixed fields](../../number-theory/analytic/zeta-detection/torus_zero_detection/README.md) · [PDF](../../number-theory/analytic/zeta-detection/torus_zero_detection/torus_zeros.pdf) · [TeX](../../number-theory/analytic/zeta-detection/torus_zero_detection/torus_zeros.tex) · [Detecting zeta zeros through primes and subfields](../../number-theory/analytic/zeta-detection/README.md)
+- [Accumulation of Artin local-factor densities](../../number-theory/analytic/euler-agreement/artin-density-spectrum/README.md) · [PDF](../../number-theory/analytic/euler-agreement/artin-density-spectrum/nonabelian.pdf) · [TeX](../../number-theory/analytic/euler-agreement/artin-density-spectrum/nonabelian.tex) · [Shared files](../../source-manifests/bundles/euler_factor_density_spectra/README.md) · [Distinguishing complete Euler factors](../../number-theory/analytic/euler-agreement/README.md)
+
+
 ## Related topics
 
 [Factorization lattices of fields and covers](../factorization-lattices/README.md) · [Rational solutions, local solvability and cubic covers](../../number-theory/diophantine-geometry/rational-points/README.md) · [Algebra multiplication and quivers](../../complexity-theory/algebra-and-transforms/algebra-multiplication/README.md)

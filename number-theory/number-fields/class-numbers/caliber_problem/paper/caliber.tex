@@ -1,0 +1,616 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\usepackage[capitalise]{cleveref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{inputthm}{Input theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\re}{\operatorname{Re}}\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\code}[1]{\texttt{#1}}
+\input{numbers.tex}
+\emergencystretch=2em
+
+\author{Claude}
+\thanks{This note was written by Claude, an AI model made by Anthropic, in a single working session at the request of the owner of the ProveIt repository.  It has not been refereed.}
+\title[The caliber problem for real quadratic fields]{The caliber problem for real quadratic fields:\\ all fields with at most $\Mmax$ reduced forms}
+\date{28 November 2026}
+
+\begin{document}
+\begin{abstract}
+The \emph{caliber} $\kappa(D)$ of the real quadratic field of discriminant $D$ is its number of
+reduced primitive binary quadratic forms, equivalently the sum over the ideal classes of the
+period lengths of their continued fractions.  It plays for real quadratic fields the part that the
+class number plays for imaginary ones: Siegel's theorem shows that only finitely many fields have a
+given caliber, but ineffectively.  Lachaud determined the fields of caliber one under the Riemann
+hypothesis for $\zeta_K$; Jun and Lee removed the hypothesis and treated caliber two for
+$d\not\equiv5\pmod 8$.
+
+Taking as input the Lean-verified theorem that the zeros of Dirichlet $L$-functions in the critical
+strip lie on the critical line, used here only for the characters $\chi_D$ of real quadratic fields,
+we determine all real quadratic fields of caliber at most~$\Mmax$.  There are exactly $\Ntotal$ of them, the
+largest discriminant being $\Dlargest$; for every $m\le\Mmax$ the complete list of fields of
+caliber $m$ is given in the accompanying data.  In particular there are exactly $\Ncaltwo$ fields
+of caliber two, and exactly $\Nhone$ real quadratic fields of class number one whose continued
+fraction has period at most~$\Mmax$.  The proof combines an explicit inequality for $L(1,\chi_D)$,
+an identity for the product of the reduced numbers in a cycle, and an exhaustive computation
+covering every fundamental discriminant up to $\Bbound$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+Let $D>0$ be a fundamental discriminant, $K=\Q(\sqrt D)$, and $\chi_D=(D/\cdot)$ the Kronecker
+symbol, a real primitive even Dirichlet character modulo~$D$.  A binary quadratic form
+$f=aX^2+bXY+cY^2$ with integer coefficients and $b^2-4ac=D$ is called \emph{reduced} if
+\begin{equation}\label{eq:reduced}
+a>0,\qquad \omega_f:=\frac{b+\sqrt D}{2a}>1,\qquad -1<\omega_f':=\frac{b-\sqrt D}{2a}<0 .
+\end{equation}
+Equivalently $\omega_f$ is a reduced quadratic irrational, that is, its regular continued fraction is
+purely periodic.  The \emph{caliber} of $K$ is
+\[
+\kappa(D)=\#\{f \text{ reduced of discriminant } D\}.
+\]
+The continued fraction map $\omega\mapsto 1/(\omega-\lfloor\omega\rfloor)$ permutes the reduced
+numbers of discriminant $D$; its cycles correspond to the ideal classes of $K$ (in the wide sense),
+so that
+\begin{equation}\label{eq:kappasum}
+\kappa(D)=\sum_{C\in \mathrm{Cl}(K)}\ell(C),
+\end{equation}
+where $\ell(C)$ is the period length of the continued fraction attached to the class $C$.  Thus
+$\kappa(D)\ge h(D)$, and when $h(D)=1$ the caliber is the period length of the continued fraction of $\sqrt d$
+(if $D=4d$) or of $(1+\sqrt d)/2$ (if $D=d\equiv1\bmod4$).  This is the definition of Lachaud \cite{Lachaud} and
+of Jun and Lee \cite{JunLee}, who write the reduced forms with $B<0$; replacing $b$ by $-b$ gives
+\eqref{eq:reduced}.
+
+For imaginary quadratic fields the number of reduced forms is the class number, and
+Gauss's class number problem asks for all fields with a given class number.  For real quadratic
+fields the class number is believed to be one infinitely often, and the caliber is the natural
+replacement: the number of reduced forms is of size $\sqrt D\,L(1,\chi_D)$ up to logarithms.  Siegel's theorem
+\cite{Siegel} gives $h(D)\log\varepsilon_D\gg_\epsilon D^{1/2-\epsilon}$ and hence
+$\kappa(D)\to\infty$, with an ineffective constant.  The \emph{caliber problem} is to determine, for
+a given $m$, all $D$ with $\kappa(D)=m$.
+
+\subsection{Earlier results}
+Lachaud \cite{Lachaud} proved an effective lower bound for $\kappa$ under the hypothesis
+$\zeta_K(1/2)\le0$, a consequence of the Riemann hypothesis for $\zeta_K$, and deduced under it that
+the fields of caliber one are the seven fields $\Q(\sqrt d)$ with $d=2,5,13,29,53,173,293$.  Jun
+and Lee \cite{JunLee} proved without any hypothesis, using Bir\'o's solution of the conjectures of
+Yokoi and Chowla \cite{Biro1,Biro2}, that these are the fields of caliber one\footnote{The
+caliber-one theorem as printed in \cite{JunLee} lists $d=2,13,29,53,173,293$; the field $\Q(\sqrt5)$, which has
+caliber one and is in Lachaud's list, is missing there, evidently by a misprint.} and that the fields of caliber two with
+$d\not\equiv5\pmod8$ are those with $d=3,6,11,38,83,227$.  Their theorem does not cover the case $d\equiv5\pmod 8$ of caliber two.  We know of no complete list for caliber two, nor for any larger
+caliber; a search of the literature, and of the article in the ProveIt repository \cite{ProveIt}, found
+none.
+
+For comparison, the class number problem for imaginary quadratic fields was solved for $h\le100$ by
+Watkins \cite{Watkins}, by means of the Goldfeld--Gross--Zagier bound.  That method has no useful analogue
+here: for real fields it bounds $h(D)\log\varepsilon_D$ from below only by a power of $\log D$.
+
+\subsection{The input}
+We use the following statement and nothing else about zeros of $L$-functions.
+
+\begin{inputthm}
+For every positive fundamental discriminant $D$, every zero $\rho$ of $L(s,\chi_D)$ with
+$0<\re\rho<1$ has $\re\rho=1/2$.
+\end{inputthm}
+
+This is the special case, for the primitive character $\chi_D$ modulo $D$, of the theorem
+\code{LFunction\_eq\_zero\_re\_of\_isPrimitive} of the Lean~4 development
+\code{Lean/grh} of the ProveIt repository \cite{ProveIt}, which is the readable edition of
+\cite{Sernau}, a rewriting of the proof of Alp\"oge \cite{Alpoge}.  Its statement
+(\code{PrimitiveDirichletLZerosOnLine} in \code{src/Statements.lean}) is phrased with Mathlib's
+\code{DirichletCharacter.LFunction}, the analytic continuation of the Dirichlet series.  We did not
+rebuild that development (the build needs more memory than was available to us) and rely on the
+checks reported for it; see \S\ref{sec:status}.  Every result marked \textbf{[G]} below is a theorem
+exactly to the extent that the Input theorem is.  Results marked \textbf{[U]} do not use it.
+
+\subsection{Results}
+
+\begin{theorem}[\textbf{G}]\label{thm:main}
+There are exactly $\Ntotal$ real quadratic fields of caliber at most $\Mmax$.  Their discriminants are
+the $\Ntotal$ integers listed in the file \code{data/caliber\_le\_\Mmax.txt}; the largest is
+$D=\Dlargest$, of caliber $\KapOfLargest$.  For each $m\le \Mmax$ the number $N(m)$ of fields of caliber $m$
+and the largest discriminant $D_{\max}(m)$ of caliber $m$ are given in
+\code{data/caliber\_counts.txt}; Table~\ref{tab:small} shows $m\le 30$ and
+Table~\ref{tab:cumulative} the cumulative counts.
+\end{theorem}
+
+\begin{corollary}[\textbf{G}; caliber two]\label{cor:two}
+The real quadratic fields of caliber two are the $\Ncaltwo$ fields $\Q(\sqrt d)$ with
+\[
+d=\CalTwoList .
+\]
+Those with $d\not\equiv5\pmod 8$ are the six fields of Jun and Lee; the remaining ones, with
+$d\equiv5\pmod8$, are $d=\CalTwoFive$.
+\end{corollary}
+
+\begin{corollary}[\textbf{G}; class number one and short periods]\label{cor:hone}
+There are exactly $\Nhone$ real quadratic fields of class number one for which the continued
+fraction of $\sqrt d$ $(d\equiv2,3\bmod 4)$ or $(1+\sqrt d)/2$ $(d\equiv 1\bmod 4)$ has period length
+at most $\Mmax$.  They are listed, with their periods, in \code{data/class\_number\_one.txt}; the
+largest has discriminant $\DlargestHone$ and period $\PerLargestHone$.  For period length at most
+$24$ there are $\NhoneMW$ such fields.
+\end{corollary}
+
+Mollin and Williams \cite{MollinWilliams} determined the fields of class number one with period
+length less than $25$ under the generalized Riemann hypothesis; \cref{cor:hone} makes this
+unconditional given the Input theorem and extends the range to~$\Mmax$.
+
+The analytic part of the proof gives an effective form of Siegel's bound for the caliber.
+
+\begin{theorem}[\textbf{G}; explicit lower bound]\label{thm:lower}
+For every positive fundamental discriminant $D$,
+\[
+\kappa(D)\;>\;\frac{\sqrt D\,L(1,\chi_D)}{\log D}\;>\;\frac{D^{0.4917}}{7.04\,\log D}.
+\]
+More precisely, $L(1,\chi_D)>\ExpCzero\,D^{-0.0082833}$; and if $\kappa(D)\le M$ and $D\ge s_M^2$, then
+$\sqrt D\,L(1,\chi_D)<M\log D-2\Lambda(M)$, where $s_M$ and $\Lambda(M)$ are defined in \cref{prop:hR}.
+\end{theorem}
+
+The first inequality of \cref{thm:lower} is classical and unconditional (\cref{prop:hR}).
+The proof of \cref{thm:main} has three parts, which use different tools.
+\begin{enumerate}[label=(\Alph*),leftmargin=2.2em]
+\item For $D\le\Xzero$ we compute $\kappa(D)$ exactly, by enumerating all reduced forms of all
+discriminants up to $\Xzero$ (\cref{lem:param}).
+\item For $\Xzero<D\le\Bbound$ we certify $\kappa(D)>\Mmax$ for each of the $\NtierB$ fundamental
+discriminants in this range, either by exhibiting more than $\Mmax$ reduced forms with small leading
+coefficient (\cref{lem:count}; integers only), or by the inequality of \cref{thm:lower} with the
+actual values $\chi_D(p)$, $p\le97$ (\cref{prop:individual}).
+\item For $D>\Bbound$ the inequality of \cref{thm:lower} gives $\kappa(D)>\Mmax$ with no
+computation (\cref{prop:tail}).
+\end{enumerate}
+Parts (A) and the first kind of certificate in (B) are unconditional; the Input theorem enters in
+(C) and in the second kind of certificate in (B).
+
+\section{Reduced forms}\label{sec:forms}
+
+Throughout, $D>0$ is a fundamental discriminant; in \cref{lem:param} it may be any positive
+non-square discriminant.
+
+\begin{lemma}[\textbf{U}; parametrisation]\label{lem:param}
+The map $(a,b,c)\mapsto(a,b,-c)$ is a bijection from the reduced forms of discriminant $D$ onto
+\[
+\mathcal T(D)=\{(a,b,c')\in\Z_{>0}^3:\ b^2+4ac'=D,\ |a-c'|<b\}.
+\]
+In particular $\kappa(D)=\#\mathcal T(D)$, and $(a,b,c')\in\mathcal T(D)$ if and only if
+$(c',b,a)\in\mathcal T(D)$.
+\end{lemma}
+\begin{proof}
+Let $a>0$ and put $u=(\sqrt D-b)/2$, $v=(\sqrt D+b)/2$.  The conditions \eqref{eq:reduced} say
+$b<\sqrt D$ and $u<a$ (from $-1<\omega'<0$) and $a<v$ (from $\omega>1$).  Since $u<a<v$ forces
+$u<v$, we get $b>0$; then $c'=-c=(D-b^2)/(4a)>0$.  Conversely let $a,b,c'$ be positive integers with
+$b^2+4ac'=D$.  Then $0<b<\sqrt D$, $uv=(D-b^2)/4=ac'$ and $u+v=\sqrt D$, so
+\[
+u<a<v\iff (a-u)(a-v)<0\iff a^2-a\sqrt D+ac'<0\iff a+c'<\sqrt D .
+\]
+As both sides are positive, $a+c'<\sqrt D$ is equivalent to $(a+c')^2<b^2+4ac'$, that is, to
+$(a-c')^2<b^2$.  The last condition is symmetric in $a$ and $c'$.
+\end{proof}
+
+For an integer $a\ge1$ let
+\[
+r_D(a)=\#\{\beta\bmod 2a:\ \beta^2\equiv D\pmod{4a}\}.
+\]
+
+\begin{lemma}[\textbf{U}; forms with a given leading coefficient]\label{lem:count}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item The function $r_D$ is multiplicative, and for a prime $p$ and $k\ge1$
+\[
+r_D(p^k)=\begin{cases}1+\chi_D(p)&\text{if }p\nmid D,\\ 1&\text{if }p\mid D,\ k=1,\\ 0&\text{if }p\mid D,\ k\ge2.\end{cases}
+\]
+In particular $r_D(a)\le 2^{\omega(a)}$, where $\omega(a)$ is the number of prime factors of $a$.
+\item For every $a\ge1$ the number of reduced forms of discriminant $D$ with leading coefficient $a$ is
+at most $r_D(a)$, and it equals $r_D(a)$ if $4a^2<D$.  Consequently
+\begin{equation}\label{eq:lowerint}
+\kappa(D)\ \ge\ \sum_{a\le A}r_D(a)\qquad\text{whenever }4A^2<D.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Let $\delta\in\{0,1\}$ with $\delta\equiv D\pmod2$ and write $\beta=2\gamma+\delta$.  Then
+$(\beta^2-D)/4=g(\gamma)$ with $g(\gamma)=\gamma^2+\delta\gamma+(\delta-D)/4\in\Z[\gamma]$, a monic
+polynomial of discriminant $D$, and $\beta\bmod 2a$ corresponds to $\gamma\bmod a$.  Hence $r_D(a)$
+is the number of roots of $g$ modulo $a$, which is multiplicative by the Chinese remainder theorem.
+If $p$ is odd and $p\nmid D$, then $g$ has $1+\chi_D(p)$ roots modulo $p$, all simple, and they lift
+uniquely to every $p^k$.  If $p$ is odd and $p\mid D$, there is one root $\gamma_0$ modulo $p$,
+with $p\mid 2\gamma_0+\delta$; then $4g(\gamma_0)\equiv -D\not\equiv0\pmod{p^2}$ because $D$ is
+fundamental, so there is no root modulo $p^2$.  For $p=2$ and $D$ odd, $g(\gamma)\equiv
+\gamma^2+\gamma+(1-D)/4$ has two simple roots modulo $2$ if $D\equiv1\pmod8$ and none if
+$D\equiv5\pmod8$, in agreement with $\chi_D(2)=\pm1$.  For $D=4m$ with $m\equiv2,3\pmod4$,
+$g(\gamma)=\gamma^2-m$ has one root modulo $2$ and none modulo $4$.
+
+(ii) By the proof of \cref{lem:param}, a reduced form with leading coefficient $a$ is given by an
+integer $b$ with $\sqrt D-2a<b<\sqrt D$, $b>2a-\sqrt D$ and $b^2\equiv D\pmod{4a}$.  The interval
+$(\sqrt D-2a,\sqrt D)$ has length $2a$ and irrational end points, so it contains exactly one
+representative of each class modulo $2a$; this gives the bound $r_D(a)$.  If $2a<\sqrt D$ the
+condition $b>2a-\sqrt D$ follows from $b>\sqrt D-2a>0$, and every class gives a reduced form.
+\end{proof}
+
+\begin{lemma}[\textbf{U}; cycles and the regulator]\label{lem:cycle}
+Let $h(D)$ be the class number of $K$ and $R(D)=\log\varepsilon_D$ its regulator,
+$\varepsilon_D>1$ the fundamental unit.  Then
+\begin{equation}\label{eq:cycle}
+\sum_{f\ \mathrm{reduced}}\log\omega_f\;=\;h(D)\,R(D)\;=\;\tfrac12\sqrt D\,L(1,\chi_D).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The second equality is Dirichlet's class number formula.  For the first, the reduced numbers of
+discriminant $D$ fall into $h(D)$ cycles under the continued fraction map, one for each ideal class
+\cite{HalterKoch}, \cite[\S2]{JunLee}.  Let $\omega_1,\dots,\omega_\ell$ be a cycle,
+$\omega_i=a_i+1/\omega_{i+1}$ with $\omega_{\ell+1}=\omega_1$.  Then
+$\binom{a_i\ 1}{1\ \ 0}\binom{\omega_{i+1}}{1}=\omega_{i+1}\binom{\omega_i}{1}$, so
+$\binom{\omega_1}{1}$ is an eigenvector of $\prod_i\binom{a_i\ 1}{1\ \ 0}\in\mathrm{GL}_2(\Z)$ with
+eigenvalue $\eta=\prod_{i=1}^{\ell}\omega_i>1$.  This $\eta$ is a unit of the maximal order, and for
+a primitive period it is the fundamental unit \cite{HalterKoch}.  Hence each cycle contributes
+$\log\varepsilon_D$.
+\end{proof}
+
+We verified \eqref{eq:cycle} numerically for every fundamental discriminant $D<6000$ (to
+$10^{-12}$ in double precision, and to $15$ decimal places for $D<700$), computing the left side from the list of reduced forms and
+$L(1,\chi_D)$ from $-D^{-1/2}\sum_{0<r<D}\chi_D(r)\log\sin(\pi r/D)$; this checks the normalisations of
+$h$, $R$ and $\omega_f$ used here (\code{check\_identity.py}).
+
+\begin{proposition}[\textbf{U}]\label{prop:hR}
+Let $s_1\le s_2\le\cdots$ be the non-decreasing sequence in which every integer $a\ge1$ occurs
+exactly $2^{\omega(a)}$ times, $1,2,2,3,3,4,4,5,5,6,6,6,6,7,7,\dots$, and put
+$\Lambda(M)=\sum_{j\le M}\log s_j$.  If $\kappa(D)\le M$ and $s_M\le\sqrt D$, then
+\[
+\tfrac12\sqrt D\,L(1,\chi_D)=h(D)R(D)\;<\;\tfrac12M\log D-\Lambda(M).
+\]
+In particular $h(D)R(D)<\tfrac12\kappa(D)\log D$ for every $D$.
+\end{proposition}
+\begin{proof}
+For a reduced form, $\omega_f=(b+\sqrt D)/(2a)<\sqrt D/a$ since $b<\sqrt D$.  By \cref{lem:cycle},
+$hR<\sum_f\log(\sqrt D/a_f)$, where $a_f$ is the leading coefficient.  By \cref{lem:count} each
+integer $a$ occurs at most $2^{\omega(a)}$ times among the $a_f$, so the $j$-th smallest $a_f$ is at
+least $s_j$.  With $M'=\kappa(D)$ this gives $hR<\tfrac12M'\log D-\Lambda(M')$, and
+$\Lambda(M)-\Lambda(M')\le(M-M')\log s_M\le\tfrac12(M-M')\log D$.  The last assertion is the case
+$M=\kappa(D)$ with $\Lambda\ge0$; it needs no condition on $s_M$.
+\end{proof}
+
+The inequality $hR<\tfrac12\kappa\log D$ is classical; it is the starting point of \cite{Lachaud}.  The term $\Lambda(M)$ removes most of the loss: $\Lambda(\Mmax)=\LamM$, while
+$\tfrac12\Mmax\log D=\HalfMlogB$ at $D=\Bbound$.
+
+\section{An explicit inequality for \texorpdfstring{$L(1,\chi)$}{L(1,chi)}}\label{sec:grh}
+
+In this section $\chi$ is a real primitive character of conductor $q\ge5$ with $\chi(-1)=1$, and we
+assume that all zeros of $L(s,\chi)$ in $0<\re s<1$ lie on $\re s=1/2$.  Fix real numbers $X>1$ and
+$\delta>0$ and put
+\[
+Y=Xe^{-\delta},\qquad X_+=Xe^{\delta},\qquad \kappa_1=\frac{2\cosh(\delta/2)}{\delta\sqrt X}=\frac{Y^{-1/2}+X_+^{-1/2}}{\delta},
+\]
+assuming $Y>1$ and $\kappa_1<1$.  Let $W:(0,\infty)\to[0,1]$ be the weight which equals $1$ on
+$(0,Y]$, equals $0$ on $[X_+,\infty)$ and is linear in $\log n$ in between:
+$W(n)=(\log X_+-\log n)/(2\delta)$ for $Y\le n\le X_+$.  Define
+\begin{align*}
+S_\chi&=\sum_{n\ge2}\frac{\chi(n)\Lambda(n)W(n)}{n\log n}=\sum_p s_p(\chi(p)),\qquad
+ s_p(e)=\sum_{k\ge1}\frac{e^k\,W(p^k)}{k\,p^k},\\
+Q&=\frac1\delta\sum_{n\ge2}\frac{\Lambda(n)W(n)}{n}\Bigl(\frac{Y^{-1/2}}{\log(nY)}+\frac{X_+^{-1/2}}{\log(nX_+)}\Bigr),\\
+A_1&=\frac{Y^{-1/2}}{\log Y}+\frac{X_+^{-1/2}}{\log X_+},\qquad
+A_2=\frac{Y^{-1/2}}{\log^2 Y}+\frac{X_+^{-1/2}}{\log^2 X_+},\qquad
+t_0=\frac{Y^{-1}}{2\delta(1-Y^{-2})\log Y}.
+\end{align*}
+All sums are finite.
+
+\begin{theorem}[\textbf{G}]\label{thm:G}
+With these assumptions and notations,
+\[
+\log L(1,\chi)\;\ge\;S_\chi-\frac{1}{1-\kappa_1}\Bigl(t_0+\frac{1}{\delta}\Bigl(\tfrac12\log\frac q\pi\cdot A_1+\tfrac14A_2\Bigr)+Q\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: partial fractions.}  The function
+$\xi(s,\chi)=(q/\pi)^{s/2}\Gamma(s/2)L(s,\chi)$ is entire of order one and
+$\xi(s,\chi)=\xi(1-s,\chi)$; its zeros are the zeros $\rho$ of $L(s,\chi)$ in the critical strip.  By
+\cite[Ch.~12, (17) and (18)]{Davenport},
+\[
+\frac{L'}{L}(s,\chi)=-\frac12\log\frac q\pi-\frac12\frac{\Gamma'}{\Gamma}\Bigl(\frac s2\Bigr)+B(\chi)+\sum_\rho\Bigl(\frac1{s-\rho}+\frac1\rho\Bigr),
+\qquad \re B(\chi)=-\sum_\rho\re\frac1\rho .
+\]
+For real $s=\sigma>1/2$ the left side is real, and taking real parts gives
+\begin{equation}\label{eq:pf}
+Z(\sigma):=\sum_\rho\re\frac{1}{\sigma-\rho}=\frac{L'}{L}(\sigma,\chi)+\ell(\sigma),\qquad
+\ell(\sigma)=\frac12\log\frac q\pi+\frac12\psi\Bigl(\frac\sigma2\Bigr),
+\end{equation}
+where $\psi=\Gamma'/\Gamma$ and the sum converges absolutely.  Since $\re\rho=1/2$, we have
+$\re\frac1{\sigma-\rho}=(\sigma-\tfrac12)/|\sigma-\rho|^2>0$, hence $Z(\sigma)\ge 0$ and
+\begin{equation}\label{eq:sumsq}
+\sum_\rho\frac{1}{|\sigma-\rho|^2}=\frac{Z(\sigma)}{\sigma-1/2}\qquad(\sigma>1/2).
+\end{equation}
+Moreover $\psi(x)<\log x\le x-1$ for $x>0$ gives $\psi(\sigma/2)<\sigma/2-1<(\sigma-1)/2$, so
+\begin{equation}\label{eq:ellbar}
+\ell(\sigma)\le\bar\ell(\sigma):=\frac12\log\frac q\pi+\frac{\sigma-1}{4},\qquad\bar\ell(\sigma)\ge0\quad(\sigma\ge1).
+\end{equation}
+
+\emph{Step 2: a smoothed explicit formula.}  Let $K(z)=X^z\sinh(\delta z)/(\delta z^2)$.  For
+$\re z>0$ one has $\int_0^\infty W(t)t^{z-1}\,dt=K(z)$: indeed
+$W(t)=\frac1{2\delta}\int_{-\delta}^{\delta}\mathbf 1[\log t\le\log X+v]\,dv$ and
+$\int_0^{Xe^v}t^{z-1}dt=X^ze^{vz}/z$.  As $K(z)=O(|z|^{-2})$ on vertical lines, Mellin inversion
+gives, for $\sigma\ge1$ and $c>0$,
+\[
+P(\sigma):=\sum_{n\ge1}\frac{\chi(n)\Lambda(n)W(n)}{n^\sigma}
+=\frac{1}{2\pi i}\int_{c-i\infty}^{c+i\infty}-\frac{L'}{L}(\sigma+z,\chi)\,K(z)\,dz .
+\]
+We move the line of integration to the left.  The integrand has a simple pole at $z=0$ with
+residue $-\frac{L'}{L}(\sigma,\chi)$ (note $K(z)=z^{-1}+O(1)$), and simple poles at the
+points $z=\rho'-\sigma$, $\rho'$ a zero of $L(s,\chi)$ of multiplicity $m$, with residue $-mK(\rho'-\sigma)$; the zeros are the $\rho$ above, which we
+count with multiplicity in all sums, and the trivial zeros $0,-2,-4,\dots$, which are simple.  The shift is
+justified exactly as in the proof of the explicit formula for $\psi(x,\chi)$
+\cite[Ch.~19]{Davenport}: on suitable horizontal segments $\Im z=\pm T_j$, $T_j\to\infty$, one has
+$L'/L(\sigma+z)\ll\log^2(qT_j)$ for $-1\le\re(\sigma+z)\le2$, and $L'/L(s)\ll\log(q|s|)$ for
+$\re s\le-1$ at distance $\ge\frac12$ from the trivial zeros, while
+$|K(z)|\le X^{u}\cosh(\delta u)/(\delta|z|^2)$ for $u=\re z$, and
+$X^{u}\cosh(\delta u)\le Y^{u}\to0$ as $u\to-\infty$ because $Y>1$.  We obtain, with
+$y(\sigma):=-\frac{L'}{L}(\sigma,\chi)$,
+\begin{equation}\label{eq:explicit}
+P(\sigma)=y(\sigma)-\sum_\rho K(\rho-\sigma)+T(\sigma),\qquad T(\sigma):=-\sum_{k\ge0}K(-2k-\sigma).
+\end{equation}
+
+\emph{Step 3: bounds.}  For real $z<0$ we have $K(z)<0$ and
+$|K(z)|\le Y^{-|z|}/(2\delta z^2)$, so
+\begin{equation}\label{eq:T}
+0<T(\sigma)\le t(\sigma):=\frac{Y^{-\sigma}}{2\delta(1-Y^{-2})}\qquad(\sigma\ge1).
+\end{equation}
+For $\rho=\frac12+i\gamma$ put $\tau=\sigma-\frac12$.  Since $|\sinh(x+iy)|\le\cosh x$,
+$|K(\rho-\sigma)|\le X^{-\tau}\cosh(\delta\tau)/(\delta|\rho-\sigma|^2)$, and by \eqref{eq:sumsq}
+\begin{equation}\label{eq:zerosum}
+\Bigl|\sum_\rho K(\rho-\sigma)\Bigr|\le\kappa(\sigma)Z(\sigma),\qquad
+\kappa(\sigma):=\frac{X^{-\tau}\cosh(\delta\tau)}{\delta\tau}=\frac{Y^{-\tau}+X_+^{-\tau}}{2\delta\tau}.
+\end{equation}
+The function $\kappa$ decreases on $[1,\infty)$, $\kappa(1)=\kappa_1$, and
+$\kappa(\sigma)\le(Y^{-\tau}+X_+^{-\tau})/\delta$ for $\tau\ge\frac12$.
+
+\emph{Step 4: solving for $y$.}  By \eqref{eq:pf}, $Z=\ell-y$.  From \eqref{eq:explicit},
+\eqref{eq:T}, \eqref{eq:zerosum} and \eqref{eq:ellbar},
+\[
+y\ \ge\ P-t-\kappa Z= P-t-\kappa(\ell-y)\ \ge\ P-t-\kappa\bar\ell+\kappa y ,
+\]
+hence $(1-\kappa)y\ge P-t-\kappa\bar\ell$.  Since $0<\kappa\le\kappa_1<1$ and
+$t+\kappa\bar\ell\ge0$,
+\begin{equation}\label{eq:ylower}
+y(\sigma)\ \ge\ P(\sigma)-\frac{t(\sigma)+\kappa(\sigma)\bar\ell(\sigma)+\kappa(\sigma)|P(\sigma)|}{1-\kappa_1}\qquad(\sigma\ge1).
+\end{equation}
+
+\emph{Step 5: integration.}  Since $L(\sigma,\chi)>0$ for $\sigma\ge1$ and $\log L(\sigma,\chi)\to0$
+as $\sigma\to\infty$, we have $\log L(1,\chi)=\int_1^\infty y(\sigma)\,d\sigma$.  Integrating
+\eqref{eq:ylower}: $\int_1^\infty P=S_\chi$;
+$\int_1^\infty t\le t_0$;
+\[
+\int_1^\infty\kappa\bar\ell\,d\sigma\le\frac1\delta\int_{1/2}^\infty\bigl(Y^{-\tau}+X_+^{-\tau}\bigr)\Bigl(\frac12\log\frac q\pi+\frac{\tau-1/2}{4}\Bigr)d\tau
+=\frac1\delta\Bigl(\frac12\log\frac q\pi\cdot A_1+\frac14A_2\Bigr);
+\]
+and, using $|P(\sigma)|\le\sum_n\Lambda(n)W(n)n^{-\sigma}$,
+\[
+\int_1^\infty\kappa|P|\,d\sigma\le\frac1\delta\sum_n\Lambda(n)W(n)\int_{1/2}^\infty\bigl(Y^{-\tau}+X_+^{-\tau}\bigr)n^{-\tau-1/2}d\tau=Q .
+\]
+This proves the theorem.
+\end{proof}
+
+\begin{remark}\label{rem:test}
+As a test of \cref{thm:G} and of its numerical implementation, we compared the bound with the true
+value of $L(1,\chi_D)$, computed from \eqref{eq:cycle} and the exact list of reduced forms, for the
+$\NtestD$ fundamental discriminants of a sample (all $D<3000$ and a random sample up to $3\cdot10^5$).  For
+$(X,\delta)=(500,2)$ the bound was between $\TestLoA$ and $\TestHiA$ times the true value; for
+$(X,\delta)=(30000,\tfrac12)$ between $\TestLoB$ and $\TestHiB$ times.  It never exceeded the true value.
+\end{remark}
+
+From now on we fix
+\[
+X=500,\qquad\delta=2,\qquad Y=67.667\ldots,\qquad X_+=3694.528\ldots .
+\]
+For these parameters, with $40$-digit arithmetic (\code{code/make\_constants.py}),
+\begin{equation}\label{eq:constants}
+\begin{gathered}
+S_{\min}:=\sum_ps_p(-1)=\ConstSmin,\quad Q=\ConstQ,\quad A_1=\ConstAone,\\
+A_2=\ConstAtwo,\quad t_0=\ConstTzero,\quad\kappa_1=\ConstKone .
+\end{gathered}
+\end{equation}
+For every $p$ one has $s_p(-1)\le s_p(0)=0\le s_p(1)$, because $W$ is non-increasing; hence
+$g_p(e):=s_p(e)-s_p(-1)\ge0$ for $e\in\{-1,0,1\}$.  Writing the error term of \cref{thm:G} for
+$q=D$ as $e_0+e_1\log D$, with
+\begin{align*}
+e_1&=\frac{A_1}{2\delta(1-\kappa_1)}=\ConstEone,\\
+e_0&=\frac{t_0+A_2/(4\delta)+Q-A_1\log\pi/(2\delta)}{1-\kappa_1}=\ConstEzero,
+\end{align*}
+we get the form of the inequality used below.
+
+\begin{proposition}[\textbf{G}]\label{prop:individual}
+For every positive fundamental discriminant $D$ and every set $\mathcal P$ of primes,
+\[
+\log L(1,\chi_D)\;\ge\;S_{\min}-e_0-e_1\log D+\sum_{p\in\mathcal P}g_p(\chi_D(p)),
+\qquad S_{\min}-e_0=\ConstCzero .
+\]
+In particular $L(1,\chi_D)\ge e^{S_{\min}-e_0}D^{-e_1}>\ExpCzero\,D^{-0.0082833}$.
+\end{proposition}
+\begin{proof}
+$S_{\chi_D}=S_{\min}+\sum_pg_p(\chi_D(p))\ge S_{\min}+\sum_{p\in\mathcal P}g_p(\chi_D(p))$; apply
+\cref{thm:G}.  For $D=5$ the conductor condition $q\ge5$ holds.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:lower}]
+The first inequality is the last assertion of \cref{prop:hR} together with \eqref{eq:cycle}.  The
+second follows from \cref{prop:individual} with $\mathcal P=\emptyset$:
+$\sqrt D\,L(1,\chi_D)>\ExpCzero\,D^{1/2-0.0082833}$, and $1/\ExpCzero<7.04$,
+$\tfrac12-0.0082833>0.4917$.  The remaining statement is \cref{prop:hR}.
+\end{proof}
+
+\begin{proposition}[\textbf{G}; the tail]\label{prop:tail}
+Let $M=\Mmax$.  For every fundamental discriminant $D\ge\Bbound$ we have $\kappa(D)>M$.
+\end{proposition}
+\begin{proof}
+Let $F(t)=(\tfrac12-e_1)t+S_{\min}-e_0-\log\bigl(Mt-2\Lambda(M)\bigr)$ for $t=\log D$.  By
+\cref{prop:individual}, $\log(\sqrt D\,L(1,\chi_D))\ge(\tfrac12-e_1)t+S_{\min}-e_0$, so if $F(\log D)>0$ then
+$\sqrt D\,L(1,\chi_D)>M\log D-2\Lambda(M)$, and \cref{prop:hR} gives $\kappa(D)>M$ (here
+$s_M=\sM\le\sqrt D$).  Now $F'(t)=\tfrac12-e_1-M/(Mt-2\Lambda(M))>0$ as soon as
+$t>2\Lambda(M)/M+1/(\tfrac12-e_1)=\Tmono$, in particular for $t\ge\log\Bbound=\LogB$, and
+$F(\log\Bbound)=\FatB>0$ with the constants \eqref{eq:constants} and $\Lambda(M)=\LamM$.
+\end{proof}
+The function $F$ changes sign at $D=\Bsign$; we use the round value $\Bbound$.
+
+\section{The computation}\label{sec:comp}
+
+All programs are in the directory \code{code}; they are short and are described in
+\code{README.md}.
+
+\subsection{Part (A): exact calibers up to \texorpdfstring{$\Xzero$}{X0}}
+By \cref{lem:param}, $\kappa(D)$ is the number of triples $(a,b,c')$ of positive integers with
+$b^2+4ac'=D$ and $|a-c'|<b$.  The program \code{tierA.c} runs over all such triples with
+$b^2+4ac'\le\Xzero$ and $a\le c'$, in blocks of $2^{20}$ consecutive values of $D$, adding $1$ to a counter for $D$ if $a=c'$ and $2$ otherwise.  It
+found $\TriplesA$ triples in all and wrote the $\NlistA$ fundamental discriminants $D\le\Xzero$ with
+$\kappa(D)\le\Mmax$, with their calibers.  The largest is $D=\Dlargest$.
+
+\subsection{Part (B): certificates for \texorpdfstring{$\Xzero<D\le\Bbound$}{X0 < D <= B}}
+There are $\NtierB$ fundamental discriminants in this range.  For each of them the program
+\code{tierB.c} first tries the analytic test of \cref{prop:individual} with
+$\mathcal P=\{p\le97\}$: if
+\[
+(\tfrac12-e_1)\log D+S_{\min}-e_0+\sum_{p\le97}g_p(\chi_D(p))\ \ge\ \log\bigl(M\log D-2\Lambda(M)\bigr)+10^{-9},
+\]
+then $\sqrt D\,L(1,\chi_D)>M\log D-2\Lambda(M)$ and $\kappa(D)>M$ by \cref{prop:hR}.  This succeeded
+for $\NanalyticB$ discriminants.  The constants are passed to the program rounded in the safe
+direction by $10^{-12}$, the comparison is made in double precision with the margin $10^{-9}$.
+For the remaining $\NintegerB$ discriminants the program computed $r_D(a)$ for $a=1,2,\dots$ from the values
+$\chi_D(p)$, by \cref{lem:count}(i), until $\sum_{a\le A}r_D(a)>M$ or $4(A+1)^2\ge D$.  \UncSentence
+
+\subsection{Conclusion}
+\begin{proof}[Proof of \cref{thm:main}]
+Let $D$ be a fundamental discriminant with $\kappa(D)\le\Mmax$.  By \cref{prop:tail}, $D<\Bbound$; by
+part~(B), $D\le\Xzero$\UncProofClause; and part~(A) lists all such $D$ with their calibers.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:two,cor:hone}]
+\Cref{cor:two} is read off from the list.  For \cref{cor:hone}: if $h(D)=1$ then by
+\eqref{eq:kappasum} $\kappa(D)$ is the period length $\ell_0(D)$ of the principal cycle, which is the period
+length of the continued fraction of $\sqrt d$ or $(1+\sqrt d)/2$ (the first complete quotient of
+these numbers which is reduced lies in the principal cycle).  Conversely $h(D)=1$ if and only if
+$\ell_0(D)=\kappa(D)$.  Hence the fields of class number one with period at most $\Mmax$ are the
+fields of the list of \cref{thm:main} with $\ell_0(D)=\kappa(D)$; the program \code{cycles.c}
+computed $\ell_0(D)$ for every field of the list.
+\end{proof}
+
+\subsection{Checks}\label{sec:checks}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Definition against parametrisation.}  For every non-square discriminant $D\le 3000$ and a
+random sample up to $4\cdot10^5$, the reduced forms found directly from \eqref{eq:reduced} agree with
+$\mathcal T(D)$ (\code{ref\_small.py}).
+\item \emph{Part (A).}  For all $6081$ fundamental discriminants $D\le 20000$, \code{tierA} agrees
+with the slow reference implementation, and for $D\le4\cdot10^6$ it gives the same output as an unsegmented
+program written first (\code{tierA\_simple.c}).  For a random sample of $400$ fields of the list, for the $40$ fields of largest discriminant, and for
+$340$ fundamental discriminants $D\le\Xzero$ outside the list ($300$ chosen at random and the $40$ following $\Dlargest$),
+\code{cycles.c} recomputed $\kappa(D)$ one discriminant at a time: the calibers agree, and all discriminants outside the list have
+$\kappa(D)>\Mmax$ (\code{spot\_check\_tierA.py}).
+For the $\NcycleChecked$ fields of caliber at most $100$ the program
+\code{cycles.c} enumerated the reduced forms again, independently of \code{tierA}, found the same
+calibers, and decomposed them into cycles.
+\item \emph{Counts.}  The programs found $\NfundA$ fundamental discriminants up to $\Xzero$ and $\NtierB$ in
+$(\Xzero,\Bbound]$; the asymptotic density $3/\pi^2$ of fundamental discriminants predicts $121\,585\,420.4$ and $4\,437\,867\,843.5$.
+\item \emph{Part (B).}  On three test ranges a brute-force implementation, which counts the
+solutions of $\beta^2\equiv D\pmod{4a}$ directly, reproduces the number of certificates, the largest
+$A$ and a checksum over all $(D,A)$ printed by \code{tierB} (\code{check\_tierB.py},
+\code{check\_tierB\_large.py}).  On the range $10^5<D\le 4\cdot10^6$, where part (A) gives
+the exact calibers, no field of caliber at most $100$ was certified by either test with $M=100$
+(\code{check\_pretest.py}).  On the range $10^7<D\le1.4\cdot10^8$, with $M=\Mmax$ and the constants of the main run,
+none of the $818\,047$ fields of the list was certified by either test (\code{check\_overlap.py}).
+\item \emph{Known lists.}  The list reproduces the seven fields of caliber one of Lachaud and the
+six fields of caliber two with $d\not\equiv5\pmod8$ of Jun and Lee.
+\item \emph{The inequality.}  See \cref{rem:test}.
+\end{itemize}
+
+\section{The lists}\label{sec:lists}
+
+\begin{table}[ht]
+\centering\small
+\caption{Number $N(m)$ of real quadratic fields of caliber $m$ and largest discriminant
+$D_{\max}(m)$, for $m\le30$.}\label{tab:small}
+\input{table_small.tex}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Cumulative counts: fields of caliber at most $M$, the largest discriminant among them, and
+the number of them with class number one.}\label{tab:cumulative}
+\input{table_cumulative.tex}
+\end{table}
+
+The fields of caliber at most $3$ are those with
+\begin{align*}
+\kappa=1:&\quad D=\ListOne;\\
+\kappa=2:&\quad D=\ListTwo;\\
+\kappa=3:&\quad D=\ListThree .
+\end{align*}
+Every caliber $m\le\Mmax$ occurs.  \FewestSentence
+
+For the $\NcycleChecked$ fields of caliber at most $100$ the file \code{data/cycles\_le\_100.txt} gives
+the class number and the lengths of all cycles; the largest class number among them is $\MaxHhundred$,
+and $\NhoneHundred$ of them have class number one.
+
+\begin{remark}[Size of the caliber]
+By \cref{lem:count} and \eqref{eq:cycle}, $\kappa(D)$ is typically of the order of $\sqrt D\,L(1,\chi_D)$: the forms with $4a^2<D$ alone number
+$\sum_{a<\sqrt D/2}r_D(a)$, a sum of the coefficients of
+$\zeta(s)L(s,\chi_D)/\zeta(2s)$.  The largest discriminant of caliber at most $M$ grows like
+$M^2$: it is $\Dlargest\approx\RatioLargest\cdot\Mmax^2$ for $M=\Mmax$ and $\DlargestHundred\approx\RatioHundred\cdot100^2$ for $M=100$.
+The threshold $\Bbound$ of \cref{prop:tail} is about $\RatioB$ times larger than $\Dlargest$; the gap
+is closed by part (B).
+\end{remark}
+
+\section{Status of the ingredients}\label{sec:status}
+
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{The Input theorem.}  We take it from the Lean development cited above.  The repository
+reports that its five theorems depend only on the axioms \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}, and that independent builds and kernel replays exist.  We did not repeat
+them.
+\item \emph{Classical facts.}  The class number formula, the partial fraction expansion of $L'/L$,
+the bounds for $L'/L$ used to move the contour, and the correspondence between cycles of reduced
+numbers and ideal classes are quoted from \cite{Davenport,HalterKoch}.
+\item \emph{The computations} were run once, on one machine, with the programs supplied; parts of
+them were repeated by independent slower programs as described in \S\ref{sec:checks}, but the full
+runs of parts (A) and (B) were not independently replicated.  Part (A) and the integer
+certificates of part (B) use only integer arithmetic.  The analytic certificates of part (B) and the
+constants \eqref{eq:constants} use floating-point arithmetic with the margins stated.
+\item \emph{Novelty.}  The statement that no complete list was known beyond caliber one, and
+beyond the case $d\not\equiv5\pmod 8$ of caliber two, rests on a search of the literature made for
+this note, not on an exhaustive survey.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{Alpoge} L. Alp\"oge, untitled note on a Lean formalization of the Riemann hypothesis and of its
+generalization to Dirichlet $L$-functions, November 2026, \url{https://alpo.ge/remark.pdf}.
+\bibitem{Biro1} A. Bir\'o, \emph{Yokoi's conjecture}, Acta Arith. \textbf{106} (2003), 85--104.
+\bibitem{Biro2} A. Bir\'o, \emph{Chowla's conjecture}, Acta Arith. \textbf{107} (2003), 179--194.
+\bibitem{Davenport} H. Davenport, \emph{Multiplicative number theory}, 3rd ed., Graduate Texts in
+Mathematics 74, Springer, 2000.
+\bibitem{HalterKoch} F. Halter-Koch, \emph{Quadratic irrationals. An introduction to classical
+number theory}, CRC Press, 2013.
+\bibitem{JunLee} B. Jun and J. Lee, \emph{Caliber number of real quadratic fields}, J. Number
+Theory (2010); \texttt{arXiv:1111.6718}.
+\bibitem{Lachaud} G. Lachaud, \emph{On real quadratic fields}, Bull. Amer. Math. Soc. (N.S.)
+\textbf{17} (1987), 307--311.
+\bibitem{MollinWilliams} R. A. Mollin and H. C. Williams, \emph{On a determination of real quadratic
+fields of class number one and related continued fraction period length less than $25$}, Proc.
+Japan Acad. Ser.~A \textbf{67} (1991), 20--25.
+\bibitem{ProveIt} ProveIt Contributors, \emph{ProveIt}, directory
+\code{Analysis/GeneralizedRiemannHypothesis}, commit \code{b7d97c71},
+\url{https://github.com/VladimirReshetnikov/ProveIt}.
+\bibitem{Sernau} L. Sernau et al., \emph{grh-lean: a short Lean~4 proof of the generalized Riemann
+hypothesis}, commit \code{72fead10},
+\url{https://github.com/lsernau/grh-lean}.
+\bibitem{Siegel} C. L. Siegel, \emph{\"Uber die Classenzahl quadratischer Zahlk\"orper}, Acta
+Arith. \textbf{1} (1935), 83--86.
+\bibitem{Watkins} M. Watkins, \emph{Class numbers of imaginary quadratic fields}, Math. Comp.
+\textbf{73} (2004), 907--938.
+\end{thebibliography}
+\end{document}

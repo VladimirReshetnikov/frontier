@@ -1,14 +1,16 @@
 # Frontier research library
 
-Browse **722 research directories** across **11 subjects** and **113 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **881 research directories** across **11 subjects** and **147 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
 For papers supplied together, see the [bundle directory](source-manifests/bundles/README.md) or [paper-to-source index](source-manifests/bundle-papers.tsv). A single arrival can supply papers in several subjects.
 
+For Dirichlet L-functions, use the [section finder](number-theory/analytic/dirichlet-grh/README.md) to jump to an argument, check its hypotheses or locate a source report.
+
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 285 packages · 286 indexed papers · 303 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 288 packages · 296 indexed papers · 313 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
@@ -34,41 +36,45 @@ Algorithms for recognizing the unknot from a diagram, with implementations, exam
 
 [Compiling knot diagrams into real equations](unknot-recognition/unknot_detection/README.md) · [Unknot recognition by counting open resolutions](unknot-recognition/unknot_trees/README.md) · [Short products and unknot recognition](unknot-recognition/unknot_width/README.md) · [Balanced underpass blocks for unknot recognition](unknot-recognition/unknot_balanced_blocks/README.md)
 
-### [Number theory](number-theory/README.md) · 108 packages
+### [Number theory](number-theory/README.md) · 201 packages
 
-Find questions about number fields, rational and integral points, elliptic ranks, primes, divisor laws, periods and the digits of π. For the time needed to compute a class group, use the algorithms link below.
+Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π.
 
-- **Fields and solutions** · [Quadratic forms and number fields](number-theory/number-fields/README.md) · [Diophantine geometry](number-theory/diophantine-geometry/README.md)
-- **Ranks and distributions** · [Elliptic ranks over multiquadratic fields and quadratic twists](number-theory/elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](number-theory/rank-fluctuations/README.md) · [Random divisors and Poisson–Dirichlet limits](number-theory/divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](number-theory/prime-patterns/README.md)
-- **Constants and analytic number theory** · [Digits of π and Diophantine approximation](number-theory/pi-digits/README.md) · [Periods, transcendence and zeta values](number-theory/periods/README.md) · [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
+- **Zeros, primes and L-functions** · [Analytic number theory and L-functions](number-theory/analytic/README.md)
+- **Fields, valuations and complex multiplication** · [Quadratic forms and number fields](number-theory/number-fields/README.md) · [Local fields and p-adic polynomials](number-theory/local-fields/README.md) · [Singular moduli and sparse relations](number-theory/singular-moduli/README.md)
+- **Solutions and distributions** · [Diophantine geometry](number-theory/diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](number-theory/elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](number-theory/rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](number-theory/graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](number-theory/divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](number-theory/prime-patterns/README.md)
+- **Constants and foundations** · [Digits of π and Diophantine approximation](number-theory/pi-digits/README.md) · [Periods, transcendence and zeta values](number-theory/periods/README.md) · [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
 
-### [Ramsey theory](ramsey-theory/README.md) · 39 packages
+### [Ramsey theory](ramsey-theory/README.md) · 40 packages
 
 Find patterns forced by colorings of integers, graphs and Euclidean configurations. For an existence threshold start with the coloring model. For a count of monochromatic copies start with multiplicity.
 
-- **Colorings of numbers** · [Arithmetic progressions and sparse Ramsey theory](ramsey-theory/arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](ramsey-theory/equal-gcd-ramsey/README.md)
+- **Colorings and progression avoidance** · [Arithmetic progressions and sparse Ramsey theory](ramsey-theory/arithmetic-ramsey/README.md) · [Canonical equal-GCD tuples and sunflower capacity](ramsey-theory/equal-gcd-ramsey/README.md) · [Geometric-progression avoidance over finite rings](ramsey-theory/progression-free-polynomials/README.md)
 - **Graphs and densities** · [Off-diagonal Ramsey numbers and clique constraints](ramsey-theory/graph-ramsey/README.md) · [Ramsey multiplicity and Sidorenko inequalities](ramsey-theory/ramsey-multiplicity/README.md)
 - **Point configurations** · [Euclidean and fractal Ramsey theory](ramsey-theory/euclidean/README.md)
 
-### [Combinatorics and probability](combinatorics-and-probability/README.md) · 103 packages
+### [Combinatorics and probability](combinatorics-and-probability/README.md) · 130 packages
 
-Choose the discrete structure or the source of randomness. The probability papers cover Gaussian partitions, integer unmixing, noisy trees, spin systems and random sets. Coloring and monochromatic patterns have a dedicated Ramsey theory guide.
+Browse graphs, codes, finite vector spaces and random structures. For a statistical problem, choose the observed data and the type of recovery or test. Coloring questions have a separate Ramsey guide.
 
-- **Discrete structure and enumeration** · [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](combinatorics-and-probability/boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](combinatorics-and-probability/spectral-design/README.md) · [Common intersections and stability of subspace arrangements](combinatorics-and-probability/subspace-arrangements/README.md) · [Spectra of oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md) · [Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) · [Universal integer and rational sequences](combinatorics-and-probability/universal-sequences/README.md)
+- **Discrete structure and enumeration** · [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md) · [Hamming weights and conditional variance on the Boolean cube](combinatorics-and-probability/boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](combinatorics-and-probability/spectral-design/README.md) · [Common intersections and stability of subspace arrangements](combinatorics-and-probability/subspace-arrangements/README.md) · [Spectra and walks on Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md) · [Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) · [Universal integer and rational sequences](combinatorics-and-probability/universal-sequences/README.md)
+- **Finite groups, matrices and codes** · [Rank and nullity laws over finite fields](combinatorics-and-probability/matrix-rank-laws/README.md) · [Schur powers, interpolation and code distance](combinatorics-and-probability/schur-products/README.md) · [Testing dependence in symplectic graph observations](combinatorics-and-probability/symplectic-observations/README.md) · [Spanning by translates and cyclic coverings](combinatorics-and-probability/translate-selection/README.md) · [Extremal sums of complex Hadamard networks](combinatorics-and-probability/hadamard-networks/README.md) · [Smith torsion of bipartite cacti](combinatorics-and-probability/cactus-torsion/README.md)
 - **Probability and inference** · [Probability and statistical information](combinatorics-and-probability/probability/README.md) · [Information inequalities and experimental design](combinatorics-and-probability/statistical-information/README.md) · [Integer mixtures and causal discovery](combinatorics-and-probability/integer-unmixing/README.md) · [Gaussian partitions and noise stability](combinatorics-and-probability/gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](combinatorics-and-probability/tree-reconstruction/README.md) · [Ising models and sampling barriers](combinatorics-and-probability/spin-systems/README.md) · [Random sets, spectral samples and matrix rank](combinatorics-and-probability/random-structures/README.md)
 
-### [Geometry and topology](geometry/README.md) · 87 packages
+### [Geometry and topology](geometry/README.md) · 90 packages
 
 Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
 - **Convex geometry and motion** · [Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](geometry/convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](geometry/ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](geometry/torus-isoperimetry/README.md)
 - **Incidence, maps and invariants** · [Chow groups and abelian varieties over finite fields](geometry/algebraic-cycles/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Maps, paths and planar dust](geometry/maps-and-paths/README.md) · [Projection dimensions of self-similar measures](geometry/fractal-projections/README.md)
+- **Lattices and integral geometry** · [Ehrhart numerators and fractional matchings](geometry/lattice-polytopes/README.md) · [Integral Gram determinant minima](geometry/gram-extrema/README.md)
 
-### [Analysis and special functions](analysis/README.md) · 39 packages
+### [Analysis and special functions](analysis/README.md) · 70 packages
 
-Study special functions, Fourier gaps, convolution and sampling, numerical ranges, transport regularity, and periodic orbits. The computational cost of producing transforms belongs with the algorithms.
+Find analytic identities, special functions, approximation, transport and dynamical systems. For Fourier gaps, choose between the length of a zero-free interval and the smallest support of a measure that cancels specified frequencies.
 
-- **Functions, series and frequencies** · [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [Zero-free intervals of trigonometric polynomials](analysis/power-frequency-gaps/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Infinite series and universal sampling](analysis/series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md)
+- **Frequencies, moments and cancellation** · [Zero-free intervals of trigonometric polynomials](analysis/power-frequency-gaps/README.md) · [Positive filters with prescribed transform zeros](analysis/positive-filters/README.md) · [Fourier zeros and minimal support radii](analysis/fourier-support/README.md) · [Spectral endpoints from sparse moments](analysis/spectral-moments/README.md) · [Laplace cancellation on short windows](analysis/cutoff-windows/README.md)
+- **Functions and approximation** · [Certified sampling of the Barnes G derivative](analysis/barnes-sampling/README.md) · [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Infinite series and universal sampling](analysis/series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md) · [Lorentz degree and coefficient positivity](analysis/lorentz-degree/README.md)
 - **Operators, measures and dynamics** · [Numerical ranges and perturbation trace formulas](analysis/numerical-range/README.md) · [Regularity of optimal transport](analysis/optimal-transport/README.md) · [Rational and integral periodic orbits](analysis/rational-dynamics/README.md) · [Geometric sequences in small periodic sets](analysis/geometric-patterns/README.md)
 
 ### [Logic, order and algebra](logic-and-algebra/README.md) · 15 packages
@@ -84,11 +90,11 @@ Divisibility and matrix groups over the omnific integers, distance rigidity, nea
 
 [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md) · [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
 
-### [Physics](physics/README.md) · 29 packages
+### [Physics](physics/README.md) · 30 packages
 
 Choose the physical observable. Gibbs traces, equilibrium and temperature thresholds belong with thermodynamics. For topological indices, gaps, kinetic energy or information transport, use the quantum sections.
 
-- **Equilibrium and quantum systems** · [Computability of Gibbs traces and thermal thresholds](physics/computable-thermodynamics/README.md) · [Spectral gaps and ground-state computability](physics/quantum-spectra/README.md) · [Fermionic kinetic energy and matrix currents](physics/fermionic-currents/README.md) · [Quantum correlations and bosonic channels](physics/quantum-information/README.md)
+- **Equilibrium and quantum systems** · [Computability of Gibbs traces and thermal thresholds](physics/computable-thermodynamics/README.md) · [Spectral gaps and ground-state computability](physics/quantum-spectra/README.md) · [Fermionic kinetic energy and matrix currents](physics/fermionic-currents/README.md) · [Quantum correlations and bosonic channels](physics/quantum-information/README.md) · [Quantum codes from quadratic residues](physics/prime-quantum-codes/README.md)
 - **Dynamics and gravitation** · [Computability of particle averages in fluid flows](physics/fluid-dynamics/README.md) · [Newtonian dynamics and gravitational fields](physics/classical-mechanics/README.md) · [Null-cone quantum gravity](physics/null-cone-gravity/README.md)
 
 ## When a term has several meanings
@@ -103,6 +109,8 @@ Choose the physical observable. Gibbs traces, equilibrium and temperature thresh
 | Rank | [Elliptic ranks over multiquadratic fields and quadratic twists](number-theory/elliptic-ranks/README.md) · [Tensor crossings and partial-transpose rank](complexity-theory/tensors/tensor-crossings/README.md) · [Product correction, chains and powering](complexity-theory/matrices/matrix-products/README.md) · [Random sets, spectral samples and matrix rank](combinatorics-and-probability/random-structures/README.md) |
 | Ramsey | [Arithmetic progressions and sparse Ramsey theory](ramsey-theory/arithmetic-ramsey/README.md) · [Off-diagonal Ramsey numbers and clique constraints](ramsey-theory/graph-ramsey/README.md) · [Euclidean and fractal Ramsey theory](ramsey-theory/euclidean/README.md) |
 | Recovery | [Broadcasting and reconstruction on trees](combinatorics-and-probability/tree-reconstruction/README.md) · [Integer mixtures and causal discovery](combinatorics-and-probability/integer-unmixing/README.md) · [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md) |
+| Zeros | [Detecting zeta zeros through primes and subfields](number-theory/analytic/zeta-detection/README.md) · [Theta signs and central derivative matrices](number-theory/analytic/theta-inertia/README.md) · [Fourier zeros and minimal support radii](analysis/fourier-support/README.md) · [Geometric roots of sparse p-adic polynomials](number-theory/local-fields/padic-geometric-roots/README.md) |
+| Support | [Sparse annihilators of singular moduli](number-theory/singular-moduli/sparse-relations/README.md) · [Positive filters with prescribed transform zeros](analysis/positive-filters/README.md) · [Fourier zeros and minimal support radii](analysis/fourier-support/README.md) |
 | Lean | [PRA and iPRA proof audits](number-theory/riemann-hypothesis/README.md) or [binary discrete logarithms in English](complexity-theory/algebra-and-transforms/discrete-logarithms/binary-logarithms/README.en.md) |
 
 ## Using the collection
