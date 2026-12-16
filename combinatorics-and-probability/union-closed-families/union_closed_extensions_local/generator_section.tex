@@ -1,0 +1,217 @@
+\section{A second-neighborhood generator bound}\label{sec:generator-extension}
+\subsection{Statements and comparison with the supplied draft}
+Let $B_i$, $i\in I$, be finitely many subsets of a finite nonempty set $X$, and assume
+\[
+ |B_i|=d\quad(i\in I),\qquad
+ |\{i:x\in B_i\}|=r\quad(x\in X).
+\]
+Let $\mathcal F=\{\bigcup_{i\in J}B_i:J\subseteq I\}$, counting every distinct union once and including the empty union. Put
+\[
+ f_x=\frac{|\{A\in\mathcal F:x\in A\}|}{|\mathcal F|},\qquad
+ \overline f=\frac1{|X|}\sum_{x\in X}f_x.
+\]
+The incidence graph has vertex classes $I$ and $X$, with $i$ adjacent to $x$ exactly when $x\in B_i$. Its girth is the length of its shortest cycle, with the usual infinite value for an acyclic graph.
+
+\begin{theorem}\label{gen:th:concrete}
+Suppose the incidence graph has girth at least ten.
+\begin{enumerate}
+\item If $r=3$ and $d\ge4$, then $\overline f>101/200=0.505$.
+\item If $r=4$ and $d\ge5$, then $\overline f>63/125=0.504$.
+\end{enumerate}
+Moreover, more than $1/36$ of the elements are strictly above half in the first case, and more than $1/56$ in the second.
+\end{theorem}
+
+Call the generator system \emph{linear} if distinct generators meet in at most one element. For a generator $i$, its radius-four ball is the induced incidence subgraph on vertices at distance at most four from $i$.
+
+\begin{theorem}\label{gen:th:robust}
+Suppose the generator system is linear.
+\begin{enumerate}
+\item If $r=3$, $d\ge4$, and the radius-four ball is a tree for at least $23/25$ of the generators, then $\overline f>1/2$.
+\item If $r=4$, $d\ge5$, and the radius-four ball is a tree for at least $47/50$ of the generators, then $\overline f>1/2$.
+\end{enumerate}
+\end{theorem}
+
+The supplied ProveIt draft \emph{Generator incidence and random families} proves the mean half-frequency conclusion in arbitrary linear systems when $(r,d)=(3,d\ge5)$ or $(4,d\ge7)$, using a first-neighborhood random reveal~\cite{genProveIt}. Our added input is a collection of observations one level farther from the generator being revealed. The new bounds cover smaller generators under a local cycle restriction and tolerate a positive fraction of neighborhoods that violate the restriction.
+
+This should be compared with a separate unrefereed research note of Cinna Davis and GPT-6.2 Astra, which states an all-element lower bound $0.518208$ for $r=3$, $d\ge3$, under incidence girth at least sixteen, and records a Lean verification of that statement \cite{genDavis}. That result has a stronger pointwise conclusion and a stronger girth assumption. Theorem~\ref{gen:th:concrete} is an average-frequency theorem at girth ten; it does not improve the $0.518208$ numerical bound under the hypotheses of that note. We have not independently replayed its formalization. The published subcubic-graph theorem of Bruhn, Charbit, Schaudt and Telle covers the existential $(r,d)=(3,3)$ case \cite{genBCT}. No assertion of complete novelty is made solely from a negative literature search.
+
+\subsection{A finite entropy expression}
+All logarithms below have base two. Define
+\[
+ h(p)=-p\log_2p-(1-p)\log_2(1-p),
+ \qquad
+ D(u\Vert v)=u\log_2\frac uv+(1-u)\log_2\frac{1-u}{1-v}.
+\]
+Fix integers $r\ge2$, $k\ge1$, $\ell\ge0$, and $0<p<1$, and put
+\[
+ s=1-(1-p)^{r-1},\qquad b=p+(1-p)s^\ell,\qquad a=p/b.
+\]
+Choose $t$ uniformly in $[0,1]$. Conditional on $t$, let $Q_{ju}$, $1\le j\le k$, $1\le u\le r-1$, be independent with the three-point distribution
+\begin{equation}\label{gen:eq:Q}
+\begin{array}{c|ccc}
+ q&0&1&a\\ \hline
+ \mathbb P(Q_{ju}=q\mid t)&t(1-p)+(1-t)(1-b)&tp&(1-t)b.
+\end{array}
+\end{equation}
+Repeated values in this display have their masses added. Define
+\[
+ Z_j=1-\prod_{u=1}^{r-1}(1-Q_{ju}),\qquad Z=\prod_{j=1}^k Z_j,
+\]
+and
+\begin{equation}\label{gen:eq:L}
+ \psi_p(z)=[p+(1-p)z]h\!\left(\frac p{p+(1-p)z}\right),
+ \qquad L_{r,k,\ell}(p)=h(p)-\mathbb E\psi_p(Z).
+\end{equation}
+Here $\psi_p(0)=0$. The integral over $t$ is only a compact notation for a finite expression; an exact finite evaluation appears in Section~\ref{gen:sec:cert}.
+
+\begin{theorem}\label{gen:th:entropy}
+Assume $d\ge\max(k,\ell+1)$ and that every generator's radius-four ball is a tree. Then
+\begin{equation}\label{gen:eq:KL}
+ \frac1{|X|}\sum_{x\in X}D(1-f_x\Vert2^{-r})
+ \le r\bigl(1-L_{r,k,\ell}(p)\bigr).
+\end{equation}
+For $\ell=0$, it suffices that the system is linear and $d\ge k$.
+More generally, in a linear system in which a proportion at least $\gamma$ of generators have a tree radius-four ball,
+\begin{equation}\label{gen:eq:KLrobust}
+ \frac1{|X|}\sum_{x\in X}D(1-f_x\Vert2^{-r})
+ \le r\{1-\gamma L_{r,k,\ell}(p)-(1-\gamma)L_{r,k,0}(p)\}.
+\end{equation}
+\end{theorem}
+
+The tree assumption in this theorem can be weakened to the existence, at each applicable root, of the particular disjoint witness branches used in the proof. Girth at least ten is a convenient sufficient condition: two paths of length at most four from a root that first meet again, or an extra edge in its radius-four ball, would yield a cycle of length at most eight (the graph is bipartite).
+
+\subsection{Proof of the entropy theorem}
+\subsubsection{Recovering information about a chosen generator}
+Select each generator independently with probability $p$. Write $S_i$ for its selection bit and $U$ for the resulting union. Fix a generator $i$ whose radius-four ball is a tree. Select $k$ elements $x_1,\ldots,x_k$ of $B_i$. For each $x_j$, its $r-1$ incident generators other than $i$ are distinct; denote these neighbor generators by $i_{ju}$. They are distinct for different $(j,u)$ as well.
+
+For each neighbor generator $v=i_{ju}$ choose $\ell$ elements of $B_v$ other than $x_j$. Every chosen exterior element lies in exactly $r-1$ further generators. The radius-four tree property says that all these further generator indices are distinct, and none is the root or one of the neighbor generators. Thus the random bits in the different branches are independent.
+
+Let $C_v$ be the indicator that all of the $\ell$ chosen exterior elements of $B_v$ belong to $U$. This is observable from $U$. If $S_v=1$, then $C_v=1$. If $S_v=0$, each of these exterior elements is independently covered with probability $s=1-(1-p)^{r-1}$. Therefore
+\[
+ \mathbb P(C_v=1\mid S_v=0)=s^\ell,\quad
+ \mathbb P(C_v=1)=b,\quad
+ \mathbb P(S_v=1\mid C_v=1)=a.
+\]
+If $C_v=0$, then $S_v=0$ is known.
+
+Give every generator an independent uniform priority in $[0,1]$ and reveal its selection bit in increasing priority order. For a root of priority $t$, retain only the earlier bits among the $k(r-1)$ neighbor generators. An earlier neighbor has posterior selection probability zero or one. A later neighbor has posterior selection probability zero or $a$, according to its auxiliary observation $C_v$. Thus the posterior probabilities of neighbor bits have exactly the conditional distribution~\eqref{gen:eq:Q}. They are independent conditional on $t$, since the witness branches use disjoint selection bits.
+
+Let $C_i$ be the indicator that all $x_1,\ldots,x_k$ belong to $U$. Conditional on the retained observations, the root selection bit still has prior $p$: none of those observations uses $S_i$. If $S_i=0$, the probability that all $k$ root elements are nevertheless covered is exactly $Z$. Consequently
+\[
+ H(S_i\mid C_i,\text{retained observations})=\psi_p(Z).
+\]
+The formula averages over the two possible values of $C_i$; the value zero determines $S_i=0$ and contributes no conditional entropy.
+
+The complete union and all previously revealed bits contain the retained information. Conditional entropy decreases upon adding information, so averaging over selections and priorities gives
+\begin{equation}\label{gen:eq:root}
+ \mathbb E_{\text{order}} H(S_i\mid U,\text{all earlier bits})
+ \le \mathbb E\psi_p(Z)=h(p)-L_{r,k,\ell}(p).
+\end{equation}
+For a linear system, the same argument works with $\ell=0$ without any farther-neighborhood condition: the $k(r-1)$ neighbors are still distinct, and there are no auxiliary bits. In this case $b=1$, so the later neighbors simply retain prior $p$.
+
+\subsubsection{The number of distinct unions}
+Let $m=|I|$. Since $U$ is a deterministic function of $S=(S_i)_{i\in I}$,
+\[
+ H(U)=mh(p)-H(S\mid U).
+\]
+Expand the last term in the random priority order, average, and apply~\eqref{gen:eq:root} separately at every generator. This proves
+\begin{equation}\label{gen:eq:count}
+ \log_2|\mathcal F|\ge H(U)\ge mL_{r,k,\ell}(p).
+\end{equation}
+In a linear system with a proportion $\gamma$ of good generators, the same proof gives
+\[
+ \log_2|\mathcal F|\ge m\{\gamma L_{r,k,\ell}(p)+(1-\gamma)L_{r,k,0}(p)\}.
+\]
+Using a lower bound on the good proportion is legitimate because the auxiliary observations can only decrease conditional entropy, so $L_{r,k,\ell}(p)\ge L_{r,k,0}(p)$.
+
+\subsubsection{From union count to average frequency}
+Now change the sampling distribution: let $V$ be uniform on the distinct members of $\mathcal F$, and put
+\[
+ K_i=\mathbf1_{\{B_i\subseteq V\}},\qquad E_x=\{i:x\in B_i\}.
+\]
+The vector $K$ determines $V$, since the generators contained in $V$ have union $V$. Hence $H(K)=\log_2|\mathcal F|$. The blocks $E_x$ have size $r$, and every index $i$ belongs to exactly $d$ blocks. Expanding block entropies in one fixed coordinate order and using that additional conditioning decreases entropy gives the covering inequality
+\[
+ \sum_{x\in X}H(K_{E_x})\ge d H(K).
+\]
+Because $r|X|=md$, equation~\eqref{gen:eq:count} implies
+\[
+ \frac1{|X|}\sum_x[r-H(K_{E_x})]\le r(1-L_{r,k,\ell}(p)).
+\]
+The entropy deficit $r-H(K_{E_x})$ is relative entropy from the uniform distribution on $\{0,1\}^r$. Group its outcomes into the all-zero outcome and its complement. The log-sum inequality shows that grouping cannot increase relative entropy. Finally, $K_{E_x}$ is all zero exactly when $x\notin V$: if $x\in V$, a selected generator in a representation of $V$ contains $x$ and is contained in $V$. Thus
+\[
+ D(1-f_x\Vert2^{-r})\le r-H(K_{E_x}),
+\]
+which proves~\eqref{gen:eq:KL}. The mixed bound follows identically.
+
+\subsection{Exact finite certificates}\label{gen:sec:cert}
+Convexity of binary relative entropy gives
+\[
+ D(1-\overline f\Vert2^{-r})
+ \le \frac1{|X|}\sum_xD(1-f_x\Vert2^{-r}).
+\]
+On $u>2^{-r}$ the function $D(u\Vert2^{-r})$ is strictly increasing. Therefore a verified inequality
+\[
+ r(1-L)<D(1-c\Vert2^{-r}),\qquad c<1-2^{-r},
+\]
+forces $\overline f>c$.
+
+The following outward bounds are rational certificates, not floating-point assumptions. Decimal endpoints mean the corresponding rational numbers.
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$r$ & $k$ & $\ell$ & $p$ & $r(1-L)$ is below & $D(1-c\Vert2^{-r})$ is above\\
+\midrule
+3&4&3&$8/25$&0.5796960477&0.5823579003\quad($c=.505$)\\
+4&5&4&$4/15$&1.0275347774&1.0309733065\quad($c=.504$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the robust conclusion use $L=\gamma L_{r,k,\ell}(p)+(1-\gamma)L_{r,k,0}(p)$ and $c=1/2$:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$r$ & $\gamma$ & $r(1-L)$ is below & $D(1/2\Vert2^{-r})$ is above\\
+\midrule
+3&$23/25$&0.5952774013&0.5963225389\\
+4&$47/50$&1.0440157020&1.0465547021\\
+\bottomrule
+\end{tabular}
+\end{center}
+The abundant-element proportions follow from the same certificate. If a proportion $\theta$ of elements has $f_x>1/2$, each remaining element contributes at least $D(1/2\Vert2^{-r})$ to the average in~\eqref{gen:eq:KL}. Therefore
+\[
+ \theta\ge1-\frac{r(1-L_{r,k,\ell}(p))}{D(1/2\Vert2^{-r})}.
+\]
+The program verifies that the right side is strictly greater than $1/36$ in the first case and $1/56$ in the second. This proves Theorems~\ref{gen:th:concrete} and~\ref{gen:th:robust}.
+
+Here is how the accompanying program evaluates~\eqref{gen:eq:L} without numerical integration. For each neighbor keep four categories: earlier and inactive, earlier and active, later with auxiliary observation zero, and later with auxiliary observation one. Their weights, after omitting $t$ and $1-t$, are
+\[
+ 1-p,\quad p,\quad 1-b,\quad b.
+\]
+A configuration with $e$ earlier neighbors out of $M=k(r-1)$ contributes the exact priority weight
+\[
+ \int_0^1 t^e(1-t)^{M-e}\,dt
+   =\frac1{(M+1)\binom Me}.
+\]
+Within one root block, an earlier active neighbor gives coverage probability one. If there is no such neighbor and $j$ later neighbors have positive observations, the coverage probability is $1-(1-a)^j$. These finitely many values are multiplied over the $k$ root blocks. States with a zero factor contribute no entropy. A short recurrence records $e$ and the counts of the positive values, sums their rational weights, and applies $\psi_p$.
+
+Every logarithm is enclosed with rational arithmetic. Reduce its positive argument by a power of two to $1\le y\le2$, put $z=(y-1)/(y+1)$, and use
+\[
+ 2\sum_{j=0}^{11}\frac{z^{2j+1}}{2j+1}
+ \le\ln y\le
+ 2\sum_{j=0}^{11}\frac{z^{2j+1}}{2j+1}
+ +\frac{2z^{25}}{25(1-z^2)}.
+\]
+Division by an analogous enclosure for $\ln2$ yields the binary-logarithm bounds. The reported tests use upper bounds for entropy deficits and lower bounds for the comparison divergences. No floating-point calculation is used in a verification assertion.
+
+The program additionally checks its local posterior law against an independent enumeration of every generator-selection bit on three small rooted trees. The two calculations agree as exact rational maps from posterior probabilities to their probability masses. These checks test the finite expression; the proofs above establish its applicability to arbitrary finite incidence systems satisfying the stated conditions.
+
+\subsection*{Reproduction and limitations}
+From the archive root, run \texttt{python3} \path{code/certify_generator_extension.py}
+with Python 3.10 or later and without the optimization flag \texttt{-O}.
+Only the standard library is required. The recorded certificate is
+\path{data/generator_certificate.json}; the full reproduction command
+\texttt{make verify} also records \path{data/generator_output.txt}.
+This note has not been formalized in Lean. The proof does not establish
+pointwise frequency lower bounds, remove the regularity assumptions, or
+resolve Frankl's conjecture for general union-closed families.
+

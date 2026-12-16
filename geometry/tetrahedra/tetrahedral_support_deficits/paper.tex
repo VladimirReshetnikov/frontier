@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools,xcolor,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Mixed-area support deficits and refined contact certificates for tetrahedral enclosure},pdfsubject={Convex geometry and exact interval certificates}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\vstar}{v_*}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\input{result.tex}
+\title{\textbf{Mixed-area support deficits and refined contact certificates for tetrahedral enclosure}}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a three-dimensional convex body $K$, let $m(K)$ be the least volume of an enclosing tetrahedron and let $v_*=\sup_K m(K)/|K|$. We prove the computer-assisted bound
+\[
+\frac92\le v_*\le \UB=\UBdecimal\ldots,
+\]
+improving the supplied mixed-area-competitor bound $144/17=8.470588\ldots$ and the supplied normal-skeleton bound $5625/643=8.748056\ldots$. The central geometric refinement is a lower bound for $V(P,K,K)-V(P,P,K)$ in terms of support deficits along the six normal arcs of an inscribed tetrahedron $P$. It is coupled to one-contact corner inequalities, an improved elimination of the shallowest contact, and additional interpolated corner triangles. The remaining nine-dimensional covering problem is certified by a finite binary tree with \LeafCount{} leaves. A separate Python verifier checks every node and leaf using unbounded integers, without sampling, floating-point predicates, or reliance on the search heuristic. The lower endpoint remains the sharp parallelepiped obstruction. We make no claim to resolve the conjecture $v_*=9/2$ or to establish literature priority.
+\end{abstract}
+
+\section{Results and relation to the supplied reports}
+All bodies considered below are compact and convex with nonempty interior unless stated otherwise. Volume is denoted by $|K|$. Define
+\[
+ m(K)=\min\{|W|:K\subset W,\ W\text{ a tetrahedron}\},\qquad
+ v_*=\sup_K\frac{m(K)}{|K|}.
+\]
+Both ratios in the definition are invariant under nonsingular affine maps. The classical estimate in dimension three is $v_*\le9$ \cite{Chakerian,Kanazawa}. Galicer, Merzbacher and Pinasco \cite{GMP} discuss the conjectured extremality of parallelepipeds and the unknown optimal constant in dimension three; their result addresses the asymptotic dimension dependence. Our targeted literature search did not establish the best independently published three-dimensional numerical estimate, so comparisons of improvements below are explicitly to the supplied reports, not to an asserted world record.
+
+\begin{theorem}[Main result]\label{thm:main}
+Every three-dimensional convex body satisfies $m(K)\le\UB\,|K|$. In particular,
+\[\boxed{\frac92\le\vstar\le\UB.}\]
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Estimate & upper endpoint & width above $9/2$\\
+\midrule
+Classical & $9$ & $4.500000$\\
+Normal skeleton \cite{NS} & $5625/643$ & $4.248056$\\
+Mixed-area competitors \cite{MA} & $144/17$ & $3.970588$\\
+This report & $\UB$ & \WidthDecimal\\
+\bottomrule
+\end{tabular}
+\end{center}
+The endpoint improvement over \cite{MA} is \ImprovementDecimal{} and the relative interval-width reduction is \PercentReduction\%. The certificate is a proof of the stated rational constant, not evidence extrapolated from numerical optimization.
+
+The two supplied reports have complementary strengths. Report \cite{NS} identifies the support of the measure $S(P,K,\cdot)$ as the normal $1$-skeleton of a tetrahedron, and uses this to compare mixed volumes through a restricted family of support-function inequalities. Report \cite{MA} converts sums of mixed-area vectors into enclosing tetrahedra and proves a corner-triangle determinant bound. Its exact certificate keeps three opposite contacts and uses their midpoints with vertices. In this work we use the same corner principle, but exploit the skeleton to estimate an additional mixed-volume difference rather than only to build competitors. A one-contact specialization bounds each individual barycentric coordinate and makes interval contraction substantially stronger. The new finite proof does not depend on any prior certificate, tilted-star inequality, or numerical conjecture.
+
+\section{Normalization and mixed-area preliminaries}
+\begin{lemma}[Minimum enclosure and facet-centroids]\label{lem:norm}
+A minimum enclosing tetrahedron exists, and its four facet centroids belong to $K$. In suitable affine coordinates, let
+\[\begin{gathered}
+ v_0=(1,1,1),\quad v_1=(1,-1,-1),\quad v_2=(-1,1,-1),\quad v_3=(-1,-1,1),\\
+ P=\conv\{v_0,v_1,v_2,v_3\}.
+\end{gathered}\]
+Then $P\subset K\subset -3P$, $m(K)=72=27|P|$, $|P|=8/3$, and the barycentric functions
+\[ z_i(x)=\frac{1+v_i\cdot x}{4}\qquad(0\le i\le3)\]
+satisfy $\sum_i z_i=1$, $P=\{z_i\ge0\}$ and $-3P=\{z_i\le1\}$.
+\end{lemma}
+\begin{proof}
+Fix a ball of radius $\rho>0$ contained in $K$, centered at $o$. A tetrahedron enclosing this ball and having a vertex $x$ contains a cone of height $|x-o|$ and base a disk of radius $\rho$. Its volume is at least $\pi\rho^2|x-o|/3$. Thus the vertices of a minimizing sequence are bounded, and compactness gives a limiting enclosing tetrahedron, nondegenerate since it contains the ball.
+
+Let $y_i$ be the barycentric coordinates of a minimum enclosure. If the centroid of its facet $y_i=0$ were not in $K$, strict separation would give an affine functional $\sum_j d_jy_j$ nonpositive on $K$, with $\sum_{j\ne i}d_j>0$. Replace $y_i\ge0$ by $y_i\ge\epsilon\sum_{j\ne i}d_jy_j$, keeping the other three inequalities. For small positive $\epsilon$, this still encloses $K$: the right-hand side on $K$ is at most $-\epsilon d_i y_i\le y_i$. In coordinates $y_j$ for $j\ne i$ its volume is divided by $\prod_{j\ne i}(1+\epsilon d_j)>1$, a contradiction. An affine map carries the four centroids to the indicated $v_i$; the original vertices then become $-3v_i$. The rest follows by direct calculation.
+\end{proof}
+
+Write $U_i=-2v_i$ for the outward area vectors of $P$. They obey
+\begin{equation}\label{eq:U}
+ \sum_i U_i=0,\qquad |\det(U_i,U_j,U_k)|=32=\tfrac92|P|^2,
+ \qquad U_i\cdot x=2-8z_i(x).
+\end{equation}
+For a compact convex set $A$ let $h_A(u)=\max_{x\in A}u\cdot x$. We use the standard symmetric mixed volume $V(A,B,C)$, normalized by $V(A,A,A)=|A|$. It is monotone in each argument, continuous under Hausdorff convergence, and invariant under translations of individual arguments. For polytopes $A,B$ the mixed area measure $S(A,B,\cdot)$ is a finite nonnegative measure whose atom at $u$ is the planar mixed area of the support faces $F(A,u)$ and $F(B,u)$, with support faces translated into the plane perpendicular to $u$. In particular,
+\begin{equation}\label{eq:MV}
+ V(C,A,B)=\frac13\int h_C(u)\,dS(A,B,u),\qquad \int u\,dS(A,B,u)=0.
+\end{equation}
+These facts follow from polarization of the surface-area measure and the usual first-variation formula; see \cite[Ch.~5]{Schneider}. The balance identity follows also by translation invariance of $V(C,A,B)$. Lower-dimensional sets are allowed by continuity.
+
+In the normalization of Lemma~\ref{lem:norm}, set
+\begin{equation}\label{eq:depths}
+ a_i=-\min_K z_i\ge0,\quad z_i(c_i)=-a_i,\quad \xi_{ij}=z_j(c_i)\ (i\ne j),
+ \qquad L=1+\sum_i a_i,\qquad r=|K|/|P|.
+\end{equation}
+A contact $c_i$ exists by compactness. The opposite enclosure $\{z_i\ge-a_i\}$ has volume $L^3|P|$ because $(z_i+a_i)/L$ are its barycentric coordinates. Hence $L\ge3$. From \eqref{eq:MV}, using the four facets of $P$,
+\begin{equation}\label{eq:L}
+ V(P,P,K)=\tfrac13\sum_i h_K(U_i)=|P|L,\qquad 3\le L\le r,\qquad m(K)/|K|=27/r.
+\end{equation}
+Also $-a_j\le\xi_{ij}\le1$ and $\sum_{j\ne i}\xi_{ij}=1+a_i$.
+
+\section{Arc sums and corner competitors}
+This section rederives the needed mixed-area tool of \cite{MA}, so that the present proof is independent of that report's finite certificate.
+
+\begin{lemma}[Four balanced normals]\label{lem:normals}
+Suppose $w_0+w_1+w_2+w_3=0$ and $D=|\det(w_1,w_2,w_3)|>0$. The tetrahedron defined by $w_i\cdot x\le h_K(w_i)$ contains $K$ and has volume $H^3/(6D)$, where $H=\sum_i h_K(w_i)>0$.
+\end{lemma}
+\begin{proof}
+In coordinates $t_j=h_K(w_j)-w_j\cdot x$ for $j=1,2,3$, the constraints are $t_j\ge0$ and $t_1+t_2+t_3\le H$, with absolute Jacobian $D$. Since $K$ has nonempty interior, $H>0$.
+\end{proof}
+
+\begin{lemma}[Mixed-area competitor]\label{lem:competitor}
+Partition the atoms of $S(A,B,\cdot)$ into four groups, and let $w_i$ be the vector sum $\int u\,dS(A,B,u)$ within group $i$. If $D=|\det(w_1,w_2,w_3)|>0$, then
+\[m(K)\le \frac92\frac{V(K,A,B)^3}{D}.\]
+\end{lemma}
+\begin{proof}
+By balance, the $w_i$ sum to zero. Sublinearity gives $\sum_i h_K(w_i)\le\int h_K\,dS(A,B)=3V(K,A,B)$, and Lemma~\ref{lem:normals} yields the inequality.
+\end{proof}
+
+For distinct $i,j$, let $\mathcal A_{ij}$ be the open spherical arc from $U_i/|U_i|$ to $U_j/|U_j|$ along positive combinations of $U_i,U_j$. It consists of the directions exposing the edge of $P$ complementary to $i,j$. The six arcs and the four endpoint rays are the normal $1$-skeleton of $P$. Outside the skeleton, the support face of $P$ is a singleton, whose mixed planar area with any face vanishes. This is the localization used in \cite{NS}.
+
+\begin{lemma}[Vector sums along arcs]\label{lem:arc}
+Let $Q$ be a polytope and suppose that $q_i,q_j$ are the unique minimizers on $Q$ of $z_i,z_j$, respectively. Then
+\begin{equation}\label{eq:arc}
+ \int_{\mathcal A_{ij}}u\,dS(P,Q,u)
+ = (z_j(q_i)-z_j(q_j))U_i+(z_i(q_j)-z_i(q_i))U_j.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $e$ be an oriented vector along the edge of $P$ complementary to $i,j$. Project $Q$ along $e$ into the two-dimensional affine coordinate space $(z_i,z_j)$. The direction on the arc sweeps the minimizers of $z_i+t z_j$ from $t=0$ to $t=\infty$. The projected minimizers change along the lower convex chain from the projection of $q_i$ to that of $q_j$. At a jump from $p$ to $p'$ the change obeys $z_i(p')\ge z_i(p)$ and $z_j(p')\le z_j(p)$; this follows by adding the optimality inequalities at two increasing values of $t$. The support-face width in the direction perpendicular to $e$ within the supporting plane at the jump is the transverse length of $p'-p$. The mixed planar area of this face and the edge is one half the product of that width and $|e|$, by computing the first-order area of the face plus a multiple of the segment. Thus the mixed-area vector at the jump equals the outward choice of $\pm\tfrac12 e\times(p'-p)$.
+
+The linear map $d\mapsto\tfrac12 e\times d$ annihilates the complementary edge direction. Evaluation on the differences from a complementary vertex to $v_i$ and to $v_j$ shows that, up to a common sign, it equals
+\[ d\longmapsto -(\nabla z_j\cdot d)U_i+(\nabla z_i\cdot d)U_j.\]
+Indeed the cross products are the area vectors of the two triangular facets, with opposite orientation relative to the edge. The outward sign is the one displayed, since both coefficients are nonnegative along the lower chain. This establishes the atom formula even when the supporting face projects to a segment but has higher dimension. A projected singleton contributes zero. Summing the coordinate increments telescopes, giving \eqref{eq:arc}; uniqueness ensures the two chain endpoints are the prescribed projections.
+\end{proof}
+
+\begin{theorem}[Corner inequality]\label{thm:corner}
+Choose three distinct roles $i,j,k$ and points $q_i,q_j,q_k\in K$. For distinct $x,y$ among these roles define $G_{xy}=z_y(q_x)-z_y(q_y)$. If all six $G_{xy}\ge0$, then
+\begin{equation}\label{eq:corner}
+ r^3\ge27\,T,\qquad T=G_{ij}G_{jk}G_{ki}+G_{ik}G_{kj}G_{ji}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The assertion is trivial for $T=0$. For strictly positive $G_{xy}$ put $Q=\conv(q_i,q_j,q_k)$. Then $q_x$ is the unique minimizer of $z_x$ on $Q$ for each role. Use three separate groups $\mathcal A_{ij},\mathcal A_{jk},\mathcal A_{ki}$ and a fourth group consisting of the remaining atoms of $S(P,Q,\cdot)$. By \eqref{eq:arc}, the first three vector sums are $G_{ij}U_i+G_{ji}U_j$, $G_{jk}U_j+G_{kj}U_k$, $G_{ki}U_k+G_{ik}U_i$. Their determinant in the basis $U_i,U_j,U_k$ has absolute value $T$. Hence Lemma~\ref{lem:competitor} and \eqref{eq:U} give
+\[ m(K)\le \frac{V(K,P,Q)^3}{|P|^2 T}.\]
+If some $G_{xy}=0$, perturb $q_x$ to $q_x+\epsilon(v_m-v_x)$ where $m$ is the omitted role. This increases each $G_{xy}$ by $\epsilon$. The perturbed $Q$ need not be contained in $K$, but the preceding inequality uses $V(K,P,Q)$ and does not require containment. Pass to the limit, then apply $V(K,P,Q)\le |K|$ to the original $Q\subset K$ and $P\subset K$. With $m(K)=27|P|$, \eqref{eq:corner} follows.
+\end{proof}
+
+\begin{corollary}[One-contact restrictions]\label{cor:one}
+For every opposite contact $c_i$ and every $j\ne i$,
+\begin{equation}\label{eq:one}
+ \xi_{ij}\le \min\left(1,\frac{r^3}{27(1+a_i)}\right),\qquad (1+a_i)^2\le\frac{r^3}{9}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+For $\xi_{ij}\le0$ the first bound is automatic. Otherwise choose a third role $k$ with $z_k(c_i)\ge0$, possible because the two remaining coordinates sum to $1+a_i-\xi_{ij}\ge0$. In Theorem~\ref{thm:corner} take $q_i=c_i,q_j=v_k,q_k=v_i$. All $G$ are nonnegative and $T=(1+a_i)\xi_{ij}$, yielding the first bound. Sum the bound $\xi_{ij}\le r^3/[27(1+a_i)]$ over all $j\ne i$ and use the row sum to get the second.
+\end{proof}
+
+\section{A normal-skeleton support-deficit inequality}\label{sec:deficit}
+The central new geometric estimate uses the normal-skeleton of \cite{NS} and the vector-sum identity underlying \cite{MA}, but applies them to a difference of mixed volumes. It can be used with an arbitrary subset of available opposite contacts, rather than requiring all four contacts as free variables.
+
+\begin{theorem}[Support-deficit sum]\label{thm:gap}
+In minimum-enclosure position, for each unordered pair $i,j$ put
+\[
+ g_{ij}=\xi_{ij}+a_j\ge0,\qquad
+ M_{ij}=\max_{x\in K}\bigl[-g_{ij}z_i(x)-g_{ji}z_j(x)\bigr]\ge0.
+\]
+Then
+\begin{equation}\label{eq:gap}
+ \boxed{r\ge L+\sum_{0\le i<j\le3}M_{ij}.}
+\end{equation}
+More generally, the inequality with the sum restricted to any selection of pairs holds using only the contacts at the endpoints of those pairs. In particular,
+\begin{equation}\label{eq:pairgap}
+ r\ge L+\sum_{i<j}\max(0,a_i a_j-\xi_{ij}\xi_{ji}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+First take a polytope $Q$ with unique minimizers $q_i,q_j$ for the selected roles. Define the nonnegative support deficit $d(u)=h_K(u)-h_P(u)$ (nonnegative since $P\subset K$). On each closed normal cone generated by $U_i,U_j$, $h_P$ is linear, with $h_P(\alpha U_i+\beta U_j)=2(\alpha+\beta)$ for $\alpha,\beta\ge0$. Consequently for any measure restricted to the open arc, sublinearity of $h_K$ and linearity of $h_P$ yield
+\begin{equation}\label{eq:jensen}
+ \int_{\mathcal A_{ij}} d(u)\,dS(P,Q,u)\ \ge\ d\left(\int_{\mathcal A_{ij}} u\,dS(P,Q,u)\right).
+\end{equation}
+The left sides sum over disjoint arcs, and every omitted contribution to $\int d\,dS(P,Q)$ is nonnegative. By \eqref{eq:MV},
+\begin{equation}\label{eq:diff}
+ V(K,P,Q)-V(P,P,Q)\ge \frac13\sum_{i<j}d\bigl(W_{ij}(Q)\bigr),
+\end{equation}
+where $W_{ij}(Q)$ is the vector in \eqref{eq:arc}, and the sum is over the selected pairs only.
+
+To apply this to $K$ itself, choose polytopes $Q_n\subset K$ tending to $K$ in Hausdorff distance, containing $P$ and the chosen contacts. For each selected role $i$, add to the generating points of $Q_n$ the point $c_i+\epsilon(v_{i+1\bmod4}-v_i)$. Its $i$-th coordinate decreases by $\epsilon$ and no other added point decreases that coordinate. Thus it is the unique minimizer of $z_i$ on the perturbed polytope. Apply \eqref{eq:diff} and pass first to $\epsilon\downarrow0$, then $n\to\infty$, using mixed-volume continuity and the explicit formula \eqref{eq:arc}. This avoids assuming uniqueness of any actual contact or making an invalid assignment of endpoint atoms. In the limit $W_{ij}=g_{ij}U_i+g_{ji}U_j$. By \eqref{eq:U} and the linear support of $P$ on the cone,
+\[
+ d(W_{ij})=8\max_{x\in K}(-g_{ij}z_i(x)-g_{ji}z_j(x))=8M_{ij}.
+\]
+The two complementary vertices of $P$ show $M_{ij}\ge0$. Now $V(K,P,K)\le |K|$, $V(P,P,K)=L|P|$, and $3|P|=8$. Divide \eqref{eq:diff} by $|P|$ to obtain \eqref{eq:gap}. Substituting $x=c_i$ into $M_{ij}$ gives
+\[g_{ij}a_i-g_{ji}\xi_{ij}=a_i a_j-\xi_{ij}\xi_{ji},\]
+so \eqref{eq:pairgap} follows.
+\end{proof}
+
+\begin{remark}[Why the gap is complementary]
+The corner theorem controls a determinant (a cubic in contact coordinates), whereas Theorem~\ref{thm:gap} controls additive support deficits (quadratic in contact coordinates). A pair whose cross-coordinates are both small can create a significant positive deficit even when some admissible corner determinants are small. Conversely, when the deficits all vanish, the corner test can still exclude the configuration. For the symmetric four-contact array $a_i=\xi_{ij}=1/2$, the pair-product deficits are zero; three contact roles give $T=2$. The two mechanisms do not simply reproduce the same inequality.
+\end{remark}
+
+\section{A strengthened nine-dimensional reduction}\label{sec:reduction}
+Fix $R=\Rtarget$ and $\tau=R^3/27=\Ttarget$. Suppose for contradiction that some normalized $K$ has $r<R$. Relabel so that $a_0\ge a_1\ge a_2\ge a_3\ge0$ and write $s=a_0+a_1+a_2$. The fourth contact will not be needed. From \eqref{eq:L},
+\begin{equation}\label{eq:depthconstraints}
+ s\ge\tfrac32,\quad s+a_2\ge2,\quad s\le R-1,\qquad
+ 0\le a_3\le \min(a_2,R-1-s).
+\end{equation}
+The first follows from the largest three depths accounting for at least three quarters of the total; the second follows from $a_3\le a_2$ and $\sum_i a_i\ge2$. In contrast to \cite{MA}, we keep both the second inequality and the upper bound on $a_3$ in the eliminated coordinate. In the contradiction argument we safely weaken the strict inequalities to closed bounds except at the final exclusion tests.
+
+From Corollary~\ref{cor:one} define $u_i=\min(1,\tau/(1+a_i))$. Then
+\begin{align}
+ 0\le a_i<1,\qquad &-a_j\le\xi_{ij}\le u_i\quad(j\le2,\ j\ne i),\label{eq:explicit}\\
+ \max(-a_2,s-(R-1))\le&\ \xi_{i3}\le u_i,\label{eq:derived}\\
+ \xi_{ij}\ge1+a_i-2u_i\ (j\ne i),\qquad &a_i\le3u_i-1,\qquad
+ \xi_{i3}=1+a_i-\sum_{\substack{j\le2\\j\ne i}}\xi_{ij}.\label{eq:rows}
+\end{align}
+Indeed $a_i<1$ follows from $(1+a_i)^2\le3\tau<4$, and the other inequalities follow from the first part of Corollary~\ref{cor:one}, the bound on $a_3$, and the row sum. The search variables are precisely $a_0,a_1,a_2$ and the six $\xi_{ij}$ with $i,j\le2$, $i\ne j$. They lie in the root box $[0,1]^3\times[-1,1]^6$. The remaining three coordinates $\xi_{i3}$ are derived using \eqref{eq:rows}. The following finite proposition uses closed boxes containing real points, not just rational arrays.
+
+\begin{proposition}[Finite exclusion statement]\label{prop:finite}
+Let $a_0,a_1,a_2$ and $\xi_{ij}$ ($i\le2,j\ne i$) be real numbers satisfying \eqref{eq:depthconstraints}--\eqref{eq:rows} with the fourth depth eliminated, and with $a_0\ge a_1\ge a_2\ge0$. Put $z(c_i)=(-a_i,\xi_{i\cdot})$ (the entry $-a_i$ occurs at position $i$) and $z(v_i)=e_i$. At least one of the following alternatives holds:
+\begin{enumerate}
+\item A triple of roles and candidate points as defined below has all six $G_{xy}\ge0$ and $T\ge\tau$.
+\item $\displaystyle \max(3,1+s)+\sum_{0\le i<j\le2}D_{ij}\ge R$, where
+\begin{equation}\label{eq:Dij}
+ D_{ij}=\max\Bigl(0,\ a_i a_j-\xi_{ij}\xi_{ji},\ \max_{k\le2}[-g_{ij}z_i(c_k)-g_{ji}z_j(c_k)]\Bigr).
+\end{equation}
+\end{enumerate}
+For role $x\le2$, the candidates are $c_x$, the three vertices $v_w$ with $w\ne x$, and points $(1-t)c_x+tv_w$ for $w\ne x$ and $t\in\{1/2,1/8,1/4,3/4\}$. For role $3$, use only the three vertices distinct from $v_3$. In a triple, at most one candidate may use an interpolation weight $t\ne1/2$. Thus the old candidate family of \cite{MA} is a subfamily.
+\end{proposition}
+The four sets of three roles, in increasing order within each triple, and the above choices give exactly $3241$ strategies: $784$ old ones and $2457$ with one new interpolation. Each candidate lies in the actual $K$ by convexity. By Theorem~\ref{thm:corner}, the first alternative contradicts $r<R$. By Theorem~\ref{thm:gap} and $L\ge\max(3,1+s)$, the second does as well. Thus Proposition~\ref{prop:finite} proves the upper endpoint of Theorem~\ref{thm:main}.
+
+\section{Exact real-box certificate}\label{sec:certificate}
+\subsection{Representation and contraction}
+All interval endpoints are integer multiples of $1/F$ for $F=2^{24}$. This is solely a representation of box endpoints; every interval represents a continuum of real numbers. A split at an integer midpoint replaces an interval by two closed intervals with union the original interval. Lower bounds are rounded downward, upper bounds upward. Thus the argument does not discretize the contact configurations.
+
+At every node the verifier makes four passes of the following sound interval contractions, in the specified order. Write $[l_i,h_i]$ for the depth intervals, and let $[l_{ij},h_{ij}]$ bound the explicit off-diagonal entries. All formulas in this paragraph are in real units; the code performs outward rounding in integer units.
+\begin{enumerate}
+\item Intersect with $a_i\ge0$ and $a_0\ge a_1\ge a_2$. Let $s_l=\sum l_i$, $s_h=\sum h_i$, and $C\ge R-1$ be the rounded-up cap. If $s_l>C$, $s_h<3/2$, or $s_h+h_2<2$, the box is empty. The inequality $a_0+a_1+2a_2\ge2$ bounds each depth from below by subtracting the upper bounds of the other terms and dividing by its coefficient (one or two), rounding down. The two inequalities $3/2\le s\le C$ give further linear interval bounds.
+\item For each row $i$ put $u=\min(1,\lceil F\tau/(1+l_i)\rceil/F)$, using the current lower depth. Replace $h_i$ by at most $3u-1$, and intersect each explicit $\xi_{ij}$ with $[-h_j,u]$ and $[1+l_i-2u,\infty)$.
+\item From \eqref{eq:derived}--\eqref{eq:rows}, a lower bound for $\xi_{i3}$ is $b=\max(-h_2,s_l-C,1+l_i-2u)$. The sum of the two explicit entries is therefore between $1+l_i-u$ and $1+h_i-b$. Subtract the other entry's interval endpoint to tighten each interval in turn. Conversely the row sum bounds $a_i$ from the sum of the two explicit entries and $[b,u]$ for the third. The algorithm uses sequential updates; an earlier (weaker) bound remains sound when subsequent bounds have been tightened.
+\item After the passes, construct an interval for each derived entry $\xi_{i3}$ by using the row sum, the lower bound $\max(-h_2,s_l-C)$ with the final $s_l$, and the upper bound $u$. The diagonal entries are $[-h_i,-l_i]$. Any reversed interval certifies infeasibility.
+\end{enumerate}
+The exact implementation uses integer arithmetic even for the rounded reciprocal in step~2. In particular, division by two when tightening a lower depth in step~1 is rounded \emph{down}, not up; otherwise a real feasible point lying between two endpoint-grid values could be erroneously lost. Using earlier sums and later endpoints in the code only weakens the corresponding linear bounds. Each contraction is a consequence of the necessary constraints, so an empty contracted box contains no feasible point of the original box.
+
+\subsection{Leaf predicates}
+A certificate is a preorder traversal of a finite full binary tree. Tokens $0$ through $8$ prescribe a split in the corresponding variable after contraction. Token $60000$ claims that contraction has proved the box empty; token $60001$ claims a gap exclusion; a token $1000+k$ claims corner exclusion by the $k$th strategy. The verifier rejects any other token or malformed tree. It checks the following predicates on each leaf.
+
+\paragraph{Gap exclusion.} For each pair $i,j\le2$, the verifier encloses $g_{ij}$ by
+\[ [\max(0,l_{ij}+l_j),h_{ij}+h_j]\]
+and analogously for $g_{ji}$. A reversed interval certifies infeasibility. The interval lower bound of $a_i a_j-\xi_{ij}\xi_{ji}$ is obtained as $l_i l_j$ minus the maximum of the four endpoint products of the two off-diagonal intervals. For the term $-g_{ij}z_i(c_k)$, let $z$ be the upper endpoint of the coordinate interval and $[g_l,g_h]$ the nonnegative interval for $g_{ij}$. A lower bound is $-zg_h$ if $z\ge0$ and $-zg_l$ otherwise. Summing two such lower bounds bounds each linear support expression in \eqref{eq:Dij}. Taking the maximum of these bounds and zero yields a lower bound $d_{ij}$ for $D_{ij}$. The leaf is accepted only when
+\[\max(3,1+s_l)+d_{01}+d_{02}+d_{12}\ge R.\]
+All products are exact integers after multiplication by $F^2$; the final comparison cross-multiplies by the denominator of $R$.
+
+\paragraph{Corner exclusion.} The verifier reconstructs the named candidate triple. Since all interpolation weights have denominator dividing $8$, every point-coordinate interval is represented with denominator $8F$. Each $G_{xy}$ is bounded below by subtracting the upper endpoint of the corresponding diagonal coordinate from the lower endpoint of the off-diagonal coordinate. If any lower bound is negative, the strategy is rejected. Otherwise the two cubic products of lower bounds yield an exact lower bound for $T$. Write $R=n/d$; if the integer cubic sum is $J$, the precise test is
+\[27d^3 J\ge n^3(8F)^3.\]
+This proves $T\ge R^3/27$ for every real point in the leaf. It is important that all six nonnegativity checks are made, even when one of the products vanishes.
+
+\subsection{Verification result and scope}
+The included binary certificate is independent of the input reports' certificate. The new search uses exact fixed-point arithmetic and heuristically chooses a split that improves the weakest child bound among a small collection of promising strategies. Neither this selection rule nor exhaustive strategy scans need be trusted: the separate Python verifier only checks the named leaf strategies and the complete tree. With $R=\Rtarget$, the recorded verification is
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+Quantity & Count\\\midrule
+Internal nodes & \SplitCount\\
+Empty leaves & \EmptyCount\\
+Gap leaves & \GapCount\\
+Corner leaves & \CornerCount\\
+Total leaves & \LeafCount\\
+Maximum depth & \MaxDepth\\\bottomrule
+\end{tabular}
+\end{center}
+The root box contains every configuration satisfying the necessary conditions. At each split the two child boxes cover the feasible portion of the parent. The checker verifies every leaf by one of the sound predicates and consumes all tokens, with no missing or extraneous branch. Thus induction over the tree proves Proposition~\ref{prop:finite}. This is an exact computer-assisted proof, not a formalization in a proof assistant; the geometric lemmas and soundness of the elementary interval rules are established in the text rather than machine-checked.
+
+The certificate for $R=103/32$ was also independently checked (468117 nodes, 234059 leaves). As exploratory searches, $R=105/32$ was stopped at the preset limit of ten million nodes and $R=33/10$ encountered an unresolved box at the maximum allowed depth. These are not counterexamples to the geometric conjecture, nor do they prove failure of the underlying finite statement. They establish no higher lower bound for $r$. No incomplete tree is included as a certificate.
+
+\section{The lower endpoint and completion of the proof}
+For completeness we reproduce the sharp cube argument from the supplied reports (see also \cite{Lassak}). Affine invariance reduces parallelepipeds to $C=[0,1]^3$. The tetrahedron $x_i\ge0,\sum_i x_i\le3$ encloses $C$ and has volume $9/2$. Conversely, any enclosing tetrahedron has outward normals scaled to sum to zero (use outward area vectors). Moving its facets inward to support $C$ does not enlarge it. With $H=\sum_g h_C(w_g)$ and $D=|\det(w_1,w_2,w_3)|$, Lemma~\ref{lem:normals} gives volume $H^3/(6D)$. For each coordinate column $j$ of the $4\times3$ normal matrix, let $s_j$ be half its $\ell_1$ norm; then $H=\sum_j s_j$ since $h_C(w)=\sum_j(w_j)_+$. Each zero-sum column divided by $s_j$ is a convex combination of root vectors $e_p-e_q$ (if a column vanishes, the determinant vanishes). Any three such columns with the fourth row deleted have determinant $0$ or $\pm1$: the associated graph either has dependent edges or is a tree, and leaf elimination gives $\pm1$. By multilinearity, $D\le s_1s_2s_3\le(H/3)^3$. Thus every enclosing tetrahedron has volume at least $27/6=9/2$. This proves $v_*\ge9/2$.
+
+The contradiction following Proposition~\ref{prop:finite} gives $r\ge\Rtarget$ and hence $m(K)/|K|=27/r\le\UB$. Together with the cube calculation this proves Theorem~\ref{thm:main}.
+
+\section{Further directions and limitations}
+The support-deficit argument permits refinements beyond the implementation here. The full six-arc inequality includes the three omitted arcs; retaining $c_3$ in only the difficult boxes could yield stronger estimates without a uniform twelve-dimensional search. The integrand estimate \eqref{eq:jensen} also remains valid on subarcs, with vector sums expressed by intermediate supporting contacts rather than the two endpoints. Those contacts encode the normal-skeleton width data used by \cite{NS}. A stronger certificate could introduce such contacts locally or use a piecewise support lower bound for them. Finally, one could optimize corner interpolation weights analytically rather than using a finite list. These are proposals for subsequent work, not established bounds.
+
+The supplied report \cite{MA} suggests significantly stronger constants from unrestricted mixed-area partitions. The present proof does not establish those conjectures. The upper endpoint proved here concerns all convex bodies and is strictly below both supplied endpoints, but it remains far from the conjectured $9/2$. The fixed search limit and the omitted fourth contact are methodological restrictions, not geometric obstructions. The numerical search failures above do not identify an extremizing convex body.
+
+\paragraph{Reproduction.} The archive includes this \LaTeX\ source, the compiled PDF, the rational constants file, the compressed binary certificate, the exact Python verifier, its recorded output, and the C++ search program. The verifier uses only the Python standard library. Run \texttt{python3 verify.py certificate.bin.xz} without the \texttt{-O} option. See the accompanying README for the search invocation and checksums. No pre-existing certificate from either supplied report is necessary.
+
+\begin{thebibliography}{9}
+\bibitem{MA} \emph{Competitor Tetrahedra from Mixed Area Measures: A Universal Three-Dimensional Tetrahedral Enclosure Bound Below 8.48}. Supplied research report, 10 December 2026; archive \texttt{tetrahedral\_mixed\_area\_competitors(1).zip}. Main bound $144/17$; corner inequality and arc-sum method.
+\bibitem{NS} \emph{Normal-Skeleton Localization and Linearized Four-Star Averaging}. Supplied research report, 10 December 2026; archive \texttt{tetrahedral\_normal\_skeleton(1).zip}. Main bound $5625/643$; localization and star estimates.
+\bibitem{GMP} D. Galicer, M. Merzbacher, and D. Pinasco, The minimal volume of simplices containing a convex body, \emph{J. Geom. Anal.} 29 (2019), 717--732. \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246}.
+\bibitem{Chakerian} G. D. Chakerian, Minimum area of circumscribed polygons, \emph{Elem. Math.} 28 (1973), 108--111. \href{https://doi.org/10.5169/seals-29458}{doi:10.5169/seals-29458}.
+\bibitem{Kanazawa} A. Kanazawa, On the minimal volume of simplices enclosing a convex body, \emph{Arch. Math.} 102 (2014), 489--492. \href{https://doi.org/10.1007/s00013-014-0616-6}{doi:10.1007/s00013-014-0616-6}.
+\bibitem{Lassak} M. Lassak, Parallelotopes of maximum volume in a simplex, \emph{Discrete Comput. Geom.} 21 (1999), 449--462. \href{https://doi.org/10.1007/PL00009432}{doi:10.1007/PL00009432}.
+\bibitem{Schneider} R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014, Chapter 5.
+\end{thebibliography}
+\end{document}

@@ -20,4 +20,4 @@ These reports trace proposed reductions to primitive recursive arithmetic and it
 
 ## Related topics
 
-[Discrete logarithms](../complexity-theory/discrete-logarithms/README.md) · [Lerch zeros and polylogarithms](../analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](../analysis/q-series/README.md)
+[Discrete logarithms](../complexity-theory/discrete-logarithms/README.md) · [Lerch zeros and polylogarithms](../analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](../analysis/q-series/README.md) · [Computational number theory and lattice algorithms](../complexity-theory/computational-number-theory/README.md) · [Diophantine encodings of computation](../logic-and-algebra/diophantine-computability/README.md)

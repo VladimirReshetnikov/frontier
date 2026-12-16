@@ -15,4 +15,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Minimum-volume enclosing tetrahedra](../tetrahedra/README.md) · [Set theory, computability and linear orders](../../logic-and-algebra/foundations/README.md)
+[Minimum-volume enclosing tetrahedra](../tetrahedra/README.md) · [Set theory, computability and linear orders](../../logic-and-algebra/foundations/README.md) · [Maps, paths and planar dust](../maps-and-paths/README.md)

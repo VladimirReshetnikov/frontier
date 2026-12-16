@@ -8,6 +8,6 @@ Examines how distinct knots and links made from round wire can share exterior de
 
 ## Nearby studies
 
-[Wires with prescribed X-ray directions](../Prescribed_Xray_Directions/README.md)
+[The indistinguishable knots theorem](../indistinguishable_knots/README.md) · [Wires with prescribed X-ray directions](../Prescribed_Xray_Directions/README.md)
 
 Original archive `indistinguishable_wires.zip` · [Archive registry](../../../REGISTRY.md)

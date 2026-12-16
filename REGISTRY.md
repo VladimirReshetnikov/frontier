@@ -2,17 +2,19 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-Each row represents one original ZIP. Search for its exact filename, a research term or a report title. The study link opens the package guide. Topic headings open reading lists with links to the papers.
+Each row represents one original ZIP or standalone PDF. Search for its exact filename, a research term or a report title. The study link opens the package guide. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the original Windows file modification time, captured before extraction. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
 A file timestamp can differ from the writing date. Reading notes distinguish documented continuations from parallel studies. The two versions of *Four sections of a convex body*, for instance, are separate entries under [enclosing tetrahedra](geometry/tetrahedra/README.md).
 
+Standalone PDF entries link to both the original export and a reconstructed TeX source. The file count in the TSV is one for these entries. ZIP counts cover the original extracted members. The initial snapshot stores originals at its root. Later batches keep their originals under `incoming/` in the recorded Git tag.
+
 ## [Complexity theory and algorithms](complexity-theory/README.md)
 
 ### [Boolean and arithmetic circuits](complexity-theory/circuits/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-14 13:58:45.6362006-08:00 | `boolean_arithmetic_network_coding.zip` | [Boolean arithmetic and undirected network coding](complexity-theory/circuits/boolean_arithmetic_network_coding/README.md) |
 | 2026-12-14 15:05:46.2496213-08:00 | `box_circuits.zip` | [Box sums on multidimensional grids](complexity-theory/circuits/box_circuits/README.md) |
@@ -22,7 +24,7 @@ A file timestamp can differ from the writing date. Reading notes distinguish doc
 
 ### [Tensors, matrices and data movement](complexity-theory/tensors/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-13 16:15:48.5042124-08:00 | `local_bilinear.zip` | [Bilinear transforms with local constraints](complexity-theory/tensors/local_bilinear/README.md) |
 | 2026-12-13 16:18:42.3601482-08:00 | `singular_tensor_transforms.zip` | [Circuit complexity of singular tensor transforms](complexity-theory/tensors/singular_tensor_transforms/README.md) |
@@ -35,7 +37,7 @@ A file timestamp can differ from the writing date. Reading notes distinguish doc
 
 The Bruhat FFT package includes the earlier finite group FFT as a reference. Read the solvable-group result first, then the extensions to other composition factors.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-13 16:15:10.6392733-08:00 | `summary_complexity.zip` | [Precomputed summaries for grouped Fourier transforms](complexity-theory/fourier-algorithms/summary_complexity/README.md) |
 | 2026-12-14 17:00:45.3462917-08:00 | `fourier_depth.zip` | [Logarithmic-depth Fourier circuits over arbitrary fields](complexity-theory/fourier-algorithms/fourier_depth/README.md) |
@@ -47,7 +49,7 @@ The Bruhat FFT package includes the earlier finite group FFT as a reference. Rea
 
 The four December 14 SAT archives arrived within six minutes. Compare cyclic cores with cycle surplus for incidence graphs. The per-literal and parity-test papers take different approaches to the bounds.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-13 14:55:23.2312176-08:00 | `sparse_outputs.zip` | [Hitting Set and sparse Max-SAT outputs](complexity-theory/sat/sparse_outputs/README.md) |
 | 2026-12-13 16:16:43.9196348-08:00 | `layer_count.zip` | [Counting solutions of shallow circuits](complexity-theory/sat/layer_count/README.md) |
@@ -58,7 +60,7 @@ The four December 14 SAT archives arrived within six minutes. Compare cyclic cor
 
 ### [Projected counting and sampling](complexity-theory/projected-counting/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 17:58:47.0696725-08:00 | `perfect_projection.zip` | [Uniform sampling from projected solutions](complexity-theory/projected-counting/perfect_projection/README.md) |
 | 2026-12-13 16:18:04.4058932-08:00 | `fiber_spectra.zip` | [Projected counting through multiplicity spectra](complexity-theory/projected-counting/fiber_spectra/README.md) |
@@ -66,7 +68,7 @@ The four December 14 SAT archives arrived within six minutes. Compare cyclic cor
 
 ### [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 17:34:39.1075863-08:00 | `tour_spectra.zip` | [Distinct costs of Hamiltonian tours](complexity-theory/graph-algorithms/tour_spectra/README.md) |
 | 2026-12-12 17:59:47.3047676-08:00 | `long_paths.zip` | [Long paths, cycles and detours](complexity-theory/graph-algorithms/long_paths/README.md) |
@@ -80,7 +82,7 @@ The four December 14 SAT archives arrived within six minutes. Compare cyclic cor
 
 The December 5 sum-check notes are separate tests of the proposal. The hyphenated name uses a two-qubit example and the underscored name uses three qubits.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-05 13:39:49.5791565-08:00 | `unitarity-and-sumcheck.zip` | [Two-qubit test of sum-check derandomization](complexity-theory/models-and-reductions/unitarity-and-sumcheck/README.md) |
 | 2026-12-05 13:40:47.9554269-08:00 | `unitarity_and_sumcheck.zip` | [Three-qubit tests of sum-check recurrences](complexity-theory/models-and-reductions/unitarity_and_sumcheck/README.md) |
@@ -89,7 +91,7 @@ The December 5 sum-check notes are separate tests of the proposal. The hyphenate
 
 ### [Discrete logarithms](complexity-theory/discrete-logarithms/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-15 13:36:57.9316908-08:00 | `hexagon-source.zip` | [Discrete logarithms on elliptic curves](complexity-theory/discrete-logarithms/hexagon-source/README.md) |
 | 2026-12-15 13:41:11.5974981-08:00 | `binary-logarithms-source.zip` | [Discrete logarithms in binary fields](complexity-theory/discrete-logarithms/binary-logarithms/README.md) |
@@ -98,7 +100,7 @@ The December 5 sum-check notes are separate tests of the proposal. The hyphenate
 
 TideSeq describes itself as a follow-up to SliceJoin and includes its code for comparison. RankSort studies sorting a slice.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 17:31:56.8728601-08:00 | `ranksort.zip` | [Persistent sorting and range statistics](complexity-theory/persistent-sequences/ranksort/README.md) |
 | 2026-12-12 18:05:17.4127487-08:00 | `slicejoin.zip` | [SliceJoin and constant-time sequence cuts](complexity-theory/persistent-sequences/slicejoin/README.md) |
@@ -108,17 +110,24 @@ TideSeq describes itself as a follow-up to SliceJoin and includes its code for c
 
 The fast multiplication paper names the Cantor normal form study as Part I. The last package has a task index on page 2 covering both output bounds and indexed access.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 15:16:47.7295697-08:00 | `cnf_complexity.zip` | [Complexity of Cantor normal form arithmetic](complexity-theory/ordinal-arithmetic/cnf_complexity/README.md) |
 | 2026-12-12 15:51:49.8643944-08:00 | `ordinal_acceleration.zip` | [Fast multiplication and ordinal powers](complexity-theory/ordinal-arithmetic/ordinal_acceleration/README.md) |
 | 2026-12-12 16:34:21.6141659-08:00 | `ordinal_arithmetic.zip` | [Complexity of ordinal arithmetic below ε₀](complexity-theory/ordinal-arithmetic/ordinal_arithmetic/README.md) |
 
+### [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-12-15 18:48:55.4806472-08:00 | `post2026_algebraic_complexity_monograph.zip` | [Algebraic and number-theoretic complexity](complexity-theory/computational-number-theory/post2026_algebraic_complexity_monograph/README.md) |
+| 2026-12-15 18:52:00.0312182-08:00 | `exact_lattice_count.zip` | [Exact lattice counts via dual characters](complexity-theory/computational-number-theory/exact_lattice_count/README.md) |
+
 ## [Unknot recognition](unknot-recognition/README.md)
 
 The open-resolution paper cites the December 2 diagram compiler. The short-products paper then cites the open-resolution paper. The balanced-block paper develops a separate argument from ProveIt Report 39.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-02 09:49:06.1961201-08:00 | `unknot_balanced_blocks.zip` | [Balanced underpass blocks for unknot recognition](unknot-recognition/unknot_balanced_blocks/README.md) |
 | 2026-12-02 09:50:15.9157024-08:00 | `unknot_detection_2026-12-02.zip` | [Compiling knot diagrams into real equations](unknot-recognition/unknot_detection/README.md) |
@@ -131,7 +140,7 @@ The open-resolution paper cites the December 2 diagram compiler. The short-produ
 
 Start with digit changes. Five parallel studies develop local blocks, hierarchical digits, sparse complexity, sparse blocks and repeated factors. Weighted blocks and common denominators complete the eight source packages used by several later studies. The algebraic-bases paper surveys later results on partial quotients and edits.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 18:26:08.1450921-08:00 | `pi_digit_changes.zip` | [Digit changes and prediction in π](number-theory/pi-digits/pi_digit_changes/README.md) |
 | 2026-12-13 17:22:31.2988827-08:00 | `pi_local_blocks.zip` | [Local block complexity and multiples of π](number-theory/pi-digits/pi_local_blocks/README.md) |
@@ -150,7 +159,7 @@ Start with digit changes. Five parallel studies develop local blocks, hierarchic
 
 ### [Periods, transcendence and zeta values](number-theory/periods/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 10:25:35.2799738-08:00 | `zeta_relations.zip` | [Algebraic relations among Dedekind zeta values](number-theory/periods/zeta_relations/README.md) |
 | 2026-12-12 14:44:34.2443070-08:00 | `period_ring.zip` | [The reciprocal of π and ordinary periods](number-theory/periods/period_ring/README.md) |
@@ -164,7 +173,7 @@ Start with digit changes. Five parallel studies develop local blocks, hierarchic
 
 The two source reviews form a sequence. The December 14 review revisits nine tasks from December 13. The December 10 documents study three separate components in pairs, covering the twist, determinant and Landau continuation.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-10 16:14:04.3968234-08:00 | `effective_twist_ipra.zip` | [Uniform margins for auxiliary twists](number-theory/riemann-hypothesis/effective_twist_ipra/README.md) |
 | 2026-12-10 16:14:24.9346398-08:00 | `ipra_determinant_audit.zip` | [The selected-cutoff determinant inequality in iPRA](number-theory/riemann-hypothesis/ipra_determinant_audit/README.md) |
@@ -181,7 +190,7 @@ The two source reviews form a sequence. The December 14 review revisits nine tas
 
 The inversion paper uses the asymptotic expansion at zero. For the Fourier work, the lobe paper builds on the peaks paper and both studies of valleys.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-13 19:07:56.8858442-08:00 | `fabius_asymptotics.zip` | [Fabius asymptotics at zero](analysis/fabius-rvachev/fabius_asymptotics/README.md) |
 | 2026-12-13 20:33:42.5738705-08:00 | `fabius_exact.zip` | [Exact Fabius values and q-analogs](analysis/fabius-rvachev/fabius_exact/README.md) |
@@ -193,7 +202,7 @@ The inversion paper uses the asymptotic expansion at zero. For the Fourier work,
 
 ### [q-series, q-products and partitions](analysis/q-series/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-14 10:27:09.1952130-08:00 | `Gaussian_Coefficient_Calculus_II.zip` | [Gaussian coefficient calculus, volume II](analysis/q-series/Gaussian_Coefficient_Calculus_II/README.md) |
 | 2026-12-14 11:33:34.9408726-08:00 | `inverse_q_products.zip` | [Inverse branches of q-products](analysis/q-series/inverse_q_products/README.md) |
@@ -205,11 +214,30 @@ The inversion paper uses the asymptotic expansion at zero. For the Fourier work,
 
 ### [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-14 15:07:23.4105120-08:00 | `lerch_zeros.zip` | [Exceptional zeros of the Lerch transcendent](analysis/lerch-polylogarithms/lerch_zeros/README.md) |
 | 2026-12-14 18:11:10.8828877-08:00 | `polylogarithm_identities.zip` | [Gaussian harmonic sums and polylogarithm identities](analysis/lerch-polylogarithms/polylogarithm_identities/README.md) |
 | 2026-12-14 20:03:56.9666905-08:00 | `lerch_spectrum.zip` | [Asymptotics of Lerch zero collisions](analysis/lerch-polylogarithms/lerch_spectrum/README.md) |
+
+### [Infinite series and universal sampling](analysis/series-and-sampling/README.md)
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-24 17:32:12.8873565-08:00 | `Novel theorem request.pdf` | [The programmable shuffle theorem](analysis/series-and-sampling/programmable_shuffle/README.md) |
+| 2026-11-24 17:53:28.4555393-08:00 | `Novel counterintuitive theorem - Claude.pdf` | [A signal that every sampling rate can read as anything](analysis/series-and-sampling/universal_sampling/README.md) |
+| 2026-11-24 18:20:06.2676088-08:00 | `Algorithm Proof Harmonic Series Theorem.pdf` | [The Algorithm-Proof Harmonic Series Theorem](analysis/series-and-sampling/algorithm_proof_harmonic_series/README.md) |
+| 2026-11-24 18:21:24.3116983-08:00 | `Infinite Spreadsheet Theorem.pdf` | [The infinite spreadsheet paradox](analysis/series-and-sampling/infinite_spreadsheet/README.md) |
+
+### [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md)
+
+The two Stirling reports answer the same coefficient question. The longer treatment compares several representations. The shorter one focuses on Taylor coefficients and Lagrange inversion.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-25 15:15:04.6089510-08:00 | `Verify Integral Identities.pdf` | [Absolute integrals of products of sinc functions](analysis/special-function-identities/sinc_integrals/README.md) |
+| 2026-11-25 15:27:33.3607783-08:00 | `Alternative Stirling Coefficients.pdf` | [Alternative expressions for the Stirling coefficients](analysis/special-function-identities/stirling_coefficient_formulas/README.md) |
+| 2026-11-25 15:29:22.4396492-08:00 | `Alternative Stirling Coefficients (2).pdf` | [Alternative Stirling coefficients by coefficient extraction](analysis/special-function-identities/stirling_taylor_coefficients/README.md) |
 
 ## [Geometry and topology](geometry/README.md)
 
@@ -217,10 +245,68 @@ The inversion paper uses the asymptotic expansion at zero. For the Fourier work,
 
 After directed cuts (90/17), the December 12 and December 15 four-section papers give bounds of 1800/341 and 540/103 respectively. The margins paper uses the December 15 version. The cyclic edge-cone paper compares both refinements.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
+| 2026-12-10 14:18:17.0642747-08:00 | `tetrahedral_enclosure.zip` | [The universal enclosure problem and the cube conjecture](geometry/tetrahedra/tetrahedral_enclosure/README.md) |
 | 2026-12-10 14:18:51.4861287-08:00 | `circumscribed_tetrahedron.zip` | [Minimum-volume circumscribed tetrahedra](geometry/tetrahedra/circumscribed_tetrahedron/README.md) |
+| 2026-12-10 14:48:07.6258710-08:00 | `tetrahedral_enclosure_improved.zip` | [Quantitative facet contact and opposite simplices](geometry/tetrahedra/tetrahedral_enclosure_improved/README.md) |
+| 2026-12-10 14:52:48.1472593-08:00 | `tetrahedral_bound_improvement.zip` | [An explicit improvement below nine](geometry/tetrahedra/tetrahedral_bound_improvement/README.md) |
+| 2026-12-10 15:11:52.2855842-08:00 | `tetrahedral_directional_bound.zip` | [Directional stability from three facet tilts](geometry/tetrahedra/tetrahedral_directional_bound/README.md) |
 | 2026-12-10 15:18:59.2609710-08:00 | `tilted_star_enclosure.zip` | [Tilted star tetrahedra and support inequalities](geometry/tetrahedra/tilted_star_enclosure/README.md) |
+| 2026-12-10 15:20:06.2378767-08:00 | `tetrahedral_refinement.zip` | [Four families of tilted enclosures](geometry/tetrahedra/tetrahedral_refinement/README.md) |
+| 2026-12-10 15:48:32.5985101-08:00 | `tetrahedral_centroid_averaging.zip` | [Averaging near-minimal tetrahedra](geometry/tetrahedra/tetrahedral_centroid_averaging/README.md) |
+| 2026-12-10 15:51:45.5861818-08:00 | `tetrahedral_star_contacts.zip` | [Averaging near-minimal star contacts](geometry/tetrahedra/tetrahedral_star_contacts/README.md) |
+| 2026-12-10 16:43:45.0297750-08:00 | `tetrahedral_normal_skeleton.zip` | [Localization on the normal skeleton](geometry/tetrahedra/tetrahedral_normal_skeleton/README.md) |
+| 2026-12-10 18:03:11.7866296-08:00 | `tetrahedral_mixed_area_competitors.zip` | [Competitors from mixed area measures](geometry/tetrahedra/tetrahedral_mixed_area_competitors/README.md) |
+| 2026-12-10 18:27:05.9102619-08:00 | `tetrahedral_paired_excursions.zip` | [Paired excursions and star enclosures](geometry/tetrahedra/tetrahedral_paired_excursions/README.md) |
+| 2026-12-10 18:27:29.9084083-08:00 | `tetrahedral_support_deficits.zip` | [Mixed-area support deficits](geometry/tetrahedra/tetrahedral_support_deficits/README.md) |
+| 2026-12-10 18:48:58.5484702-08:00 | `tetrahedral_below_eight.zip` | [Contracted contacts and weighted corner sums](geometry/tetrahedra/tetrahedral_below_eight/README.md) |
+| 2026-12-10 18:49:08.2708986-08:00 | `tetrahedral_balanced_contacts.zip` | [Balanced contacts below eight](geometry/tetrahedra/tetrahedral_balanced_contacts/README.md) |
+| 2026-12-10 18:50:05.9505995-08:00 | `tetrahedral_weighted_cycles.zip` | [Weighted cycles of contacts](geometry/tetrahedra/tetrahedral_weighted_cycles/README.md) |
+| 2026-12-10 20:00:33.6906374-08:00 | `tetrahedral_contact_refinement.zip` | [A quantitative contact depth gap](geometry/tetrahedra/tetrahedral_contact_refinement/README.md) |
+| 2026-12-10 20:01:01.1194392-08:00 | `tetrahedral_complementary_pairs.zip` | [Complementary excursion splittings](geometry/tetrahedra/tetrahedral_complementary_pairs/README.md) |
+| 2026-12-10 20:42:32.2155987-08:00 | `tetrahedral_reflected_budget.zip` | [Mixed-volume budgets on reflected faces](geometry/tetrahedra/tetrahedral_reflected_budget/README.md) |
+| 2026-12-10 20:42:41.5983287-08:00 | `tetrahedral_retained_depth.zip` | [Retained depth and defect certificates](geometry/tetrahedra/tetrahedral_retained_depth/README.md) |
+| 2026-12-10 21:41:47.5642777-08:00 | `tetrahedral_tangent_transfer.zip` | [Tangent-plane surplus and certificate transfer](geometry/tetrahedra/tetrahedral_tangent_transfer/README.md) |
+| 2026-12-10 21:41:57.6549530-08:00 | `tetrahedral_support_compatibility.zip` | [Compatibility of supports and contacts](geometry/tetrahedra/tetrahedral_support_compatibility/README.md) |
+| 2026-12-10 21:47:50.3145504-08:00 | `tetrahedral_tangent_refinement.zip` | [Tangent support at a coordinate minimum](geometry/tetrahedra/tetrahedral_tangent_refinement/README.md) |
+| 2026-12-10 21:48:00.4566862-08:00 | `tetrahedral_support_coupling.zip` | [Support optimality and contact subdivision](geometry/tetrahedra/tetrahedral_support_coupling/README.md) |
+| 2026-12-11 10:37:16.2180914-08:00 | `tetrahedral_shifted_contacts.zip` | [Weighted tangents and shifted contacts](geometry/tetrahedra/tetrahedral_shifted_contacts/README.md) |
+| 2026-12-11 10:37:22.9861324-08:00 | `tetrahedral_reflected_contact_hulls.zip` | [Reflected contact hulls](geometry/tetrahedra/tetrahedral_reflected_contact_hulls/README.md) |
+| 2026-12-11 10:38:24.5444046-08:00 | `tetrahedral_tilted_support.zip` | [Tilted product supports and effective excursions](geometry/tetrahedra/tilted_support/README.md) |
+| 2026-12-11 11:19:16.9295334-08:00 | `tetrahedral_local_envelopes.zip` | [Local envelopes for tilted products](geometry/tetrahedra/tetrahedral_local_envelopes/README.md) |
+| 2026-12-11 11:19:25.4458615-08:00 | `tetrahedral_tilted_variance.zip` | [Joint tilted-support inequalities](geometry/tetrahedra/tetrahedral_tilted_variance/README.md) |
+| 2026-12-11 11:19:52.1579049-08:00 | `tetrahedral_tilted_variance(1).zip` | [Weighted tilted variance](geometry/tetrahedra/tetrahedral_tilted_variance_weighted/README.md) |
+| 2026-12-11 11:49:11.6469505-08:00 | `tetrahedral_asymmetric_contacts.zip` | [Asymmetric tilted contacts](geometry/tetrahedra/tetrahedral_asymmetric_contacts/README.md) |
+| 2026-12-11 11:49:50.3102380-08:00 | `tetrahedral_sharp_supports.zip` | [Quartic certificates for contact supports](geometry/tetrahedra/tetrahedral_sharp_supports/README.md) |
+| 2026-12-11 11:53:06.6921855-08:00 | `tetrahedral_depth_caps.zip` | [Supporting depths and tilted products](geometry/tetrahedra/tetrahedral_depth_caps/README.md) |
+| 2026-12-11 12:12:02.7872237-08:00 | `tetrahedral_convex_certificates.zip` | [Enriched convex contact certificates](geometry/tetrahedra/tetrahedral_convex_certificates/README.md) |
+| 2026-12-11 12:21:55.8295960-08:00 | `tetrahedral_coupled_depths.zip` | [Coupling the depth caps](geometry/tetrahedra/tetrahedral_coupled_depths/README.md) |
+| 2026-12-11 12:31:05.9167106-08:00 | `tetrahedral_depth_profiles.zip` | [Joint profiles of supporting depths](geometry/tetrahedra/tetrahedral_depth_profiles/README.md) |
+| 2026-12-11 12:59:22.4082879-08:00 | `tetrahedral_cubic_amplification.zip` | [Cubic contact amplification](geometry/tetrahedra/tetrahedral_cubic_amplification/README.md) |
+| 2026-12-11 13:14:32.9785240-08:00 | `tetrahedral_contact_floors.zip` | [Contact floors for supporting depths](geometry/tetrahedra/tetrahedral_contact_floors/README.md) |
+| 2026-12-11 14:13:09.1831906-08:00 | `tetrahedral_gap_products.zip` | [Joint products of barycentric gaps](geometry/tetrahedra/tetrahedral_gap_products/README.md) |
+| 2026-12-11 14:14:45.5451729-08:00 | `tetrahedral_two_depths.zip` | [The two largest supporting depths](geometry/tetrahedra/tetrahedral_two_depths/README.md) |
+| 2026-12-11 14:15:05.6021510-08:00 | `tetrahedral_mixed_budgets.zip` | [Mixed support budgets](geometry/tetrahedra/tetrahedral_mixed_budgets/README.md) |
+| 2026-12-11 15:12:05.9808973-08:00 | `tetrahedral_weighted_corners.zip` | [Weighted corners and second moments](geometry/tetrahedra/tetrahedral_weighted_corners/README.md) |
+| 2026-12-11 15:54:00.0310871-08:00 | `tetrahedral_matching_variance.zip` | [Variance of matching averages](geometry/tetrahedra/tetrahedral_matching_variance/README.md) |
+| 2026-12-11 16:37:56.0220850-08:00 | `tetrahedral_maximal_simplex.zip` | [Using a maximal inscribed simplex](geometry/tetrahedra/tetrahedral_maximal_simplex/README.md) |
+| 2026-12-11 17:31:18.4780236-08:00 | `tetrahedral_signed_edges.zip` | [Signed edge weights](geometry/tetrahedra/tetrahedral_signed_edges/README.md) |
+| 2026-12-11 18:45:01.6386194-08:00 | `tetrahedral_tangent_stars.zip` | [Tangent-weighted stars](geometry/tetrahedra/tetrahedral_tangent_stars/README.md) |
+| 2026-12-11 19:43:26.8017907-08:00 | `tetrahedral_shape.zip` | [Eliminating scale at fixed shape](geometry/tetrahedra/tetrahedral_shape/README.md) |
+| 2026-12-11 20:52:59.8557298-08:00 | `tetrahedral_stability.zip` | [Cube stability and cyclic symmetry](geometry/tetrahedra/tetrahedral_stability/README.md) |
+| 2026-12-11 21:59:58.7011993-08:00 | `tetrahedral_projections.zip` | [Bodies with a parallelogram projection](geometry/tetrahedra/tetrahedral_projections/README.md) |
+| 2026-12-11 22:39:24.5470418-08:00 | `tetrahedral_contact_planes.zip` | [Closing a tetrahedron with a contact plane](geometry/tetrahedra/tetrahedral_contact_planes/README.md) |
+| 2026-12-11 23:07:01.7320246-08:00 | `tetrahedral_reflections.zip` | [Reflections and a bound below six](geometry/tetrahedra/tetrahedral_reflections/README.md) |
+| 2026-12-12 07:59:09.1020561-08:00 | `tetrahedral_barriers.zip` | [Barriers to two enclosure methods](geometry/tetrahedra/tetrahedral_barriers/README.md) |
+| 2026-12-12 07:59:31.8209353-08:00 | `tetrahedral_tilts.zip` | [Tilting the contact planes](geometry/tetrahedra/tetrahedral_tilts/README.md) |
+| 2026-12-12 08:39:51.7814781-08:00 | `tetrahedral_areas.zip` | [Projected areas and mixed-volume increments](geometry/tetrahedra/tetrahedral_areas/README.md) |
+| 2026-12-12 09:26:07.1421317-08:00 | `tetrahedral_tilted_reflections.zip` | [Tilted reflected stars and mixed-volume ceilings](geometry/tetrahedra/tetrahedral_tilted_reflections/README.md) |
+| 2026-12-12 10:09:33.8779999-08:00 | `tetrahedral_endpoints.zip` | [Endpoint inequalities for projected supports](geometry/tetrahedra/tetrahedral_endpoints/README.md) |
+| 2026-12-12 11:15:15.8467805-08:00 | `tetrahedral_signed_projections.zip` | [Signed endpoint displacements](geometry/tetrahedra/tetrahedral_signed_projections/README.md) |
+| 2026-12-12 12:01:30.6423296-08:00 | `tetrahedral_adaptive_tilts.zip` | [Adaptive tilts and exposed faces](geometry/tetrahedra/tetrahedral_adaptive_tilts/README.md) |
+| 2026-12-12 12:02:01.5332555-08:00 | `tetrahedral_profiles.zip` | [Facet-centroid profiles and limits of star tests](geometry/tetrahedra/tetrahedral_profiles/README.md) |
+| 2026-12-12 12:45:04.3916057-08:00 | `tetrahedral_cycles.zip` | [Cycles of supporting planes](geometry/tetrahedra/tetrahedral_cycles/README.md) |
 | 2026-12-12 15:04:46.7847111-08:00 | `tetrahedral_cuts.zip` | [Directed cuts and tetrahedral contact heights](geometry/tetrahedra/tetrahedral_cuts/README.md) |
 | 2026-12-12 16:11:14.4791513-08:00 | `tetrahedral_four_sections.zip` | [Four sections of a convex body, December 12](geometry/tetrahedra/tetrahedral_four_sections_2026-12-12/README.md) |
 | 2026-12-15 12:35:13.7760006-08:00 | `tetrahedral_four_sections (1).zip` | [Four sections of a convex body, December 15](geometry/tetrahedra/tetrahedral_four_sections_2026-12-15/README.md) |
@@ -229,24 +315,34 @@ After directed cuts (90/17), the December 12 and December 15 four-section papers
 
 ### [Shortest paths and rigid motion](geometry/convex-bodies/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-11-25 13:08:49.6379201-08:00 | `computable_globe_2026-11-25.zip` | [Computable globes and noncomputable shortest paths](geometry/convex-bodies/computable_globe/README.md) |
 | 2026-11-25 13:11:19.2673965-08:00 | `motionless_fit_2026-11-25.zip` | [Many fitting orientations without continuous motion](geometry/convex-bodies/motionless_fit/README.md) |
 
 ### [X-ray tomography of knots and links](geometry/tomography/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
+| 2026-11-24 22:00:29.1759557-08:00 | `Novel theorem proposal (4).pdf` | [The indistinguishable knots theorem](geometry/tomography/indistinguishable_knots/README.md) |
 | 2026-11-25 13:06:08.2002918-08:00 | `Prescribed_Xray_Directions.zip` | [Wires with prescribed X-ray directions](geometry/tomography/Prescribed_Xray_Directions/README.md) |
 | 2026-11-25 13:07:27.3700393-08:00 | `indistinguishable_wires.zip` | [Knots with indistinguishable X-rays](geometry/tomography/indistinguishable_wires/README.md) |
 
 ### [Dissections and color patterns](geometry/discrete-geometry/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-11-23 09:16:51.6160780-08:00 | `universal_bullseye_theorem_package.zip` | [The universal bullseye coloring](geometry/discrete-geometry/universal_bullseye/README.md) |
 | 2026-12-03 20:31:28.3056624-08:00 | `oeis_a049021_paper_and_code.zip` | [Rectangular dissections and OEIS A049021](geometry/discrete-geometry/oeis_a049021_paper_and_code/README.md) |
+
+### [Maps, paths and planar dust](geometry/maps-and-paths/README.md)
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-23 08:34:02.2242475-08:00 | `A globe can be flattened with no distortion at almost every point.pdf` | [A globe can be flattened with no distortion at almost every point](geometry/maps-and-paths/globe_flattening/README.md) |
+| 2026-11-24 08:44:17.7974388-08:00 | `Propose Dust Theorem.pdf` | [The infinite-steering dust theorem](geometry/maps-and-paths/infinite_steering_dust/README.md) |
+| 2026-11-24 08:58:29.8115710-08:00 | `Circular Bowl Theorem.pdf` | [The Circular Bowl Paradox](geometry/maps-and-paths/circular_bowl/README.md) |
+| 2026-11-25 13:24:35.3979656-08:00 | `Novel counterintuitive geometric theorem - Claude.pdf` | [Two planar dusts and their obstructions to motion](geometry/maps-and-paths/planar_dust/README.md) |
 
 ## [Logic, order and algebra](logic-and-algebra/README.md)
 
@@ -254,7 +350,7 @@ After directed cuts (90/17), the December 12 and December 15 four-section papers
 
 Both rational initial segment papers are dated December 10. The earlier ZIP uses a Ulam matrix argument and the second includes a Makefile. Their similar names conceal distinct manuscripts.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-10 11:42:15.2136512-08:00 | `rational_initial_segments.zip` | [Rational initial segments via the Ulam matrix](logic-and-algebra/foundations/rational_initial_segments_ulam/README.md) |
 | 2026-12-10 11:45:22.6859267-08:00 | `rational_initial_segments (1).zip` | [Rational initial segments and endpoint exceptions](logic-and-algebra/foundations/rational_initial_segments/README.md) |
@@ -265,7 +361,7 @@ Both rational initial segment papers are dated December 10. The earlier ZIP uses
 
 Compare the two exponential treatments together, then the two tetration treatments. The higher-hyperoperator article was saved before the second tetration ZIP.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-02 21:08:00.4681121-08:00 | `exponential_domination_article.zip` | [Eventual domination of exponential polynomials](logic-and-algebra/growth-orders/exponential_domination_article/README.md) |
 | 2026-12-02 21:18:46.8790522-08:00 | `constant-free-exponential-order.zip` | [Ordering constant-free exponential expressions](logic-and-algebra/growth-orders/constant-free-exponential-order/README.md) |
@@ -273,13 +369,22 @@ Compare the two exponential treatments together, then the two tetration treatmen
 | 2026-12-02 21:35:15.1833169-08:00 | `hyperoperators_domination_article.zip` | [Eventual domination across higher hyperoperators](logic-and-algebra/growth-orders/hyperoperators_domination_article/README.md) |
 | 2026-12-03 08:56:25.8957426-08:00 | `tetration-eventual-domination.zip` | [Eventual domination of constant-free tetration expressions](logic-and-algebra/growth-orders/tetration-eventual-domination/README.md) |
 
+### [Diophantine encodings of computation](logic-and-algebra/diophantine-computability/README.md)
+
+The first paper models the rank and time of an event. The second models existence after each cutoff. The similar ZIP names denote different polynomial constructions.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-29 13:43:12.0046391-08:00 | `m26_diophantine.zip` | [Exact beep ranks and times for M26](logic-and-algebra/diophantine-computability/m26_diophantine/README.md) |
+| 2026-11-29 13:44:18.5331215-08:00 | `m26_diophantine (1).zip` | [M26 and universal Diophantine solvability](logic-and-algebra/diophantine-computability/m26_diophantine_universal/README.md) |
+
 ## [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md)
 
 ### [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md)
 
 The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 11:32:53.1339501-08:00 | `omnific_towers.zip` | [Polynomial towers in the omnific integers](surreal-numbers/omnific-integers/omnific_towers/README.md) |
 | 2026-12-12 12:34:11.9416313-08:00 | `omnific_refinement.zip` | [Refinement and divisor classes in Hahn series](surreal-numbers/omnific-integers/omnific_refinement/README.md) |
@@ -291,7 +396,7 @@ The archive times match the authors’ numbering I–V, from polynomial towers t
 
 The distance-graph, automatic rigidity and three-space papers form a trilogy in that order. The coloring paper falls between the last two timestamps and addresses a separate question.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 15:17:03.6698820-08:00 | `surcomplex_distance_graphs.zip` | [Recovering the surcomplex plane from distances](surreal-numbers/distance-geometry/surcomplex_distance_graphs/README.md) |
 | 2026-12-12 15:54:18.4230889-08:00 | `surcomplex_rigidity.zip` | [Automatic rigidity of surcomplex distance graphs](surreal-numbers/distance-geometry/surcomplex_rigidity/README.md) |
@@ -303,7 +408,7 @@ The distance-graph, automatic rigidity and three-space papers form a trilogy in 
 
 ### [Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-14 14:20:57.1461364-08:00 | `combinatorial_coefficient_frontiers.zip` | [Touchard–Bell asymptotics and modular periods](combinatorics-and-probability/coefficient-calculus/combinatorial_coefficient_frontiers/README.md) |
 | 2026-12-14 14:25:41.6502643-08:00 | `touchard_fibres.zip` | [Repeated values of Touchard polynomials](combinatorics-and-probability/coefficient-calculus/touchard_fibres/README.md) |
@@ -317,7 +422,7 @@ The distance-graph, automatic rigidity and three-space papers form a trilogy in 
 
 Begin with the paper on equal expressions. The cascade studies random bracketings. Reconstruction cites the gaps and residues paper, and the fluctuations paper cites the cascade and reconstruction studies.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-12 10:55:43.0091484-08:00 | `ordinal_fibers.zip` | [When ordinal expressions agree](combinatorics-and-probability/ordinal-expressions/ordinal_fibers/README.md) |
 | 2026-12-12 11:35:01.5337243-08:00 | `ordinal_cascade.zip` | [A golden-ratio cascade for ordinal powers](combinatorics-and-probability/ordinal-expressions/ordinal_cascade/README.md) |
@@ -329,14 +434,98 @@ Begin with the paper on equal expressions. The cascade studies random bracketing
 
 The conic paper focuses on the minimum. The companion paper asks about both the first and second attainable outdegrees.
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-05 13:17:21.6071837-08:00 | `conic_cayley_research.zip` | [Conic rigidity in oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/conic_cayley/README.md) |
 | 2026-12-05 13:17:46.8290544-08:00 | `cayley-outdegrees.zip` | [The first two Cayley graph outdegrees](combinatorics-and-probability/cayley-graphs/cayley-outdegrees/README.md) |
 
 ### [Probability and statistical information](combinatorics-and-probability/probability/README.md)
 
-| Modified (Pacific) | Original ZIP | Study |
+| Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
+| 2026-11-22 20:51:14.8037058-08:00 | `one_game_any_table.zip` | [One game, any table of favorites](combinatorics-and-probability/probability/one_game_any_table/README.md) |
 | 2026-11-23 12:02:56.8728654-08:00 | `six-move-walk.zip` | [Forecasts for a six-move random walk](combinatorics-and-probability/probability/six-move-walk/README.md) |
+| 2026-11-24 08:39:38.2266324-08:00 | `Propose tournament theorem.pdf` | [The programmable tournament paradox](combinatorics-and-probability/probability/programmable_tournament/README.md) |
 | 2026-12-02 08:55:18.4942848-08:00 | `exact_degree_statistical_information (1).zip` | [Boolean degree and Fisher information](combinatorics-and-probability/probability/exact_degree_statistical_information/README.md) |
+
+### [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md)
+
+The three-omission criterion leads to five-type obstructions and then to two parallel all-overlap studies. For the local lemma approach, read joint laws, lopsided certificates, deletion, deletion-repair and occupancy corrections in that order. Several ZIPs were saved within milliseconds of each other.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-25 15:10:19.4521316-08:00 | `union_closed_partial_results.zip` | [Nearly extremal triples and structured generators](combinatorics-and-probability/union-closed-families/union_closed/README.md) |
+| 2026-11-25 15:10:43.5050778-08:00 | `union-closed-results.zip` | [Sharp thresholds for overlapping triples](combinatorics-and-probability/union-closed-families/union-closed-results/README.md) |
+| 2026-11-25 15:12:54.6521536-08:00 | `union_closed_abundance.zip` | [Prescribed subsets, deletions and translates](combinatorics-and-probability/union-closed-families/union_closed_abundance/README.md) |
+| 2026-11-25 15:29:57.1354996-08:00 | `union_closed_refinements_2026-11-25.zip` | [Finite entropy bounds away from chains](combinatorics-and-probability/union-closed-families/union_closed_refinements/README.md) |
+| 2026-11-25 15:30:15.4856646-08:00 | `union_closed_entropy_2026_11_25.zip` | [The second entropy extremum](combinatorics-and-probability/union-closed-families/union_closed_entropy_2026_11_25/README.md) |
+| 2026-11-25 15:30:36.5701233-08:00 | `union_closed_entropy_research_2026-11-25.zip` | [Entropy of repeated unions](combinatorics-and-probability/union-closed-families/union_closed_entropy/README.md) |
+| 2026-11-25 16:06:59.1220008-08:00 | `union-closed-abundance.zip` | [Abundance for linear generator systems](combinatorics-and-probability/union-closed-families/union-closed-abundance/README.md) |
+| 2026-11-25 16:06:59.1325468-08:00 | `union_closed_abundance_theorems.zip` | [Unions of projective lines and local abundance](combinatorics-and-probability/union-closed-families/union_closed_abundance_theorems/README.md) |
+| 2026-11-25 16:06:59.1407372-08:00 | `union_closed_frequency_bounds.zip` | [Entropy stability and frequency thresholds](combinatorics-and-probability/union-closed-families/union_closed_frequency_bounds/README.md) |
+| 2026-11-25 16:23:16.3928087-08:00 | `union_closed_extensions_2026-11-25(1).zip` | [Near-extremal local patterns and outside elements](combinatorics-and-probability/union-closed-families/union_closed_extensions_local/README.md) |
+| 2026-11-25 16:23:16.4038105-08:00 | `union_closed_extensions_2026-11-25.zip` | [Regular generators and iterated union entropy](combinatorics-and-probability/union-closed-families/union_closed_extensions_2026-11-25/README.md) |
+| 2026-11-25 16:23:16.4168118-08:00 | `union_closed_joint_laws_2026-11-25.zip` | [Joint laws of distinct unions](combinatorics-and-probability/union-closed-families/union_closed_joint_laws/README.md) |
+| 2026-11-25 18:24:48.7749767-08:00 | `union_closed_advances_2026-11-25.zip` | [Ranked frequencies and finite-size bounds](combinatorics-and-probability/union-closed-families/union_closed_advances/README.md) |
+| 2026-11-25 18:24:48.7810978-08:00 | `union_closed_cycle_certificates.zip` | [Cycle certificates in oriented graphs](combinatorics-and-probability/union-closed-families/union_closed_cycle_certificates/README.md) |
+| 2026-11-25 18:24:48.7864532-08:00 | `union_closed_dense_core_2026-11-25.zip` | [Three omitted generators](combinatorics-and-probability/union-closed-families/union_closed_dense_core_2026-11-25/README.md) |
+| 2026-11-25 18:24:48.7914274-08:00 | `union_closed_local_abundance.zip` | [Pointwise abundance at high girth](combinatorics-and-probability/union-closed-families/union_closed_local_abundance/README.md) |
+| 2026-11-25 18:24:48.8013673-08:00 | `union_closed_marked_abundance.zip` | [Marked edges, deletion costs and translates](combinatorics-and-probability/union-closed-families/marked_abundance/README.md) |
+| 2026-11-25 18:24:48.8083886-08:00 | `union_closed_partial_theorems_2026-11-25.zip` | [Degree-four certificates and incidence corrections](combinatorics-and-probability/union-closed-families/union_closed_partial_theorems/README.md) |
+| 2026-11-25 18:24:48.8143169-08:00 | `union_closed_rank_transport_2026-11-25.zip` | [Rank transport and the third entropy extremum](combinatorics-and-probability/union-closed-families/union_closed_rank_transport_2026-11-25/README.md) |
+| 2026-11-25 18:24:48.8435908-08:00 | `union_closed_structural_theorems.zip` | [Four structural approaches to abundance](combinatorics-and-probability/union-closed-families/union_closed_structural_theorems/README.md) |
+| 2026-11-25 18:24:48.8489996-08:00 | `union_closed_substitution.zip` | [Substitution of local hypergraphs](combinatorics-and-probability/union-closed-families/union_closed_substitution/README.md) |
+| 2026-11-25 18:24:48.8569967-08:00 | `union_closed_three_results.zip` | [Edges, private generators and a finite entropy bound](combinatorics-and-probability/union-closed-families/union_closed_three_results/README.md) |
+| 2026-11-25 18:24:48.8656732-08:00 | `union_closed_trace_entropy_2026-11-25.zip` | [Trace-sensitive union multiplicities](combinatorics-and-probability/union-closed-families/union_closed_trace_entropy_2026-11-25/README.md) |
+| 2026-11-25 18:24:48.8696711-08:00 | `union_closed_uniform_threshold_2026-11-25.zip` | [Complete uniform layers](combinatorics-and-probability/union-closed-families/union_closed_uniform_threshold/README.md) |
+| 2026-11-25 18:37:21.6044180-08:00 | `union_closed_antichain_shadows_2026-11-25.zip` | [Antichain shadows and entropy envelopes](combinatorics-and-probability/union-closed-families/union_closed_antichain_shadows_2026-11-25/README.md) |
+| 2026-11-25 18:37:21.6163089-08:00 | `union_closed_defective_substitution.zip` | [Defective generator substitutions](combinatorics-and-probability/union-closed-families/union_closed_defective_substitution/README.md) |
+| 2026-11-25 18:37:21.6262735-08:00 | `union_closed_five_type_obstructions_2026-11-25.zip` | [Five-type obstructions and four omissions](combinatorics-and-probability/union-closed-families/union_closed_five_type_obstructions_2026-11-25/README.md) |
+| 2026-11-25 18:37:21.6400026-08:00 | `union_closed_lopsided_certificates_2026-11-25.zip` | [Lopsided local certificates](combinatorics-and-probability/union-closed-families/uc_lopsided/README.md) |
+| 2026-11-25 18:37:21.6492113-08:00 | `union_closed_redundant_core_2026-11-25.zip` | [Redundant incidence cores](combinatorics-and-probability/union-closed-families/union_closed_redundant_core/README.md) |
+| 2026-11-25 18:37:21.6547537-08:00 | `union_closed_signature_interfaces_2026-11-25.zip` | [Separating signatures on generator cores](combinatorics-and-probability/union-closed-families/union_closed_signature_interfaces/README.md) |
+| 2026-11-25 19:22:30.8995594-08:00 | `union_closed_boundary_incidence_2026-11-25.zip` | [Boundary incidence and proper traces](combinatorics-and-probability/union-closed-families/uc_join_profile/README.md) |
+| 2026-11-25 19:22:30.9062980-08:00 | `union_closed_capped_symmetry_2026-11-25.zip` | [Symmetric blocks with capped profiles](combinatorics-and-probability/union-closed-families/union_closed_capped_symmetry_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9131785-08:00 | `union_closed_clique_deletion_2026-11-25.zip` | [Clique covers and deletion messages](combinatorics-and-probability/union-closed-families/union_closed_clique_deletion_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9214587-08:00 | `union_closed_deletion_certificates_2026-11-25.zip` | [Deletion certificates for linear systems](combinatorics-and-probability/union-closed-families/uc_deletion_certificates/README.md) |
+| 2026-11-25 19:22:30.9299421-08:00 | `union_closed_deletion_repair_2026-11-25.zip` | [Repairing a deleted trace](combinatorics-and-probability/union-closed-families/uc_deletion_repair/README.md) |
+| 2026-11-25 19:22:30.9352844-08:00 | `union_closed_exact_obstruction_theorems_2026-11-25.zip` | [Linear obstruction sizes and Helly certificates](combinatorics-and-probability/union-closed-families/union_closed_exact_obstruction_theorems_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9402855-08:00 | `union_closed_exchange_repair_2026-11-25.zip` | [Exchange multiplicities and local repairs](combinatorics-and-probability/union-closed-families/union_closed_exchange_repair_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9493025-08:00 | `union_closed_flexible_interfaces.zip` | [Flexible interfaces with exterior supports](combinatorics-and-probability/union-closed-families/union_closed_flexible_interfaces/README.md) |
+| 2026-11-25 19:22:30.9553055-08:00 | `union_closed_occupancy_certificates_2026-11-25.zip` | [Occupancy corrections to deletion bounds](combinatorics-and-probability/union-closed-families/union_closed_occupancy/README.md) |
+| 2026-11-25 19:22:30.9614308-08:00 | `union_closed_sharp_trace_obstructions_2026-11-25.zip` | [Trace obstructions at arbitrary overlap](combinatorics-and-probability/union-closed-families/union_closed_sharp_trace_obstructions_2026-11-25/README.md) |
+| 2026-11-25 19:22:30.9670104-08:00 | `union_closed_transversal_bounds.zip` | [Sharp transversal bounds for local abundance](combinatorics-and-probability/union-closed-families/union_closed_transversal/README.md) |
+| 2026-11-25 19:22:30.9730334-08:00 | `union_closed_transversal_flow_2026-11-25.zip` | [Complete multipartite transversals](combinatorics-and-probability/union-closed-families/union_closed_transversal_flow_2026-11-25/README.md) |
+
+### [Universal integer and rational sequences](combinatorics-and-probability/universal-sequences/README.md)
+
+For integer sequences, start with the reflection construction. The signed-pattern and polynomial reports consider different transformations. Turn to the last paper for sums and products on the positive rationals.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-24 17:00:21.3751037-08:00 | `Novel Theorem Proposal (2).pdf` | [The indestructible enumeration theorem](combinatorics-and-probability/universal-sequences/indestructible_enumeration/README.md) |
+| 2026-11-24 17:34:42.0483612-08:00 | `Novel Theorem Proposal (3).pdf` | [The universal arithmetic sequence theorem](combinatorics-and-probability/universal-sequences/universal_arithmetic_sequence/README.md) |
+| 2026-11-24 17:36:05.4787459-08:00 | `Polynomial Proof Sequence Theorem.pdf` | [The polynomial-proof sequence theorem](combinatorics-and-probability/universal-sequences/polynomial_proof_sequence/README.md) |
+| 2026-11-24 18:22:37.8673005-08:00 | `Universal Integer Sequence Theorem.pdf` | [The universal integer sequence theorem](combinatorics-and-probability/universal-sequences/universal_integer_sequence/README.md) |
+| 2026-11-24 18:23:42.3170413-08:00 | `Infinite Reusable Sequence Theorem.pdf` | [The infinitely reusable sequence theorem](combinatorics-and-probability/universal-sequences/reusable_rational_sequence/README.md) |
+| 2026-11-24 18:24:49.9531030-08:00 | `Integer Sequence Theorem.pdf` | [The integer sequence that survives arithmetic](combinatorics-and-probability/universal-sequences/integer_sequence_arithmetic/README.md) |
+
+## [Physics](physics/README.md)
+
+### [Newtonian dynamics and gravitational fields](physics/classical-mechanics/README.md)
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-24 09:06:36.4132156-08:00 | `Novel theorem proposal.pdf` | [The inescapable landscape paradox](physics/classical-mechanics/inescapable_landscape/README.md) |
+| 2026-11-24 09:08:32.2622335-08:00 | `Gravity Machine Theorem.pdf` | [The arbitrarily light gravity machine theorem](physics/classical-mechanics/light_gravity_machine/README.md) |
+
+### [Null-cone quantum gravity](physics/null-cone-gravity/README.md)
+
+Start with the shell and electric-flux papers for specific examples. The two similarly named extensions develop distinct models of matter, continuation and information transfer.
+
+| Modified (Pacific) | Original file | Study |
+| --- | --- | --- |
+| 2026-11-27 15:05:29.2580972-08:00 | `null-cone-gravity-extensions.zip` | [Collapse clocks and regular spherical cores](physics/null-cone-gravity/null-cone-gravity-extensions/README.md) |
+| 2026-11-27 15:06:13.0592359-08:00 | `null_cone_electric_flux.zip` | [Electric flux on a finite null region](physics/null-cone-gravity/null_cone_electric_flux/README.md) |
+| 2026-11-27 15:27:19.6084378-08:00 | `null_cone_gravity_extension.zip` | [Matter and interior continuation on null cones](physics/null-cone-gravity/null_cone_gravity_extension/README.md) |
+| 2026-11-27 15:27:51.9496610-08:00 | `null_cone_gravity_extension(1).zip` | [Causal continuation and radiation in null-cone gravity](physics/null-cone-gravity/null_cone_gravity_extension_causal/README.md) |

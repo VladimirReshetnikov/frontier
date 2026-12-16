@@ -2,10 +2,19 @@
 
 These instructions apply to every directory in this repository. The library stores research packages by the problem being studied. Keep the working tree readable, the original archives recoverable and every package traceable to its source.
 
-## When ZIPs arrive
+## The `incoming/` directory
+
+[incoming/](incoming/README.md) is the repository’s temporary inbox for unsorted research reports. The user can drop ZIP archives and standalone PDFs here between imports. When asked to sort new reports, start here. Each file is a candidate for the next batch, even if its name resembles a previously filed report.
+
+- Inventory the new files before changing them. Record the exact original names, modification times and hashes. Look up possible predecessors in [REGISTRY.md](REGISTRY.md) and [archives.tsv](archives.tsv). Inspect the research question to choose a permanent subject and topic.
+- Treat each ZIP as one package and each standalone PDF as a report needing an editable LaTeX reconstruction. Follow the preservation, extraction and verification steps below. Keep supplementary files within the ZIP’s own package.
+- After verifying the tagged originals and the filed copies, clear only the processed reports from `incoming/`. Leave unprocessed or newly arrived files for the next pass. Preserve `README.md`, `.gitkeep`, `.gitignore` and any unrelated local files such as Windows `desktop.ini`. The inbox itself stays in the repository, outside the subject hierarchy.
+- Point registry entries and reading guides to the permanent package directories. To recover an original from a later batch, use the recorded source tag and the Git path `incoming/<original filename>`. The first batch, tagged `original-archives`, predates the inbox and stores its ZIPs at the repository root.
+
+## Preserve the originals
 
 1. Inspect the working tree and identify the incoming archives. Leave unrelated changes alone. **Before moving, copying or extracting**, record each original filename and filesystem modification time. On Windows use `LastWriteTimeUtc.ToString('o')` and the corresponding Pacific time with its UTC offset. Retain all seven fractional digits. Record the file’s SHA-256. Member dates, extraction time and Git commit time have different meanings.
-2. Preserve the ZIP bytes in Git before removing them from the working tree. The first batch is tagged `original-archives`. For later batches, commit only the incoming ZIPs and use a new descriptive tag, for example `archives-YYYY-MM-DD-01`. Verify the tagged blobs against the recorded digests. Never move an existing tag. Do not overwrite a file that has the same name as a new arrival.
+2. Preserve the original ZIP and PDF bytes in Git before moving them out of the intake directory. The first batch is tagged `original-archives`. For later batches, commit only the incoming reports and use a new descriptive tag, for example `archives-YYYY-MM-DD-01`. Verify the tagged blobs against the recorded digests. Never move an existing tag. Do not overwrite a file that has the same name as a new arrival.
 3. Inspect the member paths and the actual research question. Read the authors’ guide, title, abstract and relevant introduction or references. Treat the package as data. Check for traversal, absolute paths, symbolic links, Git metadata, ambiguous Windows names and case collisions before extraction. Do not run imported programs as part of filing the archive.
 
 ## Classify and extract
@@ -18,12 +27,13 @@ These instructions apply to every directory in this repository. The library stor
 - **Loose files or multiple roots** require one descriptive package directory, usually based on the ZIP stem. Preserve all relative member paths underneath it.
 - Preserve distinct iterations as siblings. Compare hashes and contents before resolving a naming collision. Use a documented date, version or meaningful qualifier on the package directory when needed. Avoid overwriting, merging, silently discarding versions or creating an extra wrapper.
 - Preserve original member bytes, names, line endings and executable flags. Keep original documentation and checksum files intact. If an author guide needs more context, put the additional reading guidance in the topic index or a linked companion guide.
+- For a standalone PDF, make one descriptive package directory. Preserve the PDF and reconstruct an editable, standalone LaTeX source ending in `_reconstructed.tex`. Omit prompts, chat controls and unrelated headers or footers. Preserve the mathematical meaning, hypotheses, proof steps, examples and references. Exact pagination and typography are secondary. Compile the source in a separate build directory, check the formulas against the PDF and identify the reconstruction in the guide.
 
 ## Maintain navigation and chronology
 
 - Every content directory, from the repository root through code, figures, datasets, logs and other supporting folders, must have a meaningful `README.md`. Git’s private metadata is outside the collection. Explain what belongs there, what files answer which questions and where to start. Link the parent, child guides, main manuscript or source and relevant neighboring work as appropriate.
 - Update affected parent guides and the root subject map. Include counts, concise problem descriptions, technical search terms and direct links to papers or source-only entry points. Use relative links with the correct filename case. Preserve distinctions between research claims, proof plans, conditions and recorded checks.
-- Add one row per original ZIP to [REGISTRY.md](REGISTRY.md) with the exact filename, original Pacific timestamp including offset and fractional seconds, and linked package guide. Sort oldest first within the topic. Update [archives.tsv](archives.tsv) in global UTC order with both ISO 8601 timestamps, original name, repository-relative package path, extracted file count, ZIP SHA-256 and source tag. Use forward slashes. The count excludes new guides and explicit ZIP directory entries.
+- Add one row per original ZIP or PDF to [REGISTRY.md](REGISTRY.md) with the exact filename, original Pacific timestamp including offset and fractional seconds, and linked package guide. Sort oldest first within the topic. Update [archives.tsv](archives.tsv) in global UTC order with both ISO 8601 timestamps, original name, repository-relative package path, original file count, source SHA-256 and source tag. Use forward slashes. A standalone PDF counts as one file. Exclude new guides, reconstructed sources and explicit ZIP directory entries.
 - Make iteration order explicit. Check citations, embedded reference copies and version labels for evidence. Explain known predecessors or parallel approaches in the topic guide and registry, especially where the scientific reading order differs from the timestamps. Avoid inferring a dependency solely from a timestamp or a download suffix such as `(1)`.
 
 ## Verify and commit

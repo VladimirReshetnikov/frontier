@@ -46,6 +46,10 @@ Start with SliceJoin for cuts and concatenation across versions, then TideSeq fo
 
 Here CNF means Cantor normal form. Compare the two treatments of encoding and access costs below ε₀, then follow fast multiplication for batched operations. The related combinatorics papers count equivalent expressions.
 
+### [Computational number theory and lattice algorithms](computational-number-theory/README.md) (2)
+
+Use the lattice paper for exact sums over rational polytopes. The monograph connects algebraic complexity, discrete logarithms and arithmetic groups. Consult its stated assumptions and external results before using any claimed running times.
+
 ## Related topics
 
 [Unknot recognition](../unknot-recognition/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [X-ray tomography of knots and links](../geometry/tomography/README.md) · [Spectra of oriented Cayley graphs](../combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](../combinatorics-and-probability/probability/README.md)

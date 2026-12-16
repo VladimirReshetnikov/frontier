@@ -2,18 +2,129 @@
 
 [Library](../../README.md) › [Geometry and topology](../README.md) · [Archive registry](../../REGISTRY.md)
 
-The common question is how large a tetrahedron must be to enclose a convex body relative to its volume. Start with the cube conjecture. The two four-section manuscripts have different bounds. Their dates distinguish them from one another and from copies cited by later packages.
+How large must a tetrahedron be to enclose a convex body relative to its volume? Start with the cube conjecture. The groups below trace the competing geometric methods and finite certificates. For the later four-section bounds, go to the last group.
 
 **Reading order.** After directed cuts (90/17), the December 12 and December 15 four-section papers give bounds of 1800/341 and 540/103 respectively. The margins paper uses the December 15 version. The cyclic edge-cone paper compares both refinements.
 
 The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
 
-## The volume problem and geometric reductions
+**Jump to a section**
+
+- [The cube conjecture, stability and special projections](#the-cube-conjecture-stability-and-special-projections)
+- [Near-minimal enclosures and facet centroids](#near-minimal-enclosures-and-facet-centroids)
+- [Mixed areas, excursions and early contact bounds](#mixed-areas-excursions-and-early-contact-bounds)
+- [Tangent supports, compatibility and reflected hulls](#tangent-supports-compatibility-and-reflected-hulls)
+- [Tilts, variance and finite contact domains](#tilts-variance-and-finite-contact-domains)
+- [Supporting depths and mixed budgets](#supporting-depths-and-mixed-budgets)
+- [Gap products, inscribed simplices and edge weights](#gap-products-inscribed-simplices-and-edge-weights)
+- [Contact planes, reflections and method barriers](#contact-planes-reflections-and-method-barriers)
+- [Projected supports, endpoints and cycles](#projected-supports-endpoints-and-cycles)
+- [Four-section bounds and refinements](#four-section-bounds-and-refinements)
+
+## The cube conjecture, stability and special projections
 
 | Study and package guide | Problem | Open | ZIP modified |
 | --- | --- | --- | --- |
+| [The universal enclosure problem and the cube conjecture](tetrahedral_enclosure/README.md) | Introduces the classical interval from 9/2 to 9 and distinguishes the exact result for parallelepipeds from the general problem. | [PDF](tetrahedral_enclosure/tetrahedral_enclosure.pdf) · [TeX](tetrahedral_enclosure/tetrahedral_enclosure.tex) | 2026-12-10 14:18:17 |
 | [Minimum-volume circumscribed tetrahedra](circumscribed_tetrahedron/README.md) | Investigates the cube conjecture for enclosing three-dimensional convex bodies, with exact examples for parallelepipeds and reductions for prisms. | [PDF](circumscribed_tetrahedron/tetrahedron.pdf) · [TeX](circumscribed_tetrahedron/tetrahedron.tex) | 2026-12-10 14:18:51 |
+| [Cube stability and cyclic symmetry](tetrahedral_stability/README.md) | Studies the sharp 9/2 ratio under cyclic and sign symmetry, local stability near cubes and the effect of triangular projections. | [PDF](tetrahedral_stability/tetrahedral_stability.pdf) · [TeX](tetrahedral_stability/tetrahedral_stability.tex) | 2026-12-11 20:52:59 |
+| [Bodies with a parallelogram projection](tetrahedral_projections/README.md) | Reduces the sharp 9/2 volume question for bodies projecting to parallelograms to a concave function on a square and examines equality. | [PDF](tetrahedral_projections/tetrahedral_projections.pdf) · [TeX](tetrahedral_projections/tetrahedral_projections.tex) | 2026-12-11 21:59:58 |
+
+## Near-minimal enclosures and facet centroids
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Quantitative facet contact and opposite simplices](tetrahedral_enclosure_improved/README.md) | Combines near-minimality at facet centroids with a mixed-volume identity for opposite simplices to study a bound below nine. | [PDF](tetrahedral_enclosure_improved/tetrahedral_improvement.pdf) · [TeX](tetrahedral_enclosure_improved/tetrahedral_improvement.tex) | 2026-12-10 14:48:07 |
+| [An explicit improvement below nine](tetrahedral_bound_improvement/README.md) | Uses approximate facet contacts and reflected tetrahedra to reduce the classical volume bound from nine to 8.99992. | [PDF](tetrahedral_bound_improvement/tetrahedral_bound_improvement.pdf) · [TeX](tetrahedral_bound_improvement/tetrahedral_bound_improvement.tex) | 2026-12-10 14:52:48 |
+| [Directional stability from three facet tilts](tetrahedral_directional_bound/README.md) | Uses signed support estimates from three extremal tilts to control deviations from the facet centroids of a nearly minimal enclosure. | [PDF](tetrahedral_directional_bound/tetrahedral_directional_bound.pdf) · [TeX](tetrahedral_directional_bound/tetrahedral_directional_bound.tex) | 2026-12-10 15:11:52 |
+| [Four families of tilted enclosures](tetrahedral_refinement/README.md) | Refines the directional control of facet centroids by comparing four families of tilted supporting tetrahedra. | [PDF](tetrahedral_refinement/tetrahedral_refinement.pdf) · [TeX](tetrahedral_refinement/tetrahedral_refinement.tex) | 2026-12-10 15:20:06 |
 | [Tilted star tetrahedra and support inequalities](tilted_star_enclosure/README.md) | Combines directional support estimates, mixed volumes, and tilted candidate tetrahedra to bound the least volume needed to enclose a convex body. | [PDF](tilted_star_enclosure/tetrahedral_enclosure.pdf) · [TeX](tilted_star_enclosure/tetrahedral_enclosure.tex) | 2026-12-10 15:18:59 |
+| [Averaging near-minimal tetrahedra](tetrahedral_centroid_averaging/README.md) | Averages nearly minimizing configurations to strengthen the enclosure estimate obtained from directional control at the facet centroids. | [PDF](tetrahedral_centroid_averaging/tetrahedral_centroid_averaging.pdf) · [TeX](tetrahedral_centroid_averaging/tetrahedral_centroid_averaging.tex) | 2026-12-10 15:48:32 |
+| [Averaging near-minimal star contacts](tetrahedral_star_contacts/README.md) | Uses opposite supports in averaged star configurations to improve the estimate derived from near-minimal tetrahedra. | [PDF](tetrahedral_star_contacts/star_contacts.pdf) · [TeX](tetrahedral_star_contacts/star_contacts.tex) | 2026-12-10 15:51:45 |
+| [Localization on the normal skeleton](tetrahedral_normal_skeleton/README.md) | Uses localization in the space of normals and linearized averaging over four stars to bound the ratio below 35/4. | [PDF](tetrahedral_normal_skeleton/tetrahedral_normal_skeleton.pdf) · [TeX](tetrahedral_normal_skeleton/tetrahedral_normal_skeleton.tex) | 2026-12-10 16:43:45 |
+
+## Mixed areas, excursions and early contact bounds
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Competitors from mixed area measures](tetrahedral_mixed_area_competitors/README.md) | Constructs alternative tetrahedra from mixed area measures to compare enclosure volumes and derive the 144/17 estimate. | [PDF](tetrahedral_mixed_area_competitors/tetrahedral_mixed_area_competitors.pdf) · [TeX](tetrahedral_mixed_area_competitors/tetrahedral_mixed_area_competitors.tex) | 2026-12-10 18:03:11 |
+| [Paired excursions and star enclosures](tetrahedral_paired_excursions/README.md) | Groups the area vectors of a five-point polytope to control paired barycentric excursions and average the competing star enclosures. | [PDF](tetrahedral_paired_excursions/paired_excursions.pdf) · [TeX](tetrahedral_paired_excursions/paired_excursions.tex) | 2026-12-10 18:27:05 |
+| [Mixed-area support deficits](tetrahedral_support_deficits/README.md) | Refines contact certificates by tracking deficits in the support estimates from mixed-area competitors and normal-skeleton localization. | [PDF](tetrahedral_support_deficits/paper.pdf) · [TeX](tetrahedral_support_deficits/paper.tex) | 2026-12-10 18:27:29 |
+| [Contracted contacts and weighted corner sums](tetrahedral_below_eight/README.md) | Combines the corner-simplex inequality with paired barycentric excursions to obtain a universal bound below eight. | [PDF](tetrahedral_below_eight/tetrahedral_below_eight.pdf) · [TeX](tetrahedral_below_eight/tetrahedral_below_eight.tex) | 2026-12-10 18:48:58 |
+| [Balanced contacts below eight](tetrahedral_balanced_contacts/README.md) | Combines a contact normalization with a finite inequality to study the first reductions below eight in the enclosure ratio. | [PDF](tetrahedral_balanced_contacts/tetrahedral_balanced_contacts.pdf) · [TeX](tetrahedral_balanced_contacts/tetrahedral_balanced_contacts.tex) | 2026-12-10 18:49:08 |
+| [Weighted cycles of contacts](tetrahedral_weighted_cycles/README.md) | Uses paired excursions and weighted contact cycles to combine estimates from normal localization, mixed areas and star enclosures. | [PDF](tetrahedral_weighted_cycles/tetrahedral_weighted_cycles.pdf) · [TeX](tetrahedral_weighted_cycles/tetrahedral_weighted_cycles.tex) | 2026-12-10 18:50:05 |
+| [A quantitative contact depth gap](tetrahedral_contact_refinement/README.md) | Refines the relation between support depth and contact coordinates after the weighted cycle and paired excursion bounds. | [PDF](tetrahedral_contact_refinement/tetrahedral_contact_refinement.pdf) · [TeX](tetrahedral_contact_refinement/tetrahedral_contact_refinement.tex) | 2026-12-10 20:00:33 |
+| [Complementary excursion splittings](tetrahedral_complementary_pairs/README.md) | Selects an edge with a small excursion and tracks how complementary pairs divide the available barycentric displacement. | [PDF](tetrahedral_complementary_pairs/tetrahedral_complementary_pairs.pdf) · [TeX](tetrahedral_complementary_pairs/tetrahedral_complementary_pairs.tex) | 2026-12-10 20:01:01 |
+| [Mixed-volume budgets on reflected faces](tetrahedral_reflected_budget/README.md) | Retains the support budget of each corner triangle separately in the estimate obtained from the quantitative depth gap. | [PDF](tetrahedral_reflected_budget/tetrahedral_reflected_budget.pdf) · [TeX](tetrahedral_reflected_budget/tetrahedral_reflected_budget.tex) | 2026-12-10 20:42:32 |
+| [Retained depth and defect certificates](tetrahedral_retained_depth/README.md) | Keeps depth information in the finite verification and measures the defect from equality in the contact inequalities. | [PDF](tetrahedral_retained_depth/tetrahedral_retained_depth.pdf) · [TeX](tetrahedral_retained_depth/tetrahedral_retained_depth.tex) | 2026-12-10 20:42:41 |
+
+## Tangent supports, compatibility and reflected hulls
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Tangent-plane surplus and certificate transfer](tetrahedral_tangent_transfer/README.md) | Combines the reflected-face and retained-depth calculations and transfers their finite certificates through a tangent-plane surplus estimate. | [PDF](tetrahedral_tangent_transfer/tetrahedral_tangent_transfer.pdf) · [TeX](tetrahedral_tangent_transfer/tetrahedral_tangent_transfer.tex) | 2026-12-10 21:41:47 |
+| [Compatibility of supports and contacts](tetrahedral_support_compatibility/README.md) | Tests whether independently estimated support and contact data can coexist and uses the resulting restrictions in a finite bound. | [PDF](tetrahedral_support_compatibility/tetrahedral_support_compatibility.pdf) · [TeX](tetrahedral_support_compatibility/tetrahedral_support_compatibility.tex) | 2026-12-10 21:41:57 |
+| [Tangent support at a coordinate minimum](tetrahedral_tangent_refinement/README.md) | Applies a product maximizer’s tangent inequality at the opposite coordinate minimum to refine the analytic depth gap. | [PDF](tetrahedral_tangent_refinement/tetrahedral_tangent_refinement.pdf) · [TeX](tetrahedral_tangent_refinement/tetrahedral_tangent_refinement.tex) | 2026-12-10 21:47:50 |
+| [Support optimality and contact subdivision](tetrahedral_support_coupling/README.md) | Subdivides the contact domain and imposes optimality conditions on the supports using the retained-depth certificate as a starting point. | [PDF](tetrahedral_support_coupling/tetrahedral_support_coupling.pdf) · [TeX](tetrahedral_support_coupling/tetrahedral_support_coupling.tex) | 2026-12-10 21:48:00 |
+| [Weighted tangents and shifted contacts](tetrahedral_shifted_contacts/README.md) | Tests the product-support tangent with nonuniform weights and shifts contact coordinates to strengthen the diagonal estimates. | [PDF](tetrahedral_shifted_contacts/tetrahedral_shifted_contacts.pdf) · [TeX](tetrahedral_shifted_contacts/tetrahedral_shifted_contacts.tex) | 2026-12-11 10:37:16 |
+| [Reflected contact hulls](tetrahedral_reflected_contact_hulls/README.md) | Combines reflected hulls of contact points with a finite comparison to refine the bound from support optimality and subdivision. | [PDF](tetrahedral_reflected_contact_hulls/tetrahedral_reflected_contact_hulls.pdf) · [TeX](tetrahedral_reflected_contact_hulls/tetrahedral_reflected_contact_hulls.tex) | 2026-12-11 10:37:22 |
+| [Tilted product supports and effective excursions](tilted_support/README.md) | Changes the product used for supporting planes and measures the resulting effective excursions in a finite contact comparison. | [PDF](tilted_support/tilted_support.pdf) · [TeX](tilted_support/tilted_support.tex) | 2026-12-11 10:38:24 |
+
+## Tilts, variance and finite contact domains
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Local envelopes for tilted products](tetrahedral_local_envelopes/README.md) | Combines tilted logarithmic supports with local product envelopes and compares three predecessor calculations. | [PDF](tetrahedral_local_envelopes/tetrahedral_local_envelopes.pdf) · [TeX](tetrahedral_local_envelopes/tetrahedral_local_envelopes.tex) | 2026-12-11 11:19:16 |
+| [Joint tilted-support inequalities](tetrahedral_tilted_variance/README.md) | Combines the transformed product constraint and row variance, joining local variance estimates to a global inequality. | [PDF](tetrahedral_tilted_variance/tetrahedral_tilted_variance.pdf) · [TeX](tetrahedral_tilted_variance/tetrahedral_tilted_variance.tex) | 2026-12-11 11:19:25 |
+| [Weighted tilted variance](tetrahedral_tilted_variance_weighted/README.md) | Uses a weighted tangent inequality and a variance correction for shifted row products, revisiting three earlier support calculations. | [PDF](tetrahedral_tilted_variance_weighted/tetrahedral_tilted_variance.pdf) · [TeX](tetrahedral_tilted_variance_weighted/tetrahedral_tilted_variance.tex) | 2026-12-11 11:19:52 |
+| [Asymmetric tilted contacts](tetrahedral_asymmetric_contacts/README.md) | Relaxes symmetry between tilted contacts and tests a refined finite certificate against the local product envelope bound. | [PDF](tetrahedral_asymmetric_contacts/tetrahedral_asymmetric_contacts.pdf) · [TeX](tetrahedral_asymmetric_contacts/tetrahedral_asymmetric_contacts.tex) | 2026-12-11 11:49:11 |
+| [Quartic certificates for contact supports](tetrahedral_sharp_supports/README.md) | Keeps the full transformed-product constraint in a quartic certificate and rechecks the three earlier tilted-support calculations. | [PDF](tetrahedral_sharp_supports/tetrahedral_sharp_supports.pdf) · [TeX](tetrahedral_sharp_supports/tetrahedral_sharp_supports.tex) | 2026-12-11 11:49:50 |
+| [Supporting depths and tilted products](tetrahedral_depth_caps/README.md) | Links the available supporting depths to tilted product inequalities and compares them with earlier local and variance certificates. | [PDF](tetrahedral_depth_caps/tetrahedral_depth_caps.pdf) · [TeX](tetrahedral_depth_caps/tetrahedral_depth_caps.tex) | 2026-12-11 11:53:06 |
+| [Enriched convex contact certificates](tetrahedral_convex_certificates/README.md) | Expands the family of contact tests and uses asymmetric tilted supports to combine five earlier computations. | [PDF](tetrahedral_convex_certificates/tetrahedral_convex_certificates.pdf) · [TeX](tetrahedral_convex_certificates/tetrahedral_convex_certificates.tex) | 2026-12-11 12:12:02 |
+| [Coupling the depth caps](tetrahedral_coupled_depths/README.md) | Links previously separate depth constraints in the finite contact domain and audits the transfer between the analytic and finite estimates. | [PDF](tetrahedral_coupled_depths/tetrahedral_coupled_depths.pdf) · [TeX](tetrahedral_coupled_depths/tetrahedral_coupled_depths.tex) | 2026-12-11 12:21:55 |
+
+## Supporting depths and mixed budgets
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Joint profiles of supporting depths](tetrahedral_depth_profiles/README.md) | Coordinates the four supporting depths across contact rows and combines the resulting profile with a finite verification. | [PDF](tetrahedral_depth_profiles/tetrahedral_depth_profiles.pdf) · [TeX](tetrahedral_depth_profiles/tetrahedral_depth_profiles.tex) | 2026-12-11 12:31:05 |
+| [Cubic contact amplification](tetrahedral_cubic_amplification/README.md) | Refines the depth profile argument using a cubic comparison to bring the proposed volume bound just below 7.63. | [PDF](tetrahedral_cubic_amplification/tetrahedral_cubic_amplification.pdf) · [TeX](tetrahedral_cubic_amplification/tetrahedral_cubic_amplification.tex) | 2026-12-11 12:59:22 |
+| [Contact floors for supporting depths](tetrahedral_contact_floors/README.md) | Tracks the two largest original supporting depths and imposes lower bounds on contact coordinates to tighten the finite comparison. | [PDF](tetrahedral_contact_floors/tetrahedral_contact_floors.pdf) · [TeX](tetrahedral_contact_floors/tetrahedral_contact_floors.tex) | 2026-12-11 13:14:32 |
+| [The two largest supporting depths](tetrahedral_two_depths/README.md) | Splits into cases according to the second-largest depth, improving either the largest row’s coordinate caps or the second row’s diagonal estimate. | [PDF](tetrahedral_two_depths/tetrahedral_two_depths.pdf) · [TeX](tetrahedral_two_depths/tetrahedral_two_depths.tex) | 2026-12-11 14:14:45 |
+| [Mixed support budgets](tetrahedral_mixed_budgets/README.md) | Combines support constraints from different contacts in one finite calculation to refine the cubic amplification estimate. | [PDF](tetrahedral_mixed_budgets/tetrahedral_mixed_budgets.pdf) · [TeX](tetrahedral_mixed_budgets/tetrahedral_mixed_budgets.tex) | 2026-12-11 14:15:05 |
+
+## Gap products, inscribed simplices and edge weights
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Joint products of barycentric gaps](tetrahedral_gap_products/README.md) | Maximizes a product of twelve directed gaps to obtain four supporting planes and a determinant expansion over rooted spanning trees. | [PDF](tetrahedral_gap_products/tetrahedral_gap_products.pdf) · [TeX](tetrahedral_gap_products/tetrahedral_gap_products.tex) | 2026-12-11 14:13:09 |
+| [Weighted corners and second moments](tetrahedral_weighted_corners/README.md) | Weights four supporting inequalities by cube roots of determinants and uses a second moment to control variation in a characteristic polynomial. | [PDF](tetrahedral_weighted_corners/tetrahedral_weighted_corners.pdf) · [TeX](tetrahedral_weighted_corners/tetrahedral_weighted_corners.tex) | 2026-12-11 15:12:05 |
+| [Variance of matching averages](tetrahedral_matching_variance/README.md) | Keeps the variance of three matching averages in the determinant estimate and supplies a finite verification using affine inequalities. | [PDF](tetrahedral_matching_variance/tetrahedral_matching_variance.pdf) · [TeX](tetrahedral_matching_variance/tetrahedral_matching_variance.tex) | 2026-12-11 15:54:00 |
+| [Using a maximal inscribed simplex](tetrahedral_maximal_simplex/README.md) | Chooses a maximum-volume inscribed tetrahedron as a coordinate frame and bounds a second simplex using gap products and a cubic mean. | [PDF](tetrahedral_maximal_simplex/tetrahedral_maximal_simplex.pdf) · [TeX](tetrahedral_maximal_simplex/tetrahedral_maximal_simplex.tex) | 2026-12-11 16:37:56 |
+| [Signed edge weights](tetrahedral_signed_edges/README.md) | Tracks both appearances of each support excess, including negative coefficients, using a maximum-volume inscribed tetrahedron and four additional points. | [PDF](tetrahedral_signed_edges/tetrahedral_signed_edges.pdf) · [TeX](tetrahedral_signed_edges/tetrahedral_signed_edges.tex) | 2026-12-11 17:31:18 |
+| [Tangent-weighted stars](tetrahedral_tangent_stars/README.md) | Changes the weights of the star tests while retaining the twelve-gap maximization and studies a 25/4 bound. | [PDF](tetrahedral_tangent_stars/tetrahedral_tangent_stars.pdf) · [TeX](tetrahedral_tangent_stars/tetrahedral_tangent_stars.tex) | 2026-12-11 18:45:01 |
+| [Eliminating scale at fixed shape](tetrahedral_shape/README.md) | Reduces the grouping bounds to the smallest scale allowed by the tree inequality and controls ratios of tangent coefficients. | [PDF](tetrahedral_shape/tetrahedral_shape.pdf) · [TeX](tetrahedral_shape/tetrahedral_shape.tex) | 2026-12-11 19:43:26 |
+
+## Contact planes, reflections and method barriers
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Closing a tetrahedron with a contact plane](tetrahedral_contact_planes/README.md) | Scales three edge normals so a prescribed supporting plane closes the tetrahedron, leading to a bound of 128/21. | [PDF](tetrahedral_contact_planes/tetrahedral_contact_planes.pdf) · [TeX](tetrahedral_contact_planes/tetrahedral_contact_planes.tex) | 2026-12-11 22:39:24 |
+| [Reflections and a bound below six](tetrahedral_reflections/README.md) | Inscribes a positive definite image of the reflected centroid tetrahedron and studies its determinant after eliminating scale. | [PDF](tetrahedral_reflections/tetrahedral_reflections.pdf) · [TeX](tetrahedral_reflections/tetrahedral_reflections.tex) | 2026-12-11 23:07:01 |
+| [Barriers to two enclosure methods](tetrahedral_barriers/README.md) | Tests the limits of the methods behind the 1125/188 bound and distinguishes new inequalities from unfinished numerical explorations. | [PDF](tetrahedral_barriers/tetrahedral_barriers.pdf) · [TeX](tetrahedral_barriers/tetrahedral_barriers.tex) | 2026-12-12 07:59:09 |
+| [Tilting the contact planes](tetrahedral_tilts/README.md) | Adds contact normals of a maximal reflected image to triples of edge normals and uses column weights to eliminate unknown supports. | [PDF](tetrahedral_tilts/tetrahedral_tilts.pdf) · [TeX](tetrahedral_tilts/tetrahedral_tilts.tex) | 2026-12-12 07:59:31 |
+| [Projected areas and mixed-volume increments](tetrahedral_areas/README.md) | Compares the tetrahedron of facet centroids with an inscribed image using projected areas, with separate estimates under central symmetry. | [PDF](tetrahedral_areas/tetrahedral_areas.pdf) · [TeX](tetrahedral_areas/tetrahedral_areas.tex) | 2026-12-12 08:39:51 |
+| [Tilted reflected stars and mixed-volume ceilings](tetrahedral_tilted_reflections/README.md) | Uses tilted reflected-star inequalities and mixed-volume ceilings to study the 360/61 enclosure bound. | [PDF](tetrahedral_tilted_reflections/tetrahedral_tilted_reflections.pdf) · [TeX](tetrahedral_tilted_reflections/tetrahedral_tilted_reflections.tex) | 2026-12-12 09:26:07 |
+
+## Projected supports, endpoints and cycles
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Endpoint inequalities for projected supports](tetrahedral_endpoints/README.md) | Evaluates paired supports at a common edge parameter and separates the analytic symmetric argument from the general computer-assisted bound. | [PDF](tetrahedral_endpoints/tetrahedral_endpoints.pdf) · [TeX](tetrahedral_endpoints/tetrahedral_endpoints.tex) | 2026-12-12 10:09:33 |
+| [Signed endpoint displacements](tetrahedral_signed_projections/README.md) | Retains the signed displacement when a projected support escapes its reference segment and uses it to bound the volume by 45/8. | [PDF](tetrahedral_signed_projections/tetrahedral_signed_projections.pdf) · [TeX](tetrahedral_signed_projections/tetrahedral_signed_projections.tex) | 2026-12-12 11:15:15 |
+| [Adaptive tilts and exposed faces](tetrahedral_adaptive_tilts/README.md) | Controls both ends of projected chains using the exposed faces of a convex body and adjusts support tilts to obtain a 27/5 volume bound. | [PDF](tetrahedral_adaptive_tilts/tetrahedral_adaptive_tilts.pdf) · [TeX](tetrahedral_adaptive_tilts/tetrahedral_adaptive_tilts.tex) | 2026-12-12 12:01:30 |
+| [Facet-centroid profiles and limits of star tests](tetrahedral_profiles/README.md) | Investigates an exact area identity, twisted tests and the limits of star inequalities alongside the work on signed projections. | [PDF](tetrahedral_profiles/tetrahedral_profiles.pdf) · [TeX](tetrahedral_profiles/tetrahedral_profiles.tex) | 2026-12-12 12:02:01 |
+| [Cycles of supporting planes](tetrahedral_cycles/README.md) | Uses cycles to control the usable portion of a support profile, treating centrally symmetric and unrestricted bodies separately. | [PDF](tetrahedral_cycles/tetrahedral_cycles.pdf) · [TeX](tetrahedral_cycles/tetrahedral_cycles.tex) | 2026-12-12 12:45:04 |
 | [Directed cuts and tetrahedral contact heights](tetrahedral_cuts/README.md) | Bounds the volume of enclosing tetrahedra using planar projections, directed inequalities, and the heights of contact points on convex bodies. | [PDF](tetrahedral_cuts/tetrahedral_cuts.pdf) · [TeX](tetrahedral_cuts/tetrahedral_cuts.tex) | 2026-12-12 15:04:46 |
 
 ## Four-section bounds and refinements

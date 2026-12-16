@@ -1,0 +1,813 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,
+pdftitle={Finite-size refinements for the union-closed sets conjecture},
+pdfauthor={ChatGPT; prepared for Vladimir Reshetnikov}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Union-closed families: entropy and finite size}
+\fancyhead[R]{\small 25 November 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\rank}{\operatorname{rk}}
+\newcommand{\ii}{\mathrm{iid}}
+\newcommand{\dep}{\mathrm{dep}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{\textbf{Finite-size refinements for the\break union-closed sets conjecture}\\[5pt]
+\large Sharp entropy extremality, a second extremum,\break and a logarithmic abundance correction}
+\author{Research note prepared for Vladimir Reshetnikov\\
+\small Mathematical development and computational checks: ChatGPT}
+\date{25 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\F$ be a union-closed family of $N\ge2$ distinct finite sets, and let
+$p$ be its largest element frequency. We prove that among such families
+the entropy of the union of two independent uniform members is maximized
+exactly by chains. The maximizing probability vector is
+$q_j=(2j-1)/N^2$. Writing $d_N=\log N-H(q)$, the resulting finite-size
+refinements are
+\[
+ p\ge \max\left\{1-\tau+\frac{\tau d_N}{\log N},\quad
+ c+\frac{\kappa d_N}{\log N}\right\},
+\]
+where $\tau=(\sqrt5-1)/2$, $c=0.3828852549667978$, and
+$\kappa=1/2+(1-c)/800000000$. The first uses the classical binary-entropy
+inequality; the second uses an explicitly identified computer-assisted
+scalar theorem of Costa and Sadhu. Since $d_N\to\log2-1/2$, both gain
+a positive term of order $1/\log N$. We also determine the exact second
+entropy maximum: the extremal nonchain is a chain of $N-3$ members below
+two incomparable members and their union. An exact defect identity and
+reproducible finite checks are included. These results do not prove
+Frankl's conjecture or improve the limiting universal constant. Their
+novelty is provisional: a focused literature search found no exact
+predecessor, while the chain example itself is credited to prior work.
+\end{abstract}
+
+\section{Scope, notation, and status}
+
+A family $\F$ is \emph{union-closed} if $A\cup B\in\F$ for all
+$A,B\in\F$. We assume that $\F$ contains a nonempty set. Let
+\[
+ N=|\F|,\qquad
+ p_i=\frac{|\{A\in\F:i\in A\}|}{N},\qquad
+ p=\max_{i\in\bigcup\F}p_i.
+\]
+Frankl's conjecture asserts $p\ge1/2$. This note does not establish that
+assertion in general. The case $N=1$ is immediate, so all formulas with
+$\log N$ in the denominator assume $N\ge2$.
+
+All logarithms are natural. For a probability vector $a$,
+\[
+ H(a)=-\sum_j a_j\log a_j,\qquad
+ \KL(a\Vert b)=\sum_j a_j\log\frac{a_j}{b_j}.
+\]
+We use $0\log0=0$. In the union-count arguments all probabilities are
+positive. Entropy is at most the logarithm of the number of possible
+outcomes, and relative entropy is nonnegative. The latter follows from
+$\log t\le t-1$.
+
+\paragraph{What is being proposed as new.}
+The proposed contributions are fixed-cardinality entropy extremality,
+its sharp nonchain refinement, the exact defect identity, and the
+finite-size frequency bounds obtained from them. The chain distribution
+and its limiting entropy deficit were already calculated by Anthony
+Quas in 2022 \cite{Quas}; neither is claimed as new. The binary-entropy
+inequality and the Costa--Sadhu scalar certificate are also prior work.
+The literature search is documented in \texttt{literature\_notes.txt}.
+No exact predecessor for the proposed results was located, but this is
+not a proof of historical priority or a substitute for specialist review.
+
+\paragraph{Current sources and dependencies.}
+We use Costa--Sadhu's accessible preprint \cite{CS} as the stronger
+scalar input, without calling its constant the largest currently
+announced one. Later October and November 2026 claims are recorded in
+the literature note and are not dependencies. The first frequency
+bound below is analytic and does not depend on that 2026 computation.
+The new combinatorial entropy theorems are proved entirely in this note.
+
+\section{Main frequency bounds}
+
+Define
+\begin{align}
+ q^{(N)}_j&=\frac{2j-1}{N^2}\quad(1\le j\le N),\label{eq:q}\\
+ d_N&=\log N-H(q^{(N)})
+ =\frac1{N^2}\sum_{j=1}^N(2j-1)\log\frac{2j-1}{N}.
+ \label{eq:dn}
+\end{align}
+These are explicit finite sums. Put
+\begin{equation}
+ \tau=\frac{\sqrt5-1}{2},\quad
+ m=\frac{3085573725166011}{5000000000000000},\quad
+ c=1-m,\quad \kappa=\frac12+\frac{m}{800000000}.
+ \label{eq:constants}
+\end{equation}
+In particular, $c=0.3828852549667978$ and
+$\kappa=0.50000000077139343129150275$ are exact terminating decimals.
+
+\begin{theorem}[Finite-size abundance refinement]\label{thm:frequency}
+Every nontrivial finite union-closed family with $N\ge2$ members satisfies
+\begin{align}
+ p&\ge1-\tau+\frac{\tau d_N}{\log N},\label{eq:golden}\\
+ p&\ge c+\frac{\kappa d_N}{\log N}.\label{eq:modern}
+\end{align}
+The second assertion uses Costa--Sadhu's Proposition 6.3 as an external
+computer-assisted theorem. Each bound may be strengthened by replacing
+$d_N$ with the actual deficit $\log N-H(A\cup B)$, where $A,B$ are
+independent uniform members of $\F$.
+\end{theorem}
+
+The proof of \eqref{eq:golden} is given in Section~\ref{sec:golden};
+the transfer of the stronger scalar certificate is proved in
+Section~\ref{sec:modern}. Both depend on the entropy extremum in
+Section~\ref{sec:extremum}.
+
+The bound in \eqref{eq:golden} has a slightly smaller limiting constant
+but a larger finite-size coefficient. It is therefore useful to retain
+both estimates. For example, at $N=10^6$ the first gives
+$p>0.3906064101$, while at $N=10^{12}$ the second gives
+$p>0.3863803697$. These are conservative decimal lower bounds, not claims
+that the inequalities are sharp for element frequencies.
+
+Because $Np$ is an integer, any real lower bound $p\ge b$ also gives
+$p\ge\lceil Nb\rceil/N$. We keep the unrounded formulas to show their
+dependence on $N$.
+
+\section{Chains maximize union entropy}\label{sec:extremum}
+
+For $S\in\F$, let
+\[
+ r(S)=|\{(A,B)\in\F^2:A\cup B=S\}|.
+\]
+Thus the union law is $\nu(S)=r(S)/N^2$. Every $r(S)$ is positive and
+odd: the only diagonal pair producing $S$ is $(S,S)$, and all other
+ordered pairs occur with their reversals.
+
+\begin{lemma}[Prefix bound]\label{lem:prefix}
+Choose an order $S_1,\ldots,S_N$ respecting strict inclusion. Then
+\begin{equation}
+ \sum_{j=1}^k r(S_j)\le k^2\quad(1\le k\le N),
+ \qquad\sum_{j=1}^N r(S_j)=N^2.
+ \label{eq:prefix}
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $A\cup B$ is among the first $k$ members, then both $A$ and $B$
+are among them, since both are contained in their union. There are
+exactly $k^2$ ordered pairs with both inputs in that prefix. The last
+identity counts all pairs.
+\end{proof}
+
+\begin{theorem}[Sharp entropy maximum]\label{thm:chain}
+If $A,B$ are independent uniform members of an $N$-member union-closed
+family, then
+\begin{equation}
+ H(A\cup B)\le H(q^{(N)})=\log N-d_N.
+ \label{eq:entropymaximum}
+\end{equation}
+Equality holds if and only if $\F$ is a chain under inclusion.
+\end{theorem}
+\begin{proof}
+Let $x_1\le\cdots\le x_N$ be the increasing rearrangement of the
+union counts, and put $y_j=2j-1$. The sum of the $k$ smallest counts
+is no larger than the sum over the first $k$ members of the chosen
+inclusion order. Consequently
+\[
+ \sum_{j\le k}x_j\le k^2=\sum_{j\le k}y_j,
+ \qquad \sum_jx_j=\sum_jy_j=N^2.
+\]
+Equivalently, $x$ majorizes $y$: its sums of largest coordinates are
+at least as large. For completeness, the convex-sum implication used
+here is proved in Lemma~\ref{lem:convexsum} below. Applying it to
+$f(t)=t\log t$ gives
+\[
+ \sum_j r(S_j)\log r(S_j)\ge\sum_j(2j-1)\log(2j-1).
+\]
+After division by $N^2$ and subtraction from $2\log N$, this is
+\eqref{eq:entropymaximum}.
+
+Strict convexity implies that equality requires $x_j=y_j$ for all $j$.
+The original counts are then a permutation of $1,3,\ldots,2N-1$.
+The prefix bound forces their order as well: the first count is at
+most $1$ and hence is $1$; after the first $j-1$ counts have been fixed,
+the $j$th is at most $2j-1$, the least unused value. Thus every prefix
+bound is an equality. If $S_i,S_j$ were incomparable with $i<j$, their
+union would occur strictly after $S_j$. The two ordered pairs formed
+by them would be counted in $j^2$ but not in the corresponding prefix
+sum, a contradiction.
+
+Conversely, in a chain $S_1\subsetneq\cdots\subsetneq S_N$, the union
+of members of ranks $i,j$ has rank $\max(i,j)$. Its rank-$j$ count is
+$j^2-(j-1)^2=2j-1$, giving equality.
+\end{proof}
+
+\begin{lemma}[Convex-sum implication]\label{lem:convexsum}
+Suppose $x,y$ are positive nondecreasing vectors with equal total sum
+and $\sum_{j\le k}x_j\le\sum_{j\le k}y_j$ for every proper prefix.
+For every differentiable convex $f$,
+$\sum_j f(x_j)\ge\sum_j f(y_j)$. If $f$ is strictly convex, equality
+requires $x=y$.
+\end{lemma}
+\begin{proof}
+Set $a_k=\sum_{j\le k}(y_j-x_j)\ge0$, with $a_0=a_N=0$.
+The supporting-line inequality and summation by parts give
+\begin{align*}
+ \sum_j[f(x_j)-f(y_j)]
+ &\ge\sum_j f'(y_j)(x_j-y_j)\\
+ &=\sum_{k=1}^{N-1}a_k\,[f'(y_{k+1})-f'(y_k)]\ge0.
+\end{align*}
+Strict convexity makes a supporting-line inequality strict whenever
+one coordinate differs.
+\end{proof}
+
+The proof uses only that a union is above both its inputs. It applies
+without change to uniform joins in a finite join-semilattice.
+
+\section{The exact maximum for families that are not chains}
+
+Set $f(t)=t\log t$, and for $N\ge3$ define
+\begin{equation}
+ G_N=f(2N-5)+f(2N+1)-f(2N-3)-f(2N-1).
+ \label{eq:gn}
+\end{equation}
+
+\begin{theorem}[Sharp second entropy extremum]\label{thm:nonchain}
+If $\F$ is not a chain, then
+\begin{equation}
+ H(A\cup B)\le\log N-d_N-\frac{G_N}{N^2}.
+ \label{eq:nonchain}
+\end{equation}
+The number $G_N$ is positive. Equality holds exactly when the inclusion
+poset consists of a chain of $N-3$ members below two incomparable
+members, which are below the greatest member.
+\end{theorem}
+\begin{proof}
+Use the sorted counts $x$ and odd vector $y$ from the preceding proof.
+Since the family is not a chain, $x\ne y$. Some proper prefix has
+positive deficit
+\[
+ \Delta_k=k^2-\sum_{j\le k}x_j.
+\]
+All counts are odd, so $\Delta_k$ is even and at least $2$.
+Moreover $k\ge2$, since $x_1=1$. Define a nondecreasing vector
+$z^{(k)}$ by transferring $2$ from coordinate $k$ of $y$ to coordinate
+$k+1$:
+\[
+ z^{(k)}_k=2k-3,\qquad z^{(k)}_{k+1}=2k+3,
+ \qquad z^{(k)}_j=y_j\quad(j\ne k,k+1).
+\]
+Its prefix sums equal those of $y$ except for a deficit of $2$ at
+index $k$. Therefore $x$ majorizes $z^{(k)}$, and
+\[
+ \sum_j f(x_j)-\sum_j f(y_j)
+ \ge g_k:=f(2k-3)+f(2k+3)-f(2k-1)-f(2k+1).
+\]
+Writing $t=2k-3$, two integrations give
+\begin{equation}
+ g_k=\int_0^2\int_0^4\frac{\dd u\,\dd s}{t+s+u}.
+ \label{eq:gint}
+\end{equation}
+This is positive and strictly decreasing in $k$. Since $k\le N-1$,
+$g_k\ge g_{N-1}=G_N$. Dividing by $N^2$ proves the inequality.
+
+In the stated poset the counts are
+\begin{equation}
+ 1,3,\ldots,2N-7,\quad 2N-5,\quad2N-5,\quad2N+1.
+ \label{eq:diamondcounts}
+\end{equation}
+The initial list is empty for $N=3$. This is $z^{(N-1)}$, so equality
+is attained. To realize it by sets when $N\ge4$, take
+$C=\{1,\ldots,N-4\}$, all initial segments of $C$ including
+$\varnothing$ and $C$, and the three sets
+$C\cup\{N-3\}$, $C\cup\{N-2\}$, $C\cup\{N-3,N-2\}$.
+For $N=3$, take $\{\{1\},\{2\},\{1,2\}\}$.
+
+Conversely, equality forces $k=N-1$ and $x=z^{(N-1)}$. The greatest
+member $T$ has at least $2N-1$ pairs involving $T$ itself, so its count
+must be $2N+1$, the only value in \eqref{eq:diamondcounts} that large.
+There is therefore exactly one unordered pair of proper members whose
+union is $T$. There must be exactly two maximal proper members $P,Q$:
+two such members always have union $T$, while a unique maximal proper
+member would contain every proper member and prevent any such pair.
+Every other member lies below both $P$ and $Q$, or it would produce
+an additional pair with union $T$. These other $N-3$ members are
+union-closed. Their union counts are $1,3,\ldots,2N-7$, after removing
+the counts $2N-5$ for $P,Q$ and $2N+1$ for $T$. If $N-3\le1$, they
+form a chain immediately; otherwise Theorem~\ref{thm:chain} applies.
+This classifies equality as an inclusion
+poset, without imposing a particular ground-set labeling.
+\end{proof}
+
+From \eqref{eq:gint},
+\[
+ \frac8{2N+1}<G_N<\frac8{2N-5},\qquad G_N\sim\frac4N.
+\]
+Thus the second-extremal entropy gap is of order $N^{-3}$.
+For a nonchain, both bounds in Theorem~\ref{thm:frequency} improve by
+replacing $d_N$ with $d_N+G_N/N^2$. Chains themselves satisfy Frankl:
+an element of their second member belongs to at least $N-1$ members.
+
+\begin{remark}[Other convex functionals]
+The same argument works for any strictly convex $C^2$ function $f$
+whose second derivative is strictly decreasing, with its corresponding
+$G_N$. It applies to $-\log t$, $(t-N)\log t$, and $t^\alpha$ for
+$1<\alpha<2$. For $f(t)=t^2$, the transfer cost is $16$, independent
+of $k$. In particular every nonchain has union collision probability
+at least
+\[
+ \sum_{S\in\F}\nu(S)^2\ge
+ \frac{4N^2-1}{3N^3}+\frac{16}{N^4}.
+\]
+The upper-diamond example attains this bound as well.
+\end{remark}
+
+\section{An exact defect identity and more than two samples}
+
+Fix an inclusion order, write $r_j=r(S_j)$ and $\nu_j=r_j/N^2$, and
+define its prefix deficits by
+\[
+ e_k=k^2-\sum_{j\le k}r_j\ge0,\qquad e_0=e_N=0.
+\]
+These count ordered pairs in the prefix whose union leaves it.
+
+\begin{proposition}[Exact entropy defect]\label{prop:defect}
+In this order, with $q=q^{(N)}$,
+\begin{equation}
+ \boxed{\ \log N-H(\nu)-d_N
+ =\KL(\nu\Vert q)+\frac1{N^2}\sum_{k=1}^{N-1}
+ e_k\log\frac{2k+1}{2k-1}.\ }
+ \label{eq:identity}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Subtract the relative entropy to obtain
+\[
+ \sum_j\nu_j\log\nu_j-\sum_jq_j\log q_j-\KL(\nu\Vert q)
+ =\sum_j(\nu_j-q_j)\log q_j.
+\]
+Now $N^2(\nu_j-q_j)=e_{j-1}-e_j$. Summation by parts gives the stated
+sum. Both terms on the right are nonnegative.
+\end{proof}
+
+If $I(\F)$ is the number of unordered incomparable pairs, the second
+term on the right is also exactly
+\begin{equation}
+ \frac2{N^2}\sum_{\{A,B\}\text{ incomparable}}
+ \log\frac{2\rank(A\cup B)-1}
+ {2\max\{\rank(A),\rank(B)\}-1}.
+ \label{eq:incomp}
+\end{equation}
+Indeed, that pair contributes $2$ to $e_k$ from its larger input rank
+up to, but excluding, its union rank; the logarithms telescope.
+Consequently
+\begin{equation}
+ \log N-H(\nu)\ge d_N+
+ \frac{2I(\F)}{N^2}\log\frac{2N-1}{2N-3}.
+ \label{eq:incompbound}
+\end{equation}
+This gives a directly computable structural refinement. It need not
+be sharper than Theorem~\ref{thm:nonchain} when there are few
+incomparable pairs.
+
+\begin{proposition}[Any fixed number of independent samples]
+For an integer $s\ge2$ and independent uniform members $A_1,\ldots,A_s$, define
+$q^{(N,s)}_j=(j^s-(j-1)^s)/N^s$. Then
+\[
+ H(A_1\cup\cdots\cup A_s)\le H(q^{(N,s)}),
+\]
+with equality exactly for chains. For fixed $s$,
+\[
+ \log N-H(q^{(N,s)})\longrightarrow \log s-\frac{s-1}{s}.
+\]
+\end{proposition}
+\begin{proof}
+The prefix proof gives $\sum_{j\le k}r^{(s)}_j\le k^s$ out of $N^s$
+ordered tuples. The vector $j^s-(j-1)^s$ is strictly increasing, so
+the convex-sum and equality arguments apply. If a prefix contains an
+incomparable pair but not its union, repeat one input to obtain a
+violating $s$-tuple. By the mean value theorem,
+$Nq^{(N,s)}_j=s\xi_j^{s-1}$ for some
+$\xi_j\in((j-1)/N,j/N)$. Thus the limit is the Riemann integral
+$\int_0^1 sx^{s-1}\log(sx^{s-1})\,\dd x
+=\log s-(s-1)/s$; the integrand extends continuously at zero.
+\end{proof}
+
+\section{The analytic abundance bound}\label{sec:golden}
+
+Let $h(t)=-t\log t-(1-t)\log(1-t)$. The known two-variable
+binary-entropy inequality is
+\begin{equation}
+ h(xy)\ge\frac{x h(y)+y h(x)}{2\tau},\qquad 0\le x,y\le1.
+ \label{eq:scalar}
+\end{equation}
+This is the Chase--Lovett inequality \cite{CL}; a short analytic
+derivation from Boppana's inequality is included in Appendix~\ref{app:scalar}.
+
+Represent a uniform $A\in\F$ by its indicator vector $X$, and let $Y$
+be an independent copy. Put $Z=X\vee Y$. For a fixed coordinate $i$,
+let $a_i(X_{<i})=\Prb(X_i=0\mid X_{<i})$, and define
+$b_i(Y_{<i})$ similarly. The chain rule, extra conditioning, and
+\eqref{eq:scalar} give
+\begin{align*}
+ H(Z)
+ &\ge\sum_i \E h(a_i b_i)\\
+ &\ge\frac1{2\tau}\sum_i
+       \bigl[\E a_i\,\E h(b_i)+\E b_i\,\E h(a_i)\bigr]\\
+ &=\frac1\tau\sum_i(1-p_i)H(X_i\mid X_{<i})
+ \ge\frac{1-p}{\tau}\log N.
+\end{align*}
+Independence justifies the factorization; conditional entropies are
+nonnegative. Combining this with Theorem~\ref{thm:chain} yields
+\[
+ \frac{1-p}{\tau}\log N\le\log N-d_N,
+\]
+which rearranges to \eqref{eq:golden}. Retaining the actual union
+entropy instead proves the data-dependent assertion of
+Theorem~\ref{thm:frequency}.
+
+\section{Transferring a stronger scalar certificate}\label{sec:modern}
+
+The numerical constant in \eqref{eq:modern} enters only through the
+following identified external input. Let $m,c,\kappa$ be as in
+\eqref{eq:constants}, and set
+\[
+ \ell=\frac{1409}{2000},\quad
+ \alpha=\frac1{2m}+\frac1{800000000},\quad \beta=1-\alpha,
+ \quad R_\ell(x,y)=xy[1+\ell^2(1-x)(1-y)].
+\]
+These parameters obey $0<\alpha,\beta<1$ and $m\alpha=\kappa$.
+
+\paragraph{External scalar theorem (Costa--Sadhu, Proposition 6.3).}
+For every probability law $P$ on $[0,1]$ and every self-coupling
+$\rho$ of $P$ that is a mixture of laws $Q\otimes Q$,
+\begin{equation}
+ \alpha\E_{P\otimes P}h(xy)+\beta\E_\rho h(R_\ell(x,y))
+ \ge\frac{\E_P x}{m}\E_P h(x).
+ \label{eq:CSinput}
+\end{equation}
+The cited theorem allows limits of such mixtures as well; the finite
+mixtures used here suffice. Its proof includes certified interval
+calculations \cite[Section 6 and Appendix A]{CS}. We use that theorem,
+and do not claim to have independently rerun its entire computation.
+
+We now verify the transfer to our setting explicitly, using the
+conditionally independent coupling framework of Liu~\cite{Liu}. In addition to
+the independent pair used above, construct a dependent pair of
+indicator vectors $X',Y'$ coordinate by coordinate. At coordinate $i$,
+let $x,y$ be the native conditional probabilities of absence for the
+uniform law on $\F$, given their respective prefixes. Draw a fresh
+common fair sign $\sigma_i\in\{-1,1\}$, and then independently make
+the two coordinates absent with probabilities
+\[
+ x+\sigma_i\ell x(1-x),\qquad
+ y+\sigma_i\ell y(1-y).
+\]
+Both numbers lie in $[0,1]$. Averaging the fresh sign gives $x,y$, so
+each complete vector has the required uniform marginal. Conditional
+on the previous shared signs, the two prefixes are independent and
+identically distributed. Thus the joint law of their native absence
+probabilities is a finite mixture of product laws, with common
+marginal $P_i$, the same marginal used by the independent pair.
+
+Given the two prefixes, averaging the fresh sign makes the probability
+that both bits are absent equal to $R_\ell(x,y)$. Let $Z_\ii$ and
+$Z_\dep$ be the two union vectors. Applying the entropy chain rule and
+\eqref{eq:CSinput} at every coordinate gives
+\begin{align}
+ \alpha H(Z_\ii)+\beta H(Z_\dep)
+ &\ge\sum_i\frac{1-p_i}{m}H(X_i\mid X_{<i})\notag\\
+ &\ge\frac{1-p}{m}\log N.\label{eq:mixture}
+\end{align}
+This calculation does not assume $p<c$. Both unions belong to $\F$,
+so $H(Z_\dep)\le\log N$, while the new entropy theorem gives
+$H(Z_\ii)\le\log N-d_N$. Therefore
+\[
+ \frac{1-p}{m}\log N\le\log N-\alpha d_N.
+\]
+Rearrangement proves $p\ge1-m+m\alpha d_N/\log N$, exactly
+\eqref{eq:modern}. The argument also proves the claimed replacement
+by the actual entropy deficit.
+
+\paragraph{A reusable transfer principle.}
+Whenever a valid entropy certificate has an independent-union term
+of weight $w>0$ and proves a lower bound
+$(1-p)\log N/m$ for the weighted entropy, the same reasoning gives
+$p\ge1-m+mw\,d_N/\log N$. Thus the combinatorial theorem can be
+reused with future scalar certificates after checking their precise
+hypotheses.
+
+\section{Size estimates, numerical values, and a concrete consequence}
+
+Put $d_\infty=\log2-1/2$. The expression in \eqref{eq:dn} is the
+midpoint Riemann sum for $f_0(x)=2x\log(2x)$ on $[0,1]$. In
+particular $d_N\to d_\infty$. The following bound makes this effective.
+
+\begin{proposition}[Explicit error bound]\label{prop:midpoint}
+For $N\ge2$,
+\begin{equation}
+ 0\le d_\infty-d_N\le\frac{\log N+4}{12N^2}.
+ \label{eq:midpoint}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Convexity makes a midpoint sum no greater than the integral. The error
+on the first interval $[0,1/N]$ is exactly $d_\infty/N^2$. On interval
+$[(j-1)/N,j/N]$, $j\ge2$, use $f_0''(x)=2/x$ and the midpoint error
+bound $(\text{length})^3\sup f_0''/24$. Summing gives
+\[
+ d_\infty-d_N\le
+ \frac1{N^2}\left(d_\infty+\frac{H_{N-1}}{12}\right),
+ \qquad H_{N-1}=\sum_{j=1}^{N-1}\frac1j.
+\]
+Now $H_{N-1}\le1+\log N$ and $12d_\infty+1<4$.
+\end{proof}
+
+Thus the gain in \eqref{eq:golden} is asymptotic to
+$\tau(\log2-1/2)/\log N$, and that in \eqref{eq:modern} to
+$\kappa(\log2-1/2)/\log N$. The respective numerator constants are
+approximately $0.11937$ and $0.09657$.
+
+\begin{table}[ht]
+\centering
+\caption{The last two columns are conservative lower bounds, rounded
+down; the deficit column is rounded to nearest. These are the two
+formulas of Theorem~\ref{thm:frequency}, without integer rounding or
+the sharper nonchain correction. They are not a table of best known
+answers for every small $N$.}
+\label{tab:bounds}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$N$ & $d_N$ (approx.) & Analytic bound \eqref{eq:golden}
+ & Costa--Sadhu refinement \eqref{eq:modern}\\
+\midrule
+$2$       & $0.1308120359$ & $0.4986025447$ & $0.4772461928$\\
+$3$       & $0.1617239811$ & $0.4729452567$ & $0.4564890108$\\
+$4$       & $0.1739804809$ & $0.4595295169$ & $0.4456354492$\\
+$10$      & $0.1893181949$ & $0.4327806714$ & $0.4239951787$\\
+$100$     & $0.1930897049$ & $0.4078794945$ & $0.4038497033$\\
+$1000$    & $0.1931464139$ & $0.3992467404$ & $0.3968656586$\\
+$10^6$    & $0.1931471806$ & $0.3906064101$ & $0.3898754845$\\
+$10^{12}$ & $0.1931471806$ & $0.3862862107$ & $0.3863803697$\\
+$10^{100}$& $0.1931471806$ & $0.3824844351$ & $0.3833046687$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[A uniform positive deficit]\label{prop:uniform}
+For every $N\ge2$,
+\[
+ d_N\ge d_2=\frac34\log3-\log2>0.
+\]
+\end{proposition}
+\begin{proof}
+Put $a=\lfloor N/2\rfloor/N\in[1/3,1/2]$. Group the first
+$\lfloor N/2\rfloor$ chain outcomes into one event. Its mass is $a^2$
+under $q^{(N)}$ and $a$ under the uniform law. The log-sum inequality
+therefore gives
+\[
+ d_N\ge b(a):=a^2\log a+(1-a^2)\log(1+a).
+\]
+Since $b''(a)=2\log(a/(1+a))+2/(1+a)<0$, its minimum on this interval
+is at an endpoint. Now $b(1/2)=d_2$, and $b(1/3)>d_2$ is equivalent
+to the exact integer inequality $2^{100}>3^{63}$.
+\end{proof}
+
+For example, \eqref{eq:golden} and Proposition~\ref{prop:uniform} imply
+the explicit restriction
+\[
+ p\le1-\tau+\varepsilon
+ \quad\Longrightarrow\quad
+ N\ge\exp\!\left(\frac{\tau d_2}{\varepsilon}\right)
+ \qquad(\varepsilon>0).
+\]
+The corresponding consequence of \eqref{eq:modern} uses
+$\kappa d_2/\varepsilon$ when $p\le c+\varepsilon$.
+
+\begin{corollary}[A concrete $39\%$ consequence]\label{cor:39}
+Every nontrivial union-closed family with at most $2{,}800{,}000$
+members has an element in strictly more than $39\%$ of its members.
+Equivalently, if every element has frequency at most $0.39$, then
+$N>2{,}800{,}000$.
+\end{corollary}
+\begin{proof}
+For $N=1$ the assertion is immediate. For $2\le N\le1000$, the
+uniform deficit bound and \eqref{eq:golden} give
+\[
+ p\ge1-\tau+\frac{\tau d_2}{\log1000}>0.3936697096>0.39.
+\]
+The error bound $E(x)=(\log x+4)/(12x^2)$ decreases for $x\ge2$.
+For $1000\le N\le2{,}800{,}000$, it therefore gives
+\[
+ p\ge1-\tau+
+ \frac{\tau\left[d_\infty-(\log1000+4)/(12\cdot1000^2)\right]}
+ {\log2{,}800{,}000}>0.3900070968>0.39.
+\]
+The numerical strict inequalities are certified with outward-rounded
+intervals in \texttt{finite\_bounds.py}. They can alternatively be
+checked using convergent rational series for the logarithm and rational
+bounds for $\sqrt5$. No finite enumeration of million-member families
+is involved.
+\end{proof}
+
+This is an approximation to the conjecture, not a proof of its
+one-half threshold for these sizes. The formulas are not sharp for
+small $N$: for example, every two-member union-closed family is a
+chain and has an element in at least half its members.
+
+\section{Relation to prior work and limits of the result}
+
+Quas's chain example \cite{Quas} showed that no uniform constant
+$\lambda<1$ can satisfy $H(A\cup B)\le\lambda\log N$ for all such
+families. Theorem~\ref{thm:chain} supplies the exact answer at each
+fixed $N$, and Theorem~\ref{thm:nonchain} supplies the next extremum.
+The positive limiting additive deficit is compatible with the entropy
+ratio tending to one.
+
+Jiang's Proposition 10.3 \cite{Jiang} gives a known size-only
+correction
+\[
+ p\ge0.38288525+
+ \frac{k_J\log^2(2N-1)}{64N^2(\log N)^2},
+ \qquad k_J=0.500000008685975.
+\]
+Its added term has order $N^{-2}$. Our direct-deficit argument gives
+order $1/\log N$. This comparison concerns that explicit published
+size-only formula; it is not a claim to supersede every result using
+additional structural parameters. Appendix~\ref{app:variance} also
+gives an improvement to one variance estimate in that route.
+
+The new correction tends to zero. Hence this note does not prove a
+larger universal limiting constant than the external scalar theorem,
+and does not resolve Frankl's conjecture. Nor is the sharpness of the
+entropy maximum the sharpness of the abundance estimate: extremal
+chains have elements in almost all their members. Obtaining a loss
+proportional to $\log N$ under a low-frequency assumption would require
+additional information beyond the size-only extremum proved here.
+
+\section{Verification and reproducibility}
+
+The general statements are proved above. Two independent finite
+calculations accompany them:
+\begin{enumerate}
+\item \texttt{audit\_entropy\_extrema.py} exhausts all $65{,}535$
+nonempty subfamilies on four labeled ground elements. It finds $4{,}959$
+union-closed families, including $299$ chains and $4{,}660$ nonchains.
+It checks the entropy inequalities and equality classifications;
+$218$ families attain the sharp nonchain bound. There are no
+counterexamples. It also checks $110{,}082$ integer prefix inequalities,
+$110{,}082$ sorted-majorization inequalities, the two exact defect
+formulas, the collision bound, and $9{,}918$ multi-sample cases with
+$s=3,4$. The entropy comparisons use 70-digit decimal
+arithmetic with tolerance $10^{-60}$; the finite tests are corroboration,
+not formal proofs of real inequalities.
+\item \texttt{finite\_bounds.py} uses outward-rounded interval
+arithmetic for the table and the numerical corollary. For large $N$
+it uses Proposition~\ref{prop:midpoint} instead of an infeasible sum.
+All interval endpoints and the complete test counts are stored in JSON.
+\end{enumerate}
+Both programs use only Python's standard library. The analytic proofs
+do not depend on these enumerations. The only substantial external
+computer-assisted dependency is the explicitly labeled Costa--Sadhu
+input in Section~\ref{sec:modern}; the first bound and the new entropy
+extrema do not use it. This archive contains no claimed Lean, Rocq,
+or other proof-assistant verification.
+
+\appendix
+\section{The known binary-entropy inequality}\label{app:scalar}
+
+Here is a compact analytic derivation of \eqref{eq:scalar}, with the
+prior one-variable argument credited to Boppana \cite{Boppana}.
+Write $\Phi=1/\tau=(1+\sqrt5)/2$ and
+$F(x)=h(x^2)-\Phi xh(x)$. Direct differentiation yields
+\[
+ F'''(x)=\frac{-\Phi x^3-4x^2+3\Phi x+2\Phi-4}
+ {x(1-x^2)^2}.
+\]
+The numerator has a negative root and degree three, hence at most two
+roots in $(0,1)$. We have $F(0)=F'(0)=F(\tau)=F'(\tau)=F(1)=0$.
+Repeated Rolle's theorem excludes any other interior zero. Its
+endpoint use is legitimate: $F$ is $C^1$ at zero, although $F''$ is
+singular there. Moreover
+\[
+ F''(\tau)=2\Phi^2\log\Phi-\sqrt5>\sqrt5-2>0,
+\]
+where the strict inequality follows from
+$\log t>2(t-1)/(t+1)$ for $t>1$. Thus $F$ is positive on both sides
+of $\tau$ and cannot change sign elsewhere. This proves
+$h(x^2)\ge xh(x)/\tau$.
+
+To pass to two variables, set
+\[
+ G(t)=e^th(e^{-t})
+ =t+1-\sum_{k\ge1}\frac{e^{-kt}}{k(k+1)},\qquad t>0.
+\]
+Its second derivative is negative, so $G$ is concave. For $x,y\in(0,1)$
+put $s=-\log x$, $t=-\log y$, and $z=\sqrt{xy}$. Then
+\[
+ xh(y)+yh(x)=xy[G(s)+G(t)]
+ \le2z h(z)\le2\tau h(z^2)=2\tau h(xy).
+\]
+Continuity treats the boundary. This proves \eqref{eq:scalar}; the
+scalar inequality itself is established prior work, not a new claim.
+
+\section{A strengthened log-multiplicity variance estimate}\label{app:variance}
+
+This appendix is independent of the main frequency argument. Let
+$C_{AB}=\log r(A\cup B)$, let $\bar C_A=N^{-1}\sum_B C_{AB}$,
+and let $\bar C=N^{-2}\sum_{A,B}C_{AB}$. Define
+\[
+ R_{AB}=C_{AB}-\bar C_A-\bar C_B+\bar C,
+ \qquad V=\frac1{N^2}\sum_{A,B}R_{AB}^2.
+\]
+Let $u$ be the uniform law on $\F$, and put
+\[
+ J(\nu,u)=\KL(\nu\Vert u)+\KL(u\Vert\nu),\qquad
+ J_N=\frac1{N^2}\sum_{j=1}^N(2j-1-N)\log(2j-1).
+\]
+
+\begin{proposition}
+For $N\ge2$,
+\[
+ V\ge\frac{J(\nu,u)^2}{N-1}\ge\frac{J_N^2}{N-1},
+ \qquad J_N\longrightarrow\frac12.
+\]
+\end{proposition}
+\begin{proof}
+Row sums of $R$ vanish, and
+\[
+ \tr R=\sum_A\log r(A)-N\E_\nu\log r
+ =-N\sum_A(\nu(A)-u(A))\log r(A)=-N J(\nu,u).
+\]
+For $P=I-\mathbf1\mathbf1^{\mathsf T}/N$, $R=RP$ and
+$\|P\|_F^2=N-1$. Cauchy--Schwarz for matrix entries gives
+$(\tr R)^2\le\|R\|_F^2(N-1)$, proving the first bound. The function
+$f_N(x)=(x-N)\log x$ is strictly convex because
+$f_N''(x)=1/x+N/x^2>0$. The count majorization proves
+$J(\nu,u)\ge J_N$. Finally the Riemann-sum limit is
+$\int_0^1(2x-1)\log(2x)\,\dd x=1/2$; convergence at the logarithmic
+endpoint follows by bounding its first $\varepsilon N$ terms and then
+letting $\varepsilon\downarrow0$.
+\end{proof}
+
+Inserted into Jiang's variance-dependent inequality, this would give
+a size correction of order $1/[N(\log N)^2]$. The direct entropy
+deficit used in the main text is stronger, of order $1/\log N$.
+
+\begin{thebibliography}{9}
+\bibitem{Boppana}
+R. B. Boppana, \emph{A Useful Inequality for the Binary Entropy Function},
+2023, arXiv:2301.09664v1.
+\url{https://arxiv.org/abs/2301.09664}.
+
+\bibitem{CL}
+Z. Chase and S. Lovett, \emph{Approximate union closed conjecture},
+2022, arXiv:2211.11689v1, especially Corollary 3.2 and Claim 4.1.
+\url{https://arxiv.org/abs/2211.11689}.
+
+\bibitem{CS}
+S. Costa and A. Sadhu, \emph{Beyond Liu's 0.382709 threshold for the
+union-closed sets conjecture}, 2026, arXiv:2610.02295v1,
+especially Section 6, Proposition 6.3.
+\url{https://arxiv.org/abs/2610.02295}.
+
+\bibitem{Jiang}
+Y. Jiang, \emph{Entropy bounds and global couplings for union-closed
+families}, 2026, arXiv:2609.08291v1, especially Proposition 10.3.
+\url{https://arxiv.org/abs/2609.08291}.
+
+\bibitem{Quas}
+A. Quas, answer to R. Scandone, \emph{Entropy upper bound for the union
+of uniform distributions over union-closed families}, MathOverflow,
+26 December 2022, question 437282.
+\url{https://mathoverflow.net/questions/437282/}.
+
+\bibitem{Liu}
+J. Liu, \emph{Improving the Lower Bound for the Union-closed Sets
+Conjecture via Conditionally IID Coupling}, 2023, arXiv:2306.08824.
+\url{https://arxiv.org/abs/2306.08824}.
+\end{thebibliography}
+
+\end{document}

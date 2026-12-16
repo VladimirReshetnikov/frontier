@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\N}{N}
+\newcommand{\D}{\mathcal D}
+\title{Lopsided local certificates for abundant elements\protect\\ in union-closed families}
+\author{Research note prepared for the ProveIt project}
+\date{25 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We improve a local-lemma argument in the ProveIt draft on joint laws of distinct unions. The bad event that a selected generator index is unsupported is decreasing in all other bits. Harris's inequality therefore replaces the square of the co-incidence graph by the graph itself as a negative dependency graph. This yields an asymmetric, local half-frequency certificate for arbitrary support hypergraphs, with a refinement for mixed bit patterns and subedges. In the linear, $r$-uniform, $d$-regular case, every ground point is abundant for $d\ge14,40,100,237,541,1206$ when $r=3,4,5,6,7,8$, respectively, improving the sufficient degree thresholds $32,89,221,517,1169,2589$ of the earlier draft's explicit criterion. At $r=3,d=14$ the new certificate actually gives a frequency exceeding $0.64$; at $r=4,d=40$ it exceeds $0.62$. A second consequence covers irregular linear triple systems with minimum degree 15 and two degree-15 vertices per edge, with no maximum-degree restriction. We also give nonlinear examples and a factor-two asymptotic improvement in the sufficient degree scale. All mathematical steps are proved; a standard-library checker validates the finite numerical certificates and small-instance identities. These are candidate original structural extensions, not a solution of the unrestricted conjecture or a claim of established priority.
+\end{abstract}
+
+\section{Setting and antecedent}
+A finite union-closed family with a nonempty member is conjectured to contain a point belonging to at least half its members (Frankl's conjecture). We prove a pointwise version for specified classes of generating systems. We do not improve the unrestricted constant: for context, Costa and Sadhu's October 2026 preprint reports $0.3828852549667978$ \cite{costa}; a November announcement reports $0.38317525996679\ldots$ \cite{quantavane}, which we have not independently audited. See Bruhn and Schaudt \cite{survey} for the classical problem and Knill \cite{knill} for the graph-generated dual case.
+
+Let $X$ be finite and let $B_v\subseteq X$ be indexed by a finite set $V$. Assume $X=\bigcup_v B_v\ne\varnothing$, and set
+\[
+ \F=\left\{\bigcup_{v\in S}B_v:S\subseteq V\right\}.
+\]
+This is a set of \emph{distinct} unions, including the empty union. For $x\in X$ put $E_x=\{v:x\in B_v\}$; the support hypergraph $\Hh$ has vertex set $V$ and edges $E_x$ (duplicates may be discarded in the hypergraph, not in $X$). Write $\U(\Hh)$ for the distinct unions of support edges, including $\varnothing$. Vertices adjacent in the co-incidence graph $G$ lie in some common support edge; $N(v)$ is the open neighborhood and $N[J]=J\cup\bigcup_{v\in J}N(v)$ the closed neighborhood of a set. In particular $N[\varnothing]=\varnothing$.
+
+The immediate antecedent is the ProveIt archive \texttt{union\_closed\_joint\_laws\_2026-11-25.zip}, section \texttt{lll\_and\_tails.tex} \cite{draft}. That draft establishes the dual correspondence, conditions fair independent vertex bits on having no unsupported selected vertex, and uses the ordinary dependency graph of the bad events. For linear, regular, uniform supports its maximum degree is bounded by $[d(r-1)]^2$. Our contribution is the negative-dependence argument, the resulting arbitrary-hypergraph weighted criterion, the mixed-pattern and subedge improvements, and their quantitative consequences. The local lemma itself and Harris's inequality are standard (see, e.g., \cite{zhao}). All the needed probability arguments are included below.
+
+\begin{lemma}[Dual correspondence, recalled from \cite{draft}]\label{dual}
+There is a bijection $\F\to\U(\Hh)$ under which
+\[
+ T(U)=\{v:B_v\not\subseteq U\},\qquad
+ x\notin U\quad\Longleftrightarrow\quad E_x\subseteq T(U).
+\]
+\end{lemma}
+\begin{proof}
+The set $T(U)$ equals $\bigcup_{x\notin U} E_x$. Conversely, for $T$ a union of support edges, set $U(T)=\bigcup_{v\notin T} B_v$. If $v\notin T$ then $B_v\subseteq U(T)$; if $v\in T$, there is an edge $E_x\subseteq T$ containing $v$, so $x\in B_v\setminus U(T)$. Thus $T(U(T))=T$. For $U\in\F$, the union of all generators contained in $U$ is $U$, giving $U(T(U))=U$. The membership equivalence is immediate from the formula for $U(T)$. Empty generators cause no problem: their indices belong to no edge and never occur in $T$.
+\end{proof}
+Let $Y\subseteq V$ be a uniformly random subset, with independent fair bits. For $v\in V$ define
+\[
+ C_v=\{v\in Y,\ \text{no support edge }E\ni v\text{ satisfies }E\subseteq Y\},\qquad
+ p_v=\Prob(C_v).
+\]
+The good event $\mathsf G=\bigcap_v\overline{C_v}$ is exactly $Y\in\U(\Hh)$: a set with no unsupported vertex is the union of all edges contained in it. In particular $\Prob(\mathsf G)>0$, since $\varnothing$ is good. Conditional on $\mathsf G$, $Y$ is uniform on distinct edge unions. By Lemma~\ref{dual}, the frequency $f_x$ in $\F$ is $1-\Prob(E_x\subseteq Y\mid\mathsf G)$.
+
+\section{Negative dependence at distance one}
+\begin{lemma}[Product-measure monotonicity]\label{harris}
+For independent Bernoulli bits, an increasing function $f$ and a decreasing function $g$ have $\mathbb E(fg)\le\mathbb E f\,\mathbb E g$.
+\end{lemma}
+\begin{proof}
+For one bit, the covariance equals $p(1-p)(f(1)-f(0))(g(1)-g(0))\le0$. For more bits, condition on the last bit, apply induction to the conditional covariance, and apply the one-bit case to the conditional means (which retain their monotonicities). The law of total covariance gives the result.
+\end{proof}
+\begin{lemma}[Co-incidence graph is a negative dependency graph]\label{lop}
+For $S\subseteq V\setminus(N(v)\cup\{v\})$,
+\[
+ \Prob\left(C_v\mid\bigcap_{w\in S}\overline{C_w}\right)\le p_v.
+\]
+\end{lemma}
+\begin{proof}
+Write $C_v=\{v\in Y\}\cap L_v$, where $L_v$ is the event that no petal $E\setminus\{v\}$ through $v$ is contained in $Y$. The event $L_v$ is decreasing in the bits of $N(v)$. For $w\in S$, $C_w$ does not use the bit of $v$. Furthermore $w\notin N(v)$, so on fixing the bits outside $N(v)$, the event $\overline{C_w}$ is increasing in the remaining bits: if $w$ is selected, adding neighbors can only create a supporting edge. Their intersection has the same monotonicity. Apply Lemma~\ref{harris} on $N(v)$ with the outside bits fixed and average over the outside bits, using independence of the event $L_v$ from them. The avoidance event does not depend on the bit of $v$, so multiplying by $1/2$ yields $\Prob(C_v\cap\text{avoid }S)\le p_v\Prob(\text{avoid }S)$. Divide by the positive avoidance probability.
+\end{proof}
+The improvement is important even when the supports of $C_v,C_w$ intersect: if $v,w$ are not adjacent, all shared bits affect the two bad events in the decreasing direction. Pairwise negative-dependence checks alone would not suffice; Lemma~\ref{lop} applies to an arbitrary simultaneous avoidance condition.
+
+\begin{lemma}[Asymmetric conditional local lemma]\label{lll}
+Suppose numbers $0\le a_v<1$ satisfy
+\begin{equation}\label{cert}
+ p_v\le a_v\prod_{w\in N(v)}(1-a_w)\qquad(v\in V).
+\end{equation}
+Then for $v\notin S$ one has $\Prob(C_v\mid\text{avoid }S)\le a_v$. In particular
+\begin{equation}\label{count}
+ |\F|\ge 2^{|V|}\prod_{v\in V}(1-a_v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on $|S|$. For the empty set use \eqref{cert}. Split $S$ into $S_0$ outside $N(v)$ and $S_1$ inside $N(v)$. By Lemma~\ref{lop} the numerator in the conditional probability after first avoiding $S_0$ is at most $p_v$. If $S_1$ is empty we are done. Otherwise the chain rule and induction give $\Prob(\text{avoid }S_1\mid\text{avoid }S_0)\ge\prod_{w\in S_1}(1-a_w)$, since at each step the conditioning set has size less than $|S|$. The quotient is at most $a_v$ by \eqref{cert}. All avoidance probabilities are positive, since the empty configuration avoids every bad event. Applying the chain rule once more to $\mathsf G$, and using the dual bijection and fair product measure, gives \eqref{count}.
+\end{proof}
+
+\section{Mixed-pattern and subedge certificates}
+Let $P,Q\subseteq V$ be disjoint, and write $A_{P,Q}=\{P\subseteq Y,\ Q\cap Y=\varnothing\}$. Define
+\[
+ \D(P,Q)=N[P]\cup Q,
+ \qquad W(S)=\prod_{v\in S}(1-a_v).
+\]
+\begin{theorem}[One-sided local law]\label{mixed}
+Under \eqref{cert},
+\begin{equation}\label{mixedbound}
+ \Prob(A_{P,Q}\mid\mathsf G)\le\frac{2^{-|P|-|Q|}}{W(\D(P,Q))}.
+\end{equation}
+In particular the neighborhood of the negative bits is not charged; for $P=\varnothing$, only the negative bits themselves are charged.
+\end{theorem}
+\begin{proof}
+Let $S=V\setminus\D(P,Q)$. No event $C_w$ for $w\in S$ uses a bit in $P$; and $w\notin Q$, so avoidance of all $C_w$ with $w\in S$ is increasing in the bits in $Q$, with the other bits fixed. Hence fixing $Q$ to zero cannot increase its probability, and fixing $P$ to one has no effect. Thus $\Prob(\text{avoid }S\mid A_{P,Q})\le\Prob(\text{avoid }S)$. Bayes' rule gives $\Prob(A_{P,Q}\mid\text{avoid }S)\le2^{-|P|-|Q|}$. Now impose avoidance of the events in $\D(P,Q)$; by Lemma~\ref{lll} its conditional probability is at least $W(\D(P,Q))$. The numerator is at most $\Prob(A_{P,Q}\mid\text{avoid }S)$, proving \eqref{mixedbound}.
+\end{proof}
+\begin{theorem}[Marked subedge half-frequency criterion]\label{subedge}
+For any ground point $x$,
+\begin{equation}\label{fbound}
+ 1-\min_{\varnothing\ne J\subseteq E_x}\frac{2^{-|J|}}{W(N[J])}
+ \le f_x\le 1-2^{-|E_x|}.
+\end{equation}
+In particular $f_x\ge 1/2$ if there is a nonempty $J\subseteq E_x$ with
+\begin{equation}\label{half}
+ W(N[J])\ge 2^{1-|J|}.
+\end{equation}
+Strict inequality gives strict abundance. The lower bound may also be combined with $f_x\ge0$.
+\end{theorem}
+\begin{proof}
+The event $E_x\subseteq Y$ is contained in $J\subseteq Y$; apply Theorem~\ref{mixed} with $Q=\varnothing$, then optimize. For the upper bound, partition good sets by their trace outside $E_x$. Each nonempty fiber has at most $2^{|E_x|}$ members and exactly one containing $E_x$, because adjoining a support edge to an edge union preserves admissibility. Summing over fibers proves $\Prob(E_x\subseteq Y\mid\mathsf G)\ge2^{-|E_x|}$.
+\end{proof}
+This is a local certificate, not a universal theorem: the hypothesis \eqref{cert} can fail, and the product in \eqref{half} can be too small. For example the hypergraph consisting of one large edge has only the empty and full edge unions, and satisfies the original conjecture at equality but need not satisfy these sufficient inequalities. In practice one can upper-bound $p_v$ by disjoint petals, use rational $a_v$, and verify all products without solving any global counting problem. For fixed maximum edge size a specified subedge certificate has polynomial arithmetic size; finding optimal certificates is not claimed to be polynomial-time in full generality.
+
+\section{Regular linear systems: explicit improvements}
+Suppose the distinct supports have size $r\ge2$, each vertex lies in $d$ supports, and supports intersect pairwise in at most one vertex. In the original incidence matrix these conditions follow from the hypotheses in the abstract (for $r\ge2$ no two identical supports can occur under linearity of the generators). Put
+\[
+ q=1-2^{1-r},\qquad b=(r-1)d,\qquad t=r\bigl(1+(r-1)(d-1)\bigr).
+\]
+The $d$ petals at $v$ are disjoint, so $p_v=q^d/2$, and $|N(v)|=b$. For any support edge $E$, $|N[E]|\le t$ since the other $d-1$ edges at each of its $r$ vertices contribute at most $r-1$ new vertices each. Taking all $a_v=a$ gives the following immediate result.
+\begin{corollary}\label{reg}
+If $0<a<1$ satisfies $q^d/2\le a(1-a)^b$, then every point has frequency at least
+\begin{equation}\label{regbound}
+ 1-2^{-r}(1-a)^{-t}.
+\end{equation}
+In particular all points are abundant if $(1-a)^t\ge2^{1-r}$.
+\end{corollary}
+The antecedent draft used $\Delta=b^2$, the sufficient condition $\Delta q^d\le1/2$, and $a=q^d/[2(1-\Delta q^d)]$; its sufficient half test was $(1-a)^t\ge2^{1-r}$. It is legitimate to compare these explicit inequalities, but not to identify them with the best possible degree thresholds in the literature. Table~\ref{tab} uses exact rational certificates $a=1/k$. Decimal-free strict bounds are shown in the last column. Each row also works for \emph{all} larger $d$, as proved next.
+\begin{table}[ht]
+\centering
+\caption{Certified sufficient thresholds, with strict pointwise guarantees.}\label{tab}
+\begin{tabular}{rrrrr}
+\toprule
+$r$ & Prior draft $d$ & New $d_0$ & $k$ & $f_x$ exceeds\\
+\midrule
+3 & 32 & 14 & 78 & $64/100$\\
+4 & 89 & 40 & 265 & $62/100$\\
+5 & 221 & 100 & 739 & $54/100$\\
+6 & 517 & 237 & 2116 & $55/100$\\
+7 & 1169 & 541 & 5637 & $56/100$\\
+8 & 2589 & 1206 & 14076 & $52/100$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Propagation in degree]\label{propagate}
+Fix $r\ge2$, $d_0\ge1$ and $a_0\in(0,1)$. Let $t_0=t(d_0)$ and $c=r(r-1)$. If $t_0\ge cq/(1-q)$ and $q^{d_0}/2\le a_0(1-a_0)^{b(d_0)}$, then for every $d\ge d_0$ the choice $a=a_0t_0/t(d)$ satisfies Corollary~\ref{reg}, and its frequency bound is at least the bound at $d_0$.
+\end{lemma}
+\begin{proof}
+Write $s=a_0t_0$. The function $(1-s/t)^t$ is increasing for $t>s$: its logarithmic derivative is $\log(1-u)+u/(1-u)\ge0$ for $u=s/t\in(0,1)$, by differentiation in $u$. Thus $(1-a)^t\ge(1-a_0)^{t_0}$. Also $b/t$ is nonincreasing in $d$ since $t=r[b-(r-2)]$. Therefore $(1-a)^b=((1-a)^t)^{b/t}$ is nondecreasing. The ratio of successive $t(d)$ is $1+c/t(d)$, and $q(1+c/t(d))\le1$ by hypothesis. Hence $q^{d-d_0}\le t_0/t(d)$. Multiplying the certificate at $d_0$ by $t_0/t(d)$ and using the monotonic power inequality gives the new certificate. The monotonic bound follows from \eqref{regbound}.
+\end{proof}
+
+\begin{proof}[Exact arithmetic verification of Table~\ref{tab}]
+For $a_0=1/k$ the two required integer comparisons are
+\[
+ 2(2^{r-1})^{d_0}(k-1)^b\ge (2^{r-1}-1)^{d_0} k^{b+1},
+ \qquad
+ 2^r (100-L)(k-1)^t >100 k^t,
+\]
+where $L$ is the displayed numerator (64,62,54,55,56,52). The first is \eqref{cert}; the second is exactly $1-2^{-r}(k/(k-1))^t>L/100$. The supplementary program checks these comparisons using integers, and checks $t_0(1-q)\ge cq$ for propagation. For the old column it checks $b^2q^d\le1/2$ at the displayed $d$ and failure for every smaller positive $d$; it checks the half test at that $d$ separately. No floating-point inequality is used to justify a table entry.
+\end{proof}
+
+\section{Asymmetric and nonlinear extensions}
+The regularity assumption is not needed in Theorems~\ref{mixed}--\ref{subedge}. In particular, for each $v$ any collection of edges through $v$ with pairwise disjoint petals supplies the computable upper bound
+\begin{equation}\label{petal}
+ p_v\le\frac12\prod_{E\text{ in the collection}}(1-2^{1-|E|}).
+\end{equation}
+The empty collection gives the trivial $1/2$ bound; a singleton edge gives zero. One may instead compute $p_v$ exactly from the bits of $N(v)$, or use any rigorously certified upper bound. This allows varying degrees, edge sizes and overlapping petals.
+
+\begin{theorem}[Irregular linear supports]\label{irreg}
+Let $\Hh$ be linear and $r$-uniform, and let each vertex have degree $d_v\ge d_0$. Suppose $a_0\in(0,1)$ satisfies
+\[
+ q^{d_0}/2\le a_0(1-a_0)^{(r-1)d_0},\qquad q<(1-a_0)^{r-1}.
+\]
+Set $h=q/(1-a_0)^{r-1}$ and $a_v=h^{d_v}/2$. These are valid certificates \eqref{cert}. If an edge $E_x$ contains $j$ vertices with degrees at most $D$, then
+\begin{equation}\label{irbound}
+ f_x\ge 1-2^{-j}(1-a_0)^{-\{r+j(r-1)(D-1)\}}.
+\end{equation}
+The degrees of all other vertices, including those in $E_x$, are unrestricted above.
+\end{theorem}
+\begin{proof}
+Since $h<1$, the first assumption yields $a_v\le h^{d_0}/2\le a_0$. Linearity gives $p_v=q^{d_v}/2$ and $|N(v)|=(r-1)d_v$, so
+\[
+ a_v\prod_{w\in N(v)}(1-a_w)\ge\tfrac12 h^{d_v}(1-a_0)^{(r-1)d_v}=p_v.
+\]
+For the chosen $j$-vertex subset $J$ of $E_x$, the neighborhood $N[J]$ is covered by the $r$ vertices of $E_x$ and at most $j(D-1)$ other edges through the chosen vertices, each contributing at most $r-1$ new vertices. Apply Theorem~\ref{subedge} with $W(N[J])\ge(1-a_0)^{|N[J]|}$.
+\end{proof}
+\begin{corollary}[Unbounded maximum degree]\label{15}
+In a linear triple system of minimum degree 15 in which each edge has at least two vertices of degree 15, every point in the corresponding union-closed family has frequency greater than $54/100$.
+\end{corollary}
+\begin{proof}
+Use $r=3$, $d_0=D=15$, $a_0=1/100$, $j=2$. The two hypotheses of Theorem~\ref{irreg} follow by exact rational comparison, since $q=3/4$. Equation \eqref{irbound} gives $1-(100/99)^{59}/4>54/100$. Equivalently $184\cdot99^{59}>100^{60}$, checked in the supplement.
+\end{proof}
+These hypotheses occur at unbounded order and maximum degree. Take $M$ copies of the linear triple system with parts $A,B,C$ each of size 15 and edges $(a_i,b_j,c_{i+j\pmod {15}})$. Identify the vertex $a_0$ across all copies and keep all other vertices distinct. Edges in different copies meet in at most the shared vertex; every other vertex has degree 15 and the shared vertex has degree $15M$. Every edge has at least two degree-15 vertices. For the original generating system use $X$ equal to the set of support edges and $B_v$ equal to the set of edges through $v$. All generators have at least 15 points, all points are in three generators, and the co-incidence graph is connected. No girth hypothesis is imposed. This proves the corollary is not confined to bounded maximum degree or fixed order. The method does not claim that no other known theorem covers these examples.
+
+\begin{proposition}[Overlapping petals and subedge gain]\label{block}
+Let $\Hh$ be obtained from $M\ge1$ copies of the complete 3-uniform hypergraph on ten vertices, identifying one vertex $c$ across all copies. Then every original point has frequency greater than $7/10$; if its support avoids $c$, its frequency exceeds $85/100$.
+\end{proposition}
+\begin{proof}
+For an ordinary vertex $v$, conditional on selection it is unsupported exactly when at most one of the other nine vertices in its block is selected, so $p_v=5/512$. For $c$, conditional on selection, each block must have at most one other selected vertex; the blocks are independent, hence $p_c=(10/512)^M/2$. Put $a=1/64$ on ordinary vertices and $a_c=\frac12[(10/512)/(1-a)^9]^M$. The rational inequality $5/512\le a(1-a)^9$ implies $a_c\le a$ for every $M$: the base of the power is at most $2a<1$. The center has $9M$ neighbors, so its certificate holds at equality, and every other vertex has 9 neighbors and satisfies the certificate. For every edge choose two ordinary vertices $J$; their closed neighborhood is exactly the ten vertices of their block. By \eqref{fbound}, $f_x\ge1-(64/63)^{10}/4>7/10$. If $c\notin E_x$, choose $J=E_x$ instead to obtain $1-(64/63)^{10}/8>85/100$. All comparisons are exact in the supplementary program.
+\end{proof}
+The use of a proper subedge in Proposition~\ref{block} avoids charging all $9M+1$ vertices of the center's closed neighborhood. This is a genuine strengthening of the full-edge product criterion; it need not be numerically stronger than every alternative counting method for this particular example.
+
+\section{Asymptotic degree scale}
+The new degree thresholds are not just isolated numerical improvements. Write $R=r-1$, $s=2^R$ and $q=1-1/s$. As $r\to\infty$, the first sufficient degrees for the earlier explicit condition $b^2q^d\le1/2$ on its descending branch have scale
+\[
+ d_{\rm old}\sim 2s\log s.
+\]
+Indeed for $d=\lfloor C s\log s\rfloor$ with fixed $C>0$, one has $q^d=s^{-C+o(1)}$, $b=Rd=s^{1+o(1)}$, so $b^2 q^d=s^{2-C+o(1)}$. The expression is eventually decreasing beyond this scale's lower end (the ratio of successive terms is $q(1+1/d)^2<1$ for $d$ sufficiently above $2s$). The half test also holds for $d$ of scale $(2+\varepsilon)s\log s$, because the old $a=O(q^d)$ and $ta\to0$. For large $r$ the old criterion already fails at $d=1$ and is unimodal in $d$ (successive ratios decrease), so there is no small-degree branch satisfying it.
+
+For the new symmetric criterion, any fixed $\varepsilon>0$ and $d=\lceil(1+\varepsilon)s\log s\rceil$ admit $a=q^d$. Indeed $b a\to0$, hence $(1-a)^b\ge 1-ba\ge1/2$ for sufficiently large $r$. Also $t a\le r b a\to0$, so $(1-a)^t\to1$. The certificate and half test hold, with the frequency guarantee tending to one. Conversely if $d=\lfloor(1-\varepsilon)s\log s\rfloor$, $0<\varepsilon<1$, then $(b+1)q^d/2\to\infty$; yet $a(1-a)^b\le1/(b+1)$ for all $a\in[0,1]$ by calculus. This rules out the symmetric local certificate there. In fact the function $(b+1)q^d$ is unimodal as a function of positive integer $d$ because its consecutive ratios decrease, and its value at $d=1$ exceeds 2 for large $r$. Thus the first degree admitted by the new symmetric certificate with the half test is asymptotic to $s\log s$. The factor-two improvement concerns these sufficient methods, not necessary conditions for abundance in the families themselves.
+
+\section{Scope, verification, and open directions}
+The analytical proof uses only finite sets, independence, an elementary covariance argument, and rational inequalities; it does not depend on the exhaustive tests. The checker verifies the regular table, degree-15 and block examples, the exact dual bijection on enumerated instances, the negative-dependence inequality including simultaneous avoidance, the mixed-pattern inequality on eligible instances, and subedge frequency bounds. The full executed audit covers 32,906 labelled support hypergraphs on one through four vertices, 200 seeded models on five through nine vertices, 165,437 negative-dependence conditioning tests, and 38,912 mixed-pattern tests. The log records the exact counts and the numerical certificates. These are reproducibility and error-detection aids, not Lean or Rocq formalizations. The manuscript concerns arbitrary finite generating systems under explicit certificate assumptions; it does not assert that every union-closed family admits such certificates. If a union-closed family initially omits $\varnothing$, adjoining it and applying the theorem when its resulting generated representation satisfies the hypotheses gives the same or stronger frequencies after removing $\varnothing$.
+
+Novelty is provisional. The directly inspected prior archive explicitly uses distance-two ordinary dependence and uniform parameters; its identity and local-law approach are inherited. The checked README summaries of other drafts include dense-core, rank-transport, cycle, substitution, high-girth and entropy refinements. Some ZIPs were not read in full and the large structural-theorems archive was not decodable through the connector. Targeted public searches for lopsided local lemma and the hypergraph formulation did not identify this exact improvement, but do not establish priority. No repository files have been changed. One natural next question is whether the local criterion can use a cluster-expansion or exact conditional-avoidance product to lower the rank-three threshold further; another is whether a sufficiently general structural reduction forces a certificate in every counterexample candidate. Neither is asserted here.
+
+\begin{thebibliography}{9}
+\bibitem{draft} ProveIt project, \emph{Union-closed joint laws}, draft archive, 25 Nov. 2026, section \texttt{lll\_and\_tails.tex}. Git blob \texttt{c497e7f366a6c29bd2002919c0a5e497d6359133}. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/drafts}.
+\bibitem{survey} H. Bruhn and O. Schaudt, The journey of the union-closed sets conjecture, \emph{Graphs and Combinatorics} 31 (2015), 2043--2074. \url{https://arxiv.org/abs/1309.3297}.
+\bibitem{knill} E. Knill, Graph generated union-closed families of sets, 1994. \url{https://arxiv.org/abs/math/9409215}.
+\bibitem{zhao} Y. Zhao, \emph{Probabilistic Methods in Combinatorics}, MIT OpenCourseWare 18.226, 2022, section 6.5 (lopsided local lemma). \url{https://ocw.mit.edu/courses/18-226-probabilistic-methods-in-combinatorics-fall-2022/}.
+\bibitem{costa} S. Costa and A. Sadhu, Beyond Liu's 0.382709 threshold for the union-closed sets conjecture, 2026. \url{https://arxiv.org/abs/2610.02295}.
+\bibitem{quantavane} Quantavane, Union-closed sets conjecture: the best lower bound, 0.38317, November 2026, online announcement (not independently audited in this note). \url{https://quantavane.com/major-results/union-closed-sets-conjecture/}.
+\end{thebibliography}
+\end{document}

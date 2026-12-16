@@ -15,4 +15,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Tensors, matrices and data movement](../tensors/README.md)
+[Tensors, matrices and data movement](../tensors/README.md) · [Computational number theory and lattice algorithms](../computational-number-theory/README.md)

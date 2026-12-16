@@ -1,0 +1,540 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.02in,top=1.01in,bottom=1.01in,headheight=14pt]{geometry}
+\usepackage{booktabs,tikz,titlesec,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{163149}
+\definecolor{sea}{HTML}{00685F}
+\definecolor{rust}{HTML}{A34D24}
+\definecolor{grey}{HTML}{476177}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Eliminating scale in the enclosing tetrahedron problem}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{grey}The enclosing tetrahedron problem}
+\fancyhead[R]{\small\color{grey}Convex geometry}
+\fancyfoot[C]{\small\color{grey}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.7em}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathcal I}
+\newcommand{\B}{\mathcal B}
+\newcommand{\T}{\mathcal T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dn}{\det\nolimits_n}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\enspace}
+\newcommand{\bound}{\frac{31}{5}}
+\newcommand{\target}{\frac{135}{31}}
+\newcommand{\numtarget}{135/31}
+\newcommand{\hexR}{1.16b5ad6b5ad6c}
+\newcommand{\deltaR}{\frac{5}{8725724278030336}}
+\newcommand{\decBound}{6.2}
+\newcommand{\gain}{\frac{1}{20}}
+\newcommand{\gainpercent}{2.86}
+\newcommand{\Cells}{93\,170\,431}
+\newcommand{\Splits}{46\,585\,215}
+\newcommand{\Symmetry}{4\,672\,146}
+\newcommand{\TreeCuts}{8\,546}
+\newcommand{\Columns}{600\,790}
+\newcommand{\Corners}{74\,498}
+\newcommand{\Singles}{4\,463\,690}
+\newcommand{\Duals}{36\,765\,546}
+\newcommand{\Calls}{80\,629\,875}
+\newcommand{\Rej}{4}
+\newcommand{\Depth}{64}
+\newcommand{\Cut}{439\,226}
+\newcommand{\Leaves}{46\,585\,216}
+\newcommand{\Samples}{739}
+\newcommand{\Margin}{10^{-6}}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.035}\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\small\color{sea} CONVEX GEOMETRY\hfill 11 DECEMBER 2026}
+\vspace{14pt}
+
+{\noindent\LARGE\bfseries\color{ink}Eliminating scale in the enclosing\par
+\vspace{3pt}\noindent tetrahedron problem\par}
+\vspace{4pt}\noindent{\color{sea}\rule{\linewidth}{.8pt}}
+\begin{abstract}
+Every three-dimensional convex body is contained in a tetrahedron of volume less than $31/5$ times its own. We prove the bound by a computer-assisted argument. Each star uses at most three of the six edges. This implies that the smallest scale allowed by the tree inequality minimizes the grouping bounds at each fixed shape. We bound ratios of the tangent coefficients using three independent rows of the gap matrix. These two steps give a finite verification on products of four triangles. We also give a rational example limiting the entire family of weighted stars and a construction excluding that shape at every scale.
+\end{abstract}
+\section{The ratio and the improvement}
+For a compact convex set $K\subset\R^3$ with nonempty interior, let $|K|$ be its volume and $m(K)$ the minimum volume of a tetrahedron containing it. Define $v_*=\sup_K m(K)/|K|$.
+\begin{theorem}\label{thm}
+The universal enclosure ratio satisfies
+\[
+ \boxed{\displaystyle \frac92\le v_*<\bound=\decBound<\frac{25}{4}.}
+\]
+\end{theorem}
+Galicer, Merzbacher and Pinasco \cite[after Problem 1.1]{GMP} ask whether the parallelepiped is extremal in dimension three. The lower bound comes from that example. The supplied reports \cite{SE,TS} give upper endpoints $450/71$ and $25/4$. The decrease from the stronger endpoint is $\gain$, about $\gainpercent\%$ of the previous interval width.
+
+\lead{Where the gain comes from.} The four points maximizing a product of gaps in \cite{SE,TS} determine a matrix with a common row sum $S$. The verifier in \cite{TS} bounds this scale on intervals. We show that the full family of grouping and star inequalities has an exact optimum in $S$. To use that optimum on a region of shapes, we bound its reciprocal by one linear function. This retains the dependence on the individual matrix entries. We also bound the ratios of star coefficients without differentiating their logarithms.
+
+\lead{Outline.} We derive the geometric inequalities in Sections~\ref{frame}--\ref{stars}. Sections~\ref{scale}--\ref{cell} remove the scale, bound the tangent coefficients, and combine the estimates into seven tests at each vertex tuple. Section~\ref{finite} proves the theorem by an exhaustive subdivision. Section~\ref{barrier} describes a limitation of these inequalities. Sections~\ref{extra}--\ref{ray} exclude the resulting example by reweighting a triangle. Appendix~\ref{arithmetic} specifies the numerical safeguards. All computational claims needed for the theorem are verified afresh.
+
+\newpage
+\section{A minimum enclosure and four contacts}\label{frame}
+A minimizing tetrahedron $S_0$ exists. A ball of radius $a>0$ centered at $o$ in $K$ gives, for any vertex $x$ of an enclosure, an inscribed cone of volume $\pi a^2\|x-o\|/3$ with base in the ball. Thus a minimizing sequence has bounded vertices. Its limit along a subsequence contains $K$ and has positive volume.
+
+\subsection{Centroid coordinates}
+Every facet centroid $v_i$ of $S_0$ belongs to $K$ \cite{Klee}. Here is the separation argument used in \cite{SE}. In barycentric coordinates $y$ for $S_0$, if $v_i\notin K$, choose $\sum b_j y_j\le0$ on $K$ with $\sum_{j\ne i}b_j>0$. For small $\epsilon>0$, replace $y_i\ge0$ by
+$y_i\ge\epsilon\sum_{j\ne i}b_j y_j$. This still holds on $K$ since $1+\epsilon b_i>0$. In the three other coordinates the new intercepts are $(1+\epsilon b_j)^{-1}$. Their product is less than one, contradicting minimality.
+
+Let $\I=\{0,1,2,3\}$ and $P=\conv\{v_i:i\in\I\}$. The map from $S_0$ to $P$ is a homothety of ratio $-1/3$. For the barycentric coordinates $z_i$ of $P$, put $n_i=-\nabla z_i$ and $h(w)=\max_{x\in K}w\cdot x$. We have
+\begin{equation}\label{frameeq}
+ z_i=1-3y_i\le1\text{ on }K,\qquad
+ r=\frac{|K|}{|P|},\qquad \frac{m(K)}{|K|}=\frac{27}{r}.
+\end{equation}
+Write $|\dn|$ for the absolute determinant in any basis of three $n_i$. They sum to zero and each such basis has absolute Euclidean determinant $1/(6|P|)$. If four normals $w_i$ sum to zero, then
+\begin{equation}\label{normals}
+ \sum_i h(w_i)\ \ge\ 3|\dn(w_1,w_2,w_3)|^{1/3}.
+\end{equation}
+Indeed, in the independent case the last three slacks $h(w_i)-w_i\cdot x$ turn the supporting tetrahedron into a coordinate simplex of intercept $\sum_i h(w_i)$. Its original volume is $|P|(\sum_i h(w_i))^3/|\dn(w_1,w_2,w_3)|\ge27|P|$. In the dependent case use subadditivity.
+
+\subsection{Maximizing a product}
+As in \cite{SE,TS}, choose points $q_i\in K$ maximizing the product of the twelve off-diagonal gaps
+\[
+ G_{ij}=z_j(q_i)-z_j(q_j)\quad(i\ne j),\qquad G_{ii}=0
+\]
+subject to their nonnegativity. Compactness gives a maximum and using the facet centroids of $P$ gives all gaps $1/3$, so all maximizing gaps are positive. With $d_j=z_j(q_j)$, all rows sum to $S=1-\sum_j d_j$. In particular
+\begin{equation}\label{column}
+ \sum_j\max_i G_{ij}\le\sum_j(1-d_j)=3+S .
+\end{equation}
+
+\newpage
+\section{The tree sum and six support values}\label{supports}
+For $Y_j(x)=z_j(x)-d_j$ and $B_i=\sum_{j\ne i}1/G_{ji}$, the derivative of the log product on moving $q_i$ toward $x\in K$ gives
+\begin{equation}\label{contact}
+ \sum_{j\ne i}\frac{Y_j(x)}{G_{ij}}-B_iY_i(x)\le3,\qquad
+ \nu_i=B_i n_i-\sum_{j\ne i}\frac{n_j}{G_{ij}} .
+\end{equation}
+The linear part of the left side is $\nu_i$. Equality at $q_i$ gives $h(\nu_i)=\nu_i\cdot q_i$.
+
+\begin{lemma}\label{tree}
+Let $\T(G)$ be the sum, over the 64 rooted spanning trees on $\I$, of the product of $1/G_{ij}$ over all arrows $j\to i$ pointing toward the root. Then $\T(G)\le64$ and $S\ge3$.
+\end{lemma}
+\begin{proof}
+Let $L$ have diagonal $B_i$ and off-diagonal entries $-1/G_{ij}$. Its columns sum to zero, so its image lies in $U=\one^\perp$. The coefficient of $t$ in $\det(tI+L)$ is $\det(L|_U)$, also the sum of the four principal minors of order three. In the minor deleting $k$, expand column $j$ as the sum of $(e_j-e_i)/G_{ij}$ with coordinate $k$ omitted. A cycle gives zero. Otherwise all paths reach $k$ and ordering by distance gives determinant one before the weights. This proves $\det(L|_U)=\T(G)$. The four stars and twelve paths each have four root choices.
+
+The slacks $3\one+LY(x)$ of \eqref{contact} sum to 12. The change from barycentric differences to slack differences has determinant $\T(G)$ on $U$. The resulting enclosure has volume $12^3|P|/\T(G)\ge27|P|$. By symmetry each directed gap occurs in $64\cdot3/12=16$ terms. AM--GM first on the trees and then on the entries gives $(\prod_{i\ne j}G_{ij})^{1/12}\ge1$ and $S/3\ge1$.
+\end{proof}
+
+\subsection{Edges and excesses}
+For an unordered pair $e=\{i,j\}$ put
+\[
+ W_e=G_{ij}n_i+G_{ji}n_j,\quad H=\sum_e h(W_e),\quad
+ \sigma_e=h(W_e)-W_e\cdot q_i\ge0.
+\]
+The two endpoint values agree. Also $\sum_e W_e=S\sum_i n_i=0$. Since $n_i\cdot x=z_i(0)-z_i(x)$, the common endpoint value equals
+$G_{ij}(z_i(0)-d_i)+G_{ji}(z_j(0)-d_j)-G_{ij}G_{ji}$. Summation gives
+\begin{equation}\label{excess}
+ H=F+\sum_e\sigma_e,\qquad F=S^2-\sum_{i<j}G_{ij}G_{ji}.
+\end{equation}
+Evaluating each $W_e$ at a vertex $v_k$ of $P$ outside the pair and summing gives $H\ge S$.
+
+\newpage
+\section{From supports to volume}\label{volume}
+The following step of \cite{SE,TS} is the reason for the order of the two coefficients in $W_{ij}$. Write $Q=\conv\{q_i:i\in\I\}$ and normalize mixed volume by $V(K,K,K)=|K|$.
+\begin{lemma}\label{mixed}
+We have $H\le V(K,P,Q)/|P|\le r$.
+\end{lemma}
+\begin{proof}
+For polytopes $P,Q$, the formula for $3V(K,P,Q)$ sums $h(u)$ times the mixed area of the exposed faces of $P,Q$ over the unit facet normals of $P+Q$. This follows by comparing the linear terms in the facet formula for $3V(K,P+tQ,P+tQ)$, with mixed area normalized by $V_2(A,A)=|A|_2$ \cite[Ch.~5]{Sch}. A point face contributes zero. In the direction $n_i$ the face of $Q$ is just $q_i$. Thus only the open cones spanned by $n_i,n_j$ exposing edges of $P$ contribute.
+
+In the $(z_i,z_j)$ plane the lower chain of $Q$ from $q_i$ to $q_j$ has total displacement $(G_{ji},-G_{ij})$. A step $(a,-b)$ corresponds to the normal $b n_i+a n_j$. The mixed area times the unit normal is $3|P|(b n_i+a n_j)$. Indeed the face of $P$ is the complementary edge $[v_k,v_l]$. Mixed area with this segment is half the area of the parallelogram on $v_k-v_l$ and a lift of the step. This remains true for a two-dimensional face of $Q$, by taking its width transverse to the edge. The absolute scalar products of the half-area vector with $v_i-v_l,v_j-v_l$ are respectively $3|P|b,3|P|a$ by the edge determinant $6|P|$, proving the formula.
+
+Summing these vectors over the chain gives $3|P|W_{ij}$. Subadditivity of $h$ now proves the first inequality. The second follows by monotonicity since $P,Q\subseteq K$. The formula also applies to a lower-dimensional $Q$.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[scale=.95,>=Stealth,font=\small]
+\draw[->,grey] (-.28,0)--(4.95,0) node[right]{$Y_i$};
+\draw[->,grey] (0,-.25)--(0,2.42) node[above]{$Y_j$};
+\draw[ink!40,fill=ink!5] (0,2.02)--(1.35,.55)--(3.95,0)--(4.45,2.24)--cycle;
+\draw[very thick,sea] (0,2.02)--(1.35,.55)--(3.95,0);
+\draw[grey,dashed] (1.35,.55)-|(3.95,0);
+\draw[very thick,rust,->] (2.65,.275)--(2.47,-.58) node[below]{$b n_i+a n_j$};
+\node[above,grey] at (2.65,.55){$a$};
+\node[right,grey] at (3.96,.27){$b$};
+\foreach \x/\y in {0/2.02,1.35/.55,3.95/0}\fill[sea] (\x,\y) circle(1.8pt);
+\node[left] at (0,2.02){$q_i$};
+\node[below] at (3.95,0){$q_j$};
+\node[align=left,text width=6.7cm,anchor=west] at (5.65,1.05){\textbf{\color{sea}One edge of $P$.} The projection uses the translated coordinates $Y_i,Y_j$. Adding the area vectors on the two illustrated steps gives the same vector as a single step joining the endpoints.};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{The inequalities supplied by a star}\label{stars}
+Write $G=S\Pi$, so the three off-diagonal entries of each row of $\Pi$ sum to one. Set
+\[
+ f=1-\sum_{i<j}\Pi_{ij}\Pi_{ji},\qquad F=S^2 f,\qquad
+ U_{ij}=W_{ij}/S.
+\]
+A grouping $\Theta$ is a nonnegative six-by-four matrix with row sums one. The four group sums $V_k=\sum_e\Theta_{ek}U_e$ sum to zero. Label the columns $1,2,3,4$ and define
+\[
+ d_\Theta(\Pi)=3|\dn(V_1,V_2,V_3)|^{1/3}.
+\]
+By \eqref{normals} and subadditivity, $H\ge S d_\Theta$. We will use several inequalities of the form
+\begin{equation}\label{member}
+ H\ge S d_\Theta+\sum_e s_{\Theta e}\sigma_e,\qquad 0\le s_{\Theta e}\le1.
+\end{equation}
+For an ordinary grouping one may take $s_{\Theta e}=0$. The following description of the tangent-weighted stars of \cite{TS} isolates one scalar that controls their coefficients.
+
+\subsection{One scalar at a vertex}
+Fix $m$. For the three indices $t\ne m$ put
+\begin{equation}\label{b}
+ r_t=\Pi_{mt},\quad c_t=\Pi_{tm},\quad
+ B=\sum_t1/c_t,\quad J=\sum_t r_t/c_t,\quad
+ h_* = \frac{J-1}{2B},\quad b_t=\frac{1-h_*/r_t}{c_t}.
+\end{equation}
+Since each $c_t<1$, we have $J>1$. Using $\sum_t n_t=-n_m$ where $t\ne m$,
+\[
+ \sum_t b_t U_{mt}=(J-1-h_* B)n_m-h_*\sum_t n_t/r_t
+ = h_* S\nu_m .
+\]
+Consequently this combination is supported at $q_m$.
+
+\begin{prop}[Weighted star]\label{star}
+Give each edge of the triangle opposite $m$ its own column among the first three. Put a fraction $\rho_t\in[0,1]$ of edge $mt$ in column four and put the rest in any one of the first three columns. If all $b_t>0$, then \eqref{member} holds with
+\begin{equation}\label{s}
+ s_{\Theta,mt}=\min_{u\ne m}\rho_u\frac{b_t}{b_u},\qquad
+ s_{\Theta,e}=0\quad(m\notin e).
+\end{equation}
+\end{prop}
+\begin{proof}
+Put $\lambda=\min_u\rho_u/b_u$. In $S V_4$ evaluate $\lambda\sum_t b_t W_{mt}$ at $q_m$ and bound the residual by $\sum_t(\rho_t-\lambda b_t)h(W_{mt})$. This saves $\sum_t\lambda b_t\sigma_{mt}$ over the termwise upper bound. Bound the first three columns termwise and use \eqref{normals}. The choice $u=t$ in \eqref{s} shows $s_{\Theta,mt}\le\rho_t$.
+\end{proof}
+With $\rho=(1,1,1)$ this is called a corner. The signed argument of \cite{SE} also permits negative coefficients for a corner. We use the unweighted grouping bound whenever positivity is uncertain.
+
+\newpage
+\section{Eliminating scale}\label{scale}
+Fix $R>0$ and suppose $H<R$. Put $u=R/S$. The tree bound gives
+\begin{equation}\label{recip}
+ 1<u\le A_*(\Pi):=R\left(\frac{64}{\T(\Pi)}\right)^{1/3},
+ \qquad u^2>R f .
+\end{equation}
+Here $H\ge S$ gives the first strict inequality and $H\ge F$ gives the second. We seek a contradiction using any upper bound $A\ge A_*(\Pi)$.
+
+\begin{lemma}[Linear upper support]\label{plane}
+At any positive off-diagonal matrix $X$ the linear function
+\[
+ A_X(\Pi)=-\frac{A_*(X)}{3\T(X)}\langle\nabla\T(X),\Pi\rangle
+\]
+majorizes $A_*(\Pi)$, with equality at $X$.
+\end{lemma}
+\begin{proof}
+Give each tree $\tau$ probability $p_\tau=\prod_{ij\in\tau}X_{ij}^{-1}/\T(X)$ and put $v_\tau=\tfrac13\sum_{ij\in\tau}\Pi_{ij}/X_{ij}$. AM--GM and convexity of $v^{-3}$ give
+\[
+ \frac{\T(\Pi)}{\T(X)}
+ =\sum_\tau p_\tau\prod_{ij\in\tau}\frac{X_{ij}}{\Pi_{ij}}
+ \ge\sum_\tau p_\tau v_\tau^{-3}
+ \ge\left(\sum_\tau p_\tau v_\tau\right)^{-3}.
+\]
+Taking the inverse cube root gives the claim on expanding the gradient.
+\end{proof}
+\begin{lemma}[Half cap]\label{half}
+Take a convex combination of \eqref{member}, with mean determinant term $d=\sum_\Theta y_\Theta d_\Theta$ and coefficients $\beta_e=\sum_\Theta y_\Theta s_{\Theta e}$. If $H<R$, then for $A\ge A_*(\Pi)$,
+\begin{equation}\label{cap}
+ d-A+\min\{1/2,\min_e\beta_e\}\left(A-\frac{R f}{A}\right)<0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $k=\min\{1/2,\min_e\beta_e\}$. Since the excesses are nonnegative,
+$H\ge S d+k(H-F)$. Hence
+\[
+ d < (1-k)u+k Rf/u.
+\]
+The function $v\mapsto(1-k)v+kRf/v$ has derivative $1-k-kRf/v^2\ge0$ for $v\ge u$ by \eqref{recip} and $k\le1/2$. Substitute $A$ for $u$.
+\end{proof}
+\lead{Why one half?} As $Rf/u^2$ approaches one from below, the derivative approaches $1-2k$. Each star has at most three nonzero coefficients bounded by one. Thus $\sum_e\beta_e\le3$ and $\min_e\beta_e\le1/2$ automatically. The cap costs nothing. Since $A-Rf/A>0$, it suffices to make the expression in \eqref{cap} positive separately for each $\beta_e$. The implementation checks $1/2$ as well. This redundant test lets the same certificate apply without counting nonzero coefficients.
+
+\newpage
+\section{The best scale for each shape}\label{optimal}
+It is possible to minimize over $S$ exactly in the system just derived. Fix a positive shape $\Pi$. Retain any nonempty collection of groupings and stars as in Section~\ref{stars}, fixed as $S$ varies. Let $h_\Pi(S)$ be the least $H$ compatible with $H\ge S$, \eqref{excess}, $\sigma_e\ge0$ and these inequalities \eqref{member}. This is a relaxation of the geometry.
+
+\begin{prop}\label{exact}
+For any finite convex combination $y$ of the chosen inequalities, write $d_y,\beta_{ye}$ for the averaged data and $k_y=\min_e\beta_{ye}$. Then
+\begin{equation}\label{formula}
+ h_\Pi(S)=\max\left\{S,\ S^2f,\ \sup_y\frac{S d_y-k_y S^2 f}{1-k_y}\right\}.
+\end{equation}
+This is nondecreasing for $S>0$. Subject also to the tree and column bounds, its minimum for a feasible shape is attained at $S_*=(\T(\Pi)/64)^{1/3}$.
+\end{prop}
+\begin{proof}
+The inequality $\sum_e s_{\Theta e}\le3$ gives $k_y\le1/2$. Averaging \eqref{member} gives the stated lower bounds, since $\sum_e\sigma_e=H-S^2 f$.
+
+Conversely take $H$ equal to the right side, finite since the grouping determinants are bounded. The possible excesses form a compact simplex of mass $H-S^2f$. If none satisfies all chosen inequalities, already a finite list fails, by compactness. On that simplex consider the vector of violations $S d_\Theta+\sum_e s_{\Theta e}\sigma_e-H$ for this list. Its compact convex image misses the closed negative orthant. Strict separation gives nonnegative weights, normalized to sum to one, with weighted violation positive everywhere. Its minimum, attained by placing all mass on an edge minimizing $\beta_{ye}$, is $S d_y+k_y(H-S^2 f)-H$. This contradicts \eqref{formula}.
+
+For $f\le0$ the quadratic inside the supremum is nondecreasing and dominates $S^2 f$. For $f>0$ it dominates $S^2 f$ exactly when $d_y\ge Sf$. There its derivative is $(d_y-2k_y S f)/(1-k_y)\ge0$. Beyond that point $S^2 f$ increases. Taking the supremum preserves monotonicity. The tree gives $S\ge S_*$, and lowering $S$ preserves the column bound $\sum_j\max_i\Pi_{ij}\le1+3/S$.
+\end{proof}
+
+\lead{The symmetric case.} Consider the uniform matrix of \cite[Section 7]{TS}. When every off-diagonal entry equals $1/3$, we have $S_*=3$ and $F=3$ there. The six $W_e$ are three opposite pairs. One representative per pair, say $W_{01},W_{02},W_{03}$, gives absolute determinant two. In this basis the three rows of an integral grouping matrix, restricted to the first three columns, are differences of unit vectors with one coordinate deleted. Their determinant has magnitude at most one by the tree expansion. Fractional assignments obey the same bound by separate affinity in the edge allocations. Thus $d_\Theta\le\sqrt[3]2$. Averaging the four corners attains this value with $k_y=1/2$. For the full family \eqref{formula} gives $h_\Pi(3)=6\sqrt[3]2-3$.
+
+\newpage
+\section{Bounding tangent coefficients on a cell}\label{ratio}
+A cell $\B$ is a product of four closed triangles in the closed row simplex. Fix a shape $\Pi\in\B$. Select a vertex in each triangle independently according to the barycentric coordinates of that row of $\Pi$. The resulting matrix $P_v$, indexed by one of $3^4=81$ vertex tuples $v$, has mean $\Pi$. Write $\E$ for expectation with respect to this distribution. Every multi-affine function of the four rows equals its expected vertex value, and a separately concave function is bounded below by its expected vertex value.
+
+For the star at $m$ suppose the $r_t$ and $c_t$ in \eqref{b} are positive throughout the cell. Compute bounds $h_-\le h_*\le h_+$ by evaluating \eqref{b} at three row vertices $r$ and the eight endpoint choices for the $c_t$. Indeed $h_*$ is affine in $r$ with $c$ fixed and fractional linear in each $1/c_t$ separately, with positive denominator. We may use outward bounds, with $h_-\ge0$. Require $h_+<\min_{\B,t}r_t$.
+
+\begin{lemma}[Separated ratio bound]\label{ratiolemma}
+Fix distinct $t,u\ne m$. For each $h\in\{h_-,h_+\}$ choose $a_h\ge0$ and $y_0>0$. Define
+\begin{align*}
+ Z_h(r)&=2a_h\sqrt{1-h/r_t}
+       -a_h^2\left(1-\frac{h}{y_0}+\frac{h}{y_0^2}(r_u-y_0)\right),\\
+ Z(r)&=\min_{h\in\{h_-,h_+\}} Z_h(r),\qquad
+ L(c_t)=\frac{2c_0-c_t}{c_0^2},
+\end{align*}
+where $c_0$ is the midpoint of the range of $c_t$. Then
+\begin{equation}\label{qv}
+ \frac{b_t}{b_u}\ \ge\ \E\left[ Z(r(v))\, c_u(v)\,L(c_t(v))\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+The quotient $(1-h/r_t)/(1-h/r_u)$ is fractional linear in $h$, so its minimum over the interval is at an endpoint. There, set $x=1-h/r_t$ and $y=1-h/r_u$. The square $(\sqrt{x}-a_h y)^2$ gives $x/y\ge2a_h\sqrt{x}-a_h^2 y$. Substituting the upper tangent of $1-h/r_u$ proves the lower bound $Z(r)$. Both $Z_h$ are concave in $r$, hence so is $Z$.
+
+The tangent $L$ satisfies $0\le L(c_t)\le 1/c_t$. The true quotient is positive, so the bound by $Z(r)c_uL(c_t)$ remains valid even when $Z(r)<0$. The three factors involve rows $m,u,t$ respectively. Independence and Jensen's inequality give \eqref{qv}.
+\end{proof}
+For each vertex take the minimum of $\rho_t$ and the two values of the integrand in \eqref{qv} multiplied by $\rho_u$. These values $s_{\Theta e,v}$ satisfy $\E s_{\Theta e,v}\le s_{\Theta e}$ by \eqref{s}. If any is negative for an edge, set the entire list for that edge and grouping to zero. Clipping just a negative entry could invalidate the expectation bound.
+
+\newpage
+\section{Seven tests at each vertex tuple}\label{cell}
+For a grouping define $D_{\Theta v}$ as a lower bound on $d_\Theta(P_v)$. Require the signed determinant to have the same strict sign at all vertex tuples. The coefficient on $n_i$ in each group sum involves only row $i$. Thus the determinant, computed by adjoining a row of ones to the three coefficient rows, is multi-affine in the four rows of $\Pi$. It keeps its sign, and concavity of the cube root gives $d_\Theta(\Pi)\ge\E D_{\Theta v}$. Also $f=\E f(P_v)$.
+
+Choose upper bounds $A_v\ge A_X(P_v)>0$ and set $A=\E A_v$. Then $A\ge A_*(\Pi)$ by Lemma~\ref{plane}. For $f_v^+\ge f(P_v)>0$ and a fixed $f_0>0$ take
+\begin{equation}\label{C}
+ C_v\le A_v-\frac{R(f_v^++f_0)^2}{4 f_0 A_v}.
+\end{equation}
+Cauchy--Schwarz gives $\E[(f_v^++f_0)^2/A_v]\ge (f+f_0)^2/A\ge4f f_0/A$. Thus $C=A-Rf/A\ge\E C_v$.
+
+\begin{lemma}[Product bound]\label{cov}
+For any real random variables $s,b$ on a finite set and any $\lambda>0$, $p\in\R$,
+\[
+ (\E s)(\E b)\ge
+ \E\left[s b-\frac{(\lambda s+b-p)^2}{4\lambda}\right].
+\]
+\end{lemma}
+\begin{proof}
+$4\lambda\cov(s,b)=\var(\lambda s+b)-\var(\lambda s-b)\le\E(\lambda s+b-p)^2$.
+\end{proof}
+For each grouping and edge choose $\lambda,p$ separately, constant over the cell. Write $s=s_{\Theta e,v}$ and set
+\begin{equation}\label{score}
+ M_{\Theta e v}=D_{\Theta v}-A_v+s C_v-
+             \frac{(\lambda s+C_v-p)^2}{4\lambda}.
+\end{equation}
+For a discarded or absent coefficient use $D_{\Theta v}-A_v$ alone. For a seventh index $\diamond$ use $M_{\Theta\diamond v}=D_{\Theta v}-A_v+C_v/2$.
+\begin{prop}[Cell certificate]\label{cert}
+If there are weights $y_\Theta\ge0$ with $\sum_\Theta y_\Theta M_{\Theta e v}>0$ for all seven indices and all $81$ tuples, then $H<R$ is impossible in $\B$.
+\end{prop}
+\begin{proof}
+Normalize the weights to sum to one. Assuming $H<R$, we have $C>0$. Hence $s_{\Theta e}C\ge (\E s_{\Theta e,v})(\E C_v)$, using $\E s_{\Theta e,v}\ge0$. Apply Lemma~\ref{cov} and take expectations of the certificate. We obtain $d-A+\beta_e C>0$ for each edge and $d-A+C/2>0$. These contradict Lemma~\ref{half}.
+\end{proof}
+
+\newpage
+\section{Exhaustive verification}\label{finite}
+We use a dyadic number $R$ slightly larger than $\target$. Precisely,
+\[
+ R=(\mathtt{\hexR})_{16}\,2^2=\target+\deltaR .
+\]
+The strict improvement therefore applies to the supremum as well as to each body.
+
+\subsection{Coverage}
+Relabel so that $\Pi_{01}$ is a largest entry and $\Pi_{02}\ge\Pi_{03}$. The last three rows start at the full closed row simplex. In row zero start at
+\[
+ \conv\{(1,0,0),(1/2,1/2,0),(5/16,11/32,11/32)\}.
+\]
+This contains the sorted triangle since $(1/3,1/3,1/3)$ lies on the segment from the first to the last vertex. Each split bisects an edge chosen by comparing squared Euclidean lengths among the four triangles, favoring a longest edge. Both closed halves are retained. This needs only dyadic coordinates.
+
+\lead{Early tests.} Discard a cell if the upper bound of $\Pi_{01}$ is below some entry's lower bound or if the upper bound of $\Pi_{02}$ is below the lower bound of $\Pi_{03}$. An identically zero gap is impossible. Use $X$ given by the row centroids in Lemma~\ref{plane}, with $A_{\max}=\max_v A_v$. Exclude a cell if $A_{\max}<1$ or if
+\[
+ \sum_j\max_i\min_v (P_v)_{ij}>1+3 A_{\max}/R .
+\]
+These tests follow from \eqref{recip} and \eqref{column}. One grouping with a fixed determinant sign and $D_{\Theta v}>A_v$ at every tuple also closes the cell, since then $H/S\ge d_\Theta>A\ge R/S$.
+
+\lead{Search for weights.} We try the best of the $65$ partitions into four nonempty groups at the center, then the four corners. On cells of coordinate widths at most $0.16$ and entries at least $0.04$ we also try one weighted star per eligible vertex. Take $\rho_t=b_t/\max b_u$ at the center, rounded down to a multiple of $2^{-30}$. A maximal coefficient is one, so there are at most nine ways to assign the two remainders. Choose one maximizing the absolute determinant at the center. Only sign-consistent groupings are retained.
+
+The program seeks nonnegative multipliers making the smallest of the $567$ weighted scores positive. It adds violated inequalities to a small linear program as needed. It tests every score again with the proposed weights. Failure of any search or check leaves the cell for subdivision. Consequently no assertion of optimality by a numerical solver is needed.
+
+\newpage
+\subsection{Run and conclusion}
+The program \texttt{verify.cpp} visits the tree above depth 23 once, then distributes the surviving subtrees to workers. At depths 32 and 40, one child of each split can run as a separate task. It checks the task count and the identities between node, split and leaf counts. A resolution or depth limit is a hard failure. The reference run used GNU C++ 14.2 on x86-64 with contraction disabled. Appendix~\ref{arithmetic} gives the error estimates.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Subdivision for $R>\numtarget$} & \textbf{Count}\\
+\midrule
+Cells visited & \Cells\\
+Bisections & \Splits\\
+Maximum depth & \Depth\\
+\midrule
+Discarded by symmetry & \Symmetry\\
+Zero entry or reciprocal tree bound & \TreeCuts\\
+Column bound & \Columns\\
+Single corner in the corner loop & \Corners\\
+Single grouping in either other loop & \Singles\\
+Seven-test certificates & \Duals\\
+\midrule
+Total terminal cells & \Leaves\\
+\bottomrule
+\end{tabular}
+\end{center}
+The full run returned \texttt{PASS}. The verifier rejected \Rej\ proposed certificates at the final margin check and split those cells. As an additional check, \texttt{replay.py} reconstructed \Samples\ sampled certificates with rational arithmetic. It reads just the triangles, groupings, masks and multipliers. No precomputed score enters the replay. The smallest normalized margin in this sample exceeded $\Margin$. The sample tests the formulas separately. Coverage and all other cells rely on the full C++ run.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+If $r<R$, Lemma~\ref{mixed} gives $H<R$. The contacts of Section~\ref{frame} give a shape in the initial domain after relabeling. Every terminal cell is excluded by the early tests or Proposition~\ref{cert}. This contradiction gives $r\ge R$, so \eqref{frameeq} yields $v_*\le27/R<\bound$.
+
+For the lower bound take $K=[-1,1]^3$. The inequalities $x_j\ge-1$ and $\sum_j x_j\le3$ give volume 36. Conversely scale the four outward normals of a containing tetrahedron by facet areas so that their sum is zero by the divergence theorem. In the matrix of normals let $a_j$ be half the $\ell^1$ norm of column $j$. By matching positive and negative masses, column $j$ divided by $a_j$ is a convex combination of vectors $e_i-e_k$. Any three such vectors, with one common coordinate removed, have determinant $0$ or $\pm1$, by cycle dependence or leaf expansion in a tree. Hence the absolute determinant of three normals is at most $a_1a_2a_3$. The slack formula gives volume at least $(2\sum a_j)^3/(6a_1a_2a_3)\ge36$. Divide by eight.
+\end{proof}
+
+\newpage
+\section{An obstruction for every weighted star}\label{barrier}
+The numerical example in \cite[Section 7]{TS} suggests an obstruction near $H=4.3744$. Here we certify one even when the three fractions of every star can vary continuously.
+
+\begin{prop}\label{limit}
+The tree, column, endpoint, grouping and weighted-star inequalities admit rational data with $H=8749/2000=4.3745$. By themselves they cannot prove a lower bound for $H$ greater than this number.
+\end{prop}
+\begin{proof}
+Put
+\[
+ G=\begin{pmatrix}
+ 0&a&b&c\\ a&0&c&b\\ c&b&0&a\\ b&c&a&0
+ \end{pmatrix},\qquad
+ (a,b,c)=10^{-5}(126974,96173,84773).
+\]
+Take $\sigma_{01}=\sigma_{23}=s=(H-F)/2$ and all others zero. Then $S=3.0792$, $F=2.9958438132$, $s=0.6893280934$, $4a<3+S$, and $63.9993<\T(G)<63.9994$. We verify \eqref{member} directly with $W$ in place of $U$, so the determinant term includes the factor $S$.
+
+For groupings without savings the signed determinant is affine in the allocation of each individual edge. Indeed varying just that allocation adds a matrix of rank at most one to the three columns. Thus the maximum absolute determinant is attained by an integral allocation. Empty groups give zero, leaving $65$ partitions up to column permutations. Direct computation gives $H^3-27|\dn|>22$ for all of them.
+
+The permutation $(0\,2\,1\,3)$ acts transitively and preserves the data, so consider $m=0$. Normalize the three $b_t$ of \eqref{b} to have maximum one and denote them by $l_t$. They are positive. For any allocation put $z=\min_t\rho_t/l_t\in[0,1]$. Its saving is $z l_1 s$. Fix $z$ and any of the $27$ assignments of remainders. On the enlarged box $z l_t\le\rho_t\le1$, the absolute determinant attains its maximum at a vertex by the same separate affinity. For each of the eight choices $\rho_t\in\{z l_t,1\}$ it therefore suffices to check the two cubics
+\[
+ (H-z l_1 s)^3\ \pm\ 27\dn(V'_1,V'_2,V'_3)>0,\qquad 0\le z\le1,
+\]
+where the $V'_k$ use $W$. Here $H-z l_1 s>0$. All four Bernstein coefficients of each of these $432$ cubics exceed $0.0019$. To reproduce this, let $x,y,v,w$ be values at $0,1/3,2/3,1$. With $p=27y-8x-w$ and $q=27v-x-8w$, the coefficients are $x,(2p-q)/36,(2q-p)/36,w$. The Bernstein basis is nonnegative and sums to one. The included \texttt{barrier.py} checks the finite comparisons with fractions.
+\end{proof}
+
+\newpage
+\section{A tetrahedron that excludes the obstruction}\label{extra}
+The example concerns a relaxation. We can show directly that the listed matrix and excesses cannot occur together for a convex body in our normalization. The construction gives a new family of inequalities that could be added to the verification.
+
+\begin{prop}[Reweighting the opposite triangle]\label{new}
+Fix $m$. Suppose there are positive numbers $x_{jk}$, one for each edge of the complementary triangle, such that
+\begin{equation}\label{linear}
+ \sum_{k\ne j,m} x_{jk}G_{jk}=B_m+1/G_{mj}\quad (j\ne m),\qquad x_{jk}=x_{kj}.
+\end{equation}
+Write $T_m=G_{ij}G_{jk}G_{ki}+G_{ik}G_{kj}G_{ji}$ for the two cyclic products on the complementary triangle $ijk$. Then, with sum and product over its three edges,
+\begin{equation}\label{extraeq}
+ \sum_{jk}x_{jk}\left(G_{jk}G_{mj}+G_{kj}G_{mk}-G_{jk}G_{kj}+\sigma_{jk}\right)
+ \ \ge\ 3\left(T_m\prod_{jk}x_{jk}\right)^{1/3}.
+\end{equation}
+\end{prop}
+\begin{proof}
+In the basis $(n_j)_{j\ne m}$ the coefficients of $-\nu_m$ are precisely the right sides of \eqref{linear}. Thus $\nu_m$ and the three vectors $x_{jk}W_{jk}$ sum to zero. The determinant of the three unscaled edge vectors has absolute value $T_m$ by expansion. Apply \eqref{normals} with the origin translated to $q_m$, where $\nu_m$ is supported. The contribution of $W_{jk}$ is
+\[
+ h(W_{jk})-W_{jk}\cdot q_m
+ =\sigma_{jk}+ W_{jk}\cdot(q_j-q_m),
+\]
+which expands to the parenthesis in \eqref{extraeq}.
+\end{proof}
+
+\lead{Evaluation at the example.} For $m=0$, let $B=1/a+1/b+1/c$ and $(u,v,w)=(B+1/a,B+1/b,B+1/c)$. The solution for edges $12,13,23$ is
+\[
+ x=\frac{cu+b(v-w)}{b^2+c^2},\qquad
+ y=\frac{bu-c(v-w)}{b^2+c^2},\qquad z=\frac{v-bx}{a}.
+\]
+All are positive, approximately $(1.87535,2.29248,1.76665)$. Substitution gives a left side below $7.24$ and a right side above $7.53$ in \eqref{extraeq}. These strict rational comparisons, cubed on the right, are also checked in \texttt{barrier.py}.
+
+The freedom here is to rescale the three opposite edges separately until the fourth normal agrees with the contact normal. The main theorem uses only the original groupings and stars. Quantifying the gain from \eqref{extraeq} over the full shape space remains open in this work.
+
+\newpage
+\section{Excluding every scale of the example}\label{ray}
+The preceding separation persists if we change both the scale and the distribution of the excesses. We first give a bound applicable to a general shape. Let $G^0$ be a representative matrix with positive off-diagonal entries, constant row sum and endpoint sum $F^0$. Suppose \eqref{linear} has positive solutions at all four contacts for $G^0$. For each $m$ write $D_m$ for the right side of \eqref{extraeq} at $G^0$ and $g_m$ for its left side with all excesses set to zero. Extend $x_{me}$, the solution for contact $m$ and opposite edge $e$, by zero on incident edges. Set
+\[
+ D_\Sigma=\sum_m D_m,\qquad g_\Sigma=\sum_m g_m,\qquad
+ M=\max_e\sum_m x_{me}.
+\]
+\begin{prop}\label{rayscale}
+For contacts with $G=tG^0$, $t>0$, one has
+\begin{equation}\label{rayineq}
+ H\ \ge\ t^2 F^0+\frac{tD_\Sigma-t^2g_\Sigma}{M}.
+\end{equation}
+In particular if $G^0$ is the matrix in Proposition~\ref{limit}, then $H>89/20$ at every admissible scale, with arbitrary nonnegative excesses satisfying the geometric inequalities.
+\end{prop}
+\begin{proof}
+At $tG^0$ the solutions of \eqref{linear} are $x_{me}/t^2$. The constant term $g_m$ stays fixed and the right side becomes $D_m/t$. Summing the four inequalities after multiplication by $t^2$ gives
+\[
+ tD_\Sigma-t^2g_\Sigma\le \sum_e\sigma_e\sum_m x_{me}
+ \le M(H-t^2F^0).
+\]
+For the example the cyclic symmetry gives $D_m>7.535$, $g_m<6.013$ and $M=\max\{2z,x+y\}<4.168$. Indeed, the two edges $01,23$ each receive weight $z$ twice and the remaining four edges each receive $x$ and $y$ once. Since $F^0>2.995$ we obtain
+\[
+ H> 2.995\,t^2+\frac{4}{4.168}\left(7.535\,t-6.013\,t^2\right).
+\]
+The tree bound gives $64t^3\ge\T(G^0)>63.9993$, hence $t>0.99999$. For $t\ge1.3$ use $H\ge t^2 F^0>5$. On $[0.99999,1.3]$ the displayed quadratic is concave and its endpoint values exceed $4.455$ and $4.709$, respectively. These comparisons are included in \texttt{barrier.py}.
+\end{proof}
+The strict estimates hold throughout some open neighborhood of this shape. Indeed, each system \eqref{linear} has determinant of magnitude $T_m>0$, so the solutions vary continuously. The same strict bounds on $D_m,g_m,M,F^0$ and $\T(G^0)$ persist for nearby representatives with the same row sum. This explains how a further subdivision could discard a region near the obstruction independently of the star inequalities.
+
+\newpage
+\appendix
+\section{Arithmetic of the full verification}\label{arithmetic}
+This appendix records bounds for \texttt{verify.cpp}. The full verification uses IEEE 754 binary64, round-to-nearest, with contraction and fast-math disabled. The weighting and pivot choices are free. All tests that close a cell are independent of the accuracy of the search. Below, computed parameters that may be chosen freely are read as the exact dyadics they represent. For $n$ consecutive roundings of products or positive sums use $\gamma_n=n\epsilon/(1-n\epsilon)$ with $\epsilon=2^{-53}$. In subtractions one can instead sum the errors in absolute value. All guard sizes stated below exceed any subnormal rounding errors.
+
+\lead{Coverage and cube roots.} Before subdivision the program checks that all coordinates are multiples of $2^{-45}$, so the new midpoints are exact. Weights $\rho_t$ lie on a $2^{-30}$ grid and $1-\rho_t$ is exact. For a cube root of $x$ a bit estimate and three Newton steps propose $c$, with a library fallback. The acceptance test checks $10^{-12}<c<10^{15}$ and $c^3(1+10^{-14})<x$ in floating point. The relative error of the test product is below $10^{-15}$, so the accepted value is a lower bound.
+
+\lead{Tree plane and early tests.} The site $X$ is the computed centroid, with every off-diagonal entry greater than $10^{-8}$. Both $\T(X)$ and the negatives of its partial derivatives are sums of positive terms. Each has relative error below $10^{-13}$ by $\gamma_{80}$. The gradient dot products with nonnegative vertex rows use only like signs. The plane uses a lower cube root in the denominator, and inflating its four row contributions by $1+10^{-10}$ covers these roundings and the final sum. Treat the resulting $A_v$ as exact upper bounds. In the column comparison the left side is at most four, and when the test succeeds the right side is also bounded by four up to rounding. The added $10^{-9}$ covers the error. The zero-entry and symmetry comparisons use exact coordinates.
+
+\lead{Determinants and $f$.} Each coefficient in \texttt{T81} is a sum of at most three nonnegative products with exact sum at most one. Its error is below $10^{-15}$. Subtracted coordinates have errors below $3\cdot10^{-15}$ and exact magnitude at most one. Expanding the three-by-three determinant into six products, propagation contributes at most $6((1+3\cdot10^{-15})^3-1)$ and remaining operations at most $7\gamma_{12}$. We subtract $10^{-12}$ from the oriented determinant. A single grouping closes a cell only when $27$ times this lower bound beats $A_v^3$ by $10^{-10}$ at every tuple. In a successful comparison both products are bounded by $163$, so this guard suffices. In the other tests the lower cube root is multiplied by $3(1-10^{-13})$. The six pair products for $f$ have absolute error in the final result below $10^{-14}$, covered by $10^{-13}$.
+
+\newpage
+\subsection{Coefficients, products and margins}
+\lead{The ratio estimates.} These tests run only with entries at least $0.04$. Thus $1/c_t\le25$, $3\le B\le75$ and $J\le25$. The absolute error in $(J-1)/(2B)$ is below $10^{-13}$ by the product and sum estimates above. The two bounds are widened by $10^{-11}$ and the lower one may be raised to zero. The program requires the upper bound below $0.99$ times each lower $r_t$, so all $1-h/r_t$ used in the minorant exceed $0.0099$. In Lemma~\ref{ratiolemma} take the computed $a_h$, suggested by $\sqrt{1-h/r_t^0}/(1-h/r_u^0)$ at the center, and $y_0=r_u^0$. In particular $0\le a_h<102$.
+
+The error in a computed square root of $1-h/x$ is below $10^{-13}$, since the input error is below $10^{-15}$ and the derivative on this range is below six. The upper tangent to $1-h/y$ has magnitude below 27 and absolute error below $10^{-12}$, using $h/y_0<1$, $1/y_0\le25$ and $|y-y_0|\le1$. Consequently the error in the two-term expression for $Z_h$ is less than $10^{-10}(1+a_h^2)$, including cancellation. The code subtracts $10^{-8}(1+a_h^2(1+|\widehat y|))$ where $\widehat y$ is the computed tangent. The incoming midpoint $c_0$ is dyadic and exact. For the resulting stored $Z$ value $w$, the last product in \eqref{qv} has error at most $10^{-12}(1+|w c_u|/c_0)$ by $0\le c_t\le2c_0$. The code subtracts $10^{-8}$ times that scale. Products with $\rho_u$ are rounded down by a relative adjustment $10^{-15}$ of the appropriate sign. The minimum and whole-list discard implement Section~\ref{ratio}.
+
+\lead{The final seven tests.} The code uses $f_0$ near the midpoint of the computed range. We have $0.049<f_0<1.01$, $0<f_v^+<2.01 f_0$ and $0.5<A_v<5$. Thus the subtracted fraction in \eqref{C} is below 21. The $10^{-10}$ decrement covers its error, less than $10^{-12}$. In particular $|C_v|<22$. The chosen $\lambda$ is the ratio of the ranges of $C_v$ and $s_v$, each enlarged by $10^{-6}$, clipped to $[0.001,100]$. The shift $p$ is the computed sum of the two midranges with the $s$ midrange multiplied by $\lambda$.
+
+The range of $C_v$ is at most $1.001\lambda$, also when a clipping endpoint is active. Hence $|\lambda s+C_v-p|<1.01\lambda$ allowing $10^{-12}$ for forming the shift. Computing this residual costs less than $10^{-12}$ in absolute error. Squaring and dividing by $4\lambda$ therefore costs below $10^{-10}$ in absolute error. Each score has magnitude below 100 and error below $10^{-9}$ relative to the exact expression in the stored one-sided bounds. For at most nine nonnegative multipliers $y_k<10$, the further summation error is below $10^{-11}\sum y_k$. The final check requires a margin above $5\cdot10^{-8}\sum y_k$ at every test.
+
+\newpage
+\section{Reproduction and sources}\label{repro}
+\subsection{Running the verification}
+From the extracted directory, with GNU C++ and Python 3.10 or later, run
+\begin{quote}
+\ttfamily
+sh run.sh 7\\
+python3 replay.py samples.txt\\
+python3 barrier.py
+\end{quote}
+The first command builds and runs the complete verifier. Its argument selects the number of OpenMP threads. The traversal needs no external solver. Each worker records a sample at its first dual leaf and every $50\,000$ dual leaves thereafter. Dynamic scheduling affects the particular sample. To replay the archived sample first, run the second command before the first. All three programs should print \texttt{PASS}. The full verifier can also be run without a sample filename.
+
+\lead{Rational reconstruction.} A sample record gives the depth, the number of members, the $36$ triangle coordinates, and for each member its multiplier, star index (or $-1$), three-bit mask of retained coefficients, and $24$ entries of $\Theta$. The script parses hexadecimal dyadics exactly. It orients undirected trees from each root, recomputes a rational upper plane, and forms determinants by deleting a different coordinate. Positive square and cube roots are bounded below on the grid $10^{-18}\mathbb Z$ by integer root tests. Lower bounds are rounded down and upper bounds up where indicated in the script. All remaining score comparisons are rational. Exact bisections from the initial domain recover every sampled triangle and verify that the paths are distinct, with none a prefix of another. This calculation checks the witnesses using the same mathematical criteria with independently computed constants.
+
+\lead{Scope.} The full subdivision and its arithmetic estimates are part of the proof. The sample is a cross-check, and the obstruction calculation is separate. Neither script formalizes the convex-geometric arguments. The value of $v_*$ within the new interval is undetermined.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{GMP} D.~Galicer, M.~Merzbacher and D.~Pinasco,
+\emph{The minimal volume of simplices containing a convex body},
+J. Geom. Anal. \textbf{29} (2019), 717--732.
+\href{https://doi.org/10.1007/s12220-018-0016-4}{doi:10.1007/s12220-018-0016-4}.
+\bibitem{Klee} V.~Klee, \emph{Facet-centroids and volume minimization},
+Studia Sci. Math. Hungar. \textbf{21} (1986), 143--147.
+\href{https://real-j.mtak.hu/5463/1/StudScientMath_21.pdf\#page=149}{Journal scan}.
+\bibitem{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory},
+second expanded edition, Cambridge University Press, 2014.
+\href{https://doi.org/10.1017/CBO9781139003858.008}{Chapter 5}, 275--328.
+\bibitem{SE} \emph{Signed edge weights and the volume of enclosing tetrahedra}.
+Supplied manuscript and verification archive, 11 December 2026, Sections 2--5.
+\bibitem{TS} \emph{Tangent-weighted stars and the bound $25/4$ for enclosing tetrahedra}.
+Supplied manuscript and verification archive, 11 December 2026, Sections 2--7. The C++ verifier here adapts its tree enumeration, grouping routines and small linear-program solver.
+\end{thebibliography}
+\endgroup
+\end{document}

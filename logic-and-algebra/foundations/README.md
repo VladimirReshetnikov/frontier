@@ -19,4 +19,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Eventual domination and hyperoperators](../growth-orders/README.md) · [Shortest paths and rigid motion](../../geometry/convex-bodies/README.md) · [The Riemann hypothesis in PRA and iPRA](../../number-theory/riemann-hypothesis/README.md)
+[Eventual domination and hyperoperators](../growth-orders/README.md) · [Shortest paths and rigid motion](../../geometry/convex-bodies/README.md) · [The Riemann hypothesis in PRA and iPRA](../../number-theory/riemann-hypothesis/README.md) · [Diophantine encodings of computation](../diophantine-computability/README.md)

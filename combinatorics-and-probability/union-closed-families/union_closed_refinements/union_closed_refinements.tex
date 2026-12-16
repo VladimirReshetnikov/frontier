@@ -1,0 +1,702 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Finite-size entropy refinements for union-closed families},pdfauthor={Prepared with ChatGPT},pdfsubject={Proved refinements, explicit limitations, and reproducible computations}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Finite-size refinements for union-closed families}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\phig}{\varphi}
+\newcommand{\psig}{\psi}
+\DeclareMathOperator{\supp}{supp}
+\title{Finite-size entropy refinements for\texorpdfstring{\\}{ }union-closed families\vspace{0.4em}\\\large Sharp bounds away from chains and a theorem for approximate closure}
+\author{Research note prepared for Vladimir Reshetnikov\\\small Proofs and computational artifacts developed with ChatGPT}
+\date{25 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This note does not resolve Frankl's union-closed sets conjecture.
+It proves explicit refinements that retain finite family size and the
+distribution of union representations.  The principal new candidate is
+an entropy upper bound for an arbitrary family, with any fixed number
+of independent samples: the extremal internal probability profile is
+the chain profile capped at a constant determined by the probability
+that the union leaves the family.  Infinitely many finite families attain
+the bound.  For two samples, odd internal counts and even external counts
+give a discrete optimum that is strictly stronger for some parameters,
+again attained by infinitely many finite families.
+For exact union closure, a relative-entropy identity measures the loss
+caused by incomparable members.  Combining it with the established
+golden-ratio entropy inequality gives a size-dependent frequency bound;
+for example, every union-closed family of 1,000 members has an element
+in at least 400 members.  A separate sharp theorem determines the
+largest union entropy among nonchains, with complete equality cases,
+and a corresponding change of extremizer for R\'enyi entropies.
+The underlying two-sample majorization theorem is credited to
+Orlov (2025), and the chain calculation to Quas (2022).
+The additional statements were not located in the sources and
+targeted searches reviewed.  Their priority remains provisional.
+All claimed results have proofs; finite computations are supplementary
+checks, not substitutes for proof.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{What is proved, and what is not}
+
+A family of distinct sets is \emph{union-closed} if the union of any two
+members is again a member.  Frankl's conjecture says that, if such a
+finite family has a nonempty member, some element occurs in at least
+half of its members.  The distinction between a nonempty family and
+a family having a nonempty member matters: $\{\varnothing\}$ is excluded.
+
+The full conjecture is not proved here.  The contribution is a collection
+of precise finite-size and approximate-closure refinements.  In the
+formulas below, $N\ge2$ is the number of members, $p$ is the largest
+element frequency, and logarithms are natural.  Set
+\begin{equation}\label{eq:constants}
+ \phig=\frac{\sqrt5-1}{2},\qquad
+ \psig=1-\phig=\frac{3-\sqrt5}{2},
+\end{equation}
+and define
+\begin{align}
+ D_N&=\frac1{N^2}\sum_{j=1}^N(2j-1)
+             \ln\frac{2j-1}{N},\label{eq:DN}\\
+ K_N&=\frac{2(N-1)}{N}\ln\frac{2N-1}{2N-3}.\label{eq:KN}
+\end{align}
+One explicit conclusion is
+\begin{equation}\label{eq:headline}
+ \boxed{\displaystyle
+ p\ge R_N:=(\psig\ln N+\phig D_N+\tfrac12\phig K_N)
+                  /(\ln N+\phig K_N).}
+\end{equation}
+The simpler preceding bound is
+\begin{equation}\label{eq:headline-simple}
+ p\ge \psig+\frac{\phig D_N}{\ln N}.
+\end{equation}
+Here $D_N\to\ln2-\tfrac12$, so the extra term has order $1/\ln N$.
+This is a finite-size improvement to a specified entropy argument,
+not a larger universal constant valid independently of $N$.
+
+The approximate-closure theorem is more general: the family need not
+be union-closed at all.  It bounds the entropy of the union using the
+family size, the probability of leaving the family, and the number of
+possible outside unions.  Its sharpness examples and full proof appear
+in Section~\ref{sec:capped-profile}.
+
+\subsection{Prior work and a limited novelty claim}
+
+There are three separate issues: mathematical validity, improvement over
+a particular earlier estimate, and historical priority.  The proofs below
+address validity.  The comparisons identify exactly which estimates are
+being refined.  A search cannot certify historical priority.
+
+The following dependencies are explicitly acknowledged.
+\begin{itemize}[leftmargin=*]
+\item Gilmer introduced the entropy approach; the golden-ratio bound and
+the entropy inequality used here were developed in the subsequent
+work of Alweiss--Huang--Sellke, Chase--Lovett, and others
+\cite{Gilmer2022,AHS2022,ChaseLovett2022}.
+\item Quas computed the chain union distribution and its limiting
+entropy deficit in 2022 \cite{Quas2022}.
+\item Orlov proved in 2025 that the unordered, distinct-input union
+representation counts majorize $(0,1,\ldots,N-1)$
+\cite{Orlov2025}.  Multiplying by two and adding one gives the
+two-sample majorization used here.  We do not claim that lemma or its
+immediate chain-entropy consequence as new.
+\item Approximate union closure under independent pairs, including
+the asymptotic optimality of $\psig$, is already treated by
+Chase--Lovett \cite{ChaseLovett2022}.  Higher sample counts are
+treated by Yuster and Ho \cite{Yuster2023,Ho2026}.
+\end{itemize}
+
+The proposed additions are the capped-profile entropy bound with its
+attaining families; the exact relative-entropy/incomparability identity;
+the resulting explicit finite-size abundance refinements; and the sharp
+nonchain second maximum with its equality cases and R\'enyi extension.
+These exact statements were not located in the reviewed literature.
+They are presented as results proved in this note, with provisional
+novelty rather than a claim of certified publication priority.
+
+\subsection{The current numerical baseline}
+
+The linked Wikipedia page is not a sufficient current numerical
+baseline.  Costa--Sadhu's October 2026 arXiv preprint states the
+universal bound $0.3828852549667978$ \cite{CostaSadhu2026}.
+Jiang's September preprint gives $c_0=0.38288525$ and a separate
+positive finite-size correction \cite{Jiang2026}.  Our optional
+comparison with Jiang uses his precisely stated entropy certificate,
+not just the value of his final constant.
+
+There are newer claims.  An October Zenodo deposit claims the exact
+threshold $0.3828852599\ldots$; a November Quantavane announcement
+claims $0.3831752599\ldots$ and says its paper and arXiv submission
+are forthcoming \cite{EntropyLimit2026,Quantavane2026}.
+Those claims are recorded to avoid calling an older constant the
+unqualified current record.  Their proofs were not independently
+certified in preparing this note, and none is required for its main
+theorems.  No assertion is made here of improving every currently
+claimed bound for every value of $N$.
+
+\section{Notation and the established analytic input}
+\label{sec:analytic-input}
+
+Let $\F$ be a family of $N\ge2$ distinct subsets of a finite ground
+set $U$.  Its maximum element frequency is
+\[
+ p(\F)=\max_{x\in\bigcup\F}
+       \frac{|\{A\in\F:x\in A\}|}{N}.
+\]
+For a probability vector $q$, set
+\[
+ H(q)=-\sum_jq_j\ln q_j,\qquad
+ \KL(q\|v)=\sum_jq_j\ln(q_j/v_j),
+\]
+with $0\ln0=0$.  If $v$ is positive and both vectors have total mass
+one, then $\KL(q\|v)\ge0$, with equality only for $q=v$.
+For example, this follows by applying $\ln t\le t-1$ to $v_j/q_j$
+and summing.  We use the usual entropy chain rule and the fact that
+conditioning reduces entropy; both follow from this same
+nonnegativity inequality.  The entropy of a distribution on at most
+$m$ points is at most $\ln m$.
+
+\begin{lemma}[Established binary entropy inequality]\label{lem:binary}
+Let $h(x)=-x\ln x-(1-x)\ln(1-x)$.  For $x,y\in[0,1]$,
+\begin{equation}\label{eq:binary}
+ h(xy)\ge\frac{x h(y)+y h(x)}{2\phig}.
+\end{equation}
+\end{lemma}
+
+This is the analytic inequality in Chase--Lovett
+\cite{ChaseLovett2022}, using the one-variable entropy inequality
+associated with Boppana \cite{Boppana2023}.  It is established prior
+work.  A short analytic derivation is supplied in
+Appendix~\ref{app:binary} for completeness.
+
+\begin{lemma}[Entropy lower bound; prior input]\label{lem:entropy-lower}
+If $A,B$ are independent uniform members of any family $\F$ of
+$N\ge2$ distinct sets, then
+\begin{equation}\label{eq:entropy-lower}
+ H(A\cup B)\ge\frac{1-p(\F)}{\phig}\ln N.
+\end{equation}
+Union closure is not required.
+\end{lemma}
+
+\begin{proof}
+Identify sets with their indicator vectors.  At coordinate $i$, let
+$a_i=\Prob(A_i=0\mid A_{<i})$ and
+$b_i=\Prob(B_i=0\mid B_{<i})$.
+Independence and the entropy chain rule give
+\[
+ H(A\cup B)\ge\sum_i \E h(a_i b_i)
+ \ge\frac1{2\phig}\sum_i
+       \bigl(\E a_i\,\E h(b_i)+\E b_i\,\E h(a_i)\bigr).
+\]
+Both zero probabilities have mean at least $1-p(\F)$, and
+$\sum_i\E h(a_i)=H(A)=\ln N$, likewise for $B$.
+Substitution proves the result.
+\end{proof}
+
+We use majorization in the following convention.  If $a$ and $s$ are
+nondecreasing vectors of equal sum, then $a$ majorizes $s$ when
+\[
+ \sum_{i=1}^j a_i\le\sum_{i=1}^j s_i\quad(1\le j<N).
+\]
+Thus a more unequal vector majorizes a more equal vector.
+For every convex $f$, majorization implies
+$\sum f(a_i)\ge\sum f(s_i)$; strict convexity gives equality only
+for identical sorted vectors.  This elementary fact follows by
+successive averaging of two coordinates.  In particular, the more
+unequal vector has no greater entropy.  The statement also holds for
+equal positive total mass different from one, by normalization.
+
+\input{approximate_theorem.tex}
+\input{discrete_cap.tex}
+
+\section{Finite-size frequency bounds and an exact entropy identity}
+\label{sec:finite-size}
+
+We now impose union closure, and $A,B$ are independent uniform
+members of $\F$.  Put $Z=A\cup B$ and
+$E(\F)=\ln N-H(Z)$.  The capped-profile theorem with zero escape
+probability implies $E(\F)\ge D_N$.  Together with
+Lemma~\ref{lem:entropy-lower}, this proves
+\eqref{eq:headline-simple}.
+
+For clarity, the chain distribution is
+\begin{equation}\label{eq:chain-law}
+ b_j=\frac{2j-1}{N^2},\qquad 1\le j\le N.
+\end{equation}
+It has entropy $\ln N-D_N$.  The sum in \eqref{eq:DN} is a midpoint
+Riemann sum for the continuous function $f(x)=2x\ln(2x)$ on $[0,1]$,
+where $f(0)=0$.  Consequently
+\begin{equation}\label{eq:D-limit}
+ 0<D_N\le\int_0^1 2x\ln(2x)\,dx
+ =\ln2-\frac12,
+ \qquad D_N\longrightarrow\ln2-\frac12.
+\end{equation}
+The upper bound follows from convexity and the midpoint rule.
+Strict positivity follows because the chain distribution is not uniform.
+These chain quantities and their limit are prior ingredients
+\cite{Quas2022}.
+
+\subsection{An identity that retains incomparable pairs}
+
+Choose an ordering $F_1,\ldots,F_N$ respecting strict inclusion:
+$F_i\subsetneq F_j$ implies $i<j$.  Such an order exists, for
+example by increasing cardinality.  Let
+\[
+ r_i=|\{(A,B)\in\F^2:A\cup B=F_i\}|,
+ \qquad q_i=r_i/N^2.
+\]
+Here the $r_i$ are in the inclusion-respecting order, not sorted by
+their numerical values.  Write $i\parallel j$ when neither $F_i$
+nor $F_j$ contains the other, and write $u(i,j)$ for the index of
+$F_i\cup F_j$.  If $i<j$ and $i\parallel j$, then $u(i,j)>j$.
+
+\begin{theorem}[Exact entropy deficit identity]\label{thm:flow}
+For the distribution $b$ in \eqref{eq:chain-law},
+\begin{equation}\label{eq:flow}
+ \boxed{\displaystyle
+ E(\F)=D_N+\KL(q\|b)
+ +\frac2{N^2}\sum_{\substack{i<j\\i\parallel j}}
+       \ln\frac{2u(i,j)-1}{2j-1}.}
+\end{equation}
+All terms on the right after $D_N$ are nonnegative.
+In particular, if $I(\F)$ is the number of unordered incomparable
+pairs, then
+\begin{equation}\label{eq:incomp-entropy}
+ E(\F)\ge D_N+\frac{2I(\F)}{N^2}
+                   \ln\frac{2N-1}{2N-3}.
+\end{equation}
+Equality $E(\F)=D_N$ holds precisely for inclusion chains.
+\end{theorem}
+
+\begin{proof}
+If every pair had its later member as its union, bin $j$ would
+receive exactly $2j-1$ ordered pairs.  This is the baseline $b$.
+Comparable pairs do have that union.  For an incomparable pair
+$i<j$, the two ordered versions instead contribute to bin $u(i,j)$.
+Therefore, for any real numbers $v_1,\ldots,v_N$,
+\begin{equation}\label{eq:transport}
+ \sum_i(q_i-b_i)v_i
+   =\frac2{N^2}\sum_{\substack{i<j\\i\parallel j}}
+                 (v_{u(i,j)}-v_j).
+\end{equation}
+Apply this with $v_i=\ln b_i$.  Direct expansion, using
+$\sum q_i=\sum b_i=1$, gives
+\[
+ \ln N-H(q)=\KL(q\|b)+D_N+\sum_i(q_i-b_i)\ln b_i,
+\]
+which proves \eqref{eq:flow}.  Since
+$u(i,j)\ge j+1$ and $j\le N-1$, each logarithm in the sum is at least
+$\ln((2N-1)/(2N-3))$.  This proves \eqref{eq:incomp-entropy}.
+Every incomparable pair makes a strictly positive contribution;
+if no such pair exists, the family is a chain and $q=b$.
+\end{proof}
+
+The identity explains why the refinement is structural.  It separates
+a discrepancy between two probability laws from the extra upward
+movement of union representations caused by incomparable members.
+Although the separate terms depend on the chosen inclusion order,
+their sum is the same entropy deficit for every such order.
+
+\subsection{Removing the structural parameter}
+
+\begin{lemma}[Incomparable pairs and frequency]\label{lem:incomp-count}
+For any family of $N\ge2$ distinct sets with maximum frequency $p$,
+\begin{equation}\label{eq:incomp-count}
+ I(\F)\ge N(N-1)(\tfrac12-p).
+\end{equation}
+The right side may be negative; the assertion still holds.
+\end{lemma}
+
+\begin{proof}
+For every nonempty member $C$, choose an element $x\in C$.
+Every member containing $C$ also contains $x$, so there are at most
+$pN$ members above $C$, including $C$ itself.  If
+$\varnothing\in\F$, the number of unordered comparable distinct
+pairs is therefore at most
+\[
+ (N-1)+(N-1)(pN-1)=pN(N-1).
+\]
+If $\varnothing\notin\F$, that count is at most
+$N(pN-1)\le pN(N-1)$, since $p\le1$.
+Subtract from the total $N(N-1)/2$ unordered pairs.
+\end{proof}
+
+\begin{theorem}[Explicit finite-size refinement]\label{thm:refined-frequency}
+Every union-closed family of $N\ge2$ distinct sets has an element
+in at least $R_N N$ of its members, where $R_N$ is given by
+\eqref{eq:headline}.  Since the count is an integer, it is at least
+$\lceil N R_N\rceil$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:flow} and Lemma~\ref{lem:incomp-count} give
+\[
+ E(\F)\ge D_N+K_N(\tfrac12-p).
+\]
+Lemma~\ref{lem:entropy-lower} gives
+$p\ge\psig+\phig E(\F)/\ln N$.
+Combining these inequalities and moving the term involving $p$ to
+the left yields \eqref{eq:headline}.  All denominators are positive.
+\end{proof}
+
+The refined expression is a weighted average of
+$\psig+\phig D_N/\ln N$ and $1/2$, with respective weights
+$\ln N$ and $\phig K_N$.  In particular, whenever the simpler bound
+is below $1/2$, this step increases it toward $1/2$.
+For large $N$,
+\[
+ R_N=\psig+
+       \frac{\phig(\ln2-\tfrac12)}{\ln N}
+       +o\bigl((\ln N)^{-1}\bigr),
+ \qquad \phig(\ln2-\tfrac12)\approx0.119372.
+\]
+The correction still vanishes, so this theorem cannot prove a
+universal constant above $\psig$ by taking $N\to\infty$.
+
+\subsection{Optional transfer to a stronger published entropy certificate}
+\label{sec:transfer}
+
+The combinatorial estimate is not tied to the golden-ratio constant.
+Suppose an established entropy argument gives
+\begin{equation}\label{eq:generic-transfer}
+ p\ge c+k\frac{E(\F)}{\ln N},\qquad k>0.
+\end{equation}
+Then the same proof gives
+\begin{align}
+ p&\ge c+kD_N/\ln N,\label{eq:generic-simple}\\
+ p&\ge\frac{c\ln N+kD_N+(k/2)K_N}{\ln N+kK_N}.
+ \label{eq:generic-refined}
+\end{align}
+
+Jiang's stated preprint entropy mixture \cite[Sections 3 and 10.6]{Jiang2026}
+provides such an input.  It has constants
+\[
+ c_0=0.38288525,\qquad
+ k_0=0.500000008685975.
+\]
+Specifically, his two union random variables satisfy
+$w_0H(Z_0)+w_4H(Z_4)\ge(1-p)\ln N/m$,
+where $Z_0$ is the independent union,
+$w_0+w_4=1$, $m=1-c_0$, and $mw_0=k_0$.
+Since $H(Z_0)=\ln N-E(\F)$ and $H(Z_4)\le\ln N$,
+\eqref{eq:generic-transfer} follows with $c=c_0$, $k=k_0$.
+Thus \eqref{eq:generic-simple} and \eqref{eq:generic-refined}
+are corollaries of that publicly available certificate and our combinatorial
+entropy bounds.  The certificate's computer-assisted analytic
+verification is an external input, not rerun here.  The main theorem
+\ref{thm:refined-frequency} does not rely on it.
+
+Its direct correction is asymptotic to
+$k_0(\ln2-1/2)/\ln N$, unlike the order-$N^{-2}$ size-only
+correction displayed in Jiang's Proposition 10.3.  This is a
+comparison with that displayed estimate, not a new universal
+asymptotic constant or a claim that no other result can be stronger.
+One may take the maximum of the golden-ratio and transferred bounds.
+
+\input{nonchain_theorem.tex}
+
+\section{Numerical examples and reproducibility}
+\label{sec:computations}
+
+Table~\ref{tab:bounds} evaluates the all-family bound
+\eqref{eq:headline}.  Decimal entries are numerical evaluations;
+the theorem is the exact expression with logarithms and $\sqrt5$.
+The integer column uses a separately enclosed calculation where
+the values are near a potential rounding decision.
+The last column is only the integer consequence of the stated
+Costa--Sadhu constant, for a common comparison point.  It does not
+assert that no other known structural or size result is stronger.
+
+\begin{table}[htbp]
+\centering
+\input{frequency_table.tex}
+\caption{Consequences uniform over all ground-set sizes.  The known
+half-frequency theorems for some small or structured families remain
+applicable in addition.}
+\label{tab:bounds}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/frequency_bounds.pdf}
+\caption{Finite-size corrections to two specified entropy
+certificates.  Curves tend to their underlying constants.
+The horizontal reference is Costa--Sadhu's stated October arXiv
+constant; later announced claims are discussed in Section 1.}
+\label{fig:bounds}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/capped_profiles.pdf}
+\caption{The profile in the approximate-closure theorem, for
+$N=12$ and two samples.  Probability removed from the upper end
+of the chain profile becomes escape mass.  The cap is chosen so
+the displayed internal masses sum to $1-\epsilon$.}
+\label{fig:capped}
+\end{figure}
+
+\subsection{What the supplied programs check}
+
+The archive includes complete source and generated results.
+\begin{itemize}[leftmargin=*]
+\item \texttt{code/verify\_exhaustive.py} checks every union-closed
+family on ground sets of sizes zero through four and 96 additional
+seeded examples.  On four labelled elements there are 4,943 checked
+families with at least two members, including 4,660 nonchains.
+\item \texttt{code/verify\_approximate.py} checks the capped-profile
+majorization for arbitrary families, including all families with
+at least two members on four labelled elements, and checks
+three-sample instances on three labelled elements.
+\item \texttt{code/verify\_renyi.py} checks the nonchain equality
+profiles and the stated change of extremizer for six positive
+R\'enyi orders.
+\item \texttt{code/verify\_discrete.py} checks the odd/even refinement
+on all 65,519 families of at least two subsets of a four-element
+set, including its strictly improved and attaining cases.
+\item \texttt{code/make\_figures.py} generates the tables and figures.
+\texttt{code/certify\_table.py} encloses the elementary numerical
+quantities used for the displayed integer bounds.
+\end{itemize}
+Union closure, representation multiplicities, prefix inequalities,
+parity, equality profiles, and the rank-transport identity are
+checked using exact integers or rational numbers.  The entropy
+comparisons inside the exhaustive scripts use floating-point
+arithmetic and are explicitly labelled sanity checks.  They are
+not claimed as formal proofs or interval certificates.
+
+The arguments in this note apply to all finite sizes independently
+of those experiments.  The numerical programs are useful for
+detecting transcription errors, wrong signs, and missed equality
+cases.  There is no claim of Lean or Rocq formalization.
+
+\section{Practical meaning and remaining obstacles}
+
+The most direct abundance statement is \eqref{eq:headline}; it
+requires only the number of sets.  For 1,000 sets, it gives
+$p\ge0.3992647\ldots$, hence at least 400 occurrences of one
+element.  The proof does not assume a bound on the ground-set size,
+a singleton or two-element member, or any special geometric
+description of the family.
+
+The structural entropy theorem is stronger in a different sense:
+it solves an exact extremal problem.  Among nonchains of fixed
+size, the only Shannon-entropy maximizers are a lower chain with
+two incomparable members immediately below the top.  The
+approximate-closure theorem also has exact attaining examples
+for infinitely many parameter choices.  These sharpness claims
+concern entropy.  They do not claim optimality of the abundance
+bounds obtained by combining entropy inequalities.
+
+There are clear limits.  The golden-ratio correction tends to zero;
+the optional stronger transfer tends to $c_0$, not $1/2$.
+For approximately closed families the asymptotic golden-ratio
+barrier already has examples in prior work.  Our capped-profile
+theorem refines finite data without contradicting that barrier.
+The sharp nonchain gap is of order $N^{-3}$, so excluding a single
+incomparable pair is insufficient for a new universal constant.
+
+A further improvement would need to use low element frequencies
+more efficiently than the coarse inequality
+$I\ge N(N-1)(1/2-p)$.  The exact identity
+\eqref{eq:flow} identifies two possible sources: a substantial
+relative-entropy discrepancy or substantial logarithmic movement
+of union representations.  No lower bound proportional to
+$\ln N$ for those quantities is established here.  Proving such
+an estimate in an appropriate low-frequency regime remains
+a research question, not a completed part of this work.
+
+\appendix
+\section{An analytic derivation of the known binary inequality}
+\label{app:binary}
+
+This appendix supplies the established analytic input, not a novelty
+claim.  The one-variable step is Boppana's inequality
+\cite{Boppana2023}; the following short calculus route uses the
+logarithmic-mean observation in Ho \cite{Ho2026}.
+
+Put $Q(x)=xh(x)/h(x^2)$ for $0<x<1$ and
+\[
+ U(x)=\frac{\ln x\ln(1-x)}{h(x)}.
+\]
+Define $L(t)=\int_0^1t^s\,ds$.  Since $L''(t)<0$,
+\[
+ 1/U(x)=L(x)+L(1-x)
+\]
+is strictly increasing for $0<x<1/2$, since its derivative is
+$L'(x)-L'(1-x)>0$.
+Thus $U(x)=U(1-x)$ is strictly decreasing on $(0,1/2)$.
+Differentiating $Q$ and using
+$xh'(x)=h(x)+\ln(1-x)$ shows
+\[
+ Q'(x)=0\quad\Longleftrightarrow\quad U(x)=U(x^2).
+\]
+Symmetry and strict monotonicity force $x^2=1-x$, hence
+$x=\phig$.  At this point $Q(\phig)=\phig$; the endpoint
+limits are both $1/2$, using
+$h(t)=t(1-\ln t)+O(t^2)$ as $t\downarrow0$ and $h(t)=h(1-t)$.
+The extreme-value theorem now gives
+\begin{equation}\label{eq:diagonal-binary}
+ h(x^2)\ge \phig^{-1}x h(x).
+\end{equation}
+
+To pass to two variables, set
+$g(x)=h(x)/x$ and $G(u)=g(e^{-u})$ for $u>0$.
+The derivative identities
+\[
+ g'(x)=\frac{\ln(1-x)}{x^2},\qquad
+ G''(u)=e^u\left[-\ln(1-e^{-u})-\frac1{e^u-1}\right]<0
+\]
+show that $G$ is concave.  The strict inequality follows from
+$-\ln(1-z)<z/(1-z)$ for $0<z<1$.
+Therefore, with $u=-\ln x$, $v=-\ln y$,
+\[
+ g(x)+g(y)\le2g(\sqrt{xy}).
+\]
+Apply \eqref{eq:diagonal-binary} at $\sqrt{xy}$ and divide
+by $xy$ to get
+\[
+ g(xy)\ge \phig^{-1}g(\sqrt{xy})
+          \ge\frac{g(x)+g(y)}{2\phig}.
+\]
+Multiplication by $xy$ proves \eqref{eq:binary} for interior
+points; continuity handles the boundary.  This argument also
+shows explicitly that no numerical optimization is required for
+the main golden-ratio frequency theorem.
+
+\section{Search scope and proof-status ledger}
+
+The literature search was performed on 25 November 2026.
+It included the linked Wikipedia page for orientation, the primary
+papers listed below, and targeted searches for union-closed
+majorization, union-representation entropy, chain extremality,
+finite-size frequency bounds, nonchain extremizers, capped
+probability profiles, and approximate closure.  The discovery of
+Orlov's earlier proof changed the attribution: the two-sample
+majorization statement is explicitly prior work throughout.
+
+\begin{longtable}{p{0.47\linewidth}p{0.46\linewidth}}
+\toprule
+Statement & Status in this package\\
+\midrule
+\endhead
+Frankl's full $1/2$ conjecture & Not proved.\\[3pt]
+Golden-ratio binary entropy inequality & Established prior work;
+analytic derivation included.\\[3pt]
+Two-sample representation majorization & Orlov 2025; re-proved and
+credited.\\[3pt]
+Chain entropy and its limiting deficit & Quas 2022; credited.\\[3pt]
+Capped-profile theorem for arbitrary families and sample counts &
+Proved here, with infinitely many finite attaining families; precise antecedent
+not located.\\[3pt]
+Odd/even discrete entropy refinement & Proved here, with exact
+optimizing profiles and infinitely many finite attaining families; precise
+antecedent not located.\\[3pt]
+Relative-entropy identity and explicit finite-size refinement &
+Proved here; precise antecedent not located.\\[3pt]
+Sharp nonchain Shannon and R\'enyi maxima & Proved here with equality
+cases; precise antecedent not located.\\[3pt]
+Numerical transfer from Jiang's certificate & Corollary using a
+stated external computer-assisted theorem; its certificate was not
+rerun.\\[3pt]
+Exhaustive finite checks & Exact combinatorial checks and labelled
+floating-point sanity checks; not a proof for unbounded sizes.\\[3pt]
+Historical novelty & Provisional, subject to further literature
+and specialist review.\\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+\bibitem{Gilmer2022}
+J. Gilmer, \emph{A constant lower bound for the union-closed sets
+conjecture}, 2022.
+\url{https://arxiv.org/abs/2211.09055}.
+
+\bibitem{AHS2022}
+R. Alweiss, B. Huang, and M. Sellke,
+\emph{Improved Lower Bound for Frankl's Union-Closed Sets Conjecture},
+2022, revised 2024.
+\url{https://arxiv.org/abs/2211.11731}.
+
+\bibitem{ChaseLovett2022}
+Z. Chase and S. Lovett, \emph{Approximate union closed conjecture},
+2022.
+\url{https://arxiv.org/abs/2211.11689}.
+
+\bibitem{Boppana2023}
+R. Boppana, \emph{A Useful Inequality for the Binary Entropy Function},
+2023.
+\url{https://arxiv.org/abs/2301.09664}.
+
+\bibitem{Quas2022}
+A. Quas, answer to R. Scandone,
+\emph{Entropy upper bound for the union of uniform distributions
+over union-closed families}, MathOverflow, 26 December 2022.
+\url{https://mathoverflow.net/questions/437282/}.
+
+\bibitem{Orlov2025}
+O. Orlov, answer to F. Wiesner,
+\emph{Minimum of a function on a union-closed family},
+MathOverflow, 2 September 2025.
+\url{https://mathoverflow.net/questions/499870/}.
+
+\bibitem{Yuster2023}
+R. Yuster, \emph{Almost $k$-union closed set systems}, 2023.
+\url{https://arxiv.org/abs/2302.12276}.
+
+\bibitem{Ho2026}
+B. S. Ho, \emph{A generalization of Boppana's entropy inequality},
+2026.
+\url{https://arxiv.org/abs/2601.19327}.
+
+\bibitem{Jiang2026}
+Y. Jiang, \emph{Entropy bounds and global couplings for union-closed
+families}, 2026, arXiv version 1.
+\url{https://arxiv.org/abs/2609.08291}.
+
+\bibitem{CostaSadhu2026}
+S. Costa and A. Sadhu, \emph{Beyond Liu's $0.382709$ threshold
+for the union-closed sets conjecture}, 2026.
+\url{https://arxiv.org/abs/2610.02295}.
+
+\bibitem{EntropyLimit2026}
+\emph{Attaining the entropy limit for union-closed families:
+paper, interval verification and checks}, Zenodo deposit, 2026.
+Recorded as a current claim, not independently certified here.
+\url{https://zenodo.org/records/23645624}.
+
+\bibitem{Quantavane2026}
+Quantavane, \emph{The union-closed sets conjecture: a record lower
+bound, $0.38317\ldots$}, announcement concerning work of
+18--19 November 2026; accessed 25 November 2026.
+The page states that paper and arXiv submission are forthcoming.
+\url{https://quantavane.com/major-results/union-closed-sets-conjecture/}.
+\end{thebibliography}
+\end{document}

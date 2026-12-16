@@ -1,16 +1,16 @@
 # Frontier research library
 
-Browse **142 research packages** across **8 subjects** and **29 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **272 research packages** across **9 subjects** and **38 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
-Find a ZIP by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
+Find an original ZIP or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 44 packages
+### [Complexity theory and algorithms](complexity-theory/README.md) · 46 packages
 
 Running time, circuit size, space, reductions, data structures and exact algorithms.
 
-[Boolean and arithmetic circuits](complexity-theory/circuits/README.md) · [Tensors, matrices and data movement](complexity-theory/tensors/README.md) · [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md) · [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md) · [Projected counting and sampling](complexity-theory/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md) · [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md) · [Discrete logarithms](complexity-theory/discrete-logarithms/README.md) · [Persistent sequences](complexity-theory/persistent-sequences/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md)
+[Boolean and arithmetic circuits](complexity-theory/circuits/README.md) · [Tensors, matrices and data movement](complexity-theory/tensors/README.md) · [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md) · [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md) · [Projected counting and sampling](complexity-theory/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md) · [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md) · [Discrete logarithms](complexity-theory/discrete-logarithms/README.md) · [Persistent sequences](complexity-theory/persistent-sequences/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md) · [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)
 
 ### [Unknot recognition](unknot-recognition/README.md) · 4 packages
 
@@ -24,23 +24,23 @@ Expansions of π, transcendence, periods, zeta values and proof plans for the Ri
 
 [Digits of π and Diophantine approximation](number-theory/pi-digits/README.md) · [Periods, transcendence and zeta values](number-theory/periods/README.md) · [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
 
-### [Analysis and special functions](analysis/README.md) · 17 packages
+### [Analysis and special functions](analysis/README.md) · 24 packages
 
-Special functions, asymptotic series, zeros, Fourier decay, q-products and partition identities.
+Special functions, Gamma asymptotics, Fourier decay, q-products, infinite series and sampling.
 
-[Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md)
+[Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md) · [Infinite series and universal sampling](analysis/series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md)
 
-### [Geometry and topology](geometry/README.md) · 13 packages
+### [Geometry and topology](geometry/README.md) · 76 packages
 
-Convex bodies, rigid motion, projection data, dissections and color patterns.
+Convex bodies, rigid motion, X-rays, planar paths and dust, dissections and color patterns.
 
-[Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md)
+[Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md) · [Maps, paths and planar dust](geometry/maps-and-paths/README.md)
 
-### [Logic, order and algebra](logic-and-algebra/README.md) · 9 packages
+### [Logic, order and algebra](logic-and-algebra/README.md) · 11 packages
 
-Axioms and models, computability, linear orders, eventual domination and hyperoperators.
+Axioms and models, M26, Diophantine equations, linear orders, eventual domination and hyperoperators.
 
-[Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md)
+[Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Diophantine encodings of computation](logic-and-algebra/diophantine-computability/README.md)
 
 ### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 10 packages
 
@@ -48,11 +48,17 @@ Divisibility and matrix groups over the omnific integers, distance rigidity, nea
 
 [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md) · [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
 
-### [Combinatorics and probability](combinatorics-and-probability/README.md) · 16 packages
+### [Combinatorics and probability](combinatorics-and-probability/README.md) · 66 packages
 
-Enumeration, formal power series, graph spectra, random walks and inference.
+Union-closed families, universal sequences, formal power series, graph spectra, repeated games and inference.
 
-[Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) · [Spectra of oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](combinatorics-and-probability/probability/README.md)
+[Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) · [Spectra of oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](combinatorics-and-probability/probability/README.md) · [Union-closed families and Frankl’s conjecture](combinatorics-and-probability/union-closed-families/README.md) · [Universal integer and rational sequences](combinatorics-and-probability/universal-sequences/README.md)
+
+### [Physics](physics/README.md) · 6 packages
+
+Classical mechanics, gravitational fields and null-cone models of quantum gravity.
+
+[Newtonian dynamics and gravitational fields](physics/classical-mechanics/README.md) · [Null-cone quantum gravity](physics/null-cone-gravity/README.md)
 
 ## When a term has several meanings
 
@@ -71,10 +77,12 @@ A package keeps the original research files together. Some include several manus
 
 Topic pages suggest a reading order. Registry dates come from the original ZIP files. Recorded checks and claims belong to the supplied reports. This catalog does not independently assess the mathematics.
 
-The original ZIPs are preserved in Git under the source tags in [archives.tsv](archives.tsv). The initial tag is `original-archives`. To recover one ZIP, first check that its filename is unused, then run this from the repository root with the appropriate tag and name.
+Reports supplied as standalone PDFs have a separate editable source ending in `_reconstructed.tex`. These reconstructions focus on the mathematical content and omit chat prompts and unrelated page furniture. The original exports are preserved alongside them.
+
+The original ZIPs and PDFs are preserved in Git under the source tags in [archives.tsv](archives.tsv). The initial tag is `original-archives`. For later batches, prefix the filename with `incoming/` in the restore command. To recover one ZIP, first check that its filename is unused, then run this from the repository root with the appropriate tag and name.
 
 ```powershell
 git restore --source=original-archives --worktree -- "tetrahedral_four_sections (1).zip"
 ```
 
-See [AGENTS.md](AGENTS.md) for how to add and verify new archives.
+See [incoming](incoming/README.md) and [AGENTS.md](AGENTS.md) for how to add and verify new reports.

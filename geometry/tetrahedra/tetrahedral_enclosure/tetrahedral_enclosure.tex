@@ -1,0 +1,799 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,graphicx,booktabs,array,xcolor}
+\usepackage{enumitem,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\hypersetup{
+ pdftitle={The Universal Tetrahedral Enclosure Problem: Rigorous Bounds and the 9/2 Conjecture},
+ pdfauthor={Mathematical report prepared for Vladimir Reshetnikov},
+ pdfsubject={Minimum-volume enclosing tetrahedra of convex bodies},
+ pdfkeywords={convex geometry, tetrahedron, enclosing simplex, volume ratio, open problem}
+}
+
+\definecolor{ink}{HTML}{17394A}
+\definecolor{pale}{HTML}{EFF5F7}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The universal tetrahedral enclosure problem}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{topsep=3pt,itemsep=2pt}
+\setlist[enumerate]{topsep=3pt,itemsep=3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\vstar}{v_*}
+\newcommand{\mvol}{m}
+
+\title{\color{ink}\bfseries The Universal Tetrahedral Enclosure Problem\\[5pt]
+\large Rigorous bounds and the \texorpdfstring{$9/2$}{9/2} conjecture}
+\author{A mathematical report prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+What is the least number $v$ such that every convex body of volume one in
+$\R^3$ is contained in a tetrahedron of volume $v$? The exact value is an
+open problem in the literature reviewed here. The conjectured answer is
+$9/2$, attained by every parallelepiped. We establish the verified interval
+$9/2\le \vstar\le9$, separating the sharp result for parallelepipeds from
+the unresolved universal assertion. An elementary barycentric determinant
+argument proves the lower bound for all enclosing tetrahedra, with no
+restriction on their orientation or shape. The upper bound is explained
+through the facet centroids of a minimum enclosing tetrahedron and two
+standard mixed-volume facts. We also prove the exact ellipsoid benchmark,
+give an explicit example showing that facet-centroid contacts do not
+certify optimality, and formulate precisely the remaining extremal problem.
+The accompanying code checks the finite determinant calculations using
+exact arithmetic.
+\end{abstract}
+
+\section{The answer and its mathematical status}\label{sec:answer}
+
+A \emph{convex body} means a compact convex subset of $\R^3$ with nonempty
+interior. All volumes below are ordinary three-dimensional Lebesgue
+volumes, unless a dimension is indicated explicitly. Tetrahedra are
+nondegenerate and may have arbitrary shape.
+
+For a convex body $K$, define
+\begin{equation}\label{eq:def}
+ \mvol(K)=\min\{\vol(T):K\subseteq T,\ T\text{ a tetrahedron}\},
+ \qquad
+ \tau(K)=\frac{\mvol(K)}{\vol(K)}.
+\end{equation}
+The minimum exists; a proof is given in \cref{sec:normalization}. The
+number in the question is
+\begin{equation}\label{eq:vstar}
+ \vstar=\sup_K\tau(K)
+       =\sup_{\vol(K)=1}\mvol(K).
+\end{equation}
+
+\medskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\textbf{Verified conclusion.} The exact value of $\vstar$ is not known in
+the research literature located for this report. The conjecture is
+$\vstar=9/2$. The explicit, rigorously established bounds proved below are
+\[
+ \boxed{\frac92\le\vstar\le9.}
+\]
+}}
+\medskip
+
+The open three-dimensional problem is stated explicitly by Galicer,
+Merzbacher, and Pinasco \cite[Introduction]{GMP}. Their discussion identifies
+parallelepipeds as the proposed worst case. Lassak's theorem on
+parallelotopes in simplices supplies the sharp parallelepiped value
+\cite{Lassak}. The general upper bound follows from Chakerian's
+$n^{n-1}$ enclosure theorem \cite[Corollary 5]{Chakerian}; Kanazawa later
+proved the same numerical estimate \cite{Kanazawa}.
+
+The literature check was completed on 10 December 2026 and located no
+later resolution of the exact three-dimensional constant. We use $9$ as a
+verified explicit upper bound; no claim of an exhaustive bibliography of
+all possible numerical refinements is needed for any theorem below.
+
+\begin{conjecture}[Universal tetrahedral enclosure]\label{conj:main}
+For every convex body $K\subset\R^3$ there is a tetrahedron $T\supseteq K$
+such that
+\[
+ \vol(T)\le\frac92\vol(K).
+\]
+\end{conjecture}
+
+The distinction between the theorem for a parallelepiped and
+\cref{conj:main} is the central issue. An optimal enclosure of a cube
+proves that the universal constant cannot be smaller than $9/2$. To prove
+the conjecture one must supply the corresponding upper bound for
+\emph{every} convex body.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}p{0.35\linewidth}p{0.24\linewidth}p{0.31\linewidth}@{}}
+\toprule
+Class of bodies & Enclosure ratio & Status in this report\\
+\midrule
+Tetrahedra & $\tau(K)=1$ & Immediate and exact\\
+Ellipsoids & $\tau(K)=6\sqrt3/\pi$ & Exact; \cref{sec:ball}\\
+Parallelepipeds & $\tau(K)=9/2$ & Exact; \cref{sec:cube}\\
+All convex bodies & $1\le\tau(K)\le9$ & Universal theorem; \cref{sec:upper}\\
+Worst convex body & $9/2\le\vstar\le9$ & $\vstar=9/2$ remains conjectural\\
+\bottomrule
+\end{tabular}
+\caption{The exact values for special classes and the separate universal question.}
+\end{table}
+
+\section{Normalization, attainment, and the meaning of ``volume \texorpdfstring{$v$}{v}''}
+\label{sec:normalization}
+
+\subsection{Affine invariance}
+
+If $F(x)=Ax+b$ with $A$ invertible, then $F$ takes tetrahedra bijectively
+to tetrahedra and multiplies every volume by $\abs{\det A}$. Applying $F$
+and then $F^{-1}$ in \cref{eq:def} gives
+\begin{equation}\label{eq:affine}
+ \mvol(FK)=\abs{\det A}\mvol(K),\qquad \tau(FK)=\tau(K).
+\end{equation}
+In particular, all parallelepipeds have the same ratio, as do all
+ellipsoids. Long, thin bodies do not by themselves create a large ratio:
+the enclosing tetrahedron can undergo the same affine deformation.
+
+This explains why the permission to use nonregular tetrahedra is
+essential. Regularity is not preserved by an arbitrary invertible affine
+map, whereas the problem in \cref{eq:vstar} is affine invariant.
+
+\subsection{Existence of a minimum for each body}
+
+\begin{lemma}\label{lem:attainment}
+For every convex body $K\subset\R^3$, the minimum in \cref{eq:def} is
+attained.
+\end{lemma}
+
+\begin{proof}
+Translate $K$ so that it contains a Euclidean ball $rB$ centered at the
+origin, with $r>0$. Some tetrahedron encloses $K$, so a minimizing sequence
+can be chosen with volumes bounded by a constant $M$.
+
+Let $v\ne0$ be any vertex of any tetrahedron in this sequence. The disk
+$rB\cap v^\perp$ lies in the tetrahedron, and convexity implies that the
+cone with this disk as base and $v$ as apex lies there as well. Its volume
+is $\pi r^2\norm{v}/3$. Thus every vertex satisfies
+\[
+ \norm{v}\le\frac{3M}{\pi r^2}.
+\]
+The vertex quadruples therefore have a convergent subsequence. Their
+limiting convex hull contains $K$ and has positive volume, since $K$ has
+nonempty interior. Determinants give continuity of the tetrahedral volume,
+so the limit attains the infimum.
+\end{proof}
+
+\subsection{``At most'' and ``exactly'' are equivalent here}
+
+Suppose a unit-volume body is contained in a tetrahedron of volume
+$w\le v$. A homothety centered at any point of the tetrahedron, with
+ratio $(v/w)^{1/3}\ge1$, produces a tetrahedron of volume exactly $v$
+containing the first one. Hence the question has the same answer whether
+the enclosure is required to have volume \emph{at most} $v$ or
+\emph{exactly} $v$. In particular, the upper estimate $9$ genuinely gives
+an enclosing tetrahedron of volume $9$ for every unit-volume body.
+
+\section{The sharp parallelepiped obstruction}\label{sec:cube}
+
+\subsection{An explicit enclosure of volume \texorpdfstring{$9/2$}{9/2}}
+
+Let $Q=[0,1]^3$. The tetrahedron
+\begin{equation}\label{eq:Tcorner}
+ T_0=\conv\{(0,0,0),(3,0,0),(0,3,0),(0,0,3)\}
+\end{equation}
+has the halfspace description
+\[
+ T_0=\{(x,y,z):x,y,z\ge0,\ x+y+z\le3\}.
+\]
+Every point of $Q$ satisfies these inequalities. Moreover,
+\begin{equation}\label{eq:corner-volume}
+ \vol(T_0)=\frac{3\cdot3\cdot3}{6}=\frac92.
+\end{equation}
+The tetrahedron has three mutually perpendicular edges at the origin
+and is not regular. Its four facet centroids are $(0,1,1)$, $(1,0,1)$,
+$(1,1,0)$, and $(1,1,1)$, all points of the cube.
+
+Construction alone gives $\mvol(Q)\le9/2$. We next prove the matching
+inequality for arbitrary enclosing tetrahedra. This is the
+three-dimensional case of Lassak's theorem \cite{Lassak}; the following
+argument gives an elementary determinant proof.
+
+\subsection{A determinant lemma}
+
+Write $e_1,\ldots,e_4$ for the standard basis of $\R^4$. Let
+$\pi:\R^4\to\R^3$ delete the fourth coordinate.
+
+\begin{lemma}\label{lem:det}
+Suppose $w_1,w_2,w_3\in\R^4$ each have coordinate sum zero, and put
+$t_j=\norm{w_j}_1/2$. Then
+\begin{equation}\label{eq:det-bound}
+ \abs{\det(\pi w_1,\pi w_2,\pi w_3)}\le t_1t_2t_3.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If some $t_j=0$, the corresponding column vanishes and the conclusion is
+immediate. Otherwise, consider a column $w$ with $t=\norm{w}_1/2>0$.
+Write $w=p-q$, where $p_i=\max(w_i,0)$ and $q_i=\max(-w_i,0)$.
+The zero-sum condition gives $\sum_i p_i=\sum_i q_i=t$. Consequently
+\begin{equation}\label{eq:root-hull}
+ \frac wt=\sum_{r,s=1}^4\frac{p_rq_s}{t^2}(e_r-e_s).
+\end{equation}
+These coefficients are nonnegative and sum to one, and the terms with
+$r=s$ have zero coefficient. Thus $w/t$ is a convex combination of the
+twelve vectors $e_r-e_s$ with $r\ne s$.
+
+For any three such vectors, the determinant of their images under $\pi$
+is $0$, $1$, or $-1$. To see this, regard $e_r-e_s$ as an oriented edge
+between vertices $r$ and $s$ of a graph with four vertices. If the three
+edges contain a cycle, including a repeated edge, their columns are
+linearly dependent. Otherwise the three edges form a spanning tree.
+A leaf different from vertex $4$ gives a row with one nonzero entry,
+equal to $1$ or $-1$. Expanding along that row and repeating the argument
+gives determinant $1$ or $-1$.
+
+Apply \cref{eq:root-hull} to each column and expand the determinant
+multilinearly. After division by $t_1t_2t_3$, it is a convex combination
+of numbers in $\{-1,0,1\}$, proving \cref{eq:det-bound}.
+\end{proof}
+
+\subsection{The lower bound for every enclosing tetrahedron}
+
+\begin{theorem}\label{thm:cube}
+Every tetrahedron containing a unit cube has volume at least $9/2$.
+Consequently, for every parallelepiped $P$,
+\begin{equation}\label{eq:para}
+ \mvol(P)=\frac92\vol(P),\qquad \vstar\ge\frac92.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Translate the cube to $Q_c=[-1/2,1/2]^3$, and let $T\supseteq Q_c$ be any
+tetrahedron. Its barycentric coordinate functions are affine functions
+\[
+ \lambda_i(x)=c_i+b_i\cdot x,\qquad i=1,2,3,4,
+\]
+with
+\begin{equation}\label{eq:bary}
+ \sum_i c_i=1,\quad \sum_i b_i=0,\quad
+ T=\{x:\lambda_i(x)\ge0\ \text{for all }i\}.
+\end{equation}
+Minimizing each function over the cube gives
+\[
+ 0\le\min_{x\in Q_c}\lambda_i(x)
+   =c_i-\frac12\sum_{j=1}^3\abs{b_{ij}}.
+\]
+Summing over the four rows yields the total coefficient bound
+\begin{equation}\label{eq:budget}
+ \sum_{i=1}^4\sum_{j=1}^3\abs{b_{ij}}\le2.
+\end{equation}
+
+Let $B=(b_{ij})$ be the $4\times3$ matrix with rows $b_i$, and let
+$A$ be its first three rows. Each column $w_j$ of $B$ has coordinate sum
+zero. With $t_j=\norm{w_j}_1/2$, \cref{eq:budget} says
+$t_1+t_2+t_3\le1$. The determinant lemma and the arithmetic--geometric
+mean inequality now give
+\begin{equation}\label{eq:det27}
+ \abs{\det A}\le t_1t_2t_3
+ \le\left(\frac{t_1+t_2+t_3}{3}\right)^3\le\frac1{27}.
+\end{equation}
+The affine map $x\mapsto(\lambda_1(x),\lambda_2(x),\lambda_3(x))$
+maps $T$ bijectively onto the standard simplex
+\[
+ \Delta=\{y\in\R^3:y_i\ge0,\ y_1+y_2+y_3\le1\},
+ \qquad \vol(\Delta)=\frac16.
+\]
+Its linear part is $A$. Therefore
+\[
+ \vol(T)=\frac1{6\abs{\det A}}\ge\frac{27}{6}=\frac92.
+\]
+The construction \cref{eq:Tcorner} attains equality. Finally apply affine
+invariance to obtain the statement for every parallelepiped.
+\end{proof}
+
+No assumption was made about the directions of the facets of $T$, its
+center, or its symmetry. In particular, the determinant estimate rules
+out the possibility that a tilted or irregular tetrahedron encloses the
+unit cube with volume less than $9/2$.
+
+\begin{remark}[Equality need not give a unique shape]
+The cube $[0,1]^3$ is also contained in
+\[
+ T_1=\conv\{(0,-1,-2),(0,-1,1),(0,2,1),(3,2,1)\}.
+\]
+Indeed, $T_1$ is described by $x\ge0$, $y\ge x-1$, $z\ge y-1$, and
+$z\le1$. Its volume is $27/6$, but it has an edge of length $3\sqrt3$;
+the longest edge of $T_0$ has length $3\sqrt2$. Thus even a fixed cube
+has noncongruent optimal enclosing tetrahedra. We make no classification
+claim about all equality cases.
+\end{remark}
+
+\section{A universal upper bound of nine}\label{sec:upper}
+
+We give a proof of the $n=3$ enclosure bound using the geometry underlying
+Chakerian's theorem \cite{Chakerian}. The two mixed-volume properties used
+below are standard; their normalization and precise roles are stated
+explicitly.
+
+\subsection{Why the facet centroids touch the body}
+
+\begin{lemma}\label{lem:centroids}
+If $T$ is a minimum-volume tetrahedron containing a convex body $K$, then
+the centroid of each triangular facet of $T$ belongs to $K$.
+\end{lemma}
+
+\begin{proof}
+By an affine change of coordinates, put $T=\Delta$, and consider the
+facet $x_1+x_2+x_3=1$. Its centroid is $c=(1/3,1/3,1/3)$.
+Suppose $c\notin K$. Strict separation of a point and a compact convex
+set supplies $u\in\R^3$ and
+\[
+ h=\max_{x\in K}u\cdot x<u\cdot c.
+\]
+For sufficiently small $\varepsilon>0$, all the numbers
+\[
+ a_i(\varepsilon)=\frac{1+\varepsilon u_i}{1+\varepsilon h}
+\]
+are positive. Every $x\in K$ satisfies
+\[
+ \sum_i a_i(\varepsilon)x_i
+ =\frac{\sum_i x_i+\varepsilon u\cdot x}{1+\varepsilon h}\le1.
+\]
+Thus $K$ is still contained in the tetrahedron
+$\{x_i\ge0,\ \sum_i a_i(\varepsilon)x_i\le1\}$, whose volume is
+$1/(6a_1a_2a_3)$. But
+\[
+ \left.\frac{d}{d\varepsilon}\log(a_1a_2a_3)\right|_{\varepsilon=0}
+ =u_1+u_2+u_3-3h=3(u\cdot c-h)>0.
+\]
+For small positive $\varepsilon$ the enclosing volume decreases,
+contradicting minimality. Permuting the vertices by affine automorphisms
+of $\Delta$ gives the same conclusion for the other three facets.
+\end{proof}
+
+Let the vertices of $T$ be $v_1,\ldots,v_4$ and its centroid be
+$g=(v_1+\cdots+v_4)/4$. The facet centroid opposite $v_i$ is
+$f_i=(4g-v_i)/3$. Hence their convex hull $p$ satisfies
+\begin{equation}\label{eq:inner}
+ p=\conv\{f_1,f_2,f_3,f_4\}
+   =g-\frac13(T-g)\subseteq K,
+ \qquad \vol(p)=\frac{\vol(T)}{27}.
+\end{equation}
+The containment alone gives only the weaker estimate $\vol(T)\le27\vol(K)$.
+The improvement to nine uses a second enclosing tetrahedron.
+
+\subsection{The two mixed-volume facts}
+
+For convex bodies $A,B,C\subset\R^3$, write $V(A,B,C)$ for the mixed
+volume normalized by $V(A,A,A)=\vol(A)$. Equivalently, the coefficient
+of $stu$ in $\vol(sA+tB+uC)$ is $6V(A,B,C)$, where additions are Minkowski
+sums. Mixed volume is symmetric, translation invariant, homogeneous in
+each argument, and monotone in each argument. In particular,
+\begin{equation}\label{eq:monotone}
+ p\subseteq K\quad\Longrightarrow\quad
+ V(p,p,K)\le V(K,K,K)=\vol(K).
+\end{equation}
+If the facets of a polytope $p$ have areas $A_i$ and outward unit normals
+$u_i$, its support-function representation is
+\begin{equation}\label{eq:support}
+ V(p,p,L)=\frac13\sum_i A_i h_L(u_i),\qquad
+ h_L(u)=\max_{x\in L}u\cdot x.
+\end{equation}
+These properties, including the general support formula, are recorded in
+\cite[Introduction and \S2]{BihanSoprunov}. Formula \cref{eq:support}
+also follows by examining the first-order volume change in $p+tL$:
+the prism over facet $i$ has first-order thickness $t h_L(u_i)$,
+while intersections near edges contribute only higher-order terms.
+
+The monotonicity in \cref{eq:monotone} is a standard theorem of mixed-volume
+theory, not a claim of strict monotonicity. The bodies may be different
+even when a mixed-volume monotonicity inequality is an equality.
+
+\subsection{The parallel outer tetrahedron}
+
+Let $u_1,\ldots,u_4$ be the outward facet normals of the tetrahedron $p$
+from \cref{eq:inner}. Set
+\begin{equation}\label{eq:Pouter}
+ P=\bigcap_{i=1}^4\{x:u_i\cdot x\le h_K(u_i)\}.
+\end{equation}
+This is a tetrahedron containing $K$, and it satisfies
+$h_P(u_i)=h_K(u_i)$ for every $i$. Boundedness follows because these are
+the facet normals of a bounded simplex. Each defining plane touches $K$,
+and $K$ has interior, so the intersection is full dimensional.
+
+Two tetrahedra with the same outward facet-normal directions are
+translates of positive homothetic copies of one another. One way to see
+this is to write the four offsets as
+$h_P(u_i)=u_i\cdot t+\lambda h_p(u_i)$. This is a nonsingular system
+for the four unknowns $(t,\lambda)$. The positive linear dependence
+among the normals, after choosing the origin inside $p$, shows that
+$\lambda>0$. Thus
+\begin{equation}\label{eq:homothety}
+ P=t+\lambda p.
+\end{equation}
+Since $T$ was chosen with minimum enclosing volume,
+\[
+ \lambda^3\vol(p)=\vol(P)\ge\vol(T)=27\vol(p),
+ \qquad\text{so }\lambda\ge3.
+\]
+
+\begin{theorem}[Chakerian--Kanazawa bound in dimension three]
+\label{thm:upper}
+Every convex body $K\subset\R^3$ is contained in a tetrahedron $T$ with
+\[
+ \vol(T)\le9\vol(K).
+\]
+\end{theorem}
+
+\begin{proof}
+Choose a minimum enclosing tetrahedron $T$, and form $p$ and $P$ as
+above. \Cref{eq:support,eq:Pouter} give
+$V(p,p,K)=V(p,p,P)$. Homothety and translation invariance then give
+$V(p,p,P)=\lambda\vol(p)$. Finally,
+\begin{equation}\label{eq:upper-chain}
+ \vol(K)\ge V(p,p,K)
+ =V(p,p,P)=\lambda\vol(p)
+ \ge3\vol(p)=\frac{\vol(T)}9.
+\end{equation}
+Rearranging proves the assertion.
+\end{proof}
+
+This proves the promised interval together with \cref{thm:cube}.
+The argument is valid for nonsmooth bodies and polytopes alike.
+It optimizes over all tetrahedra, so no hidden regularity restriction
+enters either bound.
+
+\section{Two instructive benchmarks}\label{sec:benchmarks}
+
+\subsection{The ball and all ellipsoids}\label{sec:ball}
+
+For a ball, the optimal enclosing tetrahedron is regular, as recorded
+in \cite[Example 2.7]{GMP}. A direct calculation and determinant proof
+give the precise ratio:
+\begin{equation}\label{eq:ball-ratio}
+ \tau(B)=\frac{6\sqrt3}{\pi}=3.307973372531\ldots<\frac92.
+\end{equation}
+Thus the ball does not furnish the largest known obstruction in dimension
+three. By \cref{eq:affine}, the same ratio holds for every ellipsoid.
+
+\begin{proposition}\label{prop:ball}
+A tetrahedron containing the Euclidean unit ball has volume at least
+$8\sqrt3$, with equality attained by a regular circumscribed tetrahedron.
+\end{proposition}
+
+\begin{proof}
+Use the barycentric notation $\lambda_i(x)=c_i+b_i\cdot x$ from the cube
+proof. Since the unit ball is contained in $T$, the origin is an interior
+point of $T$, and
+\[
+ c_i>0,\qquad \norm{b_i}_2\le c_i,\qquad
+ \sum_i c_i=1,\qquad\sum_i b_i=0.
+\]
+Put $a_i=b_i/c_i$, and let $M$ be the $4\times4$ matrix with row
+$\sqrt{c_i}(a_i^{\mathsf T},1)$. Then
+\[
+ M^{\mathsf T}M=\diag(H,1),\qquad
+ H=\sum_i c_i a_i a_i^{\mathsf T},\qquad
+ \tr H=\sum_i c_i\norm{a_i}_2^2\le1.
+\]
+The arithmetic--geometric mean inequality for the three eigenvalues of
+$H$ gives $\abs{\det M}=\sqrt{\det H}\le1/(3\sqrt3)$.
+If $B$ has rows $b_i$ and $c=(c_1,\ldots,c_4)^{\mathsf T}$, then
+\[
+ [B\ c]=\diag(\sqrt{c_1},\ldots,\sqrt{c_4})M,
+ \qquad \sqrt{c_1c_2c_3c_4}\le\frac1{16}.
+\]
+Replace the fourth row of $[B\ c]$ by the sum of its four rows. The new
+row is $(0,0,0,1)$, so $\det[B\ c]=\det A$, where $A$ consists of the
+first three rows of $B$. It follows that
+\[
+ \abs{\det A}\le\frac1{48\sqrt3},\qquad
+ \vol(T)=\frac1{6\abs{\det A}}\ge8\sqrt3.
+\]
+
+For equality, take unit vectors $u_1,\ldots,u_4$ with
+$u_i\cdot u_j=-1/3$ when $i\ne j$. The tetrahedron with vertices $3u_i$
+has barycentric coordinates $(1+u_i\cdot x)/4$, hence contains the unit
+ball. It is regular, with side $2\sqrt6$, and has volume $8\sqrt3$.
+Dividing by $\vol(B)=4\pi/3$ gives \cref{eq:ball-ratio}.
+\end{proof}
+
+\subsection{Facet-centroid contacts do not certify a minimum}
+\label{sec:stationary}
+
+Consider the centered unit cube $Q_c=[-1/2,1/2]^3$ and the regular
+tetrahedron with vertices
+\begin{equation}\label{eq:regular-cube}
+ \frac32(1,1,1),\quad \frac32(1,-1,-1),\quad
+ \frac32(-1,1,-1),\quad \frac32(-1,-1,1).
+\end{equation}
+If $s$ is one of the four displayed sign vectors, the corresponding
+barycentric coordinate is
+\[
+ \lambda_s(x)=\frac{1+(2/3)s\cdot x}{4}.
+\]
+It is nonnegative throughout $Q_c$, because $s\cdot x\ge-3/2$ there.
+The tetrahedron therefore contains the cube. Its volume is $9$.
+Furthermore, its centroid is the origin, so the centroid of the facet
+opposite $(3/2)s$ is $-s/2$, a cube vertex.
+
+Thus this enclosure has exactly the facet-centroid contact property of
+\cref{lem:centroids}, yet its volume is twice the minimum $9/2$.
+The lemma is a necessary condition. Treating it as a sufficient global
+optimality certificate would give an incorrect answer even for a cube.
+We do not assert that this regular enclosure is a local minimum.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/cube_enclosures.pdf}
+\caption{Two enclosures of a unit cube. The tetrahedron on the left is
+optimal. Every face centroid of the regular tetrahedron on the right
+touches the cube, but its volume is twice as large. The panels illustrate
+the constructions in \cref{eq:Tcorner,eq:regular-cube}; they do not
+assert an optimum within the class of regular tetrahedra.}
+\label{fig:enclosures}
+\end{figure}
+
+\section{The exact missing statement}\label{sec:missing}
+
+\subsection{A normalized extremal formulation}
+
+Fix the standard tetrahedron $\Delta$ of volume $1/6$. Let
+\[
+ \mathcal C_\Delta=\{K:K\subseteq\Delta,\ K\text{ is a convex body, and }
+                         \mvol(K)=\vol(\Delta)\}.
+\]
+This class consists of bodies for which $\Delta$ is a globally minimum
+enclosing tetrahedron. Define
+\[
+ \alpha=\inf_{K\in\mathcal C_\Delta}\frac{\vol(K)}{\vol(\Delta)}.
+\]
+An affine map sends any minimum enclosing tetrahedron to $\Delta$.
+Consequently
+\begin{equation}\label{eq:alpha}
+ \vstar=\frac1\alpha,\qquad
+ \frac19\le\alpha\le\frac29.
+\end{equation}
+The lower estimate in \cref{eq:alpha} is \cref{thm:upper}. For the upper
+estimate, the cube $[0,1/3]^3$ belongs to $\mathcal C_\Delta$ by the sharp
+cube theorem, and its volume is $1/27=(2/9)\vol(\Delta)$.
+
+The conjecture is therefore exactly the following assertion:
+\begin{equation}\label{eq:missing}
+ \boxed{K\in\mathcal C_\Delta\quad\Longrightarrow\quad
+        \vol(K)\ge\frac29\vol(\Delta).}
+\end{equation}
+This is a useful way to localize the gap. Every such $K$ contains the
+four facet centroids of $\Delta$, but their convex hull occupies only
+$1/27$ of its volume. The mixed-volume argument raises the guaranteed
+fraction to $1/9$. The conjecture requires $2/9$.
+
+\subsection{Why some natural arguments stop short}
+
+There are several distinct logical obligations in this problem.
+\begin{enumerate}
+\item \textbf{A construction for one body gives only that body's upper
+bound.} Writing down a tetrahedron around a cube, or around an ellipsoid,
+does not control arbitrary convex bodies. The universal lower bound
+from the cube additionally requires proving the cube enclosure optimal,
+as in \cref{thm:cube}.
+\item \textbf{First-order contact information is incomplete.} The regular
+enclosure in \cref{sec:stationary} satisfies the facet-centroid condition
+but is not optimal. Any proof of \cref{eq:missing} must use more than
+these four contacts alone.
+\item \textbf{Polarity changes the volume problem.} With the origin in the
+interior, $K\subseteq T$ is equivalent to $T^\circ\subseteq K^\circ$.
+This turns enclosure into inscribed-simplex containment, but volume is
+not simply inverted for arbitrary bodies and arbitrary choices of
+origin. A largest-inscribed-simplex theorem does not automatically give
+the desired numerical enclosure ratio.
+\item \textbf{Numerical minimization needs a global certificate.} A
+computed tetrahedron gives an upper bound on $\mvol(K)$. To disprove the
+conjecture using a candidate $K$, one must prove that \emph{every}
+enclosing tetrahedron has volume greater than $(9/2)\vol(K)$.
+Repeated local optimization, by itself, cannot establish that statement.
+\end{enumerate}
+
+The cube proof illustrates a successful certificate: all orientations
+and all shapes are compressed into a determinant inequality. Extending
+that exact coefficient bound to every convex body is precisely where
+the special product structure of the cube ceases to be available.
+
+\subsection{Concrete directions for further work}
+
+The normalized class $\mathcal C_\Delta$ supplies a clear target for a
+proof or counterexample. One route is to derive further inequalities
+from variations of several facets at once and show that they force the
+volume lower bound in \cref{eq:missing}. Another is to classify restricted
+families of contact configurations and certify the global optimum on
+each family. Any reduction to polytopes with boundedly many vertices or
+facets would itself require proof.
+
+For computational work, one can parameterize enclosures using four unit
+normals $u_i$ whose positive span is $\R^3$, and intersect the supporting
+halfspaces $u_i\cdot x\le h_K(u_i)$. The resulting tetrahedral vertices
+and volume can be evaluated by linear algebra. For a polytope $K$,
+the support function is a maximum of finitely many linear functions,
+which permits exact reasoning within a specified contact regime.
+The global problem still requires handling changes of contact regime,
+all normal directions, and degenerating parameter sequences. These are
+research directions, not completed proofs of the conjecture.
+
+\section{Higher dimensions and the limits of the analogy}\label{sec:dimension}
+
+For $n$-dimensional convex bodies define $v_n$ by replacing tetrahedra
+with $n$-simplices. Both arguments above extend:
+\begin{equation}\label{eq:general}
+ \frac{n^n}{n!}\le v_n\le n^{n-1}.
+\end{equation}
+For the lower bound, use $n+1$ barycentric functions on the unit cube.
+The total absolute coefficient sum is at most $2$. A zero-sum column
+is a convex combination of multiples of $e_r-e_s$ in $\R^{n+1}$, and
+the relevant reduced incidence determinants are $0$ or $\pm1$.
+The arithmetic--geometric mean inequality gives a determinant bound
+$n^{-n}$. The simplex $\conv\{0,ne_1,\ldots,ne_n\}$ attains the cube's
+minimum volume $n^n/n!$. Equivalently, the largest parallelotope in an
+$n$-simplex occupies the fraction $n!/n^n$ \cite{Lassak}.
+
+For the upper bound, the simplex of facet centroids is a reflected copy
+at scale $1/n$, and the outer parallel simplex has scale at least $n$
+relative to it. Mixed-volume monotonicity gives
+$\vol(T)\le n^{n-1}\vol(K)$ exactly as in \cref{eq:upper-chain}.
+
+When $n=2$, the two numbers in \cref{eq:general} coincide at $2$.
+When $n=3$, they become $9/2$ and $9$. This numerical separation explains
+why the direct higher-dimensional extension of the planar argument
+does not determine the answer in space.
+
+Galicer, Merzbacher, and Pinasco prove an asymptotic estimate
+$v_n^{1/n}\le C\sqrt n$ for an absolute constant $C$ \cite[Theorem 1.3]{GMP}.
+Its significance is the growth rate as $n$ increases. An unspecified
+absolute constant does not supply the sharp value of $v_3$.
+
+\appendix
+\section{The universal supremum is attained}\label{app:compactness}
+
+Although an exact maximizing body is unknown, the supremum in
+\cref{eq:vstar} is a maximum. We include the compactness argument to
+distinguish existence of a worst body from identification of its shape.
+
+First observe that $\tau$ is continuous on convex bodies with respect to
+the Hausdorff metric. If $K$ contains $rB$ and the Hausdorff distance
+between $K$ and $L$ is at most $\delta<r$, then support-function
+inequalities give
+\[
+ (1-\delta/r)K\subseteq L\subseteq(1+\delta/r)K.
+\]
+Both $\mvol$ and ordinary volume are monotone under inclusion and
+homogeneous of degree three. Applying those two properties to the
+displayed inclusions proves continuity of $\mvol$, of volume, and hence
+of $\tau$ at $K$.
+
+Now choose a maximum-volume tetrahedron $S\subseteq K$, which exists by
+compactness of $K^4$. Write its barycentric coordinates as $\mu_i$.
+For every $x\in K$, replacing vertex $i$ of $S$ by $x$ produces a
+tetrahedron of volume $\abs{\mu_i(x)}\vol(S)$. Maximality therefore gives
+\[
+ \abs{\mu_i(x)}\le1\qquad (x\in K,\ i=1,2,3,4).
+\]
+Apply an affine map taking $S$ to a fixed reference tetrahedron $S_0$.
+All resulting bodies contain $S_0$ and lie in the same bounded set
+\[
+ D=\{x:\abs{\mu_i^0(x)}\le1\text{ for }i=1,2,3,4\}.
+\]
+This family is compact for the Hausdorff metric: its support functions
+are uniformly bounded and uniformly Lipschitz on the unit sphere, so
+Arzel\`a--Ascoli gives a uniformly convergent subsequence. The limiting
+support function defines a convex body containing $S_0$. Thus limits
+remain full dimensional.
+
+Normalize a sequence with $\tau(K_j)\to\vstar$ in this way. Affine
+invariance preserves every ratio, and a convergent subsequence has a
+convex-body limit $K_\infty$. Continuity gives
+$\tau(K_\infty)=\vstar$. This argument provides no identification of
+$K_\infty$ with a parallelepiped; that is the unresolved extremal issue.
+
+\section{Reproducibility and exact checks}\label{app:checks}
+
+The accompanying \texttt{verify.py} uses only Python's standard library
+and rational arithmetic for all finite geometric checks. It verifies:
+\begin{itemize}
+\item all $12^3=1728$ ordered triples of reduced vectors $e_r-e_s$;
+\item containment of all eight cube vertices in each explicit enclosure
+$T_0$ and $T_1$, and their exact volumes $9/2$;
+\item volume $9$, cube containment, and the facet-centroid contacts of
+the regular enclosure in \cref{eq:regular-cube};
+\item the facet-centroid volume factor $1/27$ and the determinant
+equality case $\abs{\det A}=1/27$ in the cube proof.
+\end{itemize}
+The determinant enumeration has the following exact distribution:
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Determinant $-1$ & Determinant $0$ & Determinant $1$\\
+\midrule
+384 & 960 & 384\\
+\bottomrule
+\end{tabular}
+\end{center}
+The enumeration supplements the graph proof of \cref{lem:det}; the
+mathematical proof does not depend on trusting a numerical optimizer.
+These checks do not test or establish the universal $9/2$ conjecture.
+
+The archive includes this \LaTeX{} source, the compiled PDF, an original
+vector figure, its plotting script, the verification script and output,
+and build instructions. To rebuild the paper, run \texttt{pdflatex}
+twice on \texttt{tetrahedral\_enclosure.tex}. The figure is already supplied,
+so rebuilding the PDF does not require Python or plotting libraries.
+
+\begin{thebibliography}{9}
+
+\bibitem{GMP}
+D. Galicer, M. Merzbacher, and D. Pinasco,
+\emph{The minimal volume of simplices containing a convex body},
+Journal of Geometric Analysis \textbf{29} (2019), 717--732.
+\href{https://doi.org/10.1007/s12220-018-0016-4}{doi:10.1007/s12220-018-0016-4}.
+Preprint: \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246}.
+The introduction states the open three-dimensional problem; Example 2.7
+discusses the ball; Theorem 1.3 gives the asymptotic bound.
+
+\bibitem{Lassak}
+M. Lassak,
+\emph{Parallelotopes of maximum volume in a simplex},
+Discrete \& Computational Geometry \textbf{21} (1999), 449--462.
+\href{https://doi.org/10.1007/PL00009432}{doi:10.1007/PL00009432}.
+Theorem 1 and its corollary give the exact parallelotope--simplex volume ratio.
+
+\bibitem{Chakerian}
+G. D. Chakerian,
+\emph{Minimum area of circumscribed polygons},
+Elemente der Mathematik \textbf{28} (1973), 108--111.
+\href{https://doi.org/10.5169/seals-29458}{doi:10.5169/seals-29458}.
+Section 4, especially Corollary 5, treats the higher-dimensional enclosure bound.
+
+\bibitem{Kanazawa}
+A. Kanazawa,
+\emph{On the minimal volume of simplices enclosing a convex body},
+Archiv der Mathematik \textbf{102} (2014), 489--492.
+\href{https://doi.org/10.1007/s00013-014-0616-6}{doi:10.1007/s00013-014-0616-6}.
+Theorem 1 gives $n^{n-1}$ as a universal enclosing-simplex volume factor.
+
+\bibitem{BihanSoprunov}
+F. Bihan and I. Soprunov,
+\emph{Criteria for strict monotonicity of the mixed volume of convex polytopes},
+\href{https://arxiv.org/abs/1702.07676}{arXiv:1702.07676v2} (2017).
+The introduction records mixed-volume monotonicity; equation (2.2)
+gives the support-function representation used here.
+
+\end{thebibliography}
+
+\end{document}

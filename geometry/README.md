@@ -2,25 +2,29 @@
 
 [Library](../README.md) · [Archive registry](../REGISTRY.md)
 
-Choose a geometric constraint or measurement, from minimum volume and freedom of motion to X-ray data or color patterns. For rigidity over the surreal numbers, follow the distance geometry link below.
+Choose a constraint or measurement, from volume and rigid motion to X-rays, planar paths, maps or color patterns. For rigidity over the surreal numbers, follow the distance geometry link below.
 
 ## Choose a problem
 
-### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (7)
+### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (65)
 
-The common question is how large a tetrahedron must be to enclose a convex body relative to its volume. Start with the cube conjecture. The two four-section manuscripts have different bounds. Their dates distinguish them from one another and from copies cited by later packages.
+How large must a tetrahedron be to enclose a convex body relative to its volume? Start with the cube conjecture. The groups below trace the competing geometric methods and finite certificates. For the later four-section bounds, go to the last group.
 
 ### [Shortest paths and rigid motion](convex-bodies/README.md) (2)
 
 Both constructions use smooth convex surfaces close to spheres. One asks whether a shortest path can be computed. The other asks whether fitting orientations can be joined by continuous motion.
 
-### [X-ray tomography of knots and links](tomography/README.md) (2)
+### [X-ray tomography of knots and links](tomography/README.md) (3)
 
-These papers ask which wire configurations can be distinguished by projections. For recognition from a knot diagram instead, follow the link to unknot recognition.
+Study the ambiguity of X-ray measurements of wires and knots. For recognition from a knot diagram, see the separate unknot recognition collection.
 
 ### [Dissections and color patterns](discrete-geometry/README.md) (2)
 
 Choose the rectangle problem to count subdivisions up to symmetry. Choose the bullseye problem to ask which colored point configurations can be realized by translation.
+
+### [Maps, paths and planar dust](maps-and-paths/README.md) (4)
+
+Start with the globe for almost-everywhere metric preservation or the bowl for steepest descent. The dust studies distinguish the length of a path from the amount it must turn.
 
 ## Related topics
 

@@ -14,6 +14,6 @@ The text guide identifies the exact examples and gives instructions for compilin
 
 ## Nearby studies
 
-[Tilted star tetrahedra and support inequalities](../tilted_star_enclosure/README.md)
+[The universal enclosure problem and the cube conjecture](../tetrahedral_enclosure/README.md) · [Cube stability and cyclic symmetry](../tetrahedral_stability/README.md)
 
 Original archive `circumscribed_tetrahedron.zip` · [Archive registry](../../../REGISTRY.md)

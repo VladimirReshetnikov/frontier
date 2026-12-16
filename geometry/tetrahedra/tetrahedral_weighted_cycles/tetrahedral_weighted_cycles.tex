@@ -1,0 +1,903 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+  \pdfmapfile{+lm.map}
+  \pdfmapfile{+symbols.map}
+\fi
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,graphicx}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+% Begin constants.tex
+\newcommand{\TauExact}{\frac32}
+\newcommand{\TauNum}{3}
+\newcommand{\TauDen}{2}
+\newcommand{\NewUpperExact}{9\sqrt[3]{2/3}}
+\newcommand{\NewUpperDecimal}{7.8622241826266898}
+\newcommand{\NewWidthDecimal}{3.362224182627}
+\newcommand{\GainDecimal}{0.3669742324906524}
+\newcommand{\WidthReductionPercent}{9.840566}
+
+% End constants.tex
+
+\definecolor{ink}{HTML}{17394A}
+\definecolor{muted}{HTML}{526775}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{Normalized contact depths and tetrahedral enclosures}}
+\fancyhead[R]{\small\textcolor{muted}{10 December 2026}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\vstar}{v_*}
+\newcommand{\Sph}{S^2}
+\newcommand{\TAU}{\tau_0}
+\hypersetup{pdftitle={Paired Excursions and Weighted Contact Cycles: A Sharper Tetrahedral Enclosure Bound},pdfauthor={Research paper prepared for Vladimir Reshetnikov}}
+\title{\color{ink}\bfseries Paired Excursions and Weighted Contact Cycles:\\ A Sharper Tetrahedral Enclosure Bound}
+\author{Research paper prepared for Vladimir Reshetnikov}
+\date{10 December 2026}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\begin{abstract}
+For a convex body $K\subset\R^3$, let $m(K)$ be the minimum volume of a tetrahedron containing $K$, and put $\vstar=\sup_Km(K)/|K|$.
+The supplied reports give upper bounds $5625/643$, $144/17$, and, in the newest report, $27000/3281$, while parallelepipeds give the lower bound $9/2$.
+We obtain the narrower interval
+\[
+ \boxed{\qquad \frac92\le\vstar\le\NewUpperExact=\NewUpperDecimal\ldots.\qquad}
+\]
+The proof combines the mixed-area corner construction of the first reports with the individual paired-excursion inequality of the newest report.
+After placing a minimum enclosure in the standard position $P\subseteq K\subseteq-3P$, a Minkowski interpolation with $P$ produces a body inside $K$ whose four opposite contact depths sum to exactly $2$.
+If the asserted bound fails, the contact rows lie in explicit hexagons. A weighted sum of the four all-contact corner determinants is separately affine in those rows, reducing the problem to $1296$ row patterns and then to $60$ symmetry classes.
+The remaining degree-four inequalities are proved on $28$ depth tetrahedra by exact Bernstein coefficients, with just $147$ edge bisections and $1827$ certified leaves.
+A self-contained standard-library verifier reconstructs the complete finite proof; a second coefficient calculation independently checks its arithmetic.
+We also audit all three supplied reports, recover a small unrounded improvement from an older certificate, and give exact limitations of finite interpolation grids.
+The value $9/2$ remains unresolved; no bibliographic priority claim is made beyond the improvement over the supplied reports.
+\end{abstract}
+\vfill
+\noindent\textbf{Proof status.} The upper bound is a computer-assisted theorem: its geometric part is proved below and its finite part is checked by the accompanying exact verifier. The certificate is not a Lean or Rocq formalization. Every decision in the principal finite proof uses exact integers; no numerical optimizer or stored search tree is required.
+\newpage\tableofcontents\newpage
+
+\section{The problem and the result}\label{sec:introduction}
+
+A convex body is a compact convex subset of $\R^3$ with nonempty interior, and $|K|$ denotes its three-dimensional volume. Define
+\[
+ m(K)=\min\{|S|:K\subseteq S,\ S\text{ is a tetrahedron}\},
+ \qquad \vstar=\sup_K\frac{m(K)}{|K|}.
+\]
+An invertible affine map multiplies the numerator and denominator by the same factor, so this ratio is affinely invariant. Thus $\vstar$ is also the least universal volume bound for enclosing tetrahedra of unit-volume bodies.
+
+Every parallelepiped has ratio $9/2$. Whether any convex body has a larger ratio is the classical three-dimensional question discussed by Galicer, Merzbacher and Pinasco \cite{GMP}. The bound $n^{n-1}$ of Chakerian \cite{Chakerian} and Kanazawa \cite{Kanazawa} gives $\vstar\le9$ when $n=3$. The asymptotic estimates of \cite{GMP} address the dimension dependence; they do not supply a sharp three-dimensional value.
+
+We distinguish the three supplied manuscripts throughout:
+\begin{itemize}
+\item \textbf{Report NS}: \emph{Normal-Skeleton Localization and Linearized Four-Star Averaging} \cite{NS}, with upper endpoint $5625/643=8.7480559875\ldots$.
+\item \textbf{Report MA}: \emph{Competitor Tetrahedra from Mixed Area Measures} \cite{MA}, with upper endpoint $144/17=8.4705882352\ldots$.
+\item \textbf{Report PE}: \emph{Paired Barycentric Excursions and Averaged Star Enclosures} \cite{PE}, supplied during this investigation, with upper endpoint $27000/3281=8.2291984151\ldots$.
+\end{itemize}
+Report PE gives the strongest supplied bound. Report NS remains useful because it isolates the normal directions on which the relevant mixed area measure is supported. That localization is the geometric basis of the corner-simplex inequality from Report MA. The final argument combines this corner inequality with Report PE's excursion control and the new contact reductions developed here.
+
+\begin{theorem}[Universal enclosure bound]\label{thm:main}
+Every convex body $K\subset\R^3$ is contained in a tetrahedron of volume at most $\NewUpperExact\,|K|$. Consequently,
+\[
+ \frac92\le\vstar\le\NewUpperExact=\NewUpperDecimal\ldots.
+\]
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Source & Upper endpoint & Width above $9/2$\\\midrule
+Classical & $9$ & $4.500000$\\
+Report NS & $5625/643$ & $4.248056$\\
+Report MA, as stated & $144/17$ & $3.970588$\\
+Report MA, unrounded & $9\sqrt[3]{5/6}$ & $3.969324$\\
+Report PE & $27000/3281$ & $3.729198$\\
+Theorem~\ref{thm:main} & $\NewUpperExact$ & $\NewWidthDecimal$\\\bottomrule
+\end{tabular}
+\end{center}
+The improvement over the newest supplied endpoint is $\GainDecimal\ldots$, reducing its interval width by approximately $\WidthReductionPercent\%$. The comparison is therefore with Report PE, rather than only with the weaker original attachments.
+
+\subsection{What changes in the proof}
+
+The corner inequality from Report MA is reproved in Sections~\ref{sec:mixed}--\ref{sec:corner}. Report NS supplies its useful normal-skeleton viewpoint. Report PE contributes the paired-excursion inequality reproved in Section~\ref{sec:paired-bridge}. Our additions are:
+\begin{enumerate}
+\item Normalize the four opposite depths to have sum exactly $2$, keeping all points used in the construction inside the original body.
+\item Combine the paired-excursion lower bounds with upper bounds from a corner formed by one contact and two vertices.
+\item Enlarge each contact row's feasible polygon to a hexagon with six explicitly affine vertices.
+\item Use the positive weights $2-a_m$ on the four all-contact corners. The resulting quartic expression admits a short exact certificate after reducing by symmetry.
+\end{enumerate}
+The key algebraic conclusion is
+\[
+ \sum_{m=0}^3(2-a_m)T_m\ge9,\qquad \sum_{m=0}^3(2-a_m)=6.
+\]
+Thus some all-contact corner has $T_m\ge3/2$, unless an elementary corner or a paired excursion has already supplied the required competitor. Section~\ref{sec:weighted-cycle} proves the inequality and explains every part of its finite verification.
+
+The new principal proof does not need the reports' averaged star minorants or a nine-dimensional interval search. Complementary paired deformations and additional contact interpolations remain useful for further refinement and for diagnosing the method's limits.
+
+\section{Audit of the supplied arguments}\label{sec:audit}
+
+All three supplied verification programs were rerun successfully. Report NS's finite rational checks and Report PE's exact breakpoint, cube-root, and rectangle checks passed. Report MA's certificate passed its exact integer checks with $2{,}324{,}902$ internal nodes, $2{,}324{,}889$ strategy leaves, $14$ empty leaves, and no leaves using its alternative lower bound on the sum of depths. These checks validate their finite arithmetic claims. We separately checked the geometric reductions and interval logic. Report PE's rank-one grouping and complementary determinant argument are reproved in Section~\ref{sec:paired-bridge} because they become a premise of our new certificate.
+
+\subsection{An unrounded consequence of the older certificate}
+
+Report MA proves an alternative: either a depth sum already forces $r\ge51/16$, or an admissible corner has $T\ge6/5$, where $r$ is the normalized volume introduced below. Its actual certificate contains no leaves of the first kind. Therefore the certificate proves the corner conclusion everywhere in its stated domain. The corner inequality gives
+\[
+ r^3\ge27\cdot\frac65,
+ \qquad r\ge3\sqrt[3]{6/5}=3.1879757075\ldots,
+\]
+and hence
+\begin{equation}\label{eq:unrounded}
+ \vstar\le9\sqrt[3]{5/6}=8.4693242599\ldots < \frac{144}{17}.
+\end{equation}
+This observation alone improves the stated upper endpoint by $0.0012639753\ldots$. It is independent of the new certificate and is useful as a reproducible cross-check of the audit.
+
+\subsection{A sign correction that does not affect the result}
+
+In Report MA's proof of the chord identity, the affine map
+\[
+ \Phi(q)=\frac12(v_j-q)\times(v_k-q)
+\]
+satisfies
+\[
+ \Phi(q)-\Phi(p)=-\frac12(v_j-v_k)\times(q-p),
+\]
+where an intermediate displayed identity has the opposite sign. The stated chord identity remains correct with the sign convention obtained by evaluating $\Phi$ at the four vertices. The argument can therefore be repaired locally. We give an orientation-independent description of the arc-sum computation below, avoiding that intermediate sign convention.
+
+\subsection{Limits of the numerical evidence}
+
+Report MA clearly separates its proved bound from its numerical suggestions. The natural equally spaced six-value version of one suggested threshold nevertheless fails: a simple rational contact configuration has maximum $T<3/2$ even when all four contacts are used. Section~\ref{sec:obstruction} gives a complete exact enumeration and states the scope of this correction. It does not contradict the proved theorem and does not produce a counterexample to the conjectured universal value $9/2$.
+
+\section{Minimum-enclosure position}\label{sec:position}
+
+\subsection{Existence and facet-centroid contact}
+
+\begin{lemma}[Facet-centroid contact; cf.\ Klee \cite{Klee}]\label{lem:centroids}
+A minimum-volume enclosing tetrahedron of $K$ exists. The centroid of each of its facets belongs to $K$.
+\end{lemma}
+\begin{proof}
+Choose a ball of radius $\rho>0$ centered at $o$ inside $K$. If $x$ is a vertex of an enclosing tetrahedron, that tetrahedron contains the cone from $x$ to the radius-$\rho$ disc through $o$ perpendicular to $x-o$. Its volume is at least $\pi\rho^2|x-o|/3$. Thus all vertices of a volume-bounded minimizing sequence remain bounded. Taking a convergent subsequence of the four vertices produces an enclosure, and its positive volume follows from $K$ having interior.
+
+Let $y_0,y_1,y_2,y_3$ be the barycentric coordinates of a minimum enclosure $S$. Suppose the centroid of the facet $y_i=0$ is outside $K$. Strict separation provides an affine function $f=\sum_jd_jy_j$ with $f\le0$ on $K$ and $\sum_{j\ne i}d_j>0$. For sufficiently small $\kappa>0$, replace the inequality $y_i\ge0$ by
+\[
+ y_i\ge\kappa\sum_{j\ne i}d_jy_j.
+\]
+It still holds on $K$, since its left side minus its right side is at least $(1+\kappa d_i)y_i\ge0$. With the other inequalities $y_j\ge0$ unchanged, the new tetrahedron has volume
+\[
+ |S|\prod_{j\ne i}(1+\kappa d_j)^{-1}<|S|,
+\]
+because the derivative at $\kappa=0$ of the denominator is $\sum_{j\ne i}d_j>0$. This contradicts minimality.
+\end{proof}
+
+Apply an affine transformation so that the facet-centroid tetrahedron is
+\begin{align*}
+ P&=\conv\{v_0,v_1,v_2,v_3\},\\
+ v_0&=(1,1,1),&v_1&=(1,-1,-1),&v_2&=(-1,1,-1),&v_3&=(-1,-1,1).
+\end{align*}
+Its volume is $8/3$, and the minimum enclosing tetrahedron becomes $S=-3P$. The barycentric coordinates of $P$ are
+\[
+ z_i(x)=\frac{1+\ip{v_i}x}{4},\qquad \sum_i z_i(x)=1.
+\]
+Consequently,
+\begin{equation}\label{eq:position}
+ P\subseteq K\subseteq S=\{z_i\le1\},\qquad
+ m(K)=27|P|,\qquad r=\frac{|K|}{|P|},\qquad \frac{m(K)}{|K|}=\frac{27}{r}.
+\end{equation}
+
+\subsection{Opposite supporting depths}
+
+Write $a_i=-\min_{x\in K}z_i(x)\ge0$, $D=\sum_i a_i$, and $L=1+D$. The opposite supporting tetrahedron
+\[
+ T_K=\{z_i\ge-a_i:\ 0\le i\le3\}
+\]
+is a translate of $LP$. Since it encloses $K$, minimality gives $L^3|P|\ge27|P|$, hence $L\ge3$.
+
+We use the standard mixed volume $V(A,B,C)$, normalized by $V(A,A,A)=|A|$. It is symmetric, translation invariant, continuous, monotone in every argument, and multilinear under Minkowski addition \cite[Chapter~5]{Schneider}. The facet formula gives
+\begin{equation}\label{eq:basic}
+ V(K,P,P)=L|P|\le |K|,\qquad 3\le L\le r.
+\end{equation}
+For an explicit check, the facet area vectors of $P$ are $u_i=-2v_i$. Its four facet areas are $2\sqrt3$, and $h_K(-v_i)=1+4a_i$, so
+\[
+ V(K,P,P)=\frac13\sum_i2(1+4a_i)=\frac83(1+D)=L|P|.
+\]
+Equation~\eqref{eq:basic} alone yields the classical bound $\vstar\le9$.
+
+\section{Competitors from mixed area measures}\label{sec:mixed}
+
+For a compact convex set $A$, write $h_A(u)=\max_{x\in A}\ip ux$ and $F(A,u)=\{x\in A:\ip ux=h_A(u)\}$. For convex polytopes $A,B$, their mixed area measure has the finite form
+\[
+ S(A,B,\cdot)=\sum_{u\in\Sph}\mu_u\delta_u,
+ \qquad \mu_u=v_2(F(A,u),F(B,u))\ge0,
+\]
+where $v_2$ is planar mixed area in the plane perpendicular to $u$. Only directions for which the two support faces have a two-dimensional Minkowski sum can contribute. One has
+\begin{equation}\label{eq:mixed-measure}
+ 3V(K,A,B)=\sum_u\mu_u h_K(u),\qquad \sum_u\mu_u u=0.
+\end{equation}
+These formulas also allow lower-dimensional $A$ or $B$. For polytopes, the first follows by expanding the facet areas of $A+tB$ in the ordinary facet formula for $V(K,A+tB,A+tB)$ and comparing the coefficient of $t$. The second follows by translating $K$ in the first. This gives the needed special case of the standard mixed-area representation \cite[Section~5.1]{Schneider}.
+
+\begin{lemma}[Four supporting normals]\label{lem:four-normals}
+Let $w_0,w_1,w_2,w_3\in\R^3$ sum to zero and let any three be linearly independent. Put $H=\sum_i h_K(w_i)$ and $\Delta=|\det(w_1,w_2,w_3)|$. The supporting tetrahedron
+\[
+ W=\{x:\ip{w_i}x\le h_K(w_i),\ 0\le i\le3\}
+\]
+contains $K$ and has volume $H^3/(6\Delta)$.
+\end{lemma}
+\begin{proof}
+Use coordinates $s_i=h_K(w_i)-\ip{w_i}x$ for $i=1,2,3$. The four inequalities become $s_i\ge0$ and $s_1+s_2+s_3\le H$. The Jacobian has absolute value $\Delta$. Translating an interior point of $K$ to the origin shows $H>0$, while $\sum_iw_i=0$ makes $H$ translation invariant.
+\end{proof}
+
+\begin{theorem}[Mixed-area competitor inequality, Report MA]\label{thm:mixed}
+Partition the atoms of $S(A,B,\cdot)$ into four groups and let $w_i$ be their vector sums. If $\Delta=|\det(w_1,w_2,w_3)|>0$, then
+\begin{equation}\label{eq:mixed-competitor}
+ m(K)\le\frac92\frac{V(K,A,B)^3}{\Delta}.
+\end{equation}
+If translates of $A$ and $B$ lie in $K$, the right side is at most $\frac92|K|^3/\Delta$.
+\end{theorem}
+\begin{proof}
+The vectors sum to zero by \eqref{eq:mixed-measure}. Sublinearity gives
+\[
+ \sum_i h_K(w_i)\le\sum_u\mu_u h_K(u)=3V(K,A,B).
+\]
+Apply Lemma~\ref{lem:four-normals}. For the last assertion use translation invariance and monotonicity in the last two arguments.
+\end{proof}
+
+\paragraph{Why the normal skeleton matters.}
+If $A=P$, a direction that exposes a unique vertex of $P$ contributes no mixed area: the mixed area of a point and any planar convex set is zero. The measure is therefore supported on the six arcs joining pairs of facet normals of $P$, together with their endpoints. This is precisely the localization emphasized in Report NS. We use the vector sums along these arcs to form competitor normals.
+
+\section{The corner-simplex inequality}\label{sec:corner}
+
+In this section $P$ is any tetrahedron, with vertices $v_i$, barycentric coordinates $z_i$, and outward facet area vectors $u_i$. Then
+\begin{equation}\label{eq:area-determinant}
+ \sum_i u_i=0,\qquad
+ |\det(u_j,u_k,u_l)|=\frac92|P|^2
+\end{equation}
+for distinct $j,k,l$. To check the second identity, express the three vectors as one-half cross products of edge vectors at a vertex and use the square of the edge determinant. Maximizing $\ip{u_i}x$ is equivalent to minimizing $z_i(x)$.
+
+\begin{lemma}[Vector sum on an edge arc]\label{lem:arc}
+Let $\{i,l\}$ be a pair of facet indices and let $\{j,k\}$ be its complementary pair. Suppose $q_i$ and $q_l$ are the unique minimizers of $z_i$ and $z_l$ on a convex polytope $Q$. On the open normal arc corresponding to the edge $[v_j,v_k]$, the vector sum of $S(P,Q,\cdot)$ is
+\begin{equation}\label{eq:arc}
+ \bigl(z_l(q_i)-z_l(q_l)\bigr)u_i+
+ \bigl(z_i(q_l)-z_i(q_i)\bigr)u_l.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Project $Q$ onto the plane perpendicular to $e=v_j-v_k$. As the normal rotates from $u_i/|u_i|$ to $u_l/|u_l|$, it traverses a chain of edges of this projected polygon, beginning at the projection of $q_i$ and ending at that of $q_l$. An edge of projected length $b$ contributes mixed area $|e|b/2$ with the segment $[v_j,v_k]$. Its vector contribution is the outward right-angle rotation of that directed edge vector, multiplied by $|e|/2$. Summing over the chain telescopes to the same rotation of the chord from $q_i$ to $q_l$.
+
+For a fixed sign $\varepsilon\in\{1,-1\}$ determined by the ordered indices, the relevant cross-product identity is
+\[
+ \frac12(v_j-v_k)\times(q-p)
+ =\varepsilon\bigl[(z_l(q)-z_l(p))u_i-(z_i(q)-z_i(p))u_l\bigr].
+\]
+Both sides are linear in $q-p$ and agree on tetrahedral edge directions, which verifies the identity. Substituting the chord endpoints gives \eqref{eq:arc}, with the outward orientation fixing the sign. Both coefficients there are nonnegative because $q_i,q_l$ minimize their respective coordinates. An edge of $Q$ parallel to $e$ projects to a point and contributes zero. A higher-dimensional support face is handled by its projected edge. Thus the same telescoping computation covers all polytope degeneracies compatible with the two unique endpoint minimizers.
+\end{proof}
+
+\begin{theorem}[Corner-simplex inequality, Report MA]\label{thm:corner}
+Let $P\subseteq K$. Choose a special index $m$ and write $\{j,k,l\}=\{0,1,2,3\}\setminus\{m\}$. Suppose $q_j,q_k,q_l\in K$ and
+\[
+ G_{xy}:=z_y(q_x)-z_y(q_y)\ge0\qquad(x\ne y,\ x,y\in\{j,k,l\}).
+\]
+Set
+\begin{equation}\label{eq:T}
+ T=G_{jk}G_{kl}G_{lj}+G_{jl}G_{lk}G_{kj}.
+\end{equation}
+If $T>0$, then
+\begin{equation}\label{eq:corner}
+ m(K)\le\frac{V(K,P,Q)^3}{|P|^2T}\le\frac{|K|^3}{|P|^2T},
+ \qquad Q=\conv\{q_j,q_k,q_l\}.
+\end{equation}
+In minimum-enclosure position \eqref{eq:position}, this implies
+\begin{equation}\label{eq:normalized-corner}
+ r^3\ge27T.
+\end{equation}
+\end{theorem}
+\begin{proof}
+First assume the six $G_{xy}$ are positive. Then $q_x$ uniquely minimizes $z_x$ on $Q$ for each of the three chosen indices. Partition the measure $S(P,Q,\cdot)$ into the three open arcs joining their facet normals and the rest of the sphere. By Lemma~\ref{lem:arc}, the three arc sums are
+\[
+ w_j=G_{kl}u_k+G_{lk}u_l,\quad
+ w_k=G_{jl}u_j+G_{lj}u_l,\quad
+ w_l=G_{jk}u_j+G_{kj}u_k.
+\]
+Their coefficient matrix in the basis $(u_j,u_k,u_l)$ has zero diagonal and determinant $T$. Thus \eqref{eq:area-determinant} gives $\Delta=\frac92|P|^2T$. Theorem~\ref{thm:mixed} proves the first inequality in \eqref{eq:corner}; monotonicity proves the second.
+
+If some $G_{xy}$ vanish, replace $q_x$ by $q_x+\varepsilon(v_m-v_x)$ for $\varepsilon>0$. Every off-diagonal $G_{xy}$ increases by $\varepsilon$. The first inequality in \eqref{eq:corner} does not require the perturbed points to lie in $K$, so it applies before taking the limit. Mixed-volume continuity then yields that inequality for the original triangle, to which monotonicity applies. Finally substitute $m(K)=27|P|$ and $|K|=r|P|$.
+\end{proof}
+
+\paragraph{Geometric meaning of $T$.}
+Let $\delta$ have $z_y(\delta)=z_y(q_y)$ for $y=j,k,l$. The three points lie on the three faces of the translated vertex cone $\{z_y\ge z_y(\delta):y=j,k,l\}$. In the affine coordinates $(z_j,z_k,z_l)$, the vectors $q_x-\delta$ form the zero-diagonal matrix $(G_{xy})$. Therefore
+\[
+ |\conv\{\delta,q_j,q_k,q_l\}|=T|P|.
+\]
+The corner inequality is consequently a relation between an inscribed tetrahedron $P$, a triangle in $K$, and the corner tetrahedron cut out by that triangle.
+
+
+% Begin paired_bridge.tex
+\section{Paired excursions as constraints on the contacts}\label{sec:paired-bridge}
+
+The newest supplied report contributes a different family of competitors, built from the ordinary facet vectors of a five-point hull. The following part of its argument is especially effective when combined with normalized contacts.
+
+For distinct indices define the paired excursion of the original body $K$ by
+\[
+ b_{ij}=-\min_{q\in K}(z_i(q)+z_j(q))\ge0.
+\]
+The minimum is at most zero because $P\subseteq K$. Also $b_{ij}\le1$, since the two complementary coordinates are at most $1$ and all four sum to $1$.
+
+\begin{lemma}[Pair grouping, Report PE]\label{lem:pair-group}
+Suppose $q\in K$ has barycentric coordinates $p_h=z_h(q)$ and $p_i+p_j=-b<0$. Write $\{k,l\}$ for the complementary pair. The facet area vectors of $Q=\conv(P,q)$ can be grouped, possibly by a limiting construction, to give
+\begin{align*}
+ w_i&=(1-p_j)u_i+p_i u_j,&
+ w_j&=p_j u_i+(1-p_i)u_j,\\
+ w_k&=u_k,&w_l&=u_l.
+\end{align*}
+Their determinant magnitude is $\frac92|P|^2(1+b)$.
+\end{lemma}
+\begin{proof}
+Since $p_k+p_l=1+b$ and each coordinate is at most $1$, both $p_k,p_l\ge b>0$. Thus negative coordinates can occur only at $i,j$.
+
+First suppose no coordinate is zero. Each old facet opposite $v_h$ survives exactly when $p_h>0$. Every other facet is a triangle containing $q$ and the two vertices whose omitted indices $s,t$ have opposite signs, say $p_s<0<p_t$. The facet equation is $p_tz_s-p_sz_t=0$, with $Q$ on the nonnegative side, and its outward area vector is
+\[
+ F_{st}=p_tu_s-p_su_t.
+\]
+This follows by barycentric interpolation of the oriented cross product of the triangle edges; its sign is outward because $u_h$ is a negative multiple of the gradient of $z_h$.
+
+If $p_i,p_j<0$, place $F_{ik}+F_{il}$ in group $i$ and $F_{jk}+F_{jl}$ in group $j$, keeping $u_k,u_l$ in their own groups. Using $u_k+u_l=-u_i-u_j$ gives the displayed formulas. If $p_i<0<p_j$, the first group is unchanged and group $j$ consists of $F_{ij}+u_j$; the same formulas result. Interchange $i,j$ for the remaining sign case. All facets have been assigned once with nonnegative multiplicities. If a coordinate vanishes, approximate $q$ by $(1-\epsilon)q+\epsilon\operatorname{centroid}(P)\in K$ and take the limit. The grouped support-budget inequality and the positive determinant pass to the limit by continuity.
+
+The coefficient matrix is the identity except for the block
+\[
+ \begin{pmatrix}1-p_j&p_j\\p_i&1-p_i\end{pmatrix},
+ \qquad \det=1-p_i-p_j=1+b.
+\]
+It fixes the all-ones vector. Since the four original area vectors have exactly that one-dimensional linear dependence, its determinant on their three-dimensional quotient is also $1+b$. Equation~\eqref{eq:area-determinant} proves the last assertion. Coefficient signs in this matrix do not represent negative area weights: the preceding facet assignment is the geometric construction.
+\end{proof}
+
+\begin{theorem}[Individual and complementary excursion bounds, Report PE]\label{thm:pair-bound}
+For $K$ in minimum-enclosure position,
+\begin{equation}\label{eq:individual-pair}
+ 1+b_{ij}\le\frac{r^3}{27}.
+\end{equation}
+More generally, for complementary pairs $\{i,j\},\{k,l\}$ and $0\le\lambda\le1$,
+\begin{equation}\label{eq:complement-pair}
+ (1+\lambda b_{ij})(1+(1-\lambda)b_{kl})\le\frac{r^3}{27}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For a positive excursion choose a point attaining it and apply Lemma~\ref{lem:pair-group}; for a zero excursion use the four facet vectors of $P$. The mixed-area argument with $A=B=Q$ gives
+\[
+ m(K)\le\frac{|K|^3}{|P|^2(1+b_{ij})},
+\]
+which becomes \eqref{eq:individual-pair} after inserting $m(K)=27|P|$.
+
+For the stronger assertion, give the two grouped facet measures weights $\lambda$ and $1-\lambda$. Their vector sum still vanishes. The support budget is at most
+\[
+ 3\lambda V(K,Q,Q)+3(1-\lambda)V(K,Q',Q')\le3|K|.
+\]
+The two deformations act on disjoint coordinate pairs. Their weighted sum therefore has block determinants $1+\lambda b_{ij}$ and $1+(1-\lambda)b_{kl}$ and still fixes the all-ones vector. Apply the four-normal volume formula to obtain \eqref{eq:complement-pair}.
+\end{proof}
+
+\begin{corollary}[Linear contact bounds under a target contradiction]\label{cor:pair-contact}
+Fix $\tau>1$ and suppose $r^3<27\tau$. Every $q\in K$ satisfies
+\[
+ z_i(q)+z_j(q)\ge1-\tau\qquad(i\ne j).
+\]
+In particular, if a contact point $c_l\in K$ has $z_l(c_l)=-a_l$, then
+\begin{equation}\label{eq:new-pair-cap}
+ N_{li}\ge a_l+1-\tau\qquad(i\ne l).
+\end{equation}
+These conclusions apply to contacts of any auxiliary body inside $K$.
+\end{corollary}
+\begin{proof}
+Equation~\eqref{eq:individual-pair} gives $b_{ij}<\tau-1$. Every point of $K$ has $z_i+z_j\ge-b_{ij}>1-\tau$. We weaken the strict inequalities to closed ones for interval verification and substitute $q=c_l$.
+\end{proof}
+
+This is the connection between the newest report and the corner method. A contact configuration that looks possible using only coordinate minima may have a pair sum too negative to coexist with a small value of $r$. The new constraints remove it without adding an independent width or another point to the search.
+
+% End paired_bridge.tex
+
+\section{Normalizing the total contact depth}\label{sec:normalization}
+
+The following lemma is the main geometric simplification of the finite problem. It uses no assumption that the interpolated body retains the original minimum enclosure.
+
+\begin{lemma}[Total-depth normalization]\label{lem:depth-normalization}
+Suppose $K$ is in minimum-enclosure position. There exists a convex body $B$ with
+\[
+ P\subseteq B\subseteq K\subseteq S
+\]
+whose opposite depths $a_i=-\min_{x\in B}z_i(x)$ satisfy $\sum_i a_i=2$.
+Every admissible corner formed from points of $B$ obeys \eqref{eq:normalized-corner} for the original $r=|K|/|P|$.
+\end{lemma}
+\begin{proof}
+For clarity, write $\widehat a_i$ for the original depths of $K$ and $\widehat D=\sum_i\widehat a_i=L-1\ge2$. Let $\lambda=2/\widehat D\in(0,1]$ and define
+\begin{equation}\label{eq:B}
+ B=\lambda K+(1-\lambda)P.
+\end{equation}
+Convexity and $P\subseteq K$ give $P\subseteq B\subseteq K$. An affine function respects convex combinations, and its minima on a Minkowski combination add with the same coefficients. Since $\min_Pz_i=0$,
+\[
+ \min_Bz_i=\lambda\min_Kz_i+(1-\lambda)\min_Pz_i=-\lambda\widehat a_i.
+\]
+Thus $a_i=\lambda\widehat a_i$ and $\sum_i a_i=2$. Points of $B$ are points of $K$, so Theorem~\ref{thm:corner} still uses the original $K$, its original minimum enclosure, and its original normalized volume $r$.
+\end{proof}
+
+\begin{remark}[What is not being assumed]
+The tetrahedron $S$ need not be a minimum enclosure of $B$. Neither $m(B)=27|P|$ nor a bound on $|B|/|P|$ is used. The new body supplies inscribed points for the old body $K$; the minimality assumption remains attached only to $K$.
+\end{remark}
+
+Choose contacts $c_i\in B$ satisfying $z_i(c_i)=-a_i$. Write $N_{ij}=z_j(c_i)$, so
+\begin{equation}\label{eq:four-contact}
+ a_i\ge0,\quad \sum_i a_i=2,\quad
+ N_{ii}=-a_i,\quad -a_j\le N_{ij}\le1,\quad \sum_jN_{ij}=1.
+\end{equation}
+No ordering of the depths is needed for the compact proof. Keeping all four rows preserves their simultaneous permutation symmetry.
+
+\section{Elementary corners and the residual domain}\label{sec:elementary}
+
+An admissible triple will use contact points, vertices of $P$, or convex interpolations between them. All of these points lie in $B\subseteq K$.
+
+\begin{lemma}[One contact and two vertices]\label{lem:one-contact}
+For any contact $c_l$ and an index $i\ne l$ with $N_{li}\ge0$, there is an admissible corner with
+\[
+ T=(1+a_l)N_{li}.
+\]
+Consequently, if every admissible corner has $T<\tau$ for a positive number $\tau$, then
+\begin{equation}\label{eq:nonlinear-cap}
+ N_{li}\le\frac{\tau}{1+a_l}\quad(i\ne l),\qquad
+ (1+a_l)^2\le3\tau.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The other two off-diagonal coordinates in row $l$ sum to $1+a_l-N_{li}\ge a_l\ge0$, because $N_{li}\le1$. Choose one of their indices $k$ with $N_{lk}\ge0$. Use the three roles $l,i,k$ and the points
+\[
+ q_l=c_l,\qquad q_i=v_k,\qquad q_k=v_l.
+\]
+The six gaps are $N_{li},N_{lk},a_l,1,1+a_l,0$, all nonnegative, and substituting into \eqref{eq:T} gives the stated product. If $N_{li}<0$, its upper bound in \eqref{eq:nonlinear-cap} is automatic; otherwise the absence of a corner with $T\ge\tau$ implies it. Summing the three upper bounds in the row gives
+\[
+ 1+a_l=\sum_{i\ne l}N_{li}\le\frac{3\tau}{1+a_l}.
+\]
+The closed inequalities in \eqref{eq:nonlinear-cap} safely include every strict counterexample.
+\end{proof}
+
+\paragraph{Why this is not circular.}
+The nonlinear caps need not hold for every geometrically admissible contact configuration. A configuration that violates a cap already has a large elementary corner. The certificate is required only for the residual configurations satisfying those caps. The argument therefore proceeds by contradiction: first impose every restriction forced by the absence of a sufficiently strong competitor, then rule out the resulting residual domain.
+
+
+% Begin weighted_cycle.tex
+% Standalone mathematical insert; the parent paper supplies theorem environments.
+\section{A short weighted-cycle certificate}\label{sec:weighted-cycle}
+
+\begin{lemma}[Weighted four-corner inequality]\label{lem:weighted-cycle-algebra}
+Let $0\le a_i\le561/500$ for $i=0,1,2,3$, with $\sum_i a_i=2$.
+Suppose a real matrix $N$ has $N_{ii}=-a_i$, row sums $1$, and
+\[
+ a_i-\frac12\le N_{ij}\le\frac76-\frac{a_i}{3}\qquad(i\ne j).
+\]
+Put $Y_{ij}=N_{ij}+a_j$ for $i\ne j$ and $Y_{ii}=0$.
+For the complement $\{i,j,k\}$ of $\{m\}$, define
+\[
+ T_m=Y_{ij}Y_{jk}Y_{ki}+Y_{ik}Y_{kj}Y_{ji}.
+\]
+Then
+\begin{equation}\label{eq:weighted-nine}
+ \sum_{m=0}^3(2-a_m)T_m\ge9.
+\end{equation}
+The algebraic statement does not require the individual $Y_{ij}$ to be nonnegative.
+\end{lemma}
+
+\begin{proof}
+The last step is a finite exact Bernstein-coefficient certificate, described here
+in sufficient detail to reproduce it without a stored search tree.
+
+\paragraph{Row vertices.}
+Fix the depths and set
+\[
+ \ell_i=a_i-\frac12,\qquad m_i=\frac{1+a_i}{3},
+ \qquad u_i=\frac76-\frac{a_i}{3}.
+\]
+One has $m_i=(\ell_i+u_i)/2$ and $u_i>\ell_i$, since $a_i<5/4$.
+The three off-diagonal entries in row $i$ have sum $3m_i$ and lie in
+$[\ell_i,u_i]$. Their feasible polygon is a hexagon with the six vertex
+permutations of $(\ell_i,m_i,u_i)$. Indeed, after rescaling to $[0,1]^3$,
+the polygon is $x_1+x_2+x_3=3/2$, whose vertices are the permutations of
+$(0,1/2,1)$.
+
+The left side of \eqref{eq:weighted-nine} is affine in each complete row
+when all other rows and the depths are fixed: every directed-cycle product
+uses exactly one entry from each participating row. Successively minimizing
+over the four row hexagons therefore reduces the inequality to $6^4=1296$
+vertex patterns. Simultaneous permutations of the four indices preserve the
+depth domain and the polynomial. The verifier enumerates the complete
+$S_4$-orbits and checks that there are $60$ of them: four orbits of size $6$,
+six of size $12$, and fifty of size $24$.
+
+\paragraph{Depth simplices.}
+Write $h=561/500$ and let
+\[
+ \mathcal D=\{a\in\mathbb R^4:0\le a_i\le h,\quad\sum_i a_i=2\}.
+\]
+Its twelve vertices are the permutations of $(h,2-h,0,0)$. Because $1<h<2$,
+its four upper facets $a_i=h$ are triangles, while its four lower facets
+$a_i=0$ are hexagons. Triangulate each lower facet from its center, whose
+three nonzero coordinates are $2/3$, and cone every boundary triangle to
+$o=(1/2,1/2,1/2,1/2)$. This gives $4+4\cdot6=28$ tetrahedra covering
+$\mathcal D$, with disjoint interiors. All initial vertex coordinates are
+integer multiples of $1/1500$.
+
+The verifier independently enumerates intersections of three active coordinate
+bounds to check the twelve-vertex list. It checks the complete boundary cycles
+of the four hexagons, nondegeneracy of the twenty-eight tetrahedra, and the sum
+of their coordinate volumes. In the coordinates $(a_0,a_1,a_2)$ that volume is
+\[
+ \frac{8-4(2-h)^3}{6}=\frac{55131827}{62500000}.
+\]
+The formula also follows by removing four disjoint corner simplices from
+$\{a_i\ge0,\ \sum_i a_i=2\}$.
+
+\paragraph{Bernstein checks.}
+For a fixed row pattern,
+\[
+ F(a)=\sum_m(2-a_m)T_m-9
+\]
+is a polynomial of degree at most four. On one depth tetrahedron, write
+$a=\sum_{v=0}^3\lambda_v A_v$ with $\lambda_v\ge0$ and $\sum_v\lambda_v=1$.
+Its degree-four Bernstein expansion is
+\[
+ F(a)=\sum_{|\beta|=4} b_\beta
+ \binom{4}{\beta_0,\beta_1,\beta_2,\beta_3}
+ \lambda_0^{\beta_0}\lambda_1^{\beta_1}
+ \lambda_2^{\beta_2}\lambda_3^{\beta_3}.
+\]
+There are $35$ coefficients. If all $b_\beta\ge0$, the polynomial is
+nonnegative throughout the tetrahedron.
+
+Each cycle contribution is a product of four affine factors, one factor
+$2-a_m$ and three factors $Y_{ij}$. An affine factor is the barycentric
+average of its four vertex values. Thus the ordinary monomial coefficient
+of a multi-index $\beta$ is obtained by summing the products of vertex values
+over all assignments of the four factors to vertices with multiplicities
+$\beta$. There are only $4^4=256$ assignments in total. The constant $-9$
+is homogenized as $-9(\sum_v\lambda_v)^4$.
+
+If the vertex coordinates have common even denominator $q$, multiplying each
+affine factor by $Q=3q$ gives integer vertex values. The verifier computes
+$Q^4$ times the ordinary monomial coefficients, subtracting
+$9Q^4\binom4\beta$ for the constant. Their signs are exactly the signs of
+the Bernstein coefficients; only integer additions and multiplications are used.
+
+When a coefficient is negative, the verifier bisects a longest edge of the
+depth tetrahedron. The two child tetrahedra cover their parent and the common
+coordinate denominator doubles. This exact deterministic procedure, with a
+fixed maximum depth of $8$, proves every cell. Its complete counts are
+\[
+\begin{array}{lr}
+\text{initial cells}&60\cdot28=1680,\\
+\text{edge bisections}&147,\\
+\text{all checked nodes}&1974,\\
+\text{nonnegative Bernstein leaves}&1827,\\
+\text{maximum subdivision depth}&8.
+\end{array}
+\]
+The accompanying standard-library program \texttt{verify\_weighted\_cycles.py}
+checks every coefficient, the full orbit enumeration and the entire
+triangulation. The displayed counts satisfy $1974=1680+2\cdot147$ and
+$1827=1680+147$. All leaves pass, proving \eqref{eq:weighted-nine}.
+\end{proof}
+
+\subsection{Geometric consequence}
+
+\begin{theorem}[Compact enclosure bound]\label{thm:compact}
+Every convex body $K\subset\mathbb R^3$ satisfies $m(K)\le9\sqrt[3]{2/3}\,|K|$.
+\end{theorem}
+\begin{proof}
+
+Suppose, for contradiction, that a body in minimum-enclosure position satisfies
+$r^3/27<3/2$. The single-pair deformation inequality from the paired-excursion
+report gives $b_{ij}(K)\le r^3/27-1<1/2$.
+Normalize the depths with $B=\lambda K+(1-\lambda)P\subseteq K$, where
+$0<\lambda\le1$ and the depths of $B$ sum to $2$.
+Since $\min_P(z_i+z_j)=0$,
+\[
+ b_{ij}(B)=\lambda b_{ij}(K)<\frac12.
+\]
+At a contact $c_i$ of $B$, this gives
+\[
+ N_{ij}-a_i=z_j(c_i)+z_i(c_i)\ge-b_{ij}(B)>-\frac12,
+\]
+so $N_{ij}\ge a_i-1/2$.
+
+Every corner formed from points of $B$ has $T\le r^3/27<3/2$. In particular,
+the one-contact corners imply
+\[
+ N_{ij}\le\min\left\{1,\frac{3}{2(1+a_i)}\right\},\qquad
+ (1+a_i)^2\le\frac92.
+\]
+Consequently $a_i\le\sqrt{9/2}-1<561/500$. The latter strict rational
+comparison follows from
+\[
+ \left(1+\frac{561}{500}\right)^2-\frac92=\frac{721}{250000}>0.
+\]
+For $a_i\le1/2$, the linear upper bound $7/6-a_i/3$ is at least $1$.
+For $1/2\le a_i\le2$,
+\[
+ \left(\frac76-\frac{a_i}{3}\right)-\frac{3}{2(1+a_i)}
+ =-\frac{(2a_i-1)(a_i-2)}{6(1+a_i)}\ge0.
+\]
+Thus all hypotheses of Lemma~\ref{lem:weighted-cycle-algebra} hold.
+Its weights are positive and sum to $\sum_m(2-a_m)=6$, so
+\[
+ 9\le\sum_m(2-a_m)T_m<\frac32\sum_m(2-a_m)=9,
+\]
+a contradiction. Therefore
+\[
+ r\ge3\sqrt[3]{3/2},\qquad
+ \boxed{\quad v_*\le9\sqrt[3]{2/3}
+ =7.8622241826266898\ldots.\quad}
+\]
+\end{proof}
+
+This proof uses the single-pair competitor inequality, the depth normalization,
+one-contact corners, and the $1827$-leaf algebraic check. It does not require
+the paired-excursion report's averaged star minorant or its complementary-pair
+amplification.
+
+% End weighted_cycle.tex
+
+
+% Begin optional_refinement.tex
+% No additional finite refinement is needed for the compact theorem.
+
+% End optional_refinement.tex
+
+
+\section{Proof of the universal bound and the lower endpoint}\label{sec:main-proof}
+
+
+% Begin upper_bound_proof.tex
+The upper bound in Theorem~\ref{thm:main} is Theorem~\ref{thm:compact}. Its proof applies to every convex body after an invertible affine transformation; all volume ratios are preserved.
+
+% End upper_bound_proof.tex
+
+
+For completeness, the lower endpoint can be established without using the computational argument. Lassak's result on parallelotopes in a simplex \cite{Lassak} implies it; the following determinant proof is also given in the supplied reports.
+
+\begin{proposition}\label{prop:cube}
+For every three-dimensional parallelepiped $C$, one has $m(C)=\frac92|C|$.
+\end{proposition}
+\begin{proof}
+By affine invariance take $C=[0,1]^3$. The tetrahedron $x_i\ge0$, $x_1+x_2+x_3\le3$ contains $C$ and has volume $27/6=9/2$.
+
+Conversely, scale the outward normals of any enclosing tetrahedron to vectors $w_0,w_1,w_2,w_3$ with zero sum, for example by weighting unit normals by the facet areas. Moving the facets inward until they support $C$ can only decrease volume. Lemma~\ref{lem:four-normals} gives the supporting volume $H^3/(6\Delta)$. For coordinate column $j$ of the $4\times3$ normal matrix, let
+\[
+ \alpha_j=\frac12\sum_i|w_{ij}|.
+\]
+Since its entries sum to zero and $h_C(w)=\sum_j(w_j)_+$, one has $H=\alpha_1+\alpha_2+\alpha_3$.
+
+Each nonzero column divided by $\alpha_j$ is a convex combination of the vectors $e_p-e_q\in\R^4$. A $3\times3$ determinant formed from three such vectors after one row is deleted is $0$ or $\pm1$: the columns are edges of a directed graph on four vertices; they are either dependent or form a spanning tree, whose reduced incidence determinant is $\pm1$. Multilinearity therefore gives
+\[
+ \Delta\le\alpha_1\alpha_2\alpha_3\le(H/3)^3.
+\]
+It follows that every enclosing tetrahedron has volume at least $H^3/[6(H/3)^3]=9/2$.
+\end{proof}
+
+
+% Begin obstruction_section.tex
+\section{Exact obstructions to finite interpolation grids}\label{sec:obstruction}
+
+The finite contact model is a relaxation of minimum-enclosure geometry. It is useful to test proposed improvements on that relaxation before launching a large certificate search. The following examples expose limitations that a small number of floating-point searches can miss.
+
+For $e>0$, consider the four contact rows
+\begin{equation}\label{eq:symmetric-N}
+ N(e)=\begin{pmatrix}
+ -\frac12&-\frac12+2e&1-e&1-e\\
+ -\frac12+2e&-\frac12&1-e&1-e\\
+ 1-e&1-e&-\frac12&-\frac12+2e\\
+ 1-e&1-e&-\frac12+2e&-\frac12
+ \end{pmatrix}.
+\end{equation}
+For $0\le e\le1/2$, every row sums to $1$, every diagonal entry is $-1/2$, and every off-diagonal entry lies in $[-1/2,1]$. Thus all four depths equal $1/2$ and their sum is exactly $2$. Let $c_i$ be the point with barycentric row $N_i(e)$ and put
+\[
+ H_e=\conv(P\cup\{c_0,c_1,c_2,c_3\}).
+\]
+These are genuine convex bodies with $P\subseteq H_e\subseteq S$, and their opposite depths are exactly $1/2$.
+
+For a finite set $\mathcal G\subseteq[0,1]$, allow every candidate
+\[
+ q_i=(1-s)v_w+s c_i,\qquad s\in\mathcal G,\quad w\ne i,
+\]
+using all four contacts and all four choices of special index. Duplicate candidates, such as the three descriptions of $c_i$ at $s=1$, are removed before enumeration.
+
+\begin{proposition}[Exact finite-grid maxima]\label{prop:obstruction}
+The following maximum values hold over every admissible candidate triple:
+\begin{center}
+\begin{tabular}{@{}llll@{}}\toprule
+$e$ & Interpolation grid $\mathcal G$ & Admissible / tested & $\max T$\\\midrule
+$3/25$ & $\{0,1/2,1\}$ & $700/1372$ & $33/25=1.32$\\
+$1/10$ & $\{0,1/5,2/5,3/5,4/5,1\}$ & $8704/16384$ & $4512/3125=1.44384$\\\bottomrule
+\end{tabular}
+\end{center}
+Both maxima are strictly less than $3/2$.
+\end{proposition}
+\begin{proof}
+The accompanying standard-library program enumerates the candidate points using exact rational arithmetic. For each of the four special indices it enumerates their Cartesian product, calculates the six differences $G_{xy}$, rejects precisely the triples with a negative difference, and evaluates the two products in \eqref{eq:T}. All values are rational. The program checks the stated totals and maxima and records a maximizing triple; no optimization heuristic is involved.
+
+For an explicit attainment in the first row, omit index $0$ and take $q_1=c_1$, $q_2=v_1$, $q_3=v_2$. The gap matrix in the role order $(1,2,3)$ is
+\[
+ \begin{pmatrix}
+ 0&22/25&22/25\\
+ 3/2&0&0\\
+ 1/2&1&0
+ \end{pmatrix},
+\]
+which gives $T=(22/25)\cdot1\cdot(3/2)=33/25$.
+For the second row, take
+\[
+ q_1=c_1,\qquad q_2=\tfrac45v_3+\tfrac15c_2,
+ \qquad q_3=\tfrac15v_2+\tfrac45c_3.
+\]
+The corresponding matrix is
+\[
+ \begin{pmatrix}
+ 0&1&13/10\\
+ 17/25&0&57/50\\
+ 61/50&3/50&0
+ \end{pmatrix}.
+\]
+Its two directed-cycle products sum to $4512/3125$. Exact enumeration establishes that no other admissible triple in the stated grids is larger.
+\end{proof}
+
+\paragraph{What these examples refute.}
+No proof using only the midpoint-grid corners can establish a universal corner threshold greater than $33/25$ on the relaxed contact domain. Likewise the explicitly specified equally spaced six-point grid does not force $T\ge3/2$. Report MA describes numerical experiments with six interpolation values without listing all six values in its text. The second example rules out the natural equally spaced version of that proposed strengthening; it does not settle the maximum when arbitrary real interpolation coefficients are permitted, or when a different six-point grid is used.
+
+\paragraph{Why these are not counterexamples to the geometric problem.}
+The original tetrahedron $S$ is not a minimum enclosure of either $H_{3/25}$ or $H_{1/10}$. This can be checked explicitly. Set $y_i=(z_i+1/2)/3$, so the opposite tetrahedron $3P$ is $\{y_i\ge0\}$ and has volume $72$. The tetrahedron
+\begin{equation}\label{eq:smaller-W}
+ W=\{y_1,y_2,y_3\ge0,\quad 30y_0-10y_1+y_2+y_3\ge0\}
+\end{equation}
+contains all eight generating points of both hulls. The auxiliary script verifies these finitely many linear inequalities exactly. Eliminating $y_0$ gives
+\[
+ \frac43 y_1+\frac{29}{30}y_2+\frac{29}{30}y_3\le1,
+\]
+so
+\[
+ |W|=\frac{72}{(4/3)(29/30)^2}=\frac{48600}{841}<72=|S|.
+\]
+The same script enumerates the twelve triangular facets of each hull and obtains
+\[
+ \frac{|H_{3/25}|}{|P|}=\frac{2103}{625},\qquad
+ \frac{|H_{1/10}|}{|P|}=\frac{83}{25}.
+\]
+The distinction is essential: these examples diagnose the finite contact relaxation and its candidate grid. They neither contradict Theorem~\ref{thm:main} nor imply that $\vstar>9/2$.
+
+\subsection{A ceiling for the combined finite family}\label{sec:latin}
+
+The paired constraints remove the preceding symmetric obstructions, but even
+an enlarged corner family combined with all complementary-pair mixing weights
+has an exact limitation. Consider the perturbed Latin contact matrix
+\begin{equation}\label{eq:latin}
+ N_{\mathrm{Lat}}=\frac1{50}
+ \begin{pmatrix}
+ -25&1&25&49\\
+ 1&-25&49&25\\
+ 25&49&-25&1\\
+ 49&25&1&-25
+ \end{pmatrix}.
+\end{equation}
+All four depths are $1/2$, the row sums are $1$, and the contact constraints
+hold. Allow all four contacts, all special indices, and every point
+$q_i=(1-s)v_w+sc_i$ with $w\ne i$ and $s\in\{0,1/2,3/4,1\}$.
+This includes the corner families used in the proof. After duplicate points
+are removed, there are ten options per role. Exact rational enumeration gives
+\[
+ \text{tested triples}=4000,\qquad
+ \text{admissible triples}=4000,\qquad
+ \max T=\frac{962}{625}=1.5392.
+\]
+There are four maximizing triples, the all-contact triples for the four choices
+of omitted role. For example, omit role $0$ and take $q_i=c_i$ for $i=1,2,3$.
+The gap matrix is
+\[
+ \begin{pmatrix}
+ 0&37/25&1\\
+ 37/25&0&13/25\\
+ 1&13/25&0
+ \end{pmatrix},
+\]
+whose directed-cycle products sum to $2(37/25)(13/25)=962/625$.
+
+Let $H=\conv(P,c_0,c_1,c_2,c_3)$. Its paired excursions are
+$d_{01}=d_{23}=12/25$ and the other four are zero. The largest complementary
+score, even when every real $\lambda\in[0,1]$ is permitted, is
+\[
+ \max_{0\le\lambda\le1}
+ \left(1+\frac{12}{25}\lambda\right)
+ \left(1+\frac{12}{25}(1-\lambda)\right)
+ =\left(\frac{31}{25}\right)^2
+ =\frac{961}{625}=1.5376,
+\]
+attained at $\lambda=1/2$. The other complementary pairings have score $1$.
+Thus the relaxed finite disjunction using these corner candidates and
+complementary-pair scores cannot hold with a threshold greater than $962/625$.
+In particular, the target $31/20=1.55$ is impossible for this family;
+enlarging its search tree cannot establish it.
+
+This matrix is not an obstruction to the universal geometric problem. The
+plane $z_0=-1/2$ meets $H$ only at $c_0$. The centroid of that facet of the
+containing tetrahedron $3P$ is $-v_0$, whose barycentric row is
+$(-1/2,1/2,1/2,1/2)$, different from the first row of
+\eqref{eq:latin}. Hence $-v_0\notin H$. The tetrahedron $3P$ fails the
+facet-centroid condition and is not a minimum enclosure of $H$. Since
+$|3P|=|S|=72$, $S$ is not a minimum enclosure either.
+
+The standalone program \texttt{verify\_perturbed\_latin\_obstruction.py}
+checks the full finite enumeration, the six excursions, the quadratic maxima
+over all mixing weights, and this facet distinction, using rational arithmetic
+only. The ceiling applies to the explicitly stated finite interpolation grid;
+it is not a ceiling for arbitrary triangles in $H$, continuous interpolation
+choices, or all groupings of its mixed area measure. Those larger competitor
+families and additional consequences of minimum-enclosure geometry remain
+available.
+
+% End obstruction_section.tex
+
+
+\section{What remains available for further improvement}\label{sec:further}
+
+The present result narrows the interval; it does not identify the optimal constant. The conjectured endpoint $9/2$ corresponds to $r\ge6$ in minimum-enclosure position. A proof using only \eqref{eq:normalized-corner} and \eqref{eq:complement-pair} would need a corner or paired score at least $8$, far beyond the present finite alternative.
+
+\paragraph{Beyond the weighted four-corner inequality.}
+The compact argument retains all four contacts by multiaffinity and symmetry, rather than eliminating one row. Its threshold $3/2$ uses only the individual paired bound. The complementary inequality \eqref{eq:complement-pair} is strictly stronger in some configurations, including the example in Section~\ref{sec:latin}. Combining it with additional interpolated corners is a concrete route beyond the compact theorem. A certificate for a stronger target must cover the entire residual domain; a collection of favorable numerical configurations is insufficient.
+
+\paragraph{Improving interpolation choices.}
+The examples of Section~\ref{sec:obstruction} show that a small fixed grid can introduce its own obstruction. Adding rational interpolation parameters, or optimizing them symbolically on selected classes of configurations, may improve the finite corner threshold. At the same time, admissibility inequalities $G_{xy}\ge0$ must be enforced continuously: a floating-point maximum over a few feasible triples is not a proof over the parameter domain.
+
+\paragraph{Keeping more of the mixed-area measure.}
+The corner construction groups only three normal arcs and puts everything else into the fourth group. Theorem~\ref{thm:mixed} permits more general groupings, including subdivisions of arcs for a larger inscribed polytope. Those extra choices can improve the determinant without requiring a larger individual corner. A successful proof would need exact control of the combinatorial changes of the support faces, or a certificate that handles them by explicit alternatives.
+
+\paragraph{Using the normal-skeleton report's star information.}
+Report NS controls additional support values, including coordinate widths and tilted directions, through the minimality of other enclosing tetrahedra. These constraints are absent from the present contact-only model. They could exclude some of the relaxed configurations that obstruct simple finite grids. They cannot merely be asserted for $B$ after depth normalization: any minimality-based inequality must still be applied to the original $K$, with the relation between its support function and that of $B$ tracked explicitly.
+
+\paragraph{Sharper numerators.}
+The first inequality in \eqref{eq:corner} retains $V(K,P,Q)$ before replacing it by $|K|$. If a chosen triangle satisfies $Q\subseteq(1-s)P+sK$ with $0<s\le1$, then
+\[
+ V(K,P,Q)\le(1-s)L|P|+s|K|,
+ \qquad ((1-s)L+sr)^3\ge27T.
+\]
+For an interpolated triple $q_x=(1-s_x)v_{w_x}+s_xc_x$ one may take $s=\max_xs_x$. This can improve a leaf when there is independent information separating $L$ from $r$. It supplies no automatic gain if one only knows $L\le r$.
+
+\section{Verification scope and reproducibility}\label{sec:reproducibility}
+
+The accompanying archive contains the full \LaTeX\ source, compiled PDF, the self-contained exact verifier, the independent coefficient check, exact auxiliary calculations, recorded verification outputs, a proof audit, and source provenance. All numerical bounds used as theorem hypotheses are rational; displayed decimal values are explanatory approximations.
+
+The proof has three distinct responsibilities:
+\begin{enumerate}
+\item The paper proves the continuous geometric lemmas, the depth normalization, and the implication from the geometric problem to the residual contact domain.
+\item The principal verifier enumerates all row patterns, checks the full symmetry reduction and depth triangulation, and reconstructs every Bernstein coefficient and subdivision using exact arithmetic. It fails if even one cell remains unresolved at depth $8$.
+\item The auxiliary scripts check constants and enumerate the finite-grid counterexamples exactly. Those examples diagnose the method's limitations and are not used to establish the upper bound.
+\end{enumerate}
+This is a computational proof in the usual certificate-and-verifier sense, not a proof-assistant formalization of mixed-volume theory or of the Python runtime. A second implementation reconstructs all $69{,}090$ coefficients on the $1974$ checked cells by exact finite differences at integer lattice points and agrees with the primary calculation. It shares the pattern and cell enumeration; it is an independent coefficient algorithm, not a separate formalization of the entire geometric proof. A proof-assistant formalization remains available as further verification.
+
+The literature search checked primary sources for the classical bound, the facet-centroid condition, the parallelepiped obstruction, and the formulation of the open three-dimensional problem. It was targeted, not an exhaustive survey. We claim a proved improvement over the three supplied reports; we do not infer a worldwide priority claim from the absence of a newer constant in that search.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}\small
+\bibitem{MA}\emph{Competitor Tetrahedra from Mixed Area Measures: A Universal Three-Dimensional Tetrahedral Enclosure Bound Below 8.48}. Supplied research report, 10 December 2026. Stated endpoint $144/17$.
+\bibitem{NS}\emph{Normal-Skeleton Localization and Linearized Four-Star Averaging}. Supplied research report, 10 December 2026. Endpoint $5625/643$.
+\bibitem{PE}\emph{Paired Barycentric Excursions and Averaged Star Enclosures: A Universal Tetrahedral Enclosure Bound Below 8.23}. Supplied research report, 10 December 2026. Endpoint $27000/3281$.
+\bibitem{Chakerian}G.~D. Chakerian, Minimum area of circumscribed polygons, \emph{Elemente der Mathematik} \textbf{28} (1973), 108--111, Corollary~5. \href{https://doi.org/10.5169/seals-29458}{doi:10.5169/seals-29458}.
+\bibitem{Kanazawa}A. Kanazawa, On the minimal volume of simplices enclosing a convex body, \emph{Archiv der Mathematik} \textbf{102} (2014), 489--492. \href{https://doi.org/10.1007/s00013-014-0616-6}{doi:10.1007/s00013-014-0616-6}.
+\bibitem{GMP}D. Galicer, M. Merzbacher, and D. Pinasco, The minimal volume of simplices containing a convex body, \emph{Journal of Geometric Analysis} \textbf{29} (2019), 717--732. \href{https://arxiv.org/abs/1707.03246}{arXiv:1707.03246v2}; \href{https://doi.org/10.1007/s12220-018-0016-4}{doi:10.1007/s12220-018-0016-4}.
+\bibitem{Lassak}M. Lassak, Parallelotopes of maximum volume in a simplex, \emph{Discrete \& Computational Geometry} \textbf{21} (1999), 449--462. \href{https://doi.org/10.1007/PL00009432}{doi:10.1007/PL00009432}.
+\bibitem{Klee}V. Klee, Facet-centroids and volume minimization, \emph{Studia Scientiarum Mathematicarum Hungarica} \textbf{21} (1986), 143--147. \href{https://real-j.mtak.hu/5463/1/StudScientMath_21.pdf}{Journal scan}, p.\ 143.
+\bibitem{Schneider}R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, second expanded edition, Cambridge University Press, 2014, Chapter~5.
+\end{thebibliography}
+\end{document}

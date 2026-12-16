@@ -1,0 +1,14 @@
+# Proof audit and scope
+
+- Existence: containment of a fixed interior ball and a volume bound uniformly bound the vertices of a minimizing sequence. The limit contains the ball and K.
+- Facet contacts: finite admissible one-facet motion proves centroid contact at an exact minimum; the intercept inequality for a near-minimum tetrahedron needs only containment.
+- Normalization: P is the centroid tetrahedron, S=-3P, |P|=8/3, m(K)=72; L=V(P,P,K)/|P| and 3<=L<=r. The opposite T is formed with tight support offsets, so its omitted facet genuinely meets K.
+- Star families: each quadruple of normals sums to zero, its determinant has absolute value 1-3 alpha, and slack coordinates give its exact volume. Support subadditivity is used with nonnegative coefficients. Each actual intercept is bounded below separately.
+- Directional bounds: triple-product minimizers are endpoint triples. Joint concavity applies only within each of the two stated theta intervals. The uniform bound uses log-concavity of positive products at a fixed tilt. The old affine minorant beyond the high endpoint uses supporting-facet contact, and the new minorant uses the stronger coordinate cap.
+- Localization: old monotonicity uses the actual e(L), gamma(L) rather than replacing both by global constants throughout the interval. Rational ceilings are used only at the endpoints with verified signs. The new concave quadratic is evaluated at both endpoints of the localized interval.
+- Coordinate cap: at a minimizer of z_i, z_j<=1 for all j!=i. This implies b_ij>=a_i-1. The three other degree lower bounds control d_i; no symmetry is assumed.
+- Near-minimum stars: use their actual supporting offsets, not hypothetical offsets achieving equality in the subadditivity bound. Their centered centroid shapes are the stated U_i templates. The finite witness for the Minkowski combination, tetrahedral symmetry orbit, and difference-vertex bounds are verified by exact arithmetic. The translation cancels only through translation invariance of mixed volume, not by assuming symmetry of K.
+- Average deficit: individual star scales can differ. The common lower bound H_* and the upper bound on the sum control the maximum and average relative excess. Cauchy–Schwarz bounds the mean e_i H_i. The e_i<=1/20 regime is explicitly certified before this estimate is used.
+- Mixed-volume comparisons: all inclusions compare actual convex bodies, with nonnegative Minkowski coefficients. Negative terms occur only after moving numerical terms across an inequality. The final strict volume margin is 72605821/800000000.
+
+The arithmetic verifier checks all finite rational comparisons and the template witness; it does not formally verify the continuous geometric proof or standard mixed-volume theorems. The paper supplies these arguments analytically and was compiled twice and visually inspected. This is not a proof-assistant formalization or an exhaustive priority claim.

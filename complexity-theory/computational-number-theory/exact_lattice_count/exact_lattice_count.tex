@@ -1,0 +1,897 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=16pt,headsep=12pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.9]{helvet}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr,titlesec,needspace,microtype}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{162C46}
+\definecolor{lake}{HTML}{006960}
+\definecolor{muted}{HTML}{4B6277}
+\definecolor{pale}{HTML}{EDF6F5}
+\usepackage[unicode,colorlinks,linkcolor=lake,urlcolor=lake,citecolor=lake,
+  pdftitle={Counting lattice points by the scales of dual characters},
+  pdfsubject={Deterministic bit complexity of exact counting in rational polytopes}]{hyperref}
+\usepackage{bookmark}
+\setlist{leftmargin=1.7em,topsep=4pt,itemsep=2pt,parsep=1pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{lake}\thesection}{.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{lake}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.3ex plus .5ex}{.9ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex}{.7ex}
+\setlength{\parskip}{1.3pt plus .4pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\linespread{1.03}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Exact lattice counts}
+\fancyhead[R]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyfoot[C]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newtheoremstyle{plainink}{7pt}{6pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{plainink}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\invT}{^{-\mathsf T}}
+\newcommand{\lgp}{\log_2}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\cost}{\mathcal T}
+\newcommand{\head}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\sourcetext}[1]{\textsf{\small #1}}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\diag}{diag}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\bfseries\color{lake}ALGORITHMS \enspace / \enspace GEOMETRY OF NUMBERS}
+\hfill {\sffamily\small\color{muted}Research manuscript \enspace $\cdot$ \enspace 15 December 2026}
+\par\noindent{\color{lake}\rule{\linewidth}{1.2pt}}
+\vspace{8pt}
+
+{\noindent\fontsize{25}{29}\selectfont\bfseries\color{ink}
+Counting lattice points by the\\[2pt] scales of dual characters\par}
+\vspace{6pt}
+{\noindent\large\sffamily\color{muted}Exact counts and moments in rational polytopes\par}
+\vspace{15pt}
+\noindent\textbf{Abstract.}
+Let $P=\{x\in\R^d:Ax\le b\}$ be bounded, with $m$ integer constraint normals and arbitrary binary rational offsets. We give a deterministic algorithm for counting $P\cap\Z^d$. For $m=O(d)$ and entries of $A$ of magnitude $d^{O(1)}$, its bit complexity is
+\[
+                 2^{O(d\log\log(d+3))}\,N^{O(1)},
+\]
+where $N$ is the binary input length. The same bound gives all mixed moments through degree $d$. In particular, the dependence on the bit lengths of the offsets is polynomial with an absolute exponent. More generally, the cost per simple vertex of a lattice-preserving perturbation, apart from polynomial factors, is at most
+\[
+ \left[\left(1+\frac{\lgp\delta}{d}\right)
+                   \log^{O(1)}(3+d+\lgp\delta)\right]^d,
+\]
+where $\delta$ is the absolute determinant of the active rows. This gives an analogous bound for counting representations of an arbitrarily large integer by $d$ positive weights as large as $d^{O(d)}$.
+
+The proof replaces the enumeration of a finite character group by a search over the distances of its coordinates from poles. A subset-sum argument bounds the total number of relevant vectors of scales. We evaluate each smooth piece by reducing a product of singular kernels to quadratic Gaussian sums. The short-box summation method of K.~Zhang is a central ingredient. We give its derivation in the appendices to specify the analytic and computational assumptions in full.
+
+\bigskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}\hspace{5pt}\begin{minipage}{.965\linewidth}
+\textsf{\bfseries\color{lake}The parameter that matters}\quad
+A vertex with determinant $d^d$ has $d^d$ dual characters. The logarithm of this number, divided among $d$ coordinates, is only $\lgp d$. Charging for the distribution of scales across coordinates is what makes it possible to use a power of $\log d$ per dimension.
+\end{minipage}\vspace{4pt}}}
+\par\vfill
+\noindent{\small\color{muted}\textsf{Guide.}\enspace
+Sections~\ref{sec:main}--\ref{sec:cones} give the results and algebraic reduction.
+Sections~\ref{sec:lift}--\ref{sec:eval} prove the analytic algorithm.
+Section~\ref{sec:apps} gives applications.
+Appendices~\ref{sec:theta}--\ref{sec:boxes} supply the Gaussian subroutine.}
+\clearpage
+\section{The counting theorem}\label{sec:main}
+We count bit operations on binary inputs. Data structures may use random access with the bit cost of addresses charged. Write $\N=\{0,1,\ldots\}$, use $\lgp$ for binary logarithms, and put $\ee(t)=\exp(2\pi\ii t)$. Let $A\in\Z^{m\times d}$, $b\in\Q^m$, $d\ge1$, and assume $P$ is bounded. Check and remove zero rows first. One may clear rational rows independently and divide each integer normal by its content before taking floors. Define the determinant parameter using the resulting integer normals. Write $N$ for the total input length.
+
+Replace $b$ by $\lfloor b\rfloor$ and then add $\epsilon^i$ to row $i$ for a sufficiently small specified positive rational $\epsilon$. Let $\BB$ consist of the active row bases at the vertices of the resulting polytope, and write
+\[
+ V=|\BB|,\qquad \delta_B=|\det B|,\qquad
+ \Delta=\max\big(\{1\}\cup\{|\det A_I|: |I|=d\}\big).
+\]
+Here $A_I$ consists of rows indexed by $I$. In particular $V\le\binom md$. The perturbation and the enumeration will be justified in Section~\ref{sec:cones}. For an absolute constant $C$ sufficiently large set
+\begin{equation}\label{eq:cost}
+  \cost(d,\delta)=
+  \left[\left(1+\frac{\lgp\delta}{d}\right)
+  \big(\lgp(3+d+\lgp\delta)\big)^C\right]^d .
+\end{equation}
+
+\begin{thm}[Exact counting and integration]\label{thm:main}
+One can compute $|P\cap\Z^d|$ deterministically in bit time
+\begin{equation}\label{eq:main}
+                N^{O(1)}\left(1+\sum_{B\in\BB}
+                     \min\{\delta_B,\cost(d,\delta_B)\}\right).
+\end{equation}
+For every fixed $c_*>0$, all integers
+\[
+  \sum_{x\in P\cap\Z^d}x^\beta,\quad
+  \beta\in\N^d,\quad |\beta|=\sum_i\beta_i\le c_*d
+\]
+can be computed together in the same bound with an additional factor $2^{O_{c_*}(d)}$. The polynomial exponent is independent of the dimension.
+\end{thm}
+
+\begin{cor}\label{cor:easy}
+If $m=O(d)$ and $\lgp\Delta\le d\,(\log(d+3))^{O(1)}$, the bit cost for both tasks is $2^{O(d\log\log(d+3))}N^{O(1)}$. This includes matrices whose entries have bit length polynomial in $\log(d+3)$.
+\end{cor}
+\begin{proof}
+Use $V\le 2^m$ and Hadamard's inequality $\Delta\le(\sqrt d\max(1,\max|A_{ij}|))^d$ in \eqref{eq:cost}. The offsets do not occur there.
+\end{proof}
+
+The bound is local. For example, if $\lgp\delta_B\le d^{1+\alpha}$ for some fixed $\alpha>0$, that vertex costs at most $d^{(\alpha+o(1))d}$ times a polynomial. A vertex with determinant $2^{O(d)}$ already has single-exponential cost by the first option in \eqref{eq:main}. Neither the vertex count nor the scale factor in \eqref{eq:cost} is bounded solely by $d$ on all inputs.
+
+\subsection{Comparison and scope}
+Barvinok's theorem gives polynomial time for every fixed dimension \cite{Bar,BP}. Xin and Zhang \cite{XZ} give a fixed-dimensional algorithm by constant term manipulations. To see the distinction for growing dimension, consider two estimates in the literature. The discussion in \cite[\S1.4]{GSM} gives a Barvinok-type operation estimate with factors $\nu\,2^{O(d)}$ and $(\log_2\Delta)^{d\ln d}$ in the large-determinant range. Dakhno et al.\ \cite{Dakhno} give $O(\nu^2 d^3\Delta^3)$ operations. Here $\nu$ is a normal-fan size parameter, bounded by the number of possible bases in the full-dimensional setting. These are arithmetic estimates. Formula~\eqref{eq:main} counts bits and uses the actual perturbed bases.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.57\linewidth}l@{}}
+\toprule
+Estimate evaluated at $\nu,V\le 2^{O(d)}$, $\Delta=d^d$ & Dimension factor\\
+\midrule
+Barvinok-type estimate as quoted in \cite{GSM} & $2^{O(d(\log d)^2)}$\\
+Determinant polynomial in \cite{Dakhno} & $2^{O(d\log d)}$\\
+Linear enumeration of local groups, Section~\ref{sec:cones} & $2^{O(d\log d)}$\\
+The scale bound \eqref{eq:cost} & $\boldsymbol{2^{O(d\log\log(d+3))}}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These comparisons evaluate upper bounds. They imply no lower bound for earlier algorithms. The large gain occurs even for a simplex with very large weights, where vertex enumeration is inexpensive. Small coefficients with sparse rows can have much smaller determinants, and special families can have faster direct algorithms.
+
+\head{What is borrowed}
+We use Brion's vertex identity \cite{Brion,BP}, polynomial-time rational linear programming, integer normal forms \cite{KB}, deterministic closest vectors \cite{MV}, Poisson summation, and the classical modular valence formula. Zhang's manuscript \cite{Zhang} supplies the short-box method, including the Gaussian and modular identities behind it. Appendices~\ref{sec:theta}--\ref{sec:boxes} give proofs adapted to the needs here. The use of smooth differences, a common damping parameter and half-integer frequencies also follows Zhang's interval argument. Our principal additions are the counting and search for scale vectors of a shifted character group, the simultaneous removal of poles in its Fourier sum, and the reduction that confines all large offsets to exact arithmetic. No complexity hypothesis or tensor-rank assertion is needed.
+
+\head{Structure of the reduction}
+At a vertex, the integer slacks live in one coset of an index-$\delta$ lattice. Computing a small collection of polynomial moments of its residues suffices. Character orthogonality gives a sum with $\delta$ terms whose denominators can be exponentially small. We lift this sum to a periodic Gaussian sum, partition each real coordinate by magnitude, and evaluate only those products of windows with appreciable mass. The division by $d$ in \eqref{eq:cost} comes from counting these products. It does not come from faster arithmetic on the individual characters.
+
+
+\section{From cones to a finite character sum}\label{sec:cones}
+\subsection{A perturbation that leaves every integer test unchanged}
+First test real feasibility of the original system by linear programming. Return zero if it is empty. Its recession cone is now trivial and is unchanged by modifying offsets. Let $a=\lfloor b\rfloor$, $M=\max(1,\max|A_{ij}|)$ and
+\[
+             \epsilon=(4(d+1)!M^{d+1})^{-1}.
+\]
+Write $P'$ for the system with right side $a_i+\epsilon^i$, $1\le i\le m$. Integrality of $Ax$ implies $P'\cap\Z^d=P\cap\Z^d$. The binary encoding of $P'$ has polynomial length.
+
+If $d+1$ rows of rank $d$ were tight, the determinant augmented by their perturbed right sides would vanish. As a polynomial in $\epsilon$ it has an integer constant and distinct positive powers with coefficients of magnitude at most $d!M^d$, at least one nonzero. The first nonzero coefficient in ascending order has magnitude at least one and the normalized tail is at most $d!M^d\epsilon/(1-\epsilon)<1$. Thus every vertex has precisely $d$ tight, independent rows. A nonempty $P'$ has a vertex, at which one can move strictly inside along $-B^{-1}\mathbf1$. This proves full dimension and simplicity even when the original feasible set was lower dimensional.
+
+Find a first vertex by successive coordinate minimizations on optimal faces, unless $P'$ is empty. At a basis $B$, the incident rays have directions $-B^{-1}e_i$. Follow each to the first new tight inequality by the ratio test. This lists its neighbors, and the graph is connected, for instance by monotone paths to a unique minimizer of a generic linear objective. Orient each vertex other than the lexicographic minimum toward its first lexicographically smaller neighbor in a fixed ordering. Such a neighbor exists since the tangent cone contains the displacement to the minimum and is generated by the incident rays. Traverse this rooted tree by checking the parent of each candidate child. Cramer's rule bounds all individual vertex encodings polynomially. Thus enumeration costs $(1+V)N^{O(1)}$.
+
+\subsection{Cone series and the required orders}
+Write $a_B$ for the corresponding \emph{unperturbed} integer offsets. An integer point in the tangent cone at $B$ is uniquely of the form
+\begin{equation}\label{eq:slack}
+ x=B^{-1}(a_B-y),\qquad y\in\N^d,\quad y\equiv a_B\pmod{B\Z^d}.
+\end{equation}
+Indeed the $d$ cone inequalities for an integer point permit flooring. The adjugate identity gives $\delta\Z^d\subseteq L=B\Z^d$ for $\delta=\delta_B$. Put
+\[
+ \mathcal R(L,a_B)=\{y\in\Z^d:0\le y_i<\delta,\ y-a_B\in L\},
+ \qquad
+ E_{L,a_B}(z;w)=\sum_{y\in\mathcal R(L,a_B)}\exp(z\,w\T y).
+\]
+For an integer vector $c$ with all entries of $w_B=-B\invT c$ nonzero at every basis, Brion's identity gives
+\begin{equation}\label{eq:brion}
+ \sum_{x\in P\cap\Z^d}\exp(z\,c\T x)
+ =
+ \sum_{B\in\BB}\exp(z\,c\T B^{-1}a_B)
+ \frac{E_{L,a_B}(z;w_B)}
+ {\prod_{i=1}^d(1-\exp(\delta_B z\,w_{B,i}))}.
+\end{equation}
+To see the individual fractions, split $y$ in \eqref{eq:slack} into a residue and a nonnegative multiple of $\delta$ in each coordinate. This first gives a product of geometric series in a convergence region of that cone. Brion's theorem adds the resulting rational functions before specialization. We therefore use \eqref{eq:brion} as a meromorphic identity near zero, with no common convergence condition on the cones.
+
+For a requested moment order $r$ put $D=d+r$. Each summand has pole order at most $d$, so coefficients through order $D$ in the analytic numerator suffice. The desired directional moment of degree $j\le r$ is $j!$ times the coefficient of $z^j$ in the sum. The only local data we will compute by analytic approximation and rounding are the integers determining the polynomials
+\begin{equation}\label{eq:mom}
+     M_j(w)=\sum_{y\in\mathcal R(L,a_B)}(w\T y)^j,\qquad 0\le j\le D .
+\end{equation}
+
+\head{Two small interpolation sets}
+For $q\ge0$ let $U_q=\{u\in\N^d:|u|\le q\}$. Values on $s+U_q$ determine a polynomial of total degree at most $q$ for any fixed shift $s$. In the basis $\prod_i\binom{X_i-s_i}{\beta_i}$ the coefficients are mixed forward differences at $s$, by applying the one-variable Newton identity in succession. There are $\binom{d+q}{d}=2^{O(d)}$ grid points if $q=O(d)$. Even separate evaluation of all differences and basis changes costs $2^{O(d)}$ times a polynomial. Binomial factors, factorials and translations require only polynomially many bits per number here.
+
+Use $\mathbf1+U_D$ for \eqref{eq:mom}, so all weights in the analytic problem are small and positive. For global directional moments use $c=c_0+u$, $u\in U_r$, with $c_0=(1,T,\ldots,T^{d-1})\T$ and $T=4(r+1)d!M^d+4$. Any relevant row of the transposed adjugate is an integer vector of sup norm at most $H=d!M^d$. If its highest nonzero coordinate is at power $j\ge1$, the top term dominates $H(T^j-1)/(T-1)+rH$. For $j=0$ use $1+u_1>0$. Thus every direction is generic. The coefficient of $c^\beta$ in $\sum_x(c\T x)^j$ is $\binom j\beta\sum_x x^\beta$ for $|\beta|=j$, giving the claimed mixed moments.
+
+\head{Arithmetic across many vertices}
+After \eqref{eq:mom} is known, all series operations at one vertex are rational. To check bit sizes, clear the denominators of the exponents by rescaling the variable using $\delta$. Remove one factor of $z$ from each simple zero in the denominator. Up to the required order all exponential coefficients have common denominator dividing $(D+1)!$ in the rescaled variable. Multiplying the factors raises this denominator to at most a polynomial power. For a series $q_0+\cdots+q_D z^D$ scaled to integer coefficients, $q_0\ne0$, the truncated inverse has denominator dividing $q_0^{D+1}$, by the finite geometric expansion. The sums of absolute coefficients in these products grow by at most polynomially many multiplications of numbers with polynomial logarithms. The residue sums themselves have at most $\delta^d$ terms bounded in absolute value by a power of the largest argument. These observations bound all local bit lengths by $N^{O(1)}$.
+
+Avoid a common denominator over the vertex set. Round each rational contribution to $j![z^j]$ to the nearest multiple of $2^{-m-4}$. Since $V\le2^m$, the total error is less than $1/8$ and the true result is an integer. Sum on the fixed grid and round once more. Its bit length is polynomial, also directly by Cramer's rule and the bounding box of $P'$.
+
+\subsection{The linear determinant option}
+For one direction work in $\Q[z]/(z^{D+1})$. The quotient $G=\Z^d/L$ has order $\delta$ and can be indexed by integer normal forms. Start with a table $f$ equal to one at $0$ and zero elsewhere. For coordinate $i$, put $v=[e_i]$, $Z=\exp(w_i z)$ truncated, and replace $f$ by
+\[
+          g(u)=\sum_{k=0}^{\delta-1}Z^k f(u-kv),\qquad u\in G .
+\]
+The order $h$ of $v$ divides $\delta$. For the sum $g_h$ over $0\le k<h$, initialize one value on each $v$-cycle in $O(h)$ ring operations and use
+\[
+       g_h(u+v)=Zg_h(u)+(1-Z^h)f(u+v).
+\]
+Multiply by $\sum_{\ell<\delta/h}Z^{h\ell}$, computable by repeated doubling. The final table at $[a_B]$ equals $E_{L,a_B}$ through order $D$. Each table entry has a residue-sum interpretation, yielding the same polynomial bit bound as above. Intermediate powers have exponents of polynomial bit length. Table access can also be implemented by sorting each round into cycle order and back, with a polynomial overhead in $\log(2\delta)$, using normal forms for $G/\langle v\rangle$ and solving for the step on a cycle by linear congruences. This costs $\delta N^{O(1)}$ per direction. Only one direction is needed for counting.
+
+\subsection{The scale option and exact integer recovery}
+Write $H=L^*/\Z^d=B\invT\Z^d/\Z^d$, where $L^*$ is the Euclidean dual lattice. This group of characters of $G$ has order $\delta$. Its coordinates are multiples of $1/\delta$ modulo one. For a shift $\alpha$ away from the poles define
+\begin{equation}\label{eq:res}
+ {\cal S}(L,a,\alpha)=\sum_{h\in H}\ee(-a\T h)
+                  \prod_{i=1}^d\frac{1}{1-\ee(h_i+\alpha_i)} .
+\end{equation}
+The following analytic theorem is proved in Sections~\ref{sec:lift}--\ref{sec:eval}.
+
+\begin{thm}[Character summation]\label{thm:res}
+Suppose $n$ is a power of two, $d,\lgp\delta\le n$, and $L,a,\alpha$ have rational encoding of length $n^{O(1)}$, with $L\subseteq\Z^d$ full rank and $a\in\Z^d$. Suppose
+\[
+     \operatorname{dist}(h_i+\alpha_i,\Z)\ge2^{-n}
+                 \quad(h\in H,\ 1\le i\le d).
+\]
+Then \eqref{eq:res} can be evaluated to absolute error $2^{-n}$ in deterministic bit time
+\begin{equation}\label{eq:analytic}
+     n^{O(1)}\,2^{O(d\log\log(n+4))}
+          \left(1+\frac{\lgp\delta}{d}\right)^d .
+\end{equation}
+\end{thm}
+
+For $w\in\mathbf1+U_D$, choose $\tau=2^{-p}$ and $\alpha=\tau w$. The finite geometric identity and character orthogonality give exactly
+\begin{equation}\label{eq:orth}
+ E_{L,a}(2\pi\ii\tau;w)=
+    \frac{\prod_i(1-\ee(\delta\tau w_i))}{\delta}\,
+                      {\cal S}(L,a,\tau w).
+\end{equation}
+Indeed, after inserting the filter $\delta^{-1}\sum_h\ee(h\T(y-a))$ the numerator of each geometric sum is independent of $h$.
+
+\begin{lem}[One sufficiently small frequency]\label{lem:round}
+The values in \eqref{eq:mom} for any one grid direction can be recovered from one value in \eqref{eq:orth} of precision polynomial in $d+D+\lgp\delta$.
+\end{lem}
+\begin{proof}
+Set $U=(d+D)\delta$, so $0\le w\T y\le U$. Choose the first positive $p$ such that
+\[
+         \delta^d (8U)^{D+1}\tau\le 1/64.
+\]
+In particular $\tau w_i<1/(2\delta)$, hence the pole distance is at least $\tau$. Write $z=2\pi\ii\tau$. After subtracting $\sum_{\ell<j}M_\ell(w)z^\ell/\ell!$ and multiplying by $j!/z^j$, the true tail beyond $M_j(w)$ has modulus at most
+\[
+  \delta^d\,|z|\,U^{j+1}\exp(|z|U)\le 1/32 .
+\]
+An absolute error $\tau^D/(32D!)$ in the original value contributes at most $1/32$ more. Round the real part to the nearest integer and continue with the recovered exact integer. The other constants and products can be computed with error below $1/16$ in the scaled result by interval arithmetic. Explicitly, $|M_\ell(w)|\le\delta^d U^\ell$, $|z|^{-D}\le2^{pD}$ and $|{\cal S}|\le\delta\,2^{pd}$, the last by $|1-\ee(t)|\ge4\operatorname{dist}(t,\Z)$. These bounds give polynomial guard lengths for the indicated arithmetic and evaluation of $\pi$ and phases by their usual series.
+\end{proof}
+
+For \eqref{eq:orth} alone, replace $B$ by a column Hermite basis for $L$, with entries bounded by $\delta$, and reduce $a$ modulo $\delta$ coordinatewise. These replacements leave the coset and the character filter unchanged. Keep the original $B,a_B$ in \eqref{eq:brion}. Thus one may use $n=(d+D+\lgp(2\delta))^{O(1)}$ rounded up to a power of two, irrespective of the original offsets or a poorly conditioned basis. Formula~\eqref{eq:analytic} and both interpolation grids fit in \eqref{eq:cost} on increasing $C$. Running the two local options in parallel until one finishes gives \eqref{eq:main}, subject only to Theorem~\ref{thm:res}. This also explains why a polynomial dependence on precision inside the analytic routine suffices.
+
+
+\section{Lifting the character sum}\label{sec:lift}
+A useful feature of the lift below is an error uniform up to the poles. We keep the poles in a simple factor and put all decay into one Gaussian.
+
+\begin{lem}[Periodic Gaussian representation]\label{lem:ewald}
+For $u\in\R\setminus\Z$ and $R\ge1$ one has, with an absolute implied constant,
+\begin{equation}\label{eq:ewald}
+ \frac1{1-\ee(u)}=
+ \sum_{k\in\Z}e^{-\pi(u+k)^2/R}
+        \left(\frac1{2\sqrt R}-\frac1{2\pi\ii(u+k)}\right)
+ +O(e^{-\pi R}).
+\end{equation}
+\end{lem}
+\begin{proof}
+The left side equals $1/2+(\ii/2)\cot(\pi u)$. By Poisson summation
+\[
+ \Theta_R(u)=\sum_k e^{-\pi(u+k)^2/R}
+             =\sqrt R\sum_{\ell\in\Z}e^{-\pi R\ell^2}\ee(\ell u).
+\]
+This gives the constant part. For $S_R(u)=\sum_k e^{-\pi(u+k)^2/R}/(u+k)$,
+\[
+ \partial_R S_R(u)=-\frac1{2R}\partial_u\Theta_R(u)
+     =-\pi\ii R^{-1/2}\sum_{\ell\in\Z}\ell\,e^{-\pi R\ell^2}\ee(\ell u).
+\]
+Its integral from $R$ to infinity is uniformly $O(e^{-\pi R})$. The limit is $\pi\cot(\pi u)$ by the symmetric partial fraction expansion. Indeed, after reducing $|u|\le1/2$, pair $k$ with $-k$ and use
+$|\frac{d}{dx}(e^{-\pi x^2/R}/x)|\le C_1/x^2$ to dominate the paired tail uniformly in $R$. This proves \eqref{eq:ewald}.
+\end{proof}
+
+In Theorem~\ref{thm:res} take $R=n^4$ and define
+\[
+ \Lambda=\alpha+L^*,\quad A_R(t)=\frac1{2\sqrt R}-\frac1{2\pi\ii t},
+ \qquad W(y)=\exp(-\pi\norm{y}^2/R).
+\]
+Every coordinate of $y\in\Lambda$ satisfies $|y_i|\ge2^{-n}$. By \eqref{eq:ewald}, $\mathcal S$ equals
+\begin{equation}\label{eq:lift}
+           \sum_{y\in\Lambda} W(y)\,\ee(-a\T(y-\alpha))
+                         \prod_i A_R(y_i)
+\end{equation}
+to error $\exp(-\Omega(n^4))$. In fact, $a$ is integral so the phase is invariant under integer lifts. The product error in \eqref{eq:ewald} is at most $d\,2^{O(nd)}e^{-\pi R}$ per character, and $\delta\le2^n$. The sum is absolutely convergent. For any $s>0$ the elementary mass bound is
+\begin{equation}\label{eq:mass}
+   \sum_{y\in\Lambda}\exp(-\pi\norm y^2/s^2)
+           \le\delta(1+s)^d .
+\end{equation}
+Indeed $\Lambda$ is the union of $\delta$ translates of $\Z^d$. In one dimension integrate the counts of superlevel intervals, each bounded by its length plus one. In particular all absolute mass estimates below can absorb a factor $2^{(n+1)d}$ for the poles at cost $\exp(O(n^2))$.
+
+\subsection{A positive partition at dyadic scales}
+Set $K=n^5$, $U_0=n^6$, and
+\begin{equation}\label{eq:mask}
+ F(x)=\int_{-1}^1 K e^{-\pi K^2(x-t)^2}\,dt,\quad
+ \psi(x)=F(x)-F(2x),\quad
+ \Sigma=\{2^j:2^{-n-2}\le2^j\le U_0,\ j\in\Z\}.
+\end{equation}
+The function $F$ is even, decreasing on the positive axis, and lies in $[0,1]$. Thus $0\le\psi\le1$. Gaussian tails give absolute constants $c,C_2>0$ with
+\begin{align}
+ |x|\le1/4&\quad\Longrightarrow\quad
+            \psi(x)\le C_2e^{-cK^2},\nonumber\\
+ |x|\ge2&\quad\Longrightarrow\quad
+            \psi(x)\le C_2e^{-cK^2x^2}.\label{eq:tails}
+\end{align}
+For the first inequality use $1-F(2x)$ and for the second use $F(x)$. Telescoping yields
+\[
+  0\le\sum_{\sigma\in\Sigma}\psi(t/\sigma)
+    =F(t/U_0)-F(2t/\min\Sigma)\le1 .
+\]
+It differs from one by $O(e^{-cK^2})$ whenever $2^{-n}\le|t|\le U_0/2$. The region $\max_i|y_i|>U_0/2$ in \eqref{eq:lift} has total absolute contribution $\exp(-\Omega(n^8))$, by reserving half the exponent of $W$ for \eqref{eq:mass}. Up to this error, \eqref{eq:lift} is therefore the sum over $\sigma\in\Sigma^d$ of
+\begin{equation}\label{eq:profile}
+  S_\sigma=\sum_{y\in\Lambda}W(y)\,\ee(-a\T(y-\alpha))
+        \prod_{i=1}^d A_R(y_i)\psi(y_i/\sigma_i).
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=1.3cm,font=\sffamily\small]
+ \fill[pale] (1,0) rectangle (8,1.11);
+ \draw[->,muted] (-.18,0)--(8.78,0) node[right] {$|x|$};
+ \draw[->,muted] (0,-.04)--(0,1.22);
+ \foreach \z/\l in {1/{1/4},2/{1/2},4/{1},8/{2}}{
+    \draw[muted] (\z,.04)--(\z,-.04) node[below] {$\l$};}
+ \draw[muted] (0,1)--(-.06,1) node[left] {$1$};
+ \draw[thick,lake] plot[smooth] coordinates {(0.00,0.000000) (0.05,0.000000) (0.10,0.000000) (0.15,0.000000) (0.20,0.000000) (0.25,0.000000) (0.30,0.000000) (0.35,0.000000) (0.40,0.000000) (0.45,0.000000) (0.50,0.000000) (0.55,0.000000) (0.60,0.000000) (0.65,0.000000) (0.70,0.000001) (0.75,0.000001) (0.80,0.000003) (0.85,0.000008) (0.90,0.000018) (0.95,0.000039) (1.00,0.000085) (1.05,0.000177) (1.10,0.000357) (1.15,0.000697) (1.20,0.001315) (1.25,0.002401) (1.30,0.004245) (1.35,0.007263) (1.40,0.012036) (1.45,0.019321) (1.50,0.030055) (1.55,0.045323) (1.60,0.066290) (1.65,0.094085) (1.70,0.129656) (1.75,0.173601) (1.80,0.226011) (1.85,0.286353) (1.90,0.353421) (1.95,0.425381) (2.00,0.499915) (2.05,0.574437) (2.10,0.646362) (2.15,0.713367) (2.20,0.773614) (2.25,0.825887) (2.30,0.869640) (2.35,0.904948) (2.40,0.932391) (2.45,0.952890) (2.50,0.967542) (2.55,0.977473) (2.60,0.983719) (2.65,0.987162) (2.70,0.988492) (2.75,0.988211) (2.80,0.986649) (2.85,0.983993) (2.90,0.980321) (2.95,0.975630) (3.00,0.969859) (3.05,0.962909) (3.10,0.954657) (3.15,0.944968) (3.20,0.933703) (3.25,0.920726) (3.30,0.905909) (3.35,0.889142) (3.40,0.870336) (3.45,0.849428) (3.50,0.826388) (3.55,0.801220) (3.60,0.773971) (3.65,0.744728) (3.70,0.713620) (3.75,0.680820) (3.80,0.646539) (3.85,0.611027) (3.90,0.574561) (3.95,0.537445) (4.00,0.500000) (4.05,0.462555) (4.10,0.425439) (4.15,0.388973) (4.20,0.353461) (4.25,0.319180) (4.30,0.286380) (4.35,0.255272) (4.40,0.226029) (4.45,0.198780) (4.50,0.173612) (4.55,0.150572) (4.60,0.129664) (4.65,0.110857) (4.70,0.094090) (4.75,0.079273) (4.80,0.066294) (4.85,0.055024) (4.90,0.045325) (4.95,0.037052) (5.00,0.030056) (5.05,0.024193) (5.10,0.019322) (5.15,0.015310) (5.20,0.012036) (5.25,0.009388) (5.30,0.007263) (5.35,0.005575) (5.40,0.004245) (5.45,0.003206) (5.50,0.002402) (5.55,0.001784) (5.60,0.001315) (5.65,0.000961) (5.70,0.000697) (5.75,0.000501) (5.80,0.000357) (5.85,0.000253) (5.90,0.000177) (5.95,0.000123) (6.00,0.000085) (6.05,0.000058) (6.10,0.000039) (6.15,0.000027) (6.20,0.000018) (6.25,0.000012) (6.30,0.000008) (6.35,0.000005) (6.40,0.000003) (6.45,0.000002) (6.50,0.000001) (6.55,0.000001) (6.60,0.000001) (6.65,0.000000) (6.70,0.000000) (6.75,0.000000) (6.80,0.000000) (6.85,0.000000) (6.90,0.000000) (6.95,0.000000) (7.00,0.000000) (7.05,0.000000) (7.10,0.000000) (7.15,0.000000) (7.20,0.000000) (7.25,0.000000) (7.30,0.000000) (7.35,0.000000) (7.40,0.000000) (7.45,0.000000) (7.50,0.000000) (7.55,0.000000) (7.60,0.000000) (7.65,0.000000) (7.70,0.000000) (7.75,0.000000) (7.80,0.000000) (7.85,0.000000) (7.90,0.000000) (7.95,0.000000) (8.00,0.000000) (8.05,0.000000) (8.10,0.000000) (8.15,0.000000) (8.20,0.000000) (8.25,0.000000) (8.30,0.000000) (8.35,0.000000) (8.40,0.000000) (8.45,0.000000) (8.50,0.000000)};
+ \draw[muted,densely dashed] (2,0)--(2,1.1) (4,0)--(4,1.1);
+ \node[anchor=west,text=lake] at (4.85,.86) {$\psi(x)$};
+\end{tikzpicture}
+\par\small\color{muted}The window at $K=3$. The shaded band is $[1/4,2]$. As $K$ grows, its mass concentrates between $1/2$ and $1$ in absolute value. The proof uses the wider band.
+\end{center}
+
+The apparent number of sums is $O(n)^d$. Computing all of them would lose the improvement. We next count the scale vectors that can actually carry mass.
+
+\section{How many scales can occur?}\label{sec:profiles}
+We isolate the combinatorial argument. It uses only the finite size of the image modulo $\Z^d$ and the ability to add witnesses.
+
+\begin{lem}[A bound for simultaneous scales]\label{lem:pack}
+For $1\le k\le d$ let $\PP_k$ consist of the vectors $\sigma\in\Sigma^k$ for which some $y\in\Lambda$ satisfies
+\[
+                   \sigma_i/4\le|y_i|\le2\sigma_i
+                 \qquad(1\le i\le k).
+\]
+There is no restriction on the remaining coordinates. For an absolute constant $C_3$,
+\[
+              |\PP_k|\le
+ \left[C_3\left(1+\log_2(n+2)+\frac{\lgp\delta}{k}\right)\right]^k .
+\]
+\end{lem}
+\begin{proof}
+Fix a vector $\sigma\in\PP_k$. In its prefix tree, list the available choices at coordinate $i$ in decreasing order, given the first $i-1$ entries. Write $t_i$ for the number of choices strictly larger than $\sigma_i$. The tuple $(t_1,\ldots,t_k)$ identifies the vector uniquely. Our goal is a bound on $\sum_i t_i$, not a separate bound on each $t_i$.
+
+Starting from $\sigma_i$ and moving upward in this list, select every sixth larger choice. For each selected choice take a witness in $\Lambda$ for some completion. Call these $\lfloor t_i/6\rfloor$ witnesses group $i$. Let $T=\sum_i\lfloor t_i/6\rfloor$. The selected scales in group $i$ have consecutive ratios at least $64$ and the smallest is at least $64\sigma_i$. Moreover, for $\ell<i$ every such witness has coordinate $\ell$ of magnitude at most $2\sigma_\ell$.
+
+There are $2^T$ subsets of the labelled witnesses. Their sums modulo $\Z^d$ occupy at most $(T+1)\delta$ positions, because the sum of $q$ witnesses lies in $q\alpha+L^*$. We bound the multiplicity at any fixed position by choosing the group subsets in order.
+
+In coordinate $i$ the $i$th group has distinct subset sums separated by at least $\sigma_i$. Indeed if $s$ is the largest scale on which two subsets differ, the absolute difference is at least
+\[
+                 s/4-2s\sum_{j\ge1}64^{-j}
+                   =s(1/4-2/63)>\sigma_i .
+\]
+This works for either sign of every witness. All sums for this group are in $[-4U_0,4U_0]$ by the same geometric estimate. After the earlier choices have been fixed, later groups can change coordinate $i$ by at most $2T\sigma_i$ in magnitude. Hence the group sum is within $2T\sigma_i$ of a prescribed class modulo one. If $2T\sigma_i<1$, at most $O(1+U_0)$ translates of that interval meet the range, each with at most $1+4T$ separated choices. Otherwise the whole range contains at most $1+8U_0/\sigma_i=O((1+U_0)(1+T))$ choices. Consequently
+\begin{equation}\label{eq:packing}
+        2^T\le(T+1)\delta\,[C_4(1+U_0)(1+T)]^k .
+\end{equation}
+Since $T\le k|\Sigma|=O(n^2)$ and $U_0=n^6$, taking logarithms gives $\sum_i t_i\le6T+5k=O(\lgp\delta+k\log(n+2))$. The number of nonnegative integer $k$-tuples of sum at most $s$ is $\binom{s+k}{k}\le[e(1+s/k)]^k$, proving the assertion.
+\end{proof}
+
+\subsection{Searching without an integer feasibility oracle}
+For a prefix $\sigma\in\Sigma^k$ define the positive sum
+\begin{equation}\label{eq:test}
+                P_\sigma=\sum_{y\in\Lambda}W(y)
+                         \prod_{i\le k}\psi(y_i/\sigma_i).
+\end{equation}
+We request extra precision for the search. It allows the decision to drop a whole subtree without deciding any exact comparisons with zero.
+
+\begin{prop}[Smooth evaluation]\label{prop:smooth}
+For all sufficiently large $n$, each sum \eqref{eq:profile} and \eqref{eq:test} can be approximated to absolute error at most $2^{-2n^3}$ in $2^{O(d\log\log(n+4))}n^{O(1)}$ deterministic bit operations.
+\end{prop}
+
+Assume this for the moment. Start at the empty prefix and try all one-coordinate extensions of each retained prefix. Retain a tested extension if the real part of its approximation to $P_\sigma$ exceeds $2^{-n^3}$. Every retained prefix belongs to $\PP_k$, since otherwise \eqref{eq:tails} and \eqref{eq:mass} give $P_\sigma\le C_2e^{-cK^2}\delta(1+\sqrt R)^d$. Conversely, at a discarded prefix the \emph{sum of absolute values} of all descendant contributions is bounded by
+\begin{equation}\label{eq:drop}
+      \sum_{\sigma'\text{ completing }\sigma}|S_{\sigma'}|
+       \le 2^{(n+1)d}P_\sigma
+       \le 2^{(n+1)d+1-n^3}.
+\end{equation}
+This follows by positivity and the upper bound one on each remaining sum of windows. No search is performed inside an individual signed sum.
+
+There are at most $(1+|\Sigma|)^d=\exp(O(n\log n))$ prefixes even without pruning. Thus all omissions and final evaluation errors are negligible compared with $2^{-n}$. For the actual cost, Lemma~\ref{lem:pack} bounds each retained level by the bound at $k=d$, since $x\mapsto x\log(a+b/x)$ is increasing for $a\ge1,b\ge0$. The factor $d|\Sigma|$ for trials is polynomial. Combining with Proposition~\ref{prop:smooth} gives \eqref{eq:analytic} after absorbing $(1+\log(n+2))^d$ in the exponential. Together with \eqref{eq:ewald} and the telescoping error, this proves Theorem~\ref{thm:res} once the proposition is established. For the remaining bounded values of $n$ one can sum the characters directly to the requested accuracy.
+
+
+\subsection{Sharpness of the scale count for this search}
+Both terms inside the scale bound of Lemma~\ref{lem:pack} can occur at once, even for cyclic character groups.
+
+\begin{prop}\label{prop:sharp}
+For every $d$ there are examples with arbitrarily large $\delta$ and cyclic $H$ on which the positive prefix test retains at least
+$\big(\lgp n+\lgp\delta/(4d)\big)^d$ leaves, for all sufficiently large admissible $n$.
+\end{prop}
+\begin{proof}
+Choose $d$ distinct primes $p_1,\ldots,p_d$. Let $r\ge 8$ be any integer with $2^r$ at least their maximum. For $p_i$ take its least power $q_i\ge 2^r$, so $q_i<2^{2r}$. Put $L=\diag(q_1,\ldots,q_d)\Z^d$. Its character group is cyclic by coprimality, and $\lgp\delta<2rd$. Choose all shifts equal to $1/(8\max_i q_i)$, so their distance from the nearest pole is exactly this number. Take any scales $\sigma_i=2^{-j_i}$ with $-\lgp n\le j_i\le r-4$. Since $q_i\sigma_i\ge16$, a point of $\alpha_i+q_i^{-1}\Z$ lies within $\sigma_i/32$ of $3\sigma_i/4$. These choices combine into one witness $y\in\Lambda$.
+
+Each normalized coordinate is in $[23/32,25/32]$, where $\psi$ is $1-O(e^{-c_3 K^2})$ for some $c_3>0$ by Gaussian tails. Also $|y_i|\le n$, so $W(y)\ge e^{-\pi dn^2/R}\ge e^{-\pi/n}$. The same witness therefore gives mass greater than $1/2$ at every prefix for large $n$. All $(\lgp n+r-3)^d$ choices survive, proving the bound.
+\end{proof}
+The example separates the cost of the search from the intrinsic difficulty of a count. Its diagonal lattice permits a direct product calculation. The lower bound concerns this particular organization of the sum.
+ 
+\section{Evaluating a smooth piece}\label{sec:eval}
+We now prove Proposition~\ref{prop:smooth}. The tool we need has a restricted input form. In particular, real Gaussian cross terms between the short and unrestricted variables are unnecessary.
+
+\begin{lem}[Short boxes, after Zhang \cite{Zhang}]\label{lem:short}
+Let $z\in\Z^s$ range freely and $u\in\Z^m$ range over a product of integer half-open intervals whose endpoints have magnitude $n^{O(1)}$. Let $G_0$ be a nonnegative rational quadratic polynomial in $z$ with positive definite quadratic part, $G_1$ a sum of nonnegatively weighted rational affine squares in $u$, and $Q$ any rational polynomial of degree at most two in $(z,u)$. If the input length and $M$ are polynomial in $n$, the sum
+\[
+ \sum_{u\ {\rm in\ box}}\sum_{z\in\Z^s}
+          \exp(-\pi(G_0(z)+G_1(u)))\,\ee(Q(z,u))
+\]
+can be computed with absolute error $2^{-M}$ in deterministic bit time
+$2^{O(s+m\log\log(n+4))}n^{O(1)}$.
+\end{lem}
+The proof appears in Appendix~\ref{sec:boxes}. We use this lemma with $s=d$ and $m\le5d$. The main difficulty is that neither $1/y_i$ nor a Fourier coefficient proportional to $1/(j+1/2)$ is one of the permitted factors.
+
+\subsection{Common damping}
+For both \eqref{eq:profile} and \eqref{eq:test}, put $x_i=y_i/\sigma_i$ for $i\le k$, where $k=d$ in \eqref{eq:profile}. Write $H(\lambda)$ for the sum in question with the additional factor
+\[
+                   \exp\left(-\pi\lambda\sum_{i\le k}x_i^2\right).
+\]
+Throughout this proof the variables $y$ are real. On $|\lambda-2|\le5/2$ the window bound \eqref{eq:tails} outside $[-2,2]$ and $\psi\le1$ inside give a uniform constant bound on each $|\psi(x_i)e^{-\pi\lambda x_i^2}|$ for large $n$. By \eqref{eq:mass} and the pole bound, $H$ is analytic on a neighborhood of the disk and there has modulus $\exp(O(n^2))$.
+
+We record the interpolation estimate used twice below. For an analytic $f$ on and inside a circle $\Gamma$ of radius $r$ enclosing $0$ and distinct nodes $z_0,\ldots,z_h$, let $p$ interpolate the values at the nodes. By integrating
+$f(w)\prod_j(-z_j)/(w\prod_j(w-z_j))$ around $\Gamma$,
+\begin{equation}\label{eq:contour}
+ |f(0)-p(0)|\le
+ \frac{r\max_\Gamma|f|}{\min_\Gamma|w|}
+       \prod_{j=0}^h\max_{w\in\Gamma}\frac{|z_j|}{|w-z_j|}.
+\end{equation}
+An absolute error $\eta$ at each node adds at most
+$\eta\sum_j\prod_{\ell\ne j}|z_\ell/(z_j-z_\ell)|$.
+
+Use $h=n^4$ and nodes $\lambda_j=2+j/(128h)$, $0\le j\le h$. In \eqref{eq:contour} each ratio is at most $(2+1/128)/(5/2-1/128)<0.81$. The error with exact data is $\exp(-\Omega(n^4))$. The sum of absolute weights is bounded by $(257h)^h 2^h/h!=\exp(O(n^4))$. At each damping node we may first restrict to
+\[
+                    |x_i|\le B_0=n^6\qquad(i\le k)
+\]
+at a cost $\exp(-\Omega(n^{12}))$ by the damping and \eqref{eq:mass}. This restriction is for the proof only. We will remove it before calling Lemma~\ref{lem:short}.
+
+\subsection{A Fourier series with no zero frequency}
+Set $D_0=n^8$, $J=n^{18}$ and, for $-J\le j<J$, let $a_j=j+1/2$ and $v_j=a_j/D_0$. Uniformly for $|x|\le B_0$,
+\begin{equation}\label{eq:fourier}
+ \psi(x)=\sum_{j=-J}^{J-1}e^{-\pi v_j^2/K^2}
+     \frac{\ee(v_j)-\ee(-v_j)}{2\pi\ii a_j}
+          \big(\ee(v_j x)-\ee(2v_j x)\big)
+          +O\big(e^{-c_1n^{10}}\big)
+\end{equation}
+for some $c_1>0$. In fact, periodize $F$ with alternating signs, forming $\sum_{\ell\in\Z}(-1)^\ell F(t+\ell D_0)$. Its frequencies are exactly the half-integer multiples of $1/D_0$ allowed by antiperiodicity, with coefficient $\widehat F(v_j)/D_0$ for the Fourier convention $\ee(-v_j t)$. The transform of the convolution in \eqref{eq:mask} is
+\[
+       \widehat F(v)=e^{-\pi v^2/K^2}
+                         \frac{\ee(v)-\ee(-v)}{2\pi\ii v}.
+\]
+At $t=x,2x$ the other translates are exponentially small by $D_0\gg B_0$. The omitted frequency tails are bounded by a polynomial times $\exp(-c_2(J/(D_0K))^2)$, giving \eqref{eq:fourier}. Substitution into the compact sums at each damping node has total error $\exp(-\Omega(n^{10}))$ by \eqref{eq:mass} and $|A_R(y_i)|\le2^{n+1}$.
+
+\subsection{Removing both reciprocals at once}
+In these compact Fourier sums introduce a second common parameter $\zeta$ by the replacements
+\begin{align}
+  \frac1{2\pi\ii a_j}
+      &\longmapsto \frac{\zeta}{\ee(a_j\zeta)-1},\label{eq:rec1}\\
+  A_R(\sigma_i x_i)
+      &\longmapsto
+   \frac1{2\sqrt R}-\frac{\zeta}{2D_0\sigma_i
+                           (\ee(\zeta x_i/(2D_0))-1)} .\label{eq:rec2}
+\end{align}
+The second replacement is used only for \eqref{eq:profile}. Both values at zero are defined by continuity. For $P_0=n^{22}$, $|\zeta|\le4/P_0$, all complex arguments $w$ of $\exp(w)-1$ above are so small that $|\exp(w)-1|\ge |w|/2$. This follows by bounding the power series remainder by $|w|^2e^{|w|}/2$. Hence the first factor is $O(1/|a_j|)$ and the second is $O(1+1/|y_i|)$. Normal convergence follows again from \eqref{eq:mass}, even with unrestricted coordinates beyond $k$. Bounding the number of Fourier terms by $(2J)^d$ gives modulus $\exp(O(n^2))$ on the disk.
+
+Use $h'=n^5$ and nodes $\zeta_\ell=1/(P_0+\ell)$, $0\le\ell\le h'$. Each ratio in \eqref{eq:contour} on $|w|=4/P_0$ is at most $1/3$. The interpolation error is $\exp(-\Omega(n^5))$, and the sum of absolute weights is $\exp(O(n^5\log n))$ since distinct nodes are separated by at least $1/(P_0+h')^2$. Crucially this is one interpolation for the entire product. Enumerating separate nodes in every coordinate would cost $n^{\Theta(d)}$.
+
+\head{Finite identities at the nodes}
+Put $P=P_0+\ell$ for the moment. Since $\ee(a_j)=-1$, at $\zeta=1/P$ we have
+\begin{equation}\label{eq:geo1}
+           \frac{\zeta}{\ee(a_j\zeta)-1}
+                =-\frac1{2P}\sum_{l=0}^{P-1}\ee(a_j l/P).
+\end{equation}
+For the nonconstant term of \eqref{eq:rec2} use $Z=\ee(x_i/(2D_0P))$ and $r_j=(2j+1)P$. The frequency difference in \eqref{eq:fourier} supplies the numerator needed for the second division,
+\begin{equation}\label{eq:geo2}
+ \frac{\ee(v_j x_i)-\ee(2v_j x_i)}{Z-1}
+    =\frac{Z^{r_j}-Z^{2r_j}}{Z-1}
+    =-\operatorname{sgn}(r_j)
+       \sum_{\min(r_j,2r_j)\le p<\max(r_j,2r_j)} Z^p .
+\end{equation}
+The right side extends as a Laurent polynomial to all $|Z|=1$. This cancellation uses the \emph{difference} of windows. Dividing each of its frequencies separately would leave a pole.
+
+\head{Removing the compact restriction}
+In \eqref{eq:geo1}--\eqref{eq:geo2} every phase has unit modulus for every real $x_i$. The number of terms per coordinate is polynomial in $n$ and $\sigma_i^{-1}\le 2^{n+2}$. With the damping still present at $\lambda\ge2$, extending the finite expressions to all $y\in\Lambda$ costs at most $\exp(O(n^2)-2\pi B_0^2)$ by \eqref{eq:mass}. This is an extension of the Laurent polynomial expressions. No new denominator is evaluated on the added region.
+
+\subsection{The precise short-box call}
+Use a basis $F_*$ for $L^*$ and write $y=\alpha+F_*z$, $z\in\Z^d$. Fix the sign of $a_j$ in each coordinate by splitting the $j$ interval at zero. Expand $\ee(v_j)-\ee(-v_j)$, the two terms of \eqref{eq:rec2} when present, and the frequency difference for terms without the division in \eqref{eq:geo2}. There are at most $C_5^d$ choices for all these cases. Each active coordinate has short variables $j,l$ and sometimes $p$. In the latter case the endpoints $L(j),U(j)$ of the interval for $p$ in \eqref{eq:geo2} are affine integer functions of $j$ on the sign branch. Requiring $L(j)\le p<U(j)$ is equivalent to having nonnegative integer slack variables $u,v$ with
+\[
+                       p-L(j)-u=0,\qquad U(j)-1-p-v=0 .
+\]
+Use the box $[-8JP,8JP+1)$ for $p$ and $[0,16JP+1)$ for each slack. For a valid $p$ there is one such pair. Add to $G_1$ the penalty
+\[
+ n^{10}\big((p-L(j)-u)^2+(U(j)-1-p-v)^2\big).
+\]
+An invalid tuple has a nonzero integer residual. Even summing over all boxes, with $n^{O(d)}$ points, and allowing the coefficients and Gaussian mass $\exp(O(n^2))$, the resulting error is $\exp(-\Omega(n^{10}))$.
+
+The remaining real exponent is precisely
+\[
+ G_0(z)=\norm y^2/R+\lambda\sum_{i\le k}(y_i/\sigma_i)^2,\qquad
+ G_1=\sum_{i\le k}v_{j_i}^2/K^2+\text{penalties}.
+\]
+Here $G_0$ has positive definite quadratic part. The possible phase terms, in addition to $-a\T(y-\alpha)$ when present, are
+\[
+    \pm v_j,\qquad a_jl/P,\qquad
+             v_j x_i\ \text{or}\ 2v_jx_i\ \text{or}\ p x_i/(2D_0P).
+\]
+All are rational polynomials of total degree at most two in the unrestricted and short variables. Signs outside the sums, $1/(2\sqrt R)$ and the remaining scalar factors are rational of polynomial bit length. This is exactly Lemma~\ref{lem:short}.
+
+\head{Precision ledger}
+Request $n^9$ fractional bits of absolute accuracy in each short-box call. The following table gives error bounds before propagation, with constants in the exponents independent of dimension.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Intrinsic bound & Further amplification at most\\
+\midrule
+Damping interpolation & $\exp(-\Omega(n^4))$ & $1$\\
+Compact truncation and Fourier series & $\exp(-\Omega(n^{10}))$ & $\exp(O(n^4))$\\
+Reciprocal interpolation & $\exp(-\Omega(n^5))$ & $\exp(O(n^4))$\\
+Extended boxes, penalties, call errors & $\exp(-\Omega(n^9))$ & $\exp(O(n^5\log n))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last line we have absorbed $\exp(O(n^2))$ for scalar magnitudes and all case counts. First extrapolate in $\zeta$ at each fixed $\lambda$, then in $\lambda$. At each node use exact rational interpolation weights and dyadic approximants. The weights have polynomial bit length by the node formulas. Round results of separate calls to common dyadic grids before adding them, so that denominators do not grow with the number of branches. Polynomially many guard bits suffice by the displayed bounds. The combined error is below $2^{-2n^3}$ for large $n$. The two node sets together have polynomial size and all boxes have at most $5d$ short variables. This proves Proposition~\ref{prop:smooth}, and hence Theorems~\ref{thm:res} and \ref{thm:main} given the short-box lemma. \hfill$\square$
+
+
+\section{Consequences and examples}\label{sec:apps}
+\subsection{Standard form with any number of equations}
+Let $A\in\Z^{k\times p}$ have rank $k$, $b\in\Z^k$, and assume the real fiber $\{x\ge0:Ax=b\}$ is bounded. Redundant equations can first be removed after a consistency check. Write $\Delta_k$ for the largest absolute maximal minor of $A$ and $g$ for their positive gcd. Let $d=p-k$.
+
+\begin{cor}[Vector partition functions]\label{cor:standard}
+For $d>0$ the number of nonnegative integer solutions can be computed in
+\begin{equation}\label{eq:standard}
+        N^{O(1)}\binom pd
+             \min\big\{\Delta_k/g,\cost(d,\Delta_k/g)\big\}
+\end{equation}
+bit operations. In particular the cost is $2^{O(p\log\log(p+3))}N^{O(1)}$ when $\log_2(\Delta_k/g)\le p(\log(p+3))^{O(1)}$. This includes polynomially bounded entries of $A$ and arbitrary right sides.
+\end{cor}
+\begin{proof}
+Compute a unimodular matrix $U=[T\ K]$ with $AU=[A_0\ 0]$ by integer normal forms. The last $d$ columns are a basis of the integer kernel. If $A_0^{-1}b$ is not integral, return zero. Otherwise the solutions have the unique form
+\[
+           x=x_0+Kz,\qquad x_0=TA_0^{-1}b,\qquad z\in\Z^d .
+\]
+The column lattice of $A$ has basis $A_0$, and $|\det A_0|=g$ by the maximal-minor gcd identity, also immediate by Cauchy--Binet applied to $U$ and its inverse. For $I\subseteq[p]$ of size $d$ and complement $J$, the complementary minor formula applied to $U$ gives
+\[
+   |\det K_I|=|\det(U^{-1})_{[k],J}|
+             =|\det A_{[:,J]}|/g ,
+\]
+where $[k]=\{1,\ldots,k\}$. Equivalently, compute $\det\big(\left[\begin{smallmatrix}A\\E_I\end{smallmatrix}\right]U\big)$ in two ways, with $E_I$ selecting the coordinates in $I$. Apply Theorem~\ref{thm:main} to $-Kz\le x_0$ with $p$ rows. For the last assertion use $\binom pd\le 2^p$ and $(1+p/d)^d\le e^p$, so very small nullity poses no problem. When $d=0$ testing the unique solution suffices.
+\end{proof}
+
+\head{Extra box constraints}
+Adding finite upper bounds on the original coordinates uses opposite rows of $K$, leaving the maximal absolute minor unchanged. The binomial factor may be replaced by $\binom{2p}d$. All bounds may have arbitrary binary length. This also handles any choice of lower bounds by translation.
+
+\subsection{Knapsack counts at very large targets}
+For positive integers $a_1,\ldots,a_p\le W$ and $t\ge0$ consider the denumerant
+\[
+       D_a(t)=[X^t]\prod_{i=1}^p\frac1{1-X^{a_i}} .
+\]
+It counts all nonnegative solutions to $a\T x=t$. For $p\ge2$ the preceding result gives
+\begin{equation}\label{eq:knapsack}
+ N^{O(1)}
+ \min\left\{W,\ 
+ \left[\left(1+\frac{\lgp W}{p-1}\right)
+        \big(\lgp(3+p+\lgp W)\big)^C\right]^{p-1}\right\}
+\end{equation}
+after absorbing $p$ and, if needed, increasing $C$. Divide by the gcd first when possible. The same problem for $a\T x\le t$ uses one extra variable of weight one. For $W=p^{O(p)}$ both bounds are $2^{O(p\log\log(p+3))}N^{O(1)}$ even if $t$ has a million bits.
+
+A useful comparison is the linear recurrence with denominator degree $s=\sum_i a_i$. Given the expanded denominator, Bostan--Mori coefficient extraction \cite{BM} uses $O(\mathsf M(s)\log(t+2))$ ring operations with polynomial multiplication cost $\mathsf M$. A product tree builds the denominator in $O(\mathsf M(s)\log(p+1))$ operations for the usual superadditive cost bound. The modular version works modulo a power of two larger than $(t+1)^p$, since the denominator has constant term one and the answer lies below that modulus. The degree can itself be $p^{\Theta(p)}$. Formula~\eqref{eq:knapsack} avoids that dependence, while a recurrence is often preferable for small weights.
+
+\subsection{Congruences in boxes and exact sampling}
+Let $f:\Z^d\to G$ be given by a list of images of the coordinate vectors in a finite abelian group presented as a product of cyclic groups. To count $x$ in a binary box satisfying $f(x)=g_0$, compute a coset $x_0+K\Z^d$ by normal forms, returning zero if there is none. Indeed one can introduce an integer quotient in each cyclic equation and eliminate these variables, which are uniquely determined by $x$. The index $\delta=|\operatorname{im} f|$ equals $|\det K|$. The transformed box has normals among the rows of $K,-K$. Every nonsingular basis consists of one signed copy of each row, so there are at most $2^d$ bases of determinant $\delta$. The count therefore costs
+\[
+              2^d N^{O(1)}\min\{\delta,\cost(d,\delta)\}.
+\]
+The side lengths may be much larger than the group order. For example this includes a single modular knapsack with a modulus of $d^{O(d)}$ and no restriction on the binary lengths of the box endpoints.
+
+\begin{cor}[Ranking, unranking and exact sampling]
+Under the hypotheses of Corollary~\ref{cor:easy}, one may rank or unrank in an explicitly computable order within the same asymptotic bit bound. A nonempty set admits an exact uniform sampler with this expected bit bound.
+\end{cor}
+\begin{proof}
+For a nonempty bounded polytope the normals span $\R^d$. Choose $d$ independent rows $B$ and order the points lexicographically by the injective integer tuple $Bx$. By Cramer's rule the components of $Bx$ lie in an interval with polynomial-bit endpoints. Bisect one component at a time, counting solutions in the lower part and fixing the component when its value is found. Each call adds at most $2d$ signed copies of existing rows. In every nonsingular maximal minor these rows can be replaced by the unsigned originals up to a sign. Consequently $\Delta$ does not increase, even when some smaller minors are enormous. There are only polynomially many calls. Solve the final linear system to recover the point. The same binary searches accumulating the sizes of skipped intervals give the rank.
+
+Upon obtaining a positive count $q$, reject values at least $q$ from $\lceil\lgp q\rceil$ independent fair bits and repeat as necessary. For $q>1$ this takes fewer than two trials in expectation. Unrank the uniform index in $[0,q)$, using index zero directly if $q=1$.
+\end{proof}
+
+\subsection{A triangle with three different determinants}
+Take $x_1,x_2\ge0$ and $2x_1+3x_2\le17/2$. Flooring gives $8$. Before perturbation, one vertex has $x_1=0$ and the last inequality active. Its rows and integer offsets, also used after perturbation, are
+\[
+           B=\begin{pmatrix}-1&0\\2&3\end{pmatrix},
+       \qquad a_B=(0,8)\T,\qquad \delta=3.
+\]
+Then $x_1=y_1$ and $x_2=(8-2y_1-y_2)/3$. The reduced slack pairs are $(0,2),(1,0),(2,1)$, so in direction $c=(1,2)\T$ the actual vertex numerator, including the offset, is $e^{4z}+e^{5z}+e^{4z}$. The cone denominator is $(1-e^{-z})(1-e^{-2z})$. At the other two vertices one obtains in total
+\[
+ \sum_x e^{z(x_1+2x_2)}
+ =\frac{1}{(1-e^z)(1-e^{2z})}
+ +\frac{2e^{4z}+e^{5z}}{(1-e^{-z})(1-e^{-2z})}
+ +\frac{2e^{4z}}{(1-e^{-z})(1-e^{z})}.
+\]
+Putting $q=e^z$, this simplifies to $1+q+2q^2+2q^3+3q^4+q^5$. The first five directional moments are $10,28,100,388,1588$. This small example illustrates why a count requires more than the constant coefficient of the numerator.
+
+\head{Limits of the result}
+The argument does not give a dimension-only fixed-parameter time bound for general binary input. Very large minors, or many vertices, can dominate. The numerical powers of $n$ used for interpolation were chosen for transparent separation of errors. They preclude a practical implementation at these constants. A natural next question is whether the $\log\log d$ in the exponent can be removed when the entries are polynomially bounded. That would require improving the combined cost of the scale search and the short-box evaluation, or finding a way to sum many scales together.
+
+
+\appendix
+\section{Quadratic Gaussian sums}\label{sec:theta}
+The next three appendices derive Lemma~\ref{lem:short}. They give our exposition of Zhang's methods \cite{Zhang}, including the parity argument for quadratic phases, the modular shell weights and the simultaneous reduction of short intervals. These ingredients are credited to that manuscript throughout. They are included because the uniform dependence on dimension is essential here.
+
+\begin{thm}[Unrestricted sum, after Zhang]\label{thm:theta}
+Given rational $A=A\T>0$ of order $s$, $a\in\Q^s$, and a rational quadratic polynomial $Q$, write $\norm x_A^2=x\T A x$. Then
+\begin{equation}\label{eq:theta}
+          \sum_{x\in\Z^s}e^{-\pi\norm{x-a}_A^2}\ee(Q(x))
+\end{equation}
+can be evaluated with absolute error $2^{-p}$ in deterministic bit time $2^{O(s)}(L+p)^{O(1)}$, with $L$ the data length.
+\end{thm}
+
+A nonnegative rational quadratic with positive definite quadratic part reduces to \eqref{eq:theta} by completing the square. The external exponential is at most one. Absolute mass has polynomial logarithm by $\lambda_{\min}(A)\ge1/\norm{A^{-1}}_\infty$, with induced row-sum norm, and the one-dimensional interval estimate in \eqref{eq:mass}. All minor and inverse bounds used below follow by clearing rational denominators and using the determinant expansion. In particular their bit lengths are polynomial.
+
+\subsection{Linear phases by normalized doubling}
+Dimension zero is immediate. First consider one translate $\Z^s+c$ with phase $\ee(\xi\T x)$ in the translated coordinate $x$. A constant phase can be removed. For $b\in\{0,c\}$ and $\epsilon\in\{0,1\}^s$ use the sets
+\[
+       S_{b,\epsilon}=\Z^s+b+\epsilon/2,\qquad
+       d_{b,\epsilon}=\min_{x\in S_{b,\epsilon}}\norm{x}_A^2 .
+\]
+Compute all minima and their minimizers using the deterministic closest vector algorithm \cite{MV}. A minimizer is unique in each parity class of its integer coefficients among the minimizers of a given translate, since otherwise the midpoint is strictly closer. Query the closest point separately on each such class and keep ties at the global minimum. This takes $2^{O(s)}L^{O(1)}$ bit time.
+
+For completeness, a rational Gram matrix can be used here even with a Euclidean rational-basis implementation of closest vectors. Factor $A=U\T D U$ by rational elimination with $D$ diagonal positive. In any one query a trial point gives a rational cost bound $C$ and all squared costs are multiples of $1/R'$ for an integer $R'$ of polynomial bit length obtained by clearing denominators. Approximate each $\sqrt{D_{ii}}$ by a positive dyadic so that the induced squared cost of every vector is within a relative $\eta<1/(8R'(1+C))$ of its true value. This uses polynomially many bits. The true cost of the approximate-metric minimizer is at most $(1+\eta)/(1-\eta)$ times the optimum, hence differs by less than $1/R'$. Recover its exact cost rationally.
+
+For a scale $t\ge1$, let $M_t(b,\epsilon)$ be the sum of
+$\exp[-\pi t(\norm{x}_A^2-d_{b,\epsilon})]$ over the translate and let $Z_t(b,\epsilon)$ be its version with the linear phase. For a pair $x,y$ in that translate put $u=(x+y)/2$, $v=(x-y)/2$. According to the parity $\rho$ of the difference of their integer coordinates, this parametrizes exactly
+$S_{b,\epsilon\oplus\rho}\times S_{0,\rho}$, with $\oplus$ bitwise addition modulo two. The parallelogram identity and the phase on $x=u+v$ give
+\begin{align}
+ M_t(b,\epsilon)^2
+    &=\sum_{\rho} w_\rho M_{2t}(b,\epsilon\oplus\rho) M_{2t}(0,\rho),\nonumber\\
+ M_t(b,\epsilon)Z_t(b,\epsilon)
+    &=\sum_{\rho} w_\rho Z_{2t}(b,\epsilon\oplus\rho) Z_{2t}(0,\rho),\label{eq:double}\\
+ w_\rho&=\exp[-2\pi t(d_{b,\epsilon\oplus\rho}+d_{0,\rho}-d_{b,\epsilon})].\nonumber
+\end{align}
+Taking minimizers on the product translates shows $w_\rho\le1$. Also $M_t\ge1$, so a real square root followed by division suffices even if the phase sum nearly vanishes.
+
+\head{Truncation and precision}
+Take $R'$ common to all the translates' squared costs, for example the product of entry denominators of $A$ times the square of a common denominator of $c$ and $1/2$. At excess $k/R'$ over a minimum there are at most $[2(k+1)]^s$ points. Indeed two with integer coefficients equal modulo $2(k+1)$ have a midpoint in the translate. Their squared separation is at most $4k/R'$ but, if distinct, at least $4(k+1)^2/R'$ by integrality of the underlying quadratic after scaling. Thus for every $t\ge1$ a common bound for $M_t$ is
+\[
+ U=2^u\ \ge\ 2^s s!(1+R')^{s+1},
+\]
+taking the least such power of two. Use $(k+1)^s\le s!\binom{k+s}{s}$ and $(1-e^{-\pi/R'})^{-1}\le1+R'$. At $t=2^J$ the nonminimal mass is at most $Ue^{-\pi(2^J-1)/R'}$.
+
+One can implement \eqref{eq:double} to error $2^{-p}$ as follows. Let $v=s+3u+12$, $q=p+(J+5)v$ and choose $J$ by incrementing from zero until $2^J\ge 1+R'(q+u+16)$. This requires polynomially many increments because the right side is affine in $J$ with polynomial bit length of its coefficients. Initialize from the exact minimizers, evaluating each phase to error $2^{-q-s-6}$. The omitted mass is below $2^{-q-4}$. Round each table entry to complex error at most $2^{-q-2}$. When child errors are at most $E\in[2^{-q},1]$, evaluating $w_\rho$ to $2^{-q}$ and accumulating dyadic products exactly gives error at most $8\cdot2^s U^2E$ per right side. Clip real weights to $[0,1]$. The square root of the first nonnegative sum differs by at most the error of that sum since the true root is at least one. Clip that root to $[1,U]$. Division in the second line, with numerator equal in truth to $M_t Z_t$, increases the bound by at most a further factor $1+U$ before rounding. The next errors are therefore bounded by $2^v E$. The $J$ steps leave ample room to restore $e^{-\pi d_{c,0}}$ and the constant phase at the same working precision. Standard elementary functions here are computable in polynomial bit time by reducing phases modulo one, discarding a negative real exponential below tolerance, and using Taylor series and integer square roots otherwise.
+
+\subsection{Quadratic phases from a column of products}
+At a recursion node with requested error $2^{-m}$, split the sum into $J_0=2^s$ children $A_\epsilon$ by $x=2y+\epsilon$. Their matrix is $4A$, centers are $a_\epsilon=(a-\epsilon)/2$ and phases have form $4y\T C y+b_\epsilon\T y+c_\epsilon$ for common symmetric $C$. The crucial fact is that
+\[
+                  G_{\epsilon\eta}=A_\epsilon\overline{A_\eta}
+\]
+can be evaluated without a quadratic-phase recursion. In the product, write $u=y+y'$, $v=y-y'$ and enforce $u\equiv v\bmod 2$ by averaging $\ee(\rho\T(u-v)/2)$ over binary $\rho$. Put $B=2A$, $a'=a_\epsilon+a_\eta$, $b'=a_\epsilon-a_\eta$, $D=4C$,
+$f=(b_\epsilon-b_\eta+\rho)/2$ and $g=(b_\epsilon+b_\eta-\rho)/2$. The real exponent, apart from $-\pi$, is $\norm{u-a'}_B^2+\norm{v-b'}_B^2$, and the phase polynomial up to a constant is
+$u\T Dv+f\T u+g\T v$. Poisson summation over $v$ replaces the latter variable by $k\in\Z^s$. With $\nu=k-D\T u-g$, the result for this frequency is
+\begin{equation}\label{eq:poisson}
+ \frac{\ee(c_\epsilon-c_\eta)}{\sqrt{\det B}}
+ \sum_{u,k\in\Z^s}
+  e^{-\pi(\norm{u-a'}_B^2+\norm{\nu}_{B^{-1}}^2)}
+                 \ee(f\T u-(b')\T\nu).
+\end{equation}
+The triangular change of real variables is invertible and the new phase is affine. Pulling back the positive quadratic form under the triangular change and completing the square gives the preceding translated-lattice problem in dimension $2s$. Both sums converge absolutely. The determinant prefactor and mass have polynomially bounded logarithms from the matrix data, so one uses polynomially many guard bits to approximate the product.
+
+Let $\tau=2^{-m}/(16J_0)$. Compute the diagonal of $G$ to absolute error $\tau^2/4$. If the greatest approximate real diagonal entry is at most $4\tau^2$, every child has modulus below $3\tau$ and zero suffices. Otherwise choose a maximizing index $*$, so $|A_*|^2>15\tau^2/4$ and $|A_\epsilon|\le2|A_*|$. Compute that column to the same accuracy and recurse only for $A_*$ with error $\tau/4$. Then
+\[
+ \left|\frac{\widehat G_{\epsilon *}}{\overline{\widehat A_*}}-A_\epsilon\right|
+ \le\frac{\tau^2/4+2|A_*|\tau/4}{|A_*|-\tau/4}\le\tau.
+\]
+Sum the column before dividing and use final rounding error at most $2^{-m-2}$.
+
+At depth $j$ the original matrix $A_{\rm in}$ is multiplied by $4^j$ and $m=p+j(s+6)$. Choose $h$ with $2^h\ge\norm{A_{\rm in}^{-1}}_\infty$. Once $\mu=4^j2^{-h}\ge64(s+m+1)^2$, retain just the coordinatewise rounding of the current center. Every other term has a coordinate at distance at least $1/2$. The total omitted mass is at most $e^{-\pi\mu/8}(1+\sqrt{2/\mu})^s$, using half the exponent to sum. The depth is polynomial in $L+p$. Reconstruct centers and phases at each depth by a substitution $x=2^j y+b$ with $0\le b_i<2^j$ in the original data. Their bit lengths remain polynomial. With one recursive call and $2^{O(s)}$ linear-phase calls at each level this proves Theorem~\ref{thm:theta}.\hfill$\square$
+
+
+\section{Common weights for quadratic shells}\label{sec:shell}
+This appendix supplies the algebraic ingredient that permits simultaneous reduction of all short variables. One bound on a sum of squares replaces many independent digit restrictions.
+
+\begin{lem}[Zhang's shell identity]\label{lem:shell}
+Let $a\ge2$ be an even integer, $q=a^2+1$, $m\ge1$ and $H=\lfloor m(4q)^2/12\rfloor$. There are rational weights $c_0,\ldots,c_H$ such that for every $b\in(\Z/q\Z)^m$,
+\begin{equation}\label{eq:shell}
+    \sum_{\substack{r,v\in\Z^m,\ r+av\equiv b\bmod q\\
+                     R=\norm r^2+\norm v^2\le H}} c_R=1.
+\end{equation}
+The weights can be found deterministically in $(m+q)^{O(1)}$ bit time.
+\end{lem}
+\begin{proof}
+We include the modular argument so the dependence on $q$ in the radius is explicit. Give each coordinate pair the bilinear form twice the usual dot product. The zero residue lattice in one pair has basis $(q,0),(-a,1)$, with Gram matrix
+\[
+  G=2q\begin{pmatrix}q&-a\\-a&1\end{pmatrix},
+ \qquad (4q)G^{-1}=2\begin{pmatrix}1&a\\a&q\end{pmatrix}.
+\]
+Let $L$ be the orthogonal sum of $m$ copies, $\mathcal D=L^\vee/L$ its discriminant group for this form, $\beta$ the induced pairing modulo one and $Q$ half the squared norm modulo one. The pairing is nondegenerate, $N_0=4q$ kills $\mathcal D$ and $N_0 Q$ is integral. Each residue $b$ defines a coset $\delta_b\in\mathcal D$ since $L\subset\Z^{2m}\subset L^\vee$. These cosets have integral $Q$. For $\Im\tau>0$ set
+\[
+  \theta_\delta(\tau)=\sum_{x\in L+\delta}\ee(\tau\,\langle x,x\rangle/2).
+\]
+The coefficients of $\theta_{\delta_b}$ count the representations in \eqref{eq:shell} by $R$.
+
+For $M=\left(\begin{smallmatrix}a'&b'\\c'&d'\end{smallmatrix}\right)\in\mathrm{SL}_2(\Z)$ write $f|_m M=(c'\tau+d')^{-m}f(M\tau)$. For translation $T$ and inversion $S$ the column of theta functions transforms under this action by the matrices
+\[
+ U_T e_\delta=\ee(Q(\delta))e_\delta,\qquad
+ U_S e_\delta=\frac{(-\ii)^m}{\sqrt{|\mathcal D|}}
+      \sum_{\gamma\in\mathcal D}\ee(-\beta(\gamma,\delta))e_\gamma .
+\]
+Translation follows termwise. Inversion follows from the Fourier transform of the Gaussian and Poisson summation on each lattice coset, with covolume $\sqrt{|\mathcal D|}=(2q)^m$. Either Fourier sign gives the same theta column since $\theta_{-\delta}=\theta_\delta$. In particular all transforms are bounded at infinity. At the cusp obtained by $S$, every $\theta_{\delta_b}|_m S$ has the same nonzero constant coefficient $(-\ii)^m/(2q)^m$.
+
+\head{Why the index is at most $N_0^2$}
+For $h\in\mathcal D$ let $X_h e_x=e_{x+h}$ and $Z_h e_x=\ee(\beta(h,x))e_x$. For integer $r,s$ consider
+\[
+              V_{r,s}(h)=\ee(rsQ(h))X_{rh}Z_{sh}.
+\]
+Conjugation by $U_T$ sends $(r,s)$ to $(r,r+s)$, and conjugation by $U_S$ sends it to $(s,-r)$. The latter uses $U_S X_h U_S^{-1}=Z_{-h}$ and $U_S Z_h U_S^{-1}=X_h$, with the phase from commuting the two operators. Thus a word for $M$ acts on $(r,s)\T$ by $J M J$, where $J$ interchanges the coordinates. All $V_{r,s}$ depend only on $r,s\bmod N_0$. For $M\equiv I\bmod N_0$ its word matrix commutes with every $X_h,Z_h$. Nondegeneracy first forces a diagonal matrix and translations then force a scalar. If $M\equiv T^j\bmod N_0$, the matrix is a scalar times $U_T^j$. Hence every linear combination of the integral components transforms by a common scalar on $\Gamma_1(N_0)$, the subgroup of such $M$. Its index $I$ is at most $N_0^2$, since the bottom row modulo $N_0$ determines the left coset.
+
+\head{Vanishing and the common functional}
+Suppose $f=\sum_b u_b\theta_{\delta_b}$ is nonzero. Form the product of $f|_m M$ over representatives of $\Gamma_1(N_0)\backslash\mathrm{SL}_2(\Z)$ including the identity. It transforms by a character of the full group, since its factors are permuted up to constants. Every such character has twelfth power one by $S^4=I_2$ and $S^2=(ST)^3$. The twelfth power of the product is a nonzero holomorphic modular form of weight $12mI$ for the full group. Its order at infinity is at least $12\ord_\infty f$, since all other factors are bounded there. By the classical valence formula \cite{Stein} that order is at most $mI$. Thus vanishing through degree $H$ forces $f=0$.
+
+Any relation on the coefficient vectors through $H$ therefore gives a relation among the full functions. Comparing their common nonzero constant at the cusp $S$ gives $\sum_b u_b=0$. Sending each truncated vector to one is a well-defined linear functional over $\Q$. Extending it to the ambient space gives the weights in \eqref{eq:shell}.
+
+\head{Construction without listing all residues}
+In $\Q[X]/(X^{H+1})$ form the $q$ one-pair polynomials by enumerating $|r|,|v|\le\sqrt H$. Start with the pair $(1,1)$ in this ring direct summed with $\Q$. At each stage multiply the polynomial of every retained pair by each of the $q$ polynomials, keep its scalar component unchanged and retain a maximal independent sublist of the results. Induction by linearity shows that after $m$ stages the pairs span all desired vectors augmented by a one. At most $H+2$ pairs are retained at each stage. Solve for the functional on this list. Every retained polynomial is an actual truncated product and has coefficients bounded by $(1+2\sqrt H)^{2m}$. Rational elimination and minor bounds give polynomial bit lengths and the claimed running time.
+\end{proof}
+
+\section{Reducing many short intervals at once}\label{sec:boxes}
+\subsection{A quadratic filter}
+Suppose $R_i(u)$, $1\le i\le h$, are squared norms of integral affine maps in unrestricted integer variables $u$. We want a table factor $c_i(R_i)$ supported on $0\le R_i\le H_i$ with rational entries. Assume $V=\sum_i R_i/(H_i+1)$ has positive definite quadratic part. The remaining summand is the Gaussian and phase of Lemma~\ref{lem:short}, with $G_1$ possibly using a subset of $u$. Suppose table lengths, bit sizes and the precision request $M$ are polynomial in $n$.
+
+Set $p_i=4h(H_i+1)$ and form the periodic table on residues modulo $p_i$ equal to
+\[
+ c_i(r)e^{\pi L r/(H_i+1)}\quad(0\le r\le H_i),
+ \qquad 0\quad(H_i<r<p_i).
+\]
+Multiply by $\exp(-\pi L V)$ outside the tables, with $L$ a large positive integer. On the allowed ranges the damping cancels exactly. If any $R_i$ is outside its range and its table is nonzero, then $V\ge4h$. Suppose $\prod_i\max(1,\max|c_i|)\le2^b$ and
+\[
+        \sum_{z,u} e^{-\pi(G_0(z)+G_1(u)+V(u))}\le2^{b'} .
+\]
+One can choose $b,b'$ of polynomial size by positivity, rational completion of squares and the mass estimate used in Appendix~\ref{sec:theta}. The absolute total from such aliases is bounded by
+\[
+             2^{b+b'}\exp\big(\pi Lh-4\pi(L-1)h\big).
+\]
+Taking, for instance, $L=M+b+b'+10$ makes this less than $2^{-M-3}$.
+
+Expand the periodic tables by the finite Fourier transform. Each frequency contributes a rational quadratic phase $\sum_i k_i R_i/p_i$ inside an unrestricted positive definite Gaussian call. There are $\prod_i p_i$ calls. The product of the coefficient bounds is at most $2^b e^{\pi Lh}$, and the mass in each call is at most $2^{b'}$. Thus polynomial guard bits suffice for the transforms, the calls of Theorem~\ref{thm:theta}, multiplication and dyadic summation, including $\sum_i\lceil\log_2 p_i\rceil$ extra bits for accumulation. This gives absolute error $2^{-M}$, at cost $\prod_i p_i$ times the unrestricted cost and a polynomial. This direct filter will only be used with logarithmically many levels of tables.
+
+\subsection{The recursion and its dimension cost}
+We prove Lemma~\ref{lem:short}. If there are no short variables use Theorem~\ref{thm:theta}. Otherwise denote the original short variables by $u\in\Z^m$, let $B\ge1$ be an integer bound on the endpoint magnitudes, and first impose $\norm u^2\le mB^2$. Express each interval indicator as $H(u_i-l_i)-H(u_i-r_i)$, where $H(t)=\mathbf1_{t\ge0}$. After expansion, each branch contains $m$ half-line tests $H(y_i)$ on integer affine arguments with
+\[
+                         \norm y^2\le m W^2,\qquad W=2B .
+\]
+The initial ball is retained even where the expanded expressions cancel.
+
+At a step choose the least even $a\ge W^{1/5}$, so $q=a^2+1$ lies between $W^{2/5}$ and $10W^{2/5}$. Apply \eqref{eq:shell} to $y$ by introducing integer vectors $w,v$ with $r=y-qw-av$. For each $r,v$ in the congruence there is a unique $w$. Insert the weighted table of $R=\norm r^2+\norm v^2\le H_*=\lfloor 4mq^2/3\rfloor$. Then
+\[
+       \norm{y-qw}^2\le qH_*,
+ \qquad \norm w^2\le 2mW^2/q^2+8mq/3 .
+\]
+Expand the joint test as
+\[
+ \prod_i H(y_i)=
+ \sum_{I\subseteq[m]}\prod_{i\notin I}H(w_i)
+                    \prod_{i\in I}(H(y_i)-H(w_i)).
+\]
+When the product of differences is nonzero, $|y_i|\le|y_i-qw_i|$ for $i\in I$. Impose the one extra table $\sum_{i\in I} y_i^2\le qH_*$ \emph{before} expanding these differences. After expansion there are at most $3^m$ branches. Every new vector $y'$ of tested arguments, even in cancelling terms, satisfies
+\[
+        \norm{y'}^2\le qH_*+\norm w^2
+                   \le1400m W^{6/5}.
+\]
+Hence the next bound is $W'=\lceil40W^{3/5}\rceil$. This is the point of keeping a joint squared norm. There is no factor depending on $m$ in the recurrence for $W$.
+
+Stop after the first $\ell$ for which $(3/5)^\ell\lceil\lgp(2B)\rceil\le1$. Then $\ell=O(\log\log(n+4))$ and $W_\ell\le 2\cdot41^{5/2}$ by $W'\le41W^{3/5}$. Enumerate nonnegative integer vectors $v_*$ of norm squared at most $mW_\ell^2$ and impose the last table $\norm{y^{(\ell)}-v_*}^2\le0$. Their number is at most $[e^\pi(1+W_\ell)]^m$ by comparison with $\sum_{v_*}\exp(-\pi\norm{v_*}^2/W_\ell^2)$, and recursion on the remaining radius enumerates them within a polynomial factor.
+
+The positive definiteness needed by the filter follows successively from the initial ball on $u$ and each table $R$. A common null direction vanishes on $u$ and then on $v$ and $w$ at each new step. There are $h=2\ell+2$ tables, including the initial and last ones. Their period product is at most
+\[
+ (4h)^h(1+mB^2)
+      \prod_{j<\ell}(1+4mq_j^2/3)(1+4mq_j^3/3)
+       \le n^{O(1)}\,2^{O(m\log\log(n+4))}.
+\]
+Indeed $\sum_{j<\ell}\log(2W_j)=O(\log(2B)+\ell)$, so the powers of $q_j$ cost only a polynomial. The factor $h^h$ is polynomial because $h=O(\log\log(n+4))$, and $(1+m)^{O(h)}\le2^{O(mh)}$.
+
+All rational data have polynomial bit length by Lemma~\ref{lem:shell} and the explicit recurrences. There are $2^{O(m(\ell+1))}$ paths, each using $s+m+2m\ell$ unrestricted variables. Increasing the precision by the logarithm of the path count plus a constant and summing dyadic outputs proves Lemma~\ref{lem:short} with the stated bit cost.\hfill$\square$
+
+
+\clearpage
+\section{Reproducible finite checks}\label{sec:checks}
+\head{Connecting the precision parameters}
+For the scale option, let $p$ be the exponent chosen in Lemma~\ref{lem:round}. One can take the least sufficiently large power of two $n$ exceeding
+\[
+    p(D+1)+\lceil\lgp(128D!)\rceil+2d+\lceil\lgp(2\delta)\rceil .
+\]
+Indeed, the coefficient multiplying $\mathcal S$ in \eqref{eq:orth} has modulus at most $2^d/\delta$. Thus a $2^{-n}$ error there uses at most a quarter of the value error allowed in Lemma~\ref{lem:round}. Compute the coefficient with an additional $pd+\lceil\lgp(2\delta)\rceil+d+8$ bits to allow for the magnitude of $\mathcal S$. This entire calculation can use the reduced local data. Insert the resulting integers into \eqref{eq:brion} only after the recovery step.
+\par\smallskip
+The accompanying programs test four different interfaces of the proof. They use small instances so that direct enumeration remains possible. None implements the full asymptotic algorithm.
+
+\head{Cone algebra}
+\texttt{check\_cones.py} uses exact fractions. It compares the quotient sums to direct enumeration of residues, checks every negative Laurent coefficient and compares the first five directional moments with brute force. The six examples use 26 cones altogether, including a perturbed nonsimple vertex and a polytope of empty ambient interior.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Instance & Cones & Count & First moment & Fourth moment\\
+\midrule
+Rational triangle &3&10&28&1\,588\\
+Rational polygon &5&15&115&114\,727\\
+Lattice-free rectangle &4&0&0&0\\
+Noncyclic quotient &4&120&630&1\,289\,526\\
+Square pyramid &6&84&824&2\,113\,996\\
+Segment &4&5&15&8\,019\\
+\bottomrule
+\end{tabular}
+\end{center}
+The directions are $(1,2)$ for the triangle, rectangle and segment, $(1,3)$ for the polygon, and $(1,2,4)$ in dimension three.
+
+\head{Characters and rounding}
+\texttt{check\_characters.py} compares \eqref{eq:orth} with exact coset enumeration for cyclic groups of orders $5,7$ and for $\Z/2\Z\times\Z/4\Z$. It recovers all directional moments through order $2d$ in three directions per group. A separate test sums the lift on a truncated square for the order-five group generated by $(1/5,2/5)$, with shift $(1/37,3/41)$, $R=32$ and $K=16$. Of $289$ scale pairs, $92$ have computed positive mass above $10^{-29}$. The observed absolute contribution removed is about $1.5\cdot10^{-35}$. This test uses a threshold on complete pairs.
+
+\head{Analytic identities}
+\texttt{check\_windows.py} tests \eqref{eq:ewald}, \eqref{eq:fourier}, \eqref{eq:geo1}, \eqref{eq:geo2} and the two extrapolations, including both signs of the frequency. At 130 decimal digits the combined extrapolation test has observed absolute error below $3\cdot10^{-30}$. The two numerical programs use \texttt{mpmath} 1.3.0. The observed errors describe these examples only. The proof of the uniform accuracy rests on the analytic estimates in Sections~\ref{sec:lift}--\ref{sec:eval}.
+
+\head{Common shell weights}
+\texttt{check\_shells.py} computes the representation counts in \eqref{eq:shell} by exact convolution. For $q=5$ and $m=2$ it verifies Zhang's example $c_0=1$, $c_2=-15$, $c_{66}=1/3$, with the other coefficients zero, on all 25 residues. For $q=17$ and $m=2$ it constructs a solution with five nonzero coefficients by rational elimination and verifies all 289 residues. This test uses full enumeration of the small residue space. Appendix~\ref{sec:shell} proves why a basis of truncated vectors suffices in general.
+
+\begingroup
+\small
+\clearpage
+\begin{thebibliography}{11}
+\raggedright
+\setlength{\itemsep}{7pt}
+\bibitem{Bar} A. I. Barvinok.
+A polynomial time algorithm for counting integral points in polyhedra when the dimension is fixed.
+\emph{Mathematics of Operations Research} \textbf{19} (1994), 769--779.
+\href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+
+\bibitem{BP} A. Barvinok and J. E. Pommersheim.
+\href{https://library.slmath.org/books/Book38/files/barvinok.pdf}{An algorithmic theory of lattice points in polyhedra}.
+In \emph{New Perspectives in Geometric Combinatorics}, MSRI Publications \textbf{38} (1999), 91--147.
+
+\bibitem{BM} A. Bostan and R. Mori.
+\href{https://arxiv.org/abs/2008.08822}{A simple and fast algorithm for computing the $N$-th term of a linearly recurrent sequence}.
+SOSA 2021, also arXiv:2008.08822.
+
+\bibitem{Brion} M. Brion.
+Points entiers dans les poly\`edres convexes.
+\emph{Annales scientifiques de l'\'Ecole Normale Sup\'erieure} (4) \textbf{21} (1988), 653--663.
+
+\bibitem{Dakhno} G. Dakhno, D. Gribanov, N. Kasianov, A. Kats, A. Kupavskii, N. Kuz'min and S. Moiseev.
+\href{https://arxiv.org/abs/2411.07030v4}{Polynomial and hyperplane avoidance over the integers with applications to integer-point counting}.
+arXiv:2411.07030v4 (2026), \S1.2.2, equation (5).
+
+\bibitem{GSM} D. V. Gribanov, I. A. Shumilov and D. S. Malyshev.
+\href{https://arxiv.org/pdf/2110.01732v7}{A faster algorithm for counting the integer points number in $\Delta$-modular polyhedra (corrected version)}.
+arXiv:2110.01732v7 (2023), especially \S1.4, equation (1).
+
+\bibitem{KB} R. Kannan and A. Bachem.
+\href{https://doi.org/10.1137/0208040}{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix}.
+\emph{SIAM Journal on Computing} \textbf{8} (1979), 499--507.
+
+\bibitem{MV} D. Micciancio and P. Voulgaris.
+\href{https://doi.org/10.1137/100811970}{A deterministic single exponential time algorithm for most lattice problems based on Voronoi cell computations}.
+\emph{SIAM Journal on Computing} \textbf{42} (2013), 1364--1391.
+
+\bibitem{Stein} W. A. Stein.
+\href{https://wstein.org/books/modform/stein-modform.pdf}{Modular Forms, a Computational Approach}.
+American Mathematical Society, 2007, Theorem 2.11.
+
+\bibitem{XZ} G. Xin and Z. Zhang.
+\href{https://arxiv.org/abs/2608.11709}{Polynomial-time lattice-point counting without Barvinok decomposition}.
+arXiv:2608.11709 (2026).
+
+\bibitem{Zhang} K. Zhang.
+\emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time}.
+Supplied research manuscript, source archive \texttt{hexagon-source.zip}.
+The relevant parts are the unrestricted Gaussian theorem in \texttt{gaussian.tex}, the common weights lemma in \texttt{shells.tex}, and the short-box lemma and interval argument in \texttt{windows.tex}. Our use concerns the analytic and lattice-summation arguments only.
+\end{thebibliography}
+\endgroup
+\end{document}
+

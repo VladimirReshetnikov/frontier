@@ -2,7 +2,7 @@
 
 [Library](../README.md) · [Archive registry](../REGISTRY.md)
 
-Look here for enumeration, generating functions, random expressions, spectral graph structure and probabilistic questions. Running times for exact counting live in complexity theory.
+Look here for union-closed families, enumeration, universal sequences, generating functions, spectral graph structure and probability. Running times for exact counting live in complexity theory.
 
 ## Choose a problem
 
@@ -18,9 +18,17 @@ The same ordinal may have many expressions. Start with collisions of permutation
 
 Study degree minima subject to connectivity and prescribed spectral spacing. The second report focuses on rigidity at the minimum and the role of projective conics.
 
-### [Probability and statistical information](probability/README.md) (2)
+### [Probability and statistical information](probability/README.md) (4)
 
-The random walk paper studies exact endpoint distributions at prescribed times. The coin paper studies the information about a bias retained by a Boolean observation.
+Find exact endpoint distributions, information from coin observations or rankings in repeated independent games. The tournament studies distinguish equal moments from equal winning probabilities.
+
+### [Union-closed families and Frankl’s conjecture](union-closed-families/README.md) (42)
+
+Frankl’s conjecture asks whether a point occurs in at least half the sets in a finite union-closed family containing a nonempty set. These studies address restricted classes, sharper local bounds and partial results. Choose the hypothesis below to find the relevant papers.
+
+### [Universal integer and rational sequences](universal-sequences/README.md) (6)
+
+These papers construct one enumeration that works for many transformations at once. Compare shifts, repeated neighbor operations and polynomial perturbations on the integers. The rational construction treats both sums and products.
 
 ## Related topics
 

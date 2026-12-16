@@ -2,7 +2,7 @@
 
 [Library](../README.md) · [Archive registry](../REGISTRY.md)
 
-Use this branch for set theory, computability, linear orders and eventual domination. For algebra over the omnific integers, follow the link to the surreal numbers collection below.
+Use this branch for set theory, computability, M26 and Diophantine equations, linear orders and eventual domination. For algebra over the omnific integers, follow the link to the surreal numbers collection below.
 
 ## Choose a problem
 
@@ -13,6 +13,10 @@ Choose the model-theoretic or recursion-theoretic question first. For orders who
 ### [Eventual domination and hyperoperators](growth-orders/README.md) (5)
 
 These papers compare functions by their growth for all sufficiently large arguments. The sequence moves from constant-free exponentials through tetration to higher Knuth arrows. Pairs of manuscripts treat related function classes with different methods.
+
+### [Diophantine encodings of computation](diophantine-computability/README.md) (2)
+
+Both reports encode beeps of the 26-state Turing machine M26 by polynomial equations. Choose the first for the exact time of a ranked event and the second for universal solvability beyond a cutoff.
 
 ## Related topics
 

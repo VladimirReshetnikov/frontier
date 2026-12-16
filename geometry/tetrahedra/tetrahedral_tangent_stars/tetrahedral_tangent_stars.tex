@@ -1,0 +1,656 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs,xcolor}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,
+ pdftitle={Tangent-weighted stars and the bound 25/4 for enclosing tetrahedra}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dn}{\det\nolimits_n}
+\newcommand{\tree}{\operatorname{tree}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\input{stats.tex}
+\begin{document}
+\title{Tangent-weighted stars and the bound $25/4$\\ for enclosing tetrahedra}
+\author{Research report with a computer-assisted proof}
+\date{11 December 2026}
+\maketitle
+
+\begin{abstract}
+For a convex body $K\subset\RR^3$ let $m(K)$ be the least volume of a
+tetrahedron containing $K$. We prove $m(K)\le\frac{25}{4}|K|$, so that
+the supremum $v_*$ of $m(K)/|K|$ lies in $[\,9/2,\ 25/4\,]$. The best
+upper endpoint in the supplied manuscripts is $450/71\approx6.338$.
+We keep the construction of those manuscripts (four points maximizing a
+product of twelve barycentric gaps) but change the way its inequalities
+are used. First, we add a family of enclosing tetrahedra whose fourth
+normal is a partial star, weighted so that it contains an exact multiple
+of the tangent normal at a contact point; the plain corner inequality of
+the manuscripts is its extreme case. Secondly, we do not reduce to one
+scalar comparison per edge. We treat all inequalities as a linear program
+in the six support excesses and certify a dual solution on every cell of
+a subdivision of the eight-dimensional space of gap matrices. The
+certificate is checked at the $81$ vertex tuples of a cell, which is
+justified by concavity, and all bounds are one-sided. The
+verification visits $\StatNodes$ cells.
+Numerically the inequality system used here cannot give more than
+$r\ge4.374$, that is $m(K)/|K|\le6.173$; we state this as an observation only.
+\end{abstract}
+
+\section{Result and comparison}
+Let $K$ range over compact convex sets with nonempty interior in $\RR^3$
+and put $v_*=\sup_K m(K)/|K|$. A parallelepiped has $m(K)/|K|=9/2$, and
+whether $v_*=9/2$ is asked in \cite[after Problem~1.1]{GMP}.
+
+\begin{theorem}\label{main}
+Every convex body $K\subset\RR^3$ satisfies $m(K)\le\frac{25}{4}\,|K|$.
+Consequently
+\[
+        \frac92\ \le\ v_*\ \le\ \frac{25}{4}=6.25 .
+\]
+\end{theorem}
+
+The proof is computer-assisted. Sections~\ref{setting}--\ref{boxes}
+are ordinary mathematics and reduce the theorem to a finite list of
+strict inequalities, one list for each cell of a subdivision. Section~\ref{computation}
+describes the program that generates and checks these lists with
+rigorous one-sided floating-point bounds. The lower endpoint is the
+classical value for the cube and is not touched here.
+
+\paragraph{Earlier bounds.} The supplied manuscripts give, in order,
+the upper endpoints $7.6299$ \cite{CF}, $20/3$ \cite{GP}, $72/11$ \cite{WC},
+$162/25$ \cite{MV}, $300/47$ \cite{MS} and $450/71$ \cite{SE}. In terms of
+the quantity $r$ of \eqref{norm} below, for which $m(K)/|K|=27/r$, these
+are the lower bounds $r\ge 3.539,\ 4.05,\ 4.125,\ 4.1\overline6,\ 4.23,\ 4.26$.
+Theorem~\ref{main} is $r\ge 108/25=4.32$. The width of the interval for
+$v_*$ decreases from $1.838$ to $1.75$.
+
+\paragraph{What is taken from the manuscripts.} The whole of
+Section~\ref{setting}: the normalization by the facet centroids, the choice of
+four points by the product of gaps and the resulting tree inequality
+\cite{GP}, the bound of six support values by a mixed volume \cite{GP,WC},
+and the observation that a positive combination of the three arcs at a point
+is the tangent normal there \cite{GP,WC}. We repeat the statements, and the
+short proofs, in our notation.
+
+\paragraph{What is new.}
+\begin{itemize}\itemsep1pt
+\item \emph{Fractional groupings and tangent-weighted stars}
+(Section~\ref{newineq}). The six arc vectors may be distributed among four
+normals in any fractional way. If the fourth normal is a weighted star
+$\sum_t\rho_tW_{mt}$ it still contains a multiple of the tangent normal
+at $q_m$, and the support excesses on the three star arcs are recovered
+with coefficients $\min_u\rho_uL_{mt}/L_{mu}$
+(Proposition~\ref{wstar}). For $\rho=(1,1,1)$ this is the weighted corner
+inequality of \cite{WC}; for smaller weights the determinant is different,
+and it is larger exactly in the unbalanced configurations in which the
+coefficients of \cite{WC} are small.
+\item \emph{Two elementary constraints} (Lemma~\ref{elem}): $H\ge S$ and
+the column-maximum inequality $\sum_j\max_iG_{ij}\le3+S$.
+\item \emph{A linear-programming formulation} (Lemma~\ref{dual}). The
+manuscripts average the four corner inequalities with prescribed weights and
+need a uniform lower bound for the resulting coefficient on each edge.
+We allow arbitrary nonnegative multipliers on arbitrarily many inequalities
+and let them depend on the cell.
+\item \emph{A vertex principle} (Section~\ref{boxes}). After the scale
+$S$ is separated, all determinants are multi-affine in the rows of the
+normalized gap matrix, so their cube roots are concave in each row. With
+concave minorants for the star coefficients and tangent planes for the
+convex tree sum, a dual certificate holds on a whole cell as soon as it
+holds at its $81$ vertex tuples and at the ends of the interval of scales.
+\end{itemize}
+
+\paragraph{Status.} The geometric statements are proved in the text. The
+finite part is checked by one C++ program, included with this report. It
+uses double precision with explicit outward rounding and explicit forward
+error bounds, not exact rational arithmetic. A sample of its certificates
+was replayed exactly by an independent program (Section~\ref{computation}),
+but there is no second implementation of the whole traversal. Section~\ref{limits} lists numerical
+observations that are \emph{not} part of the proof.
+
+\section{The setting}\label{setting}
+\subsection{Normalization}
+Let $S_0$ be a tetrahedron of minimum volume containing $K$; it exists by
+compactness. Its four facet centroids $v_0,\dots,v_3$ belong to $K$
+\cite{Klee}; a short proof is in \cite[Section~3.1]{MV}. Let $P=\conv\{v_i\}$. Then
+$P\subseteq K$, $S_0$ is the image of $P$ under a homothety of ratio $-3$, and
+\begin{equation}\label{norm}
+  m(K)=27|P|,\qquad r:=\frac{|K|}{|P|},\qquad \frac{m(K)}{|K|}=\frac{27}{r}.
+\end{equation}
+Let $z_0,\dots,z_3$ be the barycentric coordinates of $P$ and
+$n_i=-\mathrm dz_i$ their negative linear parts, regarded as vectors; thus
+$\sum_in_i=0$ and $n_i\cdot x=z_i(0)-z_i(x)$. Since the facet of $S_0$
+through $v_j$ is $\{z_j=1\}$,
+\begin{equation}\label{cap}
+        z_j\le1\ \text{ on }K\qquad(j=0,\dots,3).
+\end{equation}
+For vectors $w=\sum_ia_in_i$ we use the determinant $\dn$ of the coordinates
+in a basis consisting of three of the $n_i$; its absolute value does not
+depend on the basis. If $w_1+\dots+w_4=0$, the tetrahedron
+$\{x: w_k\cdot x\le h_K(w_k)\}$ contains $K$ and has volume
+$\bigl(\sum_kh_K(w_k)\bigr)^3|P|/|\dn(w_1,w_2,w_3)|$, so minimality of
+$S_0$ gives \cite[Section~3.1]{MV}
+\begin{equation}\label{minimal}
+  \sum_{k=1}^4h_K(w_k)\ \ge\ 3\,|\dn(w_1,w_2,w_3)|^{1/3}
+  \qquad\text{whenever } w_1+w_2+w_3+w_4=0 .
+\end{equation}
+(For dependent $w_1,w_2,w_3$ the left side is nonnegative by subadditivity.)
+
+\subsection{Four points and twelve gaps}
+For $q_0,\dots,q_3\in K$ let
+\[
+   G_{ij}=z_j(q_i)-z_j(q_j)\quad(i\ne j),\qquad G_{ii}=0 .
+\]
+Every row of $G$ has the same sum $S=1-\sum_jz_j(q_j)$. Following
+\cite{GP}, choose the $q_i$ so as to maximize $\prod_{i\ne j}G_{ij}$ subject
+to $G_{ij}\ge0$. At the maximum all twelve gaps are positive (the facet
+centroids of $P$ give gaps $1/3$). Moving $q_i$ towards an arbitrary point
+of $K$ and differentiating the logarithm of the product shows that the
+linear form
+\begin{equation}\label{nu}
+   \nu_i=b_in_i-\sum_{j\ne i}\frac{n_j}{G_{ij}},\qquad b_i=\sum_{j\ne i}\frac1{G_{ji}},
+   \qquad\text{satisfies}\quad h_K(\nu_i)=\nu_i\cdot q_i .
+\end{equation}
+The four forms $\nu_i$ sum to zero, and \eqref{minimal} applied to them is
+the \emph{tree inequality} of \cite{GP} (see \cite[Section~3.2]{MV}):
+\begin{equation}\label{treeineq}
+   \tree(G):=\sum_{\tau}\ \prod_{(i,j)\in\tau}\frac1{G_{ij}}\ \le\ 64 ,
+\end{equation}
+where $\tau$ runs over the $64$ spanning trees of $\{0,1,2,3\}$ with a root,
+and $(i,j)\in\tau$ means that $i$ is the parent of $j$. Each ordered pair
+occurs in $16$ trees, so by the inequality of arithmetic and geometric means
+$\tree(G)\ge 64g^{-3}$ with $g=(\prod G_{ij})^{1/12}$. Hence $g\ge1$ and,
+since $4S=\sum_{i\ne j}G_{ij}\ge12g$,
+\begin{equation}\label{S3}
+        S\ge3 .
+\end{equation}
+
+\subsection{Six arcs}
+For $i\ne j$ put $W_{ij}=G_{ij}n_i+G_{ji}n_j=W_{ji}$. We index the six
+unordered pairs by $e$ and call the $W_e$ \emph{arcs}. The equal row sums
+give $\sum_eW_e=S\sum_in_i=0$. Let
+\[
+      H=\sum_{e}h_K(W_e),\qquad
+      \sigma_e=h_K(W_e)-W_e\cdot q_i\ \ge0\quad(e=\{i,j\}).
+\]
+The value $W_{ij}\cdot q_i=W_{ij}\cdot q_j$ is the same at both ends, and
+summation gives \cite[Section~3.4]{MV}
+\begin{equation}\label{F}
+   H=F+\sum_e\sigma_e,\qquad F=S^2-\sum_{i<j}G_{ij}G_{ji}.
+\end{equation}
+The link with the volume is \cite[Section~3.3]{MV}: with $Q=\conv\{q_i\}$,
+\begin{equation}\label{Hr}
+      H\ \le\ \frac{V(K,P,Q)}{|P|}\ \le\ r ,
+\end{equation}
+because the mixed area measure of $P$ and $Q$ is carried by the six normal
+arcs of the edges of $P$ and its vector integral over the arc $\{i,j\}$ is
+$3|P|W_{ij}$; the second inequality is monotonicity of mixed volumes.
+
+Finally, with $J_i=\sum_{j\ne i}G_{ij}/G_{ji}$ one has $J_i>1$ (because
+$G_{ji}<S=\sum_jG_{ij}$) and, using $\sum n_j=0$ \cite[Section~3.4]{MV},
+\begin{equation}\label{L}
+   (J_i-1)\,\nu_i=\sum_{j\ne i}L_{ij}W_{ij},\qquad
+   L_{ij}=\frac{2b_i-(J_i-1)/G_{ij}}{G_{ji}}=\frac{N_{ij}}{G_{ij}G_{ji}},
+\end{equation}
+where
+\begin{equation}\label{N}
+   N_{it}=1+\frac{G_{it}}{G_{ti}}+\sum_{a\ne i,t}\frac{2G_{it}-G_{ia}}{G_{ai}} .
+\end{equation}
+
+\section{New inequalities}\label{newineq}
+\subsection{Fractional groupings}
+A \emph{grouping} is a $6\times4$ matrix $\Theta=(\Theta_{e,k})$ with
+nonnegative entries and all row sums equal to one. It defines four vectors
+$V_k=\sum_e\Theta_{e,k}W_e$ with $V_1+\dots+V_4=\sum_eW_e=0$, and we write
+\[
+     T_\Theta(G)=|\dn(V_1,V_2,V_3)| .
+\]
+\begin{lemma}\label{group}
+For every grouping, $3\,T_\Theta(G)^{1/3}\le H$.
+\end{lemma}
+\begin{proof}
+By subadditivity $h_K(V_k)\le\sum_e\Theta_{e,k}h_K(W_e)$. Sum over $k$ and
+apply \eqref{minimal}.
+\end{proof}
+The corner determinants $T_m=G_{jk}G_{kl}G_{lj}+G_{jl}G_{lk}G_{kj}$ of
+\cite{GP,WC} belong to the grouping that keeps the three arcs of the
+triangle $\{j,k,l\}$ separate and joins the three arcs at $m$. There are $65$
+groupings with entries in $\{0,1\}$ and four nonempty groups.
+
+\subsection{Tangent-weighted stars}
+Fix a vertex $m$, weights $\rho=(\rho_t)_{t\ne m}\in[0,1]^3$ and a map
+$\pi$ from the three arcs at $m$ to the three arcs of the opposite
+triangle. Let $\Theta=\Theta(m,\rho,\pi)$ be the grouping in which each
+triangle arc forms the core of its own group, the arc $\{m,t\}$ gives the
+fraction $\rho_t$ to the fourth group and the remainder $1-\rho_t$ to the
+group of $\pi(\{m,t\})$. Thus $V_4=\sum_{t\ne m}\rho_tW_{mt}$.
+
+\begin{prop}[Tangent-weighted star]\label{wstar}
+Suppose $L_{mt}>0$ for the three $t\ne m$. Then
+\begin{equation}\label{wstarineq}
+   3\,T_{\Theta(m,\rho,\pi)}(G)^{1/3}+\sum_{t\ne m}\varsigma_t\,\sigma_{mt}\ \le\ H,
+   \qquad \varsigma_t=\min_{u\ne m}\ \rho_u\,\frac{L_{mt}}{L_{mu}}\in[0,\rho_t].
+\end{equation}
+\end{prop}
+\begin{proof}
+Put $\ell_t=L_{mt}/(J_m-1)$, so that $\nu_m=\sum_t\ell_tW_{mt}$ by \eqref{L},
+and $\theta=\min_u\rho_u/\ell_u$. Then
+\[
+   V_4=\theta\,\nu_m+\sum_t(\rho_t-\theta\ell_t)W_{mt},
+\]
+and all coefficients are nonnegative. By \eqref{nu}, subadditivity, and
+$h_K(W_{mt})=W_{mt}\cdot q_m+\sigma_{mt}$,
+\[
+   h_K(V_4)\le\theta\,\nu_m\cdot q_m+\sum_t(\rho_t-\theta\ell_t)(W_{mt}\cdot q_m+\sigma_{mt})
+     =\sum_t\rho_t\,h_K(W_{mt})-\sum_t\theta\ell_t\,\sigma_{mt}.
+\]
+For $k\le3$ use $h_K(V_k)\le\sum_e\Theta_{e,k}h_K(W_e)$. Adding the four
+bounds, the coefficient of each $h_K(W_e)$ is one, and \eqref{minimal} gives
+\eqref{wstarineq} with $\varsigma_t=\theta\ell_t$.
+\end{proof}
+For $\rho=(1,1,1)$ the determinant is $T_m$ and $\varsigma_t=L_{mt}/\max_uL_{mu}$:
+this is the weighted corner inequality of \cite{WC} (see \cite[Section~3.4]{MV}). In general the four normals of
+Proposition~\ref{wstar} are different from those of the corner, and the
+choice $\rho_t=L_{mt}/\max_uL_{mu}$ makes the fourth normal an exact
+multiple of $\nu_m$ while the coefficients $\varsigma_t$ stay the same.
+
+\subsection{Two elementary constraints}
+\begin{lemma}\label{elem}
+$H\ge S$, and $\ \sum_{j}\max_{i\ne j}G_{ij}\ \le\ 3+S$.
+\end{lemma}
+\begin{proof}
+For $k\notin\{i,j\}$ the vertex $v_k\in K$ gives
+$h_K(W_{ij})\ge W_{ij}\cdot v_k=G_{ij}z_i(0)+G_{ji}z_j(0)$. Summing over the
+six pairs gives $H\ge\sum_iz_i(0)\sum_{j\ne i}G_{ij}=S$. By \eqref{cap},
+$G_{ij}\le1-z_j(q_j)$ for all $i$; sum over $j$ and use
+$\sum_jz_j(q_j)=1-S$.
+\end{proof}
+
+\section{A linear program and its dual}\label{lp}
+Assume, for a contradiction, that $r<R$ where $R=108/25$. By \eqref{Hr},
+\eqref{S3} and Lemma~\ref{elem},
+\begin{equation}\label{range}
+     3\le S\le H<R .
+\end{equation}
+Call a \emph{member} any valid inequality of the form
+\begin{equation}\label{member}
+    D_c(G)+\sum_e\varsigma_{c,e}(G)\,\sigma_e\ \le\ H ,\qquad 0\le \varsigma_{c,e}\le1 .
+\end{equation}
+Lemma~\ref{group} gives members with $\varsigma\equiv0$ and Proposition~\ref{wstar}
+gives members with three nonzero coefficients.
+
+\begin{lemma}[Dual certificate]\label{dual}
+Let finitely many members \eqref{member} hold, let $y_c\ge0$ be numbers, not
+all zero, and put $\kappa_e=\sum_cy_c\varsigma_{c,e}$. If $F<R$ and
+\begin{equation}\label{psi}
+   \Psi_e:=\sum_cy_c\,(D_c-R)+\kappa_e\,(R-F)\ >\ 0\qquad\text{for all six }e,
+\end{equation}
+then $H>R$.
+\end{lemma}
+\begin{proof}
+Let $Y=\sum y_c$ and $\kappa=\min_e\kappa_e\le Y$. Multiplying the members by
+$y_c$, adding, and using $\sigma_e\ge0$ and \eqref{F},
+\[
+    YH\ \ge\ \sum_cy_cD_c+\kappa\sum_e\sigma_e=\sum_cy_cD_c+\kappa(H-F).
+\]
+Hence $(Y-\kappa)H\ge\sum y_cD_c-\kappa F>(Y-\kappa)R$ by \eqref{psi}.
+If $Y=\kappa$ this is absurd, so $Y>\kappa$ and $H>R$.
+\end{proof}
+If $F\ge R$ then $H\ge F\ge R$ directly. So Theorem~\ref{main} follows once
+we show: \emph{every positive matrix $G$ with zero diagonal, equal row sums
+$S\in[3,R]$, $\tree(G)\le64$ and $\sum_j\max_iG_{ij}\le3+S$ either has
+$F\ge R$ or admits multipliers as in Lemma~\ref{dual}.} This statement no
+longer mentions $K$.
+
+\subsection{Shape and scale}
+Write $G=S\,\Pi$. The rows of $\Pi$ lie in the open triangle
+$\Delta=\{x\in\RR^3_{>0}:x_1+x_2+x_3=1\}$, so $\Pi\in\Delta^4$, a set of dimension eight. Then
+\begin{equation}\label{scale}
+\begin{gathered}
+  3T_\Theta(G)^{1/3}=S\,d_\Theta(\Pi),\quad d_\Theta=3T_\Theta(\Pi)^{1/3},\qquad
+  F=S^2f(\Pi),\quad f=1-\sum_{i<j}\Pi_{ij}\Pi_{ji},\\
+  \tree(G)\le64\iff\tree(\Pi)\le64S^3,\qquad
+  \sum_j\max_i\Pi_{ij}\le1+3/S ,
+\end{gathered}
+\end{equation}
+and the ratios $L_{mt}/L_{mu}$ depend on $\Pi$ only. The whole system is
+invariant under simultaneous permutations of the four indices. We may
+therefore assume
+\begin{equation}\label{canon}
+   \Pi_{01}=\max_{i\ne j}\Pi_{ij},\qquad \Pi_{02}\ge\Pi_{03}.
+\end{equation}
+
+\section{Certificates on a cell}\label{boxes}
+A \emph{cell} is a product $B=\Delta_0\times\dots\times\Delta_3$ of four
+closed triangles $\Delta_i\subseteq\overline\Delta$ together with an interval
+$[S_a,S_b]$. Its $81$ \emph{vertex tuples} are the matrices whose $i$th row
+is a vertex of $\Delta_i$. A function on $B$ is \emph{row-concave} if it is
+concave in each row when the other three are fixed; such a function attains
+its minimum over $B$ at a vertex tuple.
+
+\begin{lemma}\label{facts}
+\textup{(a)} For a fixed grouping, the signed determinant
+$\dn(V_1,V_2,V_3)$ is affine in each row of $\Pi$. If it is positive at the
+$81$ vertex tuples it is positive on $B$, and $d_\Theta$ is row-concave on $B$.\\
+\textup{(b)} $f$ is affine in each row.\\
+\textup{(c)} $\tree$ is convex on the set of positive matrices. Hence for every
+positive $X$ the affine function
+$\Lambda_X(\Pi)=\tree(X)+\langle\nabla\tree(X),\Pi-X\rangle$ satisfies
+$\Lambda_X\le\tree$.
+\end{lemma}
+\begin{proof}
+(a) The coefficient of $n_i$ in $V_k$ is $\sum_j\Theta_{\{i,j\},k}\Pi_{ij}$,
+which involves the $i$th row only, and $\dn(V_1,V_2,V_3)$ is, up to sign, the
+determinant of the $4\times4$ matrix formed by these coefficients and a row
+of ones. A determinant is linear in each column. The cube root of a positive
+affine function is concave. (b) is clear. (c) Each term is a product of three
+reciprocals of distinct entries, and $(x,y,z)\mapsto(xyz)^{-1}$ is convex on
+the positive octant.
+\end{proof}
+
+\subsection{Concave minorants of the star coefficients}
+Fix $m$ and write $r_a=\Pi_{m a}$, $c_a=\Pi_{a m}$ for the three $a\ne m$.
+By \eqref{L} and \eqref{N},
+\begin{equation}\label{q}
+   q_{tu}:=\frac{L_{mt}}{L_{mu}}=\frac{c_u\,r_u\,N_t}{c_t\,r_t\,N_u},\qquad
+   N_t=1+\frac{r_t}{c_t}+\sum_{a\ne t}\frac{2r_t-r_a}{c_a}.
+\end{equation}
+Let $\Pi^0\in B$ (we take the centroids of the triangles), $\delta=\Pi-\Pi^0$,
+and let underlined letters denote lower bounds over the bounding box of $B$.
+Assume $\underline N_t>0$ for the three $t$; then all $L_{mt}$ are positive on $B$.
+
+\begin{lemma}\label{minorant}
+Let $\gamma=\nabla\log q_{tu}(\Pi^0)$, and for the six variables
+$x_k\in\{r_a,c_a\}$ let $\Gamma_k\ge|\partial N_t/\partial x_k|$ on the box. Then on $B$
+\[
+   q_{tu}(\Pi)\ \ge\ q_{tu}(\Pi^0)\,\bigl(1+\gamma\cdot\delta-\omega(\delta)\bigr),
+   \qquad
+   \omega(\delta)=\frac12\Bigl[\sum_k\kappa_k\delta_k^2
+       +\frac{\bigl(\sum_k\Gamma_k|\delta_k|\bigr)^2}{\underline N_t^{\,2}}\Bigr],
+\]
+where the constants $\kappa_k\ge0$ are
+\begin{align*}
+ \kappa_{c_a}&=\frac{2\max(-\underline{\chi}_{t,a},0)}{\underline c_a^{\,3}\,\underline N_t}
+              +\frac{2\max(\overline{\chi}_{u,a},0)}{\underline c_a^{\,3}\,\underline N_u}
+              +\frac{\mu_{t,a}}{\underline c_a^{\,2}\,\underline N_t}+\frac{\mu_{u,a}}{\underline c_a^{\,2}\,\underline N_u}
+              +\frac{[a=u]}{\underline c_u^{\,2}},\\
+ \kappa_{r_a}&=\frac{\eta_{t,a}}{\underline N_t}+\frac{\eta_{u,a}}{\underline N_u}+\frac{[a=u]}{\underline r_u^{\,2}} .
+\end{align*}
+Here $\chi_{t,t}=r_t$ and $\chi_{t,a}=2r_t-r_a$ are the numerators in
+\eqref{q} with bounds over the box, $\mu_{t,t}=1$, $\mu_{t,a}=3$ for $a\ne t$,
+$\eta_{t,t}=\underline c_t^{-2}+2\sum_{a\ne t}\underline c_a^{-2}$ and
+$\eta_{t,a}=\underline c_a^{-2}$ for $a\ne t$.
+The right-hand side is a concave function of $\Pi$.
+\end{lemma}
+\begin{proof}
+$\log q_{tu}=\log c_u-\log c_t+\log r_u-\log r_t+\log N_t-\log N_u$. Taylor's
+formula with remainder gives $\log q_{tu}(\Pi)=\log q_{tu}(\Pi^0)+\gamma\cdot\delta
++\frac12\delta^{\mathsf T}\mathcal H\delta$ with the Hessian $\mathcal H$ at a
+point of the segment. The terms $-\log c_t$ and $-\log r_t$ are convex. The
+Hessians of $\log c_u$ and $\log r_u$ contribute at least
+$-\delta_{c_u}^2/\underline c_u^2-\delta_{r_u}^2/\underline r_u^2$. Next,
+$\delta^{\mathsf T}\nabla^2(\log N_t)\delta=\delta^{\mathsf T}\nabla^2N_t\,\delta/N_t-(\nabla N_t\cdot\delta)^2/N_t^2$
+and $-\delta^{\mathsf T}\nabla^2(\log N_u)\delta\ge-\delta^{\mathsf T}\nabla^2N_u\,\delta/N_u$.
+The nonzero second derivatives of $N_t$ are
+$\partial^2_{c_a}N_t=2\chi_{t,a}/c_a^3$, $\partial_{r_t}\partial_{c_t}N_t=-1/c_t^2$,
+$\partial_{r_t}\partial_{c_a}N_t=-2/c_a^2$ and $\partial_{r_a}\partial_{c_a}N_t=1/c_a^2$
+for $a\ne t$. Bounding each mixed product by
+$2|\delta_x\delta_y|\le\delta_x^2+\delta_y^2$ gives the stated constants.
+Finally $\mathrm e^x\ge1+x$. The function $\omega$ is convex, being a sum of
+squares and of the square of a nonnegative convex function.
+\end{proof}
+Consequently, for a tangent-weighted star $c=(m,\rho,\pi)$ the function
+\begin{equation}\label{stilde}
+   \tilde\varsigma_{c,t}(\Pi)=\min\Bigl(\rho_t,\ \min_{u\ne t}\ \rho_u\,q^{-}_{tu}(\Pi)\Bigr),
+\end{equation}
+with $q^-_{tu}$ the minorant of Lemma~\ref{minorant}, is concave and satisfies
+$\tilde\varsigma_{c,t}\le\varsigma_{c,t}$ on $B$.
+
+\subsection{The certificate}
+Let $f_{\max}$ be an upper bound for $f$ at the vertex tuples and suppose
+$f>0$ there. Choose $S^*\in[S_a,S_b]$ such that $S^{*2}f_{\max}\le R$ if
+$S^*>S_a$ (the program takes the largest value it can compute). On
+$[S_a,S^*]$, when $S^*>S_a$, put $\alpha(S)=R-S^2f_{\max}\ge0$; on
+$[S^*,S_b]$ put $\alpha(S)=0$. At $S=S^*$ either value may be used.
+\begin{prop}[Vertex principle]\label{vertex}
+Let members $c$ be given, each either a grouping whose signed determinant is
+positive at the vertex tuples, or a tangent-weighted star with the same
+property and with $\underline N_t>0$. Let $y_c\ge0$ (not all zero),
+$\lambda_1,\lambda_2\ge0$, positive matrices $X_1,X_2$, and numbers $b_e$ with
+\[
+   0\le b_e\le\min_{\text{vertex tuples}}\tilde\beta_e,\qquad
+   \tilde\beta_e(\Pi)=\sum_cy_c\,\tilde\varsigma_{c,e}(\Pi).
+\]
+Define, for each edge $e$,
+\begin{multline}\label{Gamma}
+ \Gamma_e(\Pi,S)=\sum_cy_c\bigl(S\,d_c(\Pi)-R\bigr)
+     +\alpha(S)\bigl(\tilde\beta_e(\Pi)-b_e\bigr)+b_e\bigl(R-S^2f(\Pi)\bigr)\\
+     +\sum_{k=1,2}\lambda_k\bigl(\Lambda_{X_k}(\Pi)-64S^3\bigr).
+\end{multline}
+Suppose that for all six $e$ and all $81$ vertex tuples, $\Gamma_e>0$ for
+$S\in\{S_a,S^*\}$ with the first branch of $\alpha$ \textup(when
+$S_a<S^*$\textup) and for $S\in\{S^*,S_b\}$ with $\alpha=0$ \textup(when
+$S^*<S_b$\textup). Then no pair
+$(\Pi,S)\in B\times[S_a,S_b]$ with $\tree(\Pi)\le64S^3$ has $H<R$.
+\end{prop}
+\begin{proof}
+For fixed $S$ the function $\Gamma_e(\cdot,S)$ is row-concave: $d_c$ is
+row-concave by Lemma~\ref{facts}(a), $\tilde\beta_e$ is concave and
+$\alpha\ge0$, $f$ is affine in each row and $\Lambda_{X_k}$ is affine. So its
+minimum over $B$ is attained at a vertex tuple. At a vertex tuple, on each
+of the two intervals of $S$, the function is concave in $S$: the coefficient
+of $S^2$ is $-f_{\max}(\tilde\beta_e-b_e)-b_ef\le0$ or $-b_ef\le0$, and
+$-64\lambda_kS^3$ is concave. Hence $\Gamma_e>0$ on $B\times[S_a,S_b]$.
+
+Now let $(\Pi,S)$ be as in the statement, with $F<R$. Put $a=R-F>0$ and
+$\kappa_e=\sum y_c\varsigma_{c,e}\ge\tilde\beta_e(\Pi)\ge b_e$. Since
+$f\le f_{\max}$ on $B$ we have $a\ge\alpha(S)\ge0$, so
+$(a-\alpha)(\kappa_e-b_e)\ge0$, that is
+$a\kappa_e\ge\alpha(\kappa_e-b_e)+b_ea\ge\alpha(\tilde\beta_e-b_e)+b_e(R-S^2f)$.
+By Lemma~\ref{facts}(c) the last sum in \eqref{Gamma} is nonpositive.
+Therefore $\Psi_e\ge\Gamma_e>0$ in \eqref{psi}, and Lemma~\ref{dual}
+gives $H>R$. If $F\ge R$ then $H\ge R$ anyway.
+\end{proof}
+
+\subsection{Exclusions without excesses}
+The following tests shrink $[S_a,S_b]$ for a given cell or close it.
+All are consequences of \eqref{range}--\eqref{scale}.
+\begin{enumerate}\itemsep1pt
+\item[(E1)] \emph{Symmetry.} A cell containing no matrix with \eqref{canon} is discarded.
+\item[(E2)] \emph{Column maximum.} If $\Sigma=\sum_j\max_i\underline\Pi_{ij}>1$ then $S\le3/(\Sigma-1)$.
+\item[(E3)] \emph{Tree.} $64S^3\ge\tree(\Pi)\ge\tree(\overline\Pi)$ (entrywise upper bounds), and
+$64S^3\ge\min_B\Lambda_X$ for any positive $X$; the minimum is attained at a vertex tuple.
+\item[(E4)] \emph{Endpoint value.} If $f\ge f_{\min}>0$ at the vertex tuples, then $S\ge\sqrt{R/f_{\min}}$ implies $H\ge F\ge R$.
+\item[(E5)] \emph{One grouping.} If the signed determinant of a grouping is at least
+$\tau>0$ at the vertex tuples then $S\ge R/(3\tau^{1/3})$ implies $H\ge R$.
+\item[(E6)] \emph{One grouping with the tree inequality.} If
+$S\,d_\Theta(\Pi)-R+\lambda(\Lambda_X(\Pi)-64S^3)>0$ at the vertex tuples for
+$S\in\{S_a,S_b\}$ and some $\lambda\ge0$, the cell is closed. This is
+Proposition~\ref{vertex} with one member and no excess terms.
+\end{enumerate}
+
+\section{The computation}\label{computation}
+\subsection{Algorithm}
+The program \texttt{tv.cpp} performs a depth-first subdivision starting from
+$\overline\Delta^4\times[3,R]$. For each cell it applies (E1)--(E6), in
+(E5) with the four corner groupings, and in (E6) with these, the two best
+$0/1$ groupings and the four groupings $\Theta(m,\rho,\pi)$ with weights and
+patterns chosen at the centre (used through Lemma~\ref{group}, so that no
+sign condition on $L$ is needed). If the interval of scales becomes empty the cell is closed. Otherwise,
+for cells whose bounding box has side at most $0.16$, it looks for a
+certificate as in Proposition~\ref{vertex}. The members offered are the four
+corners with their coefficients \eqref{stilde} for $\rho=(1,1,1)$, one
+tangent-weighted star per vertex, and the best $0/1$ grouping. The numbers
+$y,\lambda,b$ are proposed by a small floating-point linear program (a matrix
+game solved by the simplex method with row generation), with $X_1$ a point
+found by a few Frank--Wolfe steps on the tree sum and $X_2$ the centre.
+The proposal is then \emph{checked} as described below; if the check fails or
+no proposal is found, the cell is bisected: the longest edge of the four
+triangles is halved, or the interval of scales when it is much longer. The
+interval of scales of a cell is inherited by its children.
+
+Nothing in the proof depends on how the proposals are found. The program
+prints \texttt{PASS} only if every cell has been closed by (E1)--(E6) or by
+a checked certificate.
+
+\subsection{Arithmetic}
+Vertices of the triangles are dyadic rationals with denominator at most
+$2^{46}$ and are exact in double precision. Every quantity that enters a
+decision is a one-sided bound, obtained in one of two ways.
+\begin{itemize}\itemsep1pt
+\item \emph{Intervals} with outward rounding: after each operation the lower
+end is decreased and the upper end increased by $1.2\cdot10^{-16}$ times its
+modulus plus $10^{-300}$, which exceeds the rounding error of IEEE arithmetic
+in round-to-nearest. This is used for $q_{tu}(\Pi^0)$, $\gamma$, and all
+constants of Lemma~\ref{minorant}.
+\item \emph{Forward error bounds.} Determinants of groupings are evaluated in
+double precision from numbers in $[0,1]$ by fewer than $50$ operations; the
+absolute error is below $10^{-13}$ and we subtract $10^{-12}$. The function
+$f$ is treated in the same way with $10^{-13}$. The tree sum and its gradient
+are sums of positive terms, with relative error below $10^{-13}$; values of
+$\Lambda_X$ at vertex tuples are lowered by $10^{-12}$ times the sum of the
+moduli of their terms. Cube roots are lower bounds $c$ verified by
+$c^3(1+10^{-15})\le x$ in floating point. The final value of each
+$\Gamma_e$ is accepted only if it exceeds $10^{-9}$ times the sum of the
+moduli of its terms.
+\end{itemize}
+The target is rounded up to a double $R\ge108/25$. The compiler option
+\texttt{-ffp-contract=off} is used so that no operations are fused.
+
+\subsection{Run}
+The subdivision was split into $64$ parts below depth $24$ and run on two
+cores. Table~\ref{stats} gives the totals. (Cells above the cut are processed
+by every part; they are counted once in the table.)
+\begin{table}[ht]\centering\small
+\caption{The verification for $R=108/25$.}\label{stats}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Cells visited&\StatNodes\\
+Cells bisected&\StatSplits\\
+Maximum depth&\StatDepth\\
+\midrule
+Closed by a checked certificate (Proposition~\ref{vertex})&\StatDual\\
+Closed by one grouping, (E5)--(E6) with corners&\StatCorner\\
+Closed by one grouping, (E6) with other groupings and stars&\StatGroup\\
+Closed by the tree inequality (E3)&\StatTree\\
+Closed by the column maximum (E2)&\StatCol\\
+Closed by the endpoint value (E4)&\StatF\\
+Discarded by symmetry (E1)&\StatSym\\
+\midrule
+Certificate searches&\StatLP\\
+\quad proposals rejected by the check&\StatVerFail\\
+Total time (core-seconds)&\StatTime\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Suppose $r<108/25\le R$. The matrix $G$ of Section~\ref{setting}, written as
+$S\Pi$ and relabelled so that \eqref{canon} holds, lies in a terminal cell of
+the subdivision with $S\in[3,R]$ by \eqref{range}, and satisfies
+\eqref{treeineq} and Lemma~\ref{elem}. For every terminal cell one of
+(E1)--(E6) or Proposition~\ref{vertex} shows that such a matrix has
+$H\ge R$ or cannot exist. This contradicts $H\le r<R$ from \eqref{Hr}. Hence
+$r\ge108/25$ and $m(K)/|K|=27/r\le25/4$ by \eqref{norm}.
+\end{proof}
+
+\subsection{What was checked, and how}
+The run reported in Table~\ref{stats} is the proof. In addition:
+\begin{itemize}\itemsep1pt
+\item The logs of all $64$ parts end with \texttt{PASS}; every part ran to
+completion, and none reached the depth limit or the resolution limit.
+\item \emph{Exact replay of a sample.} A variant of the program with logging
+(\texttt{tv\_log.cpp}, identical except for the output) wrote every eleventh
+or every thirty-seventh certificate found in three slices of the subdivision,
+$361$ certificates in all. A separate Python program (\texttt{replay.py})
+recomputes, from the logged cell, members and multipliers only, all
+hypotheses of Proposition~\ref{vertex} with exact rational arithmetic,
+including the constants of Lemma~\ref{minorant}; cube roots are replaced by
+rational lower bounds. All $361$ replays succeed; the smallest value of
+$\Gamma_e$ is $1.8\cdot10^{-5}$.
+\item The node routine was compared, for the target $4.3$, at three test
+matrices (the uniform one, the matrix of Section~\ref{limits} and a third one)
+with a separate floating-point prototype that evaluates the coefficients
+$\varsigma$ exactly at the vertex tuples; the cell sizes at which certificates
+are found agree up to one bisection level, the rigorous version being the
+more conservative one.
+\item Independently of the subdivision, the minimum of the linear program
+over admissible matrices was searched for numerically (Section~\ref{limits});
+no matrix with value below $4.374$ was found.
+\end{itemize}
+What was \emph{not} done: the traversal itself, that is the coverage of the
+domain and the cells closed by (E1)--(E6), is checked by \texttt{tv.cpp}
+alone; certificates outside the sample were not replayed exactly; and the
+certificates are not stored (the program is deterministic and regenerates
+them).
+
+\section{Limits of the inequality system}\label{limits}
+The following is numerical and is not used in the proof. For a given
+admissible $G$ the best conclusion obtainable from the corners of \cite{WC},
+the $65$ integral groupings, and the tangent-weighted stars with
+$\rho_t=L_{mt}/\max_uL_{mu}$ is the value of a linear program in
+$\sigma\ge0$. Minimizing this value over admissible matrices by a multistart
+simplex search gave the minimum $4.3744$, attained (up to symmetry) near
+\[
+G^*\approx\begin{pmatrix}
+0&1.273&0.961&0.846\\
+1.273&0&0.846&0.961\\
+0.851&0.961&0&1.267\\
+0.961&0.851&1.267&0
+\end{pmatrix},\qquad S\approx3.079,\quad F\approx2.995,
+\]
+with excess about $0.69$ on two opposite edges. Without the tangent-weighted
+stars the same search gives about $4.28$. For the uniform matrix the value is
+$2\sqrt[3]{54}-3\approx4.560$, as noted in \cite[Section~8]{MS}; the worst
+matrices are not uniform. Thus $108/25$ is within $1.3\%$ of what this system
+can give, and $r\ge6$ (the value for the cube) needs further inequalities.
+
+\begin{remark}
+The manuscripts \cite{MS,SE} replace the centroid tetrahedron by an inscribed
+tetrahedron of maximum volume, of volume $M^3|P|$, and obtain $|\det G|\le SM^3$
+and $H\le r/M$. All inequalities of Sections~\ref{setting}--\ref{lp} except
+the column-maximum inequality have the same form in that frame. At $G^*$ one
+has $|\det G^*|/S\approx0.88<1$, so the determinant bound does not exclude it.
+We therefore stayed with the centroid frame.
+\end{remark}
+
+\subsection*{Reproduction}
+\begin{verbatim}
+g++ -O2 -ffp-contract=off -o tv tv.cpp
+./tv 108 25 64 p        # for p = 0,...,63; each must print PASS
+python3 replay.py sample/certs*.txt
+\end{verbatim}
+The directory \texttt{run/} contains the $64$ logs of the reference run and
+the script \texttt{drive.sh} that produced them; \texttt{sample/} contains the
+logged certificates used for the replay. On the two cores used here a part
+took between \StatMinPart\ and \StatMaxPart\ seconds.
+
+\begin{thebibliography}{9}\small
+\bibitem{GMP} D.~Galicer, M.~Merzbacher and D.~Pinasco, \emph{The minimal
+volume of simplices containing a convex body}, J. Geom. Anal. \textbf{29}
+(2019), 717--732; arXiv:1707.03246.
+\bibitem{Klee} V.~Klee, \emph{Facet-centroids and volume minimization},
+Studia Sci. Math. Hungar. \textbf{21} (1986), 143--147. (Cited as in the
+supplied manuscripts.)
+\bibitem{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory},
+2nd ed., Cambridge University Press, 2014, Chapter~5.
+\bibitem{CF} \emph{Contact floors}, with \emph{Cubic amplification} and
+\emph{Depth profiles}. Supplied manuscripts, bound $7.6299$.
+\bibitem{GP} \emph{Gap products and the volume of enclosing tetrahedra}.
+Supplied manuscript, bound $20/3$.
+\bibitem{WC} \emph{Weighted corners and the volume of enclosing tetrahedra}.
+Supplied manuscript, bound $72/11$.
+\bibitem{MV} \emph{Matching variance and the volume of enclosing tetrahedra}.
+Supplied manuscript, bound $162/25$.
+\bibitem{MS} \emph{A maximal inscribed simplex and the volume of enclosing
+tetrahedra}. Supplied manuscript, bound $300/47$.
+\bibitem{SE} \emph{Signed edge weights and the volume of enclosing
+tetrahedra}. Supplied manuscript, bound $450/71$.
+\end{thebibliography}
+\end{document}
