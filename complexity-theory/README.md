@@ -12,6 +12,14 @@ Compare the main results of 45 manuscripts in 43 packages across the ten topics 
 
 **Part IV, pages 28–34**, traces the external results from OpenAI, Anthropic and Hexagon to the papers that use them. See the [correction to study 36](models-and-reductions/tfnp_equilibria_oracle_lp/CORRECTION.md) for the revised equilibrium selection result, proof and tests.
 
+## Comparing results
+
+The [results audit](RESULTS-AUDIT.md) compares the 45 studies and the binary-logarithm supplement. Study numbers follow the overview. Check the [errors and qualifications](RESULTS-AUDIT.md#errors-and-qualifications) before reusing a proof, especially in studies 18, 35, 36 and 42.
+
+- [Merge recommendations](RESULTS-AUDIT.md#merge-recommendations) explain which arguments can be presented together and which deserve separate treatments.
+- [Repeated results](RESULTS-AUDIT.md#repeated-results) and [stronger results](RESULTS-AUDIT.md#stronger-results-and-limits) compare the hypotheses, resource bounds and scope of each overlap.
+- [Deductions across papers](RESULTS-AUDIT.md#deductions-across-papers) give seven further arguments. The [study index](RESULTS-AUDIT.md#study-index) links each paper to the relevant findings. Run the [exact checks](audit_checks.py) to reproduce the finite examples and textual comparisons.
+
 ## Choose a problem
 
 ### [Boolean and arithmetic circuits](circuits/README.md) (5)
