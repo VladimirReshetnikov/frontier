@@ -1,0 +1,198 @@
+\section{Repaired truncated-vertical continuation}
+\label{sec:vertical}
+
+The proposed vertical source retains only nodes below an argument threshold chosen before the final real precision. The number of retained nodes may still increase when the quadrature denominator increases. It is the argument threshold, the domination cap, and the vertical degree that must be independent of that later refinement.
+
+\subsection{Why the present full-window route does not close}
+
+The addition-law cutoff used by the vertical route is
+\[
+K=\code{anchorDegree}(R,q)=16(2R^2+2R+q+40).
+\]
+The last real window has degree \(d=\floor{P/5}-1\). Even the necessary condition \(K\le d\) requires
+\[
+P\ge160R^2+160R+80q+3205.
+\]
+For the full last window, the argument range grows with \(P\). Turning those arguments by a fixed imaginary step therefore makes the quadratic cutoff incompatible with this inequality. The audited sufficient schedule shrinks the turn on the order of \(P^{-1/2}\); the resulting stage count then enters an exponential backward-demand cost. This is the loop recorded in the \code{VerticalMassCentre} row of \href{\repobase pra/Derivations/GRH-CLAIMS.md}{\nolinkurl{GRH-CLAIMS.md}}. It is a failure of that quantitative schedule, not a theorem that every vertical continuation or PRA derivation is impossible.
+
+Discarding far nodes removes this particular dependence, but it is insufficient by itself. The present interfaces contain further degree, radius, anchor, and source-stage dependencies.
+
+\subsection{Positive degree tails without an upper-degree factor}
+
+For nonnegative rational weights and arguments, define
+\[
+F_{d,N}(z)=\sum_{i<N} w_i E_{d+1}(b_i z),\qquad w_i,b_i\ge0.
+\]
+
+\begin{lemma}[Positive restriction and degree tail]
+\label{lem:positive-tail}
+Suppose \(F_{d,N}(r)\le B\), \(r>0\), \(M\le N\), and \(K\le d\).
+Then
+\[
+|F_{K,M}(z)|\le B\quad (|z|\le r).
+\]
+For \(0\le\theta\le1\), one also has
+\begin{equation}
+|F_{d,M}(z)-F_{K,M}(z)|\le B\theta^{K+1}
+\quad (|z|\le\theta r).
+\label{eq:positive-tail}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(a_j=\sum_{i<M}w_i b_i^j/j!\), so every \(a_j\) is nonnegative. Restriction of the node range or degree only removes nonnegative summands at a positive real argument. For the tail,
+\[
+\left|\sum_{j=K+1}^{d}a_jz^j\right|
+\le\sum_{j=K+1}^{d}a_j|z|^j
+\le\theta^{K+1}\sum_{j=K+1}^{d}a_jr^j
+\le\theta^{K+1}B.
+\]
+All sums are finite. No assertion about an infinite exponential series is used.
+\end{proof}
+
+At half the capped radius, the error is \(B/2^{K+1}\), independently of \(d\). This is the essential improvement over the existing \code{guardW} in \src{FootJoinHalfStart}{vertical_start_half}, whose form includes
+\[
+(d-K)(1+A_q)2^{p+3}\le2^{K+1}.
+\]
+If \(K\) is fixed first, that guard imposes an upper bound on \(d\), hence on \(P\). It must be replaced, not merely paid with a larger final precision.
+
+\subsection{The tail radius must be rescaled}
+
+\src{FinitePolePilotTail}{tail_distance} starts with a positive-window cap at displacement one. It removes nodes whose arguments are at least \(32t\), assuming \(d+1\ge2t\), and gives error \(2B2^{-t}\) on the disk of radius \(1/16\).
+
+At the real foot, the available inner cap is naturally on radius \(1/8\). Applying the cited lemma directly would assume a cap eight times farther out than the one supplied. Apply it instead to the rescaled arguments \(b_i/8\). The correct version is
+\begin{equation}
+\begin{split}
+F_{d,N}(1/8)&\le B,\quad b_i\ge256t\quad(i\ge M),\quad d+1\ge2t\\
+&\Longrightarrow\quad
+|F_{d,N}(z)-F_{d,M}(z)|\le2B2^{-t}
+\quad(|z|\le1/128).
+\end{split}
+\label{eq:rescaled-tail}
+\end{equation}
+The turned inner chart is evaluated at \(z=vu/8\), \(|u|\le1\). Thus the safe condition is \(|v|\le1/16\). The weaker \(|v|\le1/2\) admitted by the old half-foot wrapper is not sufficient for this rescaled argument.
+
+Suppose the full real window agrees with a model \(Q_d\) to error \(\varepsilon_r\), and the model degree change satisfies \(|Q_d-Q_K|\le\varepsilon_Q\) on the smaller disk. Combining \eqref{eq:positive-tail} and \eqref{eq:rescaled-tail} gives
+\begin{equation}
+|F_{K,M}-Q_K|\le
+\varepsilon_r+2B2^{-t}+B2^{-(K+1)}+\varepsilon_Q.
+\label{eq:foot-error}
+\end{equation}
+For total error \(2^{-p}\), it suffices to pay each of the four terms at \(2^{-(p+2)}\). In particular,
+\[
+t\ge p+3+\ceil{\log_2\max(1,B)},\qquad
+K+1\ge p+2+\ceil{\log_2\max(1,B)},\qquad
+d\ge\max(K,2t-1).
+\]
+These are all lower bounds. The argument cutoff \(256t\) is fixed before the later choice of \(d\).
+
+\subsection{A domination cap for every vertical chart}
+
+Let \(a_i=vb_i\), with \(v\) imaginary, and let \(\xi_i=E_{K+1}(a_i/2)\). The stage chart has the form
+\[
+W_s(z)=\sum_{i<M}w_i\xi_i^s E_{K+1}(a_i z).
+\]
+The existing \src{VerticalDominationPower}{step_power_three} supplies \(|\xi_i^s|\le3\) under its imaginary-axis, degree, and precision guards. If \(K\le d\) and \(|v|\rho\le r\), finite domination gives
+\begin{equation}
+|W_s(z)|\le3\sum_{i<M}w_i E_{K+1}(|v|\rho b_i)
+\le3F_{d,N}(r)\le3B\qquad(|z|\le\rho).
+\label{eq:verticalcap}
+\end{equation}
+For \(r=1/8\) and \(|v|\le1/16\), this covers \(\rho=2\), hence the smaller overlap disks too. The cap does not read the largest retained argument, the number of retained nodes, or the real precision. The construction must use this disk-cap proof directly: passing a centre mass \(3B\) to the old \code{mass_half_cap} would reintroduce \(3^R\).
+
+The same treatment is needed for the positive head components, or for their combined normalized pool. A centre-only mass bound is not enough for \eqref{eq:verticalcap}; the positive-displacement cap of Section~\ref{sec:envelope} is a substantive supplier.
+
+\subsection{An imaginary-anchor lower bound}
+
+The current imaginary-axis machinery provides an upper bound but does not by itself provide the lower anchor ratio needed in the normalized root estimate. A finite replacement is available in principle.
+
+\begin{lemma}[Uniform lower multiplier]
+\label{lem:anchorlower}
+Suppose \(z\) is Gaussian rational, \(|z\overline z-1|\le\varepsilon\), and \(0\le\varepsilon\le1\). For every natural \(s\) with \(s\varepsilon\le1/2\),
+\[
+|z^s|\ge1-s\varepsilon\ge1/2.
+\]
+\end{lemma}
+\begin{proof}
+The premise implies \(|z|^2\ge1-\varepsilon\ge(1-\varepsilon)^2\), hence \(|z|\ge1-\varepsilon\). Finite Bernoulli induction gives \((1-\varepsilon)^s\ge1-s\varepsilon\). In the coded setting all these comparisons can be stated after squaring and clearing positive denominators.
+\end{proof}
+
+For \(z=E_{K+1}(ia)\), conjugation of the real-coefficient prefix gives \(\overline z=E_{K+1}(-ia)\). The addition-law product error at opposite arguments can supply \(\varepsilon=2^{-q}\). The new payment is \(2T\le2^q\). The constants one-half and three are fixed before the mesh; only their precision payment is made afterwards. Together with the positive-pool lemma this explains the safe vertical constants \(C_+=6,C_-=3\).
+
+This lower-bound lemma is a finite proof in the report, not one of the newly compiled companions. Its translation should reuse the stronger product-distance statement behind \code{GaussianExponentialImaginaryAxis.opposite_product}; a negative-real anchor bound with loss \((2\cdot3^R)^s\) is unsuitable here.
+
+\subsection{Two further repairs at the anchor and product}
+
+\paragraph{Separate the anchor rate from the node argument bound.}
+\src{VerticalAgreementModel}{anchor_germ_side} presently uses a common \(R\) for the addition-law degree and for a cap of the form \(\Lambda3^{2R}\). For the retained nodes, \(R\) grows with the tail threshold and hence with the required starting accuracy. Carrying \(3^{2R}\) into the backward clock defeats the intended logarithmic dependence.
+
+Use two bounds: \(R_{\rm add}\) for all addition-law arguments, and a fixed \(R_{\rm anchor}\) for the actual physical anchor rate. Apply \src{PoleSumAnchor}{anchor_scaled_cap} with \(R_{\rm anchor}\); use \(R_{\rm add}\) only in \(K\). Splitting one overly broad parameter into its two actual uses is necessary to obtain the clock majorant below.
+
+\paragraph{Use exact truncation before dilation.}
+The old \code{vertical_start_half_core} also asks for wide unturned caps that are not consequences of an inner real cap. A cleaner join uses the exact finite identity
+\begin{equation}
+T_K(FH)(vz)=T_K\bigl(F(vz)H(vz)\bigr),
+\label{eq:trunc-dilate}
+\end{equation}
+where \(T_K\) keeps degrees through \(K\). If \(K\le d\), then the degree-\(K\) product of the same source germs is the low prefix of their degree-\(d\) product. The foot must read the same real \(T,P\), anchor value, roots, and centre at both degrees. This is an equality of finite coefficient convolutions; it is not an agreement of arbitrary independently scheduled model families.
+
+The required coefficient-readback components occur in \filecite{FootJoinTruncation}, \filecite{FootJoinHalf}, \filecite{AnchorGermTable}, and the Gaussian polynomial coefficient-scaling and product modules. Their final assembly into a replacement foot wrapper is open. Once low-prefix compatibility is established, a finite Cauchy coefficient bound and a geometric tail give
+\[
+|Q_d(z)-T_KQ_d(z)|\le B_Q2^{-K}
+\quad\text{on half of a disk on which }|Q_d|\le B_Q.
+\]
+The bound has no factor \(d-K\). The checked companion proves the finite dyadic summation used in this step; the full polynomial wrapper has not been compiled here.
+
+\subsection{An explicit solution of the remaining degree--clock coupling}
+\label{sec:allocation}
+
+This subsection is conditional on the cap and stage-uniformity repairs in Section~\ref{sec:stageuniform}. It does not justify feeding raw root-count caps into the old clock.
+
+Fix the mesh, the maximum vertical stage count \(T\), the uniform window and model caps, the source skeleton, and the desired endpoint error. Here \(q\) denotes the exponential addition-law accuracy parameter, not the character modulus. Let \(E\ge2\) majorize \(T\), the desired error exponent, the logarithms of the caps, the fixed anchor rate, the fixed argument-growth constants, and all fixed additive payment floors. The required clock majorant is
+\begin{equation}
+p_s\le512p_{s+1}+512(L_c+6)+\ell(K+1),
+\qquad L_c\le E,
+\label{eq:clock-majorant}
+\end{equation}
+where \(\ell\) is a binary-length upper bound. This reflects \filecite{AgreementChainClock}; the new stage wrappers must be proved to satisfy it.
+
+Choose, in the following order,
+\begin{align}
+H&=512^{T+2}(E+64),& z&=2^{64H},& q&=2^z,\\
+P_v&=E+z+6,& \bar p&=H(z+E+64),& t&=\bar p+E+16,\\
+R&=E(256t+3),& K&=16(2R^2+2R+q+40).\label{eq:explicit-choices}
+\end{align}
+The retained-node argument floor is \(256t\). Assume the source-specific retained-argument bound is at most \(E(256t+1)\), as required by the source contract. Then \(R\) bounds the turned retained arguments and the fixed anchor arguments. The terminal coefficient precision \(P_v\), rather than merely the desired centre-error precision, pays the endpoint binary-length loss.
+
+\begin{proposition}[The finite allocation closes]
+\label{prop:allocation}
+Under the preceding majorants, \(\ell(K+1)\le z+6\), the largest backward demand is at most \(\bar p\), and the tail threshold and degree can be chosen before the final real precision. The final real precision receives only lower bounds.
+\end{proposition}
+\begin{proof}
+Since \(H\ge E+64\) and \(z\ge H\),
+\[
+\bar p\le2z^2,\qquad t\le4z^2,\qquad R<2^{11}z^3.
+\]
+Consequently \(2R^2+2R+40\le2^{24}z^6\). Put \(n=64H\). Elementary induction gives \(24+6n\le2^n\) for every \(n\ge6\), so
+\[
+2^{24}z^6=2^{24+6n}\le2^{2^n}=2^z=q.
+\]
+Thus \(K\le32q\) and \(K+1<2^{z+6}\). Iterating \eqref{eq:clock-majorant} gives a bound no larger than
+\[
+512^{T+1}(P_v+L_c+6+\ell(K+1))
+\le512^{T+1}(2z+2E+18)\le\bar p.
+\]
+The displayed choices also give \(q\ge\bar p+E+16\) and \(2T\le2^q\); these pay a linear addition-law accuracy floor and the lower-anchor stage-count guard. Any further payments in a proposed source wrapper must be explicitly reduced to the declared majorants as part of \(H_{\rm schedule}\); no unlisted guard is asserted to hold merely because the parameters are large. Choose the real precision after these values, with
+\[
+P\ge5(K+1),\qquad P\ge10t,
+\]
+and all real-agreement, source-clock, and foot-error floors. Then \(d=\floor{P/5}-1\) satisfies \(d\ge K\) and \(d+1\ge2t\). Raising \(P\) preserves these inequalities and the repaired degree-tail estimate. No retained-argument threshold or mesh parameter is recomputed from \(P\).
+\end{proof}
+
+The enormous size is deliberate: this is an existence schedule in primitive-recursive arithmetic, not a feasible numerical algorithm. Every expression uses bounded composition, finite iteration, powers, and arithmetic. A more economical majorant can be proved later without changing the dependency order.
+
+The new \code{LowerBoundSchedule} companion proves useful parts of this ledger as object-language derivations: a backward majorant with base \(1024\), lower-floor and strict-join bounds for a final precision, and upward closure of the chosen lower bounds. Proposition~\ref{prop:allocation} as a complete statement, including all source wrappers, is not among the compiled theorems.
+
+\subsection{What the vertical integration still has to supply}
+
+The geometric and margin consumers already exist in \filecite{FinePositionVertical} and \filecite{VerticalSchemaLift}. The new route must supply a domination-based replacement for the old count-form \code{verticalStage}, not just prove a separate cap at one point. The required work is the positive-displacement envelope, degree-tail and exact-prefix wrappers, the rescaled tail join, the anchor lower bound, distinct anchor/addition radii, stage-uniform model caps, and bounded-schema packaging with the actual source lists and table stages. Each of these appears explicitly in the hypothesis registry in Section~\ref{sec:contracts}.
+

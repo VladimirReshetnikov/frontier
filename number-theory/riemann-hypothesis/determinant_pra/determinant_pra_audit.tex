@@ -1,0 +1,1445 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,longtable,tabularx,array,enumitem}
+\usepackage{xcolor,graphicx,fancyhdr,hyperref,xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,pdftitle={The determinant branch in PRA: finite interfaces, a ten-unit repair, and effectivity obstructions},pdfauthor={Research audit prepared for Vladimir Reshetnikov}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\setcounter{tocdepth}{2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The determinant branch in PRA}
+\fancyhead[R]{\small Source audit, 10 December 2026}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{obligation}[theorem]{Obligation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\IPRA}{\mathsf{iPRA}}
+\newcommand{\Der}[1]{\Gamma\vdash_{\PRA} #1}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\src}[3]{\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/#1\#L#2}{\textsf{#3}}}
+\newcommand{\monus}{\mathbin{\dot{-}}}
+\newcommand{\classi}{\textbf{(i)}}
+\newcommand{\classii}{\textbf{(ii)}}
+\newcommand{\classiii}{\textbf{(iii)}}
+\newcommand{\openstatus}{\textbf{Open construction}}
+\newcommand{\rhon}{\rho}
+\allowdisplaybreaks
+\emergencystretch=3em
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{16mm}
+{\Large Research audit\par}
+\vspace{8mm}
+{\huge\bfseries The determinant branch in PRA\par}
+\vspace{5mm}
+{\Large Finite interfaces, a ten-unit repair,\par and effectivity obstructions\par}
+\vspace{13mm}
+{\large Prepared for Vladimir Reshetnikov\par}
+{\large 10 December 2026\par}
+\vspace{11mm}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+Repository & \url{https://github.com/VladimirReshetnikov/RH}\\[4pt]
+Revision & \code{161683ec208cf08df64e35d3e159e0d74dd7407f}\\[4pt]
+Target & A derivation of the selected scalar inequality $T\le W+10U$ in the existing object calculus\\[4pt]
+Reference & Standalone Lean 4.35 project, used as a mathematical blueprint\\[4pt]
+PRA project & Existing Lean 4.32 derivation calculus, with its toolchain unchanged
+\end{tabularx}
+\vfill
+\begin{minipage}{\textwidth}
+\textbf{Result.} This audit does not establish the unconditional prime-remainder inequality or its unprovability in PRA. It proves a finite arithmetic refinement that recovers the requested constant ten, gives exact selected-parameter contracts, isolates two genuine failures of generic witness extraction, and identifies smaller finite consequences of the reference argument. The included Lean extensions are proposed source, not kernel-checked derivations; their polynomial certificates have been independently checked.
+\end{minipage}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+The determinant branch already reduces its arithmetic application to natural-number terms, but the reference proof does not by itself provide an internal PRA derivation of those terms' inequality. A first distinction is numerical: the published reference theorem and the general terminal comparison return eleven loss units, whereas the scalar sufficient condition uses ten. We exhibit countermodels to the generic eleven-to-ten inference and give an exact repair. Retaining the long-form proof's two level costs and paying them jointly by one loss unit replaces the long row's coefficient nine by eight. A positive polynomial combination of this row, the upper row, the original rank fraction, and the existing rounding reserve proves $T\le W+10U$.
+
+The main effectivity issues lie in producing shared finite data. A finite image of an unlimited family need not have a computable enumeration bound; the reference's distinct-row construction therefore does not automatically give a PRA row program. A completion-density argument for a finite tuple of integral $p$-adic coefficients has no uniform field-degree bound in the tuple length and precision, as residue degrees are unbounded even for one coefficient modulo $p$. Marked coefficient fields and a finite linear-descent theorem provide a conditional way around the latter issue. We also give a finite cocycle envelope under explicit coefficient and ramification inputs.
+
+For the selected application, full spreading over all complex subspaces can be replaced by a bounded good-map statement along a computed greedy sequence. One root-product consumer can be reduced to a single explicit precision. These reductions do not eliminate the need for common column identities, finite coefficient presentations, local index certificates, and a long-form height certificate. The archive contains a reviewed interface graph, exhaustive local import/source inventories with clearly marked lexical dependency candidates, exact PRA signatures, proposed extensions, and reproducible arithmetic checks.
+\end{abstract}
+\tableofcontents
+\newpage
+
+% Begin sections/scope_target.tex
+\section{Scope, status, and the literal target}
+\label{sec:scope}
+
+\subsection{What is and is not decided}
+
+The source establishes many conditional object-language derivations. It does not supply a closed proof of the selected prime-remainder inequality. This audit does not fill that gap. In particular, neither a noncomputable declaration nor an infinite object in a Lean proof implies that its arithmetic consequence is unprovable in PRA. The appropriate conclusion is narrower: several currently used existence arguments do not yet supply the codes and bounds needed by an internal derivation, and some generic bounds one might try to infer are mathematically impossible.
+
+There is useful progress at three levels:
+\begin{enumerate}
+\item An explicit natural-number comparison proves the constant-ten target from the retained-budget hypotheses and a slightly stronger, precisely stated level allowance. It uses the existing rank and rounding allowances and introduces no new geometric theorem.
+\item The selected application admits a smaller finite interface than the full reference statement: one greedy rank sequence, one common family of columns, finite local data, and consumer-specific precision estimates.
+\item Two apparently finite reference bridges have identifiable extraction gaps, with proofs explaining why their present hypotheses cannot support the desired generic algorithms. A conditional cocycle envelope and a marked-field linear-descent alternative specify what additional information would repair part of the problem.
+\end{enumerate}
+
+The report follows the obstruction option in the task. It also gives a conditional finitary blueprint. A complete blueprint with proved primitive-recursive bounds for every hard input is not claimed.
+
+\subsection{Source snapshot and validation boundary}
+
+All source citations refer to commit \code{161683ec208cf08df64e35d3e159e0d74dd7407f}, fetched on 10 December 2026. The two projects were kept separate. The standalone reference specifies Lean 4.35.0; the root derivation project specifies Lean 4.32.0. No toolchain was changed. No Lean executable or matching compiled dependency environment was available during this audit, and neither project was rebuilt. The word ``checked'' in the repository's status rows is therefore reported as the repository's status, not as a new kernel validation by this report.
+
+The current import census is larger than the approximate counts in the task description. There are 953 local reference source modules. The local import closure of \code{New.Reduction.MainInequality} has 794 modules and 463,746 source lines; \code{New.Reduction.OneSidedBound} has 805 local modules and \code{Main} has 807. These are exact source-import counts at the pinned revision, excluding Mathlib and Lean. They are not counts of declarations actually occurring in an elaborated proof term. The distinction matters: an imported theorem can be unused, and elaboration can insert dependencies not named in source.
+
+The old plan's numerical census is not used as a current inventory. Its mathematical proposals remain useful, but are explicitly distinguished from object-language derivations. The current \src{pra/Derivations/GRH-CLAIMS.md}{2714}{TerminalScalarReduction status} and \src{pra/Derivations/GRH-CLAIMS.md}{2850}{spread-selection status} describe the live conditional frontier.
+
+\subsection{Three modulus roles}
+
+The reference uses an inflated source level $q_0=18480q$. Thus RH still requires source level 18480, together with its character system. This is distinct from the further conductor used by the PRA parameter schedule. For a left source modulus $q_0$ and near cutoff $n$, the latter is
+\[
+ Q=\operatorname{conductor}(q_0,n)
+ =q_0\bigl(3\operatorname{placePeriod}(\operatorname{fieldExponent}(n))
+                 2^{\operatorname{fieldExponent}(n)}\bigr).
+\]
+It determines the weight base, while the totient in the scalar loss unit is the totient of the near source modulus, not automatically $\varphi(Q)$. See \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleConductor.lean}{25}{conductor} and \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean}{90}{lossUnit}.
+
+The generic \code{Inputs} and \code{terminalComparisons} formulas do not assert $18480\mid q_0$. That property belongs to the intended source instantiation and must be retained there. It cannot be obtained just by naming an arbitrary term ``conductor'' or ``source level.''
+
+\subsection{Exact selected arguments}
+
+Let $s$ be the existing paired-source input, and let $n,t,M$ be PRA terms. Introduce the following abbreviations for actual repository terms:
+\begin{align*}
+ s'&=\operatorname{atNear}(s,n,t),&
+ u&=\operatorname{length}(\operatorname{fixedPlaces}(s,n,t)),\\
+ c&=\operatorname{totalPlaceCount}(n),&
+ N&=\operatorname{selectedCutoff}(s',u,c),\\
+ Q&=\operatorname{conductor}(s.\mathrm{leftModulus},n),&
+ b&=\operatorname{weightBase}(Q,N),\\
+ L_d&=\operatorname{logDenominator}(M,N),&
+ L_n&=\operatorname{logNumerator}(M,Q,N),\\
+ m&=\operatorname{nearRank}(n).
+\end{align*}
+Here $N$ denotes the selected far cutoff on the PRA side. This should not be confused with the reference's level-prime notation $D.N$.
+
+Write $x$ for the packed free input, $y=(N,x)$, $f$ and $g$ for the original left and right sources of $s'$, and $f_n$ for the left source with near cutoff $n$. Let $D,F,G$ be the remainder denominators of $f_n,f,g$, respectively, the far denominators being evaluated at $y$. Let $a_+,a_-$ be the near positive and negative remainder terms, and $P_f,M_f,P_g,M_g$ the corresponding far terms with the literal center substitutions in \code{signedAmount}. Then
+\begin{align}
+ J&=u(mL_d^4),\label{eq:J}\\
+ T&=J\{uFGa_+ +D(uGM_f+cFP_g)\},\label{eq:T}\\
+ W&=J\{uFGa_- +D(uGP_f+cFM_g)\},\label{eq:W}\\
+ U&=\bigl(\varphi(q_0)cL_n^4\bigr)(DuFG).\label{eq:U}
+\end{align}
+For a generic source, $q_0$ in \eqref{eq:U} means its actual near modulus. The positive near and far-positive terms use the appropriate negative center, and the negative terms use the positive center. These signs follow the coded remainder definitions; an informal ``near minus far'' replacement is insufficient. Exact source definitions are \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean}{58}{signedAmount and its public wrappers}.
+
+The public guards of the selected scalar consumer are
+\begin{equation}
+\begin{gathered}
+ \operatorname{source}(s.\mathrm{leftModulus},s.\mathrm{twist}),\quad
+ \operatorname{source}(s.\mathrm{rightModulus},s.\mathrm{twist}),\\
+ \operatorname{cutoffWithPlaces}(s,t)\le n,\quad 1\le M.
+\end{gathered}
+ \label{eq:public}
+\end{equation}
+These are judgments in the object calculus, not semantic assumptions about the standard natural numbers. With these guards and an object derivation of $T\le W+10U$, \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean}{159}{near\_bound\_of\_scalar} derives
+\[
+ n^t E^{2t}\le D^{2t}n,
+ \qquad E=a_+\monus a_-.
+\]
+This is the relevant cofinal near bound. Closing this determinant input would not, by itself, discharge the other continuation and retiming inputs to the final RH sentence.
+
+\subsection{Uniform derivation versus a single numeral calculation}
+
+At any fully specified numeral tuple, all terms in \eqref{eq:T}--\eqref{eq:U} can in principle be evaluated by their primitive-recursive definitions. A successful finite calculation would certify that instance. The requested result is a uniform derivation at the selected terms over the remaining inputs. A program that terminates on each tested instance is not a proof that it terminates uniformly with a primitive-recursive bound, nor is a standard-model truth assertion a term of the required judgment.
+
+This is why the finite consequence of an infinite theorem must be stated with its codes, guards, and bounds. It is also why extracting a finite field or a finite set by classical choice can leave a real construction gap.
+
+% End sections/scope_target.tex
+
+
+% Begin sections/constants.tex
+\section{The constant ten: a genuine distinction and an arithmetic repair}
+\label{sec:constants}
+
+\subsection{What the existing reference actually concludes}
+
+The reference \src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{85}{star\_inequality} states
+\[
+ D.m\,D.\mathrm{totalRemainder}
+ \le 11\,D.f\,D.a\,D.\mathrm{logB}^4.
+\]
+Its three loss contributions are one unit for size, six for the doubled index, and three for the long-form covolume. Before paying the rank loss, the proof obtains
+\[
+ r\,(m\,\mathrm{rem})\le 10vL,
+ \qquad L=f a(\log b)^4,
+\]
+where $v$ is target dimension and $r$ is selected rank. The estimate $10v\le11r$ then gives eleven. The number ten in this intermediate inequality cannot be transferred to the final scalar inequality while dropping the rank factor.
+
+The PRA reduction has exactly the corresponding one-way implications:
+\[
+ T\le W+10U
+ \ \Longrightarrow\ \operatorname{terminalComparisons}
+ \ \Longrightarrow\ T\le W+11U,
+\]
+with the stated positivity and scale guards in the second implication. The first implication uses synthetic rank-one volume halves; it does not prove that arbitrary terminal rows imply ten. The existing terminal-based cofinal route is already designed to accept the general rows, so closing that route and proving the particular ten-unit sufficient condition are slightly different specifications.
+
+\subsection{The literal rows and counterexamples}
+
+Put $E_0=2N^2b$, $v=\mathrm{dim}$, and write $v_+,v_-$ for the volume halves, $g_+,g_-$ for gain halves, and $e_u,e_l$ for rounding errors. The terminal rows are
+\begin{align}
+ E_0v&\le(E_0+1)r,\label{eq:rank}\\
+ 10(e_u+e_l)&\le rU,\label{eq:round}\\
+ v_++rT+2rg_-&\le v_-+rH+rW+rU+2rg_++e_u,\label{eq:upper}\\
+ vH+2rg_++v_-&\le v_++9vU+2rg_-+e_l.\label{eq:lower9}
+\end{align}
+Every argument is an arbitrary natural term. The formulas do not state that the quantities come from a lattice.
+
+For any $E_0\ge10$ of the required form, set
+\[
+ r=E_0,\quad v=E_0+1,\quad U=E_0,\quad T=10E_0+9,
+\]
+and set $W=H=g_+=g_-=e_u=e_l=0$, $v_+=E_0^2$, $v_-=E_0(10E_0+9)$. All four rows hold; the rank and volume rows are equalities. Yet
+\[
+ T-(W+10U)=9>0.
+\]
+Thus increasing the selected cutoff does not repair the implication at the abstract interface. For example, $N=1,b=5$ gives $r=10,v=11,U=10,T=109$.
+
+Even full rank alone does not suffice with the permitted rounding error. Take
+\[
+ r=v=1,\quad U=10,\quad T=101,\quad e_u=1,\quad
+ v_+=11,\quad v_-=101,
+\]
+with the other quantities zero. Again the rows and reserve hold, but $101>100$. These are counterexamples to generic arithmetic inferences, not to the concrete prime-remainder inequality.
+
+\subsection{Recovering a loss unit in the long-form proof}
+
+The proof of \src{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}{140}{integral\_forms\_long} contains a stronger estimate than the theorem exports. Let $r'$ be the number of completion columns, $c_0$ the upper covolume bound, $\delta$ the index bound, and $g$ the gain lower bound. The intermediate statements are
+\begin{align*}
+0&\le c_0+2\delta-2rg
+   +r'(2x_1^2b^2+b)+v(b+L-H),\\
+r'(2x_1^2b^2+b)&\le vb.
+\end{align*}
+Consequently
+\begin{equation}
+ v(H-L-2b)+2rg\le c_0+2\delta.
+ \label{eq:sharp-long}
+\end{equation}
+The existing final step bounds each copy of $b$ by $L$ and exports $H-3L$. Instead, under
+\begin{equation}
+ 2b\le L,\label{eq:double-level-real}
+\end{equation}
+the same intermediate proof gives $v(H-2L)+2rg\le c_0+2\delta$. For example, \eqref{eq:double-level-real} follows from $a=xb$, $b\ge0$, $f\ge1$, $x\ge2$, and $\log b\ge1$. The reference scale regime is stronger; a Lean adaptation should still establish this exact inequality explicitly.
+
+Now the size, doubled index, and long-form costs are $1+6+2=9$ units. The reference comparison becomes $r(m\,\mathrm{rem})\le9vL$, so $m\,\mathrm{rem}\le99L/10\le10L$. This is a tightening of the final budget using the same hard upstream theorems. It is not a construction of their PRA counterparts.
+
+\subsection{The natural-number comparison with rounding}
+
+\begin{theorem}[Ten-unit comparator]
+\label{thm:ten}
+Let all displayed variables be natural-number terms. Suppose there are object derivations of
+\[
+ 1\le r\le v,\qquad 10v\le11r,\qquad 10(e_u+e_l)\le rU,
+\]
+of the upper row \eqref{eq:upper}, and of the stronger lower row
+\begin{equation}
+ vH+2rg_++v_-\le v_++8vU+2rg_-+e_l.\label{eq:lower8}
+\end{equation}
+Then the finite arithmetic rules used by the existing calculus derive
+\[
+ T\le W+10U.
+\]
+\end{theorem}
+
+\begin{proof}
+For this proof only, write each inequality's slack as its right side minus its left side in the ambient integer polynomial ring. Denote the slacks of \eqref{eq:upper} and \eqref{eq:lower8} by $s_u,s_l$. The identity
+\begin{align}
+10r(W+10U-T)
+={}&10s_u+10s_l+10H(v-r)\notag\\
+ &+8U(11r-10v)+\{rU-10(e_u+e_l)\}+rU\label{eq:certificate}
+\end{align}
+is exact. Every term on its right is nonnegative under the hypotheses. The natural-number inequality $10rT\le10r(W+10U)$ follows. Since $1\le r$, the positive factor $10r$ cancels. The signed-polynomial calculation is a certificate for ordinary natural inequalities; it does not add subtraction as an unguarded operation to PRA.
+\end{proof}
+
+An alternative exact certificate, after adding the two rows, is obtained by setting
+\[
+A=rH+rU+8vU+e_u+e_l,\qquad B=vH+10rU.
+\]
+Then
+\[
+10(B-A)=10(H+U)(v-r)+9U(11r-10v)+rU-10(e_u+e_l).
+\]
+This gives the same conclusion.
+
+\subsection{Paying the stronger row in the current format}
+
+The existing long-height formula has the form
+\begin{equation}
+ vH+2rg_++v_-
+ \le v_++2I+C+v(\ell+U)+2rg_-+e_l,\label{eq:height}
+\end{equation}
+where $\ell$ is \code{levelNumerator}, $I$ the index charge, and
+\[
+ C=(E_0+1)(v\monus r)\ell.
+\]
+Existing derivations give $C\le v\ell$ from \eqref{eq:rank} and $r\le v$, and $I\le3vU$ from the translate count. If
+\begin{equation}
+ 2\ell\le U,\label{eq:double-level}
+\end{equation}
+then
+\[
+ 2I+C+v(\ell+U)
+ \le6vU+2v\ell+vU\le8vU.
+\]
+Thus \eqref{eq:height} gives \eqref{eq:lower8}. The exact polynomial certificate for this step is the sum of the height slack, the completion slack, $v$ times the doubled-level slack, and twice the index slack. The original rank fraction already implies $10v\le11r$ under $1\le N$ and $5\le b$ by \code{original_rank_budget}.
+
+The archive's \code{lean/TerminalScalarTen.lean} gives five proposed declarations in the existing object-judgment format. Its proof scripts use the same \code{ipra_le} and positive cancellation infrastructure as the neighboring source. The ten exact algebraic/countermodel checks in \code{scripts/verify_scalar_ten.py} pass. This establishes the polynomial certificates, not Lean elaboration. The file remains explicitly marked uncompiled.
+
+The new allowance \eqref{eq:double-level} is an additional obligation at the actual common denominator. It must not be inferred from the name \code{levelNumerator}. If a different construction preserves the old lower row, another exact sufficient condition is
+\begin{equation}
+ rH+9vU+e_u+e_l\le vH+9rU.\label{eq:slack-alternative}
+\end{equation}
+Adding this to the existing two rows yields the ten-unit conclusion directly. This can use a substantial main height, but is not automatic for arbitrary terms.
+
+% End sections/constants.tex
+
+
+% Begin sections/interfaces.tex
+\section{Exact finite contracts in the existing PRA formats}
+\label{sec:interfaces}
+
+\subsection{A minimal retained-budget contract}
+
+At the selected arguments of Section~\ref{sec:scope}, let
+\[
+ A_0=\varphi(q_0)c,\quad Z=DuFG,\quad U=(A_0L_n^4)Z,
+ \quad I=\tau d_R(A_0L_n^3L_d)Z,
+\]
+where $\tau$ counts translates and $d_R$ is the source dimension. Put $E_0=2N^2b$ and $C=(E_0+1)(v\monus r)\ell$. The following is a full natural-number contract sufficient for the ten-unit target:
+\begin{align}
+1&\le r\le v,\qquad 1\le N,\quad5\le b,\label{eq:contract-a}\\
+E_0v&\le(E_0+1)r,\label{eq:contract-b}\\
+\tau d_RL_d&\le3vL_n,\label{eq:contract-c}\\
+10(e_u+e_l)&\le rU,\label{eq:contract-d}\\
+2\ell&\le U,\label{eq:contract-e}\\
+vH+rT&\le rH+rW+rU+2I+C+v(\ell+U)+e_u+e_l.\label{eq:contract-f}
+\end{align}
+Each line means a derivation in the existing context, with the exact term substitutions above. The translate count gives $I\le3vU$ by \code{EffectiveIndexPayment.index_charge_pay}. The last line is exactly \code{TerminalJoinRows.retainedBudget}. Together they imply $T\le W+10U$ by Theorem~\ref{thm:ten} and the existing completion and rank payments.
+
+To see the equivalence with the height route, set
+\[
+ v_+=rH+rW+rU+2rg_++e_u,\qquad v_-=rT+2rg_-.
+\]
+The upper row is then an identity and the height row is precisely \eqref{eq:contract-f}. Conversely, an upper row and a height row at any common halves imply this retained row. These two directions are already derived in \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJoinRows.lean}{84}{height\_of\_retained and retained\_of\_height}, with the common-halves reduction immediately following.
+
+This is the shortest useful statement-level interface located in the existing code. It avoids an unnecessary covolume name in the final theorem. It is not a new proof method by itself: \eqref{eq:contract-f} carries the difficult mathematical content. Choosing the synthetic halves does not produce a lower-height theorem for those halves.
+
+If only $\ell\le U$ is available, the same interface gives the existing terminal rows and the cofinal bound through the current terminal consumer, but it does not establish the requested scalar-ten statement. The stronger allowance must be carried through a real construction.
+
+\subsection{Spread selection: the two missing schemas}
+
+Let $\rho$ be an actual two-argument PRA term, with its second argument the packed input $x$. Write $\rho_k=\operatorname{inst2}(\rho,k,x)$, and put
+\[
+ K=\left\lfloor\frac{3vL_n}{d_RL_d}\right\rfloor.
+\]
+The rank-sequence schema is
+\begin{equation}
+ \forall k\ \bigl[(k\le K\Rightarrow\rho_k\le v)
+ \ \land\ (k<K\Rightarrow\rho_k\le\rho_{k+1})\bigr].
+ \label{eq:rank-sequence}
+\end{equation}
+The source-compatible spread schema is
+\begin{align}
+\forall k<K,\quad &(E_0+1)\rho_k<E_0v\ \Longrightarrow\notag\\
+&32(E_0+1)v(\rho_k+d_R)\notag\\
+&\hspace{6mm}\le32(E_0+1)v\rho_{k+1}
+ +\{16(E_0+1)(v+\rho_k)+3v\}d_R.
+\label{eq:spread-share}
+\end{align}
+The quantifiers are implemented with universal quantification and guards; only the displayed bounded ranges have content for fixed inputs. These are the exact shapes of \code{rankSequence} and \code{spreadShare}. The latter already implies the weaker step condition
+\begin{align}
+\forall k<K,\quad &(E_0+1)\rho_k<E_0v\ \Longrightarrow\notag\\
+&5v\rho_k+2d_Rv\le5v\rho_{k+1}+2d_R\rho_k.
+\label{eq:spread-decay}
+\end{align}
+See \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSelectionShare.lean}{62}{spreadShare} and its following consumer.
+
+The power-decay condition is
+\[
+ (E_0+1)(5v\monus2d_R)^K\le(5v)^K.
+\]
+This is no longer an independent open analytic input at the selected parameters. The current code proves it from the public source guards, positive dimensions, and $2d_R\le5v$. Its arithmetic logarithm inequality is
+\begin{equation}
+ \{8(E_0+1)\}^{5L_d}3^{6L_n}
+ \le8^{6L_n}3^{5L_d}.
+ \label{eq:log-enough}
+\end{equation}
+The proof works with the actual harmonic-logarithm numerator and denominator, not by substituting an ordinary real logarithm. The rational comparison base is $8/3$. The selected-parameter theorem is \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadWeightLogNear.lean}{139}{near\_log\_enough}, followed by \code{near_decay_enough} and selection consumers.
+
+The rate guard $2d_R\le5v$ itself can be obtained from the first step, $\rho_0=0$, and the positive-dimension guards. The source wisely asks separately for a one-step schema at cutoff one, rather than assuming $1\le K$ before the rate has been proved. Thus a faithful construction must provide the initial step as well as the sequence through $K$.
+
+The resulting selection, at $r=\rho_K$ and $\tau=K$, is
+\[
+ E_0v\le(E_0+1)r,\quad 1\le r\le v,\quad
+ \tau d_RL_d\le3vL_n.
+\]
+These are already the shapes needed by the retained-budget route.
+
+\subsection{Why an arbitrary rank sequence does not solve the problem}
+
+Neither \eqref{eq:rank-sequence} nor \eqref{eq:spread-share} says that $\rho_k$ is the rank of any particular columns. For example, a constant sequence $\rho_k=v$ makes the guarded spread inequality vacuous. This would not supply the source family used by the short, index, and long estimates.
+
+A valid finite producer should give a bounded table of maps $B_j$ for $j<L$, a bounded greedy program, exact rank certificates for its concatenated columns, and identities connecting those columns to the remaining budgets. If the maps have exact rational or algebraic presentations, rank can be decided by bounded minor computations. Approximate complex matrices alone are insufficient: exact rank is discontinuous at singular matrices. A missing separation bound cannot be replaced by higher numerical precision without proof.
+
+\subsection{The short-side formats and the identity they must carry}
+
+The exact-class route computes a Gram determinant of stacked filling rows from an integral filling matrix and a table of selected coordinates. Its \code{classCaps} hypothesis says that every selected column's class-summed squared norm is bounded by the exponential of the intermediate short exponent. The name and point in the resulting cap are literally the constant name at \code{stackedDet}; they must also occur in the lower floor. See \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ShortSideCapClass.lean}{62}{stackedDet and classCaps}.
+
+The native projected route uses \code{chainCaps}, \code{packetBounds}, \code{packetDistances}, exponent readbacks, class and group coefficient bounds, filling-entry bounds, and \code{nativeLoss}. These are an alternative route to the upper cap; they are not extra hypotheses that must be added to the exact-class route. A floor for the stacked determinant cannot be used as a floor for the projected observer without an identification theorem.
+
+The indispensable arithmetic identification is especially simple. For signed numerators $\mathrm{main},\mathrm{remainder},\mathrm{gain},\mathrm{err},b_{\rm num},\mathrm{lossNum}$, require
+\begin{align}
+ \mathrm{main}&\le H,& T-W&\le\mathrm{remainder},\notag\\
+ \mathrm{lossNum}&\le U,&
+ \mathrm{gain}-\mathrm{err}-b_{\rm num}&\le g_+-g_-.
+ \label{eq:column-id}
+\end{align}
+These are signed-pair inequalities in the actual code. If
+\[
+ a=\mathrm{main}-\mathrm{remainder}+\mathrm{lossNum}
+           +2(\mathrm{gain}-\mathrm{err}-b_{\rm num}),
+\]
+then the existing \code{short_budget_of_identification} proves
+\begin{equation}
+ ra\le rH+rW+rU+2rg_++e_u-rT-2rg_-.
+ \label{eq:short-budget}
+\end{equation}
+This is precisely where the geometric column exponent must meet the original near and far prime-remainder terms. It cannot be discharged by an unrelated small-norm estimate. The full definitions and 254 source declarations from 32 relevant PRA modules are included in \code{artifacts/pra_interfaces.json}.
+
+\subsection{The long-side formats}
+
+The named-covolume route asks for a lower and upper exponential bound on the same name, point, and positive denominator $D_c$:
+\begin{align*}
+ \exp\!\left(\frac{vH+2rg_+-9vU-2rg_--e_l}{D_c}\right)
+ &\le \mathrm{vol}(\mathrm{point}),\\
+ \mathrm{vol}(\mathrm{point})
+ &\le\exp\!\left(\frac{rH+rW+rU+2rg_++e_u-rT-2rg_-}{D_c}\right).
+\end{align*}
+The existing consumer gives the nine-unit long row. To use Theorem~\ref{thm:ten} through this route, strengthen the floor accordingly or retain the finer height budget before the nine-unit coarsening.
+
+The alternative completion-ceiling route supplies the height row from a coded monic algebra, a common scalar, finite place certificates, root-product bounds, logarithm budgets, and precision payments. The named hypotheses are:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}p{.30\textwidth}X@{}}
+\toprule
+Hypothesis & Arithmetic content\\\midrule
+\code{scalarFullRank} & The embedded multiplication matrix of the scalar has rank equal to its degree.\\
+\code{denominatorCoverage} & The denominator of its norm power is below the finite prime cutoff.\\
+\code{primeCertificates} & At every prime below that cutoff, two integral inverse certificates, a local profile, positive ramification data, and a signed local bound are checked.\\
+\code{finiteCapsPositive} & The numerator and denominator products of the finite caps are positive.\\
+\code{archimedeanRootCap} & The computed root-product bounds supply an archimedean cap for the same multiplication matrix.\\
+\code{finitePlaceBudget} & The finite cap product's logarithm is paid by the height difference and the explicit errors.\\
+Three precision payments & Ceiling, logarithm reading, and final error are paid at the chosen precisions.\\\bottomrule
+\end{tabularx}
+\end{center}
+There are also three positivity guards. These statements occur in \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJoinCeiling.lean}{84}{the ceiling definitions} and \code{long_height_budget_of_ceiling}. The terms are arbitrary until a producer identifies them with the selected completion. In Section~\ref{sec:single-query}, the universal root and logarithm premises are replaced at a particular consumer by finite queries, without pretending to prove the old universal schemas from one sample.
+
+% End sections/interfaces.tex
+
+
+% Begin sections/effectivity.tex
+\section{Effectivity: replacements, finite consequences, and obstructions}
+\label{sec:effectivity}
+
+\subsection{A disciplined classification}
+
+Three questions must be kept separate. Is a statement finite after supplying its operands? Does the reference prove it through infinite objects? Can the required operands be produced by primitive-recursive programs with proofs of their bounds? A finite determinant calculation can answer the first question positively while the source of its coefficients leaves the third open.
+
+The reviewed graph uses the task's classes as follows. Class~\classi{} denotes finite arithmetic, exact finite linear algebra, or combinatorics after the stated coefficient presentation is supplied. Class~\classii{} denotes an analytic consequence for which an explicit rational approximation schedule is stated. Class~\classiii{} denotes a production boundary still using unspecified infinite objects, unbounded existence, or a missing effective presentation. A node's ``finite consequence'' field states the arithmetic replacement. A class~\classi{} tag on the replacement is not a claim that an arbitrary complex parameter in the original Lean statement is already a natural-number code.
+
+This avoids two opposite mistakes. A use of \code{Classical.choice} over a supplied finite list need not be a substantive obstruction. Conversely, a theorem containing \code{Finite} or \code{Nat.card} need not give an algorithm that lists the relevant elements.
+
+\subsection{Finite gain support and elementary logarithms}
+
+The apparently eventual \src{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}{100}{eventually\_gainBudget\_le} has an explicit finite support in its proof:
+\[
+ \mathcal P=\{p<x_1:p\text{ prime and nonsplit}\}\cup\{N_{\rm level}\}.
+\]
+The gain exponents vanish elsewhere. Therefore
+\[
+ M_0=1+\max(\lceil x_1\rceil,N_{\rm level})
+\]
+is an explicit stabilization bound for the prime sum. This occurrence of ``eventually'' can be removed without guessing an asymptotic threshold. Its logarithms admit rational intervals with explicit rates.
+
+For example, for an integer $a\ge1$, put $h=2^p$ and $M=(a-1)h$. Define
+\[
+ L_p(a)=\sum_{j=1}^{M}\frac1{h+j},\qquad
+ U_p(a)=\sum_{j=0}^{M-1}\frac1{h+j}.
+\]
+Monotonicity of $1/t$ on the partition of $[1,a]$ gives
+\[
+ L_p(a)\le\log a\le U_p(a),\qquad
+ U_p(a)-L_p(a)=\frac{1-1/a}{h}\le2^{-p}.
+\]
+The index bound, summands, and common denominators are primitive recursive. This supplies an elementary class~\classii{} replacement. It does not supply a rate for a Poincare series, theta integral, or a global automorphic normalization.
+
+The current PRA logarithm/weight modules already prove stronger application-specific statements, including \eqref{eq:log-enough}. Those derivations should be reused rather than replaced by a fresh real-logarithm port.
+
+\subsection{Finite range does not give a bounded list of actual rows}
+
+The supplementary \src{grh/Lean/grh/src/New/Congruences/Selmer/FiniteReducedRows.lean}{24}{finiteReducedRows} defines the set of rows as
+\[
+ \operatorname{range}(i\mapsto A_i),
+\]
+for an unlimited row index type. It proves that replacing the original matrix by these distinct rows preserves its kernel, and bounds the number of rows by $|Q|^k$ when the coefficient ring $Q$ and column width $k$ are finite. These statements are correct set-theoretic reductions. They do not bound original row witnesses or decide which of the $|Q|^k$ possible rows actually occur.
+
+\begin{proposition}[No generic computable row-completeness bound]
+\label{prop:range}
+There is no algorithm that, for every primitive-recursive sequence of one-entry rows over $\mathbb F_2$, produces the exact finite set of occurring rows. Equivalently, there is no uniform computable bound on the first occurrences of all rows in such a sequence.
+\end{proposition}
+
+\begin{proof}
+Given a program index $e$, let $A_e(n)$ be the one-entry row $[1]$ if program $e$ has halted within $n$ steps and $[0]$ otherwise. The bounded simulation is primitive recursive. The possible rows always lie in a two-element set. The row $[1]$ occurs exactly when $e$ halts. An exact row-list algorithm would decide this event. A computable occurrence bound $B(e)$ would also decide it by simulating $e$ through $B(e)$ steps. Both contradict undecidability of halting.
+\end{proof}
+
+The corresponding kernels make the problem particularly visible: the kernel is all of $\mathbb F_2$ when the program never halts, and zero when it does. Merely replacing ``all occurring rows'' by all possible rows changes the kernel in the first case.
+
+This proposition does not say that the particular Selmer relation family has no finite presentation. It shows that the general finite-range lemma is insufficient to obtain one. A successful source-specific replacement must provide one of the following:
+\begin{itemize}
+\item an explicit finite quotient and a complete finite presentation of its cocycle and local-condition rows;
+\item a bounded witness function for every needed row, together with a completeness proof;
+\item a finite generating family and a proof that every original relation lies in its span;
+\item a proof that the downstream application uses only a specified finite list of rows, so no assertion about the unlimited family is needed.
+\end{itemize}
+For a supplied finite matrix $A$ over a ring of $Q$ elements, the kernel formula itself is straightforward arithmetic:
+\[
+ \operatorname{KerCode}(A,z)\ \Longleftrightarrow\
+ z<Q^k\ \land\ \forall i<R,
+ \sum_{j<k}A_{ij}z_j=0\quad\text{in the coded ring}.
+\]
+The missing part is a justified finite $A$ for the original Selmer conditions. The supplementary \code{SelmerReducedSystem} still imports an original system whose row type is unlimited, while \code{SelmerResidueWords} bounds the words of entries once the coefficient field and chosen slots are supplied. Neither fact alone supplies row completeness.
+
+\subsection{Completion density cannot bound the local degree}
+
+The supplementary \src{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteNormalizedJetResidue.lean}{22}{exists\_integral\_prime\_power\_representatives} starts with a finite tuple of integral elements of $\C_p$. At any precision $p^h$, density of $\overline{\Q}_p$ in $\C_p$ yields approximating algebraic elements, and adjoining their finite range gives a finite extension. The proof supplies no degree bound.
+
+\begin{proposition}[No degree bound from tuple length and precision]
+\label{prop:degree}
+For fixed prime $p$, there is no bound $B(p,h,m)$ such that every integral $m$-tuple in $\C_p$ has representatives modulo $p^h$ in a finite extension of $\Q_p$ of degree at most $B(p,h,m)$. This already fails for $h=m=1$.
+\end{proposition}
+
+\begin{proof}
+Choose any $d>B(p,1,1)$. In the residue field $\mathbb F_{p^d}$ choose an element $\alpha$ of exact degree $d$ over $\mathbb F_p$, and lift it to an integral element $x$ of the unramified extension of $\Q_p$ of degree $d$, embedded in $\C_p$. If an integral element $a$ in a finite extension $L/\Q_p$ satisfies $x-a\in p\mathcal O_{\C_p}$, their images in $\overline{\mathbb F}_p$ agree. Thus the residue field of $L$ contains $\alpha$, so its residue degree, and therefore $[L:\Q_p]$, is at least $d$. This contradicts the proposed bound.
+\end{proof}
+
+This is an obstruction to a specific generic extraction step, not to the selected jet theorem. The input coefficient itself carries missing information. A bound can depend on a marked coefficient field or a bounded algebraic presentation of the source coefficients. There are useful supplementary source bounds: \src{grh/Lean/grh/src/Lib/CM/FiniteCurveJetLocalField.lean}{57}{the finite curve-jet field} has degree at most $24h$, and \src{grh/Lean/grh/src/Lib/CM/FiniteTorsionJetField.lean}{64}{the finite shifted-jet field} has degree at most $24h(2N^2)^2$, where $h$ is the quadratic class number and $N$ the torsion parameter. These degree bounds do not yet return defining polynomials, integral bases, or coefficient algorithms. They must actually be connected to every coefficient in the finite equations; a bound for the underlying CM curve alone need not bound arbitrary auxiliary coefficients introduced later by density or choice.
+
+\subsection{The marked-field linear-descent alternative}
+
+There is an important conditional way around Proposition~\ref{prop:degree}. The supplementary \src{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetLinearDescent.lean}{69}{valuation-domain linear-descent theorem} says that a finite linear system with coefficients and right side in a marked valuation domain has a solution there if it has a solution in an appropriate larger local domain. Its proof uses faithful flatness. This avoids adjoining arbitrary new coefficients, provided the finite system and its actual source jet are already in the marked ring.
+
+For a finite extension of degree $d$ with an integral basis, reduction modulo $p^h$ has $p^{hd}$ elements. A tuple of $J$ residue coordinates can be encoded below
+\[
+ p^{hdJ}.
+\]
+Multiplication is represented by $d^3$ structure constants modulo $p^h$. A finite linear system with $L$ unknown ring elements can be solved by a bounded search through at most $p^{hdL}$ candidate vectors. If the coefficient and right-side word length is $M$, their raw residue coordinates fit below $p^{hdM}$. These are explicit primitive-recursive bounds once $d,h,J,L,M$ and the ring tables are supplied.
+
+Thus a sufficient natural-number consequence is
+\begin{equation}
+ \operatorname{RingCode}(R,p,h,d)\ \land\
+ \exists w<p^{hdL}\ \forall j<J,
+ \sum_{i<L}C_{ji}w_i=v_j\quad\text{in }R.
+ \label{eq:local-linear}
+\end{equation}
+The order of operations matters: first provide the common field and the coefficients; then descend and solve the finite equations. The abstract descent theorem does not compute the field, an integral basis, the residue multiplication table, or a certificate that its coefficients are the normalized source jet. Those remain construction obligations.
+
+For a multivariate jet in $s$ variables through total degree $<B$, where $B\ge1$, the number of monomials is $J=\binom{B+s-1}{s}$. Factorial normalization and denominators must be cleared before selecting $h$. A residue solution at an arbitrarily chosen precision does not automatically certify a sharp local valuation or index bound.
+
+\subsection{A finite cocycle envelope with explicit inputs}
+
+The following conditional bounding argument reduces part of the unlimited Galois-group problem. It does not construct the attached representations or prove the required crystalline local conditions.
+
+Suppose a number field $E$ has degree $d_E\ge1$, a finite coefficient ring $R$ has cardinality $Q\ge2$, and a continuous representation and a continuous cocycle take values in $\mathrm{GL}_r(R)$ and $R^r$, respectively, with their discrete topologies. The cocycle is for the given representation. Suppose $P\ge2$ and the combined affine representation is unramified over every rational prime $>P$; the set bounded by $P$ must include ramification of the base field. Set
+\begin{align*}
+ D_0&=d_EQ^{r+r^2},& \Delta_0&=(P!)^{D_0(D_0+1)},\\
+ R_0&=2^{D_0}D_0^6(\Delta_0+1)^2,&
+ H_0&=2^{D_0}(1+R_0)^{D_0},\\
+ B_0&=D_0(2H_0+1)^{D_0}.&&
+\end{align*}
+The affine image has size at most $Q^{r+r^2}$, so its fixed field has absolute degree at most $D_0$. A local different estimate bounds the exponent of any ramified rational prime in the discriminant by $D_0(D_0+1)$; hence the absolute discriminant is at most $\Delta_0$.
+
+For completeness, the crude defining-polynomial height bound can be obtained by finite lattice estimates. Let $d\le D_0$ be the field's actual degree. In the real/complex embedding lattice of the ring of integers, the product formula implies that the first successive minimum of the conjugate sup-norm body is at least one. Minkowski's second theorem bounds the product of the successive minima by at most $\sqrt{\Delta_0}$. There are therefore $d$ independent algebraic integers with all conjugates bounded by $2\sqrt{\Delta_0}$, using harmless slack. Among integer combinations with coefficients between zero and $D_0(D_0-1)/2$, one avoids the at most $D_0(D_0-1)/2$ hyperplanes on which two embeddings agree. This gives a primitive element with all conjugates at most $D_0^3\sqrt{\Delta_0}\le R_0$. Its monic minimal polynomial has degree at most $D_0$ and coefficients of absolute value at most $H_0$.
+
+There are at most $B_0$ such coefficient lists. The compositum of the splitting fields of all these polynomials has degree at most
+\begin{equation}
+ (D_0!)^{B_0}.\label{eq:cocycle-degree}
+\end{equation}
+It contains a field through which every cocycle with the stated coefficient and ramification inputs factors. This is an explicit, extremely large finite envelope. It avoids using an unspecified ``intersection of finitely many open kernels'' as if that phrase already supplied a code.
+
+The arithmetic consequences of the resulting finite group are finite tables. For a group of size $g$ and module of size $Q^r$, a cocycle is a word below $Q^{rg}$ satisfying, for all $i,j<g$,
+\[
+ z(ij)=z(i)+\rho(i)z(j).
+\]
+Coboundaries have the form $z(i)=\rho(i)a-a$, with $a<Q^r$. Finite decomposition/inertia tables can express specified local restrictions. Verifying these formulas is bounded arithmetic.
+
+The envelope remains conditional on explicit representation, coefficient, and ramification data. A complete PRA implementation must additionally derive the finite number-field, discriminant, lattice, polynomial, and quotient-table constructions with their bounds. The paper-level argument does not justify treating arbitrary local crystalline or Selmer conditions as already finite table conditions. Nor does it prove an attached Galois representation exists in a bounded code from the automorphic input.
+
+\subsection{An explicit harmonic cutoff for root-of-unity choices}
+
+A further qualitative existence step can be removed at modest mathematical cost. The reference root-of-unity argument uses divergence of a harmonic sum to choose an exponent; see \src{grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}{97}{the radius-exponent harmonic lemma}. For rational numbers $\rho>0$, $\delta>0$, and $B\ge0$, put
+\[
+ L=1+\lceil1/\rho\rceil,\qquad
+ t=1+\left\lfloor\frac{2B}{\delta}\right\rfloor,\qquad
+ H_0=L2^t.
+\]
+For prime $p$ and $h\ge L$,
+\[
+ \varphi(p^h)=(p-1)p^{h-1}\ge2^{h-1}\ge h,
+ \qquad \varphi(p^h)^{-1}\le h^{-1}<\rho.
+\]
+Thus every $h\in[L,H_0)$ lies in the source's radius-exponent set. Each of the $t$ dyadic blocks $L2^i\le h<L2^{i+1}$ contributes at least $1/2$ to the sum of $1/(h+1)$. Consequently
+\[
+ \delta\sum_{h\in\operatorname{radiusExponents}(p,\rho,H_0)}\frac1{h+1}
+ \ge\delta t/2>B.
+\]
+This gives the strict inequality used by that source step with an explicit primitive-recursive rational schedule. In \code{exists_rootsOfUnity_ellVal_eval_le_add}, substitute $\delta=\min(\varepsilon,1)/(s_0+2)$ and $B=\beta+1$ when these budgets are rational. For real-valued source inputs, first supply rational bounds $0<\rho_0\le\rho$, $0<\varepsilon_0\le\varepsilon$, and $\bar\beta\ge\max(\beta,0)$, and use those in the schedule. An arbitrary bounded real is not automatically a PRA input. Once its earlier parameters are bounded, all the needed roots can be placed in the extension obtained by adjoining a primitive $p^{H_0}$-th root. The relative degree is at most $p^{H_0}$, and a tuple of at most $s_0$ choices has search bound $(p^{H_0})^{s_0}$. An absolute field-degree bound must also multiply by the known base degree.
+
+This removes the harmonic existential, not the preceding coefficient, Selmer, or auxiliary-prime construction. The companion checker verifies the finite rational inequalities on representative parameter ranges; the general proof is the dyadic-block argument above.
+
+\subsection{A finite Selmer length target}
+
+The source also isolates a useful finite-level consequence in \src{grh/Lean/grh/src/New/Congruences/Selmer/Line.lean}{86}{length\_selmerModule\_divisibleQuot\_le}. A sufficiently small length at one finite coefficient quotient bounds the divisible-coefficient module. Let a DVR have residue field cardinality $p^f$ and ramification index $e$, where $e,f\ge1$, with $v_p(p)=1$. For a target normalized length $A/B$, where $A\in\N$ and $B\in\N_{>0}$, choose
+\[
+ a_0=1+\lfloor eA/B\rfloor.
+\]
+For a finite kernel $K_0$ over the quotient by $\pi^{a_0}$, it is enough to prove
+\[
+ |K_0|^B\le p^{feA}.
+\]
+Indeed $|K_0|=p^{f\ell}$, so $\ell B\le eA$ and $\ell<a_0$. The cited finite-to-divisible length theorem then applies after the correct module identification.
+
+For a supplied finite relation matrix $A_0$ with $k$ columns over a ring of cardinality $Q$, the required count is the primitive-recursive integer
+\[
+ \operatorname{KerCount}(A_0)
+ =\sum_{z<Q^k}\bigl[\forall i<\operatorname{rows}(A_0),\ (A_0z)_i=0\bigr].
+\]
+Thus $\operatorname{KerCount}(A_0)^B\le p^{feA}$ is a fully finite natural-number target. One must still identify this kernel with the intended Selmer module, or with a larger module whose same upper bound suffices. The crystalline relation family in the reference is not an arbitrary matrix; its completeness is a separate obligation.
+
+\subsection{Height bounds erase needed structural information}
+
+The reference \src{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}{41}{HeightLe} uses a nonzero complex multiplier and all complex and $p$-adic embeddings. Its \code{nonneg_of_one} proof eventually applies a finite rational product formula after producing an algebraic norm. The relevant cutoff has the shape
+\[
+ M=N_0+|\operatorname{num}(q)|+\operatorname{den}(q)+1,
+ \quad q=N_{\Q(H)/\Q}(H).
+\]
+The interface itself does not bound the degree of $H$, its norm numerator/denominator, or the earlier stabilization point $N_0$.
+
+No numerical height bound can recover degree in general. Primitive roots of unity have every archimedean conjugate of absolute value one and are units at every finite place, but their degrees are unbounded. The structural construction of the specific multiplier must therefore be preserved before passing to an abstract height proposition.
+
+Likewise, the selected far cutoff controls the gain support, but not automatically every prime dividing the norm of a subsequently chosen multiplier. A finite product-formula certificate requires a separate denominator/norm support bound or a complete factorization certificate. Restricting all local work to primes below the far cutoff would silently remove a premise.
+
+\subsection{A short list of remaining production boundaries}
+
+The reviewed non-effective nodes can be organized around six concrete outputs. Each output has finite verification conditions, but their uniform construction is not proved here.
+\begin{enumerate}
+\item \textbf{Common coefficient and class tables.} A bounded presentation of the normalized forms, finite group action, level classes, stabilizers, and required embeddings. Exact ranks and determinant identities must be computed in this presentation.
+\item \textbf{Short columns and seesaw readback.} One labeled list of source columns, its finite lifts, integrality data, the short norm caps, and the four comparisons \eqref{eq:column-id} at the selected remainders.
+\item \textbf{Finite spreading.} A bounded table of candidate maps and the good-map assertion along the computed greedy sequence, yielding \eqref{eq:rank-sequence} and \eqref{eq:spread-share} for those same columns.
+\item \textbf{Local gain and index certificates.} Finite jet coefficients and recurrences, carrying matrices with bounded determinant loss, and a proof that primes outside the listed support require no additional loss.
+\item \textbf{Finite twist/Selmer data.} A common finite quotient, complete relation/local-condition tables, and a bounded witness for each twist actually used. The finite-range and coefficient-degree gaps occur here or in its local input.
+\item \textbf{Common scalar height certificate.} A nonzero finite algebraic scalar from the same completion, finite place tables, norm-denominator coverage, and the required archimedean and logarithm budgets.
+\end{enumerate}
+This list is a set of production obligations, not six newly assumed axioms. It identifies where a proposed PRA port must supply new mathematics. The graph and exact source statements preserve the finer decomposition within each item.
+
+% End sections/effectivity.tex
+
+
+% Begin sections/selected_route.tex
+\section{What the selected cutoff genuinely permits us to omit}
+\label{sec:selected}
+
+\subsection{Only the computed greedy path is needed}
+
+The reference \code{IsSpread} quantifies over every target subspace. The selection consumer invokes it only on spans built from previously selected translates. This permits a strictly smaller finite statement.
+
+Suppose a finite table contains exact coded $v\times d_R$ matrices $B_j$ for $j<L$, with $L\ge1$. Define a total bounded greedy program as follows. Start with the empty concatenation. At each stage before the rank fraction is reached, scan $j<L$ and choose the first map satisfying the cleared spread inequality. If none succeeds, choose the default index zero. After the fraction is reached, freeze the span. All of these instructions are primitive recursive once the table and exact rank routine are supplied; the default makes the program total independently of the theorem to be proved.
+
+The needed theorem is that a successful index exists at every relevant stage. If $C_k$ is the concatenated matrix and $r_k=\operatorname{rank}(C_k)$, a full bounded statement is
+\begin{align}
+\forall k<K,\quad &(E_0+1)r_k<E_0v\ \Longrightarrow\notag\\
+\exists j<L,\quad&32(E_0+1)v(r_k+d_R)\notag\\
+&\le32(E_0+1)v\operatorname{rank}[C_k\mid B_j]
+ +\{16(E_0+1)(v+r_k)+3v\}d_R.
+\label{eq:good-map}
+\end{align}
+Equivalently, one can quantify over bounded reachable prefix codes $h<L^k$ and prove the same assertion there. A universal statement over all complex subspaces is not required. This is a weakening of the specification, not a proof of \eqref{eq:good-map} for the particular Poincare maps.
+
+Exact finite rank certificates have an elementary format. For an integer matrix with entries of absolute value at most $B$, rank $r$ is certified by a nonzero $r\times r$ minor and vanishing of every $(r+1)\times(r+1)$ minor. A determinant of order $s$ has absolute value at most $s!\max(1,B)^s$ by its permutation expansion. All index sets and arithmetic are bounded. Over a supplied algebraic field, the same tests use the finite coordinate representation and its exact zero test. Their availability is not a license to replace genuinely transcendental coefficients by numerical approximations.
+
+The sequence of ranks fits in a word below $(v+1)^{K+1}$, and the chosen indices fit below $L^K$. These are explicit witness-size bounds for the selection after a bounded table is supplied. They do not bound the table's construction from the original arithmetic parameters.
+
+\subsection{One root-product query replaces a universal premise}
+\label{sec:single-query}
+
+The long-side consumer also has avoidable uniformity. Let $A$ be a coded Gaussian-rational square matrix of positive dimension $m_0$. Write
+\[
+ z=\operatorname{scalarDet}(A,m_0),\qquad
+ d=\operatorname{rawDen}(z),
+\]
+and let $U_c,V_c,K_c$ be natural terms with $1\le V_c$. These cap symbols are unrelated to the terminal loss $U$ and selection count $K$. Set
+\begin{equation}
+ c_c=K_c+1,\qquad
+ t_* = 2U_cc_cV_cd^2+c_c^2V_c^2d^2.
+ \label{eq:finite-precision}
+\end{equation}
+The term in the existing library is
+\code{GaussianRationalSlackRemoval.precision z Uc Vc (succ Kc)}.
+
+\begin{proposition}[A single finite root cap]
+\label{prop:rootcap}
+The single rational norm inequality
+\begin{equation}
+ \left|\operatorname{rootProduct}(A,m_0,t_*)\right|
+ \le\frac{U_c2^{t_*}+K_cV_c}{V_c2^{t_*}}
+ \label{eq:root-cap}
+\end{equation}
+suffices for the exact bound $|z|\le U_c/V_c$, using the existing root-product approximation and integer-gap derivations.
+\end{proposition}
+
+\begin{proof}
+The existing determinant approximation has error at most $2^{-t_*}$. Thus \eqref{eq:root-cap} implies
+\[
+ |z|\le U_c/V_c+c_c2^{-t_*}.
+\]
+Clear the actual raw Gaussian denominator $d$ and square. With
+\[
+ S=V_c^2\operatorname{normSq}(\operatorname{rawGaussian}(z)),
+ \qquad R=U_c^2d^2,
+\]
+the square expansion, followed by $1\le2^{t_*}$, gives
+\[
+ 2^{t_*}S\le2^{t_*}R+t_*.
+\]
+If $S\ge R+1$, this would imply $2^{t_*}\le t_*$, contrary to the primitive-recursive power inequality $t_*+1\le2^{t_*}$. Hence $S\le R$, which is the desired exact rational norm bound. This is precisely the finite reasoning implemented by \code{slack_removal_at}.
+\end{proof}
+
+The source \src{pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Characteristic/GaussianCharacteristicDeterminantProduct.lean}{131}{rootProductBounds} asks for all precisions. Its \code{determinant_bound} consumer first derives dyadic slack and then calls an integer-gap theorem. The latter already needs only \eqref{eq:finite-precision}. A public wrapper can therefore specialize the root cap before the uniform schema is formed. No compactness, limit, or appeal to the standard model is needed in this finite inference.
+
+The explicit precision can be extremely large because it uses the raw denominator of the literal determinant. The result is an effectivity statement, not an efficiency claim. Computing an arbitrary small-precision determinant approximation is not enough.
+
+\subsection{The finite query can be propagated to the height row}
+
+The proposed \code{lean/TerminalFiniteRootCap.lean} does not stop at a determinant estimate. It carries the result through the monic scalar norm, its power, the finite rational product formula, and the additive height budget. The final finite contract is given here to make the weakening reviewable.
+
+Use a coded monic polynomial $F_0$, a scalar $G_0$ in its algebra, finite cap and witness tables $T_c,W_c$, prime cutoff $C_p$, positive exponent $S_0$, positive degree $m_0$, and positive cap denominator $V_c$. Let
+\[
+ A=\operatorname{embeddedMatrix}(F_0,G_0,m_0),\qquad
+ \nu=\operatorname{norm}(F_0,G_0,m_0).
+\]
+Define $P_+,P_-$ as the numerator and denominator products of the degree-powered finite caps, and set
+\[
+ R_+=U_c^{S_0}P_+,\qquad R_-=V_c^{S_0}P_-.
+\]
+For the terminal height terms put
+\begin{align*}
+ \Delta_H={}&v_++2I+C+v(\ell+U)+2rg_-\\
+             &-(vH+2rg_++v_-),
+\end{align*}
+encoded as a signed pair. In the place row below, $\kappa_p=\operatorname{signedCap}(T_c,p)$ denotes the decoded signed cap, not its raw natural-number table entry. In addition to $1\le m_0,S_0,V_c,D_c$, require
+\begin{gather}
+ \operatorname{rank}(A,m_0,m_0)=m_0,\label{eq:finite-height-rank}\\
+ \operatorname{denominator}(\nu^{S_0})<C_p,\label{eq:finite-height-cover}\\
+ \begin{gathered}
+ \forall p<C_p,\quad p\text{ prime}\ \Rightarrow\\
+   \operatorname{placeCertificate}(F_0,G_0,W_c[p],p,S_0,m_0,\kappa_p),
+ \end{gathered}\label{eq:finite-height-places}\\
+ \operatorname{capAt}(A,m_0,U_c,V_c,K_c),\label{eq:finite-height-root}\\
+ D_c+E_c2^{p_c}\le m_0S_0e_l2^{p_c},\label{eq:finite-height-pay}\\
+ \operatorname{upper}\!\left(\Re\operatorname{sample}(p_c,R_+,R_-),
+       \frac{m_0S_0\Delta_H}{D_c},\frac{E_c}{D_c}\right).\label{eq:finite-height-log}
+\end{gather}
+Here \code{capAt} is exactly \eqref{eq:root-cap}. The last line is one finite rational logarithm reading: its first argument is at most the second plus the stated error, expressed by the repository's natural cross-multiplication formula. It is not an informal floating-point comparison.
+
+The place certificate is a concrete finite record. It contains two square matrices with integral inverse certificates, a local row count and sequence, the assertion that the local degree is $m_0$, a multiplication-matrix profile check, positive ramification data, and the signed local bound. The full definition is \src{pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFiniteHeight.lean}{52}{placeCertificate}; its guarded prime aggregation follows immediately.
+
+These hypotheses imply the finite product inequality $R_-\le R_+$. The denominator product is positive, so one paid finite logarithm reading yields
+\[
+ vH+2rg_++v_-
+ \le v_++2I+C+v(\ell+U)+2rg_-+e_l,
+\]
+the exact height row \eqref{eq:height}. The proposed wrapper uses the existing derivations for these steps and makes their actual inputs explicit.
+
+This replaces the universal root and named-log orders only at this consumer. It does not prove the old universal schemas from a single sample. Constructing the scalar, proving its full rank, its finite place records, its one root cap, and its paid logarithm reading at the selected parameters remain open. Both proposed Lean modules must be elaborated before their declarations can be described as kernel-checked PRA derivations.
+
+\subsection{Uniformity that can be dropped, and information that must remain}
+
+For this determinant task, one need not port the reference's entire eventual statement over all sufficiently large real arguments, arbitrary real epsilon parameters, and all intermediate far scales. The selected natural cutoff already supplies the arguments at which the finite inequality is consumed. Nor is the reference's full nonvanishing conclusion needed to prove this branch's arithmetic input.
+
+One may also replace an all-place twist family by the finite twists used in a fixed scalar certificate, but only after proving denominator/norm support and the absence of omitted local loss. A fixed coefficient field by itself does not truncate a family of twist-dependent ratios whose denominators vary with the twist. The needed finite support must concern the actual fixed scalar or come with a uniform omitted-prime theorem.
+
+The following information cannot be dropped:
+\begin{itemize}
+\item the inflated level $18480q$ and its character data;
+\item the selected cutoff, place ratio, centers, meshes, and denominators exactly as used by the PRA terms;
+\item the identity of the columns used on both short and long sides;
+\item a common algebraic presentation before abstract height bounds erase its degree;
+\item finite prime coverage for the relevant scalar, distinct from gain support;
+\item exact rank certificates or proved nonzero-minor separation;
+\item a uniform object derivation over the remaining natural parameters.
+\end{itemize}
+
+% End sections/selected_route.tex
+
+
+% Begin sections/graph_audit.tex
+\section{Dependency map and audit coverage}
+\label{sec:graph}
+
+\subsection{The principal mathematical chain}
+
+The main inequality combines a short spanning family, enough translates, a local index bound, and a long-form lower bound for a common family. The exact source statements and their principal dependencies appear in the reviewed register. The following diagram separates hard data production from its finite arithmetic consumers; it is a condensed map, not a replacement for that register.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=8mm,
+ box/.style={draw=blue!45!black,rounded corners=2pt,align=center,text width=40mm,minimum height=14mm,font=\small,fill=blue!3},
+ hard/.style={box,fill=red!5,draw=red!45!black},
+ easy/.style={box,fill=green!5,draw=green!40!black}]
+\node[hard] (short) at (-4.8,0) {CM jets and seesaw\\short-column production};
+\node[hard] (spread) at (0,0) {Second moment\\finite good-map production};
+\node[hard] (long) at (4.8,0) {Twists, Selmer, lifts\\scalar-height production};
+\node[box] (cap) at (-4.8,-2) {Common columns\\short cap and readback};
+\node[box] (rank) at (0,-2) {Greedy ranks\\translate count};
+\node[box] (height) at (4.8,-2) {Finite norm, places,\\root and log queries};
+\node[easy] (up) at (-4.8,-4) {Upper row\\and error allowance};
+\node[easy] (pay) at (0,-4) {Rank, index,\\completion payments};
+\node[easy] (low) at (4.8,-4) {Height row\\plus $2\ell\le U$};
+\node[easy,text width=52mm] (ten) at (0,-6) {Eight-unit lower comparison\\$T\le W+10U$};
+\node[easy,text width=52mm] (near) at (0,-7.8) {Existing selected consumer\\cofinal near bound};
+\draw[->] (short)--(cap);\draw[->] (spread)--(rank);\draw[->] (long)--(height);
+\draw[->] (cap)--(up);\draw[->] (rank)--(pay);\draw[->] (height)--(low);
+\draw[->] (up)--(ten);\draw[->] (pay)--(ten);\draw[->] (low)--(ten);\draw[->] (ten)--(near);
+\draw[<->,dashed] (cap)--(rank);
+\draw[<->,dashed] (rank)--(height);
+\end{tikzpicture}
+\caption{Production and finite consumption. Dashed arrows require identities between shared data, rather than independent existence statements.}
+\end{figure}
+
+The reference top-level theorem directly calls \code{enough_forms}, \code{span_short_integralRamified_eq_top}, \code{indexLe_projectedPoincare}, the finite Hadamard comparison, \code{integral_forms_long}, the gain lower bound, and nonnegativity of the main amount. The reviewed graph follows these into second moments, amplitude and mass identities, the seesaw identity, CM/formal-group divisibility, regular twists, one-lift determinant heights, Selmer bounds, and product-formula certificates. Routine ring, cast, and order lemmas are omitted from that manually reviewed graph.
+
+\subsection{What has actually been classified}
+
+There are 80 distinct source-location nodes in the merged reviewed register, with 73 principal or explicitly qualified edges. Twelve nodes have finite-arithmetic consequences, eight have explicit elementary approximation replacements, and sixty are production/effectivity boundaries under the stated representation convention. The register includes source headers, locations, the finite consequence of each node, and the missing bound or identification. Every node in this reviewed graph is classified.
+
+Twelve reviewed nodes lie outside the main-inequality import closure: eleven supplementary finite bridge modules and one downstream conversion statement. The supplementary bridges are useful for a future port, but their presence in the repository is not evidence that the main proof already uses a finite implementation. In particular, the finite normalized-jet residue, finite linear-descent, finite reduced-row, and residue-word modules audited here are supplementary to the 794-module main-inequality closure at this revision.
+
+The selected source graph is not an exhaustive elaborated dependency graph for all theorems in those 794 modules. In particular, the report does not claim a manual classification of every Mathlib ancestor or every declaration in the reference. That would require a kernel/environment dependency extraction and a much larger mathematical audit. The archive preserves this distinction instead of labeling textual name matches as verified proof dependencies.
+
+\subsection{Exhaustive import inventory and lexical candidates}
+
+The companion source scan inventories all 953 local reference modules and records exact import edges and source hashes. It detects 23,251 source declarations, of which 22,483 are in the main-inequality import closure. It records 294,295 lexical declaration-reference candidates and separately lists 3,292 highly ambiguous token occurrences for which no edge is asserted. These are parser-dependent source counts, not counts of elaborated constants or proof-term uses.
+
+The scan masks nested comments and strings, tracks source namespaces, and restricts candidates to the consumer's local import closure. It still cannot resolve overloaded notation, elaborator-generated terms, tactic-generated uses, typeclass instances, or every macro. It deliberately records candidate multiplicity and uncertainty. Its automatic labels are triage labels only; they are not the reviewed effectivity classification.
+
+The exact local module import closure and file hashes are useful independently of these limitations. They make changes in the repository auditable and identify precisely which supplementary files were excluded from the main proof. The source-anchor checker verifies every reviewed excerpt and all 953 module hashes against the pinned checkout.
+
+\subsection{How to inspect the map}
+
+The archive contains three complementary views:
+\begin{itemize}
+\item \code{statement_map.html}: a searchable, offline register with class and scope filters, exact source headers, prerequisites, and links to the pinned source;
+\item \code{artifacts/reviewed_graph.json} and CSV files: the manually reviewed nodes and qualified edges;
+\item \code{artifacts/module_inventory.csv}, \code{module_imports.csv}, \code{declaration_statements.json}, and the candidate-edge CSV: the broader reproducible source inventory.
+\end{itemize}
+The printable reviewed register is Appendix~\ref{sec:register}. The HTML is a reading aid, not a proof checker.
+
+% End sections/graph_audit.tex
+
+
+% Begin sections/conclusions.tex
+\section{Research conclusion and the next defensible step}
+
+The current source does not answer whether the selected inequality has a PRA derivation, and this audit does not prove either answer. The strongest justified conclusion is a corrected and smaller finite target, together with explicit obstructions to two tempting generic extraction arguments.
+
+The constant-ten issue is repairable at the arithmetic comparison. It is not an additional demand for stronger Selmer, Galois, or second-moment theorems. Retaining the two level costs and proving $2\ell\le U$ yields the eight-unit lower row and a positive polynomial proof of the requested bound. Alternatively, the unrounded reference can exploit its large main height. These observations should prevent a port from spending its effort trying to prove a false generic implication from the old rows.
+
+The most useful implementation order is to compile the two small proposed modules under Lean 4.32, then make the coefficient-presentation problem concrete. Choose one of the two short-side representations, fix the labeled column data, and require every subsequent theorem to return finite certificates for that same object. Construct the bounded greedy path only for those maps. For the long side, work directly with a coded scalar and finite norm-height certificates, retaining degree and denominator support before any abstract height interface discards them. The one-query root and logarithm consumers reduce the needed uniformity once this data is available.
+
+The key unresolved theorem is a producer, not another arithmetic join: it must supply bounded exact coefficient, column, local-index, and scalar data satisfying the six production outputs in Section~\ref{sec:effectivity}. The residue-degree counterexample shows why the local coefficient field must be an input to that producer or a proved bounded output. The finite-range counterexample shows why actual Selmer relation completeness needs more than a cardinality bound. The root-of-unity example shows why a numerical height budget cannot recover the lost field degree later.
+
+The report therefore supplies a finite comparison theorem, a selected-consumer weakening, a source-anchored dependency map, and a sharply located effectivity frontier. It does not present a hypothetical certificate as an existing derivation, and it does not infer non-provability from the use of infinite mathematics in the reference.
+
+% End sections/conclusions.tex
+
+\appendix
+
+% Begin sections/finite_lemmas.tex
+\section{Ordered finitary obligations and size estimates}
+\label{sec:lemmas}
+
+The following list gives an ordered target for further work. A statement marked ``open'' is a precisely described producer obligation, not a theorem established by this audit. The conjunction of the displayed arithmetic contracts is sufficient by Sections~\ref{sec:constants}--\ref{sec:interfaces}. Where an explicit witness bound has not been extracted, that absence is stated rather than hidden in an unspecified ``effective'' adjective.
+
+\begin{obligation}[F0: selected parameters and provenance]
+For the literal $s,n,t,M$ under the public guards \eqref{eq:public}, retain the selected terms of Section~\ref{sec:scope} and the intended level condition $18480\mid q_0$. Produce natural codes for all common coefficient, class, map, and column data used later, with an explicit primitive-recursive size bound $B_0(s,n,t,M)$ and derivations of their defining identities. The scalar numerator readback must be \eqref{eq:T}--\eqref{eq:U} with the existing centers and denominators.
+\end{obligation}
+
+The parameter arithmetic is largely present. The common data producer and the bound $B_0$ are open. This item must not be replaced by an existential theorem about arbitrary complex data. Reference sources include \code{Data}, \code{ShortAndEnough}, the seesaw identity, and finite CM bridge modules. No defensible small source-size estimate is available for their full internalization.
+
+\begin{obligation}[F1: a bounded good-map producer]
+Given the data of F0, construct a finite candidate table $B_j$ for $j<L$ in one exact coefficient presentation. Define the bounded greedy rank program $\rho$, prove $\rho_0=0$, the first-step versions of the rank/spread schemas, and \eqref{eq:rank-sequence}, \eqref{eq:good-map} through $K$. All matrices that later occur as selected columns must be read from this same program.
+\end{obligation}
+
+Source: \code{isSpread_goodPoincare}, source restriction in \code{ShortAndEnough.enough_forms}, and the finite second-moment/greedy lemmas. The greedy program and rank monotonicity should require hundreds to a few thousand Lean source lines given a usable finite matrix API; this is an engineering estimate, not a proof bound. The good-map theorem itself has no justified small estimate. Sequence code bounds are $L^K$ for indices and $(v+1)^{K+1}$ for ranks.
+
+\begin{lemma}[F2: selection and index payment]
+With F1, the positive-dimension guards, and the selected-parameter logarithm theorem, set $r=\rho_K$, $\tau=K$. Then derive
+\[
+1\le r\le v,\quad E_0v\le(E_0+1)r,\quad
+\tau d_RL_d\le3vL_n,\quad I\le3vU.
+\]
+\end{lemma}
+
+These are existing conditional PRA results in the \code{SpreadSelection}, \code{SpreadDecayLog}, \code{SpreadWeightLog}, and \code{EffectiveIndexPayment} families. The missing part is F1, not another asymptotic logarithm proof. Substitution wrappers should be tens to low hundreds of source lines.
+
+\begin{obligation}[F3: short caps and numerator identification]
+For the selected columns, provide the exact-class caps or the native projected caps in their existing format, and provide signed terms satisfying all four inequalities \eqref{eq:column-id}, the loss payment, and the positive common denominator guards. Use the resulting \eqref{eq:short-budget} to prove the upper row \eqref{eq:upper} for a specified common covolume/height object.
+\end{obligation}
+
+Sources: \code{span_short_integralRamified_eq_top}, \code{ArchimedeanSize}, \code{LocalDivisibility}, \code{ShortSideCapClass}, \code{ShortSideCapProjected}, and \code{ShortSideCapBudget}. A per-column bound with the wrong remainder or an unrelated determinant does not satisfy F3. The finite dimensional algebra is already substantial in the PRA library; production of normalized columns and their exact readback has no defensible small estimate.
+
+\begin{obligation}[F4: finite local and scalar certificates]
+Construct a coded scalar/completion from the same selected columns and supply the full finite conditions \eqref{eq:finite-height-rank}--\eqref{eq:finite-height-log}. In particular, provide exact nonzero norm data, denominator coverage, every finite local place record below the certified cutoff, the single root cap at \eqref{eq:finite-precision}, and the paid logarithm sample.
+\end{obligation}
+
+Sources: \code{FitTwistsExist}, \code{LiftVolumeHeight}, \code{LongForms}, \code{HeightLe.nonneg_of_one}, and the PRA monic norm/height consumers. The residue word of $J$ elements of a degree-$d$ coefficient field modulo $p^h$ has bound $p^{hdJ}$ once that field is supplied. Equation~\eqref{eq:cocycle-degree} gives a conditional common cocycle envelope once finite coefficient and ramification inputs are known. There is still no established global bound for the entire scalar packet as a function of the selected arithmetic input.
+
+\begin{lemma}[F5: the finite height consumer]
+F4 implies the height row \eqref{eq:height}. The universal root-product and logarithm schemas need not be reconstructed to use this finite consumer.
+\end{lemma}
+
+The proposed implementation is \code{TerminalFiniteRootCap.lean}, 185 lines at delivery, including documentation and supporting finite lemmas. It has been source-reviewed, not elaborated. Its mathematical proof is given in Section~\ref{sec:single-query} and in the companion notes.
+
+\begin{obligation}[F6: the actual rounding and doubled-level payments]
+For the same common denominator and height data, derive
+\[
+10(e_u+e_l)\le rU,\qquad 2\ell\le U.
+\]
+\end{obligation}
+
+The reference motivates the second inequality by $2b\le f a(\log b)^4$, but the cleared PRA numerator must actually represent the same level allowance. The first inequality must bound all errors introduced in F3--F5. Rounding certificates already exist as consumers; their production at these operands is open.
+
+\begin{theorem}[F7: final arithmetic composition]
+F2, F3, F5, and F6 imply $T\le W+10U$. Together with \eqref{eq:public}, they give the cofinal near bound through the existing \code{near_bound_of_scalar}.
+\end{theorem}
+
+The proof is Theorem~\ref{thm:ten}. The proposed \code{TerminalScalarTen.lean} is 129 source lines including documentation. The exact arithmetic certificates are independently verified. This is the only part of the proposed new chain for which a compact explicit arithmetic proof is presently supplied; its hypotheses are not asserted unconditionally.
+
+\subsection{A direct retained-budget alternative}
+
+If F3--F5 are replaced by a direct derivation of \eqref{eq:contract-f}, their individual geometric witnesses need not appear in the final statement. F2 and F6 then suffice to finish. This is a legitimate alternative interface. It is not a demonstrated shorter mathematical proof: without additional structure, the retained budget is already close to the target inequality. Any claimed shortcut should be judged by whether it actually proves this budget at the selected remainders, rather than renaming it.
+
+\subsection{The unrounded main-height alternative}
+
+At the real-valued reference level, a second small improvement preserves the codimension term in the original comparison. Before discarding it, one has
+\[
+ r(m\,\mathrm{rem})+(v-r)H\le rL+9vL.
+\]
+If $H\ge9L$, then $m\,\mathrm{rem}\le10L$. The reference \src{grh/Lean/grh/src/New/Reduction/PrimeSums.lean}{289}{le\_mainAmount} gives $H\ge x^4fa$, so the explicit guard $9(\log b)^4\le x^4$ is enough. The exact identity is
+\[
+(vH+10rL)-(rH+rL+9vL)=(v-r)(H-9L).
+\]
+This route leaves \code{integral_forms_long} unchanged. With rounding, however, the additional condition is $e_u+e_l\le(v-r)(H-9U)$, not just $H\ge9U$. When $r=v$, this pays no positive rounding error. The lower-eight route is therefore the more robust interface for the rounded PRA terms.
+
+% End sections/finite_lemmas.tex
+
+
+% Begin sections/artifacts.tex
+\section{Artifacts and reproduction}
+
+The archive includes this report in PDF and complete LaTeX source, a searchable statement map, source inventories, the reviewed graph, two proposed Lean extensions, and independent arithmetic/source checks. It does not include a modified repository or a claimed build of either original project.
+
+\begin{longtable}{@{}p{.43\textwidth}p{.51\textwidth}@{}}
+\toprule File or directory & Purpose\\\midrule\endfirsthead
+\toprule File or directory & Purpose\\\midrule\endhead
+\bottomrule\endfoot
+\code{determinant_pra_audit.pdf}, \code{determinant_pra_audit.tex} & Main report and source.\\
+\code{statement_map.html} & Offline, searchable reviewed statement register with source links.\\
+\code{lean/TerminalScalarTen.lean} & Proposed five-theorem arithmetic extension; not Lean-elaborated.\\
+\code{lean/TerminalFiniteRootCap.lean} & Proposed finite-query determinant and height consumers; not Lean-elaborated.\\
+\code{artifacts/reviewed_graph.json}, \code{reviewed_graph.csv}, \code{reviewed_edges.csv} & Eighty reviewed source nodes and seventy-three qualified edges.\\
+\code{artifacts/module_inventory.csv}, \code{module_imports.csv} & All local reference modules, import edges, flags, and hashes.\\
+\code{artifacts/declaration_statements.json}, \code{declaration_inventory.csv} & Source-level declaration excerpts and locations; parser limitations are recorded.\\
+\code{artifacts/declaration_edges_candidates.csv}, \code{ambiguous_tokens.csv} & Lexical dependency candidates and unresolved ambiguity; not kernel dependencies.\\
+\code{artifacts/pra_interfaces.json} & Exact source declarations in the relevant PRA interface and consumer modules.\\
+\code{artifacts/effectivity_audit.md}, \code{pra_interface_findings.md}, \code{finite_root_cap_findings.md} & Detailed companion statements and proofs, including local coding and finite quotient bounds.\\
+\code{scripts/verify_scalar_ten.py}, \code{verify_constant_ten.py} & Exact polynomial identities and countermodel checks.\\
+\code{scripts/verify_finite_bounds.py} & Exact rational checks for the harmonic-cutoff argument; samples support, but do not replace, the general proof.\\
+\code{scripts/verify_source_anchors.py} & Source revision, all module hashes, reviewed excerpts, and graph integrity checks.\\
+\code{scripts/source_graph.py}, \code{extract_pra_interfaces.py} & Reproducible source inventories.\\
+\code{scripts/build_core_graph.py}, \code{build_effectivity_graph.py}, \code{assemble_reviewed_graph.py} & Reproduce the manually curated records from the pinned source, then merge and render them.\\
+\end{longtable}
+
+\subsection{What the checks establish}
+
+The scalar-ten checker verifies ten exact symbolic or concrete checks, including the stronger lower-row payment, the final comparison certificate, and counterexamples to unjustified use of the old rows. A separate checker verifies the alternative polynomial identity and 1,335 finite consistency cases. The harmonic checker uses exact rational arithmetic, with 395 totient checks, 126 dyadic-block checks, and 108 full parameter cases. The source checker verifies all 80 reviewed excerpts and the hashes of all 953 reference modules.
+
+These checks do not validate the original GRH proof, establish the missing finite producers, or elaborate the proposed Lean files. The mathematical proofs of the general arithmetic and obstruction statements are in the report; the source manifests identify precisely the code being discussed.
+
+\subsection{Targeted Lean validation still required}
+
+To validate the proposed modules, use a separate checkout of the pinned repository with its existing root Lean 4.32 environment. Place the two files under the existing \code{GRH/Completion} directory and build those exact module targets. The commands are listed in \code{README.md}. They do not import the standalone reference project, change either toolchain, or ask for a combined default build.
+
+A successful build would verify the conditional object-language lemmas. It would still not establish their hypotheses at the selected prime-remainder data. The distinction is part of the intended deliverable.
+
+% End sections/artifacts.tex
+
+
+% Begin artifacts/reviewed_graph_appendix.tex
+\section{Reviewed statement register}
+\label{sec:register}
+This register has 80 distinct source-location nodes and 73 principal or explicitly qualified dependency edges. The JSON contains exact source headers. The classes apply with the representation qualifications below; this is not an exhaustive elaborated proof graph.
+\begingroup\small\raggedright
+\subsubsection*{R00 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/MainInequality.lean#L85}{\nolinkurl{star_inequality}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/MainInequality.lean}, line 85. Main import.\par}
+\textbf{Finite consequence.} For the selected admissible parameter tuple, m*rem <= 11*L as stated. Constant ten follows either by retaining H>=9L in the unrounded codimension comparison, or by the documented sharpened lower-form allowance 2*b<=L with a rounding margin.\par
+\textbf{Remaining obligation.} Final comparison is bounded arithmetic; the production of Data, forms, twists and height witnesses is not an extracted primitive-recursive construction. The abstract real-valued theorem is not an iPRA judgment. Local arithmetic cancellation is separately proved in constant\_ten.md.\par
+\textbf{Prerequisites.} R01, R02, R03, R04, R05, R06, R07, R08.\par
+\subsubsection*{R01 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L312}{\nolinkurl{enough_forms}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 312. Main import.\par}
+\textbf{Finite consequence.} Supply a finite selected translate set t and exact integer ranks s,v,r with 1<=r<=v, K*(v-r)<=v, and |t|*s*logDen<=3*v*logNum.\par
+\textbf{Remaining obligation.} Reference provides count 3*v*log b and codimension v/K, K=2*x1\textasciicircum{}2*b+1; explicit matrix codes and certified ranks are required. Only the bounded greedy rank sequence is needed, not IsSpread for every subspace.\par
+\textbf{Prerequisites.} R11, R13, R28.\par
+\subsubsection*{R02 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L183}{\nolinkurl{span_short_integralRamified_eq_top}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 183. Main import.\par}
+\textbf{Finite consequence.} A finite spanning family of coded source columns with integrality certificates and squared-norm upper bound exp(H-m*rem+L+2G).\par
+\textbf{Remaining obligation.} Numerical norm exponent is explicit; coefficient-field presentations, exact spans, and finite local certificates are not supplied here.\par
+\textbf{Prerequisites.} R07, R22, R23, R24, R25.\par
+\subsubsection*{R03 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L297}{\nolinkurl{indexLe_projectedPoincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 297. Main import.\par}
+\textbf{Finite consequence.} For the selected finite family, aggregate local carrying matrices at a bounded prime list; the sum of logarithmic determinant losses is <= |t|*s*errorUnit.\par
+\textbf{Remaining obligation.} The factor |t|*s is explicit; IndexLe quantifies over all PrimePadicIso and does not itself bound witness matrices or prime support.\par
+\textbf{Prerequisites.} R27, R41.\par
+\subsubsection*{R04 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean#L140}{\nolinkurl{integral_forms_long}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}, line 140. Main import.\par}
+\textbf{Finite consequence.} With the same coded determinant, gain and index witnesses, v*(H-L-2b)+2*r*G<=c+2*delta; source publishes the weaker H-3L version.\par
+\textbf{Remaining obligation.} Completion cost <=v*b is explicit; bounded algebraic witnesses for height/product formula are missing. Strengthen to H-2L using 2b<=L; see constant\_ten.md.\par
+\textbf{Prerequisites.} R30, R31, R32, R33, R34, R42.\par
+\subsubsection*{R05 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean#L320}{\nolinkurl{covolumeLe_of_normSqAt_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean}, line 320. Main import.\par}
+\textbf{Finite consequence.} Finite Hadamard bound: for a coded Hermitian Gram matrix of r selected columns, det Gram <= product of certified squared column norms.\par
+\textbf{Remaining obligation.} Finite determinant expansion and rational norm intervals are sufficient; no unbounded search is needed once entries are supplied. Class i is the finite-matrix consequence. The source universally quantifies complex conjugates; the coefficient packet must enumerate the needed algebraic embeddings.\par
+\subsubsection*{R06 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/MainInequality.lean#L101}{\nolinkurl{Selected independent family}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/MainInequality.lean}, line 101. Main import.\par}
+\textbf{Finite consequence.} Given an explicit finite list of translated short source columns, choose a maximal independent subfamily by bounded exact minor tests; its cardinality equals the rank of their span.\par
+\textbf{Remaining obligation.} Search over at most the supplied number of columns; exact minors are decidable in a supplied algebraic field. The proof calls the general theorem exists\_fun\_fin\_finrank\_span\_eq on an arbitrary spanning set. A bounded finite list of short columns is an extra representation obligation.\par
+\subsubsection*{R07 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L100}{\nolinkurl{eventually_gainBudget_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 100. Main import.\par}
+\textbf{Finite consequence.} For every M>=1+max(ceil(x1),N), G<=sum\_\{p<M,prime\} floor(gain\_p-allowedLoss\_p)*log p.\par
+\textbf{Remaining obligation.} Gain support is explicitly smallNonsplitPrimes union \{N\}. Replace the proof's finite-set bound by the displayed bound; finite logs have elementary rational interval approximations. This eventual statement is harmless after finite support is used; it is not the same issue as unbounded height-prime support.\par
+\textbf{Prerequisites.} R43, R44.\par
+\subsubsection*{R08 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/PrimeSums.lean#L295}{\nolinkurl{mainAmount_nonneg}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/PrimeSums.lean}, line 295. Main import.\par}
+\textbf{Finite consequence.} The signed rational encoding H has a certified nonnegative value, using the stronger reference lower bound x\textasciicircum{}4*f*a<=mainAmount.\par
+\textbf{Remaining obligation.} Finite prime sums and explicit size inequalities suffice after period/log constants have names; those names are not constructed by this lemma.\par
+\subsubsection*{R09 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/OneSidedBound.lean#L38}{\nolinkurl{Data.signed_primeRemainder_bound}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}, line 38. Outside main import.\par}
+\textbf{Finite consequence.} For positive m,a,u and c=|aPlaces|, u=|bPlaces|, clear denominators in m*(R\_q(x)-R\_q(x1)+(c/u)*R\_1(x1))<=C*phi(q)*(c/u)*logB\textasciicircum{}4.\par
+\textbf{Remaining obligation.} A finite rational ring identity once both sides are the same named remainders; source takes arbitrary C. The concrete numerator equality with leftAmount/rightAmount requires a separate exact coding bridge, not identification by notation.\par
+\textbf{Prerequisites.} R00, R10.\par
+\subsubsection*{R10 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/PrimeSums.lean#L177}{\nolinkurl{totalRemainder_eq}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/PrimeSums.lean}, line 177. Main import.\par}
+\textbf{Finite consequence.} rem=a*(u*(R\_q(x)-R\_q(x1))+c*R\_1(x1)); after denominator clearing this is a finite equality of signed natural numerators.\par
+\textbf{Remaining obligation.} Prime sums have explicit finite cutoff. Equality of the analytic centering constants with the existing PRA names must be supplied. The class is finite sum/logarithmic bookkeeping conditional on the name bridges.\par
+\subsubsection*{R11 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L339}{\nolinkurl{isSpread_goodPoincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 339. Main import.\par}
+\textbf{Finite consequence.} At each generated greedy stage, provide a translate s\_j and the exact preimage rank q\_j; after source restriction: 32*K*v*q\_j <= (16*K*(v+r\_j)+3*v)*sourceRank.\par
+\textbf{Remaining obligation.} The numerical error 3/(16*b\textasciicircum{}2) is explicit; exact Poincare matrices, ranks and the necessary approximation separation are not constructed. The universal statement over all complex subspaces is stronger than the finite sequence needed downstream.\par
+\textbf{Prerequisites.} R12, R14, R15.\par
+\subsubsection*{R12 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean#L342}{\nolinkurl{isSpread_of_second_moment}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean}, line 342. Main import.\par}
+\textbf{Finite consequence.} For finite exact matrices of a unitary group action, a commuting self-adjoint projector P, a near-isometry certificate and a second-moment certificate, bounded search over the group finds a translate with the specified preimage-rank bound.\par
+\textbf{Remaining obligation.} Finite sums, Cauchy-Schwarz, rank-nullity and a finite average are the operative proof; exact input/rank certificates are still needed. Do not infer exact rank from numerical approximations without a determinant separation bound.\par
+\subsubsection*{R13 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean#L502}{\nolinkurl{IsSpread.exists_few_le_finrank_iSup_range}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean}, line 502. Main import.\par}
+\textbf{Finite consequence.} Greedy iteration for at most ceil(log(K)/rate), rate=2*sourceRank/(5*v), yields missing rank<=v/K and count*sourceRank <=(5/2)*(1+log K)*v.\par
+\textbf{Remaining obligation.} An explicit rate and stopping formula are in the source; rational upper logarithm bounds or the existing SpreadDecayLog format remove real ceilings. Only rank-sequence premises at the generated stages are needed.\par
+\subsubsection*{R14 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L257}{\nolinkurl{isNearIsometry_e_0_comp_scaledPoincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 257. Main import.\par}
+\textbf{Finite consequence.} For each required preimage subspace U, the coded Gram quadratic form of e0*P on U has Hilbert-Schmidt square >=rank(U)-5*b\textasciicircum{}-4*sourceDim.\par
+\textbf{Remaining obligation.} Explicit final error 5*b\textasciicircum{}-4; no finite truncation modulus for constructing P is provided at this interface.\par
+\textbf{Prerequisites.} R17, R18, R20.\par
+\subsubsection*{R15 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L288}{\nolinkurl{targetDim_mul_sum_hilbertSchmidtNorm_sq_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 288. Main import.\par}
+\textbf{Finite consequence.} v*sum\_\{g in G\} ||P\textasciicircum{}*rho(g)P||\_HS\textasciicircum{}2 <= |G|*(1+9/b\textasciicircum{}4)*sourceDim\textasciicircum{}2.\par
+\textbf{Remaining obligation.} The numerical second-moment error is explicit; producing the coefficient and moment certificates remains an analytic/automorphic extraction problem.\par
+\textbf{Prerequisites.} R16, R19.\par
+\subsubsection*{R16 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L93}{\nolinkurl{targetDim_le_card_mul_besselDegree_mul_mass}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 93. Main import.\par}
+\textbf{Finite consequence.} A coded target basis and dimension bound v<=|G|*degree*mass; its product with the moment bound cancels degree*mass.\par
+\textbf{Remaining obligation.} The source uses equality of multiplicities between indefinite and definite spaces and a mass formula; finite basis enumeration and exact rank certification are absent here.\par
+\subsubsection*{R17 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L168}{\nolinkurl{hasAmplitudeBlocks_scaledPoincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 168. Main import.\par}
+\textbf{Finite consequence.} For the finite selected group elements and source coordinates, a certified approximation to P\textasciicircum{}*rho(g)P equals a finite truncation of the amplitude sum within an explicitly budgeted error.\par
+\textbf{Remaining obligation.} The reference gives an exact infinite-sum/integral identity; a primitive-recursive truncation schedule and error transport are required. An explicit final moment bound does not by itself supply a computable modulus for this identity.\par
+\textbf{Prerequisites.} R21, R45.\par
+\subsubsection*{R18 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L244}{\nolinkurl{bad_types_rare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 244. Main import.\par}
+\textbf{Finite consequence.} Finite group-algebra matrices e\_0,e\_1 are central idempotents, their tensor gives the chosen projector, and Re((1-e\_i)[1])<=b\textasciicircum{}-8/2.\par
+\textbf{Remaining obligation.} Finite group/character tables and degree/count inequalities are bounded once fields and character values are explicitly coded. An algebraic-field code for character values is necessary; no infinite Galois representation is needed for this finite group calculation.\par
+\subsubsection*{R19 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean#L270}{\nolinkurl{sum_hilbertSchmidtNorm_scaledPoincare_sq_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}, line 270. Main import.\par}
+\textbf{Finite consequence.} The finite moment sum has upper bound (1+9/b\textasciicircum{}4)*mainSecondMoment.\par
+\textbf{Remaining obligation.} Explicit final error; amplitude sums still arise from infinite analytic objects.\par
+\textbf{Prerequisites.} R17, R46.\par
+\subsubsection*{R20 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean#L1187}{\nolinkurl{HasAmplitudeBlocks.isNearIsometry_piTensorElem_comp}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/Unfolding/Moments.lean}, line 1187. Main import.\par}
+\textbf{Finite consequence.} From finite amplitude certificates, certify ||P\textasciicircum{}*P-I||\_HS\textasciicircum{}2 and bad-projector mass, then deduce a lower Gram bound with error5*b\textasciicircum{}-4.\par
+\textbf{Remaining obligation.} Final constants are explicit; finite matrices and residual bounds for the amplitude input are required.\par
+\textbf{Prerequisites.} R17, R18.\par
+\subsubsection*{R21 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/Unfolding/SeriesPeriod.lean#L749}{\nolinkurl{poincare_eq_poincareMap_comp}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/Unfolding/SeriesPeriod.lean}, line 749. Main import.\par}
+\textbf{Finite consequence.} An exact finite normalization or a controlled approximation identifies the source-coordinate map used in spread with the map used in the seesaw identity.\par
+\textbf{Remaining obligation.} Definitions besselPoint and besselForm use chosen witnesses of an existence theorem. No bounded algebraic presentation of the common normalization is supplied.\par
+\subsubsection*{R22 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Size/ShortColumns.lean#L1002}{\nolinkurl{span_isShort_ramifiedSourceForms_eq_top}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Size/ShortColumns.lean}, line 1002. Main import.\par}
+\textbf{Finite consequence.} A finite coded source basis whose ramifying images span the ramified source, with integral coefficients and squared conjugate norms <=exp(errorUnit).\par
+\textbf{Remaining obligation.} There are explicit short-basis and class-count bounds; extraction of bounded lists of classes/coordinates and all required exact field certificates remains necessary.\par
+\textbf{Prerequisites.} R28.\par
+\subsubsection*{R23 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Seesaw/SeesawIdentity.lean#L624}{\nolinkurl{seesaw_identity}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Seesaw/SeesawIdentity.lean}, line 624. Main import.\par}
+\textbf{Finite consequence.} For each needed finite twist and selected source column, one common nonzero normalization c identifies the lower lift with a coded admissible finite upper-chain combination.\par
+\textbf{Remaining obligation.} The source gives finitely supported chain data and explicit combination-size bounds, but obtains the equality from adelic integrals/unfolding and arbitrary complex normalizations. A finite matrix identity may replace it; defining such matrices and proving this identity is an open input, not an already extracted theorem.\par
+\subsubsection*{R24 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Size/ArchimedeanSize.lean#L436}{\nolinkurl{weylNormSq_compositeLift_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Size/ArchimedeanSize.lean}, line 436. Main import.\par}
+\textbf{Finite consequence.} At selected columns, a rational norm upper certificate has exponent B+H-m*rem+2*sum gain\_p log p+errorUnit.\par
+\textbf{Remaining obligation.} All final exponents are explicit; jet coefficients/period normalizations and algebraicity need bounded codes and analytic error budgets.\par
+\subsubsection*{R25 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Size/ArchimedeanSize.lean#L526}{\nolinkurl{normSqAt_goodProjTranslate_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Size/ArchimedeanSize.lean}, line 526. Main import.\par}
+\textbf{Finite consequence.} Finite good projection increases the logarithmic squared norm by at most x\textasciicircum{}99.\par
+\textbf{Remaining obligation.} Uses finite group order and class-count upper bounds; once finite coefficient/conjugate data are supplied, elementary rational log intervals suffice. The finite sum estimate itself has explicit loss; this is separate from constructing the source forms.\par
+\subsubsection*{R26 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Divisibility/LocalDivisibility.lean#L393}{\nolinkurl{exists_colengthDvd_gaugeLe_compositeLift}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Divisibility/LocalDivisibility.lean}, line 393. Main import.\par}
+\textbf{Finite consequence.} For each relevant prime p, explicit integral carrying matrices have determinant valuation j<=allowedLoss\_p*sourceDim/2 and make selected lifted columns divisible by gain\_p-allowedLoss\_p.\par
+\textbf{Remaining obligation.} Four cases (split/large, nonsplit nonexceptional, exceptional, and p=N) are explicit. CM/local-field coefficient realization and bounded carrying matrices remain necessary. Large/split primes have zero gain/loss; a finite support proof is available for gain, not automatically for the final global height multiplier.\par
+\subsubsection*{R27 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L263}{\nolinkurl{indexLe_of_mem_image_projectedPoincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 263. Main import.\par}
+\textbf{Finite consequence.} One selected translate costs at most sourceRank*errorUnit in the finite prime-sum index certificate.\par
+\textbf{Remaining obligation.} The factor-two comparison of source and ramified-source dimensions is explicit; local witnesses are not uniformly bounded here.\par
+\textbf{Prerequisites.} R26, R28, R29, R41, R43.\par
+\subsubsection*{R28 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L217}{\nolinkurl{finrank_sourceForm_le_two_mul}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 217. Main import.\par}
+\textbf{Finite consequence.} Given coded ramifying operators and their nullity bounds, sourceDim<=2*ramifiedSourceDim.\par
+\textbf{Remaining obligation.} Finite rank-nullity and the explicit guard f/(N-1)<=1/2. Requires exact finite matrix presentation, not real numerical rank estimation.\par
+\subsubsection*{R29 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L231}{\nolinkurl{projectedPoincare_mem_integralVectors}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 231. Main import.\par}
+\textbf{Finite consequence.} For each selected local prime/twist certificate, the scaled projected source columns satisfy the target integrality congruences.\par
+\textbf{Remaining obligation.} Seesaw equality and floor of gain-loss provide the formal implication; no new uniform bound on the input local witnesses.\par
+\textbf{Prerequisites.} R23.\par
+\subsubsection*{R30 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean#L490}{\nolinkurl{covolume_add_index_nonneg}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean}, line 490. Main import.\par}
+\textbf{Finite consequence.} For a common nonzero coded full Gram determinant, its upper archimedean bound plus twice local index loss minus twice gained divisibility plus completion and ratio-height costs is nonnegative.\par
+\textbf{Remaining obligation.} Finite determinant identities are explicit; the height input still quantifies over all prime-adic embeddings and arbitrary complex multipliers.\par
+\textbf{Prerequisites.} R05, R37.\par
+\subsubsection*{R31 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean#L56}{\nolinkurl{exists_span_isAuxiliaryForm_eq_top}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}, line 56. Main import.\par}
+\textbf{Finite consequence.} Supply at most v auxiliary columns completing the selected family, with squared-norm cost2*x1\textasciicircum{}2*b\textasciicircum{}2 and denominator-height cost b per completed column.\par
+\textbf{Remaining obligation.} The source bounds costs, but gives an unbounded spanning set and a normalization function over all twists.\par
+\textbf{Prerequisites.} R38.\par
+\subsubsection*{R32 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean#L517}{\nolinkurl{New.exists_isRegularFamily}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean}, line 517. Main import.\par}
+\textbf{Finite consequence.} For a finite relevant-prime list and its algebraic embeddings, provide one coded twist per local condition and bounded determinant-denominator certificates.\par
+\textbf{Remaining obligation.} The source uses choice over PrimePadicIso and Selmer/Galois twist existence; no primitive-recursive modulus/conductor bound is given here. A finite list of twists suffices only after relevant-prime and coefficient-field bounds are justified.\par
+\textbf{Prerequisites.} R40.\par
+\subsubsection*{R33 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean#L603}{\nolinkurl{heightLe_liftDeterminant_ratio}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean}, line 603. Main import.\par}
+\textbf{Finite consequence.} For each lift j<=m and each relevant prime, a finite determinant ratio has a certified logarithmic height <=v*k*(logB*denominatorBudget-directionAmount).\par
+\textbf{Remaining obligation.} Uses comparison operators and denominator bounds; the nonzero determinant numerator, coefficient field and all prime supports need effective codes.\par
+\textbf{Prerequisites.} R32, R39.\par
+\subsubsection*{R34 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean#L110}{\nolinkurl{heightLe_chainDeterminant_one_div}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Determinant/Twist/LongForms.lean}, line 110. Main import.\par}
+\textbf{Finite consequence.} Multiply the m finite determinant-ratio certificates plus their common scalar certificate to obtain height <=v*(b+L-H).\par
+\textbf{Remaining obligation.} The finite multiplication step is explicit; the source height witnesses remain arbitrary complex numbers/functions.\par
+\textbf{Prerequisites.} R33, R35.\par
+\subsubsection*{R35 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Determinant/Chain/NormOfChain.lean#L236}{\nolinkurl{exists_chainDeterminant_eq_norm_pow_mul_prod}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Determinant/Chain/NormOfChain.lean}, line 236. Main import.\par}
+\textbf{Finite consequence.} At finitely many used twists, exact determinant-factorization identities relate the chain determinant to the product of the single-lift determinants and a bounded common scalar.\par
+\textbf{Remaining obligation.} The reference supplies a height bound for the scalar but not an explicit algebraic coefficient presentation or primitive-recursive degree/height bound.\par
+\subsubsection*{R36 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean#L50}{\nolinkurl{log_product_formula}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}, line 50. Main import.\par}
+\textbf{Finite consequence.} For nonzero a/b in Q and M>max(|a|,b), the finite prime valuation sum cancels log|a/b|.\par
+\textbf{Remaining obligation.} Fully finite factorization with explicit prime cutoff; logarithms admit explicit rational intervals. Can instead use the equivalent exact multiplicative identity.\par
+\subsubsection*{R37 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean#L180}{\nolinkurl{nonneg_of_one}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}, line 180. Main import.\par}
+\textbf{Finite consequence.} For an explicitly presented nonzero algebraic multiplier, finite conjugate norm bounds and a complete finite prime-factor/valuation certificate imply nonnegative total logarithmic budget.\par
+\textbf{Remaining obligation.} The source first proves an unspecified complex H algebraic from bounds under every C\textasciitilde{}Qpbar isomorphism, then chooses M=N0+|Norm(H).num|+Norm(H).den+1. Neither degree nor norm cutoff is bounded by the selected input.\par
+\textbf{Prerequisites.} R36, R47.\par
+\subsubsection*{R38 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Determinant/AuxiliaryForms/SpanningForms.lean#L773}{\nolinkurl{exists_span_short_lifts_eq_top}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Determinant/AuxiliaryForms/SpanningForms.lean}, line 773. Main import.\par}
+\textbf{Finite consequence.} A finite list of auxiliary target generators and finitely many twist-normalization values have certified integrality and short-norm bounds.\par
+\textbf{Remaining obligation.} The source provides numerical norm/denominator costs but uses adelic forms, periods and chosen normalizations; a finite list with exact coefficient bounds is not supplied.\par
+\subsubsection*{R39 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean#L428}{\nolinkurl{isComparisonOperator_comparisonOp}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/OneLift/LiftVolumeHeight.lean}, line 428. Main import.\par}
+\textbf{Finite consequence.} At the selected lifts and twists, finite comparison matrices satisfy the same pairing identity, false-lift annihilation, local integrality, and norm bound.\par
+\textbf{Remaining obligation.} The source bounds operator norms but constructs the operator through analytic/theta objects and orthogonal projection; exact coded entries and rank separation are required.\par
+\subsubsection*{R40 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean#L475}{\nolinkurl{New.Selmer.exists_mFoldTwist_hasDenominatorsLe}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean}, line 475. Main import.\par}
+\textbf{Finite consequence.} For finitely many eigensystems/lifts at one prime, one coded twist satisfies all denominator and local ratio constraints simultaneously.\par
+\textbf{Remaining obligation.} Finite number of eigensystems is established abstractly; no explicit enumeration bounds, bounded finite quotient for Galois data, or effective auxiliary prime search is supplied.\par
+\textbf{Prerequisites.} E09, E18.\par
+\subsubsection*{R41 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean#L206}{\nolinkurl{indexLe_of_colengthDvd}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/Lattices/TwistedLattice.lean}, line 206. Main import.\par}
+\textbf{Finite consequence.} Finite carrying matrices with determinant divisibility imply the corresponding finite signed logarithmic index inequalities.\par
+\textbf{Remaining obligation.} Finite minors and determinant expansion suffice for supplied coefficient/local data. Its full source statement uses all prime-adic embeddings; class i refers only to the bounded matrix-certificate inference and does not manufacture those embeddings or witnesses.\par
+\subsubsection*{R42 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/General/LinearAlgebra/GramDeterminant.lean#L34}{\nolinkurl{exists_extend_basis_of_span_eq_top}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/General/LinearAlgebra/GramDeterminant.lean}, line 34. Main import.\par}
+\textbf{Finite consequence.} Complete the selected independent columns with columns from the supplied finite auxiliary spanning list.\par
+\textbf{Remaining obligation.} At most v-r columns; bounded search among the supplied list with exact rank certificates. This completes an already chosen independent family; R06 instead selects an independent subfamily from the translated short family.\par
+\subsubsection*{R43 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Size/Estimates.lean#L397}{\nolinkurl{sum_allowedLoss_mul_log_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Size/Estimates.lean}, line 397. Main import.\par}
+\textbf{Finite consequence.} For a finite list of primes, sum allowedLoss\_p*log p<=errorUnit.\par
+\textbf{Remaining obligation.} The summands and numerical budget are explicit; finite logarithm and prime-sum estimates must be recoded, with no limit object required for the displayed finite consequence.\par
+\subsubsection*{R44 (ii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean#L83}{\nolinkurl{sum_log_smallNonsplitPrimes_union_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Reduction/ShortAndEnough.lean}, line 83. Main import.\par}
+\textbf{Finite consequence.} Sum of log p over p<x1 nonsplit or p=N is <=b.\par
+\textbf{Remaining obligation.} Finite set, elementary estimate ceil(x1)*x1+log N<=b; explicit rational log intervals suffice.\par
+\subsubsection*{R45 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/Unfolding/PoincareSeries.lean#L715}{\nolinkurl{petersson_poincare}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/Unfolding/PoincareSeries.lean}, line 715. Main import.\par}
+\textbf{Finite consequence.} At the finite selected coordinate pairs, replace the Petersson product by a finite amplitude sum with a certified rational error.\par
+\textbf{Remaining obligation.} Exact integral/infinite-series unfolding is proved; the entrywise approximation modulus needed by PRA is not part of this theorem.\par
+\subsubsection*{R46 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Spanning/Unfolding/MomentBounds.lean#L441}{\nolinkurl{sum_secondMoment_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Spanning/Unfolding/MomentBounds.lean}, line 441. Main import.\par}
+\textbf{Finite consequence.} A finite positive-type kernel on the chosen finite group, with certified block estimates, satisfies total second moment <=(1+9/b\textasciicircum{}4)*mainSecondMoment.\par
+\textbf{Remaining obligation.} The finite maximization step can be bounded; the amplitude kernel entries come from infinite sums and require quantitative finite replacement. Finite.exists\_max itself is not an essential non-effective obstruction once exact coded comparison data are given.\par
+\subsubsection*{R47 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/General/NumberTheory/PadicLimitsValuation.lean#L50}{\nolinkurl{New.isAlgebraic_of_norm_complexToCp_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/General/NumberTheory/PadicLimitsValuation.lean}, line 50. Main import.\par}
+\textbf{Finite consequence.} Avoid this global theorem by supplying a defining polynomial, a nonzero algebraic coordinate, its finite conjugate list and degree/height bounds for every multiplier used.\par
+\textbf{Remaining obligation.} The theorem only proves algebraicity from all isomorphisms; it supplies no polynomial, degree, or coefficient-height bound. This is a concrete obstruction to mechanically extracting a bounded product-formula certificate; it is not a proof of unprovability in PRA.\par
+\subsubsection*{E01 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean#L367}{\nolinkurl{_root_.New.Grading.exists_integral_eq_sum_over_cut}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean}, line 367. Main import.\par}
+\textbf{Finite consequence.} Equality of explicitly bounded finite coset sums, with marked normalization scalar.\par
+\textbf{Remaining obligation.} Proof chooses a measurable cutoff for a proper action and defines a scalar by an integral; no rational rate or scalar field/height packet is returned.\par
+\subsubsection*{E03 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/CM/FormalGroup/FormalParameter.lean#L224}{\nolinkurl{exists_scaled_formalParam}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/CM/FormalGroup/FormalParameter.lean}, line 224. Main import.\par}
+\textbf{Finite consequence.} Truncated polynomial congruences Y-Y\textasciicircum{}q=X mod pi through degree J, together with the marked source-parameter substitution.\par
+\textbf{Remaining obligation.} Uses a completed algebraically closed field and a whole power series. A bound for the common coefficient field and a source-identification proof are needed.\par
+\subsubsection*{E04 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean#L257}{\nolinkurl{exists_negLogTheta_frobenius_congruence}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean}, line 257. Main import.\par}
+\textbf{Finite consequence.} Coefficient equations q*g\_n-pi\textasciicircum{}n*g\_n=pi*H\_n for n<J after denominators are cleared in a finite residue ring.\par
+\textbf{Remaining obligation.} Membership in the integral series ring and the relation to the original CM theta jet are not merely ring-table axioms.\par
+\subsubsection*{E05 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean#L201}{\nolinkurl{exists_hasNormalForm_jetSeries}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean}, line 201. Main import.\par}
+\textbf{Finite consequence.} Finite normal-form coefficient identity at degree <J; only (e,j) with (p\textasciicircum{}e+1)*p\textasciicircum{}j<J enter.\par
+\textbf{Remaining obligation.} The witnesses varpi,l,W live over O\_Cp. A marked finite coefficient packet for the actual source jet remains necessary.\par
+\subsubsection*{E06 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean#L232}{\nolinkurl{norm_jet_minorProd_jetSeries_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean}, line 232. Main import.\par}
+\textbf{Finite consequence.} A divisibility certificate in O\_L/(p\textasciicircum{}h) for the explicitly coded finite minor-product derivative, with enough precision for the asserted lower valuation.\par
+\textbf{Remaining obligation.} The finite shadow is arithmetic, but the source statement is about original analytic CM jets and completed-field coefficients.\par
+\textbf{Prerequisites.} E05.\par
+\subsubsection*{E07 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/GaloisRep/Main/OddRank.lean#L418}{\nolinkurl{New.GaloisRep.sphericalCompat_of_odd}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/GaloisRep/Main/OddRank.lean}, line 418. Main import.\par}
+\textbf{Finite consequence.} Bounded finite-quotient representation/pseudorepresentation tables attached to the actual finite Hecke data and required local conditions.\par
+\textbf{Remaining obligation.} Builds representations over quadratic steps for every T and glues open-subgroup representations; no effective stage or quotient-size bound is returned.\par
+\subsubsection*{E08 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/GaloisRep/Main/AllRanks.lean#L465}{\nolinkurl{New.GaloisRep.sphericalCompat_std}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/GaloisRep/Main/AllRanks.lean}, line 465. Main import.\par}
+\textbf{Finite consequence.} Finite compatible representations with Hecke polynomial identities at the finite Frobenius classes consumed downstream.\par
+\textbf{Remaining obligation.} Uses attached representations and density of most Frobenii. Arbitrary finite representation tables do not establish attachment to the actual Hecke data.\par
+\subsubsection*{E09 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/GaloisRepresentations/RowsFromEigensystems.lean#L480}{\nolinkurl{exists_isMainSummand_descentPair}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/GaloisRepresentations/RowsFromEigensystems.lean}, line 480. Main import.\par}
+\textbf{Finite consequence.} For every selected finite eigensystem, finite main-summand matrices, reduction/semisimplification certificates, and the required local relation tables.\par
+\textbf{Remaining obligation.} Obtains an attached representation from sphericalCompat\_std. Coefficient-ring, finite quotient and local-condition bounds are not supplied.\par
+\textbf{Prerequisites.} E08.\par
+\subsubsection*{E10 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean#L147}{\nolinkurl{finite_selmerModule}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean}, line 147. Main import.\par}
+\textbf{Finite consequence.} A finite common quotient containing every cocycle under consideration, plus exact finite linear conditions.\par
+\textbf{Remaining obligation.} Finiteness of continuous cocycles unramified outside S is used without a numerical common-quotient bound. Conditional bounds are given in the audit.\par
+\subsubsection*{E11 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean#L261}{\nolinkurl{exists_openNormalSubgroup_forall_eq_zero}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean}, line 261. Main import.\par}
+\textbf{Finite consequence.} An explicit finite quotient on which all relevant bounded-coefficient cocycles factor.\par
+\textbf{Remaining obligation.} An open normal subgroup is obtained from a finite set of continuous homomorphisms, with no index or coding bound.\par
+\subsubsection*{E12 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean#L407}{\nolinkurl{exists_matrix_selmerAtPoint_equiv}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/OneSystem.lean}, line 407. Main import.\par}
+\textbf{Finite consequence.} A bounded finite matrix over a marked finite coefficient ring, whose kernel is the finite Selmer system.\par
+\textbf{Remaining obligation.} Columns are existentially finite and rows are an arbitrary type; complete relation-row enumeration is not bounded.\par
+\textbf{Prerequisites.} E11.\par
+\subsubsection*{E13 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/AuxiliaryPrimes.lean#L317}{\nolinkurl{New.Selmer.exists_isAuxPrimeDataAt}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/AuxiliaryPrimes.lean}, line 317. Main import.\par}
+\textbf{Finite consequence.} A bounded prime with a prescribed finite Frobenius conjugacy class, together with finite ray-class character and auxiliary-prime certificates.\par
+\textbf{Remaining obligation.} Uses S-unit generators, roots, an open subgroup, and qualitative Chebotarev; no prime norm bound is returned.\par
+\subsubsection*{E14 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/Line.lean#L646}{\nolinkurl{exists_twistPolynomials}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/Line.lean}, line 646. Main import.\par}
+\textbf{Finite consequence.} Explicit s0, coefficient system and polynomial degrees/heights; for N at least max(M+1,ceil(M/r),ceil(Mprime/r)), the displayed finite certificate exists.\par
+\textbf{Remaining obligation.} s0=2*c*(1+s), but the descent bound s and finite system are unbounded existentials; the final eventual-in-N arithmetic is easy once supplied.\par
+\subsubsection*{E15 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean#L97}{\nolinkurl{exists_lt_mul_sum_radiusExponents}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}, line 97. Main import.\par}
+\textbf{Finite consequence.} For rational B,delta,rho>0, H=(1+ceil(1/rho))*2\textasciicircum{}(1+floor(2*B/delta)) gives delta times the finite harmonic sum >B.\par
+\textbf{Remaining obligation.} Source invokes divergence of the harmonic series; the audit gives an elementary explicit replacement, so this node can be removed from the genuinely open list.\par
+\subsubsection*{E16 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean#L474}{\nolinkurl{exists_rootsOfUnity_ellVal_eval_le_add}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}, line 474. Main import.\par}
+\textbf{Finite consequence.} Use delta=min(epsilon,1)/(s0+2), B=beta+1 and the E15 bound; search roots of order dividing p\textasciicircum{}H in a common cyclotomic extension.\par
+\textbf{Remaining obligation.} The exponent bound is explicit. A bounded coefficient field and finite valuation/evaluation packet for the input polynomials are separate requirements.\par
+\textbf{Prerequisites.} E15.\par
+\subsubsection*{E17 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/GeneralTheorem.lean#L392}{\nolinkurl{exists_anticyclotomic_twist}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/GeneralTheorem.lean}, line 392. Main import.\par}
+\textbf{Finite consequence.} A bounded finite set of auxiliary primes and finite character tables satisfying the displayed small-twist inequalities for j<=m.\par
+\textbf{Remaining obligation.} Still depends on finite-system/descent/auxiliary-prime bounds, despite the explicit root-of-unity exponent replacement.\par
+\textbf{Prerequisites.} E14, E16.\par
+\subsubsection*{E18 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/TwistingTheorem.lean#L369}{\nolinkurl{exists_mFoldTwist_hasDivisibleSelmerLengthLe}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/TwistingTheorem.lean}, line 369. Main import.\par}
+\textbf{Finite consequence.} For each required j and summand, one finite matrix kernel count bounds normalized length; finite critical-pair valuation certificates accompany it.\par
+\textbf{Remaining obligation.} Requires actual attached main summands, complete crystalline local relations, and marked finite coefficient fields.\par
+\textbf{Prerequisites.} E17.\par
+\subsubsection*{E19 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/LocalLoss/Basic.lean#L518}{\nolinkurl{crysRelations}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/LocalLoss/Basic.lean}, line 518. Main import.\par}
+\textbf{Finite consequence.} An explicit finite row list over O/(p\textasciicircum{}h), with completeness against the crystalline relations actually used, or a proved safe larger kernel.\par
+\textbf{Remaining obligation.} Relations are defined as all linear relations on crystalline cocycles of local decomposition groups; bounded rank alone does not give a computable row list.\par
+\subsubsection*{E20 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/LocalLoss/CrystallineCocycles.lean#L571}{\nolinkurl{New.Selmer.normLength_dualDefect_le_of_crystallineSizes}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/LocalLoss/CrystallineCocycles.lean}, line 571. Main import.\par}
+\textbf{Finite consequence.} Finite local matrices A,B with inclusion certificates and a cardinality/index inequality corresponding to normalized dual defect <= index*y.\par
+\textbf{Remaining obligation.} The source uses crystalline lattices, completion groups and Kummer charts. A finite local-model theorem with complete relations is still needed.\par
+\subsubsection*{E21 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/FirstOrder/DenominatorBound.lean#L1208}{\nolinkurl{exists_operator_det_clearingBound}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/FirstOrder/DenominatorBound.lean}, line 1208. Main import.\par}
+\textbf{Finite consequence.} A matrix Lambda in a marked common coefficient packet, with determinant valuation bound and integral-image/pairing checks on bounded spanning columns.\par
+\textbf{Remaining obligation.} The finite determinant consequence is clear, but the operator is constructed from the preceding Selmer/local comparison machinery and infinite Hecke data.\par
+\subsubsection*{E22 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/FirstOrder/DenominatorBound.lean#L1283}{\nolinkurl{denominatorLe_clearingBound}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/FirstOrder/DenominatorBound.lean}, line 1283. Main import.\par}
+\textbf{Finite consequence.} The finite Lambda certificate E21, in the interface needed by the selected good-lift matrices.\par
+\textbf{Remaining obligation.} DenominatorLe quantifies over all integral forms and all p-adic embeddings; a finite spanning/basis packet must justify the restriction.\par
+\textbf{Prerequisites.} E21.\par
+\subsubsection*{S01 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteNormalizedJet.lean#L118}{\nolinkurl{exists_normalizedSourceJet_polynomial}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteNormalizedJet.lean}, line 118. Outside main import.\par}
+\textbf{Finite consequence.} Finite polynomial equality below degree J with a marked, degree-bounded coefficient packet.\par
+\textbf{Remaining obligation.} Finite support does not bound the degree or code size of the O\_Cp coefficients or the resolution data.\par
+\subsubsection*{S02 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteNormalizedJetResidue.lean#L22}{\nolinkurl{exists_integral_prime_power_representatives}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteNormalizedJetResidue.lean}, line 22. Outside main import.\par}
+\textbf{Finite consequence.} Given a finite coefficient field of degree d<=Binput, residues have codes <(p\textasciicircum{}h)\textasciicircum{}(d*m).\par
+\textbf{Remaining obligation.} A bound depending only on p,h,m is impossible; the audit proves this using a Teichmueller lift of arbitrarily large residue degree.\par
+\subsubsection*{S03 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetLinearDescent.lean#L69}{\nolinkurl{exists_finite_linear_solution_of_valuation_domain}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetLinearDescent.lean}, line 69. Outside main import.\par}
+\textbf{Finite consequence.} If finite C and v lie in O\_L and the system has an integral solution in O\_Cp, it has one in O\_L; reduce to a bounded residue search.\par
+\textbf{Remaining obligation.} This is faithful-flat descent over actual valuation domains, not yet an internal PRA algorithm. It removes auxiliary witness extension degrees only after the source coefficients and v are marked in L.\par
+\subsubsection*{S04 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetResidueTableCode.lean#L43}{\nolinkurl{padicResidueTableWord_lt}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetResidueTableCode.lean}, line 43. Outside main import.\par}
+\textbf{Finite consequence.} Multiplication-table code <(p\textasciicircum{}h)\textasciicircum{}(D\textasciicircum{}3) if [L:Qp]<=D, with exact digit readback.\par
+\textbf{Remaining obligation.} Finite arithmetic shadow is explicit; source is an ordinary Lean theorem over an already supplied finite local field.\par
+\subsubsection*{S05 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetRecurrence.lean#L38}{\nolinkurl{translatedX_jet_coefficient_succ}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Derivatives/FormalGroup/FiniteJetRecurrence.lean}, line 38. Outside main import.\par}
+\textbf{Finite consequence.} Finite Taylor coefficient recurrence after denominator clearing; companion recurrences for Y,g,theta are in the same file.\par
+\textbf{Remaining obligation.} Initial a1,g2 and identification with actual CM jets need a bounded field packet.\par
+\subsubsection*{S06 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/CM/FiniteCurveJetLocalField.lean#L57}{\nolinkurl{exists_curveJetLocalCoefficientField}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/CM/FiniteCurveJetLocalField.lean}, line 57. Outside main import.\par}
+\textbf{Finite consequence.} Actual curve jet coefficients lie in one local field of degree <=24*h, where h is the quadratic class number.\par
+\textbf{Remaining obligation.} Degree-only existence is useful but does not provide a defining polynomial, integral basis, coefficient algorithms or height bound.\par
+\subsubsection*{S07 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/CM/FiniteTorsionJetField.lean#L64}{\nolinkurl{exists_torsionTheta_localCoefficientField}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/Lib/CM/FiniteTorsionJetField.lean}, line 64. Outside main import.\par}
+\textbf{Finite consequence.} Actual finite shifted theta coefficients lie in one local field of degree <=24*h*(2*N\textasciicircum{}2)\textasciicircum{}2.\par
+\textbf{Remaining obligation.} Uses a finite orbit argument; a computable marked field and integral-coefficient packet are still needed.\par
+\subsubsection*{S08 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/FiniteReducedRows.lean#L49}{\nolinkurl{card_finiteReducedRows_le}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/FiniteReducedRows.lean}, line 49. Outside main import.\par}
+\textbf{Finite consequence.} For k columns over finite Q, at most |Q|\textasciicircum{}k distinct rows occur, with unchanged kernel.\par
+\textbf{Remaining obligation.} Set.range cardinality is not a bounded algorithm deciding which rows occur; source row-membership witnesses are unbounded.\par
+\subsubsection*{S09 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/SelmerReducedSystem.lean#L25}{\nolinkurl{exists_finite_reduced_selmer_system}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/SelmerReducedSystem.lean}, line 25. Outside main import.\par}
+\textbf{Finite consequence.} Kernel equivalence after reducing to <=|Q|\textasciicircum{}k distinct rows.\par
+\textbf{Remaining obligation.} The actual column count k, coefficient field and complete range membership remain unbounded.\par
+\textbf{Prerequisites.} E12, S08.\par
+\subsubsection*{S10 (i)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/SelmerResidueWords.lean#L24}{\nolinkurl{selmer_evaluated_residue_word_reads}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/SelmerResidueWords.lean}, line 24. Outside main import.\par}
+\textbf{Finite consequence.} Given actual field K and m selected entries, word <(ell\textasciicircum{}h)\textasciicircum{}(m*[K:Qell]) with exact readback.\par
+\textbf{Remaining obligation.} This encodes supplied entries; it does not construct K or a complete finite row set.\par
+\subsubsection*{S11 (iii)}
+\href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/New/Congruences/Selmer/SelmerIntegralCoefficientMap.lean#L58}{\nolinkurl{selmerCoefficientQuotientEquiv}}\par
+{\footnotesize\nolinkurl{grh/Lean/grh/src/New/Congruences/Selmer/SelmerIntegralCoefficientMap.lean}, line 58. Outside main import.\par}
+\textbf{Finite consequence.} Identify the given coefficient quotient with the integral-closure quotient in a supplied finite local field.\par
+\textbf{Remaining obligation.} The existence and effective presentation of that actual field are inputs.\par
+\endgroup
+
+% End artifacts/reviewed_graph_appendix.tex
+
+\end{document}

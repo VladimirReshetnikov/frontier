@@ -1,0 +1,1017 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[letterpaper,left=1.05in,right=1.05in,top=1.04in,bottom=1in,headheight=15pt,headsep=19pt,footskip=30pt]{geometry}
+\usepackage{booktabs,microtype,enumitem,xcolor,tikz,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182E43}
+\definecolor{teal}{HTML}{00665E}
+\definecolor{rust}{HTML}{A13F24}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+pdftitle={Reconstructing ordinal powers from multiplicities},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Ordinal powers and permuted sums}
+\fancyhead[R]{\small\sffamily\color{teal}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\color{ink}\sffamily\Large\bfseries}{\thesection}{.55em}{}
+\titleformat{\subsection}{\color{teal}\sffamily\large\bfseries}{\thesubsection}{.55em}{}
+\newtheoremstyle{numbered}{9pt}{8pt}{\itshape}{}{\color{ink}\sffamily\bfseries}{.}{.5em}{}
+\theoremstyle{numbered}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newtheorem*{tha}{Theorem A}
+\newtheorem*{thb}{Theorem B}
+\newtheorem*{thc}{Theorem C}
+\newtheorem*{thd}{Theorem D}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathcal T}
+\newcommand{\leaf}{\bullet}
+\newcommand{\ep}{\varepsilon_0}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\htree}{\operatorname{ht}}
+\newcommand{\rate}{\lambda}
+\newcommand{\tagline}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\seq}[1]{\href{https://oeis.org/#1}{\textsf{#1}}}
+\newcommand{\banner}[1]{\par\noindent{\color{teal}\sffamily\small\bfseries #1}\par\vspace{4pt}\hrule height .55pt}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.17em}
+\setcounter{tocdepth}{1}
+\numberwithin{equation}{section}
+\raggedbottom
+\allowdisplaybreaks[2]
+\begin{document}
+\thispagestyle{plain}
+\banner{ENUMERATIVE COMBINATORICS \hfill 12 DECEMBER 2026}
+\vspace{14pt}
+{\noindent\fontsize{25}{28}\selectfont\sffamily\bfseries\color{ink}
+Reconstructing ordinal powers\\from multiplicities\par}
+\vspace{8pt}
+{\noindent\large\sffamily\color{teal}Growth rates of order type $\ep$, their minimum spacing,\\
+and gaps for sums with bounded Cantor exponents\par}
+\vspace{9pt}
+{\noindent\small Research manuscript by OpenAI ChatGPT\par}
+\vspace{14pt}
+\noindent\textbf{Abstract.}
+Fix any infinite ordinal and use it at every leaf of a parenthesized power. Suppose a value first occurs at length $m\ge3$. How much do its numbers of representations at later lengths reveal? We prove that the next $m-2$ counts determine the value and that the last of these counts can be indispensable. The proof gives an integer polynomial of degree at most $m-2$ whose reciprocal generates all the counts. Its factorization into polynomials indexed by nonleaf children is unique, even though the factors can be reducible.
+
+One more exponentiation gives a second way to recover the value. The exponential growth rate of the number of representations of this new power is a strictly increasing continuous function of the original tree's ordinal index. Its range consists of algebraic integers and has order type $\ep$. We find an asymptotic equivalent, including the constant, for the smallest distance between rates from trees with at most $m$ vertices. The extremal height is of order $m^{1/3}$.
+
+For permuted sums we bound the largest Cantor exponent by $D$. At $D=2$ an exponentially long interval ends at the maximum. At $D\ge4$, with $q=\floor{(n-1)/(D-1)}\ge1024$ and $u=2^{q-2}$, exactly $u(u-1)/2$ of the top $u^2$ counts are missing. A construction using signed subset sums realizes every permitted deficit in this range.
+\vspace{6pt}\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=.68cm,line width=.85pt]
+\foreach \x in {0,5.7}{
+  \draw[ink] (\x,0)--(\x,-1)--(\x,-2)--(\x,-3);
+  \foreach \s in {-1,-.5,0,.5,1}{
+   \draw[ink] (\x,-3)--(\x+\s,-4.25);
+   \fill[ink] (\x+\s,-4.25) circle(2pt);}
+  \foreach \i in {0,1,2,3}{\fill[ink](\x,-\i) circle(2.2pt);}
+}
+\draw[rust] (0,0)--(.78,-1.1) (0,0)--(1.47,-1.1);
+\draw[teal] (5.7,0)--(6.7,-1.1)--(6.7,-2.2);
+\foreach \x in {.78,1.47} \fill[rust] (\x,-1.1) circle(2.2pt);
+\foreach \y in {-1.1,-2.2} \fill[teal] (6.7,\y) circle(2.2pt);
+\node[ink] at (3.05,-2.35) {$\xi\ \longmapsto\ \xi+\omega$};
+\draw[->,ink] (2,-2.95)--(4.1,-2.95);
+\end{tikzpicture}
+
+\small The two trees used for the sharp spacing bound. Replace two leaves at the root by a single two-vertex branch. The leaves at the deep end stay in place.
+
+\vspace{12pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Shortest length $m$ & 5 & 10 & 15\\
+\midrule
+Distinct values of shortest length $m$ & 9 & 719 & 87\,811\\
+Distinct lists through $c_{m-3}$ & 7 & 604 & 75\,325\\
+Distinct lists through $c_{m-2}$ & 9 & 719 & 87\,811\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{The inverse questions}\label{sec:intro}
+Consider two ordinal expressions with the same value. One reason for the equality may be an erased summand, as in $1+\omega=\omega$. Another is that exponentiation encodes just such an addition in the exponent. The two sequences \seq{A005348} and \seq{A199812} record distinct outcomes of varying, respectively, a permutation and a bracketing \cite{OEIS}. Here we study information lost in the first operation and information that can be recovered in the second.
+
+\subsection{Two ways to recognize a power}
+Fix $\alpha\ge\omega$. A bracketing has $n$ copies of $\alpha$, with ordinary ordinal exponentiation at each internal node. Let $X$ denote a value, or equivalently its normal tree, and write $|X|$ for the least $n$ giving $X$. Define
+\[
+ c_j(X)=\#\{\text{bracketings with } |X|+j\text{ leaves giving }X\},
+ \qquad H_X(z)=\sum_{j\ge0} c_j(X)z^j.
+\]
+We always have $c_0(X)=1$. A normal tree is a weakly decreasing list of child trees. The empty list $\leaf$ represents $\alpha$. The operation $X\mapsto (X)$ puts a new root above $X$ and represents $\alpha$ raised to the value of $X$. Section~\ref{sec:normal} proves these facts.
+
+\begin{tha}[Exact observation length]
+For $m\ge3$, the map on values of shortest length $m$ given by
+\[
+ X\longmapsto (c_1(X),\ldots,c_{m-2}(X))
+\]
+is injective. Dropping its last coordinate destroys injectivity for every such $m$. Without the size restriction, $H_X=H_Y$ holds exactly when deleting all leaf children of the two roots gives the same tree. For each $m\ge 2$, $H_X$ is the reciprocal of an integer polynomial of degree at most $m-2$.
+\end{tha}
+
+For a different observation define
+\begin{equation}\label{eq:rate}
+ \rate_X=\lim_{j\to\infty} c_j((X))^{1/j}.
+\end{equation}
+The extra root in this definition is essential. For example the numbers $c_j(X)$ vanish for $j>0$ on every star. The numbers for $(X)$ distinguish all the stars, even at the level of their growth rates.
+
+\begin{thb}[One growth rate]
+The limit \eqref{eq:rate} exists and is a strictly increasing function of the ordinal value of $X$. The set of rates, in its usual real order, has order type $\ep$, the least fixed point of $\xi\mapsto\omega^\xi$. Adjoining 4 gives a closed set order-homeomorphic to $[0,\ep]$. The first two rates are $0,1$. All later ones are Perron numbers less than 4. The algebraic degree is at most $|X|-1$ for $|X|\ge2$.
+\end{thb}
+
+Here a Perron number is a real algebraic integer greater than one having modulus strictly larger than that of each other conjugate. We give a polynomial-time decoding procedure under a size bound. Throughout, the base $\alpha$ is fixed and known. The data themselves are independent of that base.
+
+\subsection{The precision needed to distinguish rates}
+Let
+\[
+ \Delta_m=\min_{\substack{X\ne Y\\ |X|,|Y|\le m}}|\rate_X-\rate_Y|,
+ \qquad H=\left(\frac{2\pi^2m}{\log 2}\right)^{1/3}.
+\]
+Write $\Delta_m^{=}$ for the minimum when both sizes must equal $m$. All logarithms without a base are natural.
+
+\begin{thc}[Sharp spacing]\label{thm:C}
+As $m$ tends to infinity,
+\begin{equation}\label{eq:mainspace}
+ \boxed{\displaystyle
+ \Delta_m\sim\Delta_m^{=}\sim
+ \frac{4\pi^2}{H^3}\,4^{-m}
+ \exp\!\left(\tfrac32 H\log 2\right).}
+\end{equation}
+The pair on the first page attains this equivalent when the height $h$ in edges satisfies $h+3=H+O(1)$ and the total size is $m$. For any asymptotically minimizing pair the smaller rate comes from a tree of size $m$ and height $H+o(\sqrt H)$. Eventually every vertex off its first-child path is a leaf, and the number of extra leaves at the deepest internal vertex tends to infinity.
+\end{thc}
+
+The leading exponential $4^{-m}$ alone misses an unbounded factor. The cost of large height comes from the derivative of a polynomial. The cost of small height comes from the radius where that derivative is evaluated. The constant also depends on which side branches enlarge the derivative most efficiently.
+
+\subsection{The price of a bound on the exponents}
+For a list of $n$ nonzero ordinals, count the different sums over all permutations. Let $E_{n,D}$ be the set of such counts when all summands are below $\omega^{D+1}$, for an integer $D\ge1$. Let $M_{n,D}=\max E_{n,D}$. Write $E^*_{n,D}$ for the version requiring every pair to fail to commute. A deficit is $d=M_{n,D}-k$, where $k$ is the proposed count. Put
+\[
+ b(k)=1+k2^{k-1}\quad(k\ge1),\qquad b(0)=1,\qquad
+ \mathcal S_u=\{ua+(u+1)b:a,b\in\Z_{\ge0}\}.
+\]
+\begin{thd}[Bounded exponents]
+Let $D\ge2$, $t=D-1$, $n-1=tq+r$ with $0\le r<t$, and $q\ge1024$. Then
+\[
+ M_{n,D}=b(q)^{t-r} b(q+1)^r .
+\]
+Set $u=2^{q-2}$. For $D=3$ put $d_*=3\cdot 2^r q(u+1)+1$. In the following windows the conditions are necessary and sufficient for $M_{n,D}-d$ to belong to either $E_{n,D}$ or $E^*_{n,D}$.
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Bound & Window & Condition\\
+\midrule
+$D=2$ & $0\le d<2^{\floor{q/16}}$ & all integers\\
+$D=3$ & $0\le d<d_*$ & $d\in\mathcal S_u$\\
+$D\ge4$ & $0\le d<u^2$ & $d\in\mathcal S_u$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thd}
+For $D\ge4$ the window contains the entire gap set of $\mathcal S_u$. Thus it has exactly $u(u-1)/2$ omissions, the largest missing deficit being $u(u-1)-1$. For $D=3$ the endpoint $d_*$ is attainable in both problems even though $d_*\notin\mathcal S_u$. Thus this window ends exactly at the first exception. The constant 1024 simplifies the bookkeeping.
+
+\subsection{Review of the supplied paper and relation to earlier work}
+The supplied manuscript \emph{Gaps and residues in ordinal arithmetic} \cite{Spectra} treats the unrestricted problem. Its Theorem A gives a semigroup with generators $4,5$ or $8,9$ for all sufficiently large $n$. Its small-loss argument separates the cost of a tied subset from the cost of an intersection between translates. A bound on the exponents forces larger groups of equal degree. This changes both costs. At $D=2$ even a one-point loss can occur through equal subset sums with a common last label. With more levels the same loss propagates through a product of capacities. Sections~\ref{sec:cap}--\ref{sec:pack} establish Theorem D independently of the finite computation in \cite{Spectra}.
+
+The classical maximum goes back to Wakulicz and Erd\H{o}s \cite{Wak,Erdos}. Zuckerman \cite{Zuck} studies restrictions including pairwise noncommutativity. Theorem D addresses the question on restricted exponents in \cite[Section 12]{Spectra} at the top of each bounded spectrum. For example, an attainable count in one of our windows needs largest exponent exactly $D$ whenever it exceeds the preceding maximum. Lemma~\ref{lem:profile} gives this last inequality uniformly in our range.
+
+For powers, the recursive comparison in Deedlit's answer to Reshetnikov \cite{MO} leads to the tree description. The correspondence between hereditary Cantor forms and finite rooted trees is classical \cite{Dersh}. The supplied paper uses the fiber formulas of \cite{Fibers} to obtain a growing list of asymptotically uniform residues under uniform sampling of shortest forms. Its coefficient switch already supplies the lower bound in Theorem A. The new step giving the upper bound is a polynomial cancellation followed by a unique recovery of the factors. Theorem~\ref{thm:pairs} classifies every ambiguity one observation earlier. Other complete tree invariants include Liu's bivariate polynomial \cite{Liu}. Our factors are distinguished by real zeros. The proof of Theorem C adapts the perturbed continuant of \cite[Section on a longest path]{Fibers} to a moving zero and its derivative.
+
+I reproduced the three reference outputs in the supplied archive, including the five-label digit calculation and the independent counts 6553 and 6552 on eleven labels. The argument for the modular law conditions separately at each coefficient, which is sufficient because total variation telescopes over successive marginals. The conditional trials use weighted cycle representations, an important point when there are identical unordered children. One numerical correction is necessary. The printed radius $0.338219\ldots$ and odd fraction $0.830890\ldots$ in \cite[Section 1.2]{Spectra} should read $0.338321856899\ldots$ and $0.830839071550\ldots$, respectively. The symbolic formula $1-\tau/2$ is unchanged. Section~\ref{sec:check} gives a rational certificate. The checks do not certify all the earlier asymptotic arguments. The results below are proposed as new contributions relative to these sources. No exhaustive priority or peer-review claim is intended.
+
+\subsection{The last coincidences of the two sequences}
+There is a short comparison linking the original counts. Let $M_n$ be the unrestricted maximum in \seq{A005348} and $a_n$ the count in \seq{A199812}. Then
+\[
+ a_1=M_1,\qquad a_n<M_n\ (2\le n\le18),\qquad a_n>M_n\ (n\ge19).
+\]
+With a one-place shift the equalities $a_n=M_{n-1}$ occur exactly at $n=2,3,4,5,8$. In particular the common value 193 is the last such coincidence.
+
+To verify this, put $a=81^{1/5}$. Section~\ref{sec:cap} gives $M_n\le a^{n-1}$, since $p\le a^{p-1}$ and $b(k)\le a^k$. Check $k\le5$ by fifth powers and then use $b(k+1)/b(k)<2(k+1)/k\le 12/5<a$. The finite comparisons through 25 follow from \eqref{eq:oeis}, \eqref{eq:capacity} with $D=n$ and the recurrence in Section~\ref{sec:check}. In particular $a_n>a^{n-1}$ for $20\le n\le25$.
+
+For $n\ge26$ choose a root with a distinguished child of size from 6 to $n-i$, the remaining children forming the list of a size-$i$ tree, $1\le i\le6$. The distinguished child is uniquely largest and the result is a nonstar of size at most $n$. The number of child choices is $a_{n-i}+n-i-1-17\ge a_{n-i}$ since $\sum_{j\le5}t_j=17$. Thus $a_n\ge\sum_{i=1}^6 t_i a_{n-i}$. As $a<2.41$ and $\sum_{i=1}^6 t_i/(2.41)^i>1$, induction completes both comparisons.
+
+\tagline{Reading paths}
+Sections~\ref{sec:normal}--\ref{sec:decode} prove Theorems A and B. Sections~\ref{sec:heights}--\ref{sec:opt} prove Theorem C. The independent treatment of sums starts in Section~\ref{sec:cap}. Section~\ref{sec:check} gives checks and questions.
+
+
+\clearpage
+\banner{PART I \hfill RECONSTRUCTION}
+\section{From a bracketing to two polynomials}\label{sec:normal}
+
+\subsection{The order on the answers}
+Represent a single base by the one-vertex tree. To form $E^F$, append the tree of $F$ to the list of children of the root of the tree of $E$. Removing the last child recovers the two operands. This is a bijection from bracketings with $n$ leaves to plane rooted trees with $n$ vertices.
+
+Put $v(x)=\alpha^{\alpha^x}$. Ordinary ordinal exponent laws give
+\[
+ v(0)=\alpha,\qquad v(x)^{v(y)}=v(x+\alpha^y).
+\]
+Thus the index at a vertex is the sum, in child order, of $\alpha^y$ over its children's indices. If $x<y$, write $y=x+\eta$ with $\eta>0$. Since $1+\alpha^\eta=\alpha^\eta$, we have $\alpha^x+\alpha^y=\alpha^y$. A right-to-left scan therefore keeps exactly the weak records, including ties. Perform this operation after normalizing the children.
+
+A normal tree is a finite tuple of normal trees in weakly decreasing lexicographic order, with proper prefixes first. This recursive description is justified by induction. A tail of finitely many terms with exponents at most $x$ is less than $\alpha^{x+1}$, because finite coefficients are below $\alpha$. After a common prefix, the first unequal exponent decides the order, and addition of the common prefix on the left is strictly increasing in the right argument. Thus two normal trees agree exactly when their values agree. In particular the comparison is independent of $\alpha$.
+
+Writing the same normal form with base $\omega$ gives a convenient index
+\[
+ \ord(\leaf)=0,\qquad
+ \ord((X_1,\ldots,X_k))=\omega^{\ord(X_1)}+\cdots+\omega^{\ord(X_k)} .
+\]
+These indices exhaust $[0,\ep)$. Indeed the trees of height at most zero give $[0,1)$, and if a height bound gives $[0,\beta)$, the next gives $[0,\omega^\beta)$ by Cantor normal form with coefficients expanded into repetitions. Their union has supremum $\ep$. Larger height always means a larger index. Normalization preserves height because a last child of maximal height survives, by induction. We use $X+\eta$ to denote the tree with \emph{index} $\ord(X)+\eta$, whenever the latter is below $\ep$. In particular $X+1$ appends a leaf at the root. These operations refer to the index, not to the ordinal represented by the whole power.
+
+\subsection{The OEIS counts}
+A normal tree $X$ occurs precisely once at its shortest length, since normalization only deletes vertices. Sorting the children recursively gives a bijection between normal trees and rooted unordered unlabeled trees. Their size counts $t_m$ are \seq{A000081}. A tree with a nonleaf child can be padded by arbitrarily many leaves just before that child. Stars, including $\leaf$, cannot be padded since height is preserved. There is one star of each size. Consequently the number $a_n$ of distinct answers at length $n$ satisfies
+\begin{equation}\label{eq:oeis}
+ a_n=1+\sum_{m=1}^n(t_m-1)=1-n+\sum_{m=1}^n t_m .
+\end{equation}
+This recovers the identification of \seq{A199812} with \seq{A255170} given in \cite{Fibers,Spectra}. The sum in \eqref{eq:oeis} is \seq{A087803}. For $n\ge3$ the second difference is $t_n-t_{n-1}$. On deleting the root we have a forest of size $n-1$. The forests with a singleton component correspond by removing one such component to all forests of size $n-2$. Hence the difference is \seq{A174145} at $n-1$.
+
+\subsection{The cancellation}
+Write $\T$ for the normal trees and introduce
+\[
+ F_X=z^{|X|}H_X,\qquad L_X=\sum_{Y<X}F_Y,\qquad G_X=(1-L_X)^{-1}.
+\]
+These infinite sums are finite in every coefficient. If $X=(Y;S)$, the first child is $Y$ and the remaining list is the child list of $S$. Here $|X|=|Y|+|S|$. The erased children immediately before a retained child $Y$ are an arbitrary sequence of trees normalizing to values below $Y$. Conversely each such sequence disappears. This yields \cite{Fibers}
+\begin{equation}\label{eq:rec}
+ F_X=F_Y F_S G_Y,\qquad L_X=(z+F_Y L_S)G_Y .
+\end{equation}
+For the second identity, either all children fall below $Y$, or the first survivor is $Y$ and the residual tree falls below $S$. Every residual list in the latter case is allowed since its first entry, if present, is at most $Y$. Initially $F_\leaf=z$ and $L_\leaf=0$.
+
+\begin{prop}[Polynomial recursion]\label{pr:poly}
+There are integer polynomials $D_X,P_X$ with constant term one satisfying
+\begin{equation}\label{eq:pol}
+ H_X=\frac1{D_X},\qquad 1-L_X=\frac{P_X}{D_X},\qquad
+ D_X=\prod_{Y\text{ child of }X}P_Y .
+\end{equation}
+They start at $D_\leaf=P_\leaf=1$ and obey
+\begin{align}
+ D_X&=P_YD_S,\notag\\
+ P_X&=(P_Y-zD_Y)D_S-z^{|Y|}(D_S-P_S).\label{eq:p}
+\end{align}
+We have $\deg P_X\le |X|-1$ and $\deg D_X\le |X|-1-k$ for a root with $k$ children.
+\end{prop}
+\begin{proof}
+Insert \eqref{eq:pol} for $Y,S$ into \eqref{eq:rec}. In the formula for $F_X$, the factor $D_Y$ in $G_Y$ cancels the entire denominator of $F_Y$. The second formula gives \eqref{eq:p} after clearing $P_YD_S$. Induction gives the asserted degree of $P_X$, since both summands have degree at most $|Y|+|S|-1$. Multiplication over the children gives the sharper bound for $D_X$.
+\end{proof}
+
+Two index operations have especially short formulas. Write $X^+=X+1$ and $X^\circ=X+\omega$. The latter deletes the final run of leaf children and appends $(\leaf)$. Since $P_\leaf=1$ and $P_{(\leaf)}=1-z$, we obtain
+\begin{align}
+ D_{X^+}&=D_X,& P_{X^+}&=P_X-z^{|X|},\label{eq:succ}\\
+ D_{X^\circ}&=(1-z)D_X,&
+ P_{X^\circ}&=(1-z)P_X-z^{|X|}.\label{eq:limit}
+\end{align}
+Indeed $L_{X^+}-L_X=F_X$ and $L_{X^\circ}-L_X=\sum_{j\ge0}z^j F_X$. The last identity accounts for an entire interval of order type $\omega$ in one step.
+
+\section{The real zero that identifies the tree}\label{sec:zero}
+Let $C_h$ be the path of height $h$ in edges, with $C_0=\leaf$. It is the least tree of height $h$. Let $B_j$ count plane rooted trees of height at most $j$ by vertices. The list of children gives
+\begin{equation}\label{eq:Q}
+ B_{-1}=0,\quad B_j=\frac{z}{1-B_{j-1}}=\frac{zQ_j}{Q_{j+1}},
+ \quad Q_0=Q_1=1,\quad Q_{j+2}=Q_{j+1}-zQ_j .
+\end{equation}
+In particular $L_{C_h}=B_{h-1}$ and $P_{C_h}=Q_{h+1}$. The recurrence gives, for $z=(4\cos^2\theta)^{-1}$,
+\begin{equation}\label{eq:sine}
+ Q_j(z)=z^{j/2}\frac{\sin((j+1)\theta)}{\sin\theta}.
+\end{equation}
+The formula extends to $z=1/4$ by a limit. The zeros at $\theta=i\pi/(j+1)$ for $1\le i\le\floor{j/2}$ exhaust the degree. Define
+\[
+ R_h=\left(4\cos^2\frac{\pi}{h+2}\right)^{-1}\quad(h\ge1),\qquad R_0=+\infty .
+\]
+Then $B_h$ has radius $R_h$ for $h\ge1$, and $B_{h-1}(R_h)=1$.
+
+\begin{lemma}[First zero]\label{lem:zero}
+Each nonleaf $X$ of height $h$ has a unique $r_X$ in $(R_{h+1},R_h]$ with $L_X(r_X)=1$. It is a simple zero of $P_X$ and the only zero of that polynomial in $|z|\le r_X$. The numbers $r_X$ decrease strictly with $X$.
+\end{lemma}
+\begin{proof}
+Coefficientwise $B_{h-1}\le L_X\le B_h$. In fact $L_X$ is analytic on a neighborhood of the closed disk of radius $R_h$. In \eqref{eq:rec}, $Y$ has height at most $h-1$, so $F_Y,L_Y$ converge beyond the disk by comparison with $B_{h-1}$. For $h=1$ that majorant is $z$. Also $L_Y(R_h)<B_{h-1}(R_h)=1$, since at least $F_Y$ is omitted. Repeat for the remaining children. This proves the analytic assertion and, by \eqref{eq:pol} applied recursively to the children, $D_X$ has no zero on this disk. More explicitly, each child factor $P_Y=D_Y(1-L_Y)$ is nonzero there by induction down the tree.
+
+At $R_{h+1}$ we have $L_X<B_h=1$, while at $R_h$ we have $L_X\ge B_{h-1}=1$. The coefficient of $z$ in $L_X$ is one and all coefficients are nonnegative. Thus the crossing is unique and simple. Equality $L_X(z)=1$ at $|z|=r_X$ forces the term $z$ to be positive real by equality in the triangle inequality. Smaller moduli are excluded by monotonicity. For two trees of the same height, strict inclusion of their initial segments gives strictly ordered crossings. Different heights are separated by the stated intervals.
+\end{proof}
+
+\begin{proof}[Proof of Theorem A]
+The identity $H_XD_X=1$ recovers $D_X$ through degree $m-2$ by triangular recursion. This is the entire polynomial by Proposition~\ref{pr:poly}. The product of the $P_Y$ for nonleaf children determines their multiset. Indeed its smallest positive zero identifies the largest such $Y$ by Lemma~\ref{lem:zero}, and the multiplicity of this zero counts its copies. Divide out these copies and repeat. Equivalently, in an equality of two products cancel common factors indexed by the same trees. The largest remaining index would give an unmatched zero. This proves uniqueness without any irreducibility assumption. Leaf children contribute one, and their number follows from the size if it is given.
+
+For sharpness take any $Z$ of size $m-2$ and compare $(Z,\leaf)$ with $(Z^+)$. Their denominators are $P_Z$ and $P_Z-z^{m-2}$ by \eqref{eq:succ}. The reciprocals first differ by one at degree $m-2$. This is the root instance of the switch in \cite[Section 8]{Spectra}.
+\end{proof}
+
+\begin{theorem}[Every ambiguity at the penultimate observation]\label{thm:pairs}
+Among size-$m$ trees, $m\ge3$, there are exactly $t_m-t_{m-2}$ different lists $(c_1,\ldots,c_{m-3})$. All nonsingleton classes are pairs
+\[
+ \{(Z,\leaf),(Z^+)\},\qquad |Z|=m-2.
+\]
+Thus it suffices to know the first $m-3$ counts exactly and just the parity of $c_{m-2}$.
+\end{theorem}
+\begin{proof}
+For a nonleaf $T$ of size $n$ the top possible coefficient of $P_T$ is
+\[
+ [z^{n-1}]P_T=-\mathbf1_{\{T\text{ has a leaf child at the root}\}}.
+\]
+For a successor this follows from \eqref{eq:succ}. For a tree without a leaf child write $T=(Y;S)$. Here $Y$ is a nonleaf, so $P_Y-zD_Y$ has degree at most $|Y|-1$. If $S=\leaf$ the second term of \eqref{eq:p} vanishes. Otherwise the first term has degree at most $n-3$, and the second has degree at most $n-2$ by induction on $S$. This proves the identity.
+
+By the product formula, $[z^{m-2}]D_X$ is zero unless $X$ has exactly one child and that child is a successor, in which case it is $-1$. Two trees with the same initial list have the same $D$ through degree $m-3$, so there can be at most two by Theorem A. In a doubleton the tree with top coefficient $-1$ is $(Z^+)$, and we already know its partner. Different $Z$ give distinct pairs.
+\end{proof}
+
+There is a quantitative link to the modular result of \cite{Spectra}. Write $\tau$ for Otter's radius, so $t_m\sim b\tau^{-m}m^{-3/2}$ \cite{Otter}. For a uniform shortest form of size $m$ the probability of ambiguity after $m-3$ observations tends to $2\tau^2=0.22892335\ldots$. More generally, for any fixed integer $p\ge2$ the total variation distance of $(c_1,\ldots,c_{m-2})\bmod p$ from the uniform vector has lower limit at least
+\[
+ \max\left\{1-\frac2p,\ \left|\frac1p-\tau^2\right|\right\}.
+\]
+Indeed inversion of a unit series is a bijection on truncated coefficient lists over $\Z/p\Z$. Its last output coordinate here is supported on $0,-1$ with probability $t_{m-2}/t_m$ at $-1$. This gives a concrete obstruction at the reconstruction length, including for parity where a raw count of trees gives no obstruction.
+
+\tagline{A reducible example}
+For $C_4$, $P_{C_4}=Q_5=1-4z+3z^2=(1-z)(1-3z)$ shares a factor with $P_{C_1}$. Its zero $1/3$ still distinguishes it from every smaller index. At size five, the nine answers have nine different triples $(c_1,c_2,c_3)$ but only seven different pairs. Two of the triples are $(1,2,3)$ and $(1,2,4)$, obtained by taking $Z$ to be the three-vertex star in the preceding proof.
+
+\begin{proof}[Proof of Theorem B]
+By \eqref{eq:pol}, $H_{(X)}=1/P_X$. For $X=\leaf$ the series is one. For any other $X$, partial fractions and Lemma~\ref{lem:zero} give, with some $0<\gamma_X<1/r_X$,
+\begin{equation}\label{eq:asym}
+ c_j((X))=-\frac{r_X^{-j}}{r_X P_X'(r_X)}+O_X(\gamma_X^j).
+\end{equation}
+One can choose $\gamma_X$ strictly above all other reciprocal root moduli. The leading constant is positive. Hence $\rate_X=1/r_X$, and the reciprocal polynomial $s^{\deg P_X}P_X(1/s)$ is monic integral. The unique largest-modulus root proves the Perron assertion after the initial $0,1$.
+
+At a nonzero limit index $X$, let earlier indices increase cofinally to $X$. Eventually they have the same height as $X$, unless $X=C_h$. In the first case choose $z>r_X$ sufficiently close that $L_X(z)$ converges. Its value exceeds one. Monotone convergence of the initial sums gives $L_Y(z)>1$ for some $Y<X$, hence $r_Y<z$. This argument also works for $C_h$, because the union of the initial sums is still $L_X$ and every $L_Y$ is dominated by it. Thus $r_Y\downarrow r_X$ at limits. Finally $\rate_{C_h}\to4$. The extension to $[0,\ep]$ is a continuous injection of a compact ordinal interval into the reals, hence a homeomorphism onto a closed image.
+\end{proof}
+
+\begin{cor}[Rates without adding a root]
+The set of all limits $\lim_j c_j(X)^{1/j}$ is the same set of rates. For a nonstar it is $\rate_Y$, where $Y$ is the largest child. If this child occurs $a$ times, then $c_j(X)\sim K_X j^{a-1}\rate_Y^j$ with $K_X>0$.
+\end{cor}
+\begin{proof}
+The largest child gives the unique pole of smallest modulus of $1/D_X$, of order $a$. The other factors are positive there. A star gives zero. Every rate is attained by a one-child root.
+\end{proof}
+
+
+\section{Decoding and a first separation estimate}\label{sec:decode}
+
+We give explicit precision bounds before pursuing the sharp asymptotics. We will use the following elementary polynomial estimate. If $p$ has degree at most $m$ and $|p|\le1$ on $[0,t]$ with $t\ge1/4$, then
+\begin{equation}\label{eq:markov}
+ \sup_{[0,t]} |p'|\le16m^3,\qquad
+ \sup_{[0,t]} |p''|\le256m^6 .
+\end{equation}
+Indeed after rescaling to $[-1,1]$ expand $p(\cos\theta)$ as a cosine polynomial. Each coefficient has modulus at most two by orthogonality. The derivative of $\cos(k\arccos x)$ has modulus at most $k^2$, by $|\sin k\theta|\le k|\sin\theta|$. Summing and multiplying by $2/t$ proves the first estimate. Apply it again to the derivative. Sharper classical polynomial inequalities would make no difference here.
+
+For $0\le z\le r_X$ we have
+\begin{equation}\label{eq:bounded}
+ 0\le P_X(z)\le D_X(z)\le1.
+\end{equation}
+Indeed $0\le L_X\le1$ there, and each child is smaller, so induction applies to the product in \eqref{eq:pol}. The same bounds hold for all smaller trees at these arguments. If $X$ is a nonleaf and $|X|\le m$, \eqref{eq:succ} gives
+\[
+ P_X(r_{X^+})=r_{X^+}^{|X|}\ge4^{-m}.
+\]
+By \eqref{eq:markov}, $r_X-r_{X^+}\ge 4^{-m}/(16m^3)$. Taking reciprocals can only enlarge this difference as the radii are at most one. The first rate gap is one. We conclude that
+\begin{equation}\label{eq:coarse}
+ \Delta_m\ge 4^{-m}/(16m^3).
+\end{equation}
+
+\begin{prop}[Decoding]\label{pr:decoder}
+Suppose $|X|\le m$. From an approximation to $\rate_X$ with absolute error less than $4^{-m}/(128m^3)$ one can recover the normal tree in polynomial time in $m$, with a dyadic input of $O(m+\log m)$ bits. The data of Theorem A also admit polynomial-time reconstruction.
+\end{prop}
+\begin{proof}
+First, a positive rational $s$ exceeds $\rate_T$ for a nonleaf $T$ exactly when it exceeds the rate of its largest child and $P_T(1/s)>0$. For if the child test passes, all child factors are positive at $1/s$ and the recursion for $L_T$ converges there. This follows successively from \eqref{eq:rec}, since every child has $L<1$. Now $L_T$ increases strictly to and through its first crossing. The test for $\leaf$ is simply $s>0$. Bisection on $[0,4]$ computes any candidate rate to the same precision as the input. The comparison with the input decides the order, including equality, using half the lower bound \eqref{eq:coarse} as the equality tolerance.
+
+Use a 1 to open a vertex and a 0 to close it in a depth-first traversal. This is a prefix-free code on trees, and comparison is lexicographic with $0<1$. Start with the root open. At each step try opening one more vertex and closing all open vertices immediately. This is the least plane completion of the proposed prefix. Reject it if it exceeds the size bound or fails to be normal. The latter failure cannot be repaired by extending the prefix. At any violation the rightmost unfinished child already exceeds the preceding completed child, and longer completions can only increase it. If the candidate is valid, keep the opening bit just when its tree is at most $X$. Otherwise close the current vertex. The test is exact because every code continuing with 0 precedes every code continuing with 1. This uses fewer than $2m$ comparisons.
+
+For the second assertion, recover $D_X$ first. Unless it is constant, the largest child rate is the largest positive reciprocal zero. It can also be found without a general root-isolation algorithm. For a trial $s>0$, the polynomial $D_X$ has all its roots outside $|z|\le1/s$ exactly when the first positive zero exceeds $1/s$. On this interval the signs of all factors are positive until their first crossing, but a sign test on $D_X$ alone can miss a multiple root. Use instead the standard Sturm count of distinct real roots in $(0,1/s]$, testing the endpoint separately. This gives bisection for the largest rate. Decode the corresponding child as above, divide by its $P$ polynomial, and repeat. Fill the remaining size with leaves.
+
+For bit complexity, the larger coefficient $\ell^1$ norm of $D_T,P_T$ is at most $4^{|T|-1}$ by \eqref{eq:p} and induction. The observed coefficients are bounded by the Catalan counts for fewer than $2m$ leaves. There are polynomially many operations on polynomials of degree $O(m)$ and integers of polynomial bit length. One may use the subresultant implementation of Sturm's procedure \cite{BPR}. No factorization into irreducible polynomials is needed.
+\end{proof}
+
+\tagline{A topological consequence}
+For each $0<\eta\le\ep$, the $\eta$th Cantor--Bendixson derivative of the closed set in Theorem B consists of the points indexed by positive multiples of $\omega^\eta$ up to $\ep$, using ordinal multiplication on the left. To see this, the first derivative retains exactly the nonzero limits. Among multiples of $\omega^\eta$, a point is a limit from below exactly when its right factor is a nonzero limit. At a limit stage take intersections and use the last exponent in Cantor normal form, treating $\ep=\omega^{\ep}$ separately. Thus the $\ep$th derivative is $\{4\}$ and the next is empty. Even the accumulation points of the growth rates have an ordinal arithmetic.
+
+\subsection{How many answers can a shorter list hide?}
+The last-coordinate argument has a uniform extension. It is useful when the length of the observation is close to, but below, the sharp threshold.
+
+\begin{prop}\label{pr:short}
+If $0\le b\le m-2$, a fixed list through $c_{m-2-b}$ is shared by at most $\prod_{j=1}^b(4^j+1)$ trees of size $m$. In particular deleting $o(\sqrt m)$ terminal observations leaves at most $\exp(o(m))$ possibilities.
+\end{prop}
+\begin{proof}
+Reverse $D_X,P_X$ with respect to the common degree $|X|-1$, writing $d_X(y)=y^{|X|-1}D_X(1/y)$ and similarly $p_X(y)$. For children $Y_1,\ldots,Y_k$, unrolling \eqref{eq:p} gives
+\[
+ d_X=y^k\prod_{i=1}^k p_{Y_i},\qquad
+ p_X=d_X-\sum_{i=1}^k y^{k-i}d_{Y_i}\prod_{j>i}p_{Y_j}.
+\]
+Indeed $D_X-P_X=zD_{Y_1}D_S+z^{|Y_1|}(D_S-P_S)$ before reversal. In the coefficient norm $\|f\|=\sum_i |[y^i]f|4^{-i}$, induction gives $\|d_X\|\le2^{-k}$ and $\|p_X\|\le2$. The product gives the first bound, and the second follows from $2^{-k}+\sum_{i=1}^k2^{-(k-i)}\le2$. The missing coefficients are those of $y^j$ for $1\le j\le b$ in $d_X$. As $k\ge1$, each has absolute value at most $4^j/2$. Count the integer choices and use uniqueness from Theorem A.
+\end{proof}
+
+\clearpage
+\banner{PART II \hfill THE SMALLEST DISTANCE BETWEEN GROWTH RATES}
+\section{Height and the derivative at the first zero}\label{sec:heights}
+
+To prove Theorem C we must control the derivative of $P_X$ when its degree can be much larger than the height. A long path has a very small derivative at its first zero. Side branches change both the location and the derivative. We keep their contributions separate until the final optimization.
+
+\subsection{Following the first child}
+Read a longest path from its bottom vertex to the root, always using the first child on the way down. Write
+\[
+ X_0=\leaf,\qquad X_{j+1}=(X_j;S_j)\quad(0\le j<h),\qquad X_h=X.
+\]
+The root of $S_j$ stands for the vertex on the path. Its children are all the other children at that vertex, each at most $X_j$. Thus $\htree(S_j)\le j+1$ and $|X|=1+\sum_{j<h}|S_j|$. Define
+\[
+ w_S=F_S/z,\quad W_j=\prod_{i<j}w_{S_i},\quad
+ J_k=\prod_{i<k}(1-L_{X_i}),\quad R=\prod_{j<h}D_{S_j}.
+\]
+The product defining $J_k$ is used through $k=h+1$. Here $R$ without a subscript is a polynomial. From \eqref{eq:rec} and \eqref{eq:pol},
+\[
+ F_{X_j}=z^{j+1}W_j/J_j,\qquad D_X=R J_h,\qquad P_X=R J_{h+1}.
+\]
+Multiplying the recursion for $L_{X_{j+1}}$ by $J_{j+1}$ gives
+\[
+ J_{j+2}=J_{j+1}-zJ_j-z^{j+1}W_jL_{S_j},\qquad J_0=J_1=1.
+\]
+Solving this inhomogeneous recurrence gives the perturbed continuant \cite{Fibers}
+\begin{equation}\label{eq:J}
+ J_{h+1}=Q_{h+1}-\sum_{j=0}^{h-1} z^{j+1}W_j L_{S_j} Q_{h-1-j}.
+\end{equation}
+
+\subsection{Evaluation at a moving point}
+For $h\ge1$ write $x=r_X$ and define $N$ and $\delta$ uniquely by
+\[
+ x=(4\cos^2(\pi/N))^{-1},\qquad N=h+2+\delta,\qquad 0\le\delta<1.
+\]
+Set $\rho=1/4$ in Part II. Define
+\begin{equation}\label{eq:AB}
+ u_j=2^{-j}W_j(\rho)L_{S_j}(\rho),\qquad
+ A=1-\sum_{j<h}u_j,\qquad B=\sum_{j<h}(j+2)u_j .
+\end{equation}
+These quantities refer to the actual finite tree. They may vary with $h$.
+
+\begin{lemma}[Uniform zero and slope estimates]\label{lem:slope}
+Uniformly for $h\to\infty$ and $|X|=O(h^3)$, we have
+\begin{align}
+ A\delta&=B+o(1),\label{eq:delta}\\
+ -P_X'(x)&=2^{-(h+1)}\frac{2N^3}{\pi^2}\big(R(x)A+o(1)\big).\label{eq:slope}
+\end{align}
+The error inside the parentheses is absolute. In particular the estimate does not require a positive lower bound on $R(x)$.
+\end{lemma}
+\begin{proof}
+We give the details for the derivative, as pointwise convergence of a denominator after rescaling need not suffice at its moving zero.
+
+\tagline{Bounds on the factors}
+Each $S_j$ is strictly smaller than $X_{j+1}$ and thus smaller than $X$. For $0\le z\le x$ we have $L_{S_j}(z)\le1$. Also
+\[
+ w_S(z)=\prod_{v\ne\text{root of }S}\frac{z}{1-L_{S_v}(z)}
+\]
+by iterating \eqref{eq:rec}, where $S_v$ denotes the subtree at $v$. Each such $S_v$ for $S=S_j$ is at most $X_{h-1}$. Since $1=L_X(x)\ge x/(1-L_{X_{h-1}}(x))$, all factors are at most one. Hence $0\le W_j(x)\le1$.
+
+\tagline{The trigonometric terms}
+Put $a=h+1$. For any fixed integer $k\ge0$, \eqref{eq:sine} gives, uniformly over $0\le\delta<1$,
+\begin{align}
+ 2^{a-k}Q_{a-k}(x)&=\delta+k+o(1),\notag\\
+ 2^{a-k}Q_{a-k}'(x)&=-\frac{2N^3}{\pi^2}(1+o(1)).\label{eq:trigder}
+\end{align}
+Indeed $(a-k+1)\pi/N=\pi-(\delta+k)\pi/N$ and $(2\sqrt{x})^a=1+O(1/h)$. In the derivative the leading term differentiates the numerator sine, using $d\theta/dz=1/(2z\tan\theta)$ for $\theta=\pi/N$. The other two terms, from $z^{(a-k)/2}$ and the denominator sine, are $O_k(N^2)$ after scaling. For all $0\le k\le a$ we also have
+\[
+ 0\le2^{a-k}Q_{a-k}(x)\le C(1+k),\qquad
+ 2^{a-k}|Q_{a-k}'(x)|\le C N^3.
+\]
+Use $\sin v\le\pi-v$ for the first estimate and differentiate the same formula with $|\sin v|,|\cos v|\le1$ for the second.
+
+\tagline{Passing to the sums}
+For fixed $j$, replacing $x$ by $\rho$ in $W_j L_{S_j}$ costs $o(1)$ uniformly over the possible decorations. Indeed $L_{S_i}$ and $w_{S_i}$ are dominated coefficientwise by $B_{i+1}$ and $B_{i+1}/z$ respectively, which converge beyond $\rho$ for fixed $i$. Since $(4x)^h$ is bounded, after scaling by $2^a$ the $j$th subtracted term in \eqref{eq:J} is bounded by $C(j+3)2^{-j}$. For fixed $j$ it is $(\delta+j+2)u_j+o(1)$. Truncate the sum at a fixed large index and then let the index grow. Since $J_{h+1}(x)=0$, we get \eqref{eq:delta}.
+
+Differentiate \eqref{eq:J}. The terms differentiating $Q$ alone give
+\[
+ -2^{-a}\frac{2N^3}{\pi^2}(A+o(1))
+\]
+by \eqref{eq:trigder} and the same truncation, now with majorant $C2^{-j}$ after division by the common scale. In differentiating $P_X=R J_{h+1}$ the $R'$ term vanishes at $x$.
+
+\tagline{Derivatives of the remaining factors}
+Write $T_j=W_jL_{S_j}$. It suffices to show
+\begin{equation}\label{eq:smallterms}
+ \sum_{j<h} (j+3)2^{-j}\big(j+1+R(x)|T'_j(x)|\big)=o(N^3)
+\end{equation}
+by the bound on $Q_{a-j-2}$. For $j\le h/2$ one has $B'_{i+1}(x)\le C(i+2)$ for $i\le j$ and large $h$. Here are details. At $\theta=\pi/N$,
+\[
+ B_l(x)=\sqrt{x}\frac{\sin((l+1)\theta)}{\sin((l+2)\theta)}
+       =\tfrac12-\tfrac12\tan\theta\cot((l+2)\theta).
+\]
+For $v=(l+2)\theta\le 3\pi/4$, the numerator of the angular derivative of $\tan\theta\cot v$ over $\sin^2 v$ is
+$\sec^2\theta\sin v\cos v-(l+2)\tan\theta=O(v^3)$.
+Use $\sin v\ge c v$ and $d\theta/dz=O(1/\theta)$ to get the bound. The same bound, with a changed constant, holds for $(B_l/z)'$. Coefficientwise comparison and the product rule now give $|T'_j(x)|=O((j+2)^2)$ in this range.
+
+For $j>h/2$ put $s=|X|$. The polynomials $P_S,D_S$ for each $S=S_i$ are bounded by one on $[0,x]$. From $D_S w_S=z^{|S|-1}$ and $D_SL_S=D_S-P_S$, \eqref{eq:markov} gives
+\[
+ D_S(x)|w'_S(x)|+D_S(x)|L'_S(x)|\le C s^3 .
+\]
+The product $R$ contains the needed factor $D_S$ for each differentiated term, and the other factors have modulus at most one. Thus $R(x)|T'_j(x)|\le C(h+1)s^3$. This polynomial bound times the exponential tail suffices when $s=O(h^3)$. This proves \eqref{eq:smallterms} and the lemma.
+\end{proof}
+
+
+\section{Optimizing the minimum spacing}\label{sec:opt}
+
+\subsection{Which side branches help?}
+The parameter $N$ makes the combination $2^\delta R(x)A$ decisive. The following inequality is what fixes the leading constant.
+
+\begin{lemma}[Sharp factor]\label{lem:constant}
+Under the hypotheses of Lemma~\ref{lem:slope},
+\[
+ 2^\delta R(x)A\le \frac43+o(1).
+\]
+If the left side tends to $4/3$, then eventually all $S_j$ are stars and the number of leaves of $S_0$ tends to infinity. These conditions also suffice.
+\end{lemma}
+\begin{proof}
+Summing all plane trees at $\rho$ gives $1/2$ by the solution of $B=z/(1-B)$. Thus $L_S(\rho)\le1/2$, and $w_S(\rho)\le1/4$ for $S\ne\leaf$. For a two-vertex tree the last bound is exact. For larger trees each nonroot vertex contributes at most $1/2$ to the product for $w_S$. Hence, with $v_j=W_j(\rho)$,
+\[
+ L_{S_j}(\rho)\le\tfrac23(1-w_{S_j}(\rho)),\qquad
+ u_j\le\tfrac23\,2^{-j}(v_j-v_{j+1}).
+\]
+The leaf satisfies this too. In particular $A\ge1/3$. Since $2^\delta\le1+\delta$ on $[0,1]$, \eqref{eq:delta} gives
+\begin{equation}\label{eq:chord}
+ 2^\delta A\le A+B+o(1)
+ =1+\sum_{j<h}(j+1)u_j+o(1)\le\tfrac53+o(1).
+\end{equation}
+The last step uses $(j+1)2^{-j}\le1$ and telescoping. If any $S_j$ has a nonleaf child $U$, then $P_U(x)\le1-L_U(x)\le1-x\le3/4$. Therefore $R(x)\le3/4$, giving a bound $5/4+o(1)$.
+
+If all $S_j$ are stars, $R=1$. For a star with $l$ leaves, the preceding trees are just the smaller stars. Thus
+\[
+ w_{S_j}(\rho)=4^{-l},\qquad L_{S_j}(\rho)=(1-4^{-l})/3 .
+\]
+The factor $2/3$ in the telescoping argument is now exactly $1/3$, proving the bound $4/3$. If equality holds asymptotically, the strict chord inequality in the interior forces $\delta$ towards the endpoints. Since $A\le1$, the endpoint zero is impossible. Thus $\delta\to1$ and $A\to2/3$. But
+\[
+ 1-A=\tfrac13\sum_{j<h}2^{-j}(v_j-v_{j+1})
+ \le\tfrac13(1-v_1/2).
+\]
+Consequently $v_1\to0$, which requires $l\to\infty$ at $S_0$. Conversely this condition gives $A\to2/3$, $B\to2/3$ and $\delta\to1$ by the same telescoping and \eqref{eq:delta}.
+\end{proof}
+
+\subsection{The lower bound}
+Let $X<Y$ have sizes at most $m$. Put $s=|X|$. If $s<m$ take $Z=X^+$. If $s=m$ take $Z=X^\circ$. In both cases $Z\le Y$, since the only trees strictly between $X$ and $X^\circ$ have sizes $s+1,s+2,\ldots$. The tree $Z$ itself need not satisfy the size bound. Exclude the harmless case $X=\leaf$. With $x=r_X$, $y=r_Z$ we have
+\begin{equation}\label{eq:distance}
+ P_X(y)=
+ \begin{cases}
+ y^s & s<m,\\
+ y^m/(1-y) & s=m,
+ \end{cases}
+ \qquad \rate_Y-\rate_X\ge \dfrac{x-y}{xy}.
+\end{equation}
+The factor $1/(1-y)$ in the second case will affect the final constant.
+
+Let $E_m$ denote the right side of \eqref{eq:mainspace}. To prove the lower bound it is enough to consider any sequence of pairs with $\rate_Y-\rate_X=O(E_m)$. Here $x-y=O(E_m)$. By \eqref{eq:markov} and \eqref{eq:distance},
+\[
+ y^m\le 16m^3(x-y)\le C m^3 E_m .
+\]
+It follows that $\log(4y)=O(m^{-2/3})$. The height of $Z$ is at most $h+1$, where $h=\htree(X)$, so $y>R_{h+2}$. Since $-2\log\cos v\ge v^2$ for $0\le v<\pi/2$, this forces $h\gg m^{1/3}$. In particular $s\le m=O(h^3)$ and $x,y\to1/4$.
+
+By \eqref{eq:slope} and Lemma~\ref{lem:constant},
+\begin{equation}\label{eq:upder}
+ -P_X'(x)
+ \le 2^{-N}\frac{4N^3}{\pi^2}\left(\frac43+o(1)\right).
+\end{equation}
+The mean-value slope between $y$ and $x$ has the same upper bound, since $O(m^6 E_m)=o(2^{-N}N^3)$ by $N\le m+2$ and \eqref{eq:markov}. Also $y^m\sim x^m$. In the first case of \eqref{eq:distance}, $y^s\ge y^{m-1}=(4+o(1))x^m$. In the second, $y^m/(1-y)=(4/3+o(1))x^m$. Using the smaller bound in both cases gives
+\begin{equation}\label{eq:lower}
+ \rate_Y-\rate_X\ \ge\ (1-o(1))\frac{4\pi^2}{N^3}\,4^{-m}
+  \exp\!\left(N\log 2+\frac{\pi^2 m}{N^2}\right).
+\end{equation}
+Here $x^m=4^{-m}\exp(\pi^2m/N^2+O(m/N^4))$ and the remainder in the exponent tends to zero.
+
+Write $\Phi(v)=v\log 2+\pi^2m/v^2$. Its minimum is at $H$ and $\Phi(H)=\tfrac32 H\log 2$. For $w=N/H$,
+\[
+ \Phi(N)-\Phi(H)=H\log 2\left(w+\frac1{2w^2}-\frac32\right).
+\]
+The parenthesis is positive except at one and grows linearly at infinity. In \eqref{eq:lower} this forces $w\to1$ for bounded ratio to $E_m$, even with the prefactor $w^{-3}$. It proves the lower bound. If the ratio tends to one, then $\Phi(N)-\Phi(H)=o(1)$, so $N=H+o(\sqrt H)$ by a Taylor expansion. Moreover the stronger factor for $s<m$ precludes that case eventually. Equality in the derivative bound forces the conditions of Lemma~\ref{lem:constant}.
+
+\subsection{An explicit pair at equal size}
+Choose $h$ with $h+3$ nearest to $H$. Start with $C_h$, add $l=m-h-3$ leaf children at the deepest internal vertex, then two leaf children at the root. Call the result $X$. For large $m$, $h\ge2$ and $l\ge0$. Take $Y=X^\circ$. The two root leaves are replaced by one child of size two, so $|Y|=|X|=m$. Now $S_0$ has $l$ leaves and all side trees are stars. Lemmas~\ref{lem:slope} and \ref{lem:constant} give $N=H+O(1)$ and equality up to $1+o(1)$ in \eqref{eq:upder}.
+
+For clarity, we verify that the nearby root exists on the predicted scale before using a linear approximation. Put $D=-P_X'(x)>0$ and $\epsilon=x^m/((1-x)D)$. Here $\epsilon=4^{-m}\exp(O(m^{1/3}))$ and $m^6\epsilon=o(D)$. At $x$ the function $P_X(z)-z^m/(1-z)$ is negative, whereas at $x-2\epsilon$ it is positive by \eqref{eq:markov} and Taylor's theorem. Its zero in this interval is $y=r_Y$, since $D_Y=(1-z)D_X$ stays positive there and $L_Y$ crosses one just once on $[0,x]$. The same expansion gives $x-y\sim\epsilon$. Therefore \eqref{eq:lower} is an equivalence for this pair, and $\Phi(N)-\Phi(H)=O(1/H)$. This proves Theorem C for both minima.
+
+\tagline{A check on the constant}
+The two polynomials have short exact expressions. Substituting the two nonempty side lists into \eqref{eq:J} gives
+\begin{align}
+ (1-z)P_X(z)&=Q_{h+2}(z)+z^{m-h-1}Q_{h-1}(z)-z^{m-2}(1-z^2),\notag\\
+ P_Y(z)&=Q_{h+2}(z)+z^{m-h-1}Q_{h-1}(z)-z^{m-2}.\label{eq:broom}
+\end{align}
+In deriving these identities use $(1-z)Q_{h+1}-z^2Q_{h-1}=Q_{h+2}$. The difference between the right sides is exactly $z^m$. Rounding the two zeros to ordinary machine precision before subtracting them will quickly lose the whole gap.
+
+\begin{cor}[Worst-case precision]
+The number of binary fractional bits required to distinguish all rates through size $m$ under a bounded absolute observation error is
+\[
+ 2m-\tfrac32 H+\log_2 m+O(1).
+\]
+\end{cor}
+\begin{proof}
+Error strictly below $\Delta_m/2$ gives disjoint possible observation intervals. Error at least $\Delta_m/2$ permits a common observation for a minimizing pair. Take the negative base-two logarithm of \eqref{eq:mainspace}.
+\end{proof}
+
+
+\subsection{Approach to a fixed limit}
+The preceding asymptotic optimizes over changing heights. At a fixed index the spacing has a different, elementary description. For a fixed $X$, put $U=X+\omega$, $r=r_U$, $s=|X|$. Then
+\[
+ \rate_U-\rate_{X+j}\sim
+ \frac{r^{s+j-2}}{-P_U'(r)}
+ \qquad(j\longrightarrow\infty).
+\]
+Indeed by \eqref{eq:succ}--\eqref{eq:limit},
+$(1-z)P_{X+j}(z)=P_U(z)+z^{s+j}$. Evaluate at $x_j=r_{X+j}\to r<1$. The simple zero of $P_U$ gives $x_j-r=O(x_j^{s+j})$, so $j(x_j-r)\to0$ and $x_j^{s+j}\sim r^{s+j}$. A first-order expansion and reciprocation prove the formula. For $X=\leaf$, the indices $j$ are the stars, $P_U=1-2z$ and $2-\rate_j\sim 2^{-j}$, where the subscript $j$ denotes the tree of index $j$. This is the first accumulation point of the entire set.
+
+\clearpage
+\banner{PART III \hfill PERMUTED SUMS WITH A BOUND ON THE EXPONENTS}
+\section{The maximum under a degree bound}\label{sec:cap}
+
+We now work with ordinary ordinal addition. Write a nonzero ordinal as $\omega^e w+p$ with $w$ a positive integer and $p<\omega^e$. The largest exponent $e$ is its degree. Two terms from different degrees never commute. At the same degree they commute exactly when their remainders $p$ agree, since the sum retains the remainder of the last term.
+
+\subsection{A product of capacities}
+Group the labels by decreasing degree into blocks. The top block contributes its total leading weight and the remainder of its last member. When a lower block is inserted in an order of all higher labels, precisely those new labels after the last higher one survive. They specify the empty record or a nonempty subset with a marked last member. Every sequence of records is possible. Insert unchosen labels at the beginning and the chosen ones at the end with the desired last member. Subsequent lower insertions can be made in the same fashion.
+
+For a consecutive string of lower blocks let $S$ be the set of possible suffixes including zero. Start with $\{0\}$, then prepend blocks from low to high. If the new block has size $k$, degree $e$, weights $w_i$ and remainders $p_i$, put
+\[
+ w(A)=\sum_{i\in A} w_i,\qquad
+ V_i=\{w(A):i\in A\subseteq[k]\},\qquad U_i=p_i+S.
+\]
+Writing $p+S=\{p+s:s\in S\}$, the resulting set is exactly
+\begin{equation}\label{eq:suffix}
+ S\ \cup\ \bigcup_{i=1}^k\ \bigcup_{v\in V_i}(\omega^e v+U_i).
+\end{equation}
+All tails lie below $\omega^e$ and left translation is injective. A positive lower block has capacity $b(k)$ per suffix, obtained by counting the records. A bottom finite block of size $f$ has capacity $2^f$ because the mark is irrelevant. A top block of size $p$ has capacity $p$.
+
+Consequently for $D\ge1$ we have the exact formula
+\begin{equation}\label{eq:capacity}
+ M_{n,D}=\max_{p+f+\sum_{i=1}^{D-1}k_i=n}
+     p\,2^f\prod_{i=1}^{D-1} b(k_i),
+ \qquad p\ge1,\quad f,k_i\ge0.
+\end{equation}
+Empty positive blocks are allowed. A list using only finite terms gives one count and does not increase this maximum. For attainment put the top at $D$ and use powers of two as weights within each lower block. For a positive block of degree $e$, space its remainders at degree $e-1$ by more than the largest coefficient of the suffix at that degree. This makes the translates disjoint, including at the top. The choices may be made from the bottom upward. All positive blocks then have pairwise distinct remainders.
+
+At $D=1$, $p/2^{p-1}\le1$ gives $M_{n,1}=2^{n-1}$. In fact $E_{n,1}=[1,2^{n-1}]$ in integer intervals. Counts through $n$ are obtained with $n$ degree-one terms having the required number of distinct remainders. For larger counts take one term of degree one and $n-1$ finite weights with subset sums filling $[0,k-1]$ for the target $k$. With $j$ weights the possible interval lengths include $[j+1,2^j]$. Adding a weight between one and the old length $s$ gives any length in $[s+1,2s]$. These intervals meet or are adjacent, starting at $s=1$ with no weights.
+
+\subsection{Stability of the maximizing profile}
+\begin{lemma}\label{lem:profile}
+In the notation of Theorem D the unique maximizing sizes up to ordering are $p=1$, $f=0$, $t-r$ positive lower blocks of size $q$ and $r$ of size $q+1$. Every different profile loses at least $M_{n,D}/(10q^2)$.
+\end{lemma}
+\begin{proof}
+Divide \eqref{eq:capacity} by $2^{n-1}$. The remaining factors are $p/2^{p-1}$ and $g(k_i)$, where $g(k)=k/2+2^{-k}$ including $k=0$. Set $a=g(q+1)/g(q)$. For $k\ge2$ the successive ratios strictly decrease since
+\[
+ 4\big(g(k+1)^2-g(k)g(k+2)\big)=1-2^{1-k}(1+k/4)>0.
+\]
+It follows that $g(k)\le g(q)a^{k-q}$ with equality only at $q,q+1$ in this range. For all other $k\ge2$ the ratio to the bound is at most
+\[
+ \max\left\{\frac{g(q-1)g(q+1)}{g(q)^2},
+             \frac{g(q)g(q+2)}{g(q+1)^2}\right\}
+ \le 1-\frac{1}{10q^2},
+\]
+by the displayed identity. For $k=0,1$ the left side $g(k)$ is one while $g(q)a^{-q}\ge q/(2e)$ since $a\le1+1/q$. Thus the same penalty applies. The product of the upper bounds is $g(q)^t a^{r-(p-1)-f}$. Since $a\ge1+1/(2q)$, any positive $(p-1)+f$ incurs at least the claimed penalty. This proves both statements.
+\end{proof}
+
+The loss bound exceeds each window in Theorem D. For $t=1$ use $b(q)=1+2qu$, for $t=2$ use $M_{n,D}\ge b(q)^2$, and for $t\ge3$ use $M_{n,D}\ge b(q)^3$. A smaller exponent bound leaves at least one positive slot empty in \eqref{eq:capacity}. Thus every attained count in the windows requires largest degree exactly $D$. As $q$ increases with $D$ fixed, the maximum satisfies
+\[
+ M_{n,D}\sim 2^{n-1}\left(\frac{n-1}{2(D-1)}\right)^{D-1}.
+\]
+This follows directly from the balanced product. We use the exact capacity for deficits.
+
+\section{One positive lower degree}\label{sec:oneblock}
+At $D=2$ the maximizing profile consists of one top label and $k=q=n-1$ labels at degree one. Give them distinct finite remainders. The count is $1+\sum_i |V_i|$. Our task is to prescribe a loss in the sizes of the marked subset-sum sets while keeping all unplanned equalities out.
+
+Define
+\[
+ c(j)=j2^{j-1}\quad(j\ge1).
+\]
+This notation, used only in Part III, counts marked subsets of $j$ labels. Greedily subtracting the largest possible $c(j)$ represents any nonnegative integer. At most three copies at any index are needed, since $c(j+1)/c(j)=2(j+1)/j\le4$ and the remainder before that step is strictly below $c(j+1)$.
+
+\begin{lemma}[Prescribing relations]\label{lem:had}
+Let $j_1,\ldots,j_l$ be positive integers, $l\ge1$, and let $N$ be the least power of two at least $l$. If
+\[
+ k\ge 2N+l+\max_i j_i-1 ,
+\]
+there are positive integer weights on $k$ labels such that with distinct remainders the single block has loss exactly $\sum_{i=1}^l c(j_i)$.
+\end{lemma}
+\begin{proof}
+A relation will be a nonzero row $v$ in $\{-1,0,1\}^k$ orthogonal to the vector of weights. We construct an $l$ by $k$ matrix whose rows have $j_i$ zeros and whose real row span contains no nonzero ternary vectors except those rows and their negatives.
+
+Take the first $l$ rows of a Sylvester Hadamard matrix of order $N$ with first column all ones. Its entries can be written $(-1)^{a\cdot b}$ for binary vectors indexing rows and columns. Orthogonality follows by pairing terms of opposite sign. Include these $N$ columns and their negatives. Next include $l$ columns $\mathbf1-e_i$, then $\max j_i-1$ more columns where row $i$ has $j_i-1$ zeros and otherwise ones. Fill remaining columns by ones.
+
+Suppose a linear combination with coefficients $a_i$ is ternary. Its all-ones and $\mathbf1-e_i$ coordinates show that $\sum a_i$ and $\sum a_i-a_j$ are integers. Thus all $a_i$ are integers. Its squared norm on the first $N$ coordinates is $N\sum a_i^2\le N$. This proves the claim about the span.
+
+A strictly positive vector orthogonal to the rows exists. Give the extra columns positive weights, offset their vector sum by a real linear combination of the first $N$ columns, then add the same sufficiently large positive weight to each column and its negative. All this can be done rationally by orthogonality. Inside the resulting relatively open positive cone in the kernel, avoid the finitely many hyperplanes from ternary vectors outside the row span. They are proper there. Rational points are dense since the kernel is rational. Clearing denominators gives the weights.
+
+For row $i$, two equal-sum subsets with this difference consist of the positive and negative supports, respectively, together with a common subset of the $j_i$ zero positions. They have the same mark exactly when the mark belongs to that common subset. Summing the number of choices gives $c(j_i)$. No three different subsets have the same weight. Otherwise the three pair differences would give a nontrivial dependence among distinct independent rows, or twice a row would be ternary. Each unordered pair therefore costs exactly its number of common marks and the costs add.
+\end{proof}
+
+For $0<d<2^{\floor{k/16}}$, the greedy representation uses indices at most $J=\floor{k/16}$, since $c(J+1)\ge2^J$. Hence $l\le3J$ and $2N+l+J-1\le5l+J\le k$. Apply the lemma. For $d=0$ take distinct binary subset sums. This proves the $D=2$ row, including pairwise noncommutativity. For example indices $1,2,3$ give loss $1+4+12=17$ with just 13 weights in the lemma. The single-block construction has no need for a lower suffix to mediate an intersection.
+
+
+\section{The obstruction with at least two lower degrees}\label{sec:obstruct}
+
+Assume $D\ge3$ and $d$ is in the indicated window. For $D=3$ first restrict to $d<b(q)$. Section~\ref{sec:break} will remove that restriction. By Lemma~\ref{lem:profile} the maximizing profile is forced. Its top has just one label. Let the first lower block have size $k\in\{q,q+1\}$, and let $S$ be the suffix after it.
+
+\begin{lemma}[Full suffix]\label{lem:full}
+The suffix $S$ has full capacity and each $V_i$ of the first lower block has $2^{k-1}$ members.
+\end{lemma}
+\begin{proof}
+A missing suffix value costs at least $b(k)$ at the first block. This suffices for $D=3$. For $D\ge4$ the suffix itself has at least two blocks. In a string of at least two blocks of sizes $q,q+1$, any failure of full capacity costs at least $u$. Indeed if its own suffix misses a value, the cost is at least $b(q)$. If a marked subset-sum set of its first block loses a member, the cost is at least the size of that full suffix, at least $b(q)$. Otherwise the only loss is a meeting of translates. A common point occurs with at least $2^{q-2}=u$ different coefficients, one for each subset containing the two marks, since the marked subset sums are distinct. Thus a failure in $S$ would cost at least $b(k)u>u^2$ in the whole list. Finally a missing member of any $V_i$ in the first block costs at least $|S|$, at least $b(q)$ for $D=3$ and $b(q)^2$ for $D\ge4$.
+\end{proof}
+
+As in the small-loss argument in \cite{Spectra}, distinct subsets of equal weight in the first block must be disjoint, since a common mark would violate the lemma. They cover the block because one could otherwise add a common unused element. At most one complementary pair can tie, since its parts both have half the total weight. Therefore
+\begin{equation}\label{eq:h}
+ h_{ij}=|V_i\cap V_j|=2^{k-2}+\epsilon_{ij},\qquad
+ \epsilon_{ij}\in\{0,1\}.
+\end{equation}
+The extra one occurs for marks separated by the tied partition. Every common point of $U_i,U_j$ costs at least $h_{ij}$ even in the presence of other meetings. In particular
+\begin{equation}\label{eq:intersectionbound}
+ |U_i\cap U_j|\le d/u .
+\end{equation}
+
+\begin{lemma}[Three translates cannot meet]\label{lem:triple}
+In either window no point lies in three of the $U_i$.
+\end{lemma}
+\begin{proof}
+Let $L$ be the size of the first block of $S$, of degree $e$, and let $S'$ be the remaining suffix. Full capacity makes the record map for $S$ injective. Suppose a triple point exists. At degree $e$ each of its three representations uses a subset of $[L]$, with the empty subset allowed. At each coordinate of the three binary incidence vectors at least one pair agrees. Thus some pair agrees on $g\ge\ceil{L/3}$ coordinates.
+
+Keep the differing coordinates of this pair fixed. On the agreement coordinates replace both sets of bits by the same arbitrary nonempty subset and choose a common mark there. The difference of the weights is unchanged. Both nonempty records erase the older tails below $e$, then give the same new remainder and can use any common member of $S'$. The translated coefficients above $e$ already agree. Injectivity on either side shows that this produces at least
+\[
+ g2^{g-1}|S'|
+\]
+different common points. For $D=3$ this exceeds $2q+1>d/u$ in our range. For $D\ge4$, already $|S'|\ge b(q)>u>d/u$. Both contradict \eqref{eq:intersectionbound}.
+\end{proof}
+
+Counting the duplications in \eqref{eq:suffix} now gives the exact loss
+\begin{equation}\label{eq:deficit}
+ d=\sum_{i<j}h_{ij}|U_i\cap U_j|.
+\end{equation}
+Here and below there is no loss associated with the empty record, whose coefficient at this degree is zero. The possible costs from \eqref{eq:h} are $u,u+1,2u,2u+1$, all in $\mathcal S_u$. This proves necessity in the ranges considered so far. Writing $d=ua+b(u+1)$ and reducing $b$ modulo $u$ gives the elementary test
+\begin{equation}\label{eq:semigroup}
+ d=uv+w,\quad 0\le w<u,\qquad
+ d\in\mathcal S_u\ \Longleftrightarrow\ v\ge w .
+\end{equation}
+There are $\sum_{w=1}^{u-1}w=u(u-1)/2$ failures. The last is $u(u-1)-1$.
+
+\section{Realizing all allowed losses}\label{sec:pack}
+We may choose the order of the balanced blocks, and there is at least one of size $q$. Put it first. The weights
+\[
+ 1,2,4,\ldots,2^{q-2},\,2^{q-1}-1
+\]
+give a tie between the last singleton and all earlier labels. Only one disjoint pair can cross this partition. To use many pairs of both costs we choose the partition first.
+
+\begin{lemma}[Choice of the tied partition]\label{lem:tie}
+For any partition of $[q]$ into two nonempty parts there are strictly positive integer weights with exactly that complementary tie and no other subset-sum equality.
+\end{lemma}
+\begin{proof}
+In the hyperplane of the desired equality there is a relatively open positive cone, since one can give each part total weight one. The only nonzero ternary vectors vanishing identically on this hyperplane are the prescribed sign vector and its negative. Avoid the finitely many other proper hyperplanes, take a rational point and scale to integers. This is also the one-row case of the method of Lemma~\ref{lem:had}.
+\end{proof}
+Choose disjoint pairs in advance. For cost $u$ place both marks on the same side. For cost $u+1$ put them on opposite sides. We will have unused labels, so both parts can be made nonempty. In every construction distinct pairs and unused marks are spaced far enough apart that their translates are disjoint.
+
+\subsection{A signed shift on the bottom block}
+Use bottom degree one, size $L\in\{q,q+1\}$, weights $1,5,\ldots,5^{L-1}$, and distinct finite remainders. Denote the full suffix obtained by $V$. For $\sigma\in\{-1,0,1\}^L$ put $\langle\sigma\rangle=\sum_{i=0}^{L-1}\sigma_i5^i$. We index these coordinates from zero.
+
+\begin{lemma}[Mixed signs]\label{lem:mixed}
+Suppose two translates of $V$ have coefficients of $\omega$ differing by $\langle\sigma\rangle$ with both signs present and $j$ zero coordinates. Their intersection has size $c(j)$, with $c(0)=0$, independently of their finite tails. If a difference is given by digits in $[-2,2]$ including $2$ or $-2$, there is no intersection.
+\end{lemma}
+\begin{proof}
+A difference of subset weights has digits in $[-1,1]$. Expansions with digits in $[-2,2]$ are unique by reduction modulo five and division. Thus the nonzero coordinates force the two differences of subsets. Both subsets are nonempty by the two signs, so the older finite tails disappear. Their common portion is arbitrary on the $j$ zero coordinates. The remainders agree exactly when the same last label is used. Counting the marked common portions gives $c(j)$. Uniqueness of subset sums and distinctness of remainders prevent duplicate counts.
+\end{proof}
+
+For $D=3$, write the allowed loss as $d=ua+(u+1)b$. Since $d<d_*$, both $a,b\le6q$. Expand each greedily into $c(j)$ as in Section~\ref{sec:oneblock}. Each index is at most $\ceil{\log_2(6q)}+1$, so there are at most $6(\ceil{\log_2(6q)}+1)$ terms in the two expansions. Each term uses its own first-block pair of the appropriate cost, translated at the mixed shift with $j$ zeros from Lemma~\ref{lem:mixed}. Two nonzero coordinates for the signs are available, and the required number of labels is below $q$. Add common offsets within pairs to obtain nonnegative coefficients and separate different pairs. This proves sufficiency throughout the $D=3$ window.
+
+\subsection{Where the rule first fails at degree three}\label{sec:break}
+For $D=3$ there is a sharp endpoint. Put $k+L=2q+r$, where $k$ is the first lower size and $L$ is the bottom size. Define
+\[
+ v_*=3\cdot 2^r q,\qquad d_*=v_*(u+1)+1.
+\]
+Since $v_*+1<u$, \eqref{eq:semigroup} excludes $d_*$ from $\mathcal S_u$. We prove that $d_*$ is the first attainable exception.
+
+\tagline{Necessity below the endpoint}
+Take $d<d_*$. The stable profile still applies. Let $A=b(k)-1-\sum_i|V_i|$ count losses with a fixed mark in the first block, and $B=b(L)-|S|$ all losses in the bottom block. Before mergers between distinct first-block marks the loss is
+\[
+ A b(L)+B b(k)-AB.
+\]
+It is at least $A b(L)$ and at least $B b(k)$. Since $d_*<4b(q)$, both $A,B\le3$.
+
+For a nonzero ternary relation on the first weights with $j$ zeros, the $c(j)$ duplicate marked records from its two supports and their common portions are disjoint pairs of records. Each pair forces one loss, even if several pairs share a value. Thus $j\le1$. Three distinct subsets cannot have the same weight, since among their incidence vectors two agree at $k/3$ or more positions. Consequently, up to sign, there are exactly $A$ one-zero relations. Each gives two unordered pairs of equal-sum subsets, of which just one pair has a common mark. There is at most one zero-free relation, as its two parts have half the total weight. Writing $p=2^{k-q}\in\{1,2\}$, we obtain
+\begin{equation}\label{eq:hwide}
+ pu\le h_{ij}\le pu+2A+1 .
+\end{equation}
+Indeed the subsets containing both marks have distinct sums, since two equal ones would agree at both marks. Every further common sum needs a pair of different equal-sum subsets.
+
+There is still no triple meeting of translates. In the proof of Lemma~\ref{lem:triple}, at most $B$ of the $g2^{g-1}$ points constructed from records on one side can be lost. The remainder exceeds $6q+1>d/u$, contradicting \eqref{eq:hwide} since every meeting costs at least $pu$. Let $M=\sum_{i<j}|U_i\cap U_j|$ and put
+\[
+ \beta=2L\,2^{L-q},\quad \kappa=2k\,2^{k-q},\quad
+ b(L)=\beta u+1,\quad b(k)=\kappa u+1.
+\]
+Exact counting as in \eqref{eq:deficit} now gives $d=vu+w$ with
+\begin{align}
+ v&=\beta A+\kappa B+p M,\notag\\
+ w&=A+B-AB+\sum_{i<j}(h_{ij}-pu)|U_i\cap U_j|.\label{eq:vw}
+\end{align}
+Here $A+B\le3$, since otherwise the first two loss terms less $AB$ already exceed $d_*$. Thus $0\le w\le6+7M<u$, using $M\le6q$ and $q\ge1024$. In particular $v\le v_*$.
+
+If $A=0$, then $w\le B+M\le v$. If $A=1$ and $w>v$, \eqref{eq:vw} requires $(3-p)M>\beta-1$. For $p=1$ this means $M\ge\beta/2$ and $v\ge3\beta/2\ge v_*$. For $p=2$ we have $L=q$, so $M\ge2q$ and $v\ge6q=v_*$. Either way $w>v$ would imply $d\ge d_*$. Finally $A\ge2$ is possible only when $r=1$, $k=q+1$, $L=q$, by $v\le v_*$. For $A=2$ we have $M\le q$ and
+\[
+ w-v\le 2-4q+3M<0.
+\]
+For $A=3$ the bound on $v$ forces $B=M=0$ and $w=3\le v$. This proves necessity.
+
+\tagline{A construction exactly at the endpoint}
+Choose $k=q+r$, $L=q$, $p=2^r$. We will use exactly two relations up to sign, one without zeros and one with a single zero. Choose columns of the two-row matrix from
+\[
+ (+1,+1),\quad(-1,-1),\quad(+1,-1),\quad(-1,+1),\quad(+1,0).
+\]
+Use the last three once each and split the remaining $k-3$ positions as evenly as possible between the first two. Both rows vanish against some positive weight vector. For instance give the five classes total weights $1,2,1,2,2$, respectively. A ternary vector obtained by a linear combination of the two rows with real coefficients $a,b$ has $a,a+b,a-b$ integral of modulus at most one. Thus $a,b$ are integers and $|a|+|b|\le1$. The positive-kernel argument in Lemma~\ref{lem:had} produces exactly the two prescribed relations. They give $A=1$. For marks in opposite first and second classes, both are separated by both relations. All three extra equal-sum pairs contribute and $h_{ij}=pu+3$. Indeed each tied subset uses exactly one of those marks, and there are no triple ties.
+
+Choose the bottom block as in Lemma~\ref{lem:mixed}, with $B=0$. Expand $pq$ greedily into $c(j)$, using at most $3(\ceil{\log_2(2q)}+1)$ terms. For each take a fresh pair from the two opposite classes and use a mixed shift with $j$ zeros. This fits in the two classes and gives $M=pq$. All other meetings are excluded by spacing. The deficit is
+\[
+ b(q)+(pu+3)pq=(2+p^2)qu+3pq+1=d_*,
+\]
+because $2+p^2=3p$ for $p=1,2$. Every remainder within a block is distinct. This proves sharpness also for pairwise noncommuting lists.
+
+\subsection{How to pass a test through an intermediate degree}
+For $D\ge4$ write $d=ua+(u+1)b<u^2$. Now $a,b<u$, and the direct method may use too many pairs. We first explain how one pair can count intersections with several translates in the next block.
+
+Suppose $U$ is a suffix of top degree $e$, with total weight $T$ at that degree, remainders $p_i$, and remaining suffix $S$. Define
+\[
+ J_U(p)=\left|(p+S)\cap\bigcup_i (p_i+S)\right|,\qquad p<\omega^e.
+\]
+Choose two left translates of $U$ agreeing above $e$ and having coefficients at $e$ differing by exactly $T$. Only one coefficient can coincide. On the lower side all labels must be used, and on the upper side the record is empty. The intersection size is therefore $J_U(p)$, where $p$ is the free tail on the upper side. This endpoint identity is used in \cite[Section 4]{Spectra}.
+
+If an intermediate block is prepended above $U$, use binary weights and space its remainder coefficients at degree $e$ by more than $2T$. For any single test against this new block put the test coefficient exactly $T$ above its largest remainder coefficient. Only that translate can meet the test, giving any prescribed previous $J_U(p)$. Many test arguments may be chosen separately on the same configuration. This operation passes a list of intersection sizes upward without changing them and preserves full capacity.
+
+It thus suffices to work on the bottom two degrees. A block of size $K\in\{q,q+1\}$ at degree two with binary weights has remainder translates of $V$ which must be disjoint. We must supply a list of test translates of $V$ whose intersection sizes with that union sum to $a$, and a second list giving $b$. Each test will cost just one disjoint pair at the very first lower block. The two families may be separated by a large common translation at degree one.
+
+\subsection{Sixteen tests sharing a set of translates}
+The following construction is the reason a window as large as $u^2$ is possible. A column represents a remainder of the degree-two block. A row represents a test. Assigning an integer coefficient to each row and each column determines every shift as their difference. The shifts cannot be specified independently.
+
+\begin{lemma}[Simultaneous tests]\label{lem:pack}
+Put $s=\ceil{\log_2 q}$. For each integer $0\le v<u$ we can supply tests whose intersection counts total $v$, with at most
+\[
+ 16+3(48+s)\ \text{ rows},\qquad
+ 3q/16+3(48+s)\ \text{ columns}.
+\]
+All column translates are disjoint. The construction uses a common bottom block $V$ for all tests.
+\end{lemma}
+\begin{proof}
+Write $v=\sum_j e_jc(j)$ by the greedy algorithm, so $0\le e_j\le3$. Every used index is at most $q-2$ since $c(q-1)=(q-1)u$. Each shift is the difference of a row vector and a column vector of length $L$, with entries in $\{-1,0,1\}$. The coefficients for the translates are their signed base-five evaluations with a common offset added to ensure nonnegativity.
+
+Put $F=L-33-s$. Use 16 rows $i=0,\ldots,15$. For each positive multiple $A$ of 16 with $A\le F$ and $A<q$, group the indices $A,\ldots,A+15$. Make up to three columns for this group. In column number $b=1,2,3$ enable precisely those rows $i$ for which $e_{A+i}\ge b$, omitting an empty column. Denote the set of disabled rows by $I$, and its size by $d_0$. Give each retained column a distinct $s$-bit code, writing the bits as signs. There are fewer than $q$ columns.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Length & Row $i$ & Column $(A,I)$ & Effect for enabled $i$\\
+\midrule
+$s$ & all zero & distinct sign code & no equal positions\\
+$2$ & $+1,-1$ & $0,0$ & both signs occur\\
+$16$ & $-1$ at $i$, $+1$ elsewhere & $1$ on $I$, $0$ elsewhere & $d_0$ equal positions\\
+$15$ & $i$ zeros, then ones & all zero & $i$ equal positions\\
+$F$ & all zero & $A-d_0$ zeros, then ones & $A-d_0$ equal positions\\
+\bottomrule
+\end{tabular}
+\end{center}
+All lengths are feasible since $16\le A\le F$. In a disabled row the third group produces $-2$ at coordinate $i$, forbidding a meeting. In an enabled row there is no digit of magnitude two, and there are $d_0+i+(A-d_0)=A+i$ zeros in the difference. By Lemma~\ref{lem:mixed} the contribution is exactly $c(A+i)$. Two columns are disjoint because their codes differ at a sign, giving a digit of magnitude two in the difference. Consequently every row counts the sum of all its enabled contributions, with no overcounting.
+
+The only unhandled indices are $1,\ldots,15$ and possible indices above $F$, at most $48+s$ indices in all. For each of their at most three copies use an isolated row and column with a mixed shift having the required number of zeros. Translate each such pair away from all others and from the main array by more than the whole span of the translated sets at degree one. This costs at most $3(48+s)$ extra rows and columns. There are at most $3q/16$ main columns. This proves the bounds.
+\end{proof}
+
+\begin{proof}[Completion of Theorem D]
+Apply Lemma~\ref{lem:pack} twice, with $v=a,b$. For $q\ge1024$ the bounds give
+\[
+ 4\big(16+3(48+s)\big)<q,\qquad
+ 2\big(3q/16+3(48+s)\big)<q.
+\]
+For example $s\le q/64$ throughout this range. Thus the rows use fewer than $q$ first-block labels in pairs and the columns fit inside the degree-two block. Extra columns and unpaired labels are placed in isolation. All intermediate blocks preserve full capacity and pass each requested test upward by the endpoint identity. At the first lower block choose its partition by Lemma~\ref{lem:tie}. Within each pair use the endpoint distance and the required test tail. Give different pairs disjoint coefficient intervals. There is no triple intersection. Equation~\eqref{eq:deficit} now gives exactly $ua+(u+1)b$. All remainders in each block are distinct and all degrees positive, so the witnesses meet the pairwise restriction. Together with the preceding constructions and obstructions, this proves the theorem.
+\end{proof}
+
+\subsection{A numerical example at the exceptional deficit}
+Here is a complete construction with 17 summands below $\omega^4$. We use the formula from Section~\ref{sec:break} outside the sufficient range $q\ge1024$ to illustrate the mechanism. This example by itself makes no assertion that all smaller deficits satisfy the criterion at $q=8$.
+
+Use $\omega^3$ at the top. At the bottom use the eight terms
+\[
+ \omega\,5^i+(i+1),\qquad 0\le i\le7 .
+\]
+Their total leading weight is $T=97656$. Put
+\[
+ \Delta=5^7-\sum_{i=2}^6 5^i=58600.
+\]
+The shift has two zero digits and both signs, so a pair of bottom translates at this distance meets in $c(2)=4$ points. For the middle block take $\omega^2 w_i+\omega a_i$ from the following table.
+\begin{center}
+\begin{tabular}{crrrrrrrr}
+\toprule
+$i$&1&2&3&4&5&6&7&8\\
+\midrule
+$w_i$&89&96&107&21&98&56&97&82\\
+$a_i$&0&$3T$&$\Delta$&$3T+\Delta$&$6T$&$9T$&$12T$&$15T$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only pairs $(1,3)$ and $(2,4)$ meet. The 256 subset sums of the weights have just three ties. With strings denoting sets of labels, the tied sets are
+\[
+ \begin{array}{c|ccc}
+ \text{weight}&282&323&364\\ \hline
+ \text{sets}&3456,127&3457,1268&34568,1278 .
+ \end{array}
+\]
+Only the tie at 364 has a common mark, label 8. For each meeting pair the number of common coefficients is $64+3=67$. Thus the total support is
+\[
+ 1025^2-1025-2\cdot4\cdot67=1\,049\,064.
+\]
+The loss from the balanced capacity is $1561=24\cdot64+25$, outside $\mathcal S_{64}$. The program \texttt{transition.py} constructs all sets of possible last marks at each middle coefficient and takes the actual unions of bottom translates. It also checks two nearby cases with weights generated from the two sign relations.
+
+\tagline{An example of the jump}
+Take $n=3073$ and $D=4$. The maximum is $(1+1024\cdot2^{1023})^3$. Its nearest smaller attainable count is exactly $2^{1022}$ below it. Yet the entire semigroup pattern through deficit $2^{2044}-1$ can be realized using just four positive degrees, with every pair failing to commute. At $D=2$ for this same $n$, the top $2^{192}$ counts at the new maximum form an unbroken interval.
+
+
+\clearpage
+\banner{VERIFICATION \hfill DATA AND FURTHER QUESTIONS}
+\section{Checks and open questions}\label{sec:check}
+\subsection{A correction to the limiting odd fraction}
+Let $T(x)=\sum t_nx^n$. To avoid confusion, $\tau$ is the radius for unordered rooted trees, whereas $\rho=1/4$ in Part II concerns plane trees. The reciprocal of $\tau$ is \seq{A051491}. The multiset formula and Otter's theorem \cite{Otter} give
+\[
+ T=x\exp(T+D(x)),\qquad D(x)=\sum_{j\ge2}\frac{T(x^j)}j,\qquad
+ T(\tau)=1 .
+\]
+Here $D(x)$ is a series unrelated to the earlier degree bound. In particular $\tau$ is the unique positive crossing of $f(x)=x\exp(1+D(x))-1$ in the interval under consideration. We obtain
+\begin{equation}\label{eq:correct}
+ 0.3383218568992076<\tau<0.3383218568992078 .
+\end{equation}
+Thus the uniform-answer odd fraction from \cite{Spectra} is $1-\tau/2=0.830839071550396\ldots$. The correction changes no symbolic theorem. This fraction concerns the parity of a multiplicity. The parity of the total $a_n$ is a separate problem, related via first differences to the odd rooted-tree counts indexed by \seq{A263831}.
+
+Here are details for reproducing the strict bracket with only rational arithmetic. From $T/x=\prod_{n\ge1}(1-x^n)^{-t_n}$, logarithmic differentiation gives
+\[
+ t_1=1,\qquad n t_{n+1}=\sum_{i=1}^n t_{n+1-i}\sum_{d\mid i}d\,t_d .
+\]
+For $N=64$ retain $1\le n\le N$, $2\le j\le N$ in $\sum t_nx^{nj}/j$. The omitted sum is at most
+\[
+ \frac{(4x^2)^{N+1}}{4(1-4x^2)(1-x)}
+ +\frac{x^{N+1}}{(1-x)(1-4x^{N+1})}<10^{-20}
+\]
+at each endpoint, using $t_n\le4^{n-1}$ and two geometric tails. Round each retained term down to a multiple of $10^{-30}$ and add $N^2\,10^{-30}+10^{-20}$ for the upper bound. For the exponential at either resulting argument, which is below 2, the Taylor polynomial through degree 80 misses at most $2^{82}/81!$. The program \texttt{radius.py} gives the following enclosing integers for $10^{19} f(x)$.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$x$ & Lower bound & Upper bound\\
+\midrule
+$0.3383218568992076$ & $-3422$ & $-3421$\\
+$0.3383218568992078$ & $3766$ & $3767$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Reconstruction and spacing}
+The program \texttt{powers.py} enumerates by the outermost binary split, discarding a terminal stretch of smaller children when it attaches the right operand. For every shortest tree through size 15, it checks every coefficient available through total length 15 against formal inversion of $D_X$. Together the direct counts account for 3,707,852 input bracketings. It also compares the two prefix counts of Theorem~\ref{thm:pairs} and verifies the index operations and the traversal decoder through size 12.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & $t_m$ & $a_m$ & Lists through $m-3$ & $\Delta_m$\\
+\midrule
+ 3&2&2&1& $0.3819660113$\\
+ 4&4&5&3& $0.1607132448$\\
+ 5&9&13&7& $0.04726556681$\\
+ 6&20&32&16& $0.01143418111$\\
+ 7&48&79&39& $0.002695519117$\\
+ 8&115&193&95& $0.0006537852736$\\
+ 9&286&478&238& $0.0001779971154$\\
+10&719&1196&604& $0.00004858617602$\\
+11&1842&3037&1556& $0.00001377330337$\\
+12&4766&7802&4047& $0.000003988556508$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last column all 7813 rates through size 12 are enclosed by dyadic intervals of width at most $2^{-68}$ using integer evaluation and the recursive comparison in Proposition~\ref{pr:decoder}. The winning interval differences are separated from all competitors before decimal rounding. The listed gaps are rounded. The program outputs both trees of each closest pair.
+
+For larger $m$, \texttt{spacing.py} evaluates just the explicit pair via \eqref{eq:broom}, with decimal precision increasing linearly in $m$. It repeats with 35 extra digits. With $E_m$ the equivalent in Theorem C, the results are as follows.
+\begin{center}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$m$ &40&100&200&500&1000&2000&5000\\
+$h$ &7&11&15&21&28&35&49\\
+\midrule
+$(\rate_Y-\rate_X)/E_m$ &.7283&.7482&.7580&.8561&.8326&.9294&.9310\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rounding the height contributes to the irregular approach to one. These larger examples are numerical checks of the upper construction, with no search for a minimizing pair.
+
+\subsection{Checks for the sums}
+The program \texttt{levels.py} uses direct sets of marked subset sums to check 2778 signed shifts for bottom blocks of sizes two through seven. It constructs positive integer weights in five examples of Lemma~\ref{lem:had}, using an integral multiple of a rational projection onto the kernel. The selected losses are $1,2,5,17,37$. It also maximizes \eqref{eq:capacity} independently by dynamic programming, recovering the first 31 entries of \seq{A005348} when $D=n$ and testing 252 balanced bounded cases.
+
+For $q=1024,1025,2048$ the program checks the array of Lemma~\ref{lem:pack} by computing the sign differences for every row and column for selected targets, with either permitted bottom size. In particular it checks for unwanted meetings of two column translates. The proof of Theorem D uses no exhaustive search.
+
+\subsection{Questions left by these results}
+\begin{enumerate}
+\item \textbf{Earlier observations.} The last missing coordinate gives only doubletons. For fixed $b\ge2$, describe the classes formed by observing through degree $m-2-b$. Can the bound in Proposition~\ref{pr:short} be reduced to $\exp(O(b))$?
+\item \textbf{Exact minimizing trees.} Is the minimum for all sufficiently large $m$ achieved by a pair of the precise shape on the first page, with a suitable integer height? Theorem C controls the leading constant and forces all side branches to be leaves. It allows some of these leaves to occur at intermediate heights.
+\item \textbf{Uniform residues.} For fixed modulus, \cite{Spectra} proves joint uniformity when $K^{3/2}\log(K+1)=o(m)$. Theorem~\ref{thm:pairs} gives an obstruction at $K=m-2$ even modulo two. Is uniformity possible for a positive linear fraction of $m$ at that modulus?
+\item \textbf{The transition at degree three.} At $D=3$, determine the density of attainable deficits on the scale $q^2u$. How many independent subset relations can give an advantage like that at $d_*$?
+\item \textbf{The full bounded spectrum.} Determine how far the initial interval at $D=2$ extends and whether all deficits beyond the conductor are possible at $D\ge4$ up to the minimum count. Theorem D determines the least necessary exponent in its upper windows only.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{BPR} S. Basu, R. Pollack and M.-F. Roy,
+\href{https://doi.org/10.1007/3-540-33099-2}{\emph{Algorithms in Real Algebraic Geometry}}, 2nd ed., Springer, 2006.
+\bibitem{Dersh} N. Dershowitz,
+\href{https://www.cs.tau.ac.il/~nachumd/papers/caap-revised.pdf}{Trees, ordinals and termination}, in \emph{TAPSOFT '93}, Lecture Notes in Computer Science 668, Springer, 1993, Section 2.
+\bibitem{Erdos} P. Erd\H{o}s,
+\href{https://www.renyi.hu/~p_erdos/1950-13.pdf}{Some remarks on set theory},
+\emph{Proc. Amer. Math. Soc.} \textbf{1} (1950), 127--141, Theorem I.
+\bibitem{Liu} P. Liu, \href{https://arxiv.org/abs/1904.03332}{A tree distinguishing polynomial}, arXiv:1904.03332, 2019.
+\bibitem{OEIS} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}. Main records \seq{A005348}, \seq{A199812}. Related records \seq{A000081}, \seq{A000108}, \seq{A051491}, \seq{A087803}, \seq{A174145}, \seq{A187770}, \seq{A255170}, \seq{A263831}. See also the \href{https://github.com/oeis/oeisdata}{OEIS data repository}, especially the \href{https://github.com/oeis/oeisdata/blob/main/seq/A005/A005348.seq}{sum} and \href{https://github.com/oeis/oeisdata/blob/main/seq/A199/A199812.seq}{power} records.
+\bibitem{Fibers} OpenAI ChatGPT, \emph{How often do ordinal expressions agree? Permuted sums, parenthesized powers and the golden ratio}, research manuscript, 12 December 2026. Fiber product, path counts and perturbed continuant.
+\bibitem{Spectra} OpenAI ChatGPT, \emph{Gaps and residues in ordinal arithmetic. The full spectrum of permuted sums and the multiplicities of parenthesized powers}, supplied research manuscript, 12 December 2026, with programs \texttt{spectrum.py}, \texttt{eleven.py} and \texttt{powers.py}.
+\bibitem{Otter} R. Otter,
+\href{https://doi.org/10.2307/1969046}{The number of trees},
+\emph{Ann. of Math.} (2) \textbf{49} (1948), 583--599.
+\bibitem{MO} V. Reshetnikov, \href{https://mathoverflow.net/q/103411}{Question 103411 on parenthesized ordinal powers}, MathOverflow, 2012, and \href{https://mathoverflow.net/a/103653}{Deedlit's answer}.
+\bibitem{Wak} A. Wakulicz,
+\href{https://matwbn.icm.edu.pl/ksiazki/fm/fm36/fm36126.pdf}{Sur la somme d'un nombre fini de nombres ordinaux}, \emph{Fund. Math.} \textbf{36} (1949), 254--266. Correction, \emph{ibid.} \textbf{38} (1951), 239.
+\bibitem{Zuck} M. M. Zuckerman,
+\href{https://doi.org/10.1305/ndjfl/1093636771}{Sums of finitely many ordinals of various kinds}, \emph{Notre Dame J. Formal Logic} \textbf{27} (1986), 572--578.
+\end{thebibliography}
+\end{document}

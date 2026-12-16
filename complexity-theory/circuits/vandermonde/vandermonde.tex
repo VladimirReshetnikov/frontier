@@ -1,0 +1,1363 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{fancyhdr,titlesec,needspace,xcolor,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D45}
+\definecolor{sea}{HTML}{006C6A}
+\definecolor{grey}{HTML}{4B6072}
+\definecolor{pale}{HTML}{E9F4F3}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={The square Vandermonde permanent is VNP-complete},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Arithmetic circuits, monomial symmetric polynomials and exact counting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}The square Vandermonde permanent}
+\fancyhead[R]{\small\sffamily\color{grey}Arithmetic complexity}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}Research manuscript \enspace / \enspace 14 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{.32pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt}{5pt}
+\setlist{leftmargin=1.6em,topsep=4pt,itemsep=3pt,parsep=0pt}
+\newtheoremstyle{main}{7pt}{6pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\VNP}{\mathsf{VNP}}
+\newcommand{\VP}{\mathsf{VP}}
+\newcommand{\sharpP}{\mathsf{\#P}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\K}{\mathbb K}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lbsize}{\underline{\mathrm{size}}}
+\newcommand{\bound}{\exp\!\left(\Omega\!\left(\frac{(\log N)^2}{(\log\log N)^2}\right)\right)}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\oa}[2]{\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/#1-November-24-2026}{#2}}
+\newcommand{\step}[1]{\smallskip\noindent{\sffamily\bfseries\color{sea}#1}\enspace}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\Inj}{Inj}
+\DeclareMathOperator{\ord}{ord}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\parindent}{1.2em}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.035}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{sea}ALGEBRAIC COMPLEXITY\hfill 14 DECEMBER 2026}\par
+\vspace{16pt}
+\noindent{\fontsize{25}{29}\selectfont\bfseries\sffamily\color{ink}The square Vandermonde permanent\\[3pt]is VNP-complete\par}
+\vspace{8pt}
+\noindent{\large\color{sea}A matching identity, circuit lower bounds and exact counting}\par
+\vspace{9pt}
+\noindent{\sffamily\color{grey}OpenAI ChatGPT \hfill Research manuscript}\par
+\vspace{3pt}\noindent{\color{sea}\rule{\linewidth}{1.05pt}}\par
+\medskip
+\noindent\textbf{Abstract.}
+The matrix $(x_i^j)_{i,j=1}^N$ has just $N$ independent parameters.
+We prove that its permanent is $\VNP$-complete under polynomial-size
+arithmetic oracle reductions over every field of characteristic zero.
+This answers a question of Bl\"aser, Curticapean, Dutta and Jindal.
+An $m\times m$ generic permanent reduces to nonadaptive calls at
+one Vandermonde order $O(m^4)$. The reduction uses a Fourier
+specialization on the rows and interpolation in the number of columns.
+In the highest possible power of that number, the surviving set partitions
+are precisely permutations with two choices at each matched pair.
+
+The reduction transfers a recent permanent lower bound to give
+$\exp(\Omega((\log N)^2/(\log\log N)^2))$ gates, even in a model
+allowing limits and arbitrary unwanted degrees. It also extends to
+polynomial exponents with polynomial multiplicities and to
+$\lfloor j^\alpha\rfloor$ for every fixed real $\alpha>0$.
+For integer evaluation we prove $\sharpP$-completeness under
+polynomial-time nonadaptive oracle reductions even for $N$ distinct
+positive nodes in $[1,N+N^\eps]$, for each fixed $\eps>0$.
+The algebraic completeness proof and the counting reduction are independent
+of the recent circuit lower bounds.
+
+\section{The question and the answer}\label{sec:intro}
+The determinant of the power matrix has the product formula
+\[
+  \det(x_i^j)_{i,j=1}^N
+   =\left(\prod_{i=1}^N x_i\right)\prod_{1\le i<j\le N}(x_j-x_i).
+\]
+Remove the alternating signs, and the corresponding expression becomes
+\begin{equation}\label{eq:V}
+ V_N(x)=\per(x_i^j)_{i,j=1}^N
+       =\sum_{\sigma\in S_N}\prod_{i=1}^N x_i^{\sigma(i)}
+       =m_{(N,N-1,\ldots,1)}(x).
+\end{equation}
+The last expression is the monomial symmetric polynomial for the
+staircase partition. Every permutation contributes a different monomial.
+The degree is $D_N=N(N+1)/2$.
+
+\step{Why the square case is difficult.}
+In a generic permanent we can set any entry to zero to forbid an
+edge. In \eqref{eq:V} changing one node changes a whole row.
+Instead of attempting to forbid edges in this matrix, we give
+each potential edge of a smaller graph two rows of its own. The
+coefficient in Theorem~\ref{thm:id} turns their combined contribution
+into a single freely adjustable entry.
+
+\newpage
+\noindent
+Limaye's 2022 discussion of the problem \cite{Limaye} and the work of
+Curticapean, Limaye and Srinivasan \cite{CLS} place this example in the
+study of symmetric polynomials. Bl\"aser, Curticapean, Dutta and
+Jindal \cite[Theorem 1.1 and \S5]{BCDJ} prove hardness for broad families
+with polynomially many distinct parts when the number of variables is
+at least the degree. They explicitly ask about \eqref{eq:V}, where this
+condition fails by a growing factor. The following result uses their
+notion of $c$-reduction.
+
+\begin{theorem}[Square Vandermonde permanent]\label{thm:main}
+Let $\K$ be any field of characteristic zero. For every $m\ge1$ and every
+\[
+ M\ \ge\ 10000m^2(m^2+3m+1)
+\]
+the generic permanent $\per_m(X)$ is a rational linear combination
+of polynomially many evaluations of $V_M$. In each evaluation every node
+is a rational constant or a univariate polynomial over $\Q$ in one
+$X_{ij}$. The number of operations and the degrees of the substitutions
+are polynomial in $M$. In particular $(V_N)$ is $\VNP$-complete under
+$c$-reductions, as is the convention with exponents $0,\ldots,N-1$.
+\end{theorem}
+
+An arithmetic $c$-reduction allows a polynomial-size arithmetic circuit
+to use oracle gates for one polynomial of polynomially bounded index.
+Our calls are independent of one another. The coefficients of the final
+linear combination may be negative. We make no claim of completeness
+under a single projection. The large explicit constant in the theorem
+keeps the encoding and the interpolation grid simple.
+
+\begin{corollary}[Circuit complexity]\label{cor:size}
+For either convention and all sufficiently large $N$, the degree-component
+border size of the Vandermonde permanent over $\K$ is at least
+\begin{equation}\label{eq:lb}
+                         \bound .
+\end{equation}
+This includes unrestricted division-free exact arithmetic circuits
+and ordinary border circuits.
+\end{corollary}
+
+The quantitative input for Corollary~\ref{cor:size} is
+\cite[Theorem 1.1]{OAI}, from the line of work on Euclidean tensor
+geometry \cite{Geometry}. Section~\ref{sec:complex} explains exactly
+where that input enters, and gives a second bound from \cite{Anthropic}.
+The central combinatorial identity will be proved directly.
+
+\step{Two extensions.}
+Theorem~\ref{thm:window} allows both the distinct exponents and
+their multiplicities to vary along polynomial sequences. Its applications
+include repeated exponents, squares and all fixed positive powers
+rounded down. Theorem~\ref{thm:integer} shows why even an almost
+consecutive list of integer nodes can retain counting hardness.
+These extensions use different parts of the reduction.
+
+\section{Summing over distinct columns}\label{sec:rows}
+Think of the $N$ columns as labelled objects. Make $r$ rows active
+by supplying the nodes $x_1,\dots,x_r$, and give every other row node
+$1$. Any injection of active rows into columns has exactly $(N-r)!$
+completions. Thus, with $[N]=\{1,\dots,N\}$,
+\begin{equation}\label{eq:inj}
+ \frac{V_N(x_1,\dots,x_r,1^{N-r})}{(N-r)!}
+   =\sum_{\iota:[r]\hookrightarrow[N]}\prod_{v=1}^r x_v^{\iota(v)}.
+\end{equation}
+Here $1^{N-r}$ denotes a list of ones. In general the column labels
+can carry exponents $b_j$, even with repetitions. Write
+$\Inj_{\cB}(x)$ for the right side with $\iota(v)$ in the exponent
+replaced by $b_{\iota(v)}$, where $\cB$ is the labelled list.
+
+\begin{lemma}[Partition formula]\label{lem:mob}
+For $G_{\cB}(u)=\sum_j u^{b_j}$ and $\mu_s=(-1)^{s-1}(s-1)!$,
+\begin{equation}\label{eq:mob}
+ \Inj_{\cB}(x)=
+   \sum_{\pi\in\cP([r])}\prod_{B\in\pi}
+       \mu_{|B|}\,G_{\cB}\!\left(\prod_{v\in B}x_v\right),
+\end{equation}
+where $\cP$ is the set of set partitions.
+\end{lemma}
+\begin{proof}
+After expansion, a map of rows to columns receives a sum of products
+of $\mu$ over refinements of its equality partition. On a fiber of size
+$s$ this is the sum of the signs of permutations of $s$ objects,
+by decomposing permutations into cycles. The sum is $1$ for $s=1$
+and $0$ for $s>1$. Multiplying over the fibers proves the identity.
+\end{proof}
+
+We keep the power sums constrained by the actual columns. The adjustable parameter will be the length of
+that list. Put $b_j=j$, give row $v$ an integer $c_v$ and a formal
+variable or a series $u_v$ with zero constant term, and set
+\begin{equation}\label{eq:spec}
+ x_v=\zeta^{c_v}\exp(u_v/N),\qquad \zeta\text{ a primitive }L\text{th root},
+ \qquad L\mid N.
+\end{equation}
+The exponential means its formal series. Only finite truncations will
+occur in circuits. For $B$ put $c_B=\sum_{v\in B}c_v$ and
+$u_B=\sum_{v\in B}u_v$. We call $B$ \emph{resonant} if $L\mid c_B$.
+
+\begin{lemma}[Leading power of a block]\label{lem:moment}
+For $q\ge0$, take the coefficient of $u_B^q$ in the block sum
+$\sum_{j=1}^N\zeta^{c_Bj}\exp(j u_B/N)$. It is a Laurent polynomial in
+$N$ on the positive multiples of $L$, with powers in $[-q,1]$.
+Its coefficient of $N^1$ is $1/(q+1)!$ for a resonant block and
+zero otherwise.
+\end{lemma}
+\begin{proof}
+Write $N=Lb$. For any fixed $a\in[L]$ the sum
+$\sum_{k=0}^{b-1}(a+Lk)^q$ is a polynomial in $b$ with leading term
+$L^q b^{q+1}/(q+1)$, by the ordinary power-sum formula. Its leading
+coefficient is independent of $a$. Multiply by $\zeta^{c_Ba}$ and sum
+over $a$. The character sum is $L$ or $0$, respectively. Division by
+$q!N^q$ gives the result.
+\end{proof}
+
+Thus the leading term of a resonant block before multiplication by
+$\mu_{|B|}$ is $N F(u_B)$, where
+\[
+ F(w)=\sum_{q\ge0}\frac{w^q}{(q+1)!}
+     =\int_0^1 e^{uw}\dd u,\qquad
+ h(w)=F(w)F(-w)=\frac{2(\cosh w-1)}{w^2}.
+\]
+The integral abbreviates coefficientwise integration of polynomials.
+In particular $F(0)=h(0)=1$ and $h(w)=1+w^2/12+O(w^4)$.
+The notation $[N^b]$ below refers to the Laurent polynomial just
+constructed, coefficient by coefficient. It does not require an oracle
+whose input length is a formal variable.
+
+\section{Encoding the matching}\label{sec:encoding}
+Index an $m$ by $m$ generic matrix by $0\le i,j<m$. We use two rows for each vertex in the complete bipartite graph
+and two more for each possible edge, for a total of
+\[
+ r=4m+2m^2,\qquad H=m^2+m.
+\]
+Set $R_0=10m^2$, $S=100R_0$ and $L\ge1000R_0$.
+Write $a_i=R_0+i$ and $b_j=10R_0+mj$. Table~\ref{tab:charge}
+assigns to each row its charge $c_v$, its formal perturbation $u_v$
+and a positive mass used only for the proof.
+
+\begin{table}[ht]
+\centering
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrc@{}}
+\toprule
+Row & Charge & Perturbation & Mass\\
+\midrule
+$A_i$       & $a_i$          & $0$       & $1/4$\\
+$B_j$       & $b_j$          & $0$       & $1/4$\\
+$A'_i$      & $S-a_i$        & $0$       & $1/4$\\
+$B'_j$      & $-S-b_j$       & $0$       & $1/4$\\
+\midrule
+$C_{ij}$    & $-a_i-b_j$     & $w_{ij}$  & $1/2$\\
+$D_{ij}$    & $a_i+b_j$      & $-w_{ij}$ & $1/2$\\
+\bottomrule
+\end{tabular*}
+\caption{The total mass is $H$. The edge rows have opposite perturbations so that an unused edge contributes a constant.}\label{tab:charge}
+\end{table}
+
+\begin{lemma}[Blocks of small mass]\label{lem:roles}
+Every resonant block has mass at least one. The resonant blocks
+of mass one are exactly the following four types, with the indicated matching indices.
+\begin{equation}\label{eq:blocks}
+ \begin{gathered}
+ \{C_{ij},D_{ij}\},\qquad
+ \{A_i,B_j,C_{ij}\},\qquad \{A'_i,B'_j,D_{ij}\},\\
+ \{A_i,B_j,A'_i,B'_j\}.
+ \end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+A block of mass at most one has at most four rows. Its total
+charge has magnitude less than $L$, so resonance forces integer
+equality to zero. The residual parts $\pm i,\pm mj,\pm(i+mj)$
+sum to an integer of magnitude less than $R_0$. They must sum to
+zero separately. The coefficients of $R_0,10R_0,100R_0$ in the
+remaining equality each have magnitude at most four. Successive
+reduction modulo ten forces all three to vanish.
+
+Write $a,b,a',b',c,d$ for the counts of the six row types in
+the order of the table. The equations are
+\[
+ a-a'-c+d=b-b'-c+d=a'-b'=0.
+\]
+Thus $a=b$, $a'=b'$ and $a+d=a'+c$. With two edge rows the only
+possibility is one of each type, with one edge row the other rows
+are $A,B$ or $A',B'$ as required, and with none the four vertex
+types occur once each. For each possibility the residual equation
+identifies the pair of indices, since $i+mj$ determines $(i,j)$.
+\end{proof}
+
+\begin{theorem}[Matching identity]\label{thm:id}
+Let $I_N(\mathbf w)$ denote the normalized left side of \eqref{eq:inj}
+with \eqref{eq:spec} and Table~\ref{tab:charge}. Each coefficient
+of total $\mathbf w$-degree $q$ has Laurent powers in $[-q,H]$, and
+\begin{equation}\label{eq:central}
+ \boxed{\displaystyle
+ [N^H] I_N(\mathbf w)=
+      \per\Bigl(\bigl(6+4h(w_{ij})\bigr)_{0\le i,j<m}\Bigr).}
+\end{equation}
+\end{theorem}
+\begin{proof}
+In \eqref{eq:mob}, a resonant block contributes at most one power
+of $N$, any other block at most zero. Lemma~\ref{lem:roles} bounds
+the number of resonant blocks by the total mass $H$. To achieve
+$H$ they must exhaust the rows, have mass exactly one each and use
+only their leading coefficients. The lower limit $-q$ follows by
+adding the lower limits of Lemma~\ref{lem:moment}.
+
+For an edge $(i,j)$, either $C_{ij}$ and $D_{ij}$ occur together or
+both triples in \eqref{eq:blocks} must appear. In the latter case
+all four vertex rows for $i,j$ are used. The remaining vertex rows
+are grouped in quartets. Consequently a surviving partition specifies
+a permutation $\sigma$ from left to right, and an arbitrary subset
+$T$ of the $m$ matched pairs that use two triples. Conversely these
+choices determine all blocks, with unused edge rows in pairs.
+
+Write $k=|T|$. There are $m^2-k$ pairs with factor $-1$ each,
+$m-k$ quartets with factor $-6$ each and $k$ pairs of triples
+with factor $4h(w_{ij})$ each. The product of signs is
+$(-1)^{m^2+m-2k}=1$. Summing first over $T$ gives the product
+of the $m$ entries $6+4h(w_{i,\sigma(i)})$. Summing over $\sigma$
+proves \eqref{eq:central}.
+\end{proof}
+
+\step{The first two sizes.}
+At $m=1$ the two partitions give $6+4h(w)=10+w^2/3+O(w^4)$.
+At $m=2$ put $g_{ij}=6+4h(w_{ij})$. The eight partitions sum to
+$g_{00}g_{11}+g_{01}g_{10}$. A coefficient of total degree four
+would mix terms involving two different edges with terms using just
+one edge to degree four. The next step eliminates the latter
+simultaneously at every edge.
+
+\section{From series to a finite oracle reduction}\label{sec:complex}
+\subsection{One change of variable for all entries}
+We use a general version for later applications. Suppose each block
+coefficient of degree $q$ has Laurent powers in $[-dq,1]$ and the
+coefficient of $N^1$ in the block series is $K F(u_B)$ for resonant
+blocks and zero otherwise, where $K\ne0$ and $F(0)=1$.
+The same proof gives \eqref{eq:central} multiplied by $K^H$
+and with $h(w)=F(w)F(-w)$. Here $d$ is a fixed positive integer.
+Write
+\[
+ h(w)=1+\lambda w^2+O(w^4),\qquad \lambda\ne0.
+\]
+In the basic case $K=d=1$ and $\lambda=1/12$. There is a unique odd
+series $W(v)=v+O(v^3)$ such that
+\begin{equation}\label{eq:invert}
+                         h(W(v))=1+\lambda v^2 .
+\end{equation}
+Indeed $W$ is the compositional inverse of
+$w\sqrt{(h(w)-1)/(\lambda w^2)}$ with the square root of constant
+term one. Equivalently, for $k\ge2$ the coefficient of $v^{2k-1}$
+in $W$ enters $[v^{2k}]h(W)$ with multiplier $2\lambda$.
+Only scalar recurrences are required.
+
+Introduce indeterminates $t,z$ and substitute
+\begin{equation}\label{eq:w}
+ w_{ij}=W\!\left(t\sqrt{1+zX_{ij}}\right)
+                         \pmod{(t^{2m+1},z^{m+1})}.
+\end{equation}
+All series with a square root of constant term one are expanded at
+that term. An entry of the resulting permanent is
+$10+4\lambda t^2(1+zX_{ij})$ in this quotient. In a product of
+$m$ such entries the coefficient of $t^{2m}z^m$ must take the
+variable term from every entry. We have proved
+\begin{equation}\label{eq:extract}
+ [t^{2m}z^m][N^H] I_N(\mathbf w(t,z,X))
+                  =K^H(4\lambda)^m\per_m(X).
+\end{equation}
+For the square Vandermonde permanent, the multiplier is $3^{-m}$.
+All equalities hold for formal polynomials over characteristic zero.
+
+\subsection{Making the calls}
+We give the implementation explicitly. This also records the cost of
+the extractions used later. For a univariate polynomial of degree at most
+$D$, any coefficient is a fixed linear combination of its values at
+$0,1,\ldots,D$. This follows by applying the coefficient functional to
+the Lagrange basis. A constant number of polynomial degree bounds gives
+a polynomial-size product grid.
+
+\step{Order.}
+Take $L=10000m^2$. The coefficient of $t^{2m}z^m$ has Laurent
+powers between $-2m$ and $H$, since each $w$ is divisible by $t$.
+After multiplication by $N^{2m}$, extract the highest possible
+degree $H+2m$ by interpolation at
+\[
+   N=L,2L,\ldots,(H+2m+1)L.
+\]
+All orders exceed $r$. There is no limit operation in this step.
+
+\step{One oracle index.}
+For exponents $1,\dots,M$ give $M-N$ additional rows the common node
+$y$. The largest possible $y$-degree is $D_M-D_N$ and forces
+exactly the $M-N$ largest columns onto those rows. Hence
+\begin{equation}\label{eq:padding}
+ [y^{D_M-D_N}]V_M(x_1,\ldots,x_N,y^{[M-N]})
+                        =(M-N)!\,V_N(x_1,\ldots,x_N),
+\end{equation}
+where the bracketed superscript indicates repetition. This works for
+every $M$ as in Theorem~\ref{thm:main}. The required normalization
+in \eqref{eq:inj} is another rational scalar.
+
+\step{Truncation and evaluation.}
+Construct the nodes in \eqref{eq:spec} modulo
+$(t^{2m+1},z^{m+1})$, using \eqref{eq:w}. Choose the polynomial
+representatives in the indicated rectangle. Substitute them in the
+oracle as ordinary polynomials and interpolate the resulting output
+in $t,z,y$. Terms discarded at the inputs cannot influence a
+coefficient inside the rectangle, since polynomial evaluation respects
+the quotient. Interpolation at the output uses the \emph{full} bounds
+$2mD_M,mD_M,D_M$, respectively. Substituting numerical grid points
+leaves each active node a polynomial of degree at most $m$ in a single
+$X_{ij}$, or a constant.
+
+\step{Descent to rational calls.}
+Replace $\zeta^{c_v}$ by $Y^{c_v\bmod L}$ at each node before
+evaluation. The additional degree is at most $(L-1)D_M$ in $Y$.
+Interpolate in $Y$ over the rationals and take the constant coefficient
+of the remainder modulo the cyclotomic polynomial $\Phi_L(Y)$.
+This is a rational linear functional. It returns a rational scalar
+unchanged and may be applied coefficientwise to polynomials in $X$.
+Since the combined answer at $\zeta$ is rational over $\Q[X]$,
+the functional gives exactly that answer. In particular an oracle
+defined over $\Q$ is queried only over $\Q$. More generally, a fixed
+finite extension of $\Q$ can be handled with the same argument using
+a primitive element. If several algebraic constants and roots are
+needed, take a primitive element of their compositum and represent
+each constant by its polynomial of degree below the extension degree.
+Polynomial extension degree suffices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combining the four steps with \eqref{eq:extract} proves the stated
+reduction. All the grids and the degrees of their polynomials have
+polynomial size. For the convention with columns $0,\ldots,M-1$,
+either use those endpoints in the power sums, which leaves their top
+terms unchanged, or multiply such a permanent by $\prod_i x_i$ to
+obtain $V_M$. The first route preserves the linear-combination assertion.
+
+For membership in $\VNP$, sum over $M^2$ Boolean entries of a putative
+permutation matrix. Enforce exactly one $1$ in each row and column
+by the product of the corresponding Boolean indicators, each of
+which is a sum of $M$ products specifying the unique position.
+Multiply by $\prod_{ij}(1-b_{ij}+b_{ij}x_i^j)$. This has a
+polynomial-size circuit and polynomial degree. The sum is precisely
+the desired polynomial. The generic permanent is $\VNP$-complete
+in characteristic zero \cite{ValiantA,BCDJ}, so the claim follows.
+\end{proof}
+
+\subsection{What transfers to the border}
+A gate is a binary addition, subtraction or multiplication. Constants
+and input variables are free. For a form $P$ of degree $D$, define
+$\lbsize^{[D]}(P)$ as the least $s$ such that $P$ lies in the
+Zariski closure over the algebraic closure of the field of all
+degree-$D$ components of outputs of circuits with at most $s$ gates.
+There is no formal degree restriction on those circuits.
+
+\begin{lemma}[Transfer]\label{lem:transfer}
+Suppose a form $P$ is obtained from a degree-$D$ form $Q$ by a
+linear combination of $b$ substitutions of polynomials, each with
+a joint circuit of size at most $a$. Then
+\[
+ \lbsize^{[\deg P]}(P)
+ \ \le\ O\!\left(b\bigl(a+1+(D+1)^2(\lbsize^{[D]}(Q)+1)\bigr)\right).
+\]
+\end{lemma}
+\begin{proof}
+Keep components $0,\ldots,D$ at every gate of each approximating
+circuit for $Q$. Addition is componentwise and multiplication is
+truncated convolution. This gives the exact degree-$D$ component of
+each approximant at the stated overhead. This operation must come
+\emph{before} substitution because some substituted nodes have
+nonzero constant term. The map from the resulting coefficient
+vector to the degree-$\deg P$ component of the combination is linear.
+A continuous map sends a closure into the closure of the image.
+Applying this in the Zariski topology and counting the $b$ copies
+proves the estimate.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:size}]
+The external result \cite[Theorem 1.1]{OAI} states that, outside
+characteristic two, the degree-$m$ component border size of $\per_m$
+is at least $\exp(c(\log m)^2/(\log\log m)^2)$ for an absolute $c>0$
+and all sufficiently large $m$ in the given characteristic.
+Use $M=N$ and $m=\lfloor(N/50000)^{1/4}\rfloor$ in
+Theorem~\ref{thm:main}. Then $\log m=\frac14\log N+O(1)$ and the
+loss in Lemma~\ref{lem:transfer} is polynomial in $N$.
+Its logarithm is only $O(\log N)$, proving \eqref{eq:lb}.
+\end{proof}
+
+The independent bound in \cite{Anthropic} gives
+$N^{\Omega((\log N)^{1/3})}$ for exact circuits by the same substitution.
+The stronger quantitative form used in \eqref{eq:lb} is taken from
+the manuscript of \cite{OAI}. Its accompanying formalization describes
+an eventual superpolynomial exact lower bound. We do not attribute
+the full quantitative border statement to that formalization.
+Neither ETH nor an integer multiplication estimate enters the proof.
+
+\section{Exact evaluation at almost consecutive integers}\label{sec:integer}
+We next change the model. The output is a nonnegative integer in binary.
+A nonadaptive polynomial-time reduction specifies all queries before
+seeing any answers and performs polynomial-time postprocessing.
+
+\begin{theorem}[Sparse omissions]\label{thm:integer}
+Fix $0<\eps<1$. Computing $V_N(x)$ on strictly increasing positive
+integers is $\sharpP$-complete under nonadaptive polynomial-time
+oracle reductions, even when
+\[
+ x_N\le N+N^\eps .
+\]
+One can require that any two missing integers between $1$ and $x_N$
+have distance at least $N^{1-\eps}$. In particular successive nodes
+can be required to differ by only one or two. The hardness holds for
+unary input as well.
+\end{theorem}
+
+For real $\eps$ we use the restriction as a promise. Membership
+means agreement with a $\sharpP$ function on promised inputs. For
+rational $\eps$ one may equivalently return zero on invalid inputs.
+The statement concerns \emph{exact} values. A fixed relative-error guarantee
+does not give the residues used in the argument.
+
+\subsection{From rational calls to distinct residues}
+Choose the least order $M$ permitted by Theorem~\ref{thm:main}. For a
+zero-one $m$ by $m$ matrix, the rational reduction in
+Section~\ref{sec:complex} is uniform in polynomial bit time apart from
+its oracle calls. Here are details needed for this assertion.
+Coefficients of $h$ have factorial denominators. To compute the inverse
+in \eqref{eq:invert}, put $\psi(w)=12(h(w)-1)/w^2$. Lagrange inversion
+gives, for $j\ge1$,
+\[
+              [v^j]W(v)=\frac1j[w^{j-1}]\psi(w)^{-j/2}.
+\]
+Through degree $2m$ the binomial expansion uses at most $2m$ factors
+with polynomial bit lengths and a common denominator dividing a
+polynomial power of $2(2m+4)!$. The same bounds follow for the
+truncated exponential and square root by their series, allowing powers
+of the sampling orders in the denominator. The grids use integers of
+polynomial magnitude. Lagrange weights are products and sums of
+polynomially many small integers and their inverses. The polynomial
+$\Phi_L$ can be computed by exact division from $Y^d-1$ for $d\mid L$.
+Its coefficients have absolute value at most $2^L$ by the unit moduli
+of its roots. Reduction of powers of $Y$ may first use $Y^L=1$.
+Thus all scalar data and query coordinates have polynomial bit length.
+One can use ordinary polynomial arithmetic throughout.
+
+Clear the denominators within each query by homogeneity of degree
+$D_M$, so it suffices to compute $V_M(a)$ on integer tuples, allowing
+signs and collisions. Its absolute value is at most
+$M!\max(1,\max_i|a_i|)^{D_M}$. By the Chinese remainder theorem it
+suffices to recover the value modulo polynomially many primes $p$
+of polynomial magnitude exceeding $D_M+\binom M2+M+1$ and any
+fixed threshold. Such primes are available by the prime number
+theorem and can be enumerated by a sieve. Take their product larger
+than twice the displayed bound.
+
+For each $p$, the polynomial $V_M((a_i+i u)_{i=1}^M)$ has degree
+at most $D_M$ in $u$. At most $\binom M2+M$ field elements cause
+a collision or a zero. Interpolating at $D_M+1$ other points
+recovers the value at zero. We are left with $M$ distinct residues
+represented by $a_i\in\{1,\ldots,p-1\}$.
+
+\subsection{A normalized layer of dummy rows}
+Write $v_p$ for the $p$-adic valuation. Congruences of rationals with
+nonnegative valuation are taken in the localization $\Z_{(p)}$.
+For exponents $J$, let $V_J(u)=\per(u_i^j)_{1\le i\le |J|,\ j\in J}$
+with the rows indexed by a list of $|J|$ nodes, in any order.
+
+\begin{lemma}[A full set of unit residues]\label{lem:unit}
+Let $c=p^b-1$, $b\ge1$. Among $c(p-1)$ integers $u_i$, suppose
+each nonzero residue occurs exactly $c$ times modulo $p$.
+For any list $J$ of $c(p-1)$ nonnegative exponents,
+\[
+ \frac{V_J(u)}{(c!)^{p-1}}\in\Z_{(p)},\qquad
+ \frac{V_J(u)}{(c!)^{p-1}}\equiv
+ [\textstyle\prod_{r=1}^{p-1}Y_r^c]\,
+    \prod_{j\in J}\left(\sum_{r=1}^{p-1}r^jY_r\right)\pmod p .
+\]
+For consecutive $J$ the residue is $1$.
+\end{lemma}
+\begin{proof}
+Replace each row with node $r+p t$ by the sum of the row with
+node $r$ and $p$ times an integral error row. In a multilinear
+expansion choosing $s_r$ errors of type $r$ leaves $c-s_r$
+identical rows, and thus a factorial factor $(c-s_r)!$.
+For $0\le s\le c$ one has
+\[
+ v_p\!\left(\frac{c!}{(c-s)!}\right)=v_p(s!),
+\]
+since $v_p(p^b-i)=v_p(i)$ for $1\le i\le s$. For $s>0$ this
+is strictly less than $s$. Every term with an error therefore
+vanishes modulo $p$ after normalization. In the remaining term the
+factorials account exactly for assigning labelled rows of the same
+type, giving the displayed coefficient.
+
+For consecutive exponents, reduction modulo $p-1$ gives $c$ copies
+of each linear form $L_j=\sum_{r=1}^{p-1}r^jY_r$,
+$0\le j\le p-2$. Their coefficient matrix is an invertible
+Vandermonde matrix over $\F_p$. In
+$\F_p[Y_1,\ldots,Y_{p-1}]/(Y_1^{p^b},\ldots,Y_{p-1}^{p^b})$
+every invertible linear substitution is an automorphism by Frobenius.
+It fixes the top monomial $\prod Y_r^c$. Indeed permutations fix it,
+scalings do because $p-1\mid c$, and every extra term from a
+transvection contains a power at least $c+1$ of another variable.
+These operations generate the invertible group. This proves that
+the coefficient is $1$.
+\end{proof}
+
+\subsection{Placing the active rows}
+Fix an integer $k>2/\eps$, independent of the input. Consider
+$1,\ldots,p^k$. Use $p^{k-1}a_i$ for the active nodes. For each
+level $0\le\ell\le k-2$, the numbers having valuation $\ell$
+are $p^\ell u$ with $p\nmid u$. For each nonzero residue of $u$
+omit exactly one representative and keep the rest. There are
+\[
+ c_\ell=p^{k-\ell-1}-1
+\]
+kept representatives per residue. The only numbers used among
+the multiples of $p^{k-1}$ are the active nodes. The total order is
+\begin{equation}\label{eq:order}
+ N=p^k-p-(k-1)(p-1)+M .
+\end{equation}
+
+Group the terms of $V_N$ by the column sets $J_\ell$ assigned to
+each level, labelling the active level by $k-1$. Factoring the powers
+of $p$ from those terms gives an exponent
+$\sum_\ell\ell\sum_{j\in J_\ell}j$. Its minimum $E$ is attained
+for a unique allocation of column sets. The largest level takes
+columns $1,\dots,M$, the next takes the next interval, and so on.
+Exchanging a misordered pair strictly decreases the exponent.
+
+Put $C=\prod_{\ell=0}^{k-2}(c_\ell!)^{p-1}$.
+Lemma~\ref{lem:unit} gives integrality after division by $C$ for
+\emph{every} allocation, so each nonminimal allocation disappears
+modulo $p$ after the further division by $p^E$. The minimizing
+allocation gives
+\begin{equation}\label{eq:pad}
+                 \frac{V_N(x)}{p^E C}\equiv V_M(a)\pmod p .
+\end{equation}
+Computationally, divide the integer answer by $p^{E+v_p(C)}$,
+then multiply modulo $p$ by the inverse of $C/p^{v_p(C)}$.
+There is no assumption that $C$ divides the original integer in
+$\Z$.
+
+\step{Separation of the omissions.}
+Mark all multiples of $p^{k-1}$ as possible omissions, and choose
+the omissions at level $k-2$ arbitrarily. These marked points
+are distinct multiples of $s=p^{k-2}$. For each remaining level
+and residue class, greedily omit a point at distance at least $s$
+from all marked or previously omitted points. Candidates are spaced
+by $p^{\ell+1}\le s$. One forbidden point excludes at most
+$3s/p^{\ell+1}$ candidates and there are at most $kp$ forbidden
+points. Since the class contains $p^k/p^{\ell+1}$ candidates,
+$p>3k$ suffices. The resulting holes are separated by at least
+$s\ge N^{1-\eps}$. By \eqref{eq:order}, $p^k-N\le kp\le N^\eps$
+for sufficiently large $p$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:integer}]
+The construction is polynomial for fixed $k$. All integer answers
+have polynomial bit length and the choices of queries use only the
+original input. Equations \eqref{eq:pad} and \eqref{eq:extract}
+give a nonadaptive reduction from the zero-one permanent. Zank\'o's refinement of Valiant's theorem
+\cite{ValiantP,Zanko} gives hardness of that starting problem even
+under one-query counting reductions. Membership follows by guessing a permutation using
+one fixed-width code per image and rejecting invalid codes. Compute
+its weight and guess a binary integer below that weight, using a
+fixed sufficient number of bits. This creates precisely the required
+number of accepting paths.
+\end{proof}
+
+\begin{corollary}[One evaluation on binary nodes]\label{cor:one}
+With unrestricted binary lengths, any $\sharpP$ function value can be recovered from
+one exact Vandermonde permanent on distinct positive integer nodes
+of polynomial bit length.
+\end{corollary}
+\begin{proof}
+Before reduction modulo primes we have a polynomial list of integer
+queries of a common order $M$. Choose pairwise coprime prime powers,
+one per query, each exceeding twice the largest absolute answer bound.
+Choose each coordinate by the Chinese remainder theorem to realize
+the prescribed query modulo its prime power. Add successive positive
+multiples of the product of all moduli to the least nonnegative
+representatives to make the coordinates strictly increasing.
+One exact evaluation yields all the original answers by signed
+residue reconstruction. The moduli and the resulting integers have
+polynomial bit length.
+\end{proof}
+
+\section{A general criterion for monomial symmetric polynomials}\label{sec:window}
+
+Let $\mathbf b=(b_1,\ldots,b_N)$ be a nondecreasing list of
+nonnegative integers with $b_N\le N^{O(1)}$. Define
+\[
+                  V_{\mathbf b}(x)=\per(x_i^{b_j})_{i,j=1}^N .
+\]
+Label equal columns separately. This polynomial differs from the
+monomial symmetric polynomial of the reversed list by the product of
+the factorials of the multiplicities, including that of zero.
+That scalar is invertible in characteristic zero.
+
+\begin{theorem}[Polynomial exponents and multiplicities]\label{thm:window}
+Fix integers $d\ge1$, $e\ge0$. Suppose a consecutive portion of
+$\mathbf b$ consists of
+\begin{equation}\label{eq:window}
+ \underbrace{P(1),\ldots,P(1)}_{R(1)},\
+ \underbrace{P(2),\ldots,P(2)}_{R(2)},\quad\ldots,\quad
+ \underbrace{P(Q),\ldots,P(Q)}_{R(Q)} ,
+\end{equation}
+where $P\in\Z[X]$ has degree $d$ and is strictly increasing on
+$[Q]$, and $R\in\Q[X]$ has degree $e$ and takes positive integer
+values there. The coefficients may depend on $N$. There exists
+$C_{d,e}$ such that $Q\ge C_{d,e}m^4$ suffices to recover $\per_m$
+by a polynomial-size nonadaptive arithmetic reduction to $V_{\mathbf b}$.
+Here the polynomial cost is in $N$ and the exponent bound $b_N$.
+
+Consequently, if $Q\ge N^\delta$ for a fixed $\delta>0$ and all
+large $N$, the family is $\VNP$-complete under $c$-reductions in
+characteristic zero and satisfies \eqref{eq:lb} at all large orders.
+The conclusion is unchanged if $d,e$ vary in a bounded range.
+\end{theorem}
+
+There are two obstacles. A nonlinear $P$ need not be uniformly
+distributed modulo the character order. Also, a multiplicity $R(j)$
+of degree $e$ can increase the degree of a block sum by $e$. We will
+select a regular residue after normalizing $P$ and take differences to remove
+those $e$ extra powers. The second step must respect the information
+visible to the oracle. Rows can select columns according to their
+exponents modulo a constant, but cannot in general distinguish two
+indices with the same exponent residue.
+
+\subsection{Selecting columns with dummy rows}
+First, the full labelled permanent yields that of any consecutive
+portion of the sorted exponent list. Assign low and high groups of
+dummy rows two variables and extract the smallest possible degree
+in the first and largest possible degree in the second. This forces
+the respective end portions of the list. Ties merely contribute a
+known positive scalar. For each equal exponent, take the multinomial
+count of its assignments to the low, middle and high groups, then
+multiply over the exponents and by the two dummy group factorials.
+The middle polynomial uses labelled columns.
+
+\begin{lemma}[Selection in residue classes]\label{lem:select}
+Suppose $P(j)=c_0+g f(j)$ where $f\in\Z[X]$ and $g$ is a positive
+integer of polynomial magnitude. For any fixed modulus $s$, one
+can retain an arbitrary consecutive sublist separately within each
+class $f(j)\bmod s$ of \eqref{eq:window}, and recover the injection
+sum on their union with $r$ active rows. Empty sublists are allowed
+and the union must have at least $r$ columns. The reduction is a
+polynomial-size linear combination of oracle calls.
+\end{lemma}
+\begin{proof}
+For each residue $a$ use separate low and high dummy groups of the
+required sizes. To require a dummy row to receive a column in class
+$a$, average over multiplying its node by $\xi^\nu$ with coefficient
+$\xi^{-\nu(c_0+ga)}/(gs)$, $0\le\nu<gs$, where $\xi$ has order $gs$.
+The multiplier sums to the desired indicator. To keep the number of
+row types constant even for growing $g$, one can instead work with
+$\nu=0,\ldots,s-1$ and denominator $s$. Every exponent is congruent
+to $c_0$ modulo $g$, so the sum is already a complete character
+average of order $s$.
+
+In a dummy group with a common initial node, assignments of these
+$s$ multipliers with identical counts give identical evaluations
+by row symmetry. Sum over count vectors and multiply by their
+multinomial coefficients. There are at most $(N+1)^s$ such vectors
+per group, and at most $2s$ groups. Within each class extract extremal
+degrees as above. The forced groups can be realized simultaneously
+since the classes are disjoint. The remaining required columns
+are now free for the active rows and any rows with node $1$.
+Divide by the known multiplicities and the factorial for the latter
+rows as in \eqref{eq:inj}. There are only constantly many degree
+extractions, all of polynomial size.
+\end{proof}
+
+\subsection{The residue data}
+Take $c_0=P(0)$ and let $g$ be the positive gcd of the nonconstant
+coefficients of $P$. The polynomial $f=(P-c_0)/g$ is nonconstant
+modulo every prime. All its coefficients and $g$ have polynomial
+magnitude by interpolation on the first $d+1$ indices. Choose a
+fixed prime $p>d^2$ and a residue $b$ such that
+\begin{equation}\label{eq:regular}
+ \mathcal R=\{u\in\F_p:f(u)=b\}\ne\varnothing,\qquad
+                     f'(u)\ne0\quad(u\in\mathcal R).
+\end{equation}
+There are at least $p/d$ image values and at most $d-1$ critical
+values. Let $L$ be the smallest power of $p$ at least $10000m^2$.
+
+We also use a fixed prime $q>d$, different from $p$, and put
+$s=pq$. For $c\in\F_q$ write
+\[
+              T_c=\{v\in\{1,\ldots,q\}: f(v)\equiv c\pmod q\}.
+\]
+Every nonempty $T_c$ has size between $1$ and $d$. The following
+finite construction is the only part requiring extra work when
+both $P$ and $R$ are nonlinear.
+
+\begin{lemma}[Cancellation at translated residues]\label{lem:trade}
+One can choose $q$ depending only on $d,e,p$, a set $I$ of
+nonempty fibers, and for $c\in I$ an integer $t_c$, a sign
+$\epsilon_c$ and an algebraic number $z_c$ with the following
+properties. Equation~\eqref{eq:lowermom} holds for every integer $a$
+and every $0\le i<e$. The nonvanishing condition
+\eqref{eq:highmom} holds also when $e=0$.
+\begin{align}
+ &\sum_{c\in I:\ a\in t_c+T_c}\epsilon_c z_c^i=0,
+       \label{eq:lowermom}\\[-2pt]
+ &\hspace{12mm} \sum_{c\in I}\epsilon_c |T_c| z_c^e\ne0.
+       \label{eq:highmom}
+\end{align}
+Zeroth powers are one. Only boundedly many choices of all the data
+are needed as $P,R,N$ vary with $d,e$ fixed.
+\end{lemma}
+
+For $e=0$, simply use one nonempty fiber with sign $+1$.
+For $d=1$ all fibers are singletons. Translate $2^e$ of them to
+the same point. For each $i=0,\ldots,e$ give $\binom ei$ fibers
+the value $z_c=i$ and sign $(-1)^{e-i}$. The finite difference of
+order $e$ annihilates the lower powers and sends $X^e$ to $e!$.
+These two cases suffice for every application in
+Section~\ref{sec:powers}. We prove the simultaneous case next.
+
+\section{A cancellation lemma for several fibers}\label{sec:trade}
+
+\subsection{Low-degree diagonal equations}
+We use a short fact about polynomials that are sums of univariate
+terms. A collection of linear combinations of $x_i^j$ with
+$1\le j<h$ will be called lower-degree equations in this proof.
+
+\begin{lemma}\label{lem:diagonal}
+In characteristic zero over $\overline{\Q}$, let $r$ lower-degree
+equations in $n>2r$ variables be given, each with zero constant
+term. If all $\beta_i$ are nonzero, then the equations have a common
+zero where $\sum_{i=1}^n\beta_i x_i^h\ne0$.
+\end{lemma}
+\begin{proof}
+Take $K=\overline{\Q}$. Their zero set contains the origin.
+By the dimension bound for $r$ equations in affine $n$-space
+(Krull's height theorem \cite{Eisenbud}), there is a point
+$x\in\mathbb C^n$ with $\operatorname{trdeg}_K K(x)\ge n-r$.
+Indeed take a generic point on a component of dimension at least
+$n-r$ and embed its function field into $\mathbb C$.
+
+For $T\subseteq[n]$ let $k(T)$ be the dimension of the space of
+linear combinations of the lower polynomials supported on the
+coordinates in $T$. Support here means the set of variables occurring
+with a nonzero coefficient at some power. Choose an inclusion-maximal
+$T$ such that
+\[
+             \operatorname{trdeg}_K K(x_i:i\in T)\le k(T).
+\]
+The empty set qualifies. Since $k(T)\le r$ and $n-r>r$, the
+complement $U$ is nonempty.
+
+Freeze the $T$ coordinates. Choose a basis over $K$ of the
+restrictions of the lower polynomials to $U$, discarding constant
+terms and keeping the corresponding affine equations with the
+frozen constants. Append the restriction of the degree-$h$ form.
+We claim their gradients in $U$ are independent at $x$. In a
+putative nontrivial relation, combine the polynomials with the
+same complex coefficients, ignoring constants. If the top form
+appears, normalize its coefficient to one. Each $x_i$, $i\in U$,
+would solve a nonzero univariate derivative equation over the
+field generated by the remaining coefficients. There are at most
+$r-k(T)$ such coefficients. Together with the frozen coordinates
+this gives transcendence degree at most $r$, a contradiction.
+
+Otherwise the combination is a nonzero lower polynomial on $U$
+with some support $S\subseteq U$, $S\ne\varnothing$. The vector
+space of such polynomials with support contained in $S$ has
+dimension $k(T\cup S)-k(T)$ by restriction and its kernel.
+This dimension is unchanged over $\mathbb C$. In a $K$-basis of
+that space, at most this many complex scalars specify the combination.
+For every $i\in S$ its derivative with respect to $x_i$ is a
+nonzero univariate polynomial vanishing at $x_i$. It follows that
+\[
+ \operatorname{trdeg}_K K(x_i:i\in T\cup S)
+       \le k(T)+k(T\cup S)-k(T)=k(T\cup S),
+\]
+contrary to maximality. The use of univariate derivatives is precisely
+where the diagonal form of the equations matters.
+
+By the complex implicit function theorem, the independent lower
+equations can be kept at zero while the top form varies locally.
+All other frozen lower equations are implied, since their variable
+parts lie in the chosen span and they vanish at $x$. Thus there is
+a complex solution with nonzero top form. Adjoin one variable
+whose product with the top form is one. The weak Nullstellensatz
+over $K$ gives a solution over $K$ itself.
+\end{proof}
+
+\subsection{A small set containing translates}
+\begin{proof}[Proof of Lemma~\ref{lem:trade} for $e\ge1$]
+For a sufficiently large fixed prime $q$ choose a random subset
+$S\subseteq[2q]$ with inclusion probability $q^{-1/(2d)}$,
+independently for each point. A fixed nonempty fiber $T_c$ has at
+least $q/d^2$ pairwise disjoint translates with shifts in $[q]$,
+since picking one shift forbids at most $d^2$ shifts, including
+itself. Each disjoint translate lies in $S$ with probability at least
+$q^{-1/2}$. The probability that any nonempty fiber lacks a
+translate in $S$ is at most $q\exp(-\sqrt q/d^2)$.
+Markov's inequality now gives $S$ of size at most
+$4q^{1-1/(2d)}$ containing a translate $t_c+T_c$ of every nonempty
+fiber. Fix one such choice for each.
+
+There are $b_0\ge q/d$ nonempty fibers. For each subcollection
+record its vector of incidence counts on $S$. At most
+$(q+1)^{|S|}=2^{o(q)}$ vectors occur as $q$ grows with $d,e$
+fixed. Some vector therefore occurs for $2^{b_0-o(q)}$ subcollections.
+Two have symmetric difference of size at least $b_0/4$, since a
+Hamming ball of radius $b_0/4$ has size at most
+$2^{H_2(1/4)b_0}$, with $H_2(1/4)<1$ the binary entropy.
+Take $I$ to be the symmetric difference and use opposite signs
+on the two sides. This proves \eqref{eq:lowermom} for $i=0$.
+
+The remaining conditions \eqref{eq:lowermom} are at most
+$(e-1)|S|$ lower-degree diagonal equations in $|I|\ge q/(4d)$
+variables $z_c$. For sufficiently large $q$ the number of variables
+exceeds twice the number of equations. Apply Lemma~\ref{lem:diagonal}
+with $h=e$ and $\beta_c=\epsilon_c|T_c|$ to get
+\eqref{eq:highmom}. Finally there are only finitely many fiber
+patterns modulo this fixed $q$. Choose the algebraic solutions
+once for each pattern. Their total field degree is bounded in terms
+of the fixed parameters.
+\end{proof}
+
+\section{Recovering the leading moment}\label{sec:recover}
+\subsection{What can be varied independently}
+Use the data of Lemma~\ref{lem:trade}. For each $c\in I$ retain
+the columns with indices
+\begin{equation}\label{eq:interval}
+ A_c< j\le A_c+s n_c,\qquad
+              f(j)\equiv b\pmod p,\qquad f(j)\equiv c\pmod q .
+\end{equation}
+Take positive $n_c$ divisible by $L$ and starting points satisfying
+\[
+              A_c\equiv0\pmod q,\qquad A_c\equiv t_c\pmod{pL}.
+\]
+The intervals may overlap as real intervals. Their column sets
+are disjoint because of the distinct residues $c$. Each is consecutive
+in its own class modulo $s=pq$, so Lemma~\ref{lem:select} applies.
+
+Let $a_d$ be the leading coefficient of $P$, $\rho_e$ that of
+$R$, and $\eta$ a primitive $(gpL)$th root. For a separate
+positive multiple $n$ of $L$ put
+\[
+ x_v=\eta^{c_v}\exp\!\left(\frac{u_v}{a_d(sn)^d}\right).
+\]
+Use the same charge table as before. Put $\omega=\eta^g$,
+a primitive $(pL)$th root. In any block with charge $\gamma$,
+divide out the row phase $\eta^{\gamma c_0}\omega^{\gamma b}$.
+Their product over all blocks is one, since the total charge is
+zero. In particular the removed phase never changes the answer.
+
+For $v\in T_c$ write $a=t_c+v$. The indices in that progression
+are $j=A_c+v+qk$ with $0\le k<pn_c$. Define
+\begin{equation}\label{eq:periodic}
+ \chi_{\gamma,a}(k)=
+   {\bf1}_{f(a+qk)\equiv b\ ({\rm mod}\ p)}
+              \ \omega^{\gamma(f(a+qk)-b)} .
+\end{equation}
+The phase and indicator use the fixed integer $a$, independently
+of the chosen starting point in its congruence class.
+The coefficient of $u_B^\ell$ in this block, after phase removal,
+equals
+\begin{equation}\label{eq:raw}
+ \frac{\displaystyle\sum_{c\in I}\sum_{v\in T_c}
+ \sum_{k=0}^{pn_c-1}\chi_{\gamma,t_c+v}(k)
+       H_\ell(A_c+v+qk)}
+      {\ell!\,a_d^\ell(sn)^{d\ell}},
+ \qquad H_\ell(X)=R(X)P(X)^\ell .
+\end{equation}
+Two observations make the interpolation work.
+
+\begin{lemma}[Period sum]\label{lem:period}
+The sequence in \eqref{eq:periodic} has period $pL$, and
+\[
+ \sum_{k=0}^{pL-1}\chi_{\gamma,a}(k)=
+             |\mathcal R|L\,{\bf1}_{L\mid\gamma}.
+\]
+\end{lemma}
+\begin{proof}
+As $k$ traverses the period, $a+qk$ runs through the residues
+modulo $pL$. For each $r\in\mathcal R$, the function
+$u\mapsto(f(r+pu)-b)/p$ permutes the residues modulo $L$.
+Its difference at $u,u'$ is $(u-u')$ times an integer congruent
+to $f'(r)$ modulo $p$, hence a unit. This proves injectivity modulo
+the power of $p$, and therefore bijectivity. Summing a character of
+order dividing $L$ over these residues proves the assertion.
+\end{proof}
+
+\begin{lemma}[Polynomial continuation]\label{lem:continue}
+For fixed $n$, before the change \eqref{eq:w}, every coefficient of
+total perturbation degree at most $2m$ of the selected injection sum
+is polynomial in the $A_c,n_c$ on the specified grids, of degree
+at most
+\[
+                         B_0=r(e+1)+2dm .
+\]
+It can be evaluated at arbitrary algebraic values of these parameters
+by polynomially many calls if $Q\ge C_{d,e}m^4$.
+\end{lemma}
+\begin{proof}
+For each residue of $k$ modulo $pL$, the inner sum of
+\eqref{eq:raw} is a polynomial power sum of length $n_c/L$.
+It has total degree at most $e+d\ell+1$ in $A_c,n_c$.
+In \eqref{eq:mob} there are at most $r$ blocks and the $\ell$'s
+sum to at most $2m$. This proves the bound. The same bound
+holds coefficientwise after \eqref{eq:w} through $t$-degree $2m$.
+
+Use $B_0+1$ nonnegative starts in each indicated class with step
+$sL$ and $B_0+1$ positive lengths $n_c=L,2L,\ldots,(B_0+1)L$.
+Every sampled interval has at least $L$ columns, by
+\eqref{eq:regular}, the complete periods and $R(j)\ge1$.
+Thus the normalization to injections is legitimate at each grid
+point. The largest index needed is $O_{d,e}((B_0+1)L)=O_{d,e}(m^4)$.
+The parameter count is bounded in terms of $d,e$, so the
+grid is polynomial. Interpolate the normalized injection sum, never
+the factorials used to normalize it.
+\end{proof}
+
+\subsection{Signed lengths and cancellation}
+Choose a nonnegative integer $\tau$ to be fixed below. After polynomial
+continuation evaluate at
+\begin{equation}\label{eq:fake}
+ (A_c,n_c)=
+ \begin{cases}
+ (t_c+z_c+\tau sn,\ n),&\epsilon_c=+1,\\
+ (t_c+z_c+\tau sn+sn,\ -n),&\epsilon_c=-1 .
+ \end{cases}
+\end{equation}
+These are interpolation targets. No oracle receives a negative
+number of columns. For a polynomial $G$, the polynomial continuation
+of $\sum_{i=0}^{b-1}G(i)$ to $b<0$ is $-\sum_{i=b}^{-1}G(i)$,
+by the difference equation and the value at zero. Apply this
+identity separately to each residue in a full period. Since
+$pL\mid pn$, shifting $k$ by $pn$ preserves the phase. The extra
+$sn$ in the negative start cancels that shift of the argument.
+Thus the numerator of \eqref{eq:raw} becomes
+\begin{equation}\label{eq:fold}
+ \sum_{a}\sum_{k=0}^{pn-1}\chi_{\gamma,a}(k)
+       \sum_{c:\ a\in t_c+T_c}\epsilon_c
+                H_\ell(a+qk+\tau sn+z_c).
+\end{equation}
+The outer sum is over the union of the translated fibers.
+
+For fixed $a$, set $M_a=\sum_{c:\ a\in t_c+T_c}\epsilon_c z_c^e$.
+By \eqref{eq:lowermom}, the polynomial
+$\sum_{c:\ a\in t_c+T_c}\epsilon_c H_\ell(X+z_c)$ has degree at most
+$d\ell$. Its coefficient of $X^{d\ell}$ is
+\[
+                 \rho_e a_d^\ell\binom{e+d\ell}{e}M_a .
+\]
+Indeed all terms with fewer than $e$ powers of the increment vanish.
+The sum of the $M_a$ is nonzero by \eqref{eq:highmom}.
+
+\begin{proposition}[Block after interpolation]\label{prop:block}
+The resulting block coefficient at $u_B^\ell$ has Laurent powers
+of $n$ in $[-d\ell,1]$. Its coefficient of $n^1$ vanishes for
+$L\nmid\gamma$. For $L\mid\gamma$ it is $K\mu_\ell/\ell!$ where
+\begin{equation}\label{eq:mom}
+ K=|\mathcal R|\rho_e\sum_a M_a\ne0,\qquad
+ \mu_\ell=\binom{e+d\ell}{e}\int_0^1(\tau+x)^{d\ell}\dd x .
+\end{equation}
+\end{proposition}
+\begin{proof}
+In \eqref{eq:fold} each summand is polynomial in $k,n$ of
+total degree at most $d\ell$, times a periodic function of $k$.
+Summing on the residue classes gives a polynomial in $n$ of
+degree at most $d\ell+1$. Only the term of degree $d\ell$ just
+computed can contribute to the highest coefficient. For a
+nonnegative integer $j$, the coefficient of $n^{j+1}$ in
+$\sum_{0\le k<pn}\chi_{\gamma,a}(k)(qk+\tau sn)^j$ equals
+\[
+        |\mathcal R|{\bf1}_{L\mid\gamma}\,s^j
+                          \int_0^1(\tau+x)^j\dd x .
+\]
+This follows by expanding in powers of $k$ and using
+Lemma~\ref{lem:period} as in Lemma~\ref{lem:moment}. Equivalently
+the average phase is $|\mathcal R|/p$ in the resonant case, and
+the interval has $pn$ terms. The fixed offset $a$ does not affect
+this coefficient. Divide by the denominator in \eqref{eq:raw} to
+obtain \eqref{eq:mom}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:window}]
+Take $F(w)=\sum_{\ell\ge0}\mu_\ell w^\ell/\ell!$.
+Then $\mu_0=1$ and $\lambda=[w^2]F(w)F(-w)=\mu_2-\mu_1^2$.
+If $e=0$, choose $\tau=0$. The variance of $x^d$ on $[0,1]$ is
+strictly positive. When $e>0$, the coefficient of $\tau^{2d}$ in
+$\lambda$ is
+\[
+               \binom{e+2d}{e}-\binom{e+d}{e}^2 <0.
+\]
+In the product over $1\le j\le e$, each factor $1+2d/j$
+is smaller than $(1+d/j)^2$. Thus some integer
+$\tau\in\{0,\ldots,2d\}$ gives $\lambda\ne0$. For example at $d=e=1$
+the choice $\tau=0$ gives zero, whereas $\tau=1$ gives $7-9=-2$.
+
+Blockwise interpolation is justified by the polynomial identity
+\eqref{eq:mob}. Proposition~\ref{prop:block} supplies exactly the
+hypotheses used in \eqref{eq:extract}, now with parameter $n$.
+Interpolate in $n$ at the first $H+2dm+1$ positive multiples of
+$L$ after multiplication by $n^{2dm}$. For each such $n$ use
+Lemma~\ref{lem:continue}. There are boundedly many interpolation
+coordinates, all with polynomial degrees. Roots of unity have
+polynomial orders, and Lemma~\ref{lem:trade} uses only a fixed
+finite collection of algebraic numbers. The descent argument of
+Section~\ref{sec:complex} applies to the full linear combination
+including the inverse of $K^H(4\lambda)^m$. Every substitution for
+a node involves at most one matrix variable.
+
+Finally choose $m$ a sufficiently small constant times $N^{\delta/4}$,
+rounded down. The reduction and Lemma~\ref{lem:transfer} give the
+asserted bound. For completeness in the other direction of size
+indexing, each desired $m$ can be served by a polynomially bounded
+$N$ with a sufficiently long portion. Membership follows from the
+permutation-indicator construction with the prescribed exponents.
+\end{proof}
+
+\section{Powers rounded down}\label{sec:powers}
+
+\begin{corollary}\label{cor:powers}
+For each fixed real $\alpha>0$, the characteristic-zero family
+\[
+     \per\bigl(x_i^{\lfloor j^\alpha\rfloor}\bigr)_{1\le i,j\le N}
+\]
+is $\VNP$-complete under $c$-reductions and satisfies \eqref{eq:lb}.
+The same is true of the corresponding monomial symmetric polynomial.
+For arbitrary real $\alpha$ these are nonuniform statements.
+\end{corollary}
+
+We give a quantitative elementary lemma on consecutive portions
+of power sequences. Saito and Yoshida \cite{SY} study the distribution
+of fixed-length portions agreeing with polynomials. Here we need a
+length that grows as a power of the ambient scale. We also want
+integral coefficients and control of the ceilings.
+
+\begin{lemma}[A growing interval]\label{lem:powers}
+Let $\beta>1$ be nonintegral, $d=\lfloor\beta\rfloor$ and
+$\rho=d+1-\beta$. For all large $Y$ there exist $b\in\Z\cap[Y/3,Y/2]$
+and a degree-$d$ polynomial $P_0\in\Z[X]$ such that for every
+integer $0\le j\le Y^{\rho/4^{d+1}}$,
+\[
+                P_0(j)<(b+j)^\beta<P_0(j)+1 .
+\]
+\end{lemma}
+\begin{proof}
+Put $C_i(x)=\binom\beta i x^{\beta-i}$ and set
+$\delta_{d+1}=\rho$, $\delta_i=\delta_{i+1}/4$ in descending
+order. We construct nested intervals of consecutive integers on
+which $\{C_i(x)\}$ is between $Y^{-\delta_i}$ and
+$2Y^{-\delta_i}$. At step $i$ the interval will have at least
+$Y^{2\delta_i}$ integers and the required inequalities for all
+indices from $i$ to $d$.
+
+Start with $i=d$. The increments of $C_d$ on $[Y/3,Y/2]$ are
+positive of order $Y^{-\rho}$. Its total increase tends to infinity.
+In traversing a single full period of fractional parts it spends
+$\gg Y^{\rho-\delta_d}$ consecutive steps in the target interval,
+which suffices. At a lower step $i$, Taylor expansion gives
+\[
+ C_i(x+1)-C_i(x)=
+ \sum_{j=i+1}^d\binom ji C_j(x)+O_\beta(Y^{-\rho}).
+\]
+Subtracting the integer obtained by replacing the $C_j$ on the
+right by their floors leaves a positive increment of order
+$Y^{-\delta_{i+1}}$. Indeed the first summand dominates and the
+error is smaller. Subtract these integers cumulatively to obtain a
+strictly increasing lift with the same fractional parts as $C_i$.
+It traverses many periods in the preceding interval and spends
+$\gg Y^{\delta_{i+1}-\delta_i}$ consecutive steps in the desired
+range during a full period. This exceeds $Y^{2\delta_i}$ for all
+large $Y$ and completes the induction.
+
+Choose $b$ in the last interval and set
+$P_0(X)=\sum_{i=0}^d\lfloor C_i(b)\rfloor X^i$.
+Its leading coefficient is positive for large $Y$. For
+$0\le j\le Y^{\delta_0}$ the difference in the lemma is positive
+and bounded by
+\[
+              2\sum_{i=0}^d Y^{i\delta_0-\delta_i}
+                       +O_\beta(Y^{(d+1)\delta_0-\rho})=o(1).
+\]
+Here $\delta_i=4^i\delta_0$ and the Taylor remainder is nonnegative.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:powers}]
+For integer $\alpha\ge1$, take $P(j)=j^\alpha$, $R=1$.
+For nonintegral $\alpha>1$, Lemma~\ref{lem:powers} with $Y=N$
+provides a strictly increasing portion of polynomial length and
+$R=1$.
+
+If $0<\alpha<1$, put $\beta=1/\alpha$. Away from the two endpoints
+the multiplicity of the integer $a$ is
+\[
+        \#\{j:a\le j^\alpha<a+1\}
+             =\lceil(a+1)^\beta\rceil-\lceil a^\beta\rceil .
+\]
+When $\beta$ is integral this is polynomial in $a$. Otherwise take
+$Y=N^\alpha$ in Lemma~\ref{lem:powers}. On its full interval the
+ceilings equal the polynomial values plus one. Consecutive
+differences are therefore values of the polynomial
+$P_0(j+1)-P_0(j)$. Dropping the final endpoint leaves a portion
+of length $N^{\Omega_\alpha(1)}$ in \emph{distinct} exponents,
+with $P$ linear and $R$ polynomial. All multiplicities there are
+positive. Apply Theorem~\ref{thm:window} in each case.
+\end{proof}
+
+\section{Checks, limitations and further questions}\label{sec:end}
+
+The accompanying programs use Python 3.8 or later and its standard
+library. They test identities in finite rings. The characteristic-zero
+proofs use formal power series and interpolation, and do not follow
+from these finite checks.
+
+\step{Matching identity.}
+\texttt{check\_identity.py} works modulo $70001$. For $m=1$ it
+processes columns $1,\ldots,70000$ directly, using a subset dynamic
+program for the six rows. At each multiple of $10000$ it samples
+the first three coefficients, with denominators in the column count
+cleared. Forward differences recover the predictions $10,0,1/3$.
+For larger $m$ it enumerates the blocks of mass at most one, builds
+all their resonant exact covers and compares both sides of
+\eqref{eq:central} before and after the change of variable.
+For $X_{ij}=(i+1)^j$, with indices beginning at zero, the checks give
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$m$ & Rows & Surviving partitions & $3^m$ times extracted value\\
+\midrule
+1 & 6 & 2 & 1\\
+2 & 16 & 8 & 3\\
+3 & 30 & 48 & 48\\
+4 & 48 & 384 & 6160\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Integer nodes.}
+\texttt{check\_padding.py} tests \eqref{eq:pad} on eleven small
+instances, up to order $21$, and checks individual layers with
+nonconsecutive columns. The order-$21$ example has $p=3$, $E=16$
+and $v_p(C)=4$. Computing the permanent modulo $3^{21}$ suffices
+to read the desired digit. These tests use the simple omission
+choice in each residue, without imposing extra spacing.
+
+\step{Simultaneous nonlinear data.}
+\texttt{check\_windows.py} tests a block with $P(j)=j^2$,
+$R(j)=j^2+j+1$, $p=5$, $q=37$, $L=25$ and $\tau=1$. Here is an
+explicit instance of Lemma~\ref{lem:trade}. For $0\le i,j<4$
+put $x_i=2i$, $y_j=9+8j$, and $v=(37-y_j+x_i)/2$.
+The sixteen distinct fibers $\{v,37-v\}$ translate to
+$\{x_i,y_j\}$. Use signs $(-1)^{i+j}$ and increments $u_i u_j$
+for $u=(1,2,3,2)$. The alternating sum of the $u_i$ vanishes
+and that of the $u_i^2$ is $2$. This gives $K=16$.
+Interpolating from positive intervals gives leading coefficients
+$16,224,744$ modulo $3001$ for charges $0,25,50$ and zeros for
+charges $1,5$. These are the predictions of \eqref{eq:mom} with
+$\mu_1=14$ and $\mu_2=93$. The small period here tests only
+the block calculation, independently of the charge separation
+needed for an entire matching.
+
+\needspace{10\baselineskip}
+\subsection{What remains open}
+The reduction uses many oracle calls.
+The order $O(m^4)$ in Theorem~\ref{thm:main} comes from multiplying
+a quadratic character order by a quadratic number of samples.
+Can one obtain order $m^{2+o(1)}$, or realize the generic permanent
+by a single projection or a single degeneration?
+
+The polynomial portion in Theorem~\ref{thm:window} imposes genuine
+structure on the exponent list. It would be useful to know if
+polynomially many distinct parts suffice without either such
+structure or a lower bound on the number of variables relative to
+degree. This is the wider question behind \cite[\S5]{BCDJ}.
+
+The modular padding argument extracts digits of an integer answer.
+It does not supply a reduction over a fixed finite field. In
+characteristic two the permanent is the determinant. In fixed odd
+characteristic the factorial normalizations and the formal inverse
+series would need replacements. Finally, the sparse omissions in
+Theorem~\ref{thm:integer} carry information. The complexity of
+computing the single sequence $V_N(1,\ldots,N)$ is a different
+question.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\small
+\bibitem{Anthropic}
+Anthropic (Claude).
+\href{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp}{\emph{VP $\ne$ VNP over every field}}.
+Research manuscript and Lean formalization, 2026. See also the
+\href{https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/Statement.lean}{formal statement}.
+
+\bibitem{BCDJ}
+M.~Bl\"aser, R.~Curticapean, S.~Dutta and G.~Jindal.
+\emph{When Are Monomial Symmetric Polynomials Hard?}
+\arxiv{2610.25181}, 2026. See \S5, p.~15, and Appendix A.2.
+
+\bibitem{CLS}
+R.~Curticapean, N.~Limaye and S.~Srinivasan.
+On the VNP-hardness of some monomial symmetric polynomials.
+\emph{FSTTCS 2022}, LIPIcs 250, 16:1--16:14.
+\doi{10.4230/LIPIcs.FSTTCS.2022.16}.
+
+\bibitem{Eisenbud}
+D.~Eisenbud.
+\emph{Commutative Algebra with a View Toward Algebraic Geometry}.
+Graduate Texts in Mathematics 150, Springer, 1995.
+See the height and dimension theorems.
+
+\bibitem{Limaye}
+N.~Limaye. Talk abstract in
+\href{https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume12/issue09/22371/DagRep.12.9.41/DagRep.12.9.41.pdf}{\emph{Algebraic and Analytic Methods in Computational Complexity}}.
+Dagstuhl Reports 12(9), 2022, \S3.14.
+
+\bibitem{OAI}
+OpenAI.
+\oa{Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent}{\emph{Circuit lower bounds for Hamiltonian cycle and the permanent}}.
+November 24, 2026 edition, Theorem 1.1.
+See the \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/build/intro.tex}{theorem text}
+and the separate \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/379.md}{formalization scope}.
+
+\bibitem{Geometry}
+OpenAI.
+\oa{Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors}{\emph{Euclidean geometry in the asymptotic spectrum of tensors}}.
+November 24, 2026 edition, Theorem 1.1.
+
+\bibitem{SY}
+K.~Saito and Y.~Yoshida.
+Distributions of finite sequences represented by polynomials in
+Piatetski-Shapiro sequences.
+\emph{Journal of Number Theory} 222 (2021), 115--156.
+\doi{10.1016/j.jnt.2020.12.004}.
+
+\bibitem{ValiantA}
+L.~G. Valiant. Completeness classes in algebra.
+\emph{STOC 1979}, 249--261. \doi{10.1145/800135.804419}.
+
+\bibitem{ValiantP}
+L.~G. Valiant. The complexity of computing the permanent.
+\emph{Theoretical Computer Science} 8 (1979), 189--201.
+\doi{10.1016/0304-3975(79)90044-6}.
+
+\bibitem{Zanko}
+V.~Zank\'o. \#P-completeness via many-one reductions.
+\emph{International Journal of Foundations of Computer Science}
+2 (1991), 77--82. \doi{10.1142/S0129054191000066}.
+\end{thebibliography}
+\end{document}

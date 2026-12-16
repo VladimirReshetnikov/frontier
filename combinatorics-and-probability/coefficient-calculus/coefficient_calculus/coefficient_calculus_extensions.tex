@@ -1,0 +1,1492 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{microtype,xcolor,enumitem,fancyhdr}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\allowdisplaybreaks[2]
+\emergencystretch=2em
+\setlist{itemsep=3pt,topsep=5pt}
+\setcounter{tocdepth}{2}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\bt}{\bm t}
+\newcommand{\bx}{\bm x}
+\newcommand{\bw}{\bm w}
+\newcommand{\ba}{\bm a}
+\newcommand{\bn}{\bm n}
+\newcommand{\be}{\bm e}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\src}[1]{\nolinkurl{#1}}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sharp rationality and exact coefficient certificates}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\hypersetup{pdftitle={Sharp Rationality and Exact Certificates in Combinatorial Coefficient Calculus},pdfauthor={ChatGPT},pdfsubject={Research continuation of the ProveIt Combinatorial Coefficient Calculus monograph}}
+\title{\textbf{Sharp Rationality and Exact Certificates\\in Combinatorial Coefficient Calculus}\\[5mm]
+\large Nilpotent implicit systems, integral inversion,\\weighted interpolation, and two repairs}
+\author{A research continuation prepared for Vladimir Reshetnikov}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We continue the algebraic and verification strands of the ProveIt monograph
+\emph{Combinatorial Coefficient Calculus}. For a coupled formal system
+$w_i=t_i\phi_i(\bw)$ over an arbitrary commutative ring, we prove the exact
+ideal identity $(w_i)=(t_i\phi_i(0))$. The source ideal and the solution
+ideal therefore have the same nilpotency index. If the source ideal has
+$I^m=0$, resumming the linear part makes the remaining tree expansion
+finite. Writing $B=(\partial_j\phi_i(0))$ and
+$D=\det(\Id-\diag(\bt)B)$, we obtain
+$D^{2m-3}w_i\in R[\bt]$ for $m\ge2$, with an explicit numerator-degree
+bound. We determine the optimal exponent when only prescribed nonlinear
+degrees occur, extend it to homogeneous and nonhomogeneous observables,
+and prove a sharper exact Frobenius formula in prime characteristic.
+All optimality statements specify the denominator being optimized.
+
+A support-aware, division-free version of Good inversion removes both
+the characteristic-zero and invertible-constant assumptions in the
+monograph's coefficient formula. For verification, integer lower-set
+interpolation replaces rectangular grids over characteristic-zero fields by exactly
+$p(n)$ evaluations for polynomials homogeneous of Bell weight $n$, and
+by $p(n-k)$ evaluations for partial Bell bidegree $(n,k)$ when
+$n\le2k$. The integral diagonal form determines
+the exact characteristic restriction and optimal loss of prime-power
+precision. We also strengthen an elementary Stirling bound and replace
+the monograph's defective Bell log-concavity argument by a complete
+classical proof. Established inversion, tree, interpolation, and
+log-concavity mechanisms are credited explicitly; the contributions are
+precise extensions and improvements relative to the reviewed monograph.
+\end{abstract}
+\newpage
+\tableofcontents
+\newpage
+
+\section{The reviewed baseline and the contribution}
+\label{sec:introduction}
+
+The monograph~\cite{Monograph} organizes coefficient identities around
+changes of polynomial basis, labelled decomposition, formal substitution,
+and coefficient extraction. Its strongest feature for further research
+is that these mechanisms can be combined without analytic convergence
+assumptions. We follow that algebraic direction. In particular, nilpotent
+coefficients are useful mathematical objects: working modulo
+$(a_1,\ldots,a_d)^m$ is exactly the operation of retaining the source
+parameters through total degree $m-1$.
+
+\subsection{Revision and scope of review}
+
+The baseline is the current canonical LaTeX source retrieved at repository
+commit
+\begin{center}
+\small\nolinkurl{734ca6d57353663146439e54b2dacb56b54c7079}.
+\end{center}
+The source's Git blob is
+\nolinkurl{a2ea75ba57d2fc7c2e83eedc81d0c03e8ab37890}.
+The adjacent provenance file records that the retained PDF does not have
+asserted parity with the current source. Accordingly, comparisons below
+use source section names and stable LaTeX labels rather than potentially
+stale PDF page numbers. The source and its provenance were inspected;
+this paper does not claim to recompile or audit the entire associated
+Lean development.
+
+The review covered the monograph's structure and concentrated on formal
+series, Bell homogeneity, implicit inversion, exact coefficient
+algorithms, the grid certificate, and the Bell shape argument. The
+following table states the precise improvements.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.30\textwidth}X@{}}
+\toprule
+Baseline result or section & Addition in this paper\\
+\midrule
+\src{prop:lagrange-existence-arbitrary-ring}; scalar divisibility and nilpotence
+& Coupled existence, an exact ideal identity, and equality of nilpotency indices
+  (\cref{thm:source-ideal}).\\[2mm]
+Scalar nilpotence conclusion
+& Rationality with a sharp power of the linear determinant; optimal arity
+  and observable refinements (\cref{thm:rationality,thm:arity,thm:observable}).\\[2mm]
+\src{thm:merged-good}; units in a $\Q$-algebra
+& A denominator-free coefficient identity over every commutative ring,
+  including zero coordinate indices (\cref{thm:integral-good}).\\[2mm]
+\src{thm:merged-grid-certificate}; rectangular grids
+& Minimal weighted grids, exact integral obstruction, and sharp modular
+  precision (\cref{thm:integer-grid,thm:bell-grid,thm:near-grid}).\\[2mm]
+\src{eq:second-bounds}; an upper factor $1/2$
+& The factor $1/(n-k+1)$ and a refined exceptional-profile bound
+  (\cref{thm:stirling-marked,prop:stirling-refined}).\\[2mm]
+\src{thm:bell-log-shape}; an acknowledged proof gap
+& A counterexample to the auxiliary lemma, a valid proof, and the exact
+  Touchard parameter range (\cref{thm:touchard-sharp-range}).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What is classical and what is being improved}
+
+Tree expansions for inverses and implicit functions are classical;
+Johnston and Prochno~\cite{JohnstonProchno} give a modern multivariate
+treatment. Labelle's fixed-leaf expansion already exhibits the scalar
+denominator $(1-r_1t)^{2\ell-1}$~\cite[Corollary 4.1, (42)]{Labelle}.
+Neither that scalar exponent nor the rooted-tree method is claimed here
+as a discovery. Delorme~\cite{Delorme} treats related inversion questions
+over rings with nilpotent coefficients. Likewise, Good's theorem and
+universal specialization are established tools~\cite{Good,Gessel}.
+
+Our extension is the coupled, arbitrary-ring package: an exact source
+ideal, a finite rational construction, optimal exponents controlled by
+permitted nonlinear degrees and by the degree of an observable, and a
+precise positive-characteristic refinement. The certificate results are
+an explicit strengthening of the monograph's verification method using
+classical lower-set interpolation~\cite{CarnicerGodes,Neidinger}.
+The log-concavity appendix is a repair using established results of
+Hansen and Bender--Canfield~\cite{Hansen,BenderCanfield,JohnsonEtAl}.
+No assertion of absolute historical priority for every refinement is
+made. All results asserted here are proved under their stated hypotheses.
+
+\section{Formal implicit systems and their source ideals}
+\label{sec:ideals}
+
+All rings are commutative with identity. Let $d\ge1$, put
+$T=\diag(t_1,\ldots,t_d)$, and let
+$\phi_i\in R[[x_1,\ldots,x_d]]$. We consider
+\begin{equation}\label{eq:system}
+ w_i=t_i\phi_i(\bw),\qquad 1\le i\le d,
+ \qquad \bw\in (t_1,\ldots,t_d)R[[\bt]]^d.
+\end{equation}
+There is no assumption that $\phi_i(0)$ is nonzero or invertible.
+
+\begin{lemma}[Existence, uniqueness, and specialization]
+\label{lem:existence}
+System~\eqref{eq:system} has a unique solution. Every coefficient of total
+$\bt$-degree at most $N$ is an integer polynomial in finitely many
+coefficients of the $\phi_i$. Consequently the solution commutes with
+ring homomorphisms and coefficient specialization.
+\end{lemma}
+\begin{proof}
+The coefficient of total degree $n\ge1$ on the right is obtained from
+the coefficient of degree $n-1$ in $\phi_i(\bw)$, and hence depends only
+on solution coefficients of degrees below $n$. This determines the
+coefficients successively. The recursion uses addition and
+multiplication only. Alternatively, iteration from $\bw^{(0)}=0$ with
+$\bw^{(r+1)}=T\bm\phi(\bw^{(r)})$ stabilizes one additional total degree
+at each step. The same degree comparison proves uniqueness.
+\end{proof}
+
+Write $a_i=\phi_i(0)$ and $I=(a_1,\ldots,a_d)\subseteq R$.
+The ideal generated by the solution coordinates contains more information
+than coordinatewise divisibility.
+
+\begin{theorem}[Exact source ideal]
+\label{thm:source-ideal}
+Inside $R[[\bt]]$ one has
+\begin{equation}\label{eq:ideal-equality}
+ (w_1,\ldots,w_d)=(t_1a_1,\ldots,t_da_d).
+\end{equation}
+For every integer $r\ge1$,
+\begin{equation}\label{eq:nil-equivalence}
+ (w_1,\ldots,w_d)^r=0\quad\Longleftrightarrow\quad I^r=0.
+\end{equation}
+In particular the two ideals have exactly the same nilpotency index,
+when that index is finite.
+\end{theorem}
+\begin{proof}
+Choose formal series $\psi_{ij}$ such that
+\[
+ \phi_i(\bx)=a_i+\sum_{j=1}^d x_j\psi_{ij}(\bx).
+\]
+Such a choice uses no division: assign each nonconstant monomial to
+one variable that divides it. Set $\Psi=(\psi_{ij})$. The functional
+equation gives
+\[
+ (\Id-T\Psi(\bw))\bw=T\ba.
+\]
+The matrix $\Id-T\Psi(\bw)$ has constant matrix $\Id$ and is therefore
+invertible over $R[[\bt]]$, for example by its geometric matrix series.
+Multiplying a finite vector by an invertible matrix preserves its
+generated ideal. This proves~\eqref{eq:ideal-equality}.
+
+The $r$th power of the right-hand ideal is generated by
+$\bt^{\be}\ba^{\be}$ with $|\be|=r$. If $I^r=0$, all these generators
+vanish. Conversely, if they vanish as formal series, their coefficients
+of $\bt^{\be}$ give $\ba^{\be}=0$. Those products generate $I^r$.
+\end{proof}
+
+\begin{remark}[Two distinctions]
+The theorem compares ideals in two different rings through the displayed
+equivalence; it does not identify $(w_i)$ with the constant ideal
+$IR[[\bt]]$. Nor does it imply $w_i\in(a_i)$ for each $i$. For instance,
+$w_1=t_1w_2$, $w_2=t_2$ has $a_1=0$ but $w_1=t_1t_2\ne0$.
+The ideal generated by \emph{all coefficients} of the $w_i$ in $R$ is,
+however, exactly $I$: one inclusion follows from~\eqref{eq:ideal-equality},
+and the other from $[t_i]w_i=a_i$.
+\end{remark}
+
+\begin{corollary}[Finite nonlinear dependence]
+\label{cor:finite-nonlinearity}
+If $I^m=0$, then every monomial in $\bw$ of total degree at least $m$
+vanishes. The solution depends only on the terms of $\phi_i$ of total
+$\bx$-degree less than $m$.
+\end{corollary}
+\begin{proof}
+Use~\eqref{eq:nil-equivalence}; terms of higher degree disappear after
+substitution. The truncated system has the same solution by uniqueness.
+\end{proof}
+
+\section{Finite rationality after summing the linear part}
+\label{sec:rationality}
+
+Decompose the defining series as
+\begin{equation}\label{eq:linear-split}
+ \bm\phi(\bx)=\ba+B\bx+\bm N(\bx),\qquad
+ \ord\bm N\ge2,
+\end{equation}
+where $B=(\partial_j\phi_i(0))\in\operatorname{Mat}_d(R)$. Define
+\begin{equation}\label{eq:resolvent}
+ M=\Id-TB,\qquad D=\det M,\qquad H=\adj(M)T.
+\end{equation}
+Since $D(0)=1$, the localization
+$S=R[\bt,D^{-1}]$ embeds in $R[[\bt]]$. Indeed $D$ is a unit in
+the formal series ring, so no nonzero polynomial becomes zero under
+this localization map. The functional equation becomes
+\begin{equation}\label{eq:resummed}
+ \bw=\bm h+\bm Q(\bw),\qquad
+ \bm h=D^{-1}H\ba,\qquad \bm Q(\bx)=D^{-1}H\bm N(\bx).
+\end{equation}
+
+\begin{theorem}[Sharp determinant denominator]
+\label{thm:rationality}
+Suppose $I^m=0$ with $m\ge2$. Then every coordinate of the solution
+lies in $S$, and
+\begin{equation}\label{eq:main-bound}
+ D^{2m-3}w_i\in R[\bt],\qquad
+ \deg_{\bt}\bigl(D^{2m-3}w_i\bigr)\le d(2m-3).
+\end{equation}
+The exponent $2m-3$ cannot be decreased uniformly, even for $d=1$.
+For $m=1$ the solution is zero.
+\end{theorem}
+
+\subsection{An explicit finite construction}
+
+Introduce a variable $z$ that counts occurrences of source constants,
+and solve over $S[[z]]$ the equation
+\begin{equation}\label{eq:leaf-equation}
+ \bm W(z)=z\bm h+\bm Q(\bm W(z)),\qquad
+ \bm W(z)=\sum_{\ell\ge1}\bm W_\ell z^\ell.
+\end{equation}
+The absence of constant and linear terms in $\bm Q$ makes this recursion
+triangular in $\ell$ even though there is no factor $z$ before
+$\bm Q$. More explicitly, if
+$N_j(\bx)=\sum_{|\alpha|\ge2}c_{j,\alpha}\bx^\alpha$, then
+\begin{align}
+ \bm W_1&=D^{-1}H\ba,\label{eq:W1}\\
+ W_{\ell,i}
+ &=D^{-1}\sum_{j=1}^d H_{ij}
+   \sum_{2\le|\alpha|\le\ell}c_{j,\alpha}
+   [z^\ell]\prod_{s=1}^d
+      \left(\sum_{u=1}^{\ell-1}W_{u,s}z^u\right)^{\alpha_s}
+       \quad(\ell\ge2).\label{eq:Wrec}
+\end{align}
+All sums needed at a fixed $\ell$ are finite, and no positive integer is
+inverted.
+
+\begin{lemma}[Leaf filtration and denominator growth]
+\label{lem:leaf-bound}
+For each $\ell\ge1$,
+\[
+ \bm W_\ell\in I^\ell S^d,\qquad
+ D^{2\ell-1}\bm W_\ell\in R[\bt]^d.
+\]
+The latter polynomial vector has total degree at most $d(2\ell-1)$.
+\end{lemma}
+\begin{proof}
+The assertions hold for $\ell=1$, since $\deg H\le d$. In a contribution
+with $q=|\alpha|\ge2$ children of leaf counts
+$\ell_1,\ldots,\ell_q\ge1$, one has
+$\sum\ell_j=\ell$. Its source factor belongs to
+$I^{\ell_1+\cdots+\ell_q}=I^\ell$. Its denominator exponent is at most
+\[
+ 1+\sum_{j=1}^q(2\ell_j-1)
+ =2\ell-q+1\le2\ell-1.
+\]
+After bringing it to the latter common denominator, the numerator has
+degree at most
+\[
+ d+\sum_jd(2\ell_j-1)
+    +d\left((2\ell-1)-(2\ell-q+1)\right)
+ =d(2\ell-1).
+\]
+Here $\deg D\le d$. Summing contributions preserves all bounds.
+\end{proof}
+
+\begin{proof}[Proof of rationality and the upper bound in \cref{thm:rationality}]
+Since $I^m=0$, the lemma gives $\bm W_\ell=0$ for every $\ell\ge m$.
+Thus $\bm W(z)$ is a polynomial in $z$ and may be evaluated at $z=1$.
+Moreover $\bm W(z)\in IS[z]^d$, so $\bm N(\bm W(z))$ truncates at
+total degree $m-1$. Evaluation at $z=1$ therefore preserves the
+functional equation.
+The vector
+\begin{equation}\label{eq:finite-solution}
+ \bw=\bm W_1+\cdots+\bm W_{m-1}
+\end{equation}
+satisfies~\eqref{eq:resummed}, hence the original system. Its coordinates
+vanish at $\bt=0$, so uniqueness identifies it with the formal solution.
+The common denominator $D^{2m-3}$ and the numerator-degree estimate
+follow by multiplying the $\ell$th numerator by $D^{2m-3-(2\ell-1)}$.
+The case $m=1$ follows from~\cref{thm:source-ideal}.
+\end{proof}
+
+\subsection{The tree explanation and sharpness}
+
+Expansion of~\eqref{eq:Wrec} has a simple interpretation. A leaf supplies
+one component of $D^{-1}H\ba$; an internal vertex supplies one component
+of $D^{-1}H\bm N$. A monomial of degree $q$ gives $q$ ordered input slots,
+grouped by their coordinate colors. Thus each vertex contributes one
+resolvent denominator. The linear chains have already been summed into
+$M^{-1}T=D^{-1}H$, so every remaining internal vertex has at least two
+children. A tree with $\ell$ leaves has at most $2\ell-1$ vertices.
+Nilpotence discards every tree with at least $m$ leaves.
+
+\begin{proposition}[A sharp scalar model]
+\label{prop:sharp-scalar}
+Let $R=\Z[\varepsilon]/(\varepsilon^m)$, $m\ge2$, and let
+\[
+ w=t(\varepsilon+w+w^2).
+\]
+Writing $C_j=\frac1{j+1}\binom{2j}{j}$ for the Catalan integers,
+\begin{equation}\label{eq:scalar-catalan}
+ w=\sum_{\ell=1}^{m-1}C_{\ell-1}\varepsilon^\ell
+           \left(\frac{t}{1-t}\right)^{2\ell-1}.
+\end{equation}
+The least $e\ge0$ for which $(1-t)^ew\in R[t]$ is $2m-3$.
+\end{proposition}
+\begin{proof}
+Put $u=t/(1-t)$, so $w=u\varepsilon+uw^2$. The usual binary-tree
+recursion gives~\eqref{eq:scalar-catalan}; it can also be checked directly
+using $C_j=\sum_{i=0}^{j-1}C_iC_{j-1-i}$. The sum terminates because
+$\varepsilon^m=0$. In the numerator $(1-t)^{2m-3}w$, evaluation at
+$t=1$ leaves exactly $C_{m-2}\varepsilon^{m-1}\ne0$. Therefore that
+numerator is not divisible by $1-t$, proving minimality and completing
+\cref{thm:rationality}.
+\end{proof}
+
+\begin{remark}[What the optimality statement means]
+We optimize the exponent of the specified \emph{linear determinant} $D$.
+We do not assert minimal degree among all possible denominators with
+nilpotent coefficients. For example, when $\varepsilon^3=0$, the same
+scalar solution also satisfies
+\[
+ \bigl((1-t)^2-\varepsilon t^2\bigr)w
+       =\varepsilon t(1-t).
+\]
+This denominator has degree two, while the smallest sufficient power of
+$1-t$ is its third power. The two statements are compatible.
+\end{remark}
+
+\subsection{A coupled example}
+
+Let $R=\Z[a,b]/(a,b)^3$ and consider
+\begin{equation}\label{eq:coupled-example}
+ u=x(a+v+u^2),\qquad v=y(b+u+v^2).
+\end{equation}
+Set
+\[
+ D=1-xy,\qquad A=xa+xyb,\qquad C=xya+yb.
+\]
+The complete, untruncated-in-$x,y$ solution is
+\begin{equation}\label{eq:coupled-answer}
+ \begin{split}
+ u&=\frac A D+\frac{xA^2+xyC^2}{D^3},\\
+ v&=\frac C D+\frac{xyA^2+yC^2}{D^3}.
+ \end{split}
+\end{equation}
+Indeed, the first terms are the linear solution; the displayed corrections
+are $M^{-1}T(u_1^2,v_1^2)$. Any correction inserted again into a square
+has source degree at least three and vanishes. This illustrates the
+distinction between a finite source expansion and a finite $x,y$-Taylor
+expansion:~\eqref{eq:coupled-answer} encodes infinitely many $x,y$
+coefficients exactly.
+
+\section{Optimal bounds from the permitted nonlinear degrees}
+\label{sec:arity}
+
+Let $\mathcal A\subseteq\{2,3,\ldots\}$ contain every total degree of a
+nonzero homogeneous term of $\bm N$. Such degrees are called its
+\emph{arities}, because they count the children of a tree vertex. Only
+arities below $m$ can matter when $I^m=0$.
+
+For $1\le r<m$ define
+\begin{equation}\label{eq:arity-exponent}
+ E_{\mathcal A}(m,r)=
+ r+\max\left\{\sum_{q\in\mathcal A}qk_q:
+  k_q\in\N,\quad
+  \sum_{q\in\mathcal A}(q-1)k_q\le m-1-r\right\}.
+\end{equation}
+The zero profile is included. This is a finite maximum, even if
+$\mathcal A$ is infinite.
+
+\begin{theorem}[Optimal forest exponent]
+\label{thm:arity}
+Suppose $I^m=0$, and let $F\in R[\bx]$ be homogeneous of ordinary degree
+$r$, $1\le r<m$. Then
+\begin{equation}\label{eq:forest-bound}
+ D^{E_{\mathcal A}(m,r)}F(\bw)\in R[\bt],
+ \qquad
+ \deg_{\bt}\bigl(D^{E_{\mathcal A}(m,r)}F(\bw)\bigr)
+       \le dE_{\mathcal A}(m,r).
+\end{equation}
+These exponents are optimal uniformly over the stated class, already in
+one variable. If $r\ge m$, the observable is zero; if $r=0$, it is constant.
+\end{theorem}
+\begin{proof}
+A monomial of degree $r$ in the solution expands into an ordered forest
+with $r$ roots. If $k_q$ internal vertices have $q$ children, and the
+forest has $L$ leaves and $V$ vertices, counting edges in two ways gives
+\begin{equation}\label{eq:forest-counts}
+ L=r+\sum_q(q-1)k_q,\qquad
+ V=r+\sum_qqk_q=L+\sum_qk_q.
+\end{equation}
+Only $L<m$ survives. Each vertex supplies one factor $D^{-1}H$, so its
+denominator exponent is $V$. The maximal possible $V$ is exactly
+\eqref{eq:arity-exponent}. Polynomial degree is bounded by $dV$ before
+bringing terms to a common denominator, and by $dE_{\mathcal A}(m,r)$
+afterwards.
+
+For optimality take $R=\Q[a]/(a^m)$ and
+\[
+ w=t\left(a+w+\sum_{q\in\mathcal A,\,q<m}w^q\right),\qquad F(w)=w^r.
+\]
+With $z=t/(1-t)$ this is $w=z(a+\sum_qw^q)$. Every allowed ordered
+forest contributes $a^Lz^V$ with positive integer multiplicity.
+Every feasible profile occurs: start with $r$ isolated leaves and
+repeatedly replace a leaf by a vertex with $q$ ordered leaf children.
+For $E=E_{\mathcal A}(m,r)$, evaluation of $(1-t)^Ew^r$ at $t=1$
+keeps precisely the terms with $V=E$. Their sum is nonzero, since all
+coefficients are positive and $1,a,\ldots,a^{m-1}$ are linearly independent
+over $\Q$. Thus no smaller power clears the denominator.
+\end{proof}
+
+\begin{corollary}[Single arity and unrestricted arities]
+\label{cor:arity-forms}
+For a single nonlinear arity $q\ge2$,
+\begin{equation}\label{eq:single-arity}
+ E_{\{q\}}(m,r)=r+q\left\lfloor\frac{m-1-r}{q-1}\right\rfloor.
+\end{equation}
+If arity two is allowed, then
+\begin{equation}\label{eq:quadratic-arity}
+ E_{\mathcal A}(m,r)=2m-2-r.
+\end{equation}
+For a solution coordinate, if all arities at least $q$ are allowed and
+$m\ge q+1$, then
+\[
+ E_{\{q,q+1,\ldots\}}(m,1)
+ =m-1+\left\lfloor\frac{m-2}{q-1}\right\rfloor.
+\]
+If $2\le m\le q$, this coordinate exponent is $1$.
+\end{corollary}
+\begin{proof}
+For a single arity, maximize its multiplicity. In the unrestricted
+case $\sum k_q\le L-r$, with equality using binary vertices and $L=m-1$.
+For the third assertion put $m-2=s(q-1)+b$, $0\le b<q-1$. If $s\ge1$,
+choose $s-1$ vertices of arity $q$ and one of arity $q+b$. Then $L=m-1$
+and the number of internal vertices is $s$, the largest possible.
+If $m\le q$, no internal vertex survives.
+\end{proof}
+
+\subsection{Observables with several homogeneous degrees}
+
+The exponent in~\eqref{eq:arity-exponent} need not decrease with $r$.
+For example,
+$E_{\{3\}}(5,1)=4$ while $E_{\{3\}}(5,2)=5$.
+It would therefore be incorrect to apply the degree-$r$ bound directly
+to an arbitrary series whose lowest degree is $r$.
+
+\begin{theorem}[Optimal order-only observable bound]
+\label{thm:observable}
+Suppose $I^m=0$, let $F\in R[[\bx]]$, and suppose $1\le r<m$ and
+$\ord F\ge r$. If $\mathcal A\ne\varnothing$
+and $q=\min\mathcal A$, then
+\begin{equation}\label{eq:observable-exponent}
+ D^{\,m-1+\lfloor(m-1-r)/(q-1)\rfloor}F(\bw)\in R[\bt].
+\end{equation}
+This exponent is optimal uniformly, even if one requires $\ord F=r$.
+If $\mathcal A=\varnothing$, the optimal order-only bound is $m-1$.
+\end{theorem}
+\begin{proof}
+Only homogeneous degrees $s=r,\ldots,m-1$ of $F$ contribute. A forest
+from such a term has $L\le m-1$ and
+\[
+ V=L+\sum k_j
+ \le m-1+\left\lfloor\frac{L-s}{q-1}\right\rfloor
+ \le m-1+\left\lfloor\frac{m-1-r}{q-1}\right\rfloor.
+\]
+For sharpness let $k=\lfloor(m-1-r)/(q-1)\rfloor$ and
+$s=m-1-(q-1)k$. Then $r\le s<m$. A forest with $s$ roots and $k$
+vertices of arity $q$ has $L=m-1$ and attains the bound. Use the scalar
+positive model in the preceding theorem and $F(x)=x^s$; if $s>r$ and
+exact order $r$ is required, use $F(x)=x^r+x^s$. Positivity prevents
+cancellation. With no nonlinear terms, choose $F(x)=x^{m-1}$.
+If exact order $r<m-1$ is prescribed, use $F(x)=x^r+x^{m-1}$.
+\end{proof}
+
+\subsection{Source jets and other linear denominators}
+
+When $a_1,\ldots,a_d$ are independent parameters and $B,\bm N$ are
+defined over a base ring $R_0$, the same construction is graded by
+total source degree. The source-degree-$\ell$ part has denominator
+$D^{2\ell-1}$. For an observable $F\in R_0[\bx]$ homogeneous of
+degree $r\ge1$, whose coefficients are thus independent of the source
+parameters, its source-degree-$\ell$ part vanishes for $\ell<r$.
+For $\ell\ge r$ it is zero unless
+\[
+ \ell-r=\sum_{q\in\mathcal A}(q-1)k_q
+\]
+for some nonnegative profile. When profiles exist, its exponent is at most
+\begin{equation}\label{eq:jet-exponent}
+ \ell+\max\left\{\sum_qk_q:
+       \sum_q(q-1)k_q=\ell-r\right\}.
+\end{equation}
+This is the equality-budget version of the forest argument, and it is
+uniformly sharp by the same scalar model. Thus the theorem can be used
+to compute any finite jet of an ordinary, nonnilpotent source family:
+nilpotence is an exact device for truncation, not an analytic hypothesis.
+
+The determinant is a convenient universal denominator, but not always
+the smallest available linear denominator. If a polynomial $Q(\bt)$
+has $Q(0)=1$ and
+\[
+ Q(\bt)(\Id-TB)^{-1}T\in\operatorname{Mat}_d(R[\bt]),
+\]
+then every denominator-clearing exponent above also works with $Q$
+in place of $D$.
+The proof counts one copy of the chosen denominator at each vertex.
+The specific numerator-degree estimate $dE$ does not transfer to an
+arbitrary $Q$: if both $\deg Q$ and the entry degrees of
+$Q(\Id-TB)^{-1}T$ are at most $h$, the corresponding estimate is $hE$.
+When all $t_i=t$ and $B^h=0$, the resolvent times $t$ is the polynomial
+$t\Id+t^2B+\cdots+t^hB^{h-1}$. Consequently every nilpotent-source
+solution is polynomial in $t$, of degree at most $hE_{\mathcal A}(m,1)$.
+Over a field, a reversed minimal polynomial of $B$ can similarly replace
+the characteristic determinant. These refinements concern the linear
+algebra and require no change to the nonlinear proof.
+
+\section{Scalar coefficient formulas and Frobenius sparsity}
+\label{sec:scalar}
+
+\subsection{A finite formula by nonlinear profiles}
+
+Consider
+\[
+ w=t\left(a+bw+\sum_{q\ge2}c_qw^q\right),\qquad a^m=0,
+ \qquad z=\frac{t}{1-bt}.
+\]
+For a finite profile $\bm k=(k_2,k_3,\ldots)$ and $r\ge1$, put
+\[
+ L=r+\sum_{q\ge2}(q-1)k_q,\qquad
+ V=r+\sum_{q\ge2}qk_q.
+\]
+Then the complete rational answer is
+\begin{equation}\label{eq:profile-formula}
+ w^r=\sum_{\bm k:\,L<m}
+ \frac{r(V-1)!}{L!\prod_{q\ge2}k_q!}\,
+ a^L\left(\prod_{q\ge2}c_q^{k_q}\right)z^V.
+\end{equation}
+Only profiles with nonzero $c_q$ need be included. The rational-looking
+coefficient is an integer: it counts ordered plane forests with $r$
+roots, $L$ leaves, and $k_q$ vertices of arity $q$. In particular,
+\eqref{eq:profile-formula} is valid over arbitrary commutative rings,
+including rings in which its displayed factorial denominators cannot
+be inverted; the coefficient is first formed in $\Z$.
+
+For completeness, ordinary Lagrange inversion over the universal
+characteristic-zero coefficient field gives
+\[
+ [z^V]w^r=\frac rV[x^{V-r}]
+               \left(a+\sum_{q\ge2}c_qx^q\right)^V.
+\]
+Selecting $L$ copies of $a$ and $k_q$ copies of $c_qx^q$ yields the
+coefficient in~\eqref{eq:profile-formula}. The integer forest recursion
+then specializes the formula to every ring. This is also a direct
+bridge to the Bell-polynomial multiplicity notation of the monograph.
+
+For $r=1$ and only arity $q$, it reduces to
+\begin{equation}\label{eq:fuss-nilpotent}
+ w=\sum_{k:\,1+(q-1)k<m}
+   \frac1{(q-1)k+1}\binom{qk}{k}
+   a^{1+(q-1)k}c_q^k z^{1+qk}.
+\end{equation}
+The largest exponent of $z$ is the sharp exponent in
+\cref{cor:arity-forms}.
+
+\subsection{Prime-power arities in characteristic \texorpdfstring{$p$}{p}}
+
+\begin{theorem}[Exact Frobenius reduction]
+\label{thm:frobenius}
+Let $R$ be a commutative $\Fp$-algebra, $q=p^s$ with $s\ge1$, and
+$a^m=0$, $m\ge2$. For
+\[
+ w=t(a+bw+cw^q),\qquad D=1-bt,
+\]
+let $J\ge0$ satisfy $q^J<m\le q^{J+1}$. Then
+\begin{equation}\label{eq:frob-sum}
+ w=\sum_{j=0}^J
+ a^{q^j}c^{(q^j-1)/(q-1)}
+ \left(\frac tD\right)^{(q^{j+1}-1)/(q-1)}.
+\end{equation}
+The sharp uniform power of $D$ in this scalar family is
+\begin{equation}\label{eq:frob-exponent}
+ E_p(m,q)=\frac{q^{J+1}-1}{q-1}.
+\end{equation}
+If $m=1$, the solution is zero and the exponent can be taken to be zero.
+\end{theorem}
+\begin{proof}
+Set $h=at/D$ and $g=ct/D$. The equation is $w=h+gw^q$. Frobenius is a
+ring homomorphism, so repeated substitution gives, for $N\ge1$,
+\[
+ w=\sum_{j=0}^{N-1}g^{(q^j-1)/(q-1)}h^{q^j}
+     +g^{(q^N-1)/(q-1)}w^{q^N}.
+\]
+By~\cref{thm:source-ideal}, $w^m=0$. Choosing $N=J+1$ kills the
+remainder and proves the formula. For sharpness use
+$R=\Fp[a]/(a^m)$ and $b=c=1$. Multiply the formula by $(1-t)^{E_p(m,q)}$
+and evaluate at $t=1$. Only its final term remains, equal to
+$a^{q^J}\ne0$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & General quadratic & Only cubic & Only quartic & Quadratic, char.~2\\
+\midrule
+2&1&1&1&1\\
+3&3&1&1&3\\
+4&5&4&1&3\\
+5&7&4&5&7\\
+6&9&7&5&7\\
+7&11&7&5&7\\
+8&13&10&9&7\\
+9&15&10&9&15\\
+10&17&13&9&15\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is the exact characteristic-two refinement of the
+first. For example, when $a^8=0$ in characteristic two and $b=c=1$,
+\[
+ w=a\frac{t}{1-t}
+      +a^2\left(\frac{t}{1-t}\right)^3
+      +a^4\left(\frac{t}{1-t}\right)^7.
+\]
+The sharp uniform characteristic-zero bound with $a^8=0$ is the
+thirteenth power of the linear denominator. The saving is caused by
+exact modular cancellation, not by an estimate.
+
+\section{Integral Good inversion with zero coordinate indices}
+\label{sec:good}
+
+The nilpotent theory can be developed without Good inversion. The
+following independent formula supplies a useful second route to its
+coefficients and extends the stated hypotheses in the monograph.
+
+\begin{theorem}[Support-aware integral Good formula]
+\label{thm:integral-good}
+Let $R$ be any commutative ring, let $\bw$ solve~\eqref{eq:system},
+and let $F\in R[[\bx]]$. For $\bn\in\N^d$ put
+$S=\{i:n_i>0\}$. Restrict all inactive variables $x_j$, $j\notin S$,
+to zero, obtaining $F_S$ and $\phi_{i,S}$. If $S\ne\varnothing$, then
+\begin{align}
+ [\bt^{\bn}]F(\bw)
+ = [\bx_S^{\bn_S}]\,
+ &F_S(\bx_S)\prod_{i\in S}\phi_{i,S}(\bx_S)^{n_i-1}\notag\\
+ &\cdot\det\left(
+   \phi_{i,S}\delta_{ij}-x_j\partial_j\phi_{i,S}
+                \right)_{i,j\in S}.
+ \label{eq:integral-good}
+\end{align}
+For $S=\varnothing$, the answer is $F(0)$. No source constant, integer,
+or series is inverted on the right-hand side.
+\end{theorem}
+\begin{proof}
+Setting $t_j=0$ forces $w_j=0$, so the desired coefficient reduces to
+the subsystem indexed by $S$. It is therefore enough to consider
+$n_i\ge1$ for every active coordinate.
+
+Fix $\bn$. Only finitely many coefficients of $F$ and $\phi_i$ can
+enter either side; total degree at most $|\bn|$ suffices. Replace these
+coefficients by independent variables in a polynomial ring $U$ over
+$\Z$. The coefficients of the recursively constructed solution belong
+to $U$ by~\cref{lem:existence}. The proposed right-hand side also
+belongs to $U$, since all exponents $n_i-1$ are nonnegative.
+
+In the fraction field of $U$, the constant parameters are units, and
+classical Good inversion~\cite{Good,Gessel} applies:
+\[
+ [\bt^{\bn}]F(\bw)
+ =[\bx^{\bn}]F(\bx)\prod_i\phi_i^{n_i}
+       \det\left(\delta_{ij}-\frac{x_j\partial_j\phi_i}{\phi_i}\right).
+\]
+Factoring one $\phi_i^{-1}$ from row $i$ gives exactly
+\eqref{eq:integral-good}. The injection $U\hookrightarrow\operatorname{Frac}(U)$
+shows that the equality holds already in $U$. Specialize $U\to R$.
+This argument cancels no integer and no element of $R$.
+\end{proof}
+
+\begin{remark}[Why inactive coordinates must be removed]
+Using the full determinant after merely replacing $n_i$ by zero would
+create factors $\phi_i^{-1}$. Those factors need not exist. Restriction
+to $S$ is an essential part of the integral statement, not a notational
+convenience. The empty-support case must also be stated separately.
+\end{remark}
+
+In one variable, for $n\ge1$, the theorem says
+\begin{equation}\label{eq:integral-lagrange}
+ [t^n]F(w)=[x^n]F(x)\phi(x)^{n-1}\bigl(\phi(x)-x\phi'(x)\bigr).
+\end{equation}
+This is stronger in positive characteristic than the identity obtained
+by multiplying the usual Lagrange formula by $n$. For example, over
+$\Fp$ let $w=t(1+w)=t/(1-t)$ and take $n=p$, $F(x)=x$. The multiplied
+formula reads $0=0$. Formula~\eqref{eq:integral-lagrange} gives the
+actual coefficient
+$[x^{p-1}](1+x)^{p-1}=1$.
+
+\section{Minimal certificates for weighted coefficient identities}
+\label{sec:certificates}
+
+The monograph's rectangular-grid theorem certifies a polynomial identity
+from separate degree bounds in every variable. Bell and reversion
+polynomials have stronger information: a fixed weighted degree, and
+sometimes a second ordinary degree. Preserving that structure avoids
+almost all points in a rectangle. The following proof also describes
+exactly what fails at small primes.
+
+\subsection{An integral diagonal form for lower-set evaluation}
+
+A finite set $L\subseteq\N^s$ is \emph{lower} if
+$\beta\in L$ and $0\le\alpha\le\beta$ componentwise imply $\alpha\in L$.
+Let $V_L(R)$ be the free $R$-module with monomial basis
+$\{\bx^\beta:\beta\in L\}$. Define
+\[
+ \beta!=\prod_{j=1}^s\beta_j!,\qquad
+ \binom\alpha\beta=\prod_{j=1}^s\binom{\alpha_j}{\beta_j},\qquad
+ (\bx)_\beta=\prod_{j=1}^s\prod_{h=0}^{\beta_j-1}(x_j-h).
+\]
+Use the same linear extension of componentwise order for rows and
+columns of all matrices below.
+
+\begin{theorem}[Exact arithmetic of a lower grid]
+\label{thm:integer-grid}
+The integer matrix $E_L=(\alpha^\beta)_{\alpha,\beta\in L}$ is equivalent,
+by unimodular integer row and column operations, to
+\begin{equation}\label{eq:diagonal-form}
+ \diag(\beta!)_{\beta\in L}.
+\end{equation}
+In particular,
+\[
+ \det E_L=\prod_{\beta\in L}\beta!,\qquad
+ \operatorname{coker}E_L\cong
+       \bigoplus_{\beta\in L}\Z/(\beta!)\Z.
+\]
+For a commutative ring $R$, evaluation
+$V_L(R)\to R^L$ is injective exactly when each $\beta!$ is a
+non-zero-divisor in $R$, and is an isomorphism exactly when each is a
+unit. If $P=\sum_{\beta\in L}c_\beta(\bx)_\beta$, then
+\begin{equation}\label{eq:finite-difference-certificate}
+ \beta!c_\beta=
+ \sum_{\alpha\le\beta}(-1)^{|\beta-\alpha|}
+            \binom\beta\alpha P(\alpha).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The change from monomials to $(\bx)_\beta$ is integer unitriangular,
+since all lower terms have exponent vectors componentwise below
+$\beta$. Call its matrix $U$. At the prescribed nodes,
+\[
+ (\alpha)_\beta=\beta!\binom\alpha\beta.
+\]
+Thus $E_LU=BD_0$, where
+$B_{\alpha,\beta}=\binom\alpha\beta$ is integer unitriangular and
+$D_0=\diag(\beta!)$. Both $B$ and $U$ are unimodular, giving
+$B^{-1}E_LU=D_0$. The inverse binomial matrix has entries
+\[
+ (B^{-1})_{\beta,\alpha}
+    =(-1)^{|\beta-\alpha|}\binom\beta\alpha
+        \quad(\alpha\le\beta),
+\]
+and zero elsewhere. This follows by coordinatewise binomial inversion;
+the lower-set condition includes every intermediate index. The same
+integer matrices are invertible after specialization to $R$. All
+claims, including~\eqref{eq:finite-difference-certificate}, follow.
+\end{proof}
+
+\begin{remark}
+The diagonal in~\eqref{eq:diagonal-form} need not be ordered by
+divisibility, so it is not necessarily the Smith normal form in its
+usual ordered convention. The displayed direct-sum description and
+all ring-theoretic consequences are nonetheless exact.
+\end{remark}
+
+\subsection{Homogenization and the exact characteristic threshold}
+
+Assign weight one to $x_1$ and positive integer weights
+$w_2,\ldots,w_s$ to $x_2,\ldots,x_s$. For weighted degree $n$, put
+\begin{equation}\label{eq:weighted-lower-set}
+ L_n=\left\{\beta\in\N^{s-1}:
+            \sum_{j=2}^s w_j\beta_j\le n\right\}.
+\end{equation}
+Every weighted-homogeneous monomial is uniquely
+\[
+ x_1^{n-\sum w_j\beta_j}\prod_{j=2}^s x_j^{\beta_j},
+       \qquad\beta\in L_n.
+\]
+Consequently setting $x_1=1$ identifies the weighted-homogeneous module
+with $V_{L_n}(R)$. No information is lost by this normalization.
+
+An explicit polynomial Newton basis before normalization is
+\begin{equation}\label{eq:homogeneous-Newton}
+ H_\beta(\bx)=
+ x_1^{n-\sum_{j=2}^s w_j\beta_j}
+ \prod_{j=2}^s\prod_{h=0}^{\beta_j-1}(x_j-hx_1^{w_j}).
+\end{equation}
+At the nodes $(1,\alpha)$ it takes the value
+$\beta!\binom\alpha\beta$. Over $\Q$, reconstruction is therefore
+\begin{equation}\label{eq:weighted-reconstruction}
+ P(\bx)=\sum_{\beta\in L_n}\frac{H_\beta(\bx)}{\beta!}
+  \sum_{\alpha\le\beta}(-1)^{|\beta-\alpha|}
+                \binom\beta\alpha P(1,\alpha).
+\end{equation}
+Over a general ring one uses the denominator-free relation
+\eqref{eq:finite-difference-certificate} instead of dividing.
+
+For $s\ge2$, let $w=\min_{j\ge2}w_j$ and $N=\lfloor n/w\rfloor$.
+Every $\beta!$ divides $N!$: indeed $|\beta|\le N$ and
+$\beta!$ divides $|\beta|!$. Conversely, $L_n$ contains the vector
+concentrated at a minimum-weight coordinate with that coordinate equal
+to $N$. Thus evaluation is injective exactly when $N!$ is a
+non-zero-divisor, and is an isomorphism exactly when $N!$ is a unit.
+If there is only the variable $x_1$, one evaluation at $x_1=1$ suffices;
+in this case put $N=0$.
+
+\begin{corollary}[Sharp modular precision]
+\label{cor:precision}
+For the weighted-homogeneous degree-$n$ space, the indicated integer-node
+evaluation is an isomorphism over a field of positive characteristic $p$
+exactly when $p>N$.
+For an integral weighted-homogeneous polynomial $P$ of degree $n$,
+a prime $p$, and $e\ge0$, if every node
+value is divisible by $p^{e+v_p(N!)}$, then every coefficient of $P$
+is divisible by $p^e$. The loss $v_p(N!)$ is the least possible uniform
+nonnegative loss for this scheme.
+\end{corollary}
+\begin{proof}
+The field assertion follows from~\cref{thm:integer-grid}. For precision,
+\eqref{eq:finite-difference-certificate} shows that
+$\beta!c_\beta$ has valuation at least $e+v_p(N!)$. Hence
+$v_p(c_\beta)\ge e$, and the integral basis change transfers this to
+monomial coefficients. If $v_p(N!)>0$, choose $\beta$ concentrated at a
+minimum-weight coordinate with value $N$ and take
+$P=p^{e-1}H_\beta$, $e\ge1$. Its values are divisible by
+$p^{e-1+v_p(N!)}$, while its leading coefficient is not divisible by
+$p^e$. A smaller loss would incorrectly accept this polynomial.
+When $v_p(N!)=0$, zero is already the smallest nonnegative loss.
+\end{proof}
+
+The obstruction at small primes is visible without matrices. If $p\le N$
+and $x_j$ has minimum weight $w$, the nonzero polynomial
+\[
+ x_1^{n-wp}\bigl(x_j^p-x_jx_1^{w(p-1)}\bigr)
+\]
+vanishes at every integer node in characteristic $p$. This concerns
+the specified prime-field nodes; it is not an impossibility theorem
+for other choices of nodes in an extension field.
+
+\subsection{Bell weights and minimality}
+
+Write $p(n)$ for the number of integer partitions of $n$, with $p(0)=1$.
+For Bell weights $\operatorname{wt}(x_j)=j$, the lower set is
+\[
+ L_n=\{(\alpha_2,\ldots,\alpha_n):\sum_{j=2}^n j\alpha_j\le n\}.
+\]
+Appending $n-\sum j\alpha_j$ parts of size one gives a bijection between
+$L_n$ and the partitions of $n$.
+
+\begin{theorem}[A minimal Bell-weight certificate]
+\label{thm:bell-grid}
+Let $n\ge1$. Over a field of characteristic zero, a weighted-homogeneous
+polynomial of degree $n$ for weights $1,2,\ldots,n$ is uniquely
+determined by its values at
+\begin{equation}\label{eq:bell-nodes}
+ (x_1,x_2,\ldots,x_n)=(1,\alpha_2,\ldots,\alpha_n),
+ \qquad \sum_{j=2}^n j\alpha_j\le n.
+\end{equation}
+There are exactly $p(n)$ values. No deterministic certificate using only
+scalar evaluations, even adaptively, can certify zero on the entire
+weighted-homogeneous space with fewer values in the worst case.
+For $n\ge2$ the sharp characteristic and precision parameters in
+\cref{cor:precision} are $N=\lfloor n/2\rfloor$.
+\end{theorem}
+\begin{proof}
+The construction and injectivity were proved above. The vector space
+has dimension $p(n)$, so fewer scalar linear evaluations have a nonzero
+common kernel. For an adaptive deterministic procedure, follow the
+sequence of queries on the zero polynomial. If fewer than $p(n)$ are
+made, a nonzero polynomial in their common kernel returns exactly the
+same answers and follows the same path. Such a procedure cannot accept
+zero and reject every nonzero member. This argument does not concern
+algorithms that inspect coefficients or exploit a smaller known support.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}r r r@{}}
+\toprule
+$n$ & Required lower-set values $p(n)$ & Rectangular values after $x_1=1$\\
+\midrule
+6&11&96\\
+10&42&6,912\\
+20&627&766,402,560\\
+30&5,604&150,680,874,516,480\\
+50&204,226&4,847,440,668,091,123,079,577,600\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third column is $\prod_{j=2}^n(\lfloor n/j\rfloor+1)$; it already
+gives the rectangular method the benefit of setting $x_1=1$.
+The direct unnormalized rectangle is a further factor $n+1$ larger.
+These are exact counts of evaluations, not running-time bounds for
+arbitrary polynomial representations.
+
+\begin{example}[Five values recover a complete Bell polynomial]
+The complete exponential Bell polynomial is
+\[
+ Y_4=x_1^4+6x_1^2x_2+3x_2^2+4x_1x_3+x_4.
+\]
+At $x_1=1$, the five nodes in $(x_2,x_3,x_4)$ are
+\[
+ (0,0,0),\ (1,0,0),\ (2,0,0),\ (0,1,0),\ (0,0,1).
+\]
+Their values are $1,10,25,5,2$. Formula~\eqref{eq:weighted-reconstruction}
+gives
+$1+9x_2+3x_2(x_2-1)+4x_3+x_4$; weighted homogenization gives $Y_4$.
+These values certify this degree-four identity once weighted degree
+four has been established independently.
+\end{example}
+
+\begin{example}[An inverse-series coefficient]
+For $f(z)=z+a_2z^2+a_3z^3+\cdots$, the coefficient $g_5$ of its inverse
+is weighted-homogeneous of degree four for
+$\operatorname{wt}(a_j)=j-1$. Setting $a_2=1$ and using the same five
+nodes in $(a_3,a_4,a_5)$ gives values $14,-4,-16,20,13$.
+Their Newton interpolant is
+\[
+ 14-18a_3+3a_3(a_3-1)+6a_4-a_5.
+\]
+Homogenization recovers the monograph's formula
+\[
+ g_5=14a_2^4-21a_2^2a_3+3a_3^2+6a_2a_4-a_5.
+\]
+The inverse coefficients have the stated weights by induction in
+$f(g(z))=z$, or by scaling $f(z)$ to $s^{-1}f(sz)$.
+\end{example}
+
+\subsection{Near-diagonal partial Bell polynomials}
+
+For partial exponential Bell polynomials $B_{n,k}$, each monomial has
+weighted degree $n$ and ordinary degree $k$. Put $r=n-k$. The following
+certificate uses both restrictions.
+
+\begin{theorem}[A certificate depending only on the defect]
+\label{thm:near-grid}
+Let $n\ge k\ge1$ and $0\le r=n-k\le k$. The space of polynomials
+homogeneous of weighted degree $n$ and ordinary degree $k$ is determined
+over a field of characteristic zero by exactly $p(r)$ evaluations. For $r\ge2$
+the nodes are
+\begin{equation}\label{eq:near-nodes}
+ (x_1,x_2,x_3,\ldots,x_{r+1})=(1,1,\alpha_3,\ldots,\alpha_{r+1}),
+ \qquad \sum_{j=3}^{r+1}(j-1)\alpha_j\le r.
+\end{equation}
+The count is minimal for the same evaluation model as in
+\cref{thm:bell-grid}. The integral arithmetic is that of
+\cref{thm:integer-grid}, with worst factorial $\lfloor r/2\rfloor!$.
+For $r=0$, evaluate at $x_1=1$; for $r=1$, evaluate at $x_1=x_2=1$.
+In these two cases the space is one-dimensional.
+\end{theorem}
+\begin{proof}
+The cases $r=0,1$ are spanned respectively by $x_1^k$ and
+$x_1^{k-1}x_2$, so the assertions are immediate. Suppose $r\ge2$.
+If $\bx^a$ has the two indicated degrees, then
+\[
+ a_2=r-\sum_{j\ge3}(j-1)a_j,\qquad
+ a_1=k-r+\sum_{j\ge3}(j-2)a_j.
+\]
+The second expression is automatically nonnegative because $k\ge r$.
+Thus $\beta=(a_3,\ldots,a_{r+1})$ ranges exactly over the lower set in
+\eqref{eq:near-nodes}, of cardinality $p(r)$. No variable beyond
+$x_{r+1}$ can occur. Setting $x_1=x_2=1$ is therefore a linear
+isomorphism onto that lower-set polynomial space.
+
+For an explicit bihomogeneous integral basis use
+\begin{align}\label{eq:near-Newton}
+ K_\beta(\bx)={}&x_1^{k-r}
+ x_2^{r-\sum_{j\ge3}(j-1)\beta_j}\notag\\
+ &\cdot\prod_{j=3}^{r+1}\prod_{h=0}^{\beta_j-1}
+              (x_1^{j-2}x_j-hx_2^{j-1}).
+\end{align}
+Every factor has ordinary degree $j-1$ and weighted degree $2j-2$,
+so the whole expression has the required degrees. Its value at a node
+is $\beta!\binom\alpha\beta$. Apply the preceding matrix theorem and
+dimension argument. The smallest remaining weight is two, giving the
+stated factorial.
+\end{proof}
+
+The condition $n\le2k$ is essential for this particular construction.
+Without it, the expression for $a_1$ imposes another inequality, and
+the dehomogenized support need not be a lower set. The theorem asserts
+no such extension outside its stated range.
+
+\subsection{The determinant's prime valuations}
+
+There is a partition identity for the entire evaluation determinant,
+not just its largest diagonal factor. Let $\mathcal D_n=\det E_{L_n}$
+for Bell weights, and set $p(u)=0$ for $u<0$. Then
+\begin{equation}\label{eq:det-valuation}
+ v_p(\mathcal D_n)=
+ \sum_{j\ge2}\sum_{h\ge1}\sum_{a\ge1}p(n-jap^h).
+\end{equation}
+To prove it, use $v_p(\beta_j!)=\sum_{h\ge1}\lfloor\beta_j/p^h\rfloor$
+in~\eqref{eq:diagonal-form}, expand each floor as
+$\sum_{a\ge1}\mathbf1_{\beta_j\ge ap^h}$, and remove the corresponding
+$ap^h$ parts of size $j$ from a partition of $n$. Equivalently,
+\[
+ \sum_{n\ge0}v_p(\mathcal D_n)z^n
+ =\prod_{u\ge1}(1-z^u)^{-1}
+       \sum_{j\ge2}\sum_{h\ge1}\frac{z^{jp^h}}{1-z^{jp^h}}.
+\]
+Both are formal identities: every fixed coefficient has only finitely
+many contributing summands.
+
+\section{Exact computation, verification, and formalization}
+\label{sec:verification}
+
+\subsection{A finite algorithm rather than a convergence argument}
+
+The rational construction yields the following implementable procedure.
+Given $I^m=0$, first discard all nonlinear monomials of degree at least
+$m$. Compute $D,H$, then successively compute
+$\bm W_1,\ldots,\bm W_{m-1}$ from~\eqref{eq:Wrec}. Bring their sum to
+the denominator prescribed by the arity theorem and retain the
+polynomial numerator. This is exact in the original formal variables,
+not merely a computation through a finite $\bt$-degree.
+
+An alternative is finite iteration of the resummed equation. Starting
+from $\bm U_0=\bm h$, put
+$\bm U_{j+1}=\bm h+\bm Q(\bm U_j)$. If two arguments belong to $IS^d$
+and their difference belongs to $I^vS^d$, then the difference of their
+images under $\bm Q$ belongs to $I^{v+1}S^d$: in each nonlinear
+monomial, factor one argument difference and at least one further
+factor from $I$. Since $\bw-\bm h\in I^2S^d$, induction gives
+\[
+ \bw-\bm U_j\in I^{j+2}S^d.
+\]
+Thus $\bm U_{m-2}=\bw$. The leaf recursion usually gives smaller
+intermediate expressions and records the denominator exponent directly.
+
+For a single parameter, after $t_1=\cdots=t_d=t$, let $E$ be a sufficient
+exponent. If
+$D(t)^E=1+q_1t+\cdots+q_st^s$, then $s\le dE$ and the coefficients
+$w_i(t)=\sum_nu_{i,n}t^n$ satisfy
+\begin{equation}\label{eq:linear-recurrence}
+ u_{i,n}=-\sum_{j=1}^{\min(s,n)}q_ju_{i,n-j}
+        \qquad(n>dE).
+\end{equation}
+This follows because the numerator degree is at most $dE$. It is an
+explicit eventual recurrence, without a claim of minimal order over
+the nonreduced coefficient ring.
+
+\subsection{Reproducible exact checks}
+
+The archive includes Python scripts using only the standard library.
+Their purpose is to detect mistakes in indices, normalization, support,
+and arithmetic; the proofs above establish the general statements.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}X r@{}}
+\toprule
+Check & Scope & Comparisons\\
+\midrule
+Scalar implicit coefficients & Direct fixed-point iteration versus the
+tree-profile formula, 18 cases through $t^{18}$, including signed
+weights & 1,653\\[1mm]
+Coupled rational formula & All parameter monomials of total degree at
+most 12, modulo $(a,b)^3$ & 1,092\\[1mm]
+Frobenius formula & 18 cases in characteristics 2 and 3, including
+$q=2,3,4,9$, through $t^{30}$ & 3,658\\[1mm]
+Integral Good formula & Five systems modulo 4 or 8, four observables
+each, total degree at most 8 & 900\\
+\midrule
+Total implicit comparisons & Including zero coefficient positions & 7,303\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The Good checks include 340 multi-indices with a zero coordinate. The
+coupled example also passes two exact polynomial residual identities
+after denominators are cleared. For example, independent expansions
+agree on
+\[
+ [x^5y^2a^2]u=[x^4y^2ab]u=[x^2y^5b^2]v=6.
+\]
+The certificate script reconstructs complete Bell polynomials through
+degree 12, checks 79 near-diagonal partial Bell spaces through $n=16$,
+tests~\eqref{eq:det-valuation} for $p=2,3,5,7$ through degree 12,
+and verifies the five-value inverse coefficient example. The Bell
+repair script checks 330 exact signed-rational instances of the
+convolution identity, 252 Touchard shape and equality cases, and
+three counterexamples to the missing hypothesis. The Stirling script
+checks the sandwich for all 3,240 pairs $1\le k\le n\le80$ and the
+refined bound for all 3,003 admissible pairs in this range. It also
+enumerates 26,442 set partitions through $n=9$, verifying the marked
+identity in all 45 cases. The recorded output specifies all finite ranges.
+
+\subsection{A formalization route with clear proof boundaries}
+
+No Lean verification is claimed for the new results in this paper.
+The algebraic statements are nevertheless designed to fit the
+monograph's existing development. A natural sequence is:
+\begin{enumerate}
+\item Construct the multivariate solution by total-degree recursion;
+      prove its naturality under ring homomorphisms.
+\item Prove the matrix relation and equality of finitely generated
+      ideals, followed by the nilpotency equivalence.
+\item Define leaf coefficients by~\eqref{eq:Wrec} in a localization;
+      prove the ideal filtration and denominator induction.
+\item Formalize finite arity profiles and the forest edge count;
+      derive the maxima and their elementary closed forms.
+\item Prove the lower-set evaluation factorization $E_LU=BD_0$ and
+      transfer it to weighted polynomial submodules.
+\item Use formal partial derivatives and universal coefficient rings
+      for the integral Good statement, independently of analytic
+      residue theorems.
+\end{enumerate}
+Each step has an explicit algebraic invariant. In particular, the
+nilpotence and certificate results do not depend on asymptotics,
+analytic continuation, floating-point evidence, or unproved numerical
+nonvanishing.
+
+\section{Further questions suggested by the results}
+\label{sec:questions}
+
+The arity exponent deliberately ignores colors and the directed
+dependency graph of the system. A sparse graph may prohibit some
+otherwise feasible forests or factor the linear determinant into
+components with very different reachable source sets. Replacing a
+single power $D^E$ by a vector of componentwise denominator exponents
+would give sharper bounds for specific coupled systems. The present
+theorem supplies a rigorous upper bound and sharp unrestricted examples;
+it does not classify these graph-dependent improvements.
+
+Positive characteristic suggests a second finite problem: classify
+which tree profiles survive modulo $p$ for several allowed arities.
+\Cref{thm:frobenius} solves the pure $p$-power scalar case. Mixed arities
+can have cancellations that the purely combinatorial maximum does not
+see, so the general characteristic-free exponent remains only an upper
+bound for that narrower setting.
+
+Finally, for partial Bell degree $(n,k)$ outside $n\le2k$, the exact
+support still has a known dimension, namely the number of partitions of
+$n$ into $k$ parts. Finding comparably simple integral nodes with an
+equally explicit arithmetic diagonal is a separate interpolation
+problem. The lower-set argument here does not silently extend to it.
+
+\appendix
+\section{A marked-partition improvement of the Stirling bound}
+\label{sec:stirling-repair}
+
+The monograph's display \src{eq:second-bounds} contains the upper bound
+$S(n,k)\le\frac12\binom nk k^{n-k}$ for $1\le k<n$.
+Its proposed proof orders block minima and then asserts an additional
+double counting. A more direct marking argument proves a strictly
+stronger factor whenever $n-k>1$. This elementary sharpening is stated
+as an improvement of the monograph, without a claim of historical priority.
+
+\begin{theorem}[Extremal representative weights]
+\label{thm:stirling-marked}
+Let $1\le k\le n$, write $n=qk+r$ with $0\le r<k$, and set
+$W_{n,k}=\binom nk k^{n-k}$. Then
+\begin{equation}\label{eq:stirling-sandwich}
+ \frac{W_{n,k}}{q^{k-r}(q+1)^r}
+ \le S(n,k)\le\frac{W_{n,k}}{n-k+1}.
+\end{equation}
+One may take the ceiling of the lower bound and the floor of the upper
+bound. Both inequalities are equalities when $k=1$ or $n-k\le1$;
+both are strict as real inequalities when $k>1$ and $n-k>1$.
+\end{theorem}
+\begin{proof}
+Mark one representative in every block of a partition $\pi$. If the
+block sizes are $b_1,\ldots,b_k$, there are $\prod_ib_i$ markings.
+Alternatively choose the set of $k$ representatives and send each of
+the other $n-k$ labels to its chosen representative. Therefore
+\begin{equation}\label{eq:marked-identity}
+ W_{n,k}=\sum_{\pi:\,|\pi|=k}\prod_{B\in\pi}|B|.
+\end{equation}
+For positive integers of sum $n$, the minimum product is $n-k+1$:
+repeatedly replace two entries $u,v>1$ by $u+v-1,1$, using
+$uv\ge u+v-1$. The maximum is
+$q^{k-r}(q+1)^r$: if $u\ge v+2$, replacing them by $u-1,v+1$
+increases the product. Thus a maximizing tuple is balanced.
+Insert these two pointwise bounds into~\eqref{eq:marked-identity}.
+When $k>1$ and $n-k>1$, a single nonsingleton block and a partition
+with at least two nonsingleton blocks both exist and have different
+products; hence neither extremal product is attained by every partition.
+\end{proof}
+
+The upper bound improves the source's factor $1/2$ by the ratio
+$2/(n-k+1)$. It also follows from the monograph's Bell evaluation
+$B_{n,k}(1,2,3,\ldots)=\binom nk k^{n-k}$ once the product of block
+sizes is bounded. Thus the strengthening uses an identity already
+present elsewhere in the same monograph.
+
+\begin{proposition}[Removing the smallest-weight profile]
+\label{prop:stirling-refined}
+If $2\le k\le n-2$ and $s=n-k$, then
+\begin{equation}\label{eq:stirling-refined}
+ S(n,k)\le
+ \frac{\binom nk k^s+(s-1)\binom n{s+1}}{2s}.
+\end{equation}
+This is at least as strong as the preceding upper bound and is exact
+when $s=2$.
+\end{proposition}
+\begin{proof}
+Exactly $N_0=\binom n{s+1}$ partitions have one nonsingleton block;
+their representative weight is $s+1$. Every remaining partition has
+at least two nonsingleton blocks and representative weight at least
+$2s$. To see the latter assertion, let $h\ge2$ be the number of
+nonsingleton blocks. Minimizing their product with each size at least
+two gives $2^{h-1}(s-h+2)$. As $s\ge h$, this is at least $2s$:
+it holds with equality for $h=2$, and increasing $h$ changes the expression
+by a nonnegative amount throughout $2\le h\le s$.
+Consequently
+\[
+ W_{n,k}\ge(s+1)N_0+2s\bigl(S(n,k)-N_0\bigr),
+\]
+which rearranges to~\eqref{eq:stirling-refined}.
+Since $W_{n,k}\ge(s+1)N_0$, subtraction of the two upper bounds shows
+that the new one is no larger. When $s=2$, the only profiles are a
+triple or two pairs, of weights three and four; hence all inequalities
+in this last argument are equalities.
+\end{proof}
+
+
+% Standalone appendix fragment. Uses standard theorem/proposition/proof environments.
+\section{A corrected Bell log-concavity argument}
+\label{sec:bell-repair}
+
+The monograph's Theorem \texttt{thm:bell-log-shape} has a correct
+conclusion, but its proposed convolution lemma is false as stated.
+Indeed, set $z_j=c$ for every $j\geq1$, where $0<c<1$.
+The sequence $(z_j)_{j\geq1}$ is log-concave, whereas
+\[
+ \exp\left(\sum_{j\geq1}\frac{z_jt^j}{j}\right)
+ =(1-t)^{-c}=\sum_{n\geq0}a_nt^n
+\]
+has $a_1^2-a_0a_2=c(c-1)/2<0$.
+Thus correcting the sign of the printed identity would not suffice:
+one must also impose $z_1^2\geq z_2$, or equivalently include
+$z_0=1$ in the log-concavity hypothesis.
+
+We give a self-contained replacement. Its underlying induction is
+Hansen's~\cite{Hansen,JohnsonEtAl}; the identity below follows directly from a convolution minor. The related general cycle-index theorem is due to Bender and Canfield~\cite{BenderCanfield}.
+The criterion is classical and is not claimed as a new theorem.
+
+\begin{lemma}[Positive exponential criterion]
+\label{lem:positive-exponential}
+Let $r_0,r_1,\ldots>0$ be log-concave and suppose $r_0^2\geq r_1$.
+Define $a_0,a_1,\ldots$ by
+\[
+ A(t)=\exp\left(\sum_{j\geq0}\frac{r_jt^{j+1}}{j+1}\right)
+ =\sum_{n\geq0}a_nt^n.
+\]
+Then $(a_n)_{n\geq0}$ is log-concave.
+\end{lemma}
+
+\begin{proof}
+Differentiating gives
+\begin{equation}\label{eq:bell-repair-recursion}
+ (n+1)a_{n+1}=\sum_{j=0}^{n}r_ja_{n-j}.
+\end{equation}
+All $a_n$ are positive. Put $a_{-1}=r_{-1}=0$ and
+$b_n=\sum_{j=0}^{n}r_ja_{n-j}=(n+1)a_{n+1}$.
+Expansion and pairing of terms gives the convolution-minor identity
+\begin{align*}
+ b_n^2-b_{n-1}b_{n+1}
+ =\sum_{0\leq i<j\leq n+1}
+ &(a_i a_{j-1}-a_{i-1}a_j)\\[-2mm]
+ &\qquad\cdot(r_{n-i}r_{n-j+1}-r_{n-i+1}r_{n-j}).
+\end{align*}
+The terms with $j=n+1$ sum, by \eqref{eq:bell-repair-recursion}, to
+\[
+ r_0\left(a_nb_n-a_{n+1}b_{n-1}\right)
+ =r_0a_na_{n+1}.
+\]
+Consequently, for $n\geq1$,
+\begin{align}
+ n(n+2)(a_{n+1}^2-a_na_{n+2})
+ ={}&a_{n+1}(r_0a_n-a_{n+1})\notag\\
+ &+\sum_{0\leq i<j\leq n}
+ (a_i a_{j-1}-a_{i-1}a_j)
+ (r_{n-i}r_{n-j+1}-r_{n-i+1}r_{n-j}).
+ \label{eq:hansen-repair}
+\end{align}
+Initially,
+$a_1^2-a_0a_2=(r_0^2-r_1)/2\geq0$.
+Suppose $a_0,\ldots,a_{n+1}$ are log-concave.
+Their successive ratios are nonincreasing, so
+$a_{n+1}/a_n\leq a_1/a_0=r_0$, and each first minor in
+\eqref{eq:hansen-repair} is nonnegative. Log-concavity of $r$
+makes each second minor nonnegative as well.
+Thus $a_{n+1}^2\geq a_na_{n+2}$, completing the induction.
+\end{proof}
+
+\begin{theorem}[Sharp parameter range for the normalized Touchard sequence]
+\label{thm:touchard-sharp-range}
+Let $T_n(\lambda)=\sum_{k=0}^{n}S(n,k)\lambda^k$.
+For $\lambda>0$, the sequence $(T_n(\lambda)/n!)_{n\geq0}$
+is log-concave if and only if $\lambda\geq1$.
+In that range, for every $n\geq1$,
+\[
+ 1<\frac{T_{n-1}(\lambda)T_{n+1}(\lambda)}{T_n(\lambda)^2}
+ \leq\frac{n+1}{n}.
+\]
+Equality on the right occurs exactly when $(\lambda,n)=(1,1)$.
+For $\lambda=0$, the normalized sequence $(1,0,0,\ldots)$
+is also log-concave, but the displayed ratio is not defined.
+\end{theorem}
+
+\begin{proof}
+The generating function is
+\[
+ \sum_{n\geq0}\frac{T_n(\lambda)}{n!}t^n
+ =\exp\bigl(\lambda(e^t-1)\bigr).
+\]
+Apply Lemma~\ref{lem:positive-exponential} with $r_j=\lambda/j!$.
+This positive sequence is log-concave and $r_0^2\geq r_1$
+is precisely $\lambda\geq1$.
+Conversely, the first log-concavity inequality is
+\[
+ \lambda^2\geq\frac{\lambda^2+\lambda}{2},
+\]
+which forces $\lambda\geq1$ when $\lambda>0$.
+If $\lambda>1$, the first inequality for the $a_n$ is strict,
+and \eqref{eq:hansen-repair} propagates strictness.
+At $\lambda=1$ the first inequality is an equality, but
+$a_2^2-a_1a_3=1/6>0$, after which the same propagation applies.
+Finally $T_n(\lambda)=\mathbb E X^n$ for
+$X\sim\operatorname{Poisson}(\lambda)$.
+Strict Cauchy--Schwarz gives
+$T_n(\lambda)^2<T_{n-1}(\lambda)T_{n+1}(\lambda)$,
+because the relevant powers of $X$ are not proportional almost surely.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Monograph}
+V. Reshetnikov's ProveIt repository,
+\emph{Combinatorial Coefficient Calculus: Stirling, Bell, Eulerian, and
+Bernoulli--Euler Families; Bell-Polynomial and Fa\`a di Bruno Calculus;
+Lagrange--B\"urmann and Multivariate Good Inversion}, canonical LaTeX
+source, September 2026 title date, revision inspected December 14, 2026.
+Commit \nolinkurl{734ca6d57353663146439e54b2dacb56b54c7079}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Analysis/FabiusFunction/docs/semi-formalized-research-frontiers/drafts/combinatorial-coefficient-calculus/Combinatorial_Coefficient_Calculus}.
+
+\bibitem{Good}
+I. J. Good,
+``Generalizations to several variables of Lagrange's expansion, with
+applications to stochastic processes,''
+\emph{Proceedings of the Cambridge Philosophical Society} \textbf{56}
+(1960), 367--380.
+\url{https://doi.org/10.1017/S0305004100034666}.
+
+\bibitem{Gessel}
+I. M. Gessel,
+``Lagrange inversion,''
+\emph{Journal of Combinatorial Theory, Series A} \textbf{144} (2016),
+212--249.
+\url{https://arxiv.org/abs/1609.05988}.
+
+\bibitem{Labelle}
+G. Labelle,
+``On extensions of the Newton--Raphson iterative scheme to arbitrary
+orders,''
+\emph{DMTCS Proceedings}, vol. AN, FPSAC 2010 (2010), 845--856.
+\url{https://doi.org/10.46298/dmtcs.2824}.
+See Corollary 4.1 and equations (42)--(43).
+
+\bibitem{Delorme}
+C. Delorme,
+``Sur la formule d'inversion de Lagrange,''
+\emph{Annales de la Facult\'e des sciences de Toulouse}, series 6,
+\textbf{16}(2) (2007), 247--252.
+\url{https://doi.org/10.5802/afst.1147}.
+
+\bibitem{JohnstonProchno}
+S. G. G. Johnston and J. Prochno,
+``Fa\`a di Bruno's formula and inversion of power series,''
+arXiv:1911.07458, version 5 (2022).
+\url{https://arxiv.org/abs/1911.07458v5}.
+
+\bibitem{CarnicerGodes}
+J. Carnicer and C. God\'es,
+``Lagrange polynomials of lower sets,''
+\emph{Dolomites Research Notes on Approximation} \textbf{8}, special
+issue (2015), 1--10.
+\url{https://drna.padovauniversitypress.it/system/files/papers/CarnicerGodes_10YPDPTS.pdf}.
+
+\bibitem{Neidinger}
+R. D. Neidinger,
+``Multivariate polynomial interpolation in Newton forms,''
+\emph{SIAM Review} \textbf{61}(2) (2019), 361--381.
+\url{https://doi.org/10.1137/17M1124188}.
+
+\bibitem{Hansen}
+B. G. Hansen,
+``On log-concave and log-convex infinitely divisible sequences and densities,''
+\emph{Annals of Probability} \textbf{16}(4) (1988), 1832--1839.
+
+\bibitem{BenderCanfield}
+E. A. Bender and E. R. Canfield,
+``Log-concavity and related properties of the cycle index polynomials,''
+\emph{Journal of Combinatorial Theory, Series A} \textbf{74} (1996), 57--70.
+\url{https://mathweb.ucsd.edu/~ebender/reprints/93.pdf}.
+
+\bibitem{JohnsonEtAl}
+O. Johnson, I. Kontoyiannis, and M. Madiman,
+``Log-concavity, ultra-log-concavity, and a maximum entropy property of
+discrete compound Poisson measures,''
+\emph{Discrete Applied Mathematics} \textbf{161} (2013), 1232--1250.
+\url{https://arxiv.org/abs/0912.0581}.
+See Theorem 5.5 and equation (35) for Hansen's induction.
+
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,1048 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.11in,top=.97in,bottom=1.02in,headheight=15pt,headsep=18pt,footskip=29pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,booktabs,array,tabularx,needspace,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{xurl,hyperref}
+\definecolor{ink}{HTML}{182F47}
+\definecolor{teal}{HTML}{006E69}
+\definecolor{blue}{HTML}{285982}
+\definecolor{grey}{HTML}{516174}
+\definecolor{pale}{HTML}{EDF6F4}
+\definecolor{amber}{HTML}{A24C28}
+\hypersetup{pdftitle={Fourier circuits over arbitrary fields at logarithmic depth},pdfauthor={OpenAI ChatGPT},
+pdfsubject={Logarithmic depth for transforms and polynomial products},
+colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=blue}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{grey}LINEAR CIRCUITS\quad\color{teal} / \quad FOURIER TRANSFORMS}
+\fancyhead[R]{\small\sffamily\color{grey}\thepage}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}Fourier circuits over arbitrary fields}
+\fancyfoot[R]{\footnotesize\sffamily\color{grey}14 December 2026}
+\renewcommand{\headrulewidth}{.33pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\raggedbottom
+\linespread{1.08}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\parindent}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\newtheoremstyle{title}{6pt}{5pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{title}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{inputthm}[theorem]{Input}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\labeltext}[1]{\par\smallskip\noindent\textbf{\color{teal}#1}\enspace}
+\newcommand{\band}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\legend}[1]{\par\noindent{\small\color{grey}#1}\par}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\cl}{\overline}
+\newcommand{\ct}{C_K}
+\newcommand{\Lw}{\Phi_{1/2}}
+
+\newcommand{\LL}{\mathcal L}
+\newcommand{\Rate}{\mathcal R}
+\newcommand{\id}{\mathsf I}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\pa}{\mathcal P}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\bmodp}[1]{\ (\mathrm{mod}\ #1)}
+\newcommand{\pd}{\partial}
+\newcommand{\ms}{\mathsf S}
+\newcommand{\ot}{\otimes}
+\newcommand{\penc}{\mathcal P}
+\newcommand{\wal}{\mathcal H}
+\newcommand{\page}{\clearpage}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{teal}ALGORITHMS AND COMPLEXITY\hfill RESEARCH PAPER\quad / \quad 14 DEC 2026}\par
+\vspace{18pt}
+\noindent{\fontsize{24}{29}\selectfont\bfseries\color{ink}Fourier circuits over arbitrary fields\\[3pt]at logarithmic depth\par}
+\vspace{8pt}
+\noindent{\large\color{teal}An explicit rate for transforms, polynomial products and box sums}\par
+\vspace{8pt}
+\noindent{\color{grey}OpenAI ChatGPT\hfill Research manuscript}\par
+\noindent{\color{teal}\rule{\linewidth}{1.15pt}}
+\medskip
+
+\noindent\textbf{Abstract.}
+We give exact, nonuniform circuits of fan-in and fan-out at most two for multiplying two polynomials of length $n$ over any field. Their depth is $O(\log n)$ and their size is
+\[
+             n\sqrt{\log n}\,
+               \exp\!\left(O\!\left((\log\log\log n)^2\right)\right).
+\]
+The same estimates hold for linear circuits computing any finite abelian Fourier transform of order $n$ over a field containing the required roots, with $n$ invertible. The constants are absolute. For the Boolean subset transform on $2^d$ entries the size bound becomes
+$2^d\sqrt d\,\exp(O((\log\log d)^2))$, including over $\F_2$.
+
+Two ingredients control the overhead in small characteristic. We construct commuting matrix roots at all gates of an arithmetic circuit simultaneously, so that using an intermediate result twice requires no duplication of its registers. We then encode queries using a directed matrix with small Fourier support. Its orientation permits an alternating bilinear form on addresses even when the Fourier radix is odd. At each recursion level we correct a small number of errors by ordinary transforms. Their total cost is linear per invocation and their depth is charged explicitly.
+
+For a Cartesian product of $d$ interval lists with input and output volumes $N,P$, we obtain size $(N+P)\sqrt d\,\exp(O((\log\log d)^2))$ and depth $O(1+\log(NP))$. The latter uses a simultaneous elimination of siblings in a graph of dependencies. We also obtain a rank-sensitive lower bound at every fixed row sparsity and construct cubic bipartite expanders with the square-root exponent over every field. These bounds quantify the approach to the square-root exponent. The factor above the square root remains unbounded.
+
+\medskip
+\band{\textbf{Status.} The arguments below are mathematical proofs proposed for independent checking. We give the reductions, identify borrowed ingredients and include exact finite tests. Priority is provisional. The manuscript has not been formally verified or refereed.}
+
+\page
+\section{Results and scale of the improvement}\label{sec:results}
+Write $\log$ for $\log_2$ unless a natural logarithm is indicated. For $t\ge1$ define
+\[
+ L(t)=\log(2+\log(2+t)),\qquad
+ \Rate_C(t)=\exp(C L(t)^2),\qquad B_C(t)=\sqrt{t}\,\Rate_C(t).
+\]
+The letter $C$ may increase by an absolute amount between statements. Set $B_C(0)=0$. A circuit has scalar inputs and outputs. A linear gate forms $au+bv$ over the indicated field. An arithmetic circuit may also multiply. Copies and unary scalings may be realized by gates. We bound fan-out counting output uses. Arbitrary field constants and wiring may depend on the problem instance, independently of the input values.
+
+\begin{theorem}[Fourier and multiplication]\label{th:main}
+For $n\ge2$ and $t=\ceil{\log n}$, each of the following has size $O(nB_C(t))$, depth $O(t)$ and fan-in and fan-out at most two.
+\begin{enumerate}
+\item The character table of any finite abelian group of order $n$, linearly over any field $K$ in which $n$ is invertible and which contains a primitive root of unity of order the group exponent.
+\item The full formal product of two polynomials of degree $<n$, over any field $K$. The circuit can be bilinear, with the products of two input-dependent quantities in one layer and at most $n(2+\log t)^{O(1)}$ such products.
+\item A tensor product of square geometric evaluation matrices $(q^{ij})_{0\le i,j<a}$ at distinct nodes, their inverses and invertible triangular Toeplitz matrices, of total side $n$ over $K$. Here $q\in K^\times$ and the choices may vary by axis.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dimension bound]\label{th:boxes}
+Take $d\ge1$ factors of sizes $p_i\times n_i$ with $N=\prod n_i$ and $P=\prod p_i$. Each may be an arbitrary list of signed paths on a tree with $n_i$ edges, in particular intervals. The tensor product has a linear circuit of size $O((N+P)B_C(d))$ and depth $O(1+\log(NP))$ over every field with both fan bounds two. The same holds for matrices with at most two nonzeros per row or per column, and for their square nonsingular inverses.
+\end{theorem}
+
+For every fixed $\eps>0$, $\Rate_C(t)=o(t^\eps)$. More precisely the excess in the exponent of $t$ is $O((\log\log t)^2/\log t)$. A dense output needs depth at least $\ceil{\log n}$ by the support bound $2^{\rm depth}$. This applies to Fourier transforms, the middle coefficient of a product and the full prefix sum. The logarithmic depth is optimal in order for these families.
+
+\labeltext{Two further results.}
+Theorem~\ref{th:lower} lower-bounds tensor products of invertible row-sparse matrices by their rank distances from monomial matrices. Theorem~\ref{th:example} gives an explicit matrix template with three entries per row and column. Its support can be an expander with no four-cycles. For these matrices and their inverses the size lies between $\Omega(N\sqrt d)$ and $O(NB_C(d))$, uniformly in the sides.
+\page
+
+\section{Provenance and proof plan}\label{sec:plan}
+The finite Fourier paper of OpenAI \cite{fft} gives the square-root exponent, robust lower bounds and a route from a short prime-radix transform to polynomial multiplication and general groups. We use its idea of predicting a product of commuting queries on shifted rows, its Hermite repair identity and its polynomial packing and grid reductions. We detail the reductions to account for depth. Its lower bounds enter the comparison of rates and the sparse lower bounds in Sections~\ref{sec:lower}--\ref{sec:expander}. None of our upper bounds uses a SAT algorithm or an integer multiplication hypothesis.
+
+Silva Ortiz \cite{silva} gives a quantified characteristic-zero bound for the Walsh transform, with excess factor $\exp(O(\sqrt{\log t\log\log t}))$. Kartal's exact complex DFT work \cite{kartal,board} achieves a smaller excess factor than ours in its setting. In particular the theorem \texttt{fiveHalf} in the cited revision gives $(\log t)^{5/2+\eps}$ for fixed $\eps>0$. We use ideas visible in that work, including radial filtering, auxiliary shifts, matching equal indices by operator identities and separating the few queries at one frequency. The directed construction below handles small characteristic and needs only polynomial local work. We claim no improvement to that complex RAM rate.
+
+\subsection{Where the estimates come from}
+Let $k$ be the number of radix digits. Split the digits into $m$ private pairs of blocks of $f$ digits, a much smaller number of auxiliary blocks and a final set of digits holding independent copies. The main calculation computes the product of $m$ commuting operators. Each would separately cost two transforms of length $\ell^f$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Part & Quantitative requirement and solution\\
+\midrule
+Sections \ref{sec:clock}--\ref{sec:repair} & A polynomial predictor needs $O(\sqrt{m\log k})$ applications of a matrix linear in the queries. A circuit of polynomial size suffices even for small characteristic.\\
+Sections \ref{sec:queries}--\ref{sec:route} & Each such application needs $(\log m)^{O(1)}$ shorter Fourier calls per unit volume. No term proportional to $m$ multiplies those calls.\\
+Section \ref{sec:rec} & Taking $m$ a small power of $k$ reduces $\log k$ by a constant factor. The product of the overheads is $\exp(O((\log\log k)^2))$.\\
+Sections \ref{sec:words}--\ref{sec:grid} & We count the sum of active binary dimensions along a word. This prevents the number of layers from multiplying the final depth.\\
+Section \ref{sec:sparse} & Pairing siblings turns large broadcasts into matchings and gives geometric decay with one scale index.\\
+Sections \ref{sec:lower}--\ref{sec:expander} & A small principal matrix retains a constant fraction of the rank distance. Four commuting differences provide an expander example.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Every large auxiliary vector space below carries arbitrary independent data. We give its logarithmic dimension and explain which maps restore the independent answers. Allocating exponentially many empty registers per input would invalidate the estimates.
+\page
+
+
+\section{Commuting linear roots with shared registers}\label{sec:clock}
+We start with a device for computing a scalar polynomial on many independent rows by repeatedly applying one matrix of linear forms. The root for a sum of monomials in \cite{fft} uses a register for each monomial. A truncated elementary symmetric function may have exponentially many monomials. The following version pays for gates in a circuit with sharing.
+
+\begin{lemma}[Simultaneous roots]\label{lem:root}
+Let $g$ range over a directed acyclic computation with affine-linear leaves. A nonleaf has the form
+\[
+         p_g=\sum_{i=1}^{r_g} c_i \prod_{h\in E_i}p_h
+\]
+with lists $E_i$ of earlier gates, allowing repetition and empty lists. Assign length $d_g=1$ to leaves. At every other gate choose $d_g\ge1$, invertible in $K$, with $\sum_{h\in E_i}d_h\le d_g$ for every $i$. If the description size, lengths and number of variables are bounded by $s$, there are pairwise commuting matrices $A_g$ of affine-linear forms over $K$ on one space of dimension $D$ with
+\[
+           A_g^{d_g}=p_g I_D,\qquad \log D=s^{O(1)}.
+\]
+Each individual coefficient matrix of $A_g$ acts by a circuit of size $Ds^{O(1)}$ and depth $s^{O(1)}$ with both fan bounds two. The same space and layout work for different values of all leaf and gate coefficients.
+\end{lemma}
+\begin{proof}
+For now work over a commutative coefficient algebra containing a primitive root $\omega_g$ for each length. The precise algebra is given below. Allocate a cyclic register $\Z/d_g$ to each summand at each nonleaf. Every constructed matrix acts as identity on registers it has not yet used. Leaves are scalar matrices.
+
+For summand $i$ of gate $g$, build a list $B_{i,0},\ldots,B_{i,d_g-1}$ by repeating $A_h$ exactly $d_h$ times for each listed child $h$ and filling unused places by identities. Multiply the first entry by $c_i$. The operator $T_i$ advances its own register from $r$ to $r+1$ and applies $B_{i,r}$ to the earlier registers. Inductively all earlier matrices commute, including matrices of different generations. Thus
+\[
+       T_i^{d_g}=c_i\prod_{h\in E_i}p_h\,I .
+\]
+All $T_i$ at this gate commute with one another and with every earlier $A_h$. This uses the disjointness of the new registers and commutation of all their entries.
+
+Let $Z_i$ multiply by $\omega_g^r$ in position $r$ of register $i$. Define
+\[
+          U_i=Z_1\cdots Z_{i-1}T_i,\qquad A_g=\sum_i U_i .
+\]
+Then $U_jU_i=\omega_g U_iU_j$ for $i<j$ and $U_i^{d_g}=T_i^{d_g}$. The new sum commutes with all earlier matrices.
+\page
+
+For $YX=\omega XY$ and $\omega$ primitive of order $d>1$, expanding $(X+Y)^d$ gives only $X^d+Y^d$. Indeed the coefficient of $X^{d-i}Y^i$, for $0<i<d$, is the Gaussian binomial
+$\prod_{j=1}^i(1-\omega^{d-i+j})/(1-\omega^j)$, by the usual induction of moving $Y$ past $X$. The denominators are units and the numerator contains $1-\omega^d$. Apply this identity successively to the partial sums. For $d=1$ the assertion is immediate. This proves the root identity. Every step advances a single register using only one earlier linear matrix at a time, which preserves affine linearity.
+
+\labeltext{Returning to the field.}
+For every distinct required $d>1$ take a separate factor $K[t_d]/(\Phi_d(t_d))$ and tensor these factors over $K$. Here $\Phi_d$ is the integral cyclotomic polynomial reduced in $K$. Since $d$ is prime to the characteristic, the roots of the reduction are precisely the primitive $d$th roots, with no repetitions. Thus $1-t_d^j$ is a unit for $0<j<d$. Use $\omega_g=t_{d_g}$, or $1$ for length one. All identities above hold in this algebra. Expand its regular representation in the tensor product of the power bases. The total dimension is
+\[
+           D=\left(\prod_g d_g^{r_g}\right)
+                \prod_{\text{distinct }d>1}\varphi(d)
+\]
+where the first product uses nonleaves. Multiplication by any one phase $\omega_g^a$ costs at most $O(d_g)$ gates per coordinate by a dense map on its single factor. The exponent can be fixed separately at each register address.
+
+\labeltext{Why sharing saves work.}
+Fix one coefficient, including possibly the constant coefficient. On a common arbitrary input $v$ compute the coefficient action of every $A_h$ on $v$ once, with all later register positions present as passive indices. At a gate use these arrays for the indicated child actions at every tick. Select slices by the current clock value, permute, scale and add. Identity entries contribute only to the constant coefficient. This costs polynomial work per coordinate, even if the fully expanded formula has many more occurrences. Each array entry is requested at most polynomially many times, so binary copy trees and sums preserve polynomial depth and work per coordinate. This proves the lemma.
+\end{proof}
+
+\band{\textbf{Example.} If $Q=xy+z(x+y)$, both $xyz+tQ$ and $xyz+uQ$ can use the same register for $Q$. The new advances depend on $Q$ but commute with it. Over characteristic two a length-two register would fail. A length-three register with one identity tick works.}
+
+\noindent An array of $D$ independent inputs is returned multiplied by the same scalar polynomial in every coordinate. The regular representation therefore introduces no loss in the number of expensive queries per input.
+\page
+
+\section{Prediction and correction at logarithmic depth}\label{sec:repair}
+Fix $\ell=2$ in odd or zero characteristic, and $\ell=3$ in characteristic two. Assume first that the field contains a primitive $\ell$th root $\zeta$. Let $Q_1,\ldots,Q_m$ be simultaneously diagonal in a common spectral basis, with entries $\zeta^{a_j}$, $a_j\in\F_\ell$, at a given frequency. The target $F=\prod_j Q_j$ has eigenvalue $z=\zeta^{\sum a_j}$. A \emph{pencil} acts on a row space tensored with the data as
+\begin{equation}\label{eq:pencil}
+          C_0\ot I+\sum_{j=1}^m\sum_{a=1}^{\ell-1} C_{ja}\ot Q_j^a .
+\end{equation}
+Here the $C$'s are linear over the field and operate only on row indices. We shall use $m=\floor{k^\delta}$, with $\delta>0$ a fixed small constant and $k$ sufficiently large. Until the recursion, the polynomial costs below are in $m+\log k$, with absolute exponents independent of $\delta$.
+
+\subsection{A polynomial on an integer window}
+For a shift $\beta\in\F_\ell^m$, let $b_j$ be the ordinary representative of $a_j+\beta_j$ in $[0,\ell-1]$, and $c=\sum b_j$ an integer. Choose a window $[u,u+b]$ of width $b=O(\sqrt{m\log k})$ about $m(\ell-1)/2$, rounding outwards. Use the scalar
+\begin{equation}\label{eq:pred}
+ p_\beta=\zeta^{u-\sum\beta_j}
+      \sum_{h=0}^b(\zeta-1)^h [T^h]\,
+           (1+T)^{-u}\prod_j (1+T)^{b_j}.
+\end{equation}
+This is a formal series truncated at degree $b$, with integer binomial coefficients mapped into the field. For $u\le c\le u+b$ the power equals $(1+T)^{c-u}$ of degree at most $b$, hence $p_\beta=z$. The construction need never distinguish two integers by converting them to field elements.
+
+Every coefficient in an individual factor $(1+T)^{b_j}$ is affine-linear in $\zeta^{a_j},\ldots,(\zeta^{a_j})^{\ell-1}$, by interpolation at the $\ell$ distinct roots. Form coefficients of the product up to degree $b$ by the recurrence
+\[
+        e_{j,h}=e_{j-1,h}
+             +\sum_{i=1}^{\min(h,\ell-1)}
+                     e_{j-1,h-i}\binom{b_j}{i}.
+\]
+Take $e_{0,0}=e_{j,0}=1$ and $e_{0,h}=0$ for $h>0$. Treat constants in products as scalar coefficients. Give positive index $h$ the least length $d(h)\ge 2h$ invertible in the field. For $h\ge2$, $d(h-1)+1\le 2h$. Thus the child and one affine leaf always fit, and the unchanged term uses the same length at successive $j$.
+\page
+
+The final linear combination in \eqref{eq:pred} fits length $d(b)$ as well. By Lemma~\ref{lem:root}, repeating the final linear matrix $d(b)$ times computes $p_\beta I$ on a full register space. Substitution of the commuting $Q_j$ now gives $O(\sqrt{m\log k})$ pencils. Different shifts may run together by block-diagonal coefficients, with polynomial work per row for any one coefficient action. The root registers can be reused on the next application of the predictor.
+
+\subsection{Choosing enough rows for a direct repair}
+Use $W=mk$ shifts, with repetitions allowed. For any fixed $a$, a random shift gives independent uniform $b_j$. The bounded-differences estimate
+\[
+ \Prb\{|c-m(\ell-1)/2|\ge v\}\le
+               2\exp(-2v^2/(m(\ell-1)^2))
+\]
+makes the failure probability at most $k^{-5}$ by increasing the window constant. Among $W$ independent shifts the probability that some $a$ fails on at least $m$ shifts is at most
+\[
+             \ell^m \binom{mk}{m} k^{-5m}
+                         \le (\ell e k^{-4})^m <1 .
+\]
+Fix a good list. This is a nonuniform choice. The error set at a frequency depends on its address and on the list, independently of the input data.
+
+\begin{lemma}[Row repair, after \cite{fft}]\label{lem:repair}
+Write $P$ for the predictor on the $W$ rows, acting independently on all restored root coordinates. With $s=m$, the exact target on all rows costs at most $\ell+2$ applications of $P$, spectral conversion of $2s$ rows in each direction and linear maps of polynomial cost per scalar and polynomial depth in $m+\log k$.
+\end{lemma}
+\begin{proof}
+Work temporarily over an extension containing $W$ distinct elements. Take $H$ the $s\times W$ Vandermonde array with powers $0,\ldots,s-1$ on these elements. At a frequency write $J$ for the exceptional rows and $p_i$ for their predicted eigenvalues, using the same notation on the good rows. We know $|J|\le s$. With hats denoting spectral coordinates, the error has entries $e_i=(p_i-z)\widehat X_i$ and vanishes outside $J$. Convert the rows $HPX$ and $HX$ to obtain
+\[
+                       He=\widehat{HPX}-z\widehat{HX}.
+\]
+The columns $H_J$ are independent, so a fixed left inverse recovers $e_J$.
+
+Set $g(y)=y-\ell^{-1}y(y^\ell-1)$. We have $g(z)=z$ and $g'(z)=0$, hence $g(y)-z=(y-z)^2D_z(y)$ for a polynomial $D_z$. Use a right inverse of $H_J^\tr$ to choose $a$ with $(H^\tr a)_i=D_z(p_i)e_i$ on $J$. Take $a=0$ for empty $J$.
+\page
+
+Convert $a$ and $za$ back to ordinary coordinates and apply $H^\tr$ to get $Z$ and $FZ$. Return
+\[
+                         g(P)X-PZ+FZ .
+\]
+The error at row $i$ equals $(p_i-z)(D_z(p_i)e_i-\widehat Z_i)$, zero on $J$ by construction and off $J$ by prediction. Computing $g(P)X$ can reuse $PX$.
+
+The array $H$ and its transpose have $sW$ entries, and each frequency needs only an $O(s)\times O(s)$ table between conversions. Thus the work normalized per original row is polynomial in $m+\log k$, even though $W=mk$. Their depths use balanced sums and copies, including depth $O(\log W)$ for a fan-out of $W$. With an infinite field use the field itself. A finite field has an extension of degree at most $1+\ceil{\log W}$ with enough elements. Pack that many independent copies in a basis. Dense extension scalar maps have polynomial cost per coordinate, and all spectral conversions over the original field act componentwise. The full target returns every packed answer independently.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small, x=.94cm,y=.84cm,
+ box/.style={draw=teal!75,fill=pale,rounded corners=2pt,inner sep=5pt,align=center},
+ chk/.style={draw=blue!75,fill=blue!4,rounded corners=2pt,inner sep=5pt,align=center}]
+\node (x) at (0,0) {$X$};
+\node[box] (p) at (2.1,0) {$P X$};
+\node[box] (g) at (6,0) {$g(P)X$};
+\node[chk] (h) at (2.1,-1.45) {$H X,\ H P X$};
+\node[chk] (a) at (6,-1.45) {spectral table\\$a,\ za$};
+\node[chk] (z) at (9.75,-1.45) {$Z,\ FZ$};
+\node[box] (o) at (12.25,0) {output};
+\draw[->] (x)--(p);\draw[->](p)--(g);\draw[->](g)--(o);
+\draw[->](x) |- (h);\draw[->](p)--(h);
+\draw[->](h)--node[above,font=\scriptsize]{forward}(a);
+\draw[->](a)--node[above,font=\scriptsize]{inverse}(z);
+\draw[->](z)-| node[near start,below,font=\scriptsize]{$-PZ+FZ$}(o);
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 1.} Each conversion carries a fraction $2s/W=2/k$ of the total volume. The two conversions are executed by the ordinary radix algorithm. They do not create an additional recursive path.}
+
+\subsection{Why so many shifts?}
+On $O(k)$ radix digits an ordinary Fourier conversion costs $O(k)$ gates per scalar. The fraction $2/k$ reduces the charge to $O(1)$ per scalar of the whole batch. On the longest path the cost is still $O(k)$, so the conversions must occur only a constant number of times in this invocation. The diagram shows where they occur. Counting only the volume of a recursive conversion would leave the longest path uncontrolled.
+
+The batch length, before the extra registers of the routing procedure, has logarithm
+\[
+                \log W+\log D+O(\log(2+\log W))
+                         =(m+\log k)^{O(1)}.
+\]
+We next account for the additional independent rows needed to route a pencil.
+\page
+
+
+\section{A Fourier query and a shared change of coordinates}\label{sec:queries}
+Put $V=\F_\ell^f$ and let $\wal$ be the unnormalized Fourier matrix on $V$, with entries $\zeta^{y\cdot z}$. Its inverse is $|V|^{-1}$ times the matrix with the negative exponent. A ket $\ket{x}$ is the corresponding coordinate vector. Write
+\[
+ Q_j=\wal_{z_j}^{-1}\,S_j\,\wal_{z_j},\qquad
+ S_j\ket{x_j,y_j}=\ket{x_j+y_j,y_j}
+\]
+on the $j$th private pair $(x_j,z_j)\in V^2$, with $y_j$ the spectral coordinate of $z_j$. Other pairs are spectators. The $Q_j$ commute. In full Fourier coordinates on the pairs they are diagonal with eigenvalues $\zeta^{\xi_j\cdot y_j}$. For $a\ne0$ the kernel of $Q_j^a$ from $(x,z)$ to $(x',z')$ equals
+\begin{equation}\label{eq:kernel}
+         |V|^{-1}\zeta^{(x'-x)\cdot(z-z')/a}.
+\end{equation}
+This follows by setting $y=(x'-x)/a$. Expanding the exponent leaves two same-side phases and the cross terms $(x'\cdot z+z'\cdot x)/a$. Thus $Q_j^a$ is equivalent up to permutations and diagonal scalings to two independent-axis Fourier transforms, applied successively. In particular the product of all queries gives the Fourier transform on $2mf$ digits up to monomial changes.
+
+\subsection{Using one auxiliary direction for many private pairs}
+Introduce a common tuple $u\in V^q$. If $\lambda\in\F_\ell^{1\times q}$ and $v\in\F_\ell^q$ satisfy $\lambda v=0$, define
+\[
+  T_j(\lambda,v)\ket{x_j,y_j,u}
+    =\ket{x_j+\lambda u,y_j,u+v y_j},
+  \qquad R_j(\lambda,v)=\wal_{z_j}^{-1} T_j(\lambda,v)\wal_{z_j}.
+\]
+Here $v y_j$ is a tuple of vectors. For fixed $(\lambda,v)$ there is a common change on the auxiliary coordinates, using just one $f$-digit Fourier transform, that makes \emph{all} the $R_j$ permutations. For $v=0$ they already are. Otherwise write $u=u_0+v r$ with $u_0$ in a fixed complement and transform $r$ to $h$ by $\wal$. Since $\lambda u=\lambda u_0$, the shift by $y_j$ of $r$ becomes the phase $\zeta^{h\cdot y_j}$, giving
+\begin{equation}\label{eq:chart}
+     \ket{x_j,z_j,u_0,h}\longmapsto
+           \ket{x_j+\lambda u_0,z_j+h,u_0,h}.
+\end{equation}
+The same change works for $\lambda$ scaled by a fixed scalar. A sum over $j$ of these permutations with independent tag weights can therefore be evaluated between one common forward and one common inverse transform. The necessary copies and sums cost polynomial work in $m$ per scalar.
+
+\labeltext{A two-coordinate check.}
+Take $v=(1,-1)^\tr$ and $\lambda=(1,1)$, and use the complement $(s,0)^\tr$. Writing $u=(s+r,-r)^\tr$ makes the two conserved and translated coordinates visible. The sum $s=u_1+u_2$ is fixed, $x_j$ increases by $s$ and $r$ increases by $y_j$. In physical coordinates the last update would require access to the spectral value $y_j$ of the private datum. Transforming $r$ makes the same update a shift of the private physical datum by $h$. The transformed coordinate is shared by all terms of the sum.
+\page
+
+\subsection{Matching equal indices across slots}\label{sec:match}
+Use $L$ disjoint auxiliary tuples. In each slot we shall have a matrix on a constant-size letter register, with entries scalar multiples of $R_j(\lambda,v)$ on that slot or identities. For a fixed entry, $(\lambda,v)$ is independent of $j$. Slot operators for distinct slots commute even for different $j$. In the common partial spectrum on all $z_j$ they add shifts to $x_j$ from their own tuples and update only their own tuples from the unchanged $y_j$.
+
+\begin{lemma}[Matching]\label{lem:match}
+Suppose $A_{r,j}$ are operators with $[A_{r,j},A_{s,i}]=0$ for $r\ne s$ and all $i,j$. An operation
+\[
+                    \sum_{j=1}^m\prod_{r=1}^{L} A_{r,j}
+\]
+can be made from $O(L^2)$ calls to sums over a single slot with signed partial permutation tags. It uses identity action on an additional space with $O(mL)$ binary digits. One extra slot may contain arbitrary coefficient maps $C_j$ on an independent space.
+\end{lemma}
+\begin{proof}
+Split the slots in halves, denoting the two products for index $j$ by $A_j,B_j$. Allocate a fresh $m$-bit register to the split. If $2\ne0$ in the coefficient field, let $G_j$ flip bit $j$ with sign $(-1)^{\sum_{i<j}b_i}$ on bit vector $b$. Then $G_j^2=I$ and $G_jG_i=-G_iG_j$ for $j\ne i$. For $U=\sum G_j\ot A_j$, $V=\sum G_j\ot B_j$ we have
+\[
+                        (UV+VU)/2=I\ot\sum_j A_j B_j .
+\]
+In characteristic two use $D_j=E_{12}$ and $X_j=E_{21}$ on bit $j$, with identities on other bits. For $U=\sum D_j\ot A_j$ and $V=\sum X_j\ot B_j$ the commutator $UV-VU$ gives the same target, since $[D_j,X_i]=\delta_{ij}I$.
+
+Assign a tag to one slot of each half. Carry it down to one descendant leaf. Distinct splits use separate registers, so all inherited tags commute with the operators in the other part of their half. The two recursive constructions may reuse their registers on successive calls since each returns the required action on every auxiliary input. Padding to the next power of two, the call count satisfies $M(2r)=4M(r)$ with $M(1)=1$. There are fewer than $2L$ splits in the underlying binary tree. This proves both claims.
+\end{proof}
+
+The tags are the signed flips of the Clifford matching method in \cite{kartal} and the corresponding matrix-unit commutator in characteristic two. An individual leaf has only constantly many pairs of letters. For each pair use \eqref{eq:chart} separately. We require no common change for distinct letter pairs.
+
+\page
+\section{A directed filter on a small alphabet}\label{sec:filter}
+The purpose of this section is to find a matrix with diagonal one and two simultaneous properties. Its Fourier support is small enough to put $m$ different queries in the same array. Its off-diagonal entries occur only where the expensive part of a query will cancel. The orientation of the support is important for radix three.
+
+\subsection{The scalar filter}
+Take $L=2B-1$ with $B$ a power of two, choosing the smallest such $L\ge 2\log(2m)$. Then $L=O(\log(2m))$. Set $D=B-1$. We need a function $p(h)$ on $0\le h\le L$ that is a linear combination of $\binom{L-h}{i}$ for $0\le i\le D$, such that
+\begin{equation}\label{eq:filter}
+             p(0)=1,\qquad h>0,\ p(h)\ne0
+                   \ \Longrightarrow\ h\equiv b_*\ne0\pmod\ell.
+\end{equation}
+The binomials are evaluated as integers before reduction.
+
+For $\ell=3$ the field has characteristic two. Take $p(h)=\binom{L-h}{B-1}$ and $b_*=B\bmod 3$. The coefficient of $X^{B-1}$ in $(1+X)^{L-h}$ is one precisely when the low $\log B$ bits of $L-h$ are all one, by repeated squaring. Thus $p$ is supported exactly at $0,B$.
+
+For $\ell=2$ use $b_*=1$ and prescribe the values $p(2j)=\delta_{j0}$ for $0\le j\le D$. In the basis $\binom{h}{i}$ the evaluation matrix has determinant
+\[
+           \frac{\prod_{0\le u<v\le D}(2v-2u)}
+                      {\prod_{i=0}^D i!}=2^{D(D+1)/2}.
+\]
+This equality of integers follows by computing in $\mathbb Q$ and holds after reduction, even when some factorials vanish. The determinant is a unit. Reversal $h\mapsto L-h$ preserves the binomial span over every field. Indeed $\binom{L-h}{i}$ has integer finite differences at zero and leading coefficient $(-1)^i/i!$ over $\mathbb Q$, so its expansion in the $\binom h j$ basis is integral triangular with diagonal $(-1)^i$. This proves the assertion without division by a small-characteristic factorial.
+
+\subsection{A directed circulant}
+Let $t=3$ except in characteristic three, where $t=4$. Take $\mathcal A=(\Z/t)^b$ for an absolute constant $b$ so large that $\rho=(1-1/t)^b\le 1/64$. Put $q=t^b$. Let $P$ be translation by one on $\Z/t$ and
+\[
+                     R=(I-P)^{\ot b}.
+\]
+This matrix has diagonal one. If $w\ne v$ and $R_{wv}\ne0$, then $w-v$ uses only digits $0,1$ with at least one $1$. Thus $R_{vw}=0$. With a primitive $t$th root, the Fourier support of $R$ consists of letters with all $b$ frequency digits nonzero. Call this set $S$, of density $\rho$.
+\page
+
+On words $w,v\in\mathcal A^L$ put $h(w,v)=|\{r:w_r\ne v_r\}|$ and
+\begin{equation}\label{eq:M}
+             M_{wv}=p(h(w,v))\prod_{r=1}^L R_{w_rv_r}.
+\end{equation}
+This is a translation-invariant matrix with diagonal one. Write $p(h)=\sum_{i=0}^D c_i\binom{L-h}{i}$. Then
+\begin{equation}\label{eq:series}
+             M=\sum_{i=0}^D c_i [X^i](R+XI)^{\ot L}.
+\end{equation}
+At an equal letter the entry of $R+XI$ is $1+X$, and at an unequal letter it is unchanged. The Fourier multiplier $\lambda_\xi$ of $M$ therefore vanishes outside
+\[
+       \mathcal S=\{\xi\in\widehat{\mathcal A}^L:
+                           |\{r:\xi_r\notin S\}|\le D\}.
+\]
+Indeed each frequency letter outside $S$ supplies a factor of $X$. Its density is at most $2^L\rho^{L-D}\le 4^{-L}$ by choosing at least $L-D$ coordinates in $S$. This step uses the small rank of the directed matrix in the coefficient field. Alternation will instead be used over the address field $\F_\ell$.
+
+\begin{lemma}[Bounded overlap]\label{lem:code}
+There are shifts $\sigma_j$ in the frequency group such that each frequency belongs to at most $r_0$ translates $\mathcal S+\sigma_j$, for an absolute constant $r_0$. There is also a family of $O(\log(2m))$ subsets of $[m]$ isolating every member of every set of at most $r_0$ indices, by intersection.
+\end{lemma}
+\begin{proof}
+Choose shifts uniformly and independently. The probability that any frequency belongs to $r$ or more translates is at most
+\[
+             q^L \binom mr 4^{-Lr}
+             \le (q\,2^{-3r/2})^L,
+\]
+since $m\le 2^{L/2}$. Take $r$ a sufficiently large absolute constant. For the second assertion, choose independent random subsets with inclusion probability $1/2$. A specified member of a set of at most $r_0$ elements is isolated with probability at least $2^{-r_0}$. A union bound on $O_{r_0}(m^{r_0})$ choices proves the claim.
+\end{proof}
+
+\labeltext{Cost of coefficient extraction.}
+Each individual slot product below has degree at most $L$ in its auxiliary $X$. Extract coefficients and reset this register between endpoint calls. To act by a requested coefficient or a linear combination of coefficients, put the input at degree zero and use $K[X]/(X^{L+1})$ throughout the matching lemma. This multiplies the number of scalar copies for a shorter Fourier call by at most $L+1$. The other operations are polynomial in $L$ per coordinate. No extra field points are needed. This temporary zero padding, unlike the large root and tag spaces, is paid for in full.
+\page
+
+
+\section{Routing one pencil}\label{sec:route}
+Fix $a\in\F_\ell^\times$. We show how to apply $\sum_j C_j\ot Q_j^a$. The coefficient maps act on an independent row space. Assume each has polynomial work per coordinate and polynomial depth in $m+\log k$, as in Section~\ref{sec:repair}. Introduce the $qL$ auxiliary blocks of $f$ digits and one word label in $\mathcal A^L$. All carry arbitrary independent inputs. We suppress tensor identities.
+
+\subsection{Cancellation on the directed support}
+Define an alternating matrix $g$ over the address field $\F_\ell$ by
+\[
+ g(w,v)=b_*^{-1}\quad\text{if }w\ne v,\ R_{wv}\ne0,\qquad
+ g(v,w)=-g(w,v)
+\]
+on reversed pairs, and zero elsewhere. The support property of $R$ makes the definition consistent. Let $l_v$ be row $v$ of $g$ and $e_v$ the corresponding unit column. For query $j$ and word $v$, define the operator
+\[
+        A_{j,v}=\prod_{r=1}^L R_{j,r}(a l_{v_r}, e_{v_r})
+\]
+using the $r$th auxiliary tuple in Section~\ref{sec:queries}. The following identity is the reason for using directed letters.
+\begin{lemma}[Cancellation]\label{lem:cancel}
+On a nonzero off-diagonal entry $M_{wv}$ one has
+\[
+       A_{j,w}^{-1}Q_j^a A_{j,v}
+          =\prod_{r=1}^L R_{j,r}
+                \big(a(l_{v_r}-l_{w_r}), e_{v_r}-e_{w_r}\big)
+          =: B_{j,wv}.
+\]
+The right side is defined for all pairs and $B_{j,vv}=I$. On the diagonal the left side is $Q_j^a$.
+\end{lemma}
+\begin{proof}
+In the partial spectrum on $z_j$, apply the three permutations from right to left. Tuple $r$ is incremented by $(e_{v_r}-e_{w_r})y_j$. The increment to $x_j$ is
+\[
+        a\sum_r(l_{v_r}-l_{w_r})u_r+
+                 a\left(1-\sum_r g(w_r,v_r)\right)y_j .
+\]
+For a nonzero off-diagonal entry, all unequal letters follow the directed support, so the sum $\sum_r g(w_r,v_r)$ equals $h(w,v)/b_*=1$ in $\F_\ell$. On the diagonal that sum is zero. Finally $(l_v-l_w)(e_v-e_w)=0$ by alternation, so every factor on the right admits the common change \eqref{eq:chart}.
+\end{proof}
+
+This construction uses a directed instance of the radial method in \cite{kartal}. Assigning the same nonzero value to both orders of a pair would conflict with alternation in $\F_3$.
+\page
+
+\subsection{Separating the paid and correcting terms}
+On word labels the following block identity holds.
+\begin{align}
+ \delta_{wv}\sum_j C_jQ_j^a
+ &=\sum_j M_{wv} A_{j,w}^{-1} C_j Q_j^a A_{j,v}
+     +\sum_j(\delta_{wv}-M_{wv}) C_j B_{j,wv}.
+ \label{eq:split}
+\end{align}
+The terms cancel off the diagonal by Lemma~\ref{lem:cancel} and give the target on the diagonal. The second sum uses the matching lemma, once for the identity term and once with the polynomial of \eqref{eq:series}. The slot entry on a letter pair is the corresponding bridge factor multiplied by $R_{wv}+X\delta_{wv}$, with single letters here. Put $C_j$ on its own slot. This implements the second term with only $(1+L)^{O(1)}$ shorter Fourier calls per unit volume.
+
+Let $H$ be the Fourier matrix on word labels over a field containing the $t$th roots. With $A_j$ block diagonal of blocks $A_{j,v}$, let $\Pi$ be the diagonal projection onto $\mathcal S$, and $P_j$ the translation of frequency by $\sigma_j$. Put
+\[
+      U_j=P_j\Pi H A_j,\qquad
+      V_j=A_j^{-1}H^{-1}\Pi P_j^{-1}.
+\]
+The first term in \eqref{eq:split} is the operator
+\begin{equation}\label{eq:paid}
+     \sum_j V_j \left[\diag_y(\lambda_{y-\sigma_j})\, C_j Q_j^a\right] U_j ,
+\end{equation}
+because $H M H^{-1}=\diag\lambda$ and the support projection leaves this multiplier unchanged. Both endpoint projections matter. Translating a sum of unfiltered messages would allow all $m$ to interfere.
+
+\begin{lemma}[Endpoint sums]\label{lem:end}
+For any fixed subset $I\subseteq[m]$, either $\sum_{j\in I}U_j$ or $\sum_{j\in I}V_j$ can be applied using $(1+L)^{O(1)}$ shorter calls per unit volume, with polynomial additional work per scalar.
+\end{lemma}
+\begin{proof}
+Replace $\Pi$ by $\bigotimes_r \diag_{\xi_r} X^{[\xi_r\notin S]}$ and at the end sum coefficients of degrees $0$ through $D$. In this expression $H$, the shifts and $A_j$ all factor into slots. For example a forward slot from $v_r$ to $y_r$ has operator entry
+\[
+     X^{[\xi_r\notin S]} (H_{\mathcal A})_{\xi_r,v_r}
+            R_{j,r}(a l_{v_r},e_{v_r}),\qquad \xi_r=y_r-\sigma_{j,r}.
+\]
+The scalar depends on $j$, but the chart direction at fixed letters does not. The reverse slot uses $H_{\mathcal A}^{-1}$ and the inverse arm, which also uses the same chart. Lemma~\ref{lem:match} and the coefficient construction prove the assertion.
+\end{proof}
+\page
+
+\subsection{An explicit schedule for the middle}
+For each frequency label $y$ store the fixed set
+$J_y=\{j:y-\sigma_j\in\mathcal S\}$. It has at most $r_0$ members. For each such $j$ assign a subset $I(y,j)$ from Lemma~\ref{lem:code} with $I(y,j)\cap J_y=\{j\}$. Choose one if there are several. No arithmetic on input values is used to make these choices.
+\begin{enumerate}
+\item Compute $(\sum_{j\in I}U_j)X$ for every isolating subset $I$. At $y$, the value with $I=I(y,j)$ equals $(U_j X)_y$ exactly. This follows from the forward projection.
+\item For each $(y,j)$ thus retained, apply $Q_j^a$, $C_j$ and the scalar $\lambda_{y-\sigma_j}$. For each $y$ there are only $r_0$ such calls. They may use different private pairs. Within a fixed position in the list of $J_y$, permute the pairs separately at each $y$ to the same two locations, perform the two transforms in \eqref{eq:kernel}, and permute back.
+\item Place the result at $y$ in array $I(y,j)$ and fill all other entries with zeros. Two different $j$ at $y$ cannot be assigned the same array. Apply $\sum_{i\in I}V_i$ to array $I$ and add the answers over $I$. The reverse projection kills every term $i\ne j$ at a position assigned to $j$. This gives precisely \eqref{eq:paid}.
+\end{enumerate}
+
+\begin{proposition}[Pencil cost]\label{prop:route}
+With the auxiliary tuples retained as data, the action of \eqref{eq:pencil} on a batch of volume $n_0$ uses subtransforms on $f$ digits of aggregate scalar volume at most $n_0(1+\log m)^{O(1)}$, with at most $(1+\log m)^{O(1)}$ successive subtransform stages. Additional work is $n_0(m+\log k)^{O(1)}$, additional depth $(m+\log k)^{O(1)}$. Besides the $qL$ auxiliary blocks, the routing needs independent rows with logarithmic count $O(m(L+1)+L\log q)$.
+\end{proposition}
+\begin{proof}
+The matching tree has $O((L+1)^2)$ leaf calls. There are at most $q^2$ letter pairs at a leaf and $L+1$ coefficient slices, with $q$ absolute. The two endpoints need $O(\log(2m))$ subset sums. The middle uses constant list size. This proves the volume and stage bounds. Tags occupy $O(m(L+1))$ binary digits and labels $L\log q$. The powers $a$ occur only constantly many times. Identity, coefficient and selection maps need no additional transforms. All branching into polynomially many uses can be implemented by binary trees within the polynomial work and depth bounds. The root, shift, label and tag spaces are separate tensor factors. Every pencil is the identity on the last two factors after its coefficient action on the first two.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small, >=Latex, x=1cm,y=.62cm,
+port/.style={draw=teal,fill=pale,inner sep=4pt,rounded corners=2pt},
+job/.style={draw=blue!80,fill=blue!4,inner sep=4pt,rounded corners=2pt}]
+\node[font=\footnotesize\sffamily\color{grey}] at (1,1.15) {Forward subsets};
+\node[font=\footnotesize\sffamily\color{grey}] at (5.8,1.15) {At one frequency};
+\node[font=\footnotesize\sffamily\color{grey}] at (10.6,1.15) {Reverse subsets};
+\foreach \j/\k/\yy in {1/2/0,3/4/-1.45,5/6/-2.9}{
+\node[port] (s\j) at (1,\yy) {$\{\j,\k\}$};
+\node[job] (m\j) at (5.8,\yy) {$\lambda_{y-\sigma_{\j}}C_{\j} Q_{\j}^a$};
+\node[port] (t\j) at (10.6,\yy) {$\{\j,\k\}$};
+\draw[->,teal] (s\j)--node[above,font=\scriptsize] {query $\j$} (m\j);
+\draw[->,teal] (m\j)--node[above,font=\scriptsize] {keep $\j$} (t\j);}
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 2.} Suppose $J_y=\{1,3,5\}$. At this frequency, three pair masks suffice. Each even index disappears under the forward projection and cannot receive a contribution on the return. The assignment can change at every frequency.}
+\page
+
+
+\section{Closing the recursion}\label{sec:rec}
+\begin{theorem}[Prime radix]\label{th:radix}
+With $\ell=2$ outside characteristic two and $\ell=3$ in characteristic two, the Fourier matrix on $\F_\ell^k$, over any field with the required root, has size $O(\ell^k B_C(k))$ and depth $O(k)$ for $k\ge1$, with both fan bounds two.
+\end{theorem}
+\begin{proof}
+The required radix root is already present. Adjoin the primitive $t$th root for the letter alphabet once, of degree at most two. Use this same field for the full recursion. Expanding this extension only at the end costs a constant factor in size and depth. Inverses of the transforms have the same bounds by negation and scaling.
+
+Let $T(k)$ be an upper bound for gates per scalar of our construction in this field and $D(k)$ for its depth. Denote by $A$ the product of the independent row counts for Lemma~\ref{lem:repair}, the root space, the auxiliary coefficient extension for the check matrix, the labels and the tags, counting each once. More explicitly we may use
+\[
+        A=W D_{\rm root}\,[K_{\rm check}:K_{\rm work}]\,
+                         q^L\,2^{O(m(L+1))},
+\]
+with an integer tag exponent chosen to accommodate all matching calls, reusing tags between calls. The $qL$ blocks of $f$ digits are separate. There is an absolute $c$ such that $\log A$ and the additional normalized work and depth of all pencil stages together are at most $(m+\log k)^c$ for sufficiently large $k$. The constants depend only on the fixed constructions. The factor $\sqrt{m\log k}$ for the number of pencils is included in this polynomial.
+
+Take $m=\floor{k^\delta}$, where $\delta>0$ is so small that all these quantities and $2m+qL$ are $O(k^{1/4})$. Write
+\[
+         r=\ceil{\log_\ell A},\quad
+         f=\floor{\frac{k-r}{2m+qL}},\quad
+         h=k-(2m+qL)f.
+\]
+Then $r\le h<r+2m+qL$, $h=O(k^{1/4})$ and $f\asymp k/m$. Hold the last $h$ digits as row indices. Group the $\ell^h$ rows into batches of size $A$, padding the final batch. The total padded volume is at most twice the original because $\ell^h\ge A$.
+
+Compute the Fourier transform on the $2mf$ private digits by the query product and the outer monomial changes of \eqref{eq:kernel}. All auxiliary values and row indices are independent again at the end. Drop the padding. Transform the $qL$ auxiliary blocks by $qL$ recursive passes and the $h$ remaining digits by the ordinary radix algorithm. This last step costs $O(h)$ per scalar. The conversions of Lemma~\ref{lem:repair} use only the private digits and cost $O(1)$ normalized work and $O(k)$ depth as explained there.
+\page
+
+By Proposition~\ref{prop:route}, for some absolute constants $c_1,c_2$ and all sufficiently large $k$,
+\begin{align}
+ T(k)&\le c_1 \sqrt m\,(\log k)^{c_2} T(f)+O(k^{1/4}),\label{eq:work}\\
+ D(k)&\le c_1 \sqrt m\,(\log k)^{c_2} D(f)+O(k).\label{eq:depth}
+\end{align}
+The terms $qL$ from transforming the auxiliary blocks are absorbed in the coefficient. Calls on disjoint slices run in parallel. A recursive call may always expose a separate output wire by a last copy gate, accounted for by a constant charge per scalar. Binary trees that distribute the inputs to several local operations contribute at most polynomial local cost. In particular there is no uncharged read by an unbounded number of gates.
+
+Since $\sqrt m(\log k)^{c_2}f/k\to0$, induction in \eqref{eq:depth} gives $D(k)=O(k)$. For size, divide by $\sqrt{k}$. The multiplier of $T(f)/\sqrt f$ is at most $c_1(\log k)^{c_2}$, since $mf\le k$. For large $k$ we have $\log f\le(1-\delta/2)\log k$. Thus the number of levels until a fixed cutoff is $O(1+\log\log k)$. Applying the same recurrence to $1+T(k)/\sqrt k$ with a suitably enlarged multiplier gives
+\[
+       \log(1+T(k)/\sqrt k)
+         \le O(1)+O(1+\log\log k)\,O(1+\log\log k).
+\]
+Direct radix circuits below the cutoff complete the proof.
+\end{proof}
+
+\subsection{The binary transform in all characteristics}
+\begin{corollary}\label{cor:z}
+Put $U=I+E_{21}$ on two coordinates and $Z_k=U^{\ot k}$. Over every field $Z_k$ and its inverse have size $O(2^k B_C(k))$ and depth $O(k)$ with both fan bounds two.
+\end{corollary}
+\begin{proof}
+For clarity we supply a version of the four-coordinate argument of \cite{box,fft}. Use the order-three Fourier matrix $G$ if the characteristic is two, and otherwise the four-coordinate Walsh matrix $G=\wal_2^{\ot 2}$, where $\wal_2$ denotes the two-point Fourier matrix. In the first case extend a three-coordinate action by a fixed fourth coordinate where appropriate. We may take a bounded-degree extension with the necessary roots and at least nine elements. On the active $l=3$ or $4$ coordinates choose nonzero $z_i$ with $\sum z_i=0$ and $\sum z_i^{-1}\ne0$.
+
+For $l=3$ take $(1,t,-1-t)$ avoiding $0,-1$ and the roots of $t^2+t+1$. For $l=4$ use $(1,1,t,-2-t)$ with $t\notin\{0,-1,-2\}$, since the reciprocal sum is $2(t+1)^2/(t(t+2))$.
+\page
+
+Let $B=G\diag(z_i)G^{-1}$, $u=Be_1$, $v^\tr=e_1^\tr B^{-1}$. The diagonal entries of $B$ and $B^{-1}$ are the respective means of the $z_i$ and their inverses. Thus $u_1=0$, $v_1\ne0$ and $v^\tr u=1$. Conjugating a diagonal gives $M=I+(\lambda-1)uv^\tr$ for $\lambda\ne0,1$. With $D$ scaling coordinate one by $a\ne0,1$,
+\[
+            DMD^{-1}M^{-1}=I+(\lambda-1)(a^{-1}-1)v_1u e_1^\tr .
+\]
+Conjugate this shear by a scaling of a single coordinate $i$ where $u_i\ne0$ and multiply by the original shear's inverse. This isolates one nonzero elementary addition. Monomial changes give every elementary addition and hence $U\ot U$ in a constant number of steps.
+
+Tensor this word on $\floor{k/2}$ pairs. At each Fourier position it splits into transforms of Theorem~\ref{th:radix} on at most $k$ digits, by fixing the inactive coordinates. The blocks have total volume $2^k$. A leftover axis takes one ordinary pass. A constant-degree extension costs only constant factors by basis expansion. The inverse follows by a diagonal conjugation changing the sign.
+\end{proof}
+
+\subsection{Consequences at the binary level}
+An input indexed by subsets of $[k]$ is sent by $Z_k$ to all sums over subsubsets. In characteristic two the same circuit computes the change of basis between truth tables and multilinear algebraic normal forms, in both directions. For a Boolean circuit with XOR and copy gates this gives the same bounds by specializing all coefficients to $\F_2$ after the extension simulation.
+
+For $x,y$ indexed by subsets, put $w_S=\sum_{A\cup B=S} x_Ay_B$. Then $Z_kw=(Z_kx)(Z_ky)$ pointwise. Two forward transforms, one parallel multiplication layer and the inverse compute this convolution, with the size and depth of Corollary~\ref{cor:z} up to constants. Complementation gives the intersection version. These identities hold in all characteristics.
+
+\band{\textbf{Scale of the result.} If $d$ is the number of binary variables, the excess over $2^d\sqrt d$ is at most $\exp(O((\log\log d)^2))$. When the input length is written as $n=2^d$, this becomes $\exp(O((\log\log\log n)^2))$. Confusing $d$ with $n$ in the recursion would lose one logarithm.}
+
+\subsection*{An example over a two-element field}
+For $k=2$ the subset outputs, in the order $\varnothing,\{1\},\{2\},\{1,2\}$, are
+\[
+               (a,\ a+b,\ a+c,\ a+b+c+d).
+\]
+Applying the same operation again recovers $(a,b,c,d)$ in characteristic two. At larger $k$ the argument uses a ternary Fourier transform inside the construction even though every external wire carries one bit. The basis simulation is linear over $\F_2$, so each final gate is a copy, a sum modulo two or a constant zero.
+
+\noindent The next three sections transfer the estimate to unrestricted lengths. The main issue for depth is that $O(\log\log n)$ consecutive stages, each of possible depth $O(\log n)$, would no longer meet our target.
+\page
+
+
+\section{Accounting for depth in tensor products}\label{sec:words}
+We restate the operations of \cite{fft} on occupied arrays, keeping track of a further quantity. A word is a sequence of monomial layers and shear layers. A shear layer is, up to permutations, a direct sum of blocks $U^{\ot j}$, with $j=0$ allowed. For a shear layer take its weight to be the largest $j$ in it, and give monomial layers weight zero. Write $w$ for the sum of the weights of a word and $D$ for its number of layers. A word on $a$ data and $s$ additional entries is required to realize $T\oplus I_s$ for \emph{every} content of those entries.
+
+A shear layer on $V$ entries over a coefficient space of dimension $e$ over $K$ costs $O(Ve B_C(j))$ gates and $O(1+j)$ depth if its weight is $j\ge1$, by Corollary~\ref{cor:z} on each base component. Identity layers cost nothing. A monomial layer requires at most one prescribed coefficient multiplication per entry. Inverting a word reverses it and changes signs of shears by diagonal conjugation, increasing length by a constant factor and preserving $w$.
+
+\begin{lemma}[Weighted synchronization]\label{lem:sync}
+For square factors $T_i$ of sides $a_i\ge2$, suppose a word for $T_i$ uses at most $c a_i$ entries including the data and has length $D_i$ and weight sum $w_i$. Their tensor product has a word on $O_c(\prod a_i)$ entries, of length $O_c(1+\max_i D_i)$ and weight sum $O_c(\sum_i w_i)$.
+\end{lemma}
+\begin{proof}
+Use blocks of $b$ to $2b-1$ axes, with $b=1+\ceil{\log(\ceil{c})}$ and $c\ge1$. Within a block each axis has at least $\ceil c$ fibers. Partition those fibers into sets of size between $\ceil c$ and $2\ceil c$. To execute one axis word on one fiber of each set in parallel, the other fibers provide all necessary additional entries. Their contents are restored. Run through the set positions and then the axes, at most a constant number of passes. Every block now uses its exact volume. If the total number of axes is less than $b$, run them in sequence with a constant ratio of extra space.
+
+In the exact-volume case synchronize blocks by alternating monomial and shear slots and inserting identities. Monomial tensor products are monomial. For the shears the binary exponents add, so the maximum in any one slot is at most the sum of the individual maxima. Summing over slots proves the weight bound. Within a parallel set all fibers were using the same word, which is why taking a maximum there loses no factor.
+\end{proof}
+
+In particular a Fourier transform of order $s=\ell^j$ for the \emph{cyclic} group has a word with $D,w=O(1+\log s)$, by the ordinary radix recursion. Each digit has one permutation and diagonal stage up to constant factors, and disjoint copies of a fixed invertible $\ell$-point matrix. Gaussian elimination on this constant side gives a bounded number of matching shears and monomial layers.
+\page
+
+\subsection{Toeplitz and geometric operations}
+For completeness we justify the reductions we need from \cite{fft}. If $2a\le b\le6a$ and a cyclic Fourier matrix $F_b$ with primitive root $u$ has a word with parameters $(D,w)$ using $O(b)$ entries, each factor of Theorem~\ref{th:main}(3) of side $a$ has a word with parameters $O(D+1),O(w+1)$ and $O(a)$ entries.
+
+First a Toeplitz update $y\gets y+Ax$ embeds in a circulant by padding the source and truncating the result, since its $2a-1$ diagonals have distinct residues modulo $b$. The circulant update on two full arrays uses Fourier change of coordinates on both, a diagonal update and the inverse change. Updates along a partial matching are unit shears conjugated by scalings on the nonzero pairs. To compose updates for $C$ and $D'$ using occupied storage $z$, execute
+\[
+        z\gets z+Cx,\quad y\gets y+D'z,\quad
+        z\gets z-Cx,\quad y\gets y-D'z .
+\]
+This adds $D'Cx$ and restores $z$. Two compositions handle padding and truncation.
+
+Normalize a lower triangular Toeplitz unit to multiplication by $h(X)$ with $h(0)=1$ modulo $X^a$. There is a unit $f(0)=1$ satisfying $f(uX)=h(X)f(X)$, since at index $i>0$ one divides only by $u^i-1\ne0$. Let $S$ multiply by $f$ and $D_u=\diag(u^i)$. Then the target is $D_u S D_u^{-1}S^{-1}$. Using updates for $S$ and its Toeplitz inverse one forms
+\[
+ \begin{pmatrix}I&S\\0&I\end{pmatrix}
+ \begin{pmatrix}I&0\\-S^{-1}&I\end{pmatrix}
+ \begin{pmatrix}I&S\\0&I\end{pmatrix}
+ \begin{pmatrix}0&-I\\I&0\end{pmatrix}
+             =\diag(S,S^{-1}).
+\]
+Its commutator with $D_u\oplus I$ in the order $(D_u\oplus I)\diag(S,S^{-1})(D_u^{-1}\oplus I)\diag(S^{-1},S)$ gives the desired map and restores the second array. Reversal handles the upper triangular case.
+
+For $V=(q^{ij})$ with distinct nodes, evaluating $\prod_{s<j}(X-q^s)$ at $q^i$ gives a lower triangular matrix
+\[
+   L_{ij}=(-1)^j q^{\binom j2} H_i/H_{i-j}\quad(i\ge j),
+   \qquad H_i=\prod_{r=1}^i(1-q^r).
+\]
+Thus $L$ is diagonally equivalent to a triangular Toeplitz unit. Since $L=VP$ for a unit upper triangular $P$ of polynomial coefficients, uniqueness of unit lower--diagonal--unit upper factorization and symmetry give $V=L\diag(L_{ii})^{-1}L^\tr$. Inverses have the reverse factorization. All steps use only constantly many of the stated operations. The weight claim follows since every new matching layer has weight at most one.
+\page
+
+\section{Full polynomial multiplication}\label{sec:poly}
+Here we account for the packing and deformation of \cite{fft} using our shorter binary circuits. We give the details because repeated costly extension multiplications or a long chain of small transforms could each invalidate the depth bound. We use the standard Bombieri--Vinogradov and prime number theorems and Mertens' estimate for primes \cite{davenport}.
+
+\subsection{A cyclic length with small coefficient field}
+Set $T=\ceil{\log n}$ and $B=cT$ with $c$ a sufficiently large absolute constant. There are distinct odd primes $p_i\in[B/2,B]$, avoiding any one forbidden prime, of product greater than $n^2$ with
+\[
+               \log\operatorname{lcm}_i(p_i-1)=O(B^{4/5}\log B).
+\]
+Indeed count primes $p$ in that interval with $p\equiv1\bmod q$ for primes $B^{1/5}\le q\le B^{1/4}$. Bombieri--Vinogradov gives a total
+\[
+  (\operatorname{Li}(B)-\operatorname{Li}(B/2))\sum_q(q-1)^{-1}
+                 +O(B/(\log B)^2)=\Omega(B/\log B).
+\]
+The reciprocal sum is bounded below by a positive constant. Each $p$ occurs at most five times. Every prime divisor of $p-1$ is at most $B^{4/5}$ by the chosen factorization. Each can contribute a prime power at most $B$ to the least common multiple. These observations imply both assertions after increasing $c$.
+
+Omit the characteristic if positive. In characteristic zero adjoin primitive roots of orders $p_i-1$, and in positive characteristic of orders $p_i$. Also include a primitive root of the largest power of our radix $\ell$ at most $8B$. Take a primitive root $\xi$ of the least common multiple of the required orders. For $E=K(\xi)$ and $e=[E:K]$ we have $\log e=O(B^{4/5}\log B)$. In characteristic zero use the order itself. In characteristic $p>0$ a finite field over $\F_p$ of degree $\operatorname{lcm}_i(p_i-1)$ times the totient of the chosen radix power contains all these roots by Fermat's and Euler's theorems. Its compositum with $K$ suffices.
+
+Take $N=\prod_{i=1}^d p_i$ along the longest prefix with $eN\le n/B$. The next prime is at most $B$, so $eN>n/B^2$ for all large $n$. Choose $r=\ceil{8n/(eN)}$. Then
+\begin{equation}\label{eq:packing}
+  8n\le erN\le 9n,\qquad d\le B\le r\le 9B^2,\qquad
+       \log(6er)=O(T^{4/5}\log T).
+\end{equation}
+Put $J_r=E[z]/(z^r)$. Encode the coefficient at $a+\ceil{e/2} b+\ceil{e/2}\ceil{r/2}j$ as the coefficient of $\xi^a z^b X^j$ in $J_r[X]/(X^N-1)$, with the three input digit ranges of lengths $\ceil{e/2},\ceil{r/2},\ceil{N/2}$. They suffice by \eqref{eq:packing}.
+\page
+
+In multiplying two occupied monomials none of their three exponents reaches the reduction threshold, since $2(\ceil{s/2}-1)<s$. Gathering the resulting triples by the original index formula therefore gives all ordinary product coefficients. Each gather has bounded multiplicity, since the first two digits each have at most two possibilities given the remaining residue. Packing and gathering have linear cost and bounded depth.
+
+\subsection{Field operations inside the cyclic computation}
+One product in $J_h$ reduces to a bounded number of successive stages of polynomial multiplications over $K$, of total operand length $O(eh)$ and individual lengths at most $2eh$. Indeed in two independent indeterminates $Y,z$ substitute $Y=w$, $z=w^{2e-1}$. The raw product separates into rows of $Y$ degree $\le2e-2$. Keep the first $h$ rows and reduce each modulo the fixed monic minimal polynomial $D$ of $\xi$. If $V=DQ+S$ with $\deg V<2e$ and $\deg S<e$, reversal at degrees $2e-1,e,e-1$ for $V,D,Q$ gives
+\[
+                  V^{\rm rev}=D^{\rm rev}Q^{\rm rev}\pmod {Y^e}.
+\]
+Use the precomputed reciprocal of $D^{\rm rev}$, then subtract $DQ$. Only the first packed multiplication can involve two variable operands. A multiplication with one operand prescribed can be implemented by the corresponding linear part of a bilinear circuit, with no variable products. In characteristic zero the shift $P(z)\mapsto P(z+c)$ for $\deg P<h$ also uses fixed convolutions of total length $O(eh)$, by the formula
+\[
+         [z^b]P(z+c)=(b!)^{-1}\sum_{j=b}^{h-1}
+                        j!\,[z^j]P\, c^{j-b}/(j-b)! .
+\]
+These reductions have a constant number of rounds and bounded multiplicity outside the recursive calls. In particular the two uses of a raw product for quotient and remainder require only one copy stage.
+
+\subsection{Positive characteristic}
+Index the cyclic algebra by the Chinese remainder coordinates of its distinct prime factors. The address group is their direct product. Each prime axis splits by Fourier evaluation over $E$, and the change of basis also works over $J_r$. Thus two forward transforms, pointwise multiplication in $J_r$ and one inverse suffice.
+
+For an axis of length $a=p_i$, use the least power of $\ell$ at least $2a$, which is $<6a$ and has the required root. Section~\ref{sec:words} gives an occupied-space word of length and weight sum $O(1+\log a)$ for the axis. Lemma~\ref{lem:sync} now gives length $O(\log T)$ and weight sum $O(\sum_i\log p_i)=O(T)$ for each whole transform on $O(N)$ entries. Shears act on all $er$ components separately. The monomial layers use only fixed multiplications as described above.
+\page
+
+\subsection{Characteristic zero}
+The field $E$ contains roots of orders $p_i-1$. We recall why one can use these in place of roots of orders $p_i$. Fix one $p=p_i$, write $a=p-1$, let $\omega$ have order $a$, and choose a generator $g$ modulo $p$. In the algebra $A=E[X]/(1+\cdots+X^{p-1})$ the elements $X^{g^t}$ for $0\le t<a$ form a basis, with exponents taken modulo $p$. Their sum is $-1$ and they span. The substitution $X\mapsto X^g$ has eigenvectors
+\[
+      \gamma_j=\sum_{t=0}^{a-1}\omega^{-jt}X^{g^t},\qquad
+               0\le j<a,\quad \gamma_0=-1 .
+\]
+The eigenspaces have dimension one. Since the algebra is reduced, $\gamma_1^a$ is nonzero and fixed, hence a scalar $\lambda\in E^\times$. Likewise $\gamma_1^j=\kappa_j\gamma_j$ with $\kappa_j\ne0$ for $1\le j<a$. Separating the factor $X-1$ gives
+\[
+             E[X]/(X^p-1)\simeq E\times E[Y]/(Y^a-\lambda).
+\]
+The coordinate change takes $v_*+\sum v_t X^{g^t}$ to the scalar $v_*+w_0$, constant term $v_*-w_0/a$ and positive coefficients $w_j/(a\kappa_j)$ where $w_j=\sum_t\omega^{jt}v_t$. It uses the length-$a$ Fourier word and a nonsingular two-coordinate map with determinant $-p/a$. It and its inverse have length and weight sum $O(\log p)$. Apply these changes over $J_r$ and distribute the product over subsets $S$ of binomial axes. Their respective widths $W_S=\prod_{i\in S}(p_i-1)$ sum to $N$.
+
+\labeltext{One deformation parameter.}
+For a block use relations $Y_i^{a_i}=f_i(t)=1+(\lambda_i-1)t$ over $E[t]$, where $a_i=p_i-1$. Put $z=t-1$ near $1$. Identify this algebra modulo $(t-1)^r$ with the desired one by sending $Y_i$ to $(f_i(t)/\lambda_i)^{1/a_i}Y_i^{\rm target}$. Near $t=0$ identify it modulo $t^H$, $H=2r+d$, with a split algebra by sending $Y_i$ to $f_i(t)^{1/a_i}Y_i^{\rm split}$, where $(Y_i^{\rm split})^{a_i}=1$. These unit series exist by the binomial expansion. Each change and inverse is multiplication by one prescribed jet per basis monomial.
+
+Pull the inputs back at $1$ and lift their coefficients to polynomials in $t$ of degree $<r$ by shifting. Both shifts use $c=\pm1\in K$, so they act separately on each base component. Each exponent wraps at most once per axis in a product. The degree of every reduced coefficient is therefore at most $2r-2+|S|<H$. Compute modulo $t^H$ using the split change at zero, tensor Fourier evaluation, pointwise products and inverse changes. The residues now give the exact coefficient polynomials. Shift back to $1$, truncate and use the target change. This includes $S=\varnothing$ with empty Fourier word. Since $H\le3r$, the total coefficient volume is still $O(n)$.
+\page
+
+
+\subsection{Size, bilinearity and depth}
+For each block in characteristic zero the transforms have length $O(\log T)$ and weight sum $O(T)$ by the same reasoning as in positive characteristic. Blocks are disjoint and may be executed independently. Their size charges add and their depths combine by taking the maximum. This is also how the initial and final changes of basis are accounted for.
+
+Let $\mu(x)$ be the maximum normalized size of the constructed polynomial circuits at lengths at most $x$, with one added. At sufficiently large $n$, put $x=6er$. In either characteristic the total size divided by $n$ is at most
+\begin{equation}\label{eq:pwork}
+        O\big((1+\log T)(B_C(T)+\mu(x))\big).
+\end{equation}
+Indeed every shear layer uses Corollary~\ref{cor:z}, every monomial layer uses the fixed-operand reductions, and each layer has total volume $O(n)$. The same estimate covers all the remaining pointwise products, jet scalings, shifts, and the packing and gathering steps. Where a layer has weight at most a constant times $T$, we use $B_C(cT)=O_c(B_C(T))$ for fixed $c\ge1$, with $C$ fixed.
+
+For all sufficiently large $n$, $\log x\le T^{9/10}$ by \eqref{eq:packing}. Induct on length with the target $A B_{C'}(T)$ for normalized size, including a constant convention at length one. Choose $C'>C$ so $(1+\log T)B_C(T)=o(B_{C'}(T))$. The other term in \eqref{eq:pwork} is at most
+\[
+          O((1+\log T)(1+A) T^{9/20}\Rate_{C'}(T))
+                         =o((1+A) B_{C'}(T)).
+\]
+The threshold can be fixed independently of $A\ge1$, so increasing $A$ handles the remaining lengths.
+
+Let $\Delta(x)$ be the maximum depth through length $x$. The sum of shear depths within each word is $O(T)$ by its weight sum. Including repeated fixed-operand calls gives
+\[
+          \text{depth at }n\ \le\ C_1 T+C_2(1+\log T)\Delta(x).
+\]
+Since $(1+\log T)T^{9/10}=o(T)$, induction gives depth $O(T)$. The bounds include binary copy trees. Each external use of a linear stage may be given its own output gate, and the extra $O(n)$ per stage is covered. Fixed inputs in recursive calls can be specialized locally at each consuming gate.
+
+Only the pointwise products and their first packed subproducts multiply two variable-dependent operands. Their total recursive input length at each node is at most a constant times the parent's, without the $\log T$ factor. The tree has height $O(1+\log\log T)$ by the shrinkage above. At its leaves fixed-size schoolbook circuits suffice. Thus there are $n(2+\log T)^{O(1)}$ variable products. All pre- and postprocessing is linear, so all variable products form one bilinear layer. This proves Theorem~\ref{th:main}(2).
+\page
+
+\section{General grids and finite abelian groups}\label{sec:grid}
+It remains to ensure that extension arithmetic on grids of many unrelated sizes has small total depth. We modify the length choices in \cite{fft} by separating axes at a moving threshold and using a nested list of working primes for all the smaller axes.
+
+Fold any side-one factors into a single scalar. Let $\prod a_i=n$, $a_i\ge2$, $T=\ceil{\log n}$ and $h=T/\log(2+T)$. For the axes with $\log a_i>h$ use fixed ordinary convolutions on fibers. A Toeplitz multiplication is a middle interval of a convolution with the diagonals as coefficients, of length at most $2a_i$ after padding. The geometric factorization in Section~\ref{sec:words} handles the other cases. There are $O(1+\log T)$ such axes and $\sum_i\log a_i\le T$. Thus they cost $O(n(1+\log T)B_C(T))$ gates and $O(T)$ depth.
+
+Partition the remaining axes greedily into groups by stopping whenever the product first reaches $n^{1/4}$. For large $T$ each such group has volume $V\le n^{1/3}$, including the last short group. There are at most five groups and $n/V$ independent copies per group.
+
+\subsection{Common roots for the small axes}
+Make one list of the primes in $[T,T^2]$ omitting $\ell$ and the characteristic. Their product exceeds $2n$ for large $T$ by the prime number theorem. For each small axis of side $a$, take the longest prefix of product $P_a<2a$ and set
+\[
+      b_a=P_a\ell^{j_a},\qquad j_a=\min\{j\ge0:P_a\ell^j\ge2a\}.
+\]
+Then $2a\le b_a<6a$ and $\ell^{j_a}\le3T^2$, since the next prime would reach the threshold. Each $b_a$ splits into coprime components $d\le3T^2$. For each component $d\ge2$ also request the least radix power $s_d\ge2d$, of size $O(T^2)$.
+
+Let $M$ be the least common multiple of all the $b_a$ and $s_d$. The prefixes are nested. Therefore the whole nonradix part divides the longest prefix, of product $<2^{1+h}$, and the radix part is $O(T^2)$. For a primitive $M$th root $\xi$, the degree $e$ of $E=K(\xi)$ satisfies
+\[
+               \log e\le\log M\le h+O(1+\log T).
+\]
+In particular $e\le n/V$ for all large $T$. This stronger degree estimate makes the depth of the extension arithmetic summable, even when the small axes collectively have volume $n$.
+
+\subsection{Composing the words}
+Each cyclic transform on component $d$ is geometric. Using $s_d$, it has a word on $O(d)$ entries of length and weight sum $O(1+\log d)$. Chinese remaindering on the group and dual indices and Lemma~\ref{lem:sync} give the transform of length $b_a$ in $O(1+\log T)$ layers with weight sum $O(\log b_a)$.
+\page
+
+A second application of the occupied-space construction, now with length $b_a$, implements the desired factor on side $a$. Synchronizing all factors in one group yields a word on $O(V)$ entries with
+\[
+            D=O(1+\log T),\qquad w=O\Big(\sum_{i\ {\rm in\ group}}\log a_i\Big)=O(T).
+\]
+Pack $e$ independent copies of the group into the power basis of $E$, padding the last batch by at most a factor two in total. The target has coefficients in $K$, so the answers come back independently. A fixed multiplication in $E$ is a fixed convolution followed by monic reduction, as in Section~\ref{sec:poly}. Hence a monomial layer on all batches costs $O(n B_C(T))$ at depth $O(1+\log e)$. All such layers together have depth
+\[
+              O\big((1+\log T)(1+h+\log T)\big)=O(T).
+\]
+The shear layers have total depth $O(D+w)$ and the same per-layer size bound. The factor $1+\log T$ in size is absorbed by increasing $C$. The constant number of groups preserves both claims. Small $n$ is covered by direct circuits. This proves Theorem~\ref{th:main}(3).
+
+A character table of a finite abelian group is, up to orderings, the tensor product of the cyclic character tables of its cyclic factors. In the fields of Theorem~\ref{th:main}(1) their nodes are distinct. The inverse uses the reciprocal roots and a scaling. This proves the remaining assertion.
+
+\subsection{Consequences and lower bounds}
+For a group as above, convolution
+\[
+             (x*y)(g)=\sum_{a+b=g} x(a)y(b)
+\]
+is computed by two forward circuits, $n$ products and one inverse. Its size is $O(n B_C(T))$ and depth $O(T)$. The same bounds hold over the original field if a splitting field of bounded degree suffices, with constants allowed to depend on that degree.
+
+OpenAI \cite{fft} gives lower bounds $\Omega(n\sqrt{\log n})$ for the Fourier and formal multiplication problems in the corresponding circuit models. Those bounds apply also with our fan restrictions. They show that the remaining multiplicative gap for these two problems is at most $\Rate_C(T)$, subject to the cited lower-bound theorem. No lower bound of this order holds for every instance of part~(3), which allows identity matrices.
+
+\band{\textbf{A depth distinction.} In a large prime grid the ordinary number of simultaneous stages can be $O(\log T)$. Bounding the depth of every stage by $O(T)$ loses that factor. The total binary weight bounds the depth of all shear stages together, and the nested list bounds the sum of the costs of monomial stages.}
+\page
+
+
+\section{Depth-optimal box sums and sparse factors}\label{sec:sparse}
+Depth optimality here is in the worst case. The proof sharpens the two-index activity schedule in \cite{box}. A \emph{matching layer} adds a multiple of one coordinate to another on each of several disjoint ordered pairs. Its activity is the fraction of all coordinates in the pairs. For this section monomial wiring and coordinate masks with zeros can occur between the layers.
+
+\begin{lemma}[Sibling elimination]\label{lem:siblings}
+Every invertible $q\times q$ matrix with at most two nonzeros per row has a factorization using at most three matching layers at each scale $j\ge0$, with activity at most $(11/12)^j$ per layer. The scales can be executed in a fixed number of passes ordered by increasing or decreasing $j$, and only $O(\log q)$ nonempty scales are needed for $q\ge2$.
+\end{lemma}
+\begin{proof}
+Choose a nonzero determinant term. After permuting columns and scaling rows, row $i$ is $x_i$ or $x_i+c_i x_{\pi(i)}$ with $c_i\ne0$ and $\pi(i)\ne i$. Draw a directed edge to $\pi(i)$ if present. Since total indegree is at most $q$, at least $q/2$ vertices have indegree at most one. Among these vertices the underlying graph has maximum degree at most two. Greedy deletion of a vertex and its neighbors yields an independent set $I$ of size at least $q/6$.
+
+Group the members of $I$ having a parent by that parent. Every such parent is outside $I$. Pair siblings within each group. For a pair $(i,j)$ retain $j$ and use $i$ as a pivot after the row operation
+\[
+      (x_i+c_i x_{\pi(i)})-(c_i/c_j)(x_j+c_j x_{\pi(i)})
+                          =x_i-(c_i/c_j)x_j.
+\]
+All these row operations form one matching. Every odd leftover and every parentless member of $I$ is also a pivot. Thus we have at least $q/12$ pivots. After placing them first, the modified matrix factors as
+\begin{equation}\label{eq:schur2}
+ \begin{pmatrix} I&A\\ B&D\end{pmatrix}
+   =
+ \begin{pmatrix} I&0\\ B&I\end{pmatrix}
+ \begin{pmatrix} I&0\\0&D-BA\end{pmatrix}
+ \begin{pmatrix} I&A\\0&I\end{pmatrix}.
+\end{equation}
+Every row and column of $A$ has at most one nonzero. The paired pivots use distinct retained siblings inside $I$, while the leftovers use distinct parents outside $I$. Each pivot had indegree at most one, and the sibling operations created no entries in pivot columns. Thus $B$ is also a partial matching. A row having an entry of $B$ retains at most its diagonal in $D$ and gains at most one entry from $BA$. The smaller matrix is invertible by the factorization and still has row support at most two.
+
+Recurse on the smaller matrix. The right update precedes the recursion, then come the left update and the inverse sibling operation. Indices are permuted as required. At most $q(11/12)^j$ coordinates remain at scale $j$. A final scalar takes no matching layer. This proves the lemma.
+\end{proof}
+\page
+
+\subsection{Singular maps and arbitrary broadcasts}
+A broadcast adds $c_i x_{f(i)}$ to destination $i$ with all sources outside the destinations. For each nonzero source group pair the destinations, retain one from each pair and keep odd leftovers. Continue to one representative $r$. A reverse sweep, from the representative outwards, adds $(c_v/c_u)x_u$ to $v$ when $u$ was retained over $v$. The resulting map $R$ on the destinations sends $e_r$ to the vector $(c_i/c_r)$ there. Applying $R^{-1}$, adding $c_r x_{f(r)}$ to the representative and applying $R$ restores the old destination data with the desired increments. Execute the groups in parallel. At pairing round $j$ a group of size $a$ has at most $\ceil{a/2^j}$ survivors and participates only if $a>2^j$. Each sweep therefore has activity at most $2^{1-j}$ and $O(\log q)$ layers. This also works when the nonzero groups occupy only part of the array.
+
+For a square matrix of rank $r>0$ with at most two entries per row, move an invertible minor $C$ of side $r$ to the leading position. By rank the matrix is
+\[
+                 \begin{pmatrix}C&E\\ F&FC^{-1}E\end{pmatrix}.
+\]
+Each row of $E$ has at most one nonzero. From $(x,y)$ compute $z=x+C^{-1}Ey$ in the first registers by applying $C$, a broadcast and $C^{-1}$. Set the last registers to zero and compute $Fz$ there with two broadcasts. Apply $C$ to the first registers, obtaining $(Cz,Fz)$. Zero rank uses a mask. Inversion of an invertible word and transposition of any word reverse the layers with the same activity estimates. A constant number of passes therefore covers either orientation and the claimed inverses.
+
+\subsection{Size and depth of a synchronized schedule}
+First assume square factors of sides $q_i$, volume $N$. Within a pass, align the layers by scale on all axes, using identities in empty positions. In each slot, after scalings and permutations, an axis is a direct sum of $U$ blocks and singletons. For a uniformly chosen full coordinate let $X$ count its active axes. It lies in a block $Z_X$ of the tensor product. If $p_i$ is the activity on axis $i$, then $\EE X=\sum_i p_i$ and Corollary~\ref{cor:z} charges at most
+\[
+      O\big(N\Rate_C(d)\EE\sqrt X\big)
+                   \le O\left(N\Rate_C(d)\sqrt{\sum_i p_i}\right).
+\]
+A singleton block can be passed through by wiring. At scale $j$ we have $\sum_i p_i\le c d(11/12)^j$ in constantly many slots. Summing the geometric series gives $O(NB_C(d))$.
+
+The maximum binary dimension in a slot is bounded by the number of axes with a nonempty matching in that slot. Its sum over slots is $O(\sum_i\log q_i)=O(\log N)$ by the individual lengths. This proves the depth bound. A consecutive sequence of coordinate permutations, scales and masks is just one such map, so these operations can be absorbed into the next layer or handled by one final unary layer.
+\page
+
+For completeness, even if every coordinate copy and scalar multiplication is charged, idle wires need no gate. Along each wire postpone an accumulated scale to its next use or to final output. A mask supplies a local zero. A coordinate entering a nontrivial block can be given its own input and output gate there, at cost included in the active volume bound. Thus branching and output uses respect fan-out two.
+
+\subsection{Rectangles, tree paths and extreme shapes}
+Process contractions $p_i\le n_i$ first. Form maximal consecutive batches of factors with product of shrink ratios $n_i/p_i$ at most two, admitting any factor larger than two as a batch on its own. Pad each map by zero rows to the input side in its batch. If $V_j$ is the entering volume, the product of two consecutive batch ratios exceeds two. Hence $V_{j+2}\le V_j/2$ and $\sum_j V_j\le4N$. Form expansion batches by the same rule in reverse with zero input padding. Their outgoing volumes sum to at most $4P$. Other coordinates are independent copies throughout. Charge a batch on $d_j$ axes by $O(V_j B_C(d_j))$ using the larger of the two volumes as $V_j$. This gives the claimed total size. Its depth is
+\[
+        O\left(1+\sum_i\log\max(n_i,p_i)\right)
+                    =O(1+\log(NP)).
+\]
+Indeed each nontrivial batch contains a side at least two, and all $1\times1$ scalars can be combined. Batching avoids the potentially exponential product of all the larger sides.
+
+On a tree with $n_i$ directed edges fix one vertex potential to zero. The reduced incidence matrix $C_i$ sending potentials to edge differences is invertible by integration on unique paths. A list of $p_i$ oriented paths is represented by $D_i C_i^{-1}$ where $D_i$ takes endpoint differences. Both matrices have at most two nonzeros per row. Apply the inverses as one square tensor product, then apply the rectangular product of the $D_i$. A forward path represents an interval list. This proves Theorem~\ref{th:boxes}.
+
+\subsection{A correction concerning all line sums}
+The earlier paper \cite{box} suggested that replacing one singleton by an all-ones row on every axis immediately exposes all line sums as outputs with just one sum axis. This misses lines whose other fixed coordinates use a displaced singleton. The following exact reduction preserves the cost scale. On $\{0,\ldots,q-1\}^d$ distinguish symbol $0$. For each subset $S$ fix exactly the coordinates of $S$ to zero in the input slice, leaving all other axes free. On those free axes apply the product with singleton $0$ replaced by a sum. Read outputs with one sum and all other free labels nonzero. A line appears for its unique set of fixed zero coordinates. The combined input volume is $(q+1)^d\le e q^d$ when $q\ge d$. A point belongs to at most $2^d$ slices, so binary copies take linear total work in that volume and depth $O(d)$. This corrects the reduction while leaving the linear-size question open.
+\page
+
+
+\section{A lower bound for every fixed row sparsity}\label{sec:lower}
+This section and the next give a further result about the three-entry question in \cite{box}. We first remove the restriction to two entries for one direction of the problem. In this section we use the batched lower bound in \cite{fft}. All ranks and limits may be taken over an algebraic closure. Put
+\[
+ \rho(A)=\min_{P\ {\rm monomial}}\rank(A-P),\qquad
+ \tau=\sum_{i=1}^d \rho(A_i)/n_i .
+\]
+\begin{theorem}\label{th:lower}
+For fixed $s\ge2$ let the $A_i$ be invertible of sides $n_i$, with at most $s$ nonzeros per row, and put $N=\prod n_i$. Computing $J$ copies of $\bigotimes_i A_i$ requires
+\[
+                  \Omega_s\big(JN\min(\tau,\sqrt\tau)\big)
+\]
+linear gates. This holds with arbitrary fan-out, and even for limits of binary linear feedback circuits with a global additive matrix error of rank at most $\beta_s JN\min(1,\tau)$ for some $\beta_s>0$.
+\end{theorem}
+
+\subsection{Discarding large columns without losing the parameter}
+Fix $A$ of side $n$ and write $\delta=\rho(A)>0$. Normalize an optimal monomial to identity by permuting and scaling columns. A basis of $\delta$ rows of $A-I$ is supported on a column set $H$ of size at most $(s+1)\delta$. Thus every row vanishes off $H$ in $A-I$. Reorder to get
+\[
+                       A=\begin{pmatrix} C&0\\ F&I\end{pmatrix}.
+\]
+Keep a basis of the rows of $F$ and the corresponding identity columns, together with $H$. Write $A'$ for this principal matrix and $q$ for its side, so $q\le2(s+1)\delta$. Conjugating by a diagonal which scales all discarded coordinates by a parameter tending to zero gives $A'\oplus I$.
+
+We claim $\rho(A')\ge\delta/5$. If $A'$ is within rank $r$ of a monomial $P$, consider the identity columns belonging to the retained rows of $F$. At most $2r$ of them differ from $P$, since the difference restricted to these columns has a row basis of size $\le r$ with at most two entries per row. Modify $P$ to fix all such columns. Each repair takes a swap of two images and a scaling, changing at most two columns and preserving all previously fixed columns. The resulting $\diag(P_0,I)$ is within rank $5r$ of $A'$. Restoring the discarded rows and identity columns does not increase the rank of the difference, since the omitted rows of $F$ lie in the retained span. This proves the claim.
+
+In $A'$ call a column heavy if its support exceeds $D=100s(s+1)$. There are $h\le sq/D\le\delta/50$ heavy columns. Let $u$ be the number of rows containing at least two light entries.
+\page
+
+Erase the heavy columns and the $u$ rows. Keeping zero rows and columns in place, the remaining matrix has rank at least $q-h-u$ and every row has at most one entry. A largest independent family of its rows extends to a monomial matrix, so $\rho(A')\le2(h+u)$. Consequently $u\ge \delta/10-h$. Greedily choose among these $u$ rows a set $I$ with disjoint light supports. Each choice removes at most $sD$ candidates. We obtain $k=|I|=\Omega_s(\delta)$.
+
+In each chosen row $i$ use two light columns to make a vector $v_i$ supported on them, with the two contributions to row $i$ equal to $1,-1$. Let $D_0$ retain only the first column from each pair. Thus $A'v_i$ is zero on $I$ and $A'D_0v_i$ restricts to $e_i$ there. Writing $J'$ for the complementary rows and $H_0$ for the matrix with columns $(A'v_i)_{J'}$, we have
+\[
+           B=(A'D_0(A')^{-1})_{I,J'},\qquad BH_0=I_k .
+\]
+Every column of $H_0$ has at most $2D$ entries and every row at most $s$, by disjointness. This is the needed sparse right inverse. The construction extends by zeros across the discarded coordinates.
+
+\subsection{How the witness transfers to a circuit}
+We include the transfer argument of \cite{box}, building on \cite{tensor}, to specify the stronger model. A size-$g$ feedback circuit is a uniquely solvable system of $g$ state equations, each giving one state as a linear combination of at most two states or inputs. Each output reads one variable up to scale, or zero. Add a matrix of rank $\le b$ to its transfer and take Zariski closure, writing $(g,b)$ for these budgets. Restriction and monomial maps preserve budgets. Composition adds both budgets by telescoping the two matrix errors and by continuity.
+
+For an invertible target, inversion changes $(g,b)$ to at most $(g+b,2b)$. First, exact invertible readouts identify distinct variables. Substitute them, leaving $g$ equations in $g$ unknowns. The homogeneous system is nonsingular by invertibility and uniqueness. A nonzero determinant term matches each equation to a variable. Solving for the matched variable leaves at most two terms. For a transfer within rank $b$ of an invertible matrix, its corank is at most $b$. Add a matching on the complementary rows and columns of a maximum invertible minor, costing at most $b$ states, to make the transfer invertible. The complementary Schur block was zero, so the matching suffices. The repaired matrix and then its inverse have rank error at most $2b$. Inversion is regular on the invertible locus, so this extends to limits.
+
+For $Q(t)$ scaling $I$ by $t^{-1}$ and its complement by $t$, the specialization
+\[
+ Q(t) A'(I+t^2D_0)(A')^{-1} Q(t)^{-1}
+      \ \longrightarrow\ \begin{pmatrix}I&B\\0&I\end{pmatrix}
+\]
+retains precisely the desired off-diagonal block. Tensor each position across axes before specializing. This uses the full transform and inverse once each.
+\page
+
+Pad $H_0$ with zero columns to a square matrix and split it into $O_s(1)$ weighted partial permutations by greedy edge coloring, since both degrees are bounded. Each partial permutation is a limit of monomials $P$. Conjugating the specialized shear by $\diag(I,P^{-1})$ replaces $B$ by $BP$. Specialize after taking this product. Multiplying the shears adds their upper-right blocks. The result has $k$ disjoint additions and acts identically elsewhere. Pad shorter lists with trivial positions. Monomial factors can simply take the identity by setting $D_0=0$ after normalization. Therefore a simultaneous extraction starting at $(g,b)$ costs $(O_s(g+b),O_s(b))$.
+
+\labeltext{Batched binary input.}
+The lower bound of \cite{fft} for a batch of identical finite Fourier matrices of order $M$ in dimension $h$ is $c h\sqrt{\log M}$ states, allowing rank error $\beta h$ in this closure model, for absolute $c,\beta>0$. As in \cite{box}, this implies the corresponding $c' h\sqrt v$ bound for a batch of $Z_v$. Here is the reduction. Write the constant order-$l$ Fourier matrix, $l=3$ outside characteristic three and $l=4$ otherwise, as a bounded word of elementary shears and monomials over the algebraic closure. To lower-bound $J_0$ copies of $Z_v$, replicate them $l^v$ times and simulate $J_0 2^v$ copies of the $v$-fold tensor power of that Fourier matrix. At a shear position the latter requires
+\[
+                 J_0 2^v\binom vj(l-2)^{v-j}
+\]
+copies of $Z_j$ for each $0\le j\le v$, divisible by $2^{v-j}$. One $Z_v$ supplies $2^{v-j}$ copies of $Z_j$ by diagonally scaling unused additions to zero in a limit. The required total number of $Z_v$ copies is exactly $J_0 l^v$ by the binomial theorem. A constant number of positions multiplies both budgets by a constant, proving the stated implication.
+
+\labeltext{Counting the retained dimension.}
+A random coordinate in the extracted product belongs to a block $Z_X$, where $X$ is a sum of independent indicators of means $2k_i/n_i$. Thus $\lambda=\EE X\ge c_s\tau$ and $\operatorname{Var}X\le\lambda$. If $\lambda\ge8$, at least half the dimension has $X\ge v=\floor{\lambda/2}$ by Chebyshev. Otherwise take $v=1$, retaining a fraction at least $1-e^{-\lambda}$. In each retained block erase excess additions as above. The resulting batch has dimension $h'\ge c'_s JN\min(1,\tau)$ and $h'\sqrt v\ge c''_s JN\min(\tau,\sqrt\tau)$. The binary lower bound applies for sufficiently small $\beta_s$ and the additive $O_s(b)$ can be absorbed by decreasing it once more. This proves Theorem~\ref{th:lower}. The case $\tau=0$ is vacuous.
+
+\labeltext{What the rank parameter detects.}
+Suppose each factor has at most $s$ nonzeros per column as well and has at least $\eta n_i$ rows with two or more entries. For every monomial $P$, all these rows of $A_i-P$ are nonzero. A column basis covers their union of row indices, and each column covers at most $s+1$ of them. Hence $\rho(A_i)\ge\eta n_i/(s+1)$, which gives the full $\Omega_{s,\eta}(JN\sqrt d)$ scale. Dropping the column hypothesis would invalidate this short argument. A single exceptional column can alter almost all rows while changing the matrix by rank one.
+\page
+
+\section{Three entries, expansion and a sharp exponent}\label{sec:expander}
+For three entries per row the general upper problem is open in this work. We give a family in which the support is a cubic bipartite expander without four-cycles and the logarithmic exponent is nevertheless determined. Each example is defined simultaneously over every field.
+
+\begin{theorem}\label{th:example}
+There is a family of invertible matrices of unbounded side, with entries $0,1,-1$, with exactly three nonzeros per row and column, whose bipartite supports have girth at least six and edge expansion bounded below by an absolute positive constant. For an arbitrary choice of $d$ members with product side $N$, the tensor product and its inverse admit circuits of size $O(NB_C(d))$ and depth $O(d)$ over every field, with both fan bounds two. They require $\Omega(N\sqrt d)$ linear gates even allowing arbitrary fan-out.
+\end{theorem}
+\begin{proof}
+A cell has nine labels forming the group $G=\F_3^2$. Choose one nonzero vector from each of its four lines and let $S_1,\ldots,S_4$ be translation by these vectors. Set $B_i=I-S_i$. Then
+\[
+                          B_4 B_3 B_2 B_1=0 .
+\]
+Indeed over $\mathbb C$ each character is trivial on at least one of the four lines. The product has integer entries, so this identity holds in every field. Take $b$ cells and use these matrices blockwise on all cells. For any permutation matrix $P$ on the $9b$ labels put
+\[
+ \begin{pmatrix}y_1\\y_2\\y_3\\y_4\end{pmatrix}
+ =
+ \begin{pmatrix}
+ B_1&I&0&0\\
+ 0&B_2&I&0\\
+ 0&0&B_3&I\\
+ P&0&0&B_4
+ \end{pmatrix}
+ \begin{pmatrix}x_1\\x_2\\x_3\\x_4\end{pmatrix}.
+\]
+Starting with the $y_i$, execute $y_i\gets y_i-B_i y_{i-1}$ for $i=2,3,4$ in that order. The final fourth register is $Px_1$ by the product identity. Undo the first two updates on registers three and two, apply $P^{-1}$ to the fourth register and recover $x_2,x_3,x_4$ successively from the first three equations. Each update is two matching layers. Thus the map and its inverse have constant-length matching words. Synchronizing these words gives the claimed upper bounds by Corollary~\ref{cor:z}.
+
+Every row has two neighbors in its own column layer and one in the next, cyclically. Two rows in one layer share at most one column because translation has order three and the outgoing matching is injective. Rows in distinct layers share at most one column by the layer pattern. Columns also have degree three. Finally any monomial differs from the matrix in every row, with at most four entries in each column of the difference. A column basis must cover all rows, so $\rho\ge n/4$ on side $n$. Use Theorem~\ref{th:lower} and its inversion rule for the lower bounds.
+\page
+
+\subsection*{Expansion of the support}
+It remains to choose $P$. Regard each cell as a group of $72$ row and column vertices, nine on each side of each of four layers. Internally the incidence edges of $B_i$ connect each triple along a line, and the three identity matchings identify corresponding labels between consecutive layers for the purpose of connectivity. At least two of the directions generate $G$. Each cell therefore induces a connected graph even after deleting all $P$ edges.
+
+Choose nine independent uniform permutations of the $b$ cells. For the $j$th label, use the $j$th permutation to send a fourth-layer row to the first-layer column with that label in the destination cell. This specifies a permutation matching $P$. For a fixed set of $a\le b/2$ cells, the probability that at least $8a$ of its $9a$ outgoing edges stay in the set is at most
+\[
+                      \binom{9a}{a}(a/b)^{8a}.
+\]
+Within a permutation the sampling is without replacement, so each specified set of $r$ images stays inside with probability at most $(a/b)^r$. The union bound over all such sets of cells and sizes is at most
+\[
+        \sum_{a=1}^{\floor{b/2}}
+             \big(9e^2(a/b)^7\big)^a=o(1).
+\]
+Each fixed summand tends to zero and the terms are dominated by a geometric series since $9e^2/2^7<1$. Choose successful permutations. Every set of at most half the cells has at least its cardinality in outgoing edges.
+
+For any set $U$ of at most half the vertices let $f$ be the number of whole cells included and $s$ the number of partially included cells. Write $\partial U$ for the edges crossing the cut. Connectivity gives $|\partial U|\ge s$. Since $f\le b/2$, outgoing edges of whole cells give $|\partial U|\ge f-9s$. Thus
+\[
+                 |U|\le72(f+s)\le792|\partial U|.
+\]
+This proves the promised expansion and completes the proof.
+\end{proof}
+
+\labeltext{Why this example is informative.}
+For any ordering of the rows and columns, the cut placing the first half of each on one side crosses linearly many edges. One off-diagonal block has linearly many nonzeros. A greedy induced matching has linear size since both degrees are at most three. Restricting to its endpoints produces a nonsingular diagonal minor up to permutation. Hence these examples have linear cut rank in every ordering. The short word comes from cancellation of the four differences. An argument requiring small cut ranks would miss them.
+
+\noindent The depth $O(d)$ is also optimal for the forward product, whose rows have $3^d$ nonzeros. No conclusion about general three-sparse factors follows from these examples alone.
+\page
+
+
+\section{Reproducibility and boundaries}\label{sec:end}
+The accompanying Python scripts use exact arithmetic and require only the standard library. The recorded outputs are in \texttt{checks.txt}. The cases were chosen to test algebra and possible failures of indexing, including places where field characteristic and address radix differ.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Checks performed\\
+\midrule
+\texttt{check\_clocks.py} & Shared expressions built from elementary symmetric functions in five variables. Over $\F_{13}$ and $\F_{16}$, compares formal polynomial coefficients on 22,398 power columns and 148,450 commutator columns, omitting passive identity factors.\\
+\texttt{check\_repair.py} & Tests the predictor on 95,546 frequency, shift and window combinations, including 49,170 in-window cases. Seven repair setups give 5,395 frequency and basis-vector pairs, of which 782 require a nonzero correction.\\
+\texttt{check\_arms.py} & Tests the common chart, alternating arm identity, radial support, spectral support and six-index tag identities in small fields. Alphabet sizes are reduced to test the identities.\\
+\texttt{check\_route.py} & Executes both translated projections, isolation by two-element masks, the middle queries, the reverse assembly and the correction in the partial spectrum. Compares 81 complete basis columns with the target over $\F_4$ and $\F_7$. Imports \texttt{check\_arms.py}.\\
+\texttt{check\_sparse.py} & Tests 36,005 invertible cases in exhaustive families and 300 further examples. Verifies matching constraints, Schur sparsity, rank and both directions of the factorization.\\
+\texttt{check\_cubic.py} & Tests integer two-sided inversion on every basis input for sides $36,72,180,288,432$. Checks degrees, absence of four-cycles, cell connectivity and every cut of the contracted cell graph.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The scripts test small identities. They do not instantiate the large asymptotic recursion, certify the number-theoretic input or check the lower-bound theorem. In particular the reduced alphabets in the tests need not attain the small density used for packing. The estimates rely on the proofs above.
+
+\subsection{Remaining questions}
+The excess factor $\Rate_C(t)$ grows faster than any fixed power of $\log t$. Reaching such a power over all fields, let alone a constant, requires a further idea. The current recursion incurs a power of $\log k$ at each of order $\log\log k$ levels. A smaller constant in the alphabet alone does not change that product.
+
+Our circuits may choose shifts, isolating subsets, prime lists, factorizations and per-frequency tables nonuniformly. The theorem bounds exact algebraic circuit resources. No bound of this order is asserted for bit complexity, uniform construction time or numerical stability. The three-entry construction uses a vanishing product of four differences. Is there a comparably short scheme for arbitrary invertible three-entry matrices, or even all cubic bipartite supports?
+\page
+
+\phantomsection
+\section*{References and attribution}
+\addcontentsline{toc}{section}{References and attribution}
+\noindent The source links below identify the mathematical inputs and comparison points. The sections on packing and interpolation deliberately follow the arguments of \cite{fft} so that size and depth can be checked together. The simultaneous root registers, directed support filter, direct repair schedule, depth accounting, sibling elimination and the sparse-matrix arguments are the contributions proposed here. We have not established priority by an exhaustive search.
+
+\begingroup\small
+\renewcommand{\refname}{\vspace{-15pt}}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{5pt}
+\bibitem{fft} OpenAI.
+\emph{The logarithmic exponent of finite Fourier transforms}. 24 November 2026, revision \texttt{3344da59991e}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{Manuscript}.
+Source sections on
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/intro.tex}{robust lower bounds},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/repair.tex}{prediction and correction},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/kernel.tex}{prime powers},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/layers.tex}{synchronization},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/packing.tex}{multiplication and deformation}, and
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/grids.tex}{geometric grids}.
+
+\bibitem{silva} Javier Silva Ortiz.
+\emph{An explicit rate for the logarithmic exponent of the Walsh--Hadamard transform}. Version 2, 2026.
+\href{https://doi.org/10.5281/zenodo.24575298}{Paper DOI}.
+\href{https://github.com/jsilvao/walsh-hadamard-explicit-rate}{Source and Lean development}, in particular \texttt{FTPaper.Claim2.walsh\_claim2}.
+
+\bibitem{kartal} Halit Ziya Kartal.
+Exact DFT submission, \texttt{halitziyakartal-halitziyav9-prelogception2},
+\href{https://github.com/bigospeedrun/verifier/tree/d618465480b544b68a06073c71b26d2d83210803/submissions/dft/halitziyakartal-halitziyav9-prelogception2/Submission}{Big O Speedrun verifier, revision \texttt{d618465480b5}}.
+See \href{https://github.com/bigospeedrun/verifier/blob/d618465480b544b68a06073c71b26d2d83210803/submissions/dft/halitziyakartal-halitziyav9-prelogception2/Submission/BareRadial.lean}{\texttt{BareRadial.lean}},
+\href{https://github.com/bigospeedrun/verifier/blob/d618465480b544b68a06073c71b26d2d83210803/submissions/dft/halitziyakartal-halitziyav9-prelogception2/Submission/WeightedAdjacencyClosed.lean}{\texttt{WeightedAdjacencyClosed.lean}},
+\href{https://github.com/bigospeedrun/verifier/blob/d618465480b544b68a06073c71b26d2d83210803/submissions/dft/halitziyakartal-halitziyav9-prelogception2/Submission/BareChoosePaid.lean}{\texttt{BareChoosePaid.lean}} and
+\href{https://github.com/bigospeedrun/verifier/blob/d618465480b544b68a06073c71b26d2d83210803/submissions/dft/halitziyakartal-halitziyav9-prelogception2/Submission/Q64Install.lean}{\texttt{Q64Install.lean}}, especially \texttt{Pro9.B10.Q64.fiveHalf}. We inspected the sources without rebuilding this project.
+
+\bibitem{board} Big O Speedrun. \href{https://bigospeedrun.com/exact-dft}{\emph{Exact Fourier Transform}}. Problem specification and results, consulted 14 December 2026. The displayed ranking uses a different rate scale from the stronger estimates in the source.
+
+\bibitem{davenport} Harold Davenport.
+\emph{Multiplicative Number Theory}. Third edition, revised by H.\ L.\ Montgomery. Springer, 2000. Prime number theorem and Bombieri--Vinogradov theorem.
+
+\bibitem{box} OpenAI ChatGPT. \emph{Fast box sums on grids of arbitrary shape}. Companion manuscript, 14 December 2026. See the binary transform comparison, the transfer of lower bounds via sparse right inverses and the question on three nonzeros. All uses needed here are restated.
+
+\bibitem{tensor} ProveIt research collection.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7c18b99a3bc69fe8c3132143e0ee927d9954f2a/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/ProveIt_Asymptotic_Complexity_2026-12-01/tensor_transform_classification/paper.tex}{\emph{Universal square-root complexity of tensor transforms}}. 1 December 2026. Antecedents for the two-use degeneration and aggregation of tensor blocks in Section~\ref{sec:lower}.
+
+\bibitem{tomar} Tejasvi Singh Tomar.
+\emph{Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth}. \href{https://arxiv.org/abs/2612.00720v5}{arXiv:2612.00720v5}, 10 December 2026. Related results on tensor powers and depth. No conditional lower bound from this source is used here.
+\end{thebibliography}
+\endgroup
+\end{document}
+

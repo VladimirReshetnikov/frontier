@@ -1,0 +1,137 @@
+\section{Exact finite contracts in the existing PRA formats}
+\label{sec:interfaces}
+
+\subsection{A minimal retained-budget contract}
+
+At the selected arguments of Section~\ref{sec:scope}, let
+\[
+ A_0=\varphi(q_0)c,\quad Z=DuFG,\quad U=(A_0L_n^4)Z,
+ \quad I=\tau d_R(A_0L_n^3L_d)Z,
+\]
+where $\tau$ counts translates and $d_R$ is the source dimension. Put $E_0=2N^2b$ and $C=(E_0+1)(v\monus r)\ell$. The following is a full natural-number contract sufficient for the ten-unit target:
+\begin{align}
+1&\le r\le v,\qquad 1\le N,\quad5\le b,\label{eq:contract-a}\\
+E_0v&\le(E_0+1)r,\label{eq:contract-b}\\
+\tau d_RL_d&\le3vL_n,\label{eq:contract-c}\\
+10(e_u+e_l)&\le rU,\label{eq:contract-d}\\
+2\ell&\le U,\label{eq:contract-e}\\
+vH+rT&\le rH+rW+rU+2I+C+v(\ell+U)+e_u+e_l.\label{eq:contract-f}
+\end{align}
+Each line means a derivation in the existing context, with the exact term substitutions above. The translate count gives $I\le3vU$ by \code{EffectiveIndexPayment.index_charge_pay}. The last line is exactly \code{TerminalJoinRows.retainedBudget}. Together they imply $T\le W+10U$ by Theorem~\ref{thm:ten} and the existing completion and rank payments.
+
+To see the equivalence with the height route, set
+\[
+ v_+=rH+rW+rU+2rg_++e_u,\qquad v_-=rT+2rg_-.
+\]
+The upper row is then an identity and the height row is precisely \eqref{eq:contract-f}. Conversely, an upper row and a height row at any common halves imply this retained row. These two directions are already derived in \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJoinRows.lean}{84}{height\_of\_retained and retained\_of\_height}, with the common-halves reduction immediately following.
+
+This is the shortest useful statement-level interface located in the existing code. It avoids an unnecessary covolume name in the final theorem. It is not a new proof method by itself: \eqref{eq:contract-f} carries the difficult mathematical content. Choosing the synthetic halves does not produce a lower-height theorem for those halves.
+
+If only $\ell\le U$ is available, the same interface gives the existing terminal rows and the cofinal bound through the current terminal consumer, but it does not establish the requested scalar-ten statement. The stronger allowance must be carried through a real construction.
+
+\subsection{Spread selection: the two missing schemas}
+
+Let $\rho$ be an actual two-argument PRA term, with its second argument the packed input $x$. Write $\rho_k=\operatorname{inst2}(\rho,k,x)$, and put
+\[
+ K=\left\lfloor\frac{3vL_n}{d_RL_d}\right\rfloor.
+\]
+The rank-sequence schema is
+\begin{equation}
+ \forall k\ \bigl[(k\le K\Rightarrow\rho_k\le v)
+ \ \land\ (k<K\Rightarrow\rho_k\le\rho_{k+1})\bigr].
+ \label{eq:rank-sequence}
+\end{equation}
+The source-compatible spread schema is
+\begin{align}
+\forall k<K,\quad &(E_0+1)\rho_k<E_0v\ \Longrightarrow\notag\\
+&32(E_0+1)v(\rho_k+d_R)\notag\\
+&\hspace{6mm}\le32(E_0+1)v\rho_{k+1}
+ +\{16(E_0+1)(v+\rho_k)+3v\}d_R.
+\label{eq:spread-share}
+\end{align}
+The quantifiers are implemented with universal quantification and guards; only the displayed bounded ranges have content for fixed inputs. These are the exact shapes of \code{rankSequence} and \code{spreadShare}. The latter already implies the weaker step condition
+\begin{align}
+\forall k<K,\quad &(E_0+1)\rho_k<E_0v\ \Longrightarrow\notag\\
+&5v\rho_k+2d_Rv\le5v\rho_{k+1}+2d_R\rho_k.
+\label{eq:spread-decay}
+\end{align}
+See \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSelectionShare.lean}{62}{spreadShare} and its following consumer.
+
+The power-decay condition is
+\[
+ (E_0+1)(5v\monus2d_R)^K\le(5v)^K.
+\]
+This is no longer an independent open analytic input at the selected parameters. The current code proves it from the public source guards, positive dimensions, and $2d_R\le5v$. Its arithmetic logarithm inequality is
+\begin{equation}
+ \{8(E_0+1)\}^{5L_d}3^{6L_n}
+ \le8^{6L_n}3^{5L_d}.
+ \label{eq:log-enough}
+\end{equation}
+The proof works with the actual harmonic-logarithm numerator and denominator, not by substituting an ordinary real logarithm. The rational comparison base is $8/3$. The selected-parameter theorem is \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadWeightLogNear.lean}{139}{near\_log\_enough}, followed by \code{near_decay_enough} and selection consumers.
+
+The rate guard $2d_R\le5v$ itself can be obtained from the first step, $\rho_0=0$, and the positive-dimension guards. The source wisely asks separately for a one-step schema at cutoff one, rather than assuming $1\le K$ before the rate has been proved. Thus a faithful construction must provide the initial step as well as the sequence through $K$.
+
+The resulting selection, at $r=\rho_K$ and $\tau=K$, is
+\[
+ E_0v\le(E_0+1)r,\quad 1\le r\le v,\quad
+ \tau d_RL_d\le3vL_n.
+\]
+These are already the shapes needed by the retained-budget route.
+
+\subsection{Why an arbitrary rank sequence does not solve the problem}
+
+Neither \eqref{eq:rank-sequence} nor \eqref{eq:spread-share} says that $\rho_k$ is the rank of any particular columns. For example, a constant sequence $\rho_k=v$ makes the guarded spread inequality vacuous. This would not supply the source family used by the short, index, and long estimates.
+
+A valid finite producer should give a bounded table of maps $B_j$ for $j<L$, a bounded greedy program, exact rank certificates for its concatenated columns, and identities connecting those columns to the remaining budgets. If the maps have exact rational or algebraic presentations, rank can be decided by bounded minor computations. Approximate complex matrices alone are insufficient: exact rank is discontinuous at singular matrices. A missing separation bound cannot be replaced by higher numerical precision without proof.
+
+\subsection{The short-side formats and the identity they must carry}
+
+The exact-class route computes a Gram determinant of stacked filling rows from an integral filling matrix and a table of selected coordinates. Its \code{classCaps} hypothesis says that every selected column's class-summed squared norm is bounded by the exponential of the intermediate short exponent. The name and point in the resulting cap are literally the constant name at \code{stackedDet}; they must also occur in the lower floor. See \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ShortSideCapClass.lean}{62}{stackedDet and classCaps}.
+
+The native projected route uses \code{chainCaps}, \code{packetBounds}, \code{packetDistances}, exponent readbacks, class and group coefficient bounds, filling-entry bounds, and \code{nativeLoss}. These are an alternative route to the upper cap; they are not extra hypotheses that must be added to the exact-class route. A floor for the stacked determinant cannot be used as a floor for the projected observer without an identification theorem.
+
+The indispensable arithmetic identification is especially simple. For signed numerators $\mathrm{main},\mathrm{remainder},\mathrm{gain},\mathrm{err},b_{\rm num},\mathrm{lossNum}$, require
+\begin{align}
+ \mathrm{main}&\le H,& T-W&\le\mathrm{remainder},\notag\\
+ \mathrm{lossNum}&\le U,&
+ \mathrm{gain}-\mathrm{err}-b_{\rm num}&\le g_+-g_-.
+ \label{eq:column-id}
+\end{align}
+These are signed-pair inequalities in the actual code. If
+\[
+ a=\mathrm{main}-\mathrm{remainder}+\mathrm{lossNum}
+           +2(\mathrm{gain}-\mathrm{err}-b_{\rm num}),
+\]
+then the existing \code{short_budget_of_identification} proves
+\begin{equation}
+ ra\le rH+rW+rU+2rg_++e_u-rT-2rg_-.
+ \label{eq:short-budget}
+\end{equation}
+This is precisely where the geometric column exponent must meet the original near and far prime-remainder terms. It cannot be discharged by an unrelated small-norm estimate. The full definitions and 254 source declarations from 32 relevant PRA modules are included in \code{artifacts/pra_interfaces.json}.
+
+\subsection{The long-side formats}
+
+The named-covolume route asks for a lower and upper exponential bound on the same name, point, and positive denominator $D_c$:
+\begin{align*}
+ \exp\!\left(\frac{vH+2rg_+-9vU-2rg_--e_l}{D_c}\right)
+ &\le \mathrm{vol}(\mathrm{point}),\\
+ \mathrm{vol}(\mathrm{point})
+ &\le\exp\!\left(\frac{rH+rW+rU+2rg_++e_u-rT-2rg_-}{D_c}\right).
+\end{align*}
+The existing consumer gives the nine-unit long row. To use Theorem~\ref{thm:ten} through this route, strengthen the floor accordingly or retain the finer height budget before the nine-unit coarsening.
+
+The alternative completion-ceiling route supplies the height row from a coded monic algebra, a common scalar, finite place certificates, root-product bounds, logarithm budgets, and precision payments. The named hypotheses are:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}p{.30\textwidth}X@{}}
+\toprule
+Hypothesis & Arithmetic content\\\midrule
+\code{scalarFullRank} & The embedded multiplication matrix of the scalar has rank equal to its degree.\\
+\code{denominatorCoverage} & The denominator of its norm power is below the finite prime cutoff.\\
+\code{primeCertificates} & At every prime below that cutoff, two integral inverse certificates, a local profile, positive ramification data, and a signed local bound are checked.\\
+\code{finiteCapsPositive} & The numerator and denominator products of the finite caps are positive.\\
+\code{archimedeanRootCap} & The computed root-product bounds supply an archimedean cap for the same multiplication matrix.\\
+\code{finitePlaceBudget} & The finite cap product's logarithm is paid by the height difference and the explicit errors.\\
+Three precision payments & Ceiling, logarithm reading, and final error are paid at the chosen precisions.\\\bottomrule
+\end{tabularx}
+\end{center}
+There are also three positivity guards. These statements occur in \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalJoinCeiling.lean}{84}{the ceiling definitions} and \code{long_height_budget_of_ceiling}. The terms are arbitrary until a producer identifies them with the selected completion. In Section~\ref{sec:single-query}, the universal root and logarithm premises are replaced at a particular consumer by finite queries, without pretending to prove the old universal schemas from one sample.

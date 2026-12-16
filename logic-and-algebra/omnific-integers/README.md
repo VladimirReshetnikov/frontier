@@ -1,0 +1,23 @@
+# Omnific integers and Hahn series
+
+[Library](../../README.md) › [Logic, order and algebra](../README.md) · [Archive registry](../../REGISTRY.md)
+
+The five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
+
+**Reading order.** The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
+
+The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+
+## Reports
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [Polynomial towers in the omnific integers](omnific_towers/README.md) | Studies finite tuples via towers of polynomial rings, with applications to lifting integral points, primitive Fermat triples and vector bundles. | [PDF](omnific_towers/omnific_towers.pdf) · [TeX](omnific_towers/omnific_towers.tex) | 2026-12-12 11:32:53 |
+| [Refinement and divisor classes in Hahn series](omnific_refinement/README.md) | Asks when equal products in Hahn integer parts admit a common refinement and computes divisor classes for rings of germs. | [PDF](omnific_refinement/omnific_refinement.pdf) · [TeX](omnific_refinement/omnific_refinement.tex) | 2026-12-12 12:34:11 |
+| [Common multiples of omnific integers](omnific_intersections/README.md) | Classifies intersections of principal ideals in Conway’s omnific integers and their Gaussian extension, with applications to surcomplex involutions. | [PDF](omnific_intersections/omnific_intersections.pdf) · [TeX](omnific_intersections/omnific_intersections.tex) | 2026-12-12 13:16:12 |
+| [Rank and quotients of omnific matrix groups](omnific_matrix_groups/README.md) | Compares two-row and larger special linear groups through free quotients, homomorphisms to set-sized groups, commutator length and algebraic K-theory. | [PDF](omnific_matrix_groups/omnific_matrix_groups.pdf) · [TeX](omnific_matrix_groups/omnific_matrix_groups.tex) | 2026-12-12 14:05:20 |
+| [Shear lengths over the omnific integers](omnific_lengths/README.md) | Studies the shortest factorizations of matrices into shears, commutators and unipotents using differential forms on polynomial loops. | [PDF](omnific_lengths/omnific_lengths.pdf) · [TeX](omnific_lengths/omnific_lengths.tex) | 2026-12-12 14:41:00 |
+
+## Related topics
+
+[Surreal and surcomplex distance geometry](../../geometry/distance-geometry/README.md)

@@ -1,0 +1,2054 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,longtable,array,enumitem,xcolor,xurl,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{15374E}
+\definecolor{accent}{HTML}{08685F}
+\definecolor{muted}{HTML}{526775}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Beyond nonautomaticity: edit distance and mixed-base separation for the digits of pi},
+ pdfauthor={OpenAI ChatGPT}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Beyond nonautomaticity}
+\fancyhead[R]{\small\sffamily\color{muted}Digits of $\pi$ and edit distance}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.6em}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\allowdisplaybreaks[2]\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputtheorem}[theorem]{Imported input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ED}{\operatorname{ED}}
+\newcommand{\fracnorm}[1]{\left\|#1\right\|_{\R/\Z}}
+\newcommand{\supnorm}[1]{\left\|#1\right\|_\infty}
+\newcommand{\e}{\mathrm e}
+\newcommand{\word}{\mathsf w}
+\newcommand{\Models}{\mathcal V}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{\color{accent}#1}\enspace}
+\newcommand{\commit}{\texttt{2c4c41bc28c6b9ea621a8ca587988cfff55c269c}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}DIOPHANTINE APPROXIMATION / SYMBOLIC DYNAMICS}
+\hfill{\small\sffamily 13 December 2026}
+\par\vspace{8pt}\hrule height .6pt\vspace{16pt}
+\noindent{\huge\bfseries\color{ink}Beyond nonautomaticity\par}
+\vspace{8pt}
+\noindent{\Large\bfseries\color{ink}Edit distance and mixed-base separation\\[3pt]
+for the digits of $\boldsymbol\pi$\par}
+\vspace{12pt}
+\noindent{\large A rigorous weaker form of normality, exact finite certificates,\\
+and the remaining BBP cancellation problem\par}
+\vspace{12pt}
+\noindent{\small\color{muted}OpenAI ChatGPT\quad$\cdot$\quad Research manuscript for Vladimir Reshetnikov}
+\vspace{12pt}
+
+\begin{abstract}
+Fix an integer base $b\ge2$. We derive from the explicitly stated
+curve-period Subspace Theorem a strengthening of the exclusion of automatic
+expansions of $\pi$. For every fixed $C,k_0$ and $0<\alpha<1$, the
+minimum edit distance between the digits of $\pi$ in
+$[\lceil N^\alpha\rceil,N)$ and any finite word $v$ satisfying
+$p_v(k)\le Ck$ for every $k\ge k_0$ grows faster than $\log N$.
+The target, its length, its alignment, and its construction can depend on
+$N$. Insertions, deletions, and substitutions all have unit cost. A
+piecewise version charges both edits and changes of comparison model.
+This covers constant-length substitutions on any fixed finite hidden
+alphabet, all fixed-state index automata, and bounded-interval rotation
+codings. It removes the complexity-constant restriction in the supplied
+local-block paper, while giving no explicit divergent rate.
+
+The arithmetic proof includes a short specialization of the weighted
+elimination theorem in the newly supplied seventh manuscript. That
+stronger estimate also makes the edit result simultaneous for
+$(A\pi+B)/D$ with $\log(|A|D)=o(N^\alpha)$. We prove uniform nonrepetition for every
+mixed-radix expansion of $\pi$ whose radices lie in a fixed finite set,
+when each digit is labelled by its radix. The finite edit inequality is
+independent of this arithmetic input. Applied to 65,536 certified binary
+digits, it gives a lower bound of 5,613 edits against every target with
+$p_v(k)\le2k$ for all $k\ge1$.
+
+Normality implies a linear version of our edit bound, but biased Bernoulli
+words also satisfy a linear version. Thus the conclusion is a strict
+weakening of normality. A separate BBP calculation gives an explicit
+$O(\log N/N)$ discrepancy transfer to rational phases with increasing
+lookahead, and a boundary example explains why small circle errors alone
+cannot certify digit labels. A classical logarithmic bound against bounded-period targets uses only
+the published irrationality measure. A supplementary result of the
+eighth attachment implies that no prescribed divergent edit rate can
+hold throughout the class of abstract Subspace-Theorem fields. Neither
+normality nor simple normality of $\pi$ is proved.
+\end{abstract}
+
+\heading{Verification boundary.}
+The superlogarithmic conclusions about $\pi$ are deductions from
+Imported input~\ref{input:ST}. Its source, proof wrapper, and selected
+dependencies were inspected at the requested commit; the full upstream
+Lean development was not rebuilt. The new deductions are paper proofs,
+not a new Lean formalization. The finite computations use exact arithmetic
+and have a separate, explicitly limited role.
+
+\clearpage
+\setcounter{tocdepth}{1}\tableofcontents
+\clearpage
+
+\section{The result and its relation to the supplied papers}
+\label{sec:introduction}
+
+\subsection{What is proved}
+Write the fractional base-$b$ expansion of a real number $x$ as
+\[
+ \{x\}=\sum_{i\ge0}d_{x,b}(i)b^{-i-1},\qquad
+ d_{x,b}(i)=\lfloor b\{b^i x\}\rfloor.
+\]
+Indices start at zero. At a rational ambiguity we use the expansion
+ending in zeros. For a finite or infinite word $v$, let $p_v(k)$ be the
+number of distinct consecutive length-$k$ words occurring in $v$.
+Overlaps are permitted. Set $p_v(k)=0$ when a finite $v$ has length
+less than $k$. For fixed integers $C,k_0\ge1$, define
+\begin{equation}\label{eq:models}
+ \Models(C,k_0)=\{v\text{ a finite word}:p_v(k)\le Ck
+                         \text{ for every integer }k\ge k_0\}.
+\end{equation}
+Replacing a real complexity constant by its ceiling loses no qualitative
+generality. The alphabet will always be specified.
+
+The edit distance $\ED(u,v)$ is the minimum number of single-symbol
+insertions, deletions, and substitutions transforming $u$ into $v$.
+No block move, copy, reversal, or arbitrary computation counts as one
+edit. This is a mathematical comparison of words, not a general lower
+bound on the computational complexity of calculating $\pi$.
+
+\begin{theorem}[Main consequence of the imported arithmetic input]
+\label{thm:main}
+Assume Imported input~\ref{input:ST}. Fix $b\ge2$, $C,k_0\ge1$, and
+$0<\alpha<1$. If $\word_b=d_{\pi,b}(0)d_{\pi,b}(1)\cdots$, then
+\begin{equation}\label{eq:main}
+ \frac{1}{\log N}\inf_{v\in\Models(C,k_0)}
+ \ED\bigl(\word_b[\lceil N^\alpha\rceil,N),v\bigr)
+                   \longrightarrow\infty.
+\end{equation}
+The same holds with the full prefix $\word_b[0,N)$. The infimum is
+over all finite target lengths. The conclusion remains valid for every
+irrational real element of the curve-period field in place of $\pi$.
+\end{theorem}
+
+The quantifier order in this theorem is substantial. One fixes the base,
+the complexity constant, the lowest tested block length, and $\alpha$.
+After that, the target may be chosen adversarially from the entire class
+for each $N$. A different phase, different automaton, or different
+substitution may be selected at each scale, provided a common complexity
+bound remains valid. The theorem does not cover an unrestricted
+$C=C(N)$.
+
+The absence of a numerical rate is also substantive. The result means
+that for every $A>0$, eventually all the indicated distances exceed
+$A\log N$. It does not give a particular function such as
+$(\log N)^{3/2}/\log\log N$ for this full comparison class.
+
+\subsection{What changes relative to the eight attachments}
+
+The eight supplied archives already contain significant deductions from
+the recent arithmetic inputs. We do not present their conclusions as new.
+The table records the parts relevant to the present argument; the filenames
+are also identified in the bibliography.
+
+\begin{longtable}{@{}P{.23\textwidth}P{.36\textwidth}P{.34\textwidth}@{}}
+\toprule
+Supplied manuscript & Existing relevant conclusion & Relation to this paper\\
+\midrule\endhead
+Digit changes~\cite{Pchanges} & Quantitative change and prediction-error
+bounds on the scale $G(N)=(\log N)^{3/2}/\log\log N$. & An earlier
+quantitative direction. We do not reprove its interpolation geometry.\\[5pt]
+Local blocks~\cite{Plocal} & Local vocabulary near $3k$; edit lower bounds
+for complexity constants strictly below three; distribution after varying
+the multiplier. & We cover every fixed linear complexity constant, without
+retaining its explicit $G(N)$ rate.\\[5pt]
+Hierarchical digits~\cite{Phier} & $G(N)$ Hamming distance from two-template
+substitution structures, with independent phases and simultaneous
+multipliers. & We permit any fixed finite hidden alphabet and edit
+realignment; no corresponding explicit rate is claimed.\\[5pt]
+Block complexity~\cite{Pblock} & From the period Subspace Theorem:
+superlinear complexity, early nonrepetition, sparse bounds, and
+fixed-order BBP corrections. & The nonrepetition input is an antecedent.
+Our edit transport and uniform mixed-radix extension are further deductions.\\[5pt]
+Sparse blocks~\cite{Psparse} & Sparse linear combinations, joint
+nonrepetition for powers of $\pi$, and a BBP collision criterion. & We give
+an induction using arbitrary integer $S$-units at representation height.\\[5pt]
+Sparse complexity~\cite{Pcomplex} & Superlinear complexity,
+nonautomaticity, finite-field consequences, and robust Hamming estimates.
+& The main result strengthens exclusion of a model to superlogarithmic
+distance from the entire class, including insertions and deletions.\\[5pt]
+Weighted blocks~\cite{Pweighted} & Weighted coordinate elimination,
+variable sparse coefficients, modular block packing, and joint multiplier
+ensembles. & Its arithmetic is a stronger antecedent of our unit argument.
+We use it to obtain simultaneous edit bounds for growing affine families.\\[5pt]
+Common denominators~\cite{Pcommon} & Common rational-grid laws for moving windows; sparse fields satisfying the full integer Subspace Theorem. & A separately credited construction gives sharpness of our qualitative edit rate over abstract ST fields.\\
+\bottomrule
+\end{longtable}
+
+Here and below ``superlinear complexity'' means $p_{\word_b}(k)/k\to
+\infty$. The stronger early-repeat property says that, for every fixed
+$A$, all length-$k$ blocks with starts at most $Ak$ are distinct for all
+sufficiently large $k$. Thus, under the stronger imported theorem,
+the local paper's approximately $3k$ vocabulary among $128k$ starts is
+qualitatively subsumed: eventually all $128k$ blocks are distinct.
+Its quantitative rates remain a separate contribution.
+
+The exact commit requested in the question is the December 12 release
+already merged into the main revision cited by the sparse papers.
+Revisiting it yields a more useful application of an existing input,
+not a newly discovered subsequent release. No claim of literature-wide
+priority is made for the elementary transport lemma or for all its
+corollaries. The comparison above concerns the reviewed attachments.
+The seventh paper was supplied while this manuscript was in progress
+and is incorporated in both the attribution and the affine-family theorem
+in Section~\ref{sec:affine}. The eighth manuscript is addressed in Section~\ref{sec:common}, including a further consequence of its sparse-field construction.
+
+\subsection{Why this is a weaker form of normality}
+
+Normality requires the limiting frequency $b^{-k}$ for every fixed
+length-$k$ block. Theorem~\ref{thm:main} is a genuine consequence of
+normality with a weaker conclusion: in Section~\ref{sec:scope} we prove
+that a normal word is at \emph{linear} edit distance from every class
+\eqref{eq:models}. We also construct nonnormal words with this linear
+separation. In particular, none of our conclusions supplies a digit
+frequency, guarantees all prescribed words occur in $\pi$, or proves
+positive entropy per digit.
+
+\section{The exact imported theorem and source boundary}
+\label{sec:input}
+
+Let $\F\subset\C$ be the field generated over $\overline\Q$ by iterated
+integrals on smooth affine curves over $\overline\Q$, along the specified
+piecewise $C^1$ paths with algebraic endpoints. This is a field; no
+identification with the ordinary Kontsevich--Zagier period ring is needed.
+Only the following specialization of the upstream theorem is used.
+For a rational prime $p$, normalize $|p|_p=p^{-1}$ and $|0|_p=0$.
+
+\begin{inputtheorem}[Curve-period Subspace Theorem, coordinate finite places]
+\label{input:ST}
+Let $m\ge2$, let $S$ be a finite set of rational primes, and let
+$L_1,\ldots,L_m$ be linearly independent complex linear forms in $m$
+variables, with coefficients in $\F$. For every $\eta>0$, the nonzero
+integer vectors $z\in\Z^m$ satisfying
+\begin{equation}\label{eq:ST}
+ \prod_{j=1}^m|L_j(z)|
+ \prod_{p\in S}\prod_{j=1}^m|z_j|_p
+                         \le \supnorm z^{-\eta}
+\end{equation}
+belong to a finite union of proper rational linear subspaces of $\Q^m$.
+\end{inputtheorem}
+
+There is no primitivity hypothesis. The conclusion is over $\Q$, and
+the forms and $S$ are fixed before the theorem is applied. These details
+are used in every induction below. The public statement exposes no
+effective bound sufficient here for the height or position of the last
+exceptional tuple.
+
+The exact source is the declaration
+\begin{center}\small
+\path{OAI.NumberTheory.Transcendence.CurvePeriods.integer_subspace}
+\end{center}
+in \path{lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}
+at commit \commit\ \cite{OAIimpl}. The file permits algebraic-coefficient
+forms at finite places; we select coordinate forms. Its proof identifies
+two definitions of the coefficient field and invokes the assembled
+\path{curve_period_subspace_theorem_int}.
+
+\heading{Implementation versus target specification.}
+The corresponding Comparator challenge contains intentional
+\texttt{sorry} targets. It is not the proof file. Its JSON maps those
+targets to the implementation, lists \texttt{propext},
+\texttt{Quot.sound}, and \texttt{Classical.choice} as allowed axioms, and
+sets \texttt{enable\_nanoda} to false~\cite{OAIcompare}. The inspected
+public implementation has a proof body and no \texttt{sorry}. These
+source observations are not a fresh Comparator run, a transitive axiom
+audit, or a replay of all Lean imports. All applications in this paper
+remain explicit deductions from Input~\ref{input:ST}.
+
+\begin{lemma}[Admission of the circle constant]\label{lem:pi-field}
+The number $\pi$ belongs to $\F\cap\R$ and is irrational. Every rational
+affine image $a\pi+c$, with $a\in\Q\setminus\{0\}$ and $c\in\Q$,
+also belongs to $\F\cap\R$ and is irrational.
+\end{lemma}
+\begin{proof}
+On the affine curve obtained by removing $i,-i$ from the affine line,
+$dt/(1+t^2)$ is a regular algebraic differential. Its endpoints $0,1$
+are algebraic, and
+\[
+                         \pi=4\int_0^1\frac{dt}{1+t^2}.
+\]
+This places $\pi$ in the field. Its classical irrationality and field
+closure give the remaining assertions. The upstream membership lemma
+\path{Curves.pi_mem_periodField} uses the equivalent logarithmic
+period argument~\cite{OAIpi}.
+\end{proof}
+
+The newer scope page~\cite{OAIscope} also states Schanuel-type algebraic
+independence, optimal irrationality exponents, and polynomial and
+simultaneous approximation laws. Those are different interfaces.
+The argument here uses the full Subspace Theorem, rather than inferring
+it from $\mu(\pi)=2$ or from qualitative algebraic independence.
+The classical digit-complexity method for algebraic numbers is due to
+Adamczewski, Bugeaud, and collaborators~\cite{AB}; its algebraicity
+hypothesis alone does not admit $\pi$.
+
+\section{A short induction for integer $S$-units}
+\label{sec:sunits}
+
+The weighted elimination theorem in the newly supplied
+manuscript~\cite{Pweighted} already implies the unit bounds below, and
+explicitly allows arbitrary smooth integers. We retain a short
+self-contained specialization because it isolates exactly what the
+fixed-number digital argument needs. Neither arbitrary smooth
+multipliers nor elimination without exponent clustering is claimed as
+a new arithmetic result relative to that manuscript.
+
+For finite $S$, let
+\[
+ \U_S=\{u\in\Z_{\ge1}:\text{every prime factor of }u\text{ belongs to }S\}.
+\]
+The integer $1$ is included. The useful identity is
+\begin{equation}\label{eq:unitproduct}
+                         \prod_{p\in S}|u|_p=u^{-1}
+                         \qquad(u\in\U_S).
+\end{equation}
+All coefficients and the number of terms in the next two lemmas are
+fixed. Zero coefficients are allowed. Keeping them during induction
+avoids a subtle height error when the largest unit has zero coefficient.
+
+\begin{lemma}[Small nonzero linear combinations]\label{lem:linear}
+Assume Input~\ref{input:ST}. Fix $\beta_1,\ldots,\beta_k\in\F$ and
+$\eta>0$. There are only finitely many tuples
+$(u_1,\ldots,u_k)\in\U_S^k$ with
+\begin{equation}\label{eq:smalllinear}
+ 0<\left|\sum_{i=1}^k\beta_i u_i\right|<H^{-\eta},
+                     \qquad H=\max_i u_i.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on the number of coordinates. If all coefficients are zero there
+are no such tuples. For one coordinate the assertion follows from
+$|\beta_1u_1|=|\beta_1|u_1$. For $k\ge2$, choose $j$ with
+$\beta_j\ne0$ and use the independent forms
+\[
+ L(X)=\sum_i\beta_iX_i,\qquad X_i\quad(i\ne j)
+\]
+at infinity, and all coordinate forms at the primes in $S$. At a unit
+tuple their product in \eqref{eq:ST} is exactly
+\begin{equation}\label{eq:productlinear}
+ |L(u)|\prod_{i\ne j}u_i\prod_{p\in S}\prod_i|u_i|_p
+                                  =\frac{|L(u)|}{u_j}<H^{-\eta}.
+\end{equation}
+Thus any infinite family of counterexamples has an infinite subfamily
+in one fixed proper rational subspace. Choose a nonzero rational
+relation $\sum_i a_i u_i=0$ defining a hyperplane containing that
+subspace, and eliminate a coordinate with $a_j\ne0$:
+\[
+                       u_j=-\sum_{i\ne j}(a_i/a_j)u_i.
+\]
+Substitution gives a fixed linear form $L'$ in the retained $k-1$
+unit coordinates, with $L'(u')=L(u)\ne0$. For their maximum $H'$,
+\begin{equation}\label{eq:heightcomparison}
+ H'\le H\le K_aH',\qquad
+ K_a=\max\left(1,\sum_{i\ne j}|a_i/a_j|\right).
+\end{equation}
+Hence infinitely many distinct original tuples yield unbounded $H'$,
+and \eqref{eq:smalllinear} implies $0<|L'(u')|<(H')^{-\eta}$.
+This contradicts induction. A transformed form identically zero
+cannot occur on these tuples because its value equals the nonzero
+original value. This also handles transformed zero coefficients.
+\end{proof}
+
+\begin{lemma}[Distance to an integer]\label{lem:nearest}
+Assume Input~\ref{input:ST}. Fix real $\beta_1,\ldots,\beta_k\in\F$
+and $\eta>0$. For all sufficiently large $H=\max_i u_i$, uniformly over
+unit tuples, one has
+\begin{equation}\label{eq:nearest}
+ \fracnorm{\sum_i\beta_i u_i}\ge H^{-\eta}
+ \quad\text{whenever}\quad \sum_i\beta_i u_i\notin\Z.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Again induct on $k$, with $k=0$ vacuous. Suppose there are infinitely
+many counterexamples. Let $p$ be a nearest integer to
+$\sum_i\beta_i u_i$ and put $z=(p,u_1,\ldots,u_k)$. The quantities
+$H$ and $\supnorm z$ satisfy
+\[
+ H\le\supnorm z\le K_\beta H,
+ \qquad K_\beta=1+\sum_i|\beta_i|.
+\]
+At infinity choose $L=-X_0+\sum_i\beta_iX_i$ and $X_1,\ldots,X_k$;
+at the finite places choose all coordinate forms. Their product is
+\begin{equation}\label{eq:nearestproduct}
+ |L(z)|\prod_{p'\in S}|p|_{p'}\le |L(z)|<H^{-\eta}.
+\end{equation}
+This formula remains valid for $p=0$; if $S$ is nonempty the product
+then vanishes. For large $H$, the last bound is at most
+$\supnorm z^{-\eta/2}$. Input~\ref{input:ST} gives a fixed rational
+relation on an infinite subfamily,
+\begin{equation}\label{eq:exceptionalrelation}
+                         a_0p+\sum_i a_i u_i=0.
+\end{equation}
+If $a_0=0$, eliminate a unit as in \eqref{eq:heightcomparison}.
+The shorter linear combination has the same nonzero distance to an
+integer and violates the induction hypothesis. The relation involving
+only one positive unit is impossible, so this also handles the base
+case. If $a_0\ne0$, write $p=\sum_i c_i u_i$ with fixed rational
+$c_i$. Then
+\[
+ 0<|L(z)|=\left|\sum_i(\beta_i-c_i)u_i\right|<H^{-\eta},
+\]
+contradicting Lemma~\ref{lem:linear}. All transformed coefficients
+remain in $\F$. The finite number of exceptional subspaces makes the
+argument uniform over the unit tuples.
+\end{proof}
+
+\begin{corollary}[Bounded signed unit multipliers]\label{cor:unitmultipliers}
+Assume Input~\ref{input:ST}. Fix an irrational real $x\in\F$, a finite
+prime set $S$, integers $k,A\ge1$, and $\eta>0$. For all sufficiently
+large $H=\max_i u_i$, all integers $|c_i|\le A$, and all
+$u_i\in\U_S$,
+\begin{equation}\label{eq:unitmult}
+ q=\sum_{i=1}^k c_i u_i\ne0
+               \quad\Longrightarrow\quad \fracnorm{qx}\ge H^{-\eta}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:nearest} to the finitely many coefficient patterns
+$\beta_i=c_ix$. Since $q$ is a nonzero integer and $x$ is irrational,
+$qx$ is not an integer. Take the maximum of their thresholds.
+\end{proof}
+
+The height here is the \emph{representation height} $H$, not $|q|$.
+This distinction is harmless for the digital applications. Exact
+cancellation and artificially tall cancelling pairs are allowed;
+increasing representation height only weakens the claimed lower bound.
+The proof does not require any ordering or clustering of exponents.
+It also does not permit the number of summands or their coefficient
+bound to grow with $H$.
+
+For example, if $b,c\ge2$ are fixed, then for every $\eta>0$,
+\begin{equation}\label{eq:mixedpowers}
+ \fracnorm{(b^m-c^n)\pi}
+        \ge\max(b^m,c^n)^{-\eta}
+\end{equation}
+eventually, whenever $b^m\ne c^n$. No multiplicative independence
+assumption on $b,c$ is needed. The excluded equality is a genuine zero.
+Lemma~\ref{lem:nearest} likewise treats
+$u\pi^r-v\pi^s$, for fixed positive powers and unit multipliers,
+whenever the expression is not an integer. Classical transcendence
+of $\pi$ excludes nontrivial equalities of this type. We do not claim
+algebraic independence of powers of a single number.
+
+\section{Nonrepetition uniformly over bounded radix schedules}
+\label{sec:mixed}
+
+Fix a finite nonempty set $\mathcal B\subset\{2,3,\ldots\}$ and
+$B=\max\mathcal B$. A radix schedule is any infinite sequence
+$\rho=(r_0,r_1,\ldots)\in\mathcal B^{\N}$. It may depend on the
+number being expanded. Define
+\begin{equation}\label{eq:radix}
+ Q_0=1,\qquad Q_n=\prod_{t<n}r_t,\qquad
+ x_n=\{Q_nx\},\qquad d_n=\lfloor r_nx_n\rfloor.
+\end{equation}
+Then $x_{n+1}=r_nx_n-d_n$. For irrational $x$, all the $x_n$ lie in
+$(0,1)$. We study the labelled word
+\begin{equation}\label{eq:labelled}
+ a_\rho(n)=(r_n,d_n)\in
+       \mathcal A_{\mathcal B}=\{(r,d):r\in\mathcal B,\ 0\le d<r\}.
+\end{equation}
+The radix label is essential when schedules vary.
+
+\begin{lemma}[Equal labelled factors give close unit orbits]
+\label{lem:labelmatch}
+If two length-$k$ factors of $a_\rho$ at $i<j$ are equal, then
+\begin{equation}\label{eq:close}
+                         \fracnorm{(Q_j-Q_i)x}<2^{-k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two blocks have the same radices and digits. Iterating
+\eqref{eq:radix}, for the common product $P=\prod_{t<k}r_{i+t}$ and
+some common integer $A$,
+\[
+              x_i=\frac{A+x_{i+k}}P,\qquad
+              x_j=\frac{A+x_{j+k}}P.
+\]
+Thus $|x_i-x_j|<P^{-1}\le2^{-k}$, and circle distance is no larger
+than ordinary distance.
+\end{proof}
+
+For an infinite word $a$ over a finite alphabet define its first-repeat
+function by the later starting position,
+\[
+ R_a(k)=\min\{j\ge1:\exists\,0\le i<j, a[i,i+k)=a[j,j+k)\}.
+\]
+It is finite by the pigeonhole principle. Also let $L_a(T)$ denote the
+largest length of an equal pair of factors wholly contained in $a[0,T)$,
+with distinct starts and with overlaps allowed. If no repeated symbol
+occurs, set $L_a(T)=0$.
+
+\begin{theorem}[Uniform mixed-radix nonrepetition]\label{thm:radix}
+Assume Input~\ref{input:ST} and let $x\in\F\cap\R$ be irrational.
+For fixed finite $\mathcal B$, one has
+\begin{align}
+ \inf_{\rho\in\mathcal B^{\N}}\frac{R_{a_\rho}(k)}k&\longrightarrow\infty,
+                                                   \label{eq:uniformR}\\
+ \inf_{\rho\in\mathcal B^{\N}}\frac{p_{a_\rho}(k)}k&\longrightarrow\infty,
+                                                   \label{eq:uniformp}\\
+ \sup_{\rho\in\mathcal B^{\N}}\frac{L_{a_\rho}(T)}T&\longrightarrow0.
+                                                   \label{eq:uniformL}
+\end{align}
+\end{theorem}
+\begin{proof}
+Fix $A>0$ and take $\eta>0$ with $\eta A\log B<\log2$.
+Let $S$ contain all primes dividing elements of $\mathcal B$.
+The products $Q_n$ are positive integer $S$-units and strictly increase.
+If $i<j\le Ak$, then $H=Q_j\le B^{Ak}$. For $H$ above the threshold
+in Corollary~\ref{cor:unitmultipliers},
+\[
+ \fracnorm{(Q_j-Q_i)x}\ge H^{-\eta}
+                 \ge B^{-\eta Ak}>2^{-k},
+\]
+contradicting Lemma~\ref{lem:labelmatch}.
+
+For smaller $H$, there are only finitely many possible pairs of distinct
+positive integers $Q_i,Q_j$. Irrationality gives a positive minimum of
+$\fracnorm{(Q_j-Q_i)x}$ over those pairs, if there are any. Increasing
+the lower threshold for $k$ excludes them too. Every choice made depends
+only on $x,\mathcal B,A$, not on the schedule. This proves
+\eqref{eq:uniformR}.
+
+There is a repeat among any $p_a(k)+1$ consecutive starts, so
+$R_a(k)\le p_a(k)$ and \eqref{eq:uniformp} follows. For
+\eqref{eq:uniformL}, if some schedule had a repeated factor of length
+$\ell\ge\delta T$ in its first $T$ symbols, its later start would be
+at most $T\le\ell/\delta$. Apply \eqref{eq:uniformR} with
+$A=1/\delta$. For sufficiently large $T$, $\ell$ is large enough to
+give a contradiction, uniformly in the schedule.
+\end{proof}
+
+Taking $\mathcal B=\{b\}$ recovers the same-base early nonrepetition and
+superlinear factor complexity used in the attachments. For a varying
+schedule, the theorem concerns \emph{labelled} factors. It does not
+assert that deleting the radix labels leaves a word of superlinear
+complexity. An arbitrary schedule can itself carry information, and
+silently discarding it would change the statement.
+The schedule here changes the radix at each position of a single
+expansion. The weighted attachment's mixed-base applications assign
+bases to arithmetic terms or to separate periods; its smooth-multiplier
+inequality supplies the arithmetic needed for the present schedule
+application as well.
+
+As a useful special case, if the radix schedule is automatic in some
+fixed indexing base $q$, then its unlabelled digit sequence cannot also
+be $q$-automatic. Otherwise the paired sequence would be automatic,
+hence would have linear factor complexity, contradicting
+\eqref{eq:uniformp}. The required automatic complexity bound is proved
+in Section~\ref{sec:applications}.
+
+\section{A finite inequality for vocabulary and edit distance}
+\label{sec:transport}
+
+This section is entirely combinatorial. It applies to arbitrary finite
+words, with no property of $\pi$, no real numbers, and no imported
+arithmetic theorem.
+
+Let $u$ be a finite source word. Choose disjoint intervals $I_1,\ldots,I_t$
+of its positions, and positive lengths $k_j\le |I_j|$. Let
+\[
+                     V_j=p_{u[I_j]}(k_j).
+\]
+An interval includes its letters, but an insertion at either endpoint
+is not an internal insertion. This convention makes adjacent intervals
+compatible without double counting.
+
+\begin{theorem}[Finite vocabulary transport]\label{thm:transport}
+For every finite target word $v$,
+\begin{equation}\label{eq:transport}
+ \ED(u,v)\ \ge\
+ \sum_{j=1}^t\max\left\{0,
+           \left\lceil\frac{V_j-p_v(k_j)}{k_j}\right\rceil\right\}.
+\end{equation}
+In particular, if $v\in\Models(C,k_0)$ and all $k_j\ge k_0$, one may
+replace $p_v(k_j)$ on the right by $Ck_j$.
+\end{theorem}
+\begin{proof}
+Choose a minimum-cost monotone alignment between $u$ and $v$. Charge to
+$I_j$ every deleted or substituted source letter inside it, and every
+inserted target letter placed strictly between two of its consecutive
+source letters. Denote the charge by $e_j$. The intervals are disjoint,
+so $\sum_j e_j\le\ED(u,v)$.
+
+A deleted or substituted source letter belongs to at most $k_j$
+length-$k_j$ factors inside $I_j$. An internal gap belongs to at most
+$k_j-1$ such factors. Therefore at most $k_je_j$ source factor starts
+are damaged. Every undamaged factor maps, in order and without an
+intervening insertion, to an identical consecutive factor of $v$.
+
+To pass from occurrences to distinct words, discard any source word
+all of whose occurrences are damaged. Each discarded word has at least
+one damaged occurrence, and different words require different
+occurrences. At most $k_je_j$ words are discarded. All remaining
+distinct words occur in $v$. Hence
+\[
+                             V_j\le p_v(k_j)+k_je_j.
+\]
+Rearrange, take a positive part and an integer ceiling, and sum.
+\end{proof}
+
+\begin{corollary}[The no-repeat specialization]\label{cor:distinct}
+If all length-$k_j$ factors inside $I_j$ are distinct and $|I_j|=M_j$,
+then every $v\in\Models(C,k_0)$ satisfies
+\begin{equation}\label{eq:distinct}
+ \ED(u,v)\ge\sum_j\max\left\{0,
+          \left\lceil\frac{M_j-k_j+1-Ck_j}{k_j}\right\rceil\right\}.
+\end{equation}
+\end{corollary}
+
+The cost is charged to source locations, not to target coordinates.
+Thus insertions and deletions may shift all subsequent positions by a
+large amount without invalidating the estimate. By contrast, an attempt
+to replace the attachments' pairwise Hamming separation of overlapping
+windows by pairwise edit separation would fail: neighboring windows
+have edit distance at most two. We compare a rich source with an entire
+low-complexity class, a different assertion.
+
+\subsection{Certificates selected after seeing the digits}
+
+The intervals and block lengths in \eqref{eq:transport} can be chosen
+after the source word is known. They depend on the source and the model
+class, and are common to every target in that class. Any one such
+choice certifies the displayed lower bound. An optimization over a
+finite family of disjoint interval collections is legitimate; it is
+not an optimization over, or an enumeration of, the infinitely many
+possible model words.
+
+For example, an exact certificate can list rows
+\[
+                         (a_j,z_j,k_j,V_j,c_j),
+\]
+where $I_j=[a_j,z_j)$ and
+$c_j=\max(0,\lceil(V_j-Ck_j)/k_j\rceil)$. Verify the digit prefix,
+disjointness, and each vocabulary count. Then $\sum_jc_j$ is a proof
+of a finite lower bound. This certificate is valid independently of
+Input~\ref{input:ST}.
+
+\section{From sublinear repetitions to superlogarithmic editing}
+\label{sec:multiscale}
+
+The next theorem is the bridge from arithmetic to the main conclusion.
+Its hypothesis and proof are purely about words.
+
+\begin{theorem}[General edit-distance principle]\label{thm:wordprinciple}
+Let $w$ be an infinite word over a fixed finite alphabet, and suppose
+\begin{equation}\label{eq:Lsublinear}
+                              L_w(T)=o(T).
+\end{equation}
+For fixed $C,k_0\ge1$ and $0<\alpha<1$,
+\begin{equation}\label{eq:wordprinciple}
+ \inf_{v\in\Models(C,k_0)}
+ \frac{\ED(w[\lceil N^\alpha\rceil,N),v)}{\log N}
+                          \longrightarrow\infty.
+\end{equation}
+If \eqref{eq:Lsublinear} holds uniformly for a family of words, the
+conclusion holds uniformly for that family. The full-prefix version
+also holds.
+\end{theorem}
+\begin{proof}
+For every dyadic integer $s=2^j$ with
+\[
+                     \lceil N^\alpha\rceil\le s,\qquad2s\le N,
+\]
+take the disjoint source interval $I_s=[s,2s)$ and put
+\begin{equation}\label{eq:ks}
+                         k_s=\max\{k_0,L_w(2s)+1\}.
+\end{equation}
+When $k_s\le s$, every length-$k_s$ factor in $I_s$ is distinct.
+Corollary~\ref{cor:distinct} yields the explicit finite bound
+\begin{equation}\label{eq:BN}
+ \ED\bigl(w[\lceil N^\alpha\rceil,N),v\bigr)\ge B_w(N),\qquad
+ B_w(N)=\sum_s b_s,
+\end{equation}
+where
+\begin{equation}\label{eq:bs}
+ b_s=\begin{cases}
+ \displaystyle\max\left(0,\left\lceil
+               \frac{s-k_s+1-Ck_s}{k_s}\right\rceil\right),&k_s\le s,\\
+ 0,&k_s>s.
+ \end{cases}
+\end{equation}
+The construction uses only $w,C,k_0,N$, and is independent of $v$.
+
+By \eqref{eq:Lsublinear}, $k_s/s\to0$, so $b_s\to\infty$. The number
+of eligible dyadic annuli is
+\begin{equation}\label{eq:annulicount}
+                         \frac{1-\alpha}{\log2}\log N+O(1).
+\end{equation}
+Their smallest $s$ tends to infinity. For any prescribed $A$, therefore,
+every summand eventually exceeds $A$, and
+$B_w(N)/\log N\to\infty$. This proves \eqref{eq:wordprinciple}.
+Uniform $o(T)$ gives the same lower thresholds for the entire family.
+
+For full prefixes, use the same disjoint intervals inside $w[0,N)$ and
+apply Theorem~\ref{thm:transport} directly. No target restriction or
+alignment endpoint assumption is necessary.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:radix} with $\mathcal B=\{b\}$ and
+$x=\pi$. Its conclusion $L_{\word_b}(T)=o(T)$ is precisely the
+hypothesis of Theorem~\ref{thm:wordprinciple}. Lemma~\ref{lem:pi-field}
+checks the membership and irrationality. The identical proof works
+for any irrational real $x\in\F$.
+\end{proof}
+
+\begin{corollary}[Uniform editing under changing radices]
+\label{cor:mixededit}
+Under Input~\ref{input:ST}, fix $\mathcal B,C,k_0,\alpha$ as above and
+an irrational real $x\in\F$. Then
+\[
+ \inf_{\rho\in\mathcal B^{\N}}\ 
+ \inf_{v\in\Models(C,k_0)}
+ \frac{\ED(a_\rho[\lceil N^\alpha\rceil,N),v)}{\log N}
+                         \longrightarrow\infty.
+\]
+Here targets use the labelled alphabet $\mathcal A_{\mathcal B}$.
+\end{corollary}
+\begin{proof}
+Combine uniform conclusion \eqref{eq:uniformL} with the uniform clause
+of Theorem~\ref{thm:wordprinciple}.
+\end{proof}
+
+The proof separates effectiveness cleanly. Each concrete $B_w(N)$ is
+computable from a finite word, and so is checkable. The assertion that
+these numbers eventually dominate every multiple of $\log N$ uses
+the qualitative arithmetic theorem. Computing many certificates does
+not supply a general effective threshold.
+
+\section{Automatic sequences, substitutions, and changes of model}
+\label{sec:applications}
+
+\subsection{Constant-length substitutions on arbitrary fixed alphabets}
+
+Let $\sigma$ be a substitution of constant length $q\ge2$ on $m$ hidden
+letters, with a one-sided fixed point, followed by a letter-to-digit
+coding. For every factor length $k$, choose $t$ with
+$q^{t-1}<k\le q^t$ (take $t=0$ for $k=1$). Every factor lies
+in the coding of two neighboring level-$t$ substituted letters. There
+are at most $m^2$ ordered letter pairs and at most $q^t$ offsets.
+Consequently
+\begin{equation}\label{eq:substitutioncomplexity}
+                               p_v(k)\le qm^2k.
+\end{equation}
+The argument remains valid for every shift and every finite factor.
+Thus Theorem~\ref{thm:main} applies uniformly when $q$ and $m$ are
+bounded in advance, even if the substitution and coding change with
+$N$. This includes presentations with three, four, or more hidden
+letters. It uses a different arithmetic route from the special
+fifteen-block identity for two templates in the hierarchical attachment.
+It does not prove that identity for larger alphabets.
+
+\subsection{Index automata}
+
+A deterministic finite automaton with output reading the base-$q$
+digits of the index from most significant to least significant produces
+a $q$-automatic sequence. With leading-zero compatibility, its states
+give a constant-length substitution
+\[
+                  s\longmapsto\delta(s,0)\cdots\delta(s,q-1).
+\]
+The initial state is prolongable because $\delta(s_0,0)=s_0$.
+A leading-zero state can be added when necessary. A presentation with
+at most $m$ original states therefore gives the uniform bound
+\begin{equation}\label{eq:automaticcomplexity}
+                                p_v(k)\le q(m+1)^2k.
+\end{equation}
+For fixed $q,m$, no such output, its shift, or any finite segment can
+be turned into $\pi$'s long digit prefix with $O(\log N)$ edits.
+This is stronger than saying no fixed automaton prints the exact
+infinite expansion. It is not a lower bound against arbitrary software:
+$\pi$ is computable, and an unrestricted program can compute its digits.
+
+\subsection{Rotation codings}
+
+If a circle rotation is coded using a fixed partition with at most $m$
+boundary points, then a length-$k$ word is determined by the starting
+point's location among at most $mk$ translated boundaries. Consistent
+half-open interval conventions handle endpoints. Hence
+$p_v(k)\le mk$, with constant words handled separately. For an indicator
+of one interval, $m=2$ suffices. All rotation angles, initial points,
+interval endpoints, and finite segment lengths may vary without changing
+this vocabulary estimate.
+
+The local-block attachment already has an explicit $G(N)$ edit bound
+for the interval-indicator class. The present theorem's gain is its
+coverage of arbitrary fixed linear vocabulary constants, not a better
+rate for that previously covered example.
+
+\subsection{Piecewise models and a unit cost for each join}
+
+The target may be built by concatenating independently chosen model
+words. A useful bound charges the number of joins in addition to edits.
+It has a particularly transparent proof with forbidden cells.
+
+\begin{lemma}[Disjoint forbidden cells]\label{lem:cells}
+Suppose $u$ contains $M$ pairwise disjoint nonempty intervals, each of
+whose words fails to occur as a factor of any member of a factor-closed
+model class $\mathcal V$. If
+$v=v_1\cdots v_J$, where $J\ge1$ and each $v_i\in\mathcal V$, then
+\begin{equation}\label{eq:celljoin}
+                             \ED(u,v)+J-1\ge M.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix an edit alignment. A cell containing a deletion, substitution, or
+strictly internal insertion is charged one such edit. The disjointness
+permits distinct charges. An uncharged cell maps to an identical
+contiguous target factor. It cannot lie inside a single model piece,
+so it must cross a target join strictly inside its image. Images of
+disjoint uncharged cells have disjoint interiors and require distinct
+joins. There are at most $J-1$ available joins.
+\end{proof}
+
+For $\Models(C,k_0)$ the forbidden cells can be chosen explicitly from
+the annuli in the proof of Theorem~\ref{thm:wordprinciple}. With
+$k_s$ as in \eqref{eq:ks}, set
+\[
+                         m_s=(C+1)k_s,\qquad
+                         A_s=\left\lfloor\frac{s}{m_s}\right\rfloor.
+\]
+Fit $A_s$ disjoint cells of length $m_s$ in $[s,2s)$. Each contains
+$Ck_s+1$ distinct length-$k_s$ factors, more than any one model permits.
+Therefore
+\begin{equation}\label{eq:piecewisecert}
+                 \ED(u,v)+J-1\ge\sum_s A_s.
+\end{equation}
+Since $k_s=o(s)$, the right side divided by $\log N$ tends to infinity.
+We have proved:
+
+\begin{corollary}[Edits or model switches must be superlogarithmic]
+\label{cor:piecewise}
+Under the hypotheses of Theorem~\ref{thm:main}, uniformly over all
+concatenations $v=v_1\cdots v_J$ with $v_i\in\Models(C,k_0)$,
+\[
+               \frac{\ED(\word_b[\lceil N^\alpha\rceil,N),v)+J}
+                    {\log N}\longrightarrow\infty.
+\]
+The full-prefix and uniform labelled mixed-radix versions also hold.
+\end{corollary}
+
+For completeness, the stronger vocabulary bound has a different join
+coefficient. A target span meeting $j+1$ pieces has at most
+$(j+1)Ck+(k-1)j$ distinct length-$k$ factors: each piece contributes
+its vocabulary, and at most $k-1$ starts cross each join. Thus the
+rounded sum in \eqref{eq:transport}, with $Ck$ in place of $p_v(k)$,
+is bounded by $\ED(u,v)+(C+1)(J-1)$ for integer $C$. Charging only
+cross-boundary factors would miss the separate vocabularies of the
+model pieces. The simpler unit-join certificate
+\eqref{eq:piecewisecert} avoids this issue.
+
+\section{Uniformity over growing rational affine families}
+\label{sec:affine}
+
+The seventh supplied manuscript~\cite{Pweighted} proves weighted
+coordinate elimination for curve-period forms. Its estimate includes
+arbitrary smooth multipliers and varying nonsmooth coefficients, and
+therefore already subsumes the fixed-coefficient arithmetic in
+Section~\ref{sec:sunits}. We credit that arithmetic antecedent and
+reproduce the short proof needed here. Its coefficient cost gives a
+further application: the affine map of $\pi$, as well as the radix
+schedule and comparison word, may change with the prefix length.
+
+For a fixed finite prime set $S$, put
+\[
+ \operatorname{fr}_S(z)=|z|\prod_{p\in S}|z|_p\quad(z\in\mathbb Z\setminus\{0\}),
+ \qquad \operatorname{fr}_S(0)=1.
+\]
+For nonzero $z$ this is its positive prime-to-$S$ part. In particular,
+every such factor is at least one.
+
+\begin{lemma}[Weighted elimination, from the seventh attachment]
+\label{lem:weightedantecedent}
+Assume Input~\ref{input:ST}. Fix a real linear form $L$ in $d\ge1$
+variables with coefficients in $\F$. Mark all coordinates as constrained,
+or mark exactly one as unconstrained and require its coefficient in
+$L$ to be nonzero. Write
+\[
+ H(z)=\max(1,|z_1|,\ldots,|z_d|),\qquad
+ P_S(z)=\prod_{i\ \mathrm{constrained}}\operatorname{fr}_S(z_i).
+\]
+For every $\varepsilon>0$ there is $c_\varepsilon>0$, depending on the
+fixed data, such that
+\begin{equation}\label{eq:weightedantecedent}
+                 |L(z)|P_S(z)\ge c_\varepsilon H(z)^{-\varepsilon}
+       \qquad(z\in\mathbb Z^d,\ L(z)\ne0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+This is the coordinate descent of~\cite{Pweighted}. Induct on $d$,
+allowing every form and admissible marking. An identically zero form
+has no eligible vectors. In dimension one, a nonzero value $\lambda z$
+has modulus at least $|\lambda|$, while $P_S\ge1$.
+
+If the assertion fails at exponent $\varepsilon$, there is a sequence
+of unbounded height, with nonzero values, for which
+\begin{equation}\label{eq:weightedbad}
+                         |L(z)|P_S(z)\le H(z)^{-\varepsilon}.
+\end{equation}
+A bounded-height set is finite and cannot make the scaled positive
+quantity tend to zero, which justifies this reduction. If a coordinate
+vanishes on infinitely many of these vectors, delete it on that
+subsequence. Height and product are unchanged. Deleting the free
+coordinate leaves all remaining coordinates constrained; otherwise its
+nonzero coefficient survives. Induction at exponent $\varepsilon/2$
+contradicts \eqref{eq:weightedbad} along the resulting unbounded sequence.
+Thus all coordinates may be assumed nonzero.
+
+If the free coordinate is $y$, choose $L$ and all other coordinate
+projections at infinity, and all coordinate projections at the finite
+places. Their independence follows from the nonzero coefficient of $y$.
+The Subspace-Theorem product equals
+\[
+                   |L(z)|P_S(z)\prod_{p\in S}|y|_p
+                                        \le |L(z)|P_S(z).
+\]
+If every coordinate is constrained, replace at infinity a projection
+$X_j$ whose coefficient in $L$ is nonzero by $L$. The product then equals
+$|L(z)|P_S(z)/|z_j|\le |L(z)|P_S(z)$. Input~\ref{input:ST} therefore
+puts infinitely many vectors in one fixed proper rational subspace,
+and hence in one hyperplane $\sum_i a_i z_i=0$ with rational $a_i$.
+
+If the free coordinate has nonzero hyperplane coefficient, eliminate
+it. If that coefficient is zero, eliminate a constrained coordinate;
+the free coefficient in the substituted form remains unchanged and
+nonzero. When all coordinates are constrained, eliminate any coordinate
+with nonzero hyperplane coefficient. In every case the retained integer
+vector $z'$ has unbounded height $H'$, with $H'\le H\le C_aH'$, and
+its admissibly marked form $L'$ takes the same nonzero value. Its product
+satisfies $P_S(z')\le P_S(z)$ because omitted constrained factors are
+at least one. Hence
+\[
+                    |L'(z')|P_S(z')\le (H')^{-\varepsilon}.
+\]
+Induction at exponent $\varepsilon/2$ is again a contradiction. A
+substituted form identically zero cannot occur on these vectors because
+their values are nonzero. Consequently \eqref{eq:weightedbad} has only
+bounded-height solutions. Decreasing a positive constant to cover this
+finite set proves \eqref{eq:weightedantecedent}.
+\end{proof}
+
+\begin{lemma}[Two smooth multipliers with a varying numerator]
+\label{lem:weightedaffine}
+Assume Input~\ref{input:ST}. For every $\varepsilon>0$ there is
+$c_\varepsilon>0$ such that, for every nonzero integer $A$ and distinct
+positive integer $S$-units $U,V$,
+\begin{equation}\label{eq:weightedaffine}
+ \fracnorm{A(U-V)\pi}\,\operatorname{fr}_S(A)^2
+       \ge c_\varepsilon\bigl(|A|\max(U,V)\bigr)^{-\varepsilon}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $p$ be a nearest integer to $A(U-V)\pi$. Apply
+Lemma~\ref{lem:weightedantecedent} to
+$L(X,Y,Z)=\pi X-\pi Y-Z$, with $X=AU$, $Y=AV$ constrained and
+$Z=p$ unconstrained. Its value is nonzero since $A(U-V)$ is a nonzero
+integer and $\pi$ is irrational. The height is at most
+$(2+2\pi)|A|\max(U,V)$. Both constrained prime-to-$S$ parts equal
+$\operatorname{fr}_S(A)$. Absorb the fixed height factor into the
+constant. This establishes the claimed uniformity in $A,U,V$.
+\end{proof}
+
+\begin{theorem}[Simultaneous affine-family edit separation]
+\label{thm:affineedit}
+Assume Input~\ref{input:ST}. Fix a finite nonempty radix set
+$\mathcal B\subset\{2,3,\ldots\}$, integers $C,k_0\ge1$,
+$0<\alpha<1$, and a nonnegative function $f$ with $f(N)=o(N^\alpha)$.
+At length $N$, permit all integers
+\[
+ A\ne0,\quad D\ge1,\quad B\in\mathbb Z,
+ \qquad \log(|A|D)\le f(N),
+ \qquad x_{A,B,D}=\frac{A\pi+B}{D}.
+\]
+Let $a_{A,B,D,\rho}$ denote its labelled digit word under any schedule
+$\rho\in\mathcal B^{\mathbb N}$. Uniformly over these data and every
+$v\in\Models(C,k_0)$ on the labelled alphabet,
+\begin{equation}\label{eq:affineedit}
+ \frac1{\log N}\inf_{A,B,D,\rho}\inf_{v\in\Models(C,k_0)}
+ \ED\bigl(a_{A,B,D,\rho}[\lceil N^\alpha\rceil,N),v\bigr)
+                              \longrightarrow\infty.
+\end{equation}
+The full-prefix version also holds. For a concatenation of $J$ independent
+members of $\Models(C,k_0)$, the same uniform conclusion holds with
+$\ED+J$ in the numerator, allowing any $J\ge1$.
+\end{theorem}
+\begin{proof}
+Put $B_0=\max\mathcal B$ and let $S$ contain all prime divisors of its
+radices. Write $Q_n=\prod_{t<n}r_t$. If equal labelled length-$k$
+factors begin at $i<j$ and are contained in $[0,T)$, the common radix
+product and digit integer give
+\[
+                  \fracnorm{(Q_j-Q_i)x_{A,B,D}}<2^{-k}.
+\]
+Multiply by $D$, using $\|Dy\|\le D\|y\|$ and the integrality of
+$B(Q_j-Q_i)$, to obtain
+\begin{equation}\label{eq:affinetail}
+                    \fracnorm{A(Q_j-Q_i)\pi}<D\,2^{-k}.
+\end{equation}
+This step remains valid when its upper bound exceeds one. By
+Lemma~\ref{lem:weightedaffine}, $Q_j\le B_0^T$, and
+$\operatorname{fr}_S(A)\le|A|$, it follows that
+\begin{equation}\label{eq:affinerepeat}
+ k\log2\le\varepsilon T\log B_0
+           +(2+\varepsilon)\log|A|+\log D+K_\varepsilon,
+\end{equation}
+with $K_\varepsilon\ge0$ depending only on fixed data and
+$\varepsilon$. Thus \eqref{eq:affinerepeat} also bounds the longest
+repeated factor, uniformly in the map and schedule.
+
+For every integer $N^\alpha\le T\le N$ this gives
+\[
+ \frac{L_{a_{A,B,D,\rho}}(T)}T
+ \le\frac{\varepsilon\log B_0}{\log2}
+   +\frac{(2+\varepsilon)f(N)+K_\varepsilon}{N^\alpha\log2}.
+\]
+For fixed $\varepsilon$ the second term tends to zero. Letting
+$\varepsilon\downarrow0$ proves that the supremum of the left side
+over all allowed maps, schedules and these $T$ is a quantity
+$\eta_N\to0$. This estimate is needed because the affine map changes
+with $N$; a fixed-number result alone would not justify uniformity.
+
+Take the disjoint dyadic annuli $[s,2s)$ with
+$\lceil N^\alpha\rceil\le s$ and $2s\le N$. For each source set
+$k_s=\max\{k_0,L(2s)+1\}$. Uniformly,
+\[
+                 \frac{k_s}{s}
+       \le2\eta_N+\frac{k_0+1}{N^\alpha}\longrightarrow0.
+\]
+Every annular summand in the finite transport certificate
+\eqref{eq:bs} therefore tends to infinity uniformly. Their number is
+$((1-\alpha)/\log2)\log N+O(1)$, proving \eqref{eq:affineedit}.
+The same intervals give the full-prefix conclusion. For piecewise
+targets, use cells of length $(C+1)k_s$ and Lemma~\ref{lem:cells};
+the number of cells per annulus again tends to infinity uniformly.
+\end{proof}
+
+A constant radix schedule gives the theorem for ordinary base-$b$
+digits. For example, one may take $f(N)=N^\gamma$ with
+$0<\gamma<\alpha$. The integer $B$ needs no height bound: only its
+residue modulo $D$ affects the fractional part, and it disappears from
+\eqref{eq:affinetail}. The function $f$, radix set and complexity
+parameters are fixed before the limit; no explicit convergence rate is
+asserted. The local-block manuscript already treats affine maps in a
+smaller comparison class with an explicit $G(N)$ bound. The new scope
+here is every fixed linear vocabulary constant together with arbitrary
+labelled radix schedules and the larger condition $f=o(N^\alpha)$.
+
+\section{Why the conclusion is strictly weaker than normality}
+\label{sec:scope}
+
+The edit-distance conclusion measures resistance to a fixed class of
+structured comparison words. It does not determine digit frequencies.
+The next two results make this distinction precise, even after replacing
+our superlogarithmic bound by a positive linear bound.
+
+\begin{proposition}[Normality gives linear edit separation]
+\label{prop:normaledit}
+Let $\word$ be normal over an alphabet of size $b\ge2$, and fix
+$C,k_0\ge1$. If $k\ge k_0$ and $b^k>2Ck$, then
+\begin{equation}\label{eq:normaledit}
+ \liminf_{N\to\infty}\inf_{v\in\Models(C,k_0)}
+ \frac{\ED(\word[0,N),v)}{N}
+       \ge \frac{1-Ck/b^k}{k}>\frac1{2k}.
+\end{equation}
+The targets may have arbitrary finite lengths. The same conclusion holds
+with $\word[m_N,N)$ whenever $m_N=o(N)$.
+\end{proposition}
+
+\begin{proof}
+For a target $v$, let $D_v$ be its dictionary of length-$k$ factors.
+It has at most $Ck$ elements. Normality says that each of the $b^k$
+possible words occurs at $N/b^k+o(N)$ starts in $\word[0,N)$.
+Since $k$ is fixed, the error is uniform over this finite collection,
+and hence over every possible target dictionary. Consequently at least
+\[
+ (N-k+1)-Ck\bigl(N/b^k+o(N)\bigr)
+                  =(1-Ck/b^k)N-o(N)
+\]
+source starts have a word outside $D_v$.
+
+In a monotone edit alignment, a deletion or substitution damages at most
+$k$ source starts, and an insertion strictly inside a source window
+damages at most $k-1$. A window containing no such edit survives as an
+unchanged contiguous factor of $v$. Thus every start counted above must
+be damaged, and their number is at most $k\ED(\word[0,N),v)$.
+This proves~\eqref{eq:normaledit} uniformly in $v$, including targets
+shorter than $k$, whose dictionary is empty. Removing $m_N=o(N)$ initial
+letters changes every fixed-word occurrence count by only $o(N)$, proving
+the suffix statement.
+\end{proof}
+
+\begin{theorem}[Biased words with linear separation]
+\label{thm:biased}
+Let $W_0,W_1,\ldots$ be independent binary random variables with
+$\Pr(W_n=1)=1/4$. With probability one, the frequency of ones tends to
+$1/4$, and, simultaneously for every fixed $C,k_0\ge1$, there is a
+threshold after which
+\begin{equation}\label{eq:biasededit}
+ \ED\bigl(W[0,N),v\bigr)>N/100
+       \qquad\text{for every binary }v\in\Models(C,k_0).
+\end{equation}
+The coefficient $1/100$ is independent of $C,k_0$; the threshold need not
+be. In particular these words are not simply normal.
+\end{theorem}
+
+\begin{proof}
+Fix $C,k_0$. We first count admissible targets. Let
+$\Models_M=\Models(C,k_0)\cap\{0,1\}^M$. For any fixed $k\ge k_0$,
+put $a=\min(2^k,Ck)$. A target dictionary can be enlarged to exactly $a$
+words. Partitioning the target into disjoint length-$k$ blocks and a
+suffix of length less than $k$ gives
+\begin{equation}\label{eq:modelcount}
+ \#\Models_M\le {2^k\choose a}\,a^{\lfloor M/k\rfloor}2^k.
+\end{equation}
+Overlap compatibility can only reduce this count. Since
+$\log a/k\to0$ as $k\to\infty$, first choosing a large fixed $k$ and
+then letting $M$ grow shows that the target count has exponential rate
+zero. In particular, for any fixed $0<\delta<1$,
+\begin{equation}\label{eq:nearbylengths}
+ \sum_{|M-N|\le\delta N}\#\Models_M\le\exp(o(N)).
+\end{equation}
+Indeed~\eqref{eq:modelcount} bounds each length by a fixed constant times
+$\exp((1+\delta)N\log a/k)$, and there are only $O(N)$ lengths.
+
+Next fix a target $v$ of length $M$ and count length-$N$ words within
+edit distance $t=\lfloor\delta N\rfloor$. Orient an alignment from $v$
+to the output word. If it deletes $d$ letters, substitutes $s$ retained
+letters, and inserts $i$ output letters, then
+$d+s+i\le t$ and $M-d+i=N$. For this triple the number of possible
+outputs is at most
+\begin{equation}\label{eq:editballcount}
+ {M\choose d}{M-d\choose s}{N\choose i}\,2^i.
+\end{equation}
+The factors respectively choose deleted positions, flipped retained
+positions, insertion positions in the final output, and inserted bits.
+A binary substitution has only one possible replacement. Every monotone
+alignment is represented; multiple representations merely overcount.
+Also $|M-N|\le t$ for any such alignment.
+
+Write $h(x)=-x\log x-(1-x)\log(1-x)$. Take
+$\delta=1/100$. Each binomial coefficient in~\eqref{eq:editballcount}
+has upper index at most $(1+\delta)N$ and lower index at most $\delta N$,
+so its logarithm is at most
+$(1+\delta)N h(\delta/(1+\delta))$.
+This follows from ${m\choose r}\le\exp(mh(r/m))$ and monotonicity;
+zero lower indices follow by continuity. Summing over at most $(t+1)^3$
+triples yields
+\begin{equation}\label{eq:editballentropy}
+ \#\{w\in\{0,1\}^N:\ED(v,w)\le t\}
+ \le(t+1)^3\exp(A(\delta)N),\qquad
+ A(\delta)=3(1+\delta)h\left(\frac{\delta}{1+\delta}\right)
+                         +\delta\log2.
+\end{equation}
+There is a strict margin below the relevant probability exponent:
+using $h(x)\le x\log(\e/x)$ gives
+\begin{equation}\label{eq:entropymargin}
+ A(1/100)\le\frac3{100}(1+\log101)+\frac1{100}\log2
+          <\frac{19}{100}<\frac14<\log\frac43.
+\end{equation}
+Here $\log101<5$, $\log2<1$, and
+$\log(1+x)>x/(1+x)$ for $x>0$ suffice; no decimal approximation is needed.
+
+Every specified length-$N$ word has probability at most
+$(3/4)^N=\exp(-N\log(4/3))$. A union bound over the targets in
+\eqref{eq:nearbylengths} and their edit balls therefore gives
+\[
+ \Pr\!\left(\exists v\in\Models(C,k_0):
+       \ED(W[0,N),v)\le N/100\right)
+ \le\exp\!\left(-\bigl[\log(4/3)-A(1/100)\bigr]N+o(N)\right).
+\]
+By~\eqref{eq:entropymargin} this is summable in $N$. The first
+Borel--Cantelli lemma proves~\eqref{eq:biasededit} eventually for this
+fixed class. Intersecting over the countably many integer pairs $C,k_0$
+preserves probability one. Real positive complexity constants are covered
+by integer upper bounds. Finally, the strong law of large numbers gives
+the one-frequency $1/4$ on a probability-one event, completing the proof.
+\end{proof}
+
+For suffixes $[\lceil N^\alpha\rceil,N)$, $0<\alpha<1$, the biased
+example still has a positive linear lower bound: deleting the initial
+$o(N)$ letters changes the edit distance by at most $o(N)$, so $N/200$
+is an eventual bound. Thus even linear separation from every fixed
+linear-complexity class does not imply normality, for either prefixes or
+the suffixes used in Theorem~\ref{thm:main}. Our superlogarithmic
+conclusion is consequently a strict weakening of normality. The biased
+examples are logical counterexamples to an inference from edit separation
+to frequency laws; no membership in $\F$, or satisfaction of the imported
+arithmetic theorem, is asserted for them.
+
+\section{A classical unconditional lower bound}
+\label{sec:classical}
+
+The distinction between an imported recent theorem and a classical
+input can be made concrete. The published finite irrationality bound
+for $\pi$ already proves a logarithmic edit lower bound against words
+of bounded period. This statement needs none of the curve-period
+claims and also permits insertions, deletions, and changes of model.
+The argument is elementary; no priority claim is made for this
+consequence of an irrationality measure.
+
+Let $\mathcal P_P$ be the class of all finite factors of infinite
+periodic base-$b$ words with a period at most the fixed integer $P\ge1$.
+It is factor-closed. A model word may have any phase or finite length.
+
+\begin{theorem}[Unconditional logarithmic editing against bounded periods]
+\label{thm:classicaledit}
+Fix $b\ge2$, $P\ge1$, and $0<\alpha<1$. For the base-$b$ digit word
+$\word_b$ of $\pi$,
+\begin{equation}\label{eq:classicaledit}
+ \liminf_{N\to\infty}\ 
+ \inf_{\substack{J\ge1\\v_1,\ldots,v_J\in\mathcal P_P}}
+ \frac{\ED(\word_b[\lceil N^\alpha\rceil,N),v_1\cdots v_J)+J}
+      {\log N}
+ \ \ge\ \frac{1-\alpha}{\log8}.
+\end{equation}
+For the full prefix the lower bound is $1/\log8$. In particular,
+the same bounds hold for $\ED/\log N$ against a single bounded-period
+target.
+\end{theorem}
+\begin{proof}
+The classical estimate $\mu(\pi)<8$~\cite{ZZ} gives
+$\fracnorm{q\pi}>q^{-7}$ for all sufficiently large integers $q$.
+Suppose a block of length $k\ge p$, starting at $s$, has period
+$1\le p\le P$. Repeating its first $p$ digits forever gives a rational
+number $a/(b^p-1)$ whose distance from $\{b^s\pi\}$ is strictly less
+than $b^{-k}$. This remains true for the endpoint expansions consisting
+only of zeros or only of digits $b-1$. Therefore, with
+$q=b^s(b^p-1)$,
+\[
+ \fracnorm{q\pi}<(b^p-1)b^{-k}<b^{p-k}.
+\]
+For large $s$, uniformly in $p\le P$, the lower irrationality bound
+and $q<b^{s+p}$ yield
+\[
+                      b^{-7(s+p)}<\fracnorm{q\pi}<b^{p-k},
+ \qquad\text{hence}\qquad k<7s+8p.
+\]
+
+Fix $\lambda>8$ and set $s_j=\lceil\lambda^j\rceil$.
+For all sufficiently large $j$, the block on $[s_j,s_{j+1})$ has
+length greater than $7s_j+8P$ and so cannot be a factor of any
+member of $\mathcal P_P$. Take the disjoint such cells wholly
+contained in $[\lceil N^\alpha\rceil,N)$. Their number is
+\[
+                  \frac{1-\alpha}{\log\lambda}\log N+O(1).
+\]
+Lemma~\ref{lem:cells} bounds their number by $\ED+J-1$,
+uniformly over all choices of the periodic pieces. This proves the
+liminf bound with $\log\lambda$ in the denominator. Let
+$\lambda\downarrow8$. For full prefixes, start at one fixed
+sufficiently large $j$, giving $\log N/\log\lambda+O(1)$ cells.
+For a single target $J=1$, the additive one disappears after division
+by $\log N$.
+\end{proof}
+
+The same proof replaces eight by any exponent $\nu>\mu(\pi)$.
+For example, the published estimate in~\cite{ZZ} permits $\nu=7.104$,
+improving the displayed constants by replacing $\log8$ with
+$\log7.104$. We retain eight in the theorem to emphasize that no sharp
+decimal estimate is needed. This conclusion excludes editing with
+$o(\log N)$ operations into a bounded-period model. It does not exclude
+every $O(\log N)$ edit scheme, and it applies to a smaller class than
+$\Models(C,k_0)$ in the main theorem.
+
+\section{The new common-denominators paper and the rate boundary}
+\label{sec:common}
+
+The eighth attachment~\cite{Pcommon}, supplied during this investigation,
+adds statistics different from edit distance. It also clarifies how
+much the abstract arithmetic theorem can settle. We distinguish its
+results from deductions proved here and identify the extra input used
+for a sharpness corollary.
+
+\subsection{A distinct statistic of several digit windows}
+
+For windows $\mathcal W=((a_i,\ell_i))_{i=1}^k$, that paper defines
+$D_x(\mathcal W)$ to be the smallest positive denominator $q$ such
+that every corresponding digit cylinder contains some rational $p_i/q$.
+The numerators are independent. Set
+\[
+ U_{\mathcal W}(t)=
+ \left|\bigcup_{i=1}^k[a_i,a_i+(\ell_i-t)_+)\right|,
+ \qquad \lambda_{\mathcal W}=U_{\mathcal W}(\lambda_{\mathcal W}).
+\]
+The fixed point is unique because $U$ is continuous and nonincreasing
+and $U(t)-t$ is strictly decreasing. Its common-denominator theorem
+states, under the same curve-period input, that
+\begin{equation}\label{eq:commonlaw}
+             \log_b D_\pi(\mathcal W)=\lambda_{\mathcal W}+o(N)
+\end{equation}
+uniformly over a fixed number of windows in $[0,N)$.
+For $k$ disjoint length-$n$ windows this gives $kn/(k+1)$.
+For two length-$n$ windows separated by $g$ it gives
+$\min\{(n+g)/2,2n/3\}$.
+
+These are results of the supplied paper, not new theorems here.
+Its moving-coefficient estimate is another antecedent of our weighted
+affine bound. Its rational-grid counts and multiplier distributions
+do not control fixed-word frequencies along the single lacunary orbit.
+The uniform macroscopic law \eqref{eq:commonlaw} is not asserted to
+follow from normality; the attachment separately extracts an abundance
+statistic that normality does imply.
+
+\subsection{A supplementary sparse-field input}
+
+Write $\mathrm{ST}(E)$ for the full integer Subspace Theorem with
+archimedean coefficients in $E\supseteq\overline\Q$ and algebraic
+coefficients at finite places, as formulated in the eighth manuscript.
+It implies the coordinate specialization of Input~\ref{input:ST}.
+Sections~\ref{sec:sunits}--\ref{sec:applications} use only that
+specialization and field closure, so their proofs apply with $E$ in
+place of $\F$ to every irrational real $x\in E$.
+
+\begin{inputtheorem}[Sparse-field construction from the eighth attachment]
+\label{input:sparsefield}
+For every $f:\N_{>0}\to(0,\infty)$ with $f(N)\to\infty$ there
+are uncountably many transcendental $x\in(0,1)$ such that
+$\mathrm{ST}(\overline\Q(x))$ holds and the number $s_x(N)$ of ones
+in the first $N$ binary digits satisfies
+\begin{equation}\label{eq:sparsefield}
+                       s_x(N)=o(f(N)\log N).
+\end{equation}
+These numbers can also be chosen with zero density of ones,
+no occurrence of $11$, and $p_x(n)/n\to\infty$ with
+$p_x(n)=o(nf(n))$.
+\end{inputtheorem}
+
+This is the sparse-field theorem and slow-growth refinement in
+\cite[Section 8]{Pcommon}, proved there by a lattice argument on a
+sparse binary measure and an avoidance construction. The original bound
+$s_x(N)=O(\log N(\log\log N)^2)$ supplies zero density even when
+$f$ grows rapidly. We reviewed the supplied argument but do not
+reproduce or formalize that substantial construction here.
+Input~\ref{input:sparsefield} is a separate dependency of the next
+corollary only. None of the results about $\pi$, finite certificates,
+or elementary scope examples uses it.
+
+\begin{corollary}[No universal divergent edit rate from abstract ST]
+\label{cor:norateedit}
+Take Input~\ref{input:sparsefield} as given. For every prescribed
+$f(N)\to\infty$ there are uncountably many nonnormal transcendental
+$x$ with $\mathrm{ST}(\overline\Q(x))$ for which, simultaneously
+for every fixed $C,k_0\ge1$, the binary edit statistic
+\[
+                   E_{x,C,k_0}(N)=
+          \inf_{v\in\Models(C,k_0)}\ED(\word_x[0,N),v)
+\]
+satisfies
+\begin{equation}\label{eq:norateedit}
+       \frac{E_{x,C,k_0}(N)}{\log N}\longrightarrow\infty,
+       \qquad
+       E_{x,C,k_0}(N)=o(f(N)\log N).
+\end{equation}
+Both assertions hold also for the suffix
+$[\lceil N^\alpha\rceil,N)$, for every fixed $0<\alpha<1$.
+\end{corollary}
+\begin{proof}
+Choose $x$ from Input~\ref{input:sparsefield}. Its irrationality and
+$\mathrm{ST}(\overline\Q(x))$ give sublinear longest repetitions by
+Theorem~\ref{thm:radix}, with $\overline\Q(x)$ in place of $\F$
+and $\mathcal B=\{2\}$. Theorem~\ref{thm:wordprinciple} proves
+the first limit for every fixed comparison class and the stated suffixes.
+
+The all-zero word of the appropriate length belongs to
+$\Models(C,k_0)$ for all $C,k_0\ge1$. Substituting zero for each
+one shows that prefix and suffix edit distances are at most $s_x(N)$.
+Equation~\eqref{eq:sparsefield} proves the second assertion.
+The same $x$ works for all fixed comparison classes and suffix
+exponents. Its zero one-density rules out simple normality.
+\end{proof}
+
+A lower bound with any prescribed divergent factor multiplying $\log N$
+therefore cannot hold for all fields and all irrational elements merely
+because they satisfy the abstract Subspace Theorem. This concerns the
+hypothesis class. It does not say that an explicit rate for $\pi$ is
+false, or that additional geometric properties of curve periods cannot
+supply one. The stronger quantitative scales in earlier attachments
+use extra input. This corollary must not be attributed to our Bernoulli
+example, which was never claimed to satisfy a field-wide arithmetic
+theorem.
+
+\section{BBP truncation with an explicit discrepancy transfer}
+\label{sec:bbp}
+
+The Bailey--Borwein--Plouffe identity~\cite{BBP} is
+\begin{equation}\label{eq:bbp-series}
+ \pi=\sum_{j\ge0}16^{-j}R(j),\qquad
+ R(t)=\frac4{8t+1}-\frac2{8t+4}-\frac1{8t+5}-\frac1{8t+6}.
+\end{equation}
+Its relation to radix dynamics is classical~\cite{BC,Lagarias}. The
+seventh supplied manuscript~\cite{Pweighted} already uses an exact
+rational truncation whose number of additional terms grows. We retain
+that construction and give explicit bounds for the difference of the
+\emph{single-orbit} discrepancies and Fourier sums. This is a refinement
+of the transfer estimate, with no new assertion of cancellation.
+
+\subsection{A positive tail and a growing rational correction}
+
+Put
+\[
+ x_n=\left\{\sum_{j=0}^{n}16^{n-j}R(j)\right\},\qquad
+ y_n=\{16^n\pi\},\qquad
+ T_n=\sum_{j\ge1}16^{-j}R(n+j).
+\]
+Then $x_{n+1}=\{16x_n+R(n+1)\}$ and $y_n=\{x_n+T_n\}$.
+The exact decomposition
+\begin{equation}\label{eq:bbp-positive}
+ R(t)=\frac6{(8t+1)(8t+4)}
+       +\frac4{(8t+1)(8t+5)}
+       +\frac5{(8t+1)(8t+6)}
+\end{equation}
+shows positivity for $t\ge0$ and gives $R(t)<15/(64t^2)$ for $t>0$.
+Consequently, for every $n\ge0$,
+\begin{equation}\label{eq:bbp-tail}
+ 0<T_n<\frac{15}{64(n+1)^2}\sum_{j\ge1}16^{-j}
+          =\frac1{64(n+1)^2}.
+\end{equation}
+
+For any nonnegative integer $\ell_n$, define
+\begin{equation}\label{eq:bbp-lookahead}
+ Z_n=\sum_{j=0}^{n+\ell_n}16^{n-j}R(j),\qquad z_n=\{Z_n\}.
+\end{equation}
+These are exact rational quantities. Splitting the series at $n+\ell_n$
+gives, without any asymptotic expansion,
+\begin{equation}\label{eq:bbp-lookahead-tail}
+ 0<16^n\pi-Z_n=16^{-\ell_n}T_{n+\ell_n}
+       <\frac{16^{-\ell_n}}{64(n+\ell_n+1)^2}.
+\end{equation}
+In particular, the right side bounds $\fracnorm{y_n-z_n}$.
+
+\subsection{Near-$N^{-1}$ discrepancy transfer}
+
+For a circle sequence $w=(w_n)$, write
+\[
+ D_N(w)=\sup_I\left|\frac{\#\{0\le n<N:w_n\in I\}}N-|I|\right|,
+ \qquad
+ S_w(h;N)=\sum_{n=0}^{N-1}\e^{2\pi\mathrm i h w_n},
+\]
+where $I$ ranges over half-open circular arcs. A wrapping arc and its
+nonwrapping complement have opposite discrepancies, so this is also the
+usual extreme interval discrepancy on $[0,1)$.
+
+\begin{proposition}[Explicit transfer for linear lookahead]
+\label{prop:bbp-linear-lookahead}
+Take $\ell_n=n$ in~\eqref{eq:bbp-lookahead}. For $N\ge2$ and
+$h\in\Z\setminus\{0\}$,
+\begin{align}
+ |D_N(y)-D_N(z)|
+   &\le\frac{\lceil\log_{16}N\rceil+1/32}{N},
+                                      \label{eq:bbp-discrepancy}\\
+ |S_y(h;N)-S_z(h;N)|
+   &\le2\lceil\log_{16}(1+|h|)\rceil+\frac\pi{30}.
+                                      \label{eq:bbp-fourier}
+\end{align}
+Neither estimate requires the imported arithmetic theorem.
+\end{proposition}
+\begin{proof}
+For any integer $0\le M<N$, discard the first $M$ indices. By
+\eqref{eq:bbp-lookahead-tail}, each remaining point moves on the circle
+by at most
+\[
+                         \delta=\frac{16^{-M}}{64(M+1)^2}.
+\]
+Enlarge a test arc by $\delta$ at each endpoint to bound its count from
+above, and shrink it to bound the count from below. The arc length
+changes by at most $2\delta$ and the discarded points cost at most
+$M/N$. Empty or full arcs give the same inequalities at the boundary.
+Apply this in both directions to obtain
+\begin{equation}\label{eq:bbp-discard}
+ |D_N(y)-D_N(z)|\le\frac MN+\frac{16^{-M}}{32(M+1)^2}.
+\end{equation}
+For $M=\lceil\log_{16}N\rceil\le N-1$, the second term is at most
+$1/(32N)$, proving~\eqref{eq:bbp-discrepancy}.
+
+For the Fourier sums, a character is $2\pi|h|$-Lipschitz on the circle
+and has modulus one. Hence
+\[
+ |S_y(h;N)-S_z(h;N)|
+ \le\sum_{n\ge0}\min\left\{2,\frac{\pi|h|}{32}16^{-n}\right\}.
+\]
+Set $m=\lceil\log_{16}(1+|h|)\rceil$. The first $m$ terms cost at
+most $2m$, while the remaining geometric sum is at most
+\[
+ \frac{\pi|h|}{32}\frac{16^{-m}}{1-1/16}
+                  \le\frac\pi{30}.
+\]
+This proves~\eqref{eq:bbp-fourier}.
+\end{proof}
+
+The phase at offset $n$ now uses BBP terms through index $2n$: there
+are $n$ additional terms. Exact numerators and denominators grow, and no
+improved bit-complexity bound is claimed. The gain is a transparent
+$O(\log N/N)$ comparison of discrepancies and an $O(\log(2+|h|))$
+comparison of Fourier sums.
+
+A length-$r$ hexadecimal word specifies a half-open interval of length
+$16^{-r}$. The usual cylinder approximation and Weyl criterion therefore
+show that hexadecimal normality remains equivalent to
+\begin{equation}\label{eq:bbp-remaining}
+ S_z(h;N)=o_h(N)\qquad\text{for every fixed }h\ne0.
+\end{equation}
+Binary and hexadecimal normality are equivalent by the classical
+base-power theorem~\cite{BC,Lagarias}. Equation~\eqref{eq:bbp-fourier}
+transfers cancellation if it is known; it supplies no instance of
+\eqref{eq:bbp-remaining}. Small displacement also does not by itself
+imply equality of digit labels, as the next section makes explicit.
+
+\subsection{Certifying labels requires a boundary estimate}
+
+\begin{lemma}[Growing blocks from an irrationality bound]
+\label{lem:bbp-labels}
+Let $x$ be irrational and suppose that, for some $\nu>1$,
+\[
+                \fracnorm{qx}>q^{1-\nu}
+                \quad\text{for all sufficiently large integers }q.
+\]
+Let $r_n,\ell_n$ be nonnegative integers with
+$\ell_n\ge(\nu-1)n+\nu r_n$. If circle points $w_n$ satisfy
+\[
+                \fracnorm{w_n-16^n x}<16^{-\ell_n},
+\]
+then, for all sufficiently large $n$, $w_n$ and $\{16^n x\}$
+have the same first $r_n$ hexadecimal digits.
+\end{lemma}
+\begin{proof}
+There is nothing to check when $r_n=0$. Otherwise the circle distance
+from $\{16^n x\}$ to the nearest endpoint of a length-$r_n$ cylinder is
+\[
+ 16^{-r_n}\fracnorm{16^{n+r_n}x}
+      >16^{-(\nu-1)n-\nu r_n}\ge16^{-\ell_n}.
+\]
+The perturbation cannot cross an endpoint, including the endpoint at
+zero. The lower bound applies uniformly once $16^{n+r_n}$ exceeds its
+fixed threshold, which it does as $n\to\infty$.
+\end{proof}
+
+\begin{corollary}[An unconditional specialization for $\pi$]
+\label{cor:bbp-exact-labels}
+Take $\ell_n=8n$ in~\eqref{eq:bbp-lookahead}. For all sufficiently
+large $n$, its rational phase $z_n$, using terms through index $9n$,
+has the same first $\lfloor n/8\rfloor$ hexadecimal digits as $y_n$.
+\end{corollary}
+\begin{proof}
+The published Zeilberger--Zudilin estimate
+$\mu(\pi)\le7.103205334137\ldots<8$~\cite{ZZ} implies
+$\fracnorm{q\pi}>q^{-7}$ for all sufficiently large integers $q$.
+Apply Lemma~\ref{lem:bbp-labels} with $\nu=8$ and
+$r_n=\lfloor n/8\rfloor$, noting $7n+8r_n\le8n$ and
+\eqref{eq:bbp-lookahead-tail}.
+\end{proof}
+
+The value eight is a convenient coarse published bound, not a claim
+about the best current irrationality estimate. This corollary has no
+claimed numerical threshold. The exact computations in the archive
+verify the indicated labels at $0\le n\le64$, using an independent
+Machin enclosure of $\pi$; those finite checks do not prove the eventual
+assertion or determine its threshold.
+
+\section{An explicit nonnormal example and the digit-boundary obstruction}
+\label{sec:squareexample}
+
+A deterministic example clarifies both the strength of the edit
+conclusion and a limitation of circle approximation. Define
+\begin{equation}\label{eq:square-number}
+                  \xi=\sum_{j\ge1}16^{-j^2},
+\end{equation}
+and let $\word_\xi$ be its hexadecimal digit word. Its digit $1$
+occurs exactly at fractional positions $j^2$ when positions are numbered
+from one. Thus the first $N$ digits contain $\lfloor\sqrt N\rfloor$
+ones and otherwise zeros. The expansion is not eventually periodic,
+so $\xi$ is irrational; its frequency of ones is zero, so it is not
+simply normal. No transcendence or curve-period membership is asserted.
+
+\begin{proposition}[Repetition and exact edit-distance scale]
+\label{prop:square-edits}
+For every $N\ge1$,
+\begin{equation}\label{eq:square-repeat}
+                  L_{\word_\xi}(N)\le4\sqrt N+4.
+\end{equation}
+For every fixed $C,k_0\ge1$, over the hexadecimal alphabet,
+\begin{equation}\label{eq:square-edit-scale}
+ \min_{v\in\Models(C,k_0)}\ED(\word_\xi[0,N),v)
+                            =\Theta(\sqrt N).
+\end{equation}
+The implied constants can be absolute; the large-$N$ threshold may
+depend on $C,k_0$.
+\end{proposition}
+\begin{proof}
+A factor containing at least two ones contains a consecutive pair of
+ones. Their separation is $2j+1$ for a unique $j$, so their absolute
+positions must be $j^2$ and $(j+1)^2$. Two identical occurrences of
+this factor would have that same pair at the same internal offsets,
+forcing their starting positions to agree. A repeated factor therefore
+contains at most one one. A factor with its only one at $j^2$ lies
+between the neighboring squares and has length at most $4j+3$;
+a zero-only factor has an even smaller bound. Since $j\le\sqrt N$
+for a one inside the prefix, this proves~\eqref{eq:square-repeat}.
+The initial and terminal truncated gaps obey the same upper bound.
+
+For the lower edit bound set
+\[
+          k=\max\{k_0,L_{\word_\xi}(N)+1\}.
+\]
+For large $N$, $k\le N$ and all $N-k+1$ length-$k$ factors of the
+source are distinct. The single-window form of
+Theorem~\ref{thm:transport} gives, uniformly in $v\in\Models(C,k_0)$,
+\begin{equation}\label{eq:square-edit-lower}
+ \ED(\word_\xi[0,N),v)
+       \ge\frac{N-k+1-Ck}{k}\ge\frac Nk-C-1.
+\end{equation}
+For $N\ge\max\{25,k_0^2,100(C+1)^2\}$, the bound
+\eqref{eq:square-repeat} ensures $k\le5\sqrt N$, and the last
+expression is at least $\sqrt N/10$.
+Conversely, the all-zero target of length $N$ belongs to
+$\Models(C,k_0)$, and changing the $\lfloor\sqrt N\rfloor$ ones
+into zeros transforms the source into it. This proves the upper bound
+and~\eqref{eq:square-edit-scale}.
+\end{proof}
+
+Thus the superlogarithmic edit conclusion can hold for a sequence with
+only a vanishing proportion of nonzero digits. This example has a
+precise intermediate edit scale, between logarithmic and linear, and
+does not rely on probabilistic existence.
+
+\begin{proposition}[Power separation and density-one label disagreement]
+\label{prop:square-boundary}
+Put
+\[
+ u_n=\{16^n\xi\},\qquad
+ t_n=\frac1{64(n+1)^2},\qquad v_n=\{u_n-t_n\}.
+\]
+Then
+\begin{equation}\label{eq:square-power}
+ \fracnorm{16^n\xi}\ge16^{-(2\sqrt n+1)}\qquad(n\ge0),
+\end{equation}
+whereas $\lfloor16u_n\rfloor\ne\lfloor16v_n\rfloor$ for a set
+of indices of asymptotic density one. The circle displacement is at
+most $t_n=O((n+1)^{-2})$.
+\end{proposition}
+\begin{proof}
+Let $m=\lfloor\sqrt n\rfloor+1$ and $d=m^2-n$, the distance from
+$n$ to the next strictly larger square. Removing the integral terms
+from $16^n\xi$ gives
+\begin{equation}\label{eq:square-tail}
+               16^{-d}\le u_n\le\frac{16}{15}16^{-d}.
+\end{equation}
+For the upper bound one may enlarge the set of later square exponents
+to all subsequent integer exponents. Since $d\ge1$, this also gives
+$u_n\le1/15$, so $\fracnorm{16^n\xi}=u_n$. The inequality
+$d\le2\sqrt n+1$ proves~\eqref{eq:square-power}. In particular,
+for every $\eps>0$ the lower bound exceeds $16^{-\eps n}$ for
+all sufficiently large $n$.
+
+If $d>3\log_{16}(n+1)+2$, then~\eqref{eq:square-tail} gives
+\[
+                 0<u_n<\frac1{240(n+1)^3}<t_n.
+\]
+The first digit of $u_n$ is then zero, while
+$v_n=1+u_n-t_n>1-t_n>15/16$ has first digit fifteen.
+Among $0\le n<N$, failure of the displayed condition places $n$
+within $\lceil3\log_{16}(N+1)+2\rceil$ positions before a square.
+There are $O(\sqrt N)$ relevant squares, so at most
+$O(\sqrt N\log N)=o(N)$ indices fail the sufficient condition.
+This proves the density-one statement.
+\end{proof}
+
+The finite script certifies the stronger sufficient test
+\[
+                         15\cdot16^d>1024(n+1)^2
+\]
+directly with integers. It gives respectively $874$, $3734$, $15535$,
+and $63585$ certified mismatches for $N=1024$, $4096$, $16384$, and
+$65536$. These are lower counts, since failure of a sufficient test
+need not mean the labels agree.
+
+This example rules out an inference from the three properties
+$L(N)=o(N)$, subexponential power-denominator separation, and
+$O(n^{-2})$ circle proximity to agreement of symbolic labels. It makes
+no assertion about the full sparse $S$-unit inequalities and is not a
+counterexample to Bailey--Crandall's rational-forcing hypothesis. For
+$\pi$, the separate boundary estimate in
+Lemma~\ref{lem:bbp-labels} is exactly what justifies the stronger
+symbolic conclusion after sufficiently long lookahead.
+
+\section{Exact finite certificates and reproducibility}
+\label{sec:computations}
+
+The computations certify finite statements and check small instances of
+the combinatorial lemmas. They do not establish an asymptotic limit,
+a digit frequency, or the imported arithmetic input. All decisions use
+integers or exact rational fractions.
+
+\subsection{An independent enclosure of the digits}
+
+The code uses Machin's identity
+\[
+                    \pi=16\arctan(1/5)-4\arctan(1/239)
+\]
+and the alternating series
+\[
+             \arctan(1/q)=\sum_{j\ge0}
+                         \frac{(-1)^j}{(2j+1)q^{2j+1}}.
+\]
+At the integer scale $2^{N+80}$, each term is rounded outwards.
+The alternating remainder is bounded by the first omitted term.
+The resulting endpoints have the same floor after subtracting the
+integer part of $\pi$ and scaling to $N$ fractional bits. This certifies
+the complete prefix independently of BBP.
+
+For $N=65\,536$, the arctangent computations use $14\,126$ and
+$4\,152$ terms. The enclosure width is $242\,664$ units at scale
+$2^{65\,616}$. Both endpoints yield the same $65\,536$-bit integer.
+The SHA-256 digest of the digit string, excluding its final newline, is
+\begin{center}\small
+\path{f426728af960c3643988599947be1c34fefdbb89345be29e889a8d72301162b9}.
+\end{center}
+The string and exact certificate metadata are included in the archive.
+
+\subsection{Lower bounds against entire comparison classes}
+
+For each prefix, a finite search chooses disjoint dyadic intervals and
+block lengths at most $28$. It compares the certificate on a parent
+interval with the sum of its two child certificates, stopping the
+subdivision at length $16$. Each retained row records its endpoints,
+block length, exact vocabulary size, and integer cost. The proof is
+Theorem~\ref{thm:transport}; the choice of rows improves its finite value.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Prefix length $N$ & $L(N)$ & $C=2$ & $C=8$ & $C=32$ & $C=128$\\
+\midrule
+$1\,024$  &18&89&68&44&0\\
+$4\,096$  &23&359&273&223&127\\
+$16\,384$ &30&1\,411&1\,084&906&774\\
+$65\,536$ &30&5\,613&4\,341&3\,627&3\,173\\
+\bottomrule
+\end{tabular}
+\caption{Certified lower bounds on $\ED(\word_2[0,N),v)$ for
+\emph{every} finite binary target with $p_v(k)\le Ck$ for all $k\ge1$.
+Target length is unrestricted. These are lower bounds, not computed
+minimum distances or claims of optimal certificates.}
+\label{tab:finite}
+\end{table}
+
+For comparison, using one window and the sharper Sturmian dictionary
+bound $p_v(k)\le k+1$ gives $75$, $254$, $901$, and $3246$ at the
+four respective lengths. These are weaker than the multi-interval
+$C=2$ certificates despite the smaller dictionary bound. This
+illustrates the benefit of disjoint local charges.
+
+The last $C=2$ entry has no CPST dependency: at least $5613$ edits
+are necessary to turn the first $65\,536$ binary digits of $\pi$
+into any finite word from that class. Finite factors of
+interval-rotation codings are included. The certificate covers the
+whole vocabulary class.
+
+\subsection{Combinatorial and BBP checks}
+
+The exhaustive check includes all $65\,025$ binary source--target
+pairs with both lengths at most seven, including the empty word. It
+verifies $4\,047\,870$ interval inequalities,
+$2\,618\,340$ no-repeat specializations, and the optimum over disjoint
+interval choices for every pair. The piecewise-model check examines
+$261\,121$ pairs with lengths at most eight for each of
+$(C,k_0)=(1,1)$ and $(1,2)$. The alignment proof, rather than these
+enumerations, covers all word lengths.
+
+A second independent Machin enclosure, with $4096$ precision bits,
+checks $195$ BBP tail intervals for $0\le n\le64$ and
+$\ell_n\in\{0,n,8n\}$. It checks all $57$ nonempty growing
+hexadecimal blocks specified in Corollary~\ref{cor:bbp-exact-labels}
+in this range. There are $129$ checks of the positive decomposition
+of $R$ and $128$ of its quadratic upper bound. The proofs in
+Section~\ref{sec:bbp} establish the general identities.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$N$ & $1\,024$ & $4\,096$ & $16\,384$ & $65\,536$\\
+\midrule
+Certified mismatching labels for $\xi$ &874&3\,734&15\,535&63\,585\\
+\bottomrule
+\end{tabular}
+\caption{Exact sufficient-test counts for
+Proposition~\ref{prop:square-boundary}. These are lower counts.}
+\end{table}
+
+\subsection{Files and commands}
+
+The manuscript is a standalone \LaTeX{} file with an embedded
+bibliography. The archive also contains the compiled PDF, a reading
+guide, the source audit, a source manifest, the three Python programs,
+the certified digits, and JSON results. From the unpacked directory,
+use Python 3.10 or newer:
+\begin{quote}\small\ttfamily
+python3 code/certify\_pi\_edits.py\\
+python3 code/check\_edit\_lemma.py --output checks/edit\_lemma\_checks.json\\
+python3 code/check\_bbp.py
+\end{quote}
+Run Python with assertions enabled. No third-party Python package or
+network connection is required for the checks. Build the PDF with
+\texttt{tectonic pi\_edit\_distance.tex}, or
+\texttt{latexmk -pdf pi\_edit\_distance.tex} in a normal TeX Live
+installation. The scripts \path{verify.sh} and \path{build.sh}
+provide these commands. A checksum file records the delivered versions;
+rebuilding may change PDF metadata and the recorded running time.
+
+\section{What is still required for normality}
+\label{sec:gap}
+
+The central theorem obtains robust nonperiodicity from Diophantine
+separation. It is uniform over a large class of adversarial comparison
+words, their alignments, lengths, and phases, and even over certain
+growing families of numbers. Its limitation is equally precise:
+separation of points does not specify their proportions in intervals.
+
+\subsection{The remaining single-orbit estimate}
+
+For the rational phases with $\ell_n=n$, the missing assertion is
+exactly \eqref{eq:bbp-remaining}. Without fractional parts, it reads
+\begin{equation}\label{eq:concrete-target}
+ \sum_{n=0}^{N-1}
+ \exp\left(2\pi\mathrm i h
+        \sum_{j=0}^{2n}16^{n-j}R(j)\right)=o_h(N)
+             \qquad(h\in\Z\setminus\{0\}\text{ fixed}).
+\end{equation}
+The phase is rational and explicit. This identifies the missing
+analytic estimate; it does not prove it. A bound for the absolute value
+of this sum must exploit cancellation. Neither irrationality of $\pi$,
+pairwise separation of phases, nor a short formula for each phase
+implies that cancellation.
+
+Varying $n$ along $16^n\pi$ differs from varying an ordinary integer
+multiplier in an interval. Several supplied papers prove strong laws
+in the latter setting. Consecutive multipliers admit a geometric-sum
+estimate at a fixed frequency; their exponentially sparse subsequence
+does not inherit this estimate. Restricting those multiplier laws to
+$16^n$ needs another theorem.
+
+The dynamical hypotheses of Bailey and Crandall and of Lagarias
+are relevant because they concern the rational forcing in the BBP
+recurrence~\cite{BC,Lagarias}. An almost-everywhere ergodic theorem
+does not identify the particular initial condition producing $\pi$.
+
+\subsection{What the recent sources contribute}
+
+The strongest useful interface in the inspected December release is
+the curve-period Subspace Theorem. Its rational exceptional-subspace
+conclusion enables coordinate elimination with unit multipliers.
+The older optimal-irrationality-exponent catalogue item~\cite{OAI017}
+is a weaker interface for this purpose. An exponent of two alone
+does not replace the sparse multi-coordinate inequality.
+
+Qualitative transcendence and Schanuel-type algebraic independence
+exclude exact relations. The digit problem also asks how often small
+neighborhoods are visited. No discrepancy theorem for this orbit
+follows from the algebraic conclusions used here. Similarly, the
+arithmetic-packet item~\cite{OAI015} and multiplicative-correlation
+item~\cite{OAI007} have hypotheses that have not been checked for
+\eqref{eq:concrete-target}. Invoking their names would not fill that gap.
+
+The weighted attachment supplies the coefficient cost for the affine
+families. The common-denominators paper supplies distinct macroscopic
+statistics and a field-level obstruction to universal quantitative
+rates. Neither establishes fixed-word frequencies along $\pi$.
+
+\subsection{Specific further research targets}
+
+First, proving \eqref{eq:concrete-target} for every fixed nonzero
+frequency would establish binary and hexadecimal normality by the
+transfer theorem. A partial cancellation estimate should specify its
+frequency range and dependence on $N$.
+
+Second, an effective sparse separation estimate could give an explicit
+upper bound for $L_{\word_b}(T)$ and hence an explicit edit rate through
+\eqref{eq:bs}. A rate exceeding what holds for general fields must use
+additional information about $\pi$, as the supplementary obstruction
+in Section~\ref{sec:common} makes precise.
+
+Third, the finite transport theorem admits an independent formalization:
+its ingredients are monotone alignments, factor dictionaries, disjoint
+finite sums, and integer ceilings. The asymptotic bridge then adds a
+dyadic argument. This would verify the new deductions while isolating
+the deep imported assumption.
+
+No frequency estimate is claimed. The established outcomes are the
+conditional superlogarithmic edit separation and its extensions, the
+classical unconditional bounded-period bound, exact finite certificates,
+and the explicit limits of BBP approximation.
+
+\appendix
+\section{Source identities and proof status}
+\label{app:sources}
+
+The requested OpenAI commit is \commit. The observed merged main
+revision is
+\begin{center}\small
+\path{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+\end{center}
+The ProveIt catalogue was inspected at
+\begin{center}\small
+\path{734ca6d57353663146439e54b2dacb56b54c7079}.
+\end{center}
+The manifest records exact paths and SHA-256 hashes of the eight supplied
+archives and manuscript sources. The source audit distinguishes inspected
+declarations and wrappers from deep dependencies that were not replayed.
+Repository observations are provenance information, not a proof of
+the imported theorem.
+
+The mathematical arguments received separate written reviews of the
+edit and arithmetic deductions. The programs verify the finite claims
+in Section~\ref{sec:computations}. Neither kind of check is a Lean kernel
+verification. Intentional \texttt{sorry} targets in a Comparator
+specification are distinguished from the implementation; inspecting a
+wrapper does not audit every transitive axiom.
+
+Source links below are pinned where a repository revision is available.
+No third-party paper or repository snapshot is redistributed.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{BBP}
+D.~H. Bailey, P.~B. Borwein, and S. Plouffe.
+\emph{On the rapid computation of various polylogarithmic constants}.
+Mathematics of Computation 66 (1997), 903--913.
+\url{https://www.davidhbailey.com/dhbpapers/digits.pdf}.
+
+\bibitem{BC}
+D.~H. Bailey and R.~E. Crandall.
+\emph{On the random character of fundamental constant expansions}.
+Experimental Mathematics 10 (2001), 175--190.
+\url{https://www.davidhbailey.com/dhbpapers/baicran.pdf}.
+
+\bibitem{Lagarias}
+J.~C. Lagarias. \emph{On the normality of arithmetical constants}.
+Experimental Mathematics 10 (2001), 355--368.
+\url{https://arxiv.org/abs/math/0101055v2}.
+
+\bibitem{ZZ}
+D. Zeilberger and W. Zudilin.
+\emph{The irrationality measure of pi is at most 7.103205334137\ldots}.
+Moscow Journal of Combinatorics and Number Theory 9 (2020), 407--419.
+\url{https://arxiv.org/abs/1912.06345v2}.
+
+\bibitem{AB}
+B. Adamczewski and Y. Bugeaud.
+\emph{On the complexity of algebraic numbers I. Expansions in integer bases}.
+Annals of Mathematics 165 (2007), 547--565.
+\url{https://annals.math.princeton.edu/2007/165-2/p04}.
+
+\bibitem{OAIscope}
+OpenAI. Scope documentation, result family 382. Requested December 12
+release; statement and dependency interface.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/docs/382.md}.
+
+\bibitem{OAIimpl}
+OpenAI. \path{CurvePeriods/ApproximationAndSubspace.lean},
+declaration \path{integer_subspace}. Inspected implementation wrapper.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}.
+
+\bibitem{OAIcompare}
+OpenAI. Curve-period Subspace Theorem Comparator target and mapping.
+The \texttt{.lean} target and adjacent \texttt{.json} correspondence file.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/ComparatorChallenges/CurvePeriodSubspace.json}.
+
+\bibitem{OAIpi}
+OpenAI. \path{Curves/PeriodBasic.lean},
+declaration \path{pi_mem_periodField}.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/OAI/NumberTheory/Transcendence/Curves/PeriodBasic.lean}.
+
+\bibitem{Catalog}
+V. Reshetnikov. ProveIt theorem catalogue and web subcatalogue.
+Inspected revision of the supplied research index.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems}.
+
+\bibitem{OAI017}
+OpenAI. \emph{The irrationality exponent of pi is 2}.
+September 24, 2026 manuscript, catalogued as family 017.
+Used here only to compare interfaces; not independently certified.
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026/paper.pdf}.
+
+\bibitem{OAI015}
+OpenAI. \emph{Equidistribution of Prime-Degree Torus Packets with
+Arbitrary Local Type}. September 24, 2026 manuscript, family 015.
+Relevance comparison only.
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Equidistribution-of-Prime-Degree-Torus-Packets-with-Arbitrary-Local-Type-September-24-2026/paper.pdf}.
+
+\bibitem{OAI007}
+OpenAI. \emph{Ordinary two-point correlations of multiplicative functions}.
+September 24, 2026 manuscript, family 007. Relevance comparison only.
+\url{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ordinary-two-point-correlations-of-multiplicative-functions-September-24-2026/final.pdf}.
+
+\bibitem{Pchanges}
+\emph{Digit changes and prediction in the expansions of pi}.
+Supplied manuscript, \path{pi_digit_changes(4).zip}.
+
+\bibitem{Plocal}
+\emph{Block complexity in pi and digit frequencies in its multiples}.
+Supplied manuscript, \path{pi_local_blocks.zip}.
+
+\bibitem{Phier}
+\emph{Beyond digit changes: quantitative separation of pi from binary
+substitution sequences}.
+Supplied manuscript, \path{pi_hierarchical_digits.zip}.
+
+\bibitem{Pblock}
+\emph{Superlinear block complexity and repeated factors in the digits of pi}.
+Supplied manuscript, \path{pi_block_complexity(1).zip}.
+
+\bibitem{Psparse}
+\emph{Sparse multipliers and block complexity of pi}.
+Supplied manuscript, \path{pi_sparse_blocks(1).zip}.
+
+\bibitem{Pcomplex}
+\emph{Superlinear digit complexity of pi}.
+Supplied manuscript, \path{pi_sparse_complexity(1).zip}.
+
+\bibitem{Pweighted}
+\emph{Weighted sparse separation and joint digit statistics of pi}.
+Supplied seventh manuscript, \path{pi_weighted_blocks.zip}.
+Weighted coordinate elimination is an arithmetic antecedent of this paper.
+
+\bibitem{Pcommon}
+\emph{Common denominators for blocks of pi}.
+Supplied eighth manuscript, \path{pi_common_denominators.zip}.
+Its sparse-field construction is a separate supplementary input in
+Section~\ref{sec:common}; none of the main results about $\pi$ relies on it.
+
+\end{thebibliography}
+\end{document}

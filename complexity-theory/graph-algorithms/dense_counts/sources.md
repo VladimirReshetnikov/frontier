@@ -1,0 +1,19 @@
+# Sources and proof dependencies
+
+The bibliography in the manuscript contains the publication details. The following notes identify the specific statements used and separate their scope from the results proposed here. Sources were checked on 13 December 2026.
+
+## Two routes to the time bound
+
+1. The main proof uses the scalar case of `thm:tensor-contraction` in the [OpenAI quantitative reduction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex), blob `80389ac39d987133b71b2ddc2593e6fcdd99871a`. The key features are the bounds on the number of Boolean edges, local degree, modulus, time per query and working space. The [Lean scope note](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md), blob `223bbe187394bffca8a2c7ba1656538bfba26e3b`, describes the formal SAT guarantee. The proof here relies on the stated quantitative manuscript theorem.
+2. Appendix A uses clique evaluation from the [Anthropic paper](https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf). See [PaperIndex.lean](https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean), blob `feb17e702ea525781ea3bb4755c3a9d5223e79b5`, especially `PaperIndex.cliquesOfAllLevelsInCountedOperations`. The numerical parameters also appear in [Hajiaghayi and Mittal, Section 5](https://arxiv.org/abs/2612.02338). This route allows polynomial simulation overhead and only claims the time bound.
+
+The [ProveIt web catalog](https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web) and its [A3 statement index](https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md) supply context for these inputs. The inspected blobs were `7c6887e3d6f9ab18c41c51a935a7d66ac425dd01` and `5c346ed84c9aad974741786ddb47d6bb79bf68f1`. Neither the qualitative failure of ETH nor an integer multiplication improvement by itself gives the input required by Section 2.
+
+## Further reading and comparison
+
+- [Li, ICALP 2026](https://doi.org/10.4230/LIPIcs.ICALP.2026.138) treats general exact counting. [Tulsyan](https://hexagonmath.org/2610.00672v1) addresses sparse Hamiltonian counts. The recent work of [Ajaykrishnan E S et al.](https://arxiv.org/abs/2612.06420) and [Koana, Kumabe and Nederlof](https://arxiv.org/abs/2612.05927) gives context on Hamiltonicity.
+- [Umans, Section 3.1](https://users.cms.caltech.edu/~umans/papers/U19-revised.pdf) states the subgroup bound of Lev. We use this structural fact in Lemma 7.1. The subsequent prime-power basis construction and its cost accounting are given in the manuscript.
+- [Van de Wiel and Di Bucchianico](https://doi.org/10.1016/S0378-3758%2800%2900166-X) develop the monomial permanent approach to exact rank distributions. Section 10.2 uses the Toeplitz evaluation bound, with repeated row and column selections for ties.
+- [A033472](https://oeis.org/A033472) and [A006967](https://oeis.org/A006967) supply aggregate checks. The joint leaf and maximum-degree counts come from the included C++ enumeration. The determinant calculation independently checks all leaf counts for orders 3 through 8.
+
+The six supplied items were used to compare scope and identify questions. In particular, the supplied tour-spectra manuscript distinguishes preserving representatives from preserving all multiplicities. Section 10.1 treats the latter on structured dense instances. None of those supplied drafts is an additional computational assumption. No external formal development was rebuilt, and the search for prior work cannot establish priority.

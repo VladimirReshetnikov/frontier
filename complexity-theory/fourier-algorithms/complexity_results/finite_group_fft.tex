@@ -1,0 +1,1250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs,geometry,xcolor,fancyhdr,titlesec,tikz,hyperref}
+\geometry{letterpaper,margin=1in,headheight=15pt,headsep=15pt,footskip=28pt}
+\definecolor{navy}{HTML}{14324A}
+\definecolor{teal}{HTML}{006B70}
+\definecolor{clay}{HTML}{A24B2E}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Fast Fourier transforms on solvable groups and a lower bound for every finite group}}
+\urlstyle{same}
+\titleformat{\section}{\color{navy}\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .5ex minus .3ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{.6ex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Fourier transforms on finite groups}
+\fancyhead[R]{\small\color{teal}Linear circuits and tensor geometry}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\mat}{\operatorname{Mat}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cs}{\mathsf C}
+\newcommand{\price}{\mathsf H}
+\newcommand{\force}{\mathcal K}
+\newcommand{\one}{\mathbf 1}
+\allowdisplaybreaks[2]\emergencystretch=1.5em\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{teal}\textsc{Algebraic complexity}\hfill 14 December 2026}
+\par\vspace{9pt}
+\noindent{\color{navy}\LARGE\bfseries Fast Fourier transforms on solvable groups\\[2pt]
+and a lower bound for every finite group\par}
+\vspace{7pt}
+\noindent{\color{teal}\rule{\linewidth}{.7pt}}
+\begin{abstract}
+We give a reduction of Fourier analysis on any finite solvable group to
+abelian Fourier transforms, permutations and scalings. It costs
+$O(n\log n)$ operations with classical FFTs. With the recent abelian
+circuits it costs $O_\eps(n(\log n)^{1/2+\eps})$ for every $\eps>0$,
+where $n$ is the group order. The reduction includes twisted group
+algebras. Its key step is to express the intertwiners in a stabilizer
+recursion as direct sums of character tables.
+
+Conversely, we derive an $\Omega(n\sqrt{\log n})$ lower bound for
+the full Fourier transform of \emph{every} finite group in \emph{every}
+choice of irreducible bases. We use the Euclidean tensor prices of
+OpenAI. A grid of group multiplications replaces the abelian swap
+identity, and a decomposition by representation degrees recovers
+curvature in the rectangle test. The logarithmic exponent is therefore
+exactly $1/2$ for solvable groups when bases may be chosen. For the
+affine group of a finite field we also give prescribed unitary bases
+that raise the arithmetic exponent to $9/8$. We conclude with bounds
+for convolution in the original group basis.
+\end{abstract}
+
+\section{What the transform computes}
+
+Write $n=|G|\ge2$, and take logarithms to base two. The finite group
+Fourier transform takes a table of $n$ complex numbers to the matrices
+\[
+  \F_G(f)_\rho=\sum_{g\in G} f_g\,\rho(g),
+       \qquad \rho\in\Irr(G).
+\]
+There is one representative of each irreducible class. The number of
+output entries is again $n$, since $\sum_\rho d_\rho^2=n$ for
+$d_\rho=\dim\rho$. For example, for the symmetric group on three
+letters, the output consists of two scalars and one $2\times2$ matrix.
+Taking only the traces would lose information.
+
+We work with exact nonuniform complex linear circuits. A gate forms
+$au+bv$ from two earlier values with arbitrary fixed complex coefficients.
+Fan-out, permutations and selecting a scaled wire as an output are free.
+We count arithmetic on the data. A group presentation, the choice of
+irreducibles and the computation or storage of constants belong to
+preprocessing. All upper bounds also hold up to constant factors plus
+$O(n)$ when each scalar multiplication is charged. A division-free
+arithmetic circuit for a linear map has a linear circuit of comparable
+size, by taking constant and linear parts at each gate.
+
+\subsection{A class of problems closed under the recursion}
+
+A normalized cocycle $\alpha:G^2\to\C^\times$ satisfies
+\[
+ \alpha(1,x)=\alpha(x,1)=1,\qquad
+ \alpha(x,y)\alpha(xy,z)=\alpha(y,z)\alpha(x,yz).
+\]
+The algebra $\A=\C^\alpha[G]$ has basis $u_g$ with
+$u_xu_y=\alpha(x,y)u_{xy}$. For a representation of this algebra
+write $\rho(g)=\rho(u_g)$. Define $\F_{G,\alpha}$ by the same sum as above,
+over its simple modules. This includes the usual case $\alpha=1$.
+Averaging any projection onto an invariant subspace under conjugation
+by $\rho(g)$ gives an equivariant projection, since scalars cancel.
+Thus $\A$ is semisimple and the Artin--Wedderburn theorem identifies
+$\F_{G,\alpha}$ with an algebra isomorphism onto
+$\bigoplus_\rho\mat_{d_\rho}(\C)$. This recalls the only structure
+theorem about complex algebras needed below.
+
+\begin{theorem}[Fourier complexity]\label{thm:fft}
+For every finite group, every normalized complex cocycle and every
+choice of irreducible bases, both the forward and the inverse transform
+require at least $c n\sqrt{\log n}$ linear gates for all sufficiently
+large $n$, with an absolute $c>0$. If $G$ is solvable, there are bases
+in which \emph{both} maps use at most
+\[
+ C_\eps\,n(\log n)^{1/2+\eps}\qquad(\eps>0).
+\]
+For a unit-modulus cocycle the upper bound permits unitary
+representations. Independently of the recent results, the same
+construction gives $O(n\log n)$ gates by classical abelian FFTs.
+\end{theorem}
+
+\noindent
+There is a real difference between allowing and prescribing bases.
+Write $W=\sum_\rho d_\rho^{9/4}$. In Section~\ref{sec:bases} we
+prove a lower bound $\Omega(W)$ for generic prescribed bases, and
+an upper bound $O_\eps(n(\log n)^{1/2+\eps}+\sum_\rho d_\rho^{9/4+\eps})$
+for all prescribed bases on solvable groups. Section~\ref{sec:conv}
+bounds convolution without prescribing any representation basis.
+
+\subsection{Precedents and external inputs}
+
+Classical work on finite group FFTs includes exponent-one algorithms
+for supersolvable groups and special families, and recursive algorithms
+for abelian quotients \cite{baum,rockmore,hu,umans}. Umans gives
+$O_\eps(n^{\omega/2+\eps})$ for \emph{all} finite groups with arbitrary
+bases \cite{umans}. At $\omega=9/4$ this is $O_\eps(n^{9/8+\eps})$.
+Our upper bound exploits the freedom to choose bases, and applies also
+to solvable groups with noncyclic chief factors. Work on generating
+representations from presentations \cite{cm} addresses a separate cost.
+
+The results here are mathematical deductions from stated inputs.
+The upper bound uses the finite abelian Fourier upper bound
+of \cite{fourier} and Glasby's derived-length theorem \cite{glasby}.
+The lower bound uses the spectral plane and copying properties of
+\cite{geometry,fourier}. We adapt the force and time expansion arguments
+of \cite{fourier}, giving the details to specify what changes.
+Only the later applications to bases and multiplication use the exact
+square exponent \cite{matrix}. The source versions and scope records
+are listed at the end. We have not independently rebuilt those Lean
+projects. The new arguments here have not been formally verified.
+Neither an ETH assumption nor an inference from bit complexity to
+arithmetic complexity enters the proofs.
+
+\section{From a twisted abelian algebra to ordinary FFTs}\label{sec:abel}
+
+Let $A$ be a finite abelian group, written additively for this section.
+We need a basis with two properties. The transform on $A$ must be fast,
+and the transformations induced by conjugation in a larger group must
+remain fast in that same basis.
+
+\subsection{The radical and the matrix blocks}
+
+Define the commutator pairing and its radical by
+\[
+ B(a,b)=\alpha(a,b)/\alpha(b,a),\qquad
+ R=\{a:B(a,b)=1\text{ for every }b\in A\}.
+\]
+The relation $u_a u_b=B(a,b)u_bu_a$ shows, by commuting through a
+product, that $B$ is an alternating bicharacter. The center has basis
+$u_r$ for $r\in R$, since conjugation acts diagonally on the given basis.
+Write $A/R=V$.
+
+\begin{lemma}[Symplectic coordinates]\label{lem:weyl}
+There is an abelian group $L$ with
+$V\simeq L\times\widehat L$ and $|A|=|R|d^2$, where $d=|L|$.
+In each central block the images of the $u_a$ are nonzero multiples
+of the operators
+\[
+  X_x Z_\chi\,e_y=\chi(y)e_{x+y}
+       \quad (x,y\in L,\ \chi\in\widehat L),
+\]
+one operator line for each coset $a+R$. The block is a full $d\times d$
+matrix algebra.
+\end{lemma}
+\begin{proof}
+The induced pairing on $V$ is perfect. Choose $v$ of maximal order $s$.
+The character $B(v,-)$ also has order $s$, so there is $w$ with
+$B(v,w)$ primitive of order $s$. The order of $w$ is $s$ and pairing
+with $v,w$ shows that they generate a direct product of two cyclic
+groups of order $s$. Its pairing is perfect. Each element of $V$ can
+be corrected by a unique element of this pair to be orthogonal to it.
+Splitting off pairs inductively proves the claim about $V$, with
+the order of the two generators chosen to match $X,Z$.
+
+On $R$, choose cyclic generators and scale the corresponding $u_r$ so
+that their powers of the prescribed orders are one. They commute, so
+the products yield a basis $v_r$ with $v_rv_s=v_{r+s}$, each $v_r$
+proportional to $u_r$. Its character idempotents $e_\lambda$ split
+the center into $|R|$ lines. If $a_v$ is a lift of $v\in V$, the elements
+$e_\lambda u_{a_v}$ form a basis in the block, by their disjoint coset
+supports. The lifts of the symplectic generators can again be rescaled
+inside the block to have the specified orders, since the corresponding
+powers are scalar there. Their commutation relations and orders now
+match the shifts and modulations in the statement. Ordered monomials
+span, and the $d^2$ displayed operators are independent by character
+orthogonality on each shifted diagonal. This gives the isomorphism.
+For a unit-modulus twist all the rescalings may have modulus one.
+\end{proof}
+
+\begin{proposition}[Two abelian stages]\label{prop:two}
+The forward and inverse transforms for $\C^\alpha[A]$ use permutations,
+scalings, $|V|$ transforms of order $|R|$, and $|R|d$ transforms of order
+$d$ on abelian groups, in opposite orders in the two directions.
+\end{proposition}
+\begin{proof}
+Use the basis $v_r u_{a_v}$, a scaled permutation of the input basis.
+Fourier transform $r$ for each $v$, obtaining the central characters.
+Inside one block, convert to the Weyl coefficients $c_{x,\chi}$ by
+rescaling and reindexing. The matrix entry at $(x+y,y)$ is
+$\sum_\chi c_{x,\chi}\chi(y)$. This is an abelian Fourier transform
+for each $x$. Every step is invertible.
+\end{proof}
+
+\subsection{Why the intertwiners reduce to Fourier transforms}
+
+Call $U\in\GL(\C^L)$ a normalizer of the Weyl lines if conjugation by
+$U$ permutes the lines $\C X_xZ_\chi$. These are the operators often
+called Clifford operators, allowing an overall scalar. The next lemma
+is the reason that no dense matrix multiplication is needed in the
+recursion.
+
+\begin{lemma}[Coset Fourier blocks]\label{lem:cliff}
+For such a $U$ there is a subgroup $D\le L$ such that, up to independent
+row and column permutations and nonzero scalings, $U$ is a direct sum
+of $d/|D|$ Fourier matrices of $D$. The same cost bound holds for
+$U^{-1}$ and $U^{\mathsf T}$.
+\end{lemma}
+\begin{proof}
+For $\lambda\in\widehat L$, write
+$U Z_\lambda U^{-1}=c_\lambda X_{w_\lambda}Z_{\chi_\lambda}$.
+The pairs $(w_\lambda,\chi_\lambda)$ form an injective homomorphic
+image of $\widehat L$, since products of operator lines add their
+labels. Set $D=\operatorname{im}w$ and $K=\ker w$.
+By commutativity, $\chi_\lambda$ for $\lambda\in K$ are trivial on
+$D$. There are $|K|=d/|D|$ distinct ones, hence all of $D^\perp$.
+
+The column $v_x=Ue_x$ is a joint eigenvector with eigenvalues
+$\lambda(x)$. The equations for $K$ put its nonzero entries in a
+single coset of $D$. The other equations translate its support by
+every element of $D$, so that it fills that coset. Invertibility
+gives exactly $|D|$ columns per coset. Fix a reference column there
+and divide each column by it entry by entry. For the ratio $r_x$
+the eigenvector equations give
+\[
+   r_x(y+w_\lambda)=\lambda(x_0-x)r_x(y),
+\]
+where $x_0$ indexes the reference. The right-hand multiplier is
+trivial on $K$ and descends to a character of $D$. Dividing also
+by the ratio at one chosen point makes the column a character
+in coset coordinates. Independence forces all characters to occur.
+The assertion about transposes and inverses follows from the same
+block description.
+\end{proof}
+
+\section{A recursion on stabilizers}\label{sec:rec}
+Return to multiplicative notation. Let $A\lhd G$ be nontrivial and
+abelian, $Q=G/A$, and $\mathcal B=\C^{\alpha|_A}[A]$.
+Choose representatives with units $v_q=u_{\dot q}$, $v_1=1$.
+We have a direct sum of spaces
+$\A=\bigoplus_{q\in Q}\mathcal Bv_q$, and $v_qv_{q'}v_{qq'}^{-1}$
+is a nonzero multiple of a basis element of $\mathcal B$.
+Conjugation permutes the primitive central idempotents of $\mathcal B$.
+The permutation depends only on $q$, since conjugation by a unit in
+$\mathcal B$ fixes its center.
+
+\begin{proposition}[One reduction step]\label{prop:step}
+For each orbit $\mathcal O$ choose an idempotent $e$, and put
+$t=|\mathcal O|$, $H=\operatorname{Stab}_Q(e)$. Let $d$ be the matrix
+size in Lemma~\ref{lem:weyl}. There is a normalized cocycle $\beta$
+on $H$ such that the summand of $\A$ belonging to the orbit is
+\[
+             \mat_{td}(\C^\beta[H]).
+\]
+Before the remaining Fourier transforms on the groups $H$, the
+whole change of coordinates, in either direction, costs $O(n)$
+scalings and permutations and a constant number of rounds of disjoint
+abelian Fourier transforms on at most $n$ coordinates per round,
+each transform of order at most $|A|$. The residual tasks have sizes
+\begin{equation}\label{eq:account}
+             \sum_{\mathcal O}(td)^2 |H|=n.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The sum of the idempotents in an orbit is central in $\A$.
+Choose $x_i\in Q$ carrying $e$ to $e_i$ and put $w_i=v_{x_i}$.
+For an element $a$ of this orbit summand form the $t\times t$ matrix
+\[
+                  (e w_i^{-1} a w_j e)_{ij}.
+\]
+Multiplication of these matrices inserts the orbit identity
+$\sum_j w_j e w_j^{-1}$. The inverse sends a matrix $(a_{ij})$
+with entries in $e\A e$ to $\sum_{ij}w_i a_{ij}w_j^{-1}$,
+so this is a full matrix algebra over the corner.
+
+Write $D=e\mathcal B\simeq\mat_d(\C)$ with identity $e$. In the
+corner only the cosets in $H$ survive. With $v'_h=e v_h e$,
+\[
+           e\A e=\bigoplus_{h\in H}D v'_h .
+\]
+Conjugation by $v'_h$ is an automorphism of $D$. It is inner, say
+implemented by $U_h$, with $U_1=I$. Indeed, the images of matrix units
+are matrix units in a new basis, obtained by applying the images of
+$E_{i1}$ to a nonzero vector in the image of $E_{11}$. Conjugation by
+$v_h$ takes each $u_a$ to a scalar multiple of another such element.
+Consequently $U_h$ normalizes the Weyl lines in $D$. Now
+$z_h=U_h^{-1}v'_h$ commutes with $D$. The element
+$z_h z_{h'}z_{hh'}^{-1}$ lies in $D$ and commutes with it, so equals
+$\beta(h,h') e$. Associativity gives the cocycle identity. This
+identifies the corner with $\mat_d(\C)\otimes\C^\beta[H]$.
+
+We check the cost of the isomorphism. For each $q$, convert the
+coefficients to $\mathcal Bv_q$ by reindexing and rescaling. Perform
+Proposition~\ref{prop:two}, using for $e_i\mathcal B$ the coordinates
+transported back by $w_i^{-1}$. This choice is free up to permutations
+and scalings of the Weyl coefficients before their shifted-diagonal
+transforms, because $w_i^{-1}u_aw_i$ is a scaled group basis element.
+For each $q,i$, the only surviving column is $j$ with $q e_j=e_i$
+in the permutation action. Then $h=x_i^{-1}q x_j\in H$ and
+\[
+       e w_i^{-1} v_q w_j e = P_{iqj}\,v'_h
+               =P_{iqj} U_h z_h ,
+\]
+where $P_{iqj}$ is a scalar multiple of a Weyl operator. Thus the
+coefficient matrix $X$ in transported coordinates becomes
+$X P_{iqj}U_h$. The first factor on the right acts by a monomial map.
+The second uses Lemma~\ref{lem:cliff} on each row. The correspondence
+$(q,i)\leftrightarrow(i,j,h)$ in each orbit is bijective.
+This proves the claimed cost and its inverse, and
+$t|Q|d^2=t^2|H|d^2$ proves \eqref{eq:account} after summation.
+
+For a unit-modulus twist the $u_g$ are unitary under
+$u_g^*=u_g^{-1}$. The block coordinates of Lemma~\ref{lem:weyl}
+respect this involution. The implementing matrix $U_h$ can be taken
+unitary since $U_h^*U_h$ commutes with $D$. All the resulting $z_h$
+are unitary in the corner, so $\beta$ has modulus one and the
+construction respects the involution throughout.
+\end{proof}
+
+\subsection{Counting gates along a path}
+
+For a nontrivial solvable group take $A$ to be the last nonidentity
+term of the derived series $G^{(0)}=G$,
+$G^{(j+1)}=[G^{(j)},G^{(j)}]$. It is abelian and characteristic.
+Each stabilizer is a subgroup of $G/A$, so its derived length has
+dropped by at least one. We allow $A=G$ and stop at order one.
+
+Suppose an abelian transform of order $a$ costs at most
+$C a(1+\log a)^\theta$, with $0<\theta\le1$. Dividing the recurrence
+by $n$ and applying \eqref{eq:account}, the remaining normalized
+cost is a weighted average of the child costs. The whole normalized
+cost is bounded by the largest path sum
+\[
+  O_\theta\left(\sum_{j=1}^s(\log |A_j|)^\theta\right)
+       \ \le\ O_\theta\big(s^{1-\theta}(\log n)^\theta\big).
+\]
+Here each $|A_j|\ge2$ and the product of their orders is at most $n$.
+The inequality is concavity. Classical abelian FFTs give $\theta=1$,
+for example by cyclic decomposition and the chirp reduction of a
+cyclic transform to a padded power-of-two convolution.
+
+For the sharper bound use \cite{fourier} with
+$\theta=1/2+\eps/2$ for $0<\eps<1$. Glasby \cite{glasby} bounds
+the derived length of a finite solvable group of composition length
+$\ell$ by $3\log\ell+9$. Since $\ell\le\log n$, the factor
+$s^{1-\theta}$ is $O_\eps((\log n)^{\eps/2})$.
+This proves the upper bounds of Theorem~\ref{thm:fft}.
+
+\begin{example}[Why the twist must be kept]\label{ex:d8}
+In $D_8=\langle r,s\mid r^4=s^2=1,\ srs=r^{-1}\rangle$, take
+$A=\{1,r^2\}$. For the trivial character of $A$ the quotient gives
+four scalars. In the other block the images of $r,s$ anticommute
+because $sr=r^2rs$. The same quotient $C_2^2$ now gives one matrix
+of size two. A choice of generators is $iX$ and $Z$, where $X$
+interchanges two coordinates and $Z=\diag(1,-1)$. Treating the
+second quotient as untwisted would give the wrong algebra.
+\end{example}
+
+\begin{example}[A noncyclic chief factor]
+In $S_4$ take the normal Klein four subgroup. Its four characters
+split into orbits of sizes one and three under $S_3$. In the split
+extension, the two stabilizers $S_3$ and $C_2$ need no twists for
+this step. The scalar counts are $6+3^2\cdot 2=24$.
+The resulting block sizes are $1,1,2,3,3$.
+\end{example}
+
+\section{Geometric tools for the lower bound}\label{sec:geo}
+
+In the abelian argument of \cite{fourier}, controlled addition is
+diagonal in a character basis on the target. In a nonabelian group
+the same change of coordinates gives matrices. We first obtain a
+geometric constraint before changing basis, then show how much
+survives the two matrix indices.
+
+\subsection{The input from tensor geometry}
+
+We state the properties we use, in the normalization of the spectral
+plane theorem in \cite[Section 2]{fourier}, from \cite{geometry}.
+Place the legs of a nonzero tensor $T$ at points $x_i$ in the plane.
+Its price $\price_T(x)$ is continuous, sublinear as a function of
+all positions jointly, and invariant under common translation. We use the isometry-invariant
+choice of prices from \cite[Theorem 1.1]{geometry}, so reflecting
+all sites or rotating them together also preserves price.
+For a finite set $S$ of sites of positive diameter, put
+$\Delta(S)$ equal to half the perimeter of its convex hull, counting
+a segment twice. At fixed sites,
+\[
+       \price_T=\Delta(S)\log\Phi_S(T).
+\]
+Here $\Phi_S$ is a spectral point. It multiplies on tensor products
+grouped by site, adds on direct sums at all sites, and cannot
+increase under local linear maps. It vanishes at zero. One groups
+legs at coincident sites, and padding with unused one-dimensional
+legs leaves the price unchanged. At a single site the price is zero.
+For fixed positions the sublevels of price, including zero, are
+Zariski closed. In particular they are closed for ordinary limits.
+
+A shared basis label of size $q$ on sites $S$ costs
+$\Delta(S)\log q$. A wire carrying such a label between two points
+costs their distance times $\log q$. The copying inequality says that
+if a label already agrees at $X,Y$ throughout the support of $T$,
+adding that label at $Z$ costs at most
+\begin{equation}\label{eq:copy}
+        \tfrac12\big(|X-Z|+|Y-Z|-|X-Y|\big)\log q.
+\end{equation}
+A covector of all ones erases a copy. An ordinary sum is a local
+image of a direct sum, so on a fixed set of sites
+\begin{equation}\label{eq:sum}
+  \price_{\sum_{i=1}^a T_i}\le \max_i\price_{T_i}
+                    +\Delta(S)\log a
+\end{equation}
+whenever the sum is nonzero, omitting zero terms.
+
+\subsection{Forces}
+
+Following \cite{fourier}, write $\force(T)$ for the compact convex
+set of vectors $(f_i)$ satisfying
+$\sum_i f_i\cdot x_i\le\price_T(x)$ at every placement.
+By the support function theorem its maximum pairing with $x$ is
+$\price_T(x)$. Translation gives $\sum_i f_i=0$, and moving one leg
+by a wire gives $|f_i|\le\log\dim V_i$ for its space $V_i$.
+Here and below we use the following elementary consequences.
+\begin{enumerate}
+\item A force on a contraction lifts to forces on its constituents,
+opposite at each contracted pair. Indeed, identify the two endpoint
+positions of each contraction. The sum of the constituent prices is
+the support function of the image of the product of the force sets
+under addition at those pairs. It dominates the output price at all
+placements, so separation puts the output force extended by zero on
+the internal pairs in this image.
+\item Grouping legs projects the force set by adding the corresponding
+components. This follows by equality of support functions on tied
+positions. An independent tensor product on disjoint legs has the
+Cartesian product of force sets, by additivity of price. Local
+invertible maps preserve forces.
+\item For three grouped legs of rank at most $q$, the successive
+partial sums of the forces, starting at zero, lie in some disk of
+radius $\tfrac12\log q$. The rank decomposition is supplied by
+a common label. Its price bound is
+$\tfrac12\log q\sum_i |x_i-x_{i+1}|$ in cyclic order.
+This is the support function of triples $u_i-u_{i-1}$ with
+$|u_i|\le\tfrac12\log q$. Apply separation and telescope.
+\end{enumerate}
+
+\section{A grid identity for controlled multiplication}\label{sec:grid}
+
+Set $m=\log n$. Define two linear maps on basis vectors labelled
+by group elements, suppressing the basis symbol,
+\[
+ S(x,y)=\alpha(x,y)(x,xy),\qquad
+ T(x,z)=(x^{-1}z,z).
+\]
+Their composite $P=TS$ sends $(x,y)$ to $\alpha(x,y)(y,xy)$.
+We regard maps as tensors with two input and two output legs in
+that order. Both maps retain a control label, on opposite registers.
+
+\begin{lemma}[Saturation by a grid]\label{lem:grid}
+For arbitrary unit vectors $p,r$,
+$\price_P(p,r,-r,-p)=4m$.
+\end{lemma}
+\begin{proof}
+Four wires from the origin suffice. For the reverse inequality take
+$k^2$ copies in a $k\times k$ grid with centers
+\[
+    (k+1-2i)p+(k+1-2j)r,\qquad 1\le i,j\le k.
+\]
+Use the indicated relative positions $(p,r,-r,-p)$ at every center.
+An $x$ stream runs in the $-p$ direction through successive values
+of $i$. A control $y_i$ runs unchanged in the $-r$ direction through
+successive values of $j$. Adjacent output and input legs coincide.
+Each $x$ is multiplied on the right by $y_1,\ldots,y_k$ in that order.
+
+Impose $y_1\cdots y_k=1$ along the input boundary of the controls.
+Use a wire of dimension $n$ between each neighboring pair of boundary
+sites to accumulate $a_i=y_1\cdots y_i$, starting and ending at
+$a_0=a_k=1$. Keep a copy of each of the first $k-1$ control inputs
+and their outputs. Sum out the last control output. The last control
+is uniquely determined. The scalar accumulated on one $x$ stream is
+\[
+  \prod_{i=1}^k\alpha(xa_{i-1},y_i)
+     =\prod_{i=1}^k\alpha(a_{i-1},y_i),
+\]
+by associating $u_xu_{y_1}\cdots u_{y_k}$ in two ways. Cancel the
+product over all $k$ streams by inserting
+$\alpha(a_{i-1},y_i)^{-k}$ in boundary step $i$. The remaining tensor
+consists exactly of $2k-1$ independent wires of length $2k$. Thus
+\[
+ (2k-1)2k m\le k^2\price_P(p,r,-r,-p)+2(k-1)m .
+\]
+Divide by $k^2$ and let $k$ grow. The argument also works when sites
+coincide, since contractions remain local.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.86,>=stealth, every node/.style={font=\small}]
+\foreach \x in {0,1.45,2.9,4.35}{
+\draw[teal,thick,->] (\x,1.00)--(\x,-3.72);
+\fill[teal] (\x,.7) circle(2.1pt);}
+\foreach \y in {0,-1,-2,-3}{
+\draw[navy,thick,->] (-1,\y)--(5.45,\y);
+\foreach \x in {0,1.45,2.9,4.35}
+{\filldraw[fill=white,draw=navy] (\x-.13,\y-.13) rectangle (\x+.13,\y+.13);}}
+\draw[clay,thick,->] (0,.7)--(4.35,.7);
+\foreach \x/\i in {0/1,1.45/2,2.9/3,4.35/4}
+{\node[above,teal] at (\x,1.0) {$y_{\i}$};}
+\node[navy,left] at (-1,0) {$x$};
+\node[navy,right] at (5.45,0) {$x$};
+\node[teal,below] at (0,-3.72) {$y_1$};
+\node[teal,below] at (1.45,-3.72) {$y_2$};
+\node[teal,below] at (2.9,-3.72) {$y_3$};
+\node[clay,below] at (4.35,-3.72) {sum};
+\node[anchor=west,text width=5.65cm,align=left] at (6.25,-1.25)
+{\textcolor{navy}{\textbf{One row}}\\[3pt]
+$x\mapsto xy_1\mapsto xy_1y_2$\\
+$\phantom{x}\mapsto xy_1y_2y_3\mapsto x$.\\[8pt]
+\textcolor{clay}{\textbf{One boundary constraint}}\\[3pt]
+$y_4=(y_1y_2y_3)^{-1}$.\\[4pt]
+The same product constraint restores every row.};
+\end{tikzpicture}
+\caption{The grid for $k=4$. Each square is a copy of $P$. Only the
+top boundary needs extra wires. The drawing shows incidence, with
+the metric placement specified in Lemma~\ref{lem:grid}.}
+\end{figure}
+
+\begin{lemma}[Forces on the first map]\label{lem:first}
+If $b=(p+r)/2$, then $m(p,r,-b,-b)\in\force(S)$.
+\end{lemma}
+\begin{proof}
+Saturation and the component bounds force the four maximizing
+vectors on $P$ to be $m(p,r,-r,-p)$. Lift them across the two
+intermediate legs and divide by $m$. The two tuples have the form
+$(p,r,-a,-c)$ and $(a,c,-r,-p)$, with $a+c=p+r$.
+In $S$ group the two target legs. The remaining tensor has rank at
+most $n$ by summing over the control $x$. The disk property puts
+$0,p,p-a$ in a disk of radius $1/2$, necessarily centered at $p/2$.
+In $T$ use the other control, taking its output first. The points
+$0,-p,c-p$ lie in the disk centered at $-p/2$ of radius $1/2$.
+Thus $a,c$ are in the same disk centered at $p/2$. Their average $b$
+is on its boundary, forcing $a=c=b$.
+\end{proof}
+
+\section{The rectangle estimate for matrix coefficients}\label{sec:rect}
+
+For a matrix $M$ put
+\[
+  C_M=\sum_{x,y}M_{xy}\,e_x\otimes e_y\otimes e_x\otimes e_y,
+ \qquad P_M(L)=\price_{C_M}(A,B,A',B'),
+\]
+where $A=(0,L/2), B=(1,L/2)$ and the primed points are their
+reflections across the horizontal axis. Interchanging the two pairs
+or permuting or rescaling rows or columns does not change this price.
+We take $M_{g,(\rho,i,j)}=\rho(g)_{ij}$, the transpose of the
+forward transform. Define
+\begin{equation}\label{eq:delta}
+ \delta_G=\frac{1}{m}\sum_\rho \frac{d_\rho^2}{n}\log d_\rho,
+ \qquad \lambda_G=1-\delta_G\in[1/2,1].
+\end{equation}
+The twist is understood in this notation. Our main geometric estimate is
+\begin{equation}\label{eq:rectangle}
+ \boxed{\quad
+ m\big(L+\sqrt{1+\lambda_G^2 L^2}\big)
+ \ \le\ P_M(L)\ \le\ m\big(L+\sqrt{1+L^2}\big).\quad}
+\end{equation}
+The upper bound holds for every $n\times n$ matrix. Supply its two
+labels to their respective pairs of corners and to the rectangle
+center, and insert the coefficient there. Each of the two triangles
+costs half the claimed amount. When all degrees are one we recover
+the exact abelian price of \cite{fourier}.
+
+\subsection{Resolving the degree labels}
+
+Change basis on the target input and output of $S$ by the algebra
+isomorphism $\F_{G,\alpha}$. Left multiplication by $u_g$ acts on
+each matrix by left multiplication by $\rho(g)$. The resulting
+four-legged tensor is
+\begin{equation}\label{eq:S}
+ \sum_{g,\rho,i,j,k}\rho(g)_{ij}\,
+       e_g\otimes e_{\rho,j,k}\otimes e_g\otimes e_{\rho,i,k}.
+\end{equation}
+The label $k$ passes through unchanged. Its dimension varies with
+$\rho$, so it cannot yet be removed as an independent wire.
+
+Take $a$ copies. Group sequences of irreducibles by their count
+vectors $\nu=(\nu_\rho)$, with $\sum\nu_\rho=a$. A type has
+\[
+ K_\nu=\frac{a!}{\prod_\rho\nu_\rho!}
+    \quad\text{sequences},\qquad
+ D_\nu=\prod_\rho d_\rho^{\nu_\rho}
+    \quad\text{rows per matrix}.
+\]
+Within a type, reindex each tuple of row, column and multiplicity
+indices by $[D_\nu]$ using the same convention in all occurrences.
+Let $S_\nu$ be the corresponding part of \eqref{eq:S} on $a$ copies.
+The target input and output now have dimension $K_\nu D_\nu^2\le n^a$.
+
+\begin{lemma}[Selecting a type without losing the forces]\label{lem:type}
+For any fixed $p,r$ as in Lemma~\ref{lem:first} there is a sequence
+of types with $a\to\infty$ and forces on $S_\nu$ such that, after
+division by $am$, their four components tend to $(p,r,-b,-b)$.
+Along this sequence,
+\[
+  \frac{\log D_\nu}{am}\longrightarrow\delta_G,\qquad
+  \frac{\log K_\nu}{am}\longrightarrow\kappa=1-2\delta_G .
+\]
+\end{lemma}
+\begin{proof}
+Let $E$ be the compact set of all cluster points of normalized forces
+as $a\to\infty$, allowing all types. Each component has norm at most
+one. At every fixed placement, \eqref{eq:sum} bounds $a\price_S$ by
+the maximum type price plus $O_G(\Delta\log(a+1))$, since the
+number of types is at most $(a+1)^{|\Irr(\A)|}$. Here $\Delta$ is
+the semiperimeter of the four sites. Dividing by $am$ and passing to
+a convergent subsequence of maximizing forces at that placement
+shows that the support function of $E$ dominates $\price_S/m$.
+Consequently $(p,r,-b,-b)$ is in the convex hull of $E$.
+
+In any finite convex representation of this point, every term of
+positive weight must start with $p,r$, by strict convexity of the unit
+disk. Grouping the two target legs of $S_\nu$ still gives rank at
+most $n^a$. Hence the third component of each such limit lies in
+the disk centered at $-p/2$ of radius $1/2$, just as in
+Lemma~\ref{lem:first}. The average $-b$ is on its boundary. The third
+component must therefore be $-b$ in each term, and the fourth follows
+by translation. This proves the existence assertion.
+
+The second component has limiting norm one. Its dimension bound gives
+$\log(K_\nu D_\nu^2)/(am)\to1$. For $q_\rho=\nu_\rho/a$ and
+$\pi_\rho=d_\rho^2/n$, the multinomial estimate gives
+\[
+ \frac1a\log(K_\nu D_\nu^2)
+   =m-\sum_\rho q_\rho\log(q_\rho/\pi_\rho)
+             +O_G\big(\log(a+1)/a\big)
+\]
+with the zero summands omitted. The relative entropy is nonnegative
+with equality only at $q=\pi$, so compactness gives $q\to\pi$.
+This proves both limits. The group is fixed during this auxiliary
+limit, and the resulting inequality \eqref{eq:rectangle} has no
+group-dependent error term.
+\end{proof}
+
+\subsection{Splitting the forces and moving the copies}
+Write $\delta=\delta_G$. Refine the target legs of the selected
+types into the individual labels of \eqref{eq:S}. Lift their
+forces and pass to a convergent subsequence. The input components
+for $\rho,j,k$ must tend, in the same normalization, to
+$\kappa r,\delta r,\delta r$. Indeed their norm bounds sum to one
+in the limit and their sum tends to $r$. The independent $k$ wire
+contributes $-\delta r$ on output. Let $v,w$ be the output limits
+for $\rho,i$. They obey
+\[
+ v+w=-b+\delta r,\qquad |w|\le\delta,\qquad
+              |v+\kappa r/2|\le\kappa/2 .
+\]
+For the last bound group everything except the two $\rho$ legs into
+one site. The resulting three-leg tensor has rank at most $K_\nu$.
+The disk bound with the saturated input component $\kappa r$ gives
+the stated inequality, including the case $\kappa=0$.
+Since $(v+\kappa r/2)+w=-p/2$ and $\kappa/2+\delta=1/2$, equality
+in the triangle inequality implies
+\[
+                v=-\kappa b,\qquad w=-\delta p.
+\]
+Dropping the independent $k$ wire leaves a force on the remaining
+tensor. The limiting assignments are displayed below.
+\[
+\begin{array}{c|cc|cc|cc}
+\text{label} &g&g&\rho&\rho&j&i\\
+\text{position} &Rp&A'&Rr&B'&Rr&-Rp\\
+\text{force}/(am)\text{ in the limit}&p&-b&\kappa r&-\kappa b&
+        \delta r&-\delta p
+\end{array}
+\]
+
+Start from $C_M^{\otimes a}$ and project both right labels onto the
+selected type. This is local. Split them into $\rho,i,j$. Copy $g$
+to $Rp$, copy $\rho,j$ to $Rr$, and copy $i$ to $-Rp$, keeping only
+the old $g$ at $A'$ and the old $\rho$ at $B'$. Erasing the other
+copies gives exactly the refined type tensor with $k$ removed.
+In particular, no summation over $k$ contributes a scalar.
+For fixed $R$, the limiting normalized force pairing is
+$2R-b\cdot(A'+\kappa B')$. Put
+\[
+ c(X,Y;Z)=\tfrac12(|X-Z|+|Y-Z|-|X-Y|).
+\]
+By \eqref{eq:copy}, after taking $a\to\infty$ we have
+\begin{align*}
+ 2R-b\cdot(A'+\kappa B')\ \le\  P_M(L)/m
+       &+c(A,A';Rp)\\
+       &+(1-\delta)c(B,B';Rr)+\delta c(B,B';-Rp).
+\end{align*}
+Use $|Ru-X|=R-u\cdot X+o(1)$ for unit $u$ and let $R\to\infty$.
+On rearranging, the result is
+\begin{align*}
+ P_M(L)/m\ \ge\ L
+ &+\tfrac12 p\cdot\big(A-\delta B-(1-\delta)B'\big)\\
+ &+\tfrac12 r\cdot\big((1-\delta)B+\delta B'-A'\big).
+\end{align*}
+The two vectors have horizontal components $-1,1$ respectively,
+and common vertical component $(1-\delta)L$. Choose the two unit
+vectors along them. This proves \eqref{eq:rectangle}.
+
+For the inverse transform, the regular trace gives
+\[
+ f_g=\frac1n\sum_\rho d_\rho
+          \operatorname{tr}\big(\rho(u_g^{-1})\F_{G,\alpha}(f)_\rho\big).
+\]
+Indeed left multiplication by $u_g^{-1}\sum f_xu_x$ has trace
+$n f_g$. As $u_g^{-1}$ is a scaled $u_{g^{-1}}$, the inverse table
+is the transpose of the forward table up to row and column
+permutations and scalings. The same price bound follows.
+
+\begin{example}[A transform with just one matrix block]
+Let $G=E\times\widehat E$ for an abelian group of order $d$, with
+twist $\alpha((x,\chi),(y,\psi))=\chi(y)$. The map
+$u_{(x,\chi)}\mapsto X_x Z_\chi$ gives the entire algebra
+$\mat_d(\C)$. This is the extreme case $\delta_G=1/2$.
+By grouping entries along shifted diagonals the transform is a direct
+sum of $d$ abelian Fourier matrices of order $d$. Its exact price is
+therefore
+\[
+   (1+L)\log d+(L+\sqrt{1+L^2})\log d
+   =m\left(L+\tfrac12+\tfrac12\sqrt{1+L^2}\right).
+\]
+This is strictly below the universal upper bound for $L>0$.
+The example explains why exact rectangle saturation for character
+tables cannot simply be imposed on general matrix coefficients.
+\end{example}
+
+\section{From a price gap to a gate lower bound}\label{sec:time}
+
+We give explicit estimates so that the size of the batch and the
+role of limits are visible. A matrix of order $h$ with at most $q$
+entries in each row has rectangle price at most
+\begin{equation}\label{eq:sparse}
+              (1+L)\log h+L\log q .
+\end{equation}
+Supply a common row index to all corners and an independent slot of
+size $q$ between the two column corners. Each column corner knows the
+row and the slot, so it can output the column index. One of them
+inserts the coefficient, using zero for an empty slot.
+For a matrix of rank at most $u\ge1$ the price is at most
+\begin{equation}\label{eq:rank}
+  \left(L+2\sqrt{1/16+L^2/4}\right)\log h+\tfrac12\log u .
+\end{equation}
+Use suppliers at $(1/4,0)$ and $(3/4,0)$ for the two respective
+labels, each shared with its own pair of corners. Between the
+suppliers run the index of a rank factorization. The zero matrix
+may always be omitted.
+
+\begin{lemma}[Time expansion, after {\cite[Section 3]{fourier}}]\label{lem:time}
+Suppose $D$ of order $H$ has a circuit with $s$ gates.
+For each integer $d\ge1$, $I_d\otimes D$ is a limit of sums of a
+rank-at-most-$s$ matrix and a matrix of row support at most $d2^{d-1}$.
+The assertion also holds if the $s$ gates are simultaneous linear
+equations with at most two terms per right side and a unique solution.
+\end{lemma}
+\begin{proof}
+Write the equations as $v=Cv+Ax$. Then $I-C$ is invertible.
+Replace each scalar by a column of $d$ time coordinates. After
+each right side apply the same $d\times d$ matrix $U$.
+The state transfer $V_U$ satisfies
+\[
+ V_U=(I_s\otimes U)\big((C\otimes I_d)V_U+A\otimes I_d\big).
+\]
+Use $U=I_d+J$ where $Je_i=e_{i+1}$ and $Je_d=0$. In the basis
+$e_1,Ue_1,\ldots,U^{d-1}e_1$ replace the last image by zero to form
+$U_0$. Thus $U_0^d=0$ and $\rk(U-U_0)=1$. Both systems are invertible,
+by time triangularity and nilpotence respectively. Subtracting the
+equations shows that $V_U-V_{U_0}$ has rank at most $s$, since after
+multiplication by $I-C\otimes U$ it factors through
+$I_s\otimes(U-U_0)$. This remains true after the output selection.
+
+For $U_0$, paths through $d$ states vanish. A binary expansion of
+depth $d-1$ reaches at most $2^{d-1}$ input labels, each carrying
+$d$ coordinates. For $U$, ordering by time gives a lower triangular
+transfer with $D$ on every diagonal block. Conjugating by block
+scalars $1,t,\ldots,t^{d-1}$ and sending $t$ to zero keeps just those
+blocks. For $t\ne0$ the rank and support bounds are unchanged.
+\end{proof}
+
+\begin{theorem}[Batches of polynomial size]\label{thm:poly}
+Fix $K\ge0$. Let $D$ be the direct sum of $J\le n^K$ transforms
+of groups of common order $n$, allowing unrelated groups, cocycles,
+bases and directions. Any joint binary linear circuit, even with
+the feedback convention of Lemma~\ref{lem:time}, needs
+$\Omega_K(Jn\sqrt{\log n})$ gates.
+\end{theorem}
+\begin{proof}
+Let $L=8/\sqrt m$, $d=\lfloor\sqrt m/16\rfloor$ and $h=dJn$ for
+large $m$. Measure excess over $(1+L)\log h$. Since both labels
+in $C_M$ are doubled, matrix block direct sums here are tensor
+direct sums at all four corners. Additivity of the spectral point
+and \eqref{eq:rectangle} give excess at least
+\[
+           m\big(\sqrt{1+L^2/4}-1\big)\longrightarrow 8
+\]
+for the target $I_d\otimes D$. The sparse summand in
+Lemma~\ref{lem:time} has excess at most
+$L(\log d+d-1)\to1/2$. If $0<s\le 2^{-300(K+2)}h$, the rank summand
+has excess at most
+\[
+ 2L^2\log h+\tfrac12\log(s/h)
+ \le 128(K+2)-150(K+2)<0
+\]
+by \eqref{eq:rank}, since $\log h\le (K+2)m$ eventually.
+If $s=0$ only the sparse bound is needed. Adding the two costs at most $1+L$ beyond the larger excess by
+\eqref{eq:sum}. Closed sublevels pass this upper bound to the limit,
+a contradiction. Take $J=1$ to complete Theorem~\ref{thm:fft}.
+\end{proof}
+
+\subsection{An unrestricted rigidity statement}
+
+For an arbitrary number of blocks one can still prove the following
+exact decomposition result. It illustrates why the distinction between
+a sum and a limit of sums matters.
+
+\begin{proposition}\label{prop:rigid}
+With $D$ as above and arbitrary $J\ge1$, every decomposition $D=B+Z$
+with at most $2^{\sqrt m/16}$ nonzeros per row of $Z$ has
+$\rk B>2^{-200}Jn$ for all sufficiently large $n$.
+\end{proposition}
+\begin{proof}
+Write $h=Jn$ and again take $L=8/\sqrt m$. If $B$ is nonzero, use
+convexity in the positions to obtain
+$P_B(L)\le\tfrac12(P_B(0)+P_B(2L))$.
+At height zero the price is $\log\rk B$ by ordinary matrix reduction.
+At height $2L$ use $B=D-Z$, the upper bound of \eqref{eq:rectangle}
+on each block, and \eqref{eq:sparse}. This gives
+\[
+ P_B(2L)\le(1+2L)\log h+
+ \max\{m(\sqrt{1+4L^2}-1),\,2L\sqrt m/16\}+(1+2L).
+\]
+The maximum is at most $128$. If the rank is at most $2^{-200}h$,
+the excess of $B$ at height $L$ is negative for large $m$.
+Adding $Z$ now contradicts the limiting lower excess of eight, as
+in the previous proof. For $B=0$ the sparse bound alone suffices.
+\end{proof}
+
+This last argument uses the exact equality $B=D-Z$ at doubled height.
+It gives no uniform bound there for an arbitrary approximating sequence
+in Lemma~\ref{lem:time}. Theorem~\ref{thm:poly} therefore retains its
+polynomial batch restriction.
+
+\section{What happens when the bases are prescribed?}\label{sec:bases}
+
+Changing a basis in a representation of degree $d$ replaces an output
+$X$ by $SXS^{-1}$. Even if $S$ is fixed before circuit design, this
+operation can encode matrix multiplication in a precise sense.
+We use the following consequence of the square matrix exponent
+$\omega=9/4$ over $\C$ \cite{matrix}.
+
+\begin{lemma}[Independent square products]\label{lem:sum}
+The ordinary bilinear rank of independent square products of sizes
+$b_1,\ldots,b_j$ is at least $\sum_i b_i^{9/4}$.
+\end{lemma}
+\begin{proof}
+Here is a short form of the asymptotic sum argument
+\cite{schonhage}. The asymptotic rank of the square tensor $T_b$
+equals $b^\omega$. Indeed $T_b^{\otimes k}=T_{b^k}$, and tracking
+bidegree $(1,1)$ gives rank at most twice the circuit cost.
+Conversely a rank-$r$ algorithm at size $b$ gives circuits of cost
+$O_b(k r^k)$ at size $b^k$ by applying its linear maps along one
+axis at a time, using $r\ge b^2$. Padding and taking the infimum
+over initial powers proves the equality, also immediate for $b=1$.
+
+If $q$ independent copies of $T_b$ have rank $r$, then
+$r\ge q b^\omega$. For $b>1,q>1$ take $k$ powers of the algorithm,
+giving $q^k$ copies of $T_{b^k}$. These suffice as block multiplications
+in a rank decomposition for $T_{b^\ell}$ whenever
+$\operatorname{rank}(T_{b^\ell})\le q^k$. We can take $\ell/k$
+approaching $\log q/(\omega\log b)$ from below, by the asymptotic
+rank limit. Thus $r^k\ge b^{(k+\ell)\omega}$. The cases $q=1$
+or $b=1$ follow by the limit or by flattening.
+
+For a list of sizes, take $k$ powers of its direct sum. Words of each
+type yield identical products of side $\prod b_{i_s}$, with their
+multinomial multiplicity. The preceding bound applies to every type
+by projection. The sum over types of these bounds is
+$(\sum b_i^\omega)^k$ and there are at most $(k+1)^j$ types.
+Take the largest bound, then $k$th roots and the limit.
+\end{proof}
+
+\begin{theorem}[Generic prescribed bases]\label{thm:generic}
+Fix one transform $F$ for $\C^\alpha[G]$. Let
+$F_S=(\bigoplus_\rho\Ad_{S_\rho})F$, with
+$\Ad_S(X)=SXS^{-1}$. If the entries of all $S_\rho$ are jointly
+algebraically independent over the field generated by the entries
+of $F$ over $\mathbb Q$, then
+\[
+   \min\{\cs(F_S),\cs(F_S^{-1})\}
+                   =\Omega\left(\sum_\rho d_\rho^{9/4}\right)
+\]
+for sufficiently large $n$. Here $\cs$ denotes linear gate count.
+Such choices exist among unitary matrices. For solvable groups,
+every prescribed choice satisfies
+\[
+   \max\{\cs(F_S),\cs(F_S^{-1})\}
+     =O_\eps\left(n(\log n)^{1/2+\eps}
+                    +\sum_\rho d_\rho^{9/4+\eps}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $Y=(Y_\rho)_\rho$ be formal matrix variables. Use a derivation
+$\partial$ on coefficients vanishing on the base field with
+$\partial S_\rho=Y_\rho S_\rho$. More precisely, extend the entries
+to a transcendence basis of $\C$ over the base field. Take the
+partial derivations for those entries, setting all extra basis
+derivatives to zero, and extend through the algebraic extension by
+separability. Take their linear combination with the prescribed
+entries of $YS$ as multipliers. Every $\partial c$ for a circuit
+constant $c$ is a linear form in $Y$. The derivation acts on
+coefficients and fixes the input indeterminates.
+
+At a gate $av+bw$ its derivative is
+\[
+  a\,\partial v+b\,\partial w+(\partial a)v+(\partial b)w .
+\]
+Thus $s$ gates and $n$ scaled readouts produce a differentiated
+bilinear map of rank at most $2s+n$. This counts products of linear
+forms, regardless of the cost of computing the forms. The reasoning
+applies to a circuit for just the specified constants. It requires no
+family of circuits depending smoothly on the parameters.
+
+For the forward map the derivative is
+$([Y_\rho,X_\rho])_\rho$, where $X=F_S(f)$ ranges over the entire
+matrix space. For the inverse it is
+$-F_S^{-1}(([Y_\rho,X_\rho])_\rho)$, now with $X$ the input.
+Fixed invertible substitutions preserve bilinear rank. In each block
+of size $d\ge2$ take two disjoint index sets of size $\lfloor d/2\rfloor$.
+Keep only the upper right rectangle of $Y$ and the lower left
+rectangle of $X$ in these sets. The upper left part of the commutator
+is their matrix product. By Lemma~\ref{lem:sum},
+\[
+        2s+n\ge \sum_{d_\rho\ge2}\lfloor d_\rho/2\rfloor^{9/4}.
+\]
+Theorem~\ref{thm:fft} absorbs the additive $n$, which also bounds
+the contribution of scalar blocks.
+
+To see the assertion about unitary matrices, choose jointly
+algebraically independent real parameters over the base field
+adjoined with $i$. In a Hermitian matrix $H$ use one parameter
+per diagonal and two per strictly upper triangular entry. Over a
+field containing $i$ the entries of $H$ are an invertible linear
+change of these parameters. The unitary Cayley transform
+$S=(I+iH)(I-iH)^{-1}$ has a rational inverse on its image, so
+all entries of all $S$ remain algebraically independent.
+
+For the upper bound use the bases from Theorem~\ref{thm:fft}
+and two fixed matrix multiplications per block. Specializing one
+factor of a multiplication algorithm and taking linear parts gives
+a linear circuit at comparable cost. The inverse uses the same
+operations in reverse order with the corresponding inverse maps.
+\end{proof}
+
+\subsection{A polynomial separation on one family}
+
+Let $G_q$ be the group of affine maps $x\mapsto ax+b$ of a finite
+field of order $q$, with $a\ne0$. Then $n=q(q-1)$. There are
+$q-1$ scalar blocks from the multiplicative quotient and one block
+of size $q-1$. Indeed, the nontrivial additive characters form one
+free orbit under the multiplicative group. Proposition~\ref{prop:step}
+gives precisely these blocks. The group is metabelian. Consequently
+\[
+ \begin{array}{ll}
+  \text{chosen bases} & n(\log n)^{1/2+o(1)},\\[2pt]
+  \text{generic prescribed unitary bases} & n^{9/8+o(1)} .
+ \end{array}
+\]
+The second line can be made explicit. Use the additive characters
+and the permutation action on their nonzero orbit for the large
+representation, so the starting bases are unitary with algebraic
+entries. In the Hermitian construction above use the numbers
+$\exp(\sqrt{p_j})$ for distinct consecutive primes $p_j$.
+The square roots are linearly independent over $\mathbb Q$ by the
+independent sign automorphisms of a multiquadratic extension.
+Lindemann--Weierstrass \cite{lw} then gives algebraic independence
+of the exponentials over the algebraic numbers. This specifies
+constant matrices in the exact arithmetic model. It gives no
+bounded-precision implementation claim.
+
+\section{Convolution in the original coordinates}\label{sec:conv}
+
+Consider the bilinear map
+\[
+ (f *_\alpha g)_z=\sum_{xy=z}\alpha(x,y)f_x g_y .
+\]
+Its complexity $C_\times$ counts binary additions, subtractions and
+multiplications for formal polynomial outputs. Write
+\[
+             W=\sum_\rho d_\rho^{9/4},\qquad \mu=W/n .
+\]
+
+\begin{theorem}[Two costs of convolution]\label{thm:conv}
+Every finite group and complex twist satisfy
+\[
+ C_\times=\Omega\big(n\sqrt{\log n}+W\big).
+\]
+For solvable groups,
+\[
+ C_\times=O_\eps\big(n(\log n)^{1/2+\eps}
+                           +\sum_\rho d_\rho^{9/4+\eps}\big).
+\]
+In particular, along any growing sequence of solvable groups and
+twists,
+\begin{equation}\label{eq:conv}
+       C_\times=n\big(\sqrt{\log n}+\mu\big)^{1+o(1)} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The upper bound is two transforms, independent square multiplications,
+and inversion. Bilinear rank is invariant under the three changes
+of coordinates. Extracting the bidegree $(1,1)$ parts of all gates
+introduces at most two products of linear forms per multiplication,
+so Lemma~\ref{lem:sum} gives $2 C_\times\ge W$.
+
+It remains to account for the logarithm when matrix blocks are small.
+Let $b$ be the largest \emph{ordinary} irreducible degree and fix an
+ordinary irreducible $V$ of dimension $b$. Choose a twisted irreducible
+$X$ with probability $d_X^2/n$. Conditional on $X$, choose a twisted
+irreducible $Y$ in $X\otimes V$ with probability
+$[X\otimes V:Y]d_Y/(b d_X)$, where brackets denote multiplicities.
+The marginal of $Y$ is again $d_Y^2/n$ because
+\[
+ \sum_X d_X [X\otimes V:Y]
+   =\sum_X d_X [Y\otimes V^*:X]=b d_Y .
+\]
+The equality follows by tensor--Hom adjunction and semisimplicity.
+The twist cancels from $X^*\otimes Y$, so this is an ordinary
+representation.
+For every possible pair, $V$ occurs in $X^*\otimes Y$, so
+$d_Xd_Y\ge b$. Averaging the arithmetic--geometric mean inequality
+for $d_X^{1/4},d_Y^{1/4}$ proves
+\begin{equation}\label{eq:mub}
+                         \mu\ge b^{1/8}.
+\end{equation}
+
+We may suppose $\mu<\sqrt{\log n}$, the other case already being
+settled. By \cite[Theorem 8]{gluck} there exists an abelian subgroup
+$A\le G$ of index at most $b^8\le\mu^{64}$. Let $R$ be the radical
+of the restricted twist on $A$. By Lemma~\ref{lem:weyl} every simple
+module of the restricted algebra has dimension
+$d=\sqrt{[A:R]}$. Restricting any twisted irreducible to that
+subalgebra gives $d_X\ge d$, hence $\mu\ge d^{1/4}$.
+It follows that
+\[
+                     [G:R]\le \mu^{72}\le(\log n)^{36}.
+\]
+The large abelian subgroup $R$ has a rescaled ordinary group basis
+$v_r$ as in Lemma~\ref{lem:weyl}. Write the input on each right
+coset $Rt$ in the scaled basis $v_ru_t$. Left multiplication by
+one element supported on $R$ acts as the same ordinary convolution
+on all these cosets.
+
+For completeness, take a cyclic decomposition of $R$ and the
+nondegenerate symmetric pairing
+$\chi(x,y)=\prod_j\exp(2\pi i x_j y_j/s_j)$ on its factors of orders
+$s_j$. There is a nonvanishing function $q$ such that
+$q(x-y)=q(x)q(-y)\chi(x,y)$. On an even cyclic factor take
+$q(x)=\exp(-\pi i x^2/s)$, which is periodic. On an odd factor take
+$q(x)=\exp(-2\pi i h x^2/s)$ with $2h\equiv1\pmod{s}$. Multiply
+these functions over the factors. Thus fixing the left input to
+$q$ realizes independent Fourier transforms of $R$ up to scalings.
+Taking linear parts after specialization yields a linear circuit.
+Since $[G:R]$ is polylogarithmic and $\log |R|\sim\log n$,
+Theorem~\ref{thm:poly} gives the required second lower bound.
+Here one may equally use the abelian batch theorem of \cite{fourier}.
+
+Finally, if $d_{\max}$ is the largest twisted degree, choose twisted
+$X,Y$ and any ordinary constituent $U$ of $X^*\otimes Y$.
+Then $Y$ occurs in $X\otimes U$, so $d_Y\le b d_X$.
+Choose $Y$ of maximum degree and $X$ of minimum degree.
+The latter is at most $\mu^4$ and \eqref{eq:mub} gives
+$d_{\max}\le\mu^{12}$. Therefore
+$\sum_\rho d_\rho^{9/4+\eps}\le n\mu^{1+12\eps}$.
+Letting $\eps$ decrease proves \eqref{eq:conv}.
+\end{proof}
+
+\begin{corollary}[A criterion for all finite groups]\label{cor:all}
+Along any growing sequence of finite groups with arbitrary twists,
+\[
+ C_\times=n^{1+o(1)}
+ \quad\Longleftrightarrow\quad
+ \mu=n^{o(1)}
+ \quad\Longleftrightarrow\quad
+ d_{\max}=n^{o(1)} .
+\]
+For ordinary convolution this is equivalent to the existence of
+abelian subgroups of index $n^{o(1)}$. For solvable groups, with or
+without a twist, $C_\times=n(\log n)^{1/2+o(1)}$ if and only if
+$\mu\le(\log n)^{1/2+o(1)}$.
+\end{corollary}
+\begin{proof}
+The rank lower bound proves necessity, and
+$\mu\le d_{\max}^{1/4}\le\mu^3$ by the preceding proof.
+For sufficiency the same subgroup construction, which used no
+solvability assumption, gives $R$ of index $j\le\mu^{72}$.
+Write the two operands in scaled coordinates as
+$\sum_x u_x f_x$ and $\sum_y g_y u_y$ using left and right cosets
+of $R$ respectively. Here $f_x,g_y$ belong to its untwisted copy
+of $\C[R]$. For each pair compute $f_x g_y$ by abelian convolution
+and insert it into the result via $u_x(f_xg_y)u_y$. This costs
+$O(j^2|R|(1+\log |R|))=O(jn(1+\log n))$ in total, including
+the additions. With trivial twist any abelian subgroup works in
+this argument. The sharper solvable case follows from
+\eqref{eq:conv}.
+\end{proof}
+
+For instance, take $G_q$ as above and any abelian group of order $a$.
+Each degree of $G_q$ is repeated $a$ times in the direct product.
+Thus $n=a q(q-1)$ and $\mu=(1+(q-1)^{5/4})/q$.
+The two terms inside the parentheses in \eqref{eq:conv} have comparable size for
+$q\asymp(\log n)^2$. This example also distinguishes the cost of
+Fourier transformation from that of multiplying the transformed
+matrices.
+
+\section{Checks and remaining questions}
+
+The accompanying \texttt{check\_fft.py} uses exact arithmetic in
+$\mathbb Q(i,\sqrt2)$. It tests every basis product and invertibility
+for $D_8$, $S_3$, $S_4$, and a twisted $S_4$. In the last case write
+$S_4=C_2^2\rtimes S_3$ and let $X,Y,Z$ be the Pauli matrices. Use
+$W_{a,b}=X^a Z^b$ and lift two transpositions by
+$(X-Z)/\sqrt2$ and $(Z-Y)/\sqrt2$. The resulting matrices $U_q$
+permute the Weyl lines under conjugation. The projective map
+$(v,q)\mapsto W_v U_q$ supplies a twist, nontrivial since the two
+basic translations anticommute. The corresponding algebra is
+$\mat_2(\C)\otimes\C[S_3]$ with block sizes $2,2,4$.
+Four of the six $U_q$ use a scaled two-point transform and two
+are monomial. The test checks the staged computation on all 24 basis
+vectors, all $24^3$ cocycle identities, and the scalar cancellation
+for every starting value and every length-three closed stream.
+These finite checks illustrate the algebraic steps. The asymptotic
+bounds rely on the proofs above.
+
+Three questions follow directly. Can one reach exponent $1/2$
+in chosen bases beyond solvable groups, for instance for finite
+simple groups of Lie type? Does the lower bound hold with the same
+constant per coordinate for arbitrarily large batches of unrelated
+nonabelian transforms? Finally, even for solvable groups, can the
+arbitrarily small logarithmic slack be removed? This would include
+the corresponding open endpoint for cyclic transforms.
+
+\clearpage
+\section*{Guide to the dependencies}
+\noindent\begin{tabular}{@{}p{.40\linewidth}p{.55\linewidth}@{}}
+\toprule
+Conclusion & Inputs beyond elementary linear algebra and finite group theory\\
+\midrule
+Classical $O(n\log n)$ transform & Ordinary abelian FFTs and the recursion of Sections~\ref{sec:abel}--\ref{sec:rec}.\\[4pt]
+Sharp logarithmic upper exponent & Abelian circuits \cite{fourier} and the composition-length estimate \cite{glasby}.\\[4pt]
+All-group Fourier lower bound & Planar spectral prices \cite{geometry,fourier}, with the grid and type argument in Sections~\ref{sec:grid}--\ref{sec:rect}.\\[4pt]
+Cost of prescribed bases & Square exponent \cite{matrix} and the differentiation argument. The explicit choice also uses \cite{lw}.\\[4pt]
+Convolution bounds & Square exponent, abelian batch lower bound and the subgroup estimate \cite{gluck}. The solvable upper estimate also uses the new transform.\\
+\bottomrule
+\end{tabular}
+
+\begin{thebibliography}{12}
+\small\setlength{\itemsep}{5pt}
+\bibitem{baum} U. Baum.
+\href{https://dblp.org/rec/journals/cc/Baum91.html}{Existence and efficient
+construction of fast Fourier transforms on supersolvable groups}.
+\emph{Computational Complexity} \textbf{1} (1991).
+\bibitem{cm} M. Clausen and M. M\"uller.
+\href{https://doi.org/10.1016/j.jsc.2002.06.006}{Generating fast Fourier
+transforms of solvable groups}. \emph{Journal of Symbolic Computation}
+\textbf{37} (2004).
+\bibitem{gluck} J. P. Cossey, Z. Halasi, A. Mar\'oti and H. N. Nguyen.
+\href{https://www.renyi.hu/~maroti/largest-character-degree7.pdf}{On a
+conjecture of Gluck}. Theorem 8, abelian subgroup bound.
+\bibitem{glasby} S. P. Glasby.
+\href{https://doi.org/10.1016/0021-8693(89)90204-4}{The composition and
+derived lengths of a soluble group}. \emph{Journal of Algebra}
+\textbf{120} (1989), 406--413.
+\bibitem{hu} C. C.-Y. Hsu and C. Umans.
+\href{https://arxiv.org/abs/1707.00349}{A new algorithm for fast generalized
+DFTs}. Preprint, 2017.
+\bibitem{lw} \emph{Encyclopedia of Mathematics}.
+\href{https://encyclopediaofmath.org/wiki/Lindemann_theorem}{Lindemann theorem}.
+The Lindemann--Weierstrass formulation.
+\bibitem{geometry} OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean
+geometry in the asymptotic spectrum of tensors}. Preprint, 24 November 2026.
+Theorem 1.1, joint convexity and the copying inequality.
+\bibitem{fourier} OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{The
+logarithmic exponent of finite Fourier transforms}. Preprint, 24 November
+2026. See also the
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/130.md}{formalization scope}
+and the source files
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/geometry.tex}{geometry.tex}
+and
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/quotient.tex}{quotient.tex}.
+\bibitem{matrix} OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{The
+matrix multiplication exponent is nine fourths}. Preprint, 24 November 2026.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/107.md}{Square and rectangular exponent statements}.
+\bibitem{rockmore} D. N. Rockmore.
+\href{https://doi.org/10.1016/0196-8858(90)90008-M}{Fast Fourier analysis
+for abelian group extensions}. \emph{Advances in Applied Mathematics}
+\textbf{11} (1990), 164--204.
+\bibitem{schonhage} A. Sch\"onhage.
+\href{https://doi.org/10.1137/0210032}{Partial and total matrix multiplication}.
+\emph{SIAM Journal on Computing} \textbf{10} (1981), 434--455.
+\bibitem{umans} C. Umans.
+\href{https://doi.org/10.1137/20M1316342}{Fast generalized DFTs for all
+finite groups}. \emph{SIAM Journal on Computing}. See also the
+\href{https://users.cms.caltech.edu/~umans/papers/U19-revised.pdf}{revised manuscript},
+18 March 2024.
+\end{thebibliography}
+\end{document}

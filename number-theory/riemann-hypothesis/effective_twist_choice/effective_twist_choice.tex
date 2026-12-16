@@ -1,0 +1,990 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem,xcolor}
+\usepackage{listings,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\usepackage{bookmark}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\Urlmuskip=0mu plus 1mu
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Effective quadratic twist choice}
+\fancyhead[R]{\small Research report}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!20},showstringspaces=false}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ipra}{\mathrm{iPRA}}
+\newcommand{\prf}{\vdash_{\mathrm{PRAAx}}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\repo}{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/}
+\newcommand{\source}[2]{\href{\repo#1}{\texttt{\detokenize{#2}}}}
+\title{An Effective Auxiliary Quadratic Twist\\[4pt]\large Explicit bounds, a rational certificate search,\\and the remaining iPRA proof obligations}
+\author{Research report prepared for Vladimir Reshetnikov}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The auxiliary twist in the reference reduction can be chosen with completely explicit primitive recursive bounds at the level of ordinary analytic number theory. We extract a deliberately coarse theta-family mean estimate, strengthen the reference zero detector to an estimate valid at every point, and combine it with an explicit theorem on primes in arithmetic progressions. The resulting formulas give a prime bound $D$ and a simultaneous lower modulus bound $1/B_{\rm an}$ for all twists of characters of the original modulus. No Riemann hypothesis is used in this choice.
+
+For the arithmetic project, we specify a bounded search which tests only rational values and derivatives of the actual stored tables. A fixed certificate net and the existing object-level Taylor comparison lemmas make one successful certificate valid at every later precision stage and every later mesh, with the same $d,B,M$. The analytic family estimate, its finite detector-to-table implementation, and quantitative prime supply remain unproved inside iPRA. We distinguish the ordinary theorem proved here, existing source lemmas, and proposed formalization contracts throughout.
+\end{abstract}
+
+\begin{center}
+\fbox{\begin{minipage}{0.91\textwidth}
+\textbf{Status.} This deliverable contains a mathematical proof and a detailed formalization blueprint. It contains no new checked Lean proof of effective twist choice, and no closed derivation of \code{RiemannIPRA.RH}. The two Lean projects were inspected as separate sources and were not built or combined.
+\end{minipage}}
+\end{center}
+
+\clearpage
+\tableofcontents
+\newpage
+
+\section{Result and scope}
+\label{sec:result}
+
+Write $q=q_0$ and $a=d_0\bmod q$. The hypotheses actually present in the reference criterion are
+\begin{equation}
+q\ge8,\qquad 8\mid q,\qquad \gcd(a,q)=1,\qquad a\equiv7\pmod8.
+\label{eq:admissible}
+\end{equation}
+They ensure that every prime of the class is odd, prime to $q$, and has the reciprocity convention used in the source. In particular, the residue class must be reduced. These guards come from \code{New.LFunction_ne_zero_of_primeRemainder_le}, rather than being optional numerical conveniences \cite{Criterion}.
+
+Let $H\ge0$ and $\beta>1/2$. For the arithmetic statement, take $H,\beta$ to be coded rationals. It is convenient to use the following integer majorants:
+\begin{equation}
+b=\max\!\left\{2,\ceil{\frac1{\beta-1/2}}\right\},\quad
+h=\ceil{H},\quad k=18b,\quad \beta_0=\frac12+\frac9k.
+\label{eq:bhk}
+\end{equation}
+Then $k\ge36$ and $1/2<\beta_0\le\beta$. The construction will work on the larger rectangle beginning at $\beta_0$, so it also covers the requested region. Rational inputs can be replaced by any supplied natural $b,h$ satisfying $b\ge2$, $1/b\le\beta-1/2$, and $H\le h$.
+
+\begin{definition}[The explicit schedule]
+\label{def:schedule}
+Set
+\begin{align}
+C_k&=36k(1+2k)^2,& g&=8+5h^2,\\
+A_0&=12C_kq^2k,& \ell&=q^4+q+2A_0+g+50,\\
+W&=2^\ell,& T&=(qW)^k,\\
+D&=q^{2k-1}W^{2k},& R&=(qW)^2,\\
+B_{\rm an}&=2^{2q+g+1}(R+3),& B&=4B_{\rm an}.
+\label{eq:schedule}
+\end{align}
+All exponents in these definitions are natural numbers. In particular,
+\begin{equation}
+T^2=qD,\qquad T^{1/k}=qW,\qquad T^{2/k}=R.
+\label{eq:identities}
+\end{equation}
+The equalities with fractional powers are explanatory real identities; the programs defining $T,D,R$ use only integer powers.
+\end{definition}
+
+\begin{theorem}[Explicit ordinary analytic twist choice]
+\label{thm:analytic}
+Under \eqref{eq:admissible}, some prime $d\le D$ satisfies $d\equiv a\pmod q$ and, simultaneously for every Dirichlet character $\xi$ modulo $q$,
+\begin{equation}
+\abs{L(s,\xi\chi_d)}\ge\frac1{B_{\rm an}}=\frac4B
+\quad\text{whenever}\quad \Re s\ge\beta,\quad |\Im s|\le H,
+\label{eq:analyticmargin}
+\end{equation}
+where $\chi_d(n)=(n/d)$. The same statement holds with $\beta,H$ replaced by $\beta_0,h$.
+\end{theorem}
+
+The proof occupies Sections~\ref{sec:moment}--\ref{sec:prime}. It uses the source's theta/mollifier argument with explicit constants and the unconditional explicit progression estimate of Bennett, Martin, O'Bryant, and Rechnitzer (BMOR) \cite{BMOR}. It does not assume that any of these analytic theorems already has an iPRA derivation.
+
+\begin{proposition}[Finite table consequence in ordinary mathematics]
+\label{prop:ordinarycertificate}
+Use the actual scheduled nonprincipal tables at the source chart and precision specified in Section~\ref{sec:certificate}. At least one prime $d\le D$ passes the finite rational certificate test defined there. Therefore its bounded first-hit search returns a prime in the required class.
+\end{proposition}
+
+This proposition follows from Theorem~\ref{thm:analytic} and the source's ordinary analytic interpretation of the tables. Its \emph{uniform iPRA derivation} is a separate obligation. By contrast, the implication from a successful certificate to all later required margin rows has a direct construction from already present object-level lemmas; see Section~\ref{sec:transfer}.
+
+\subsection{What has been accomplished}
+
+The two unspecified choices in the reference proof are replaced by numerical inequalities: a uniform Gamma floor and detector threshold, and a finite comparison between the number of excluded candidates and the number of available primes. The estimate for the family of theta tails is sufficient on its own; an additional large-sieve theorem and an approximate functional equation are not required for this route.
+
+The constants are intentionally large. Primitive recursiveness, independence from subsequent mesh choices, and a precise formal interface are the objectives. The result is stronger than a bare existential nonvanishing theorem because it supplies the margin before the certificate grid and later continuation data are selected.
+
+\subsection{Source snapshot and proof status}
+
+All repository statements refer to commit
+\begin{center}
+\code{161683ec208cf08df64e35d3e159e0d74dd7407f}.
+\end{center}
+The ordinary reference is the Lean 4.35 project under \path{grh/Lean/grh/src/}. The arithmetic project is the separate Lean 4.32 project under \path{pra/Derivations/Lean/IPRADerivations/}. Source inspection is not a rebuild or an independent kernel audit of either complete project. References to existing proved lemmas below describe their inspected declarations and the repository ledger, not newly run builds.
+
+\section{The two choice bottlenecks in the reference}
+\label{sec:audit}
+
+The relevant source is \source{grh/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean}{QuadraticTwist.lean} \cite{QT}. It already organizes the argument into a zero detector, a theta-family moment, a density estimate, and a final choice of prime.
+
+\begin{longtable}{@{}p{0.22\textwidth}p{0.35\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Location & What the source proves & Quantitative replacement \\
+\midrule
+\endhead
+\code{eventually_rpow_lt_thetaTailIntegral}, lines 275--297 & A zero with $\Re s\ge1/2+9\delta$, $|\Im s|\le H$ forces $J(\chi,T)>T^{2\delta}$ once $T$ is sufficiently large. & Give $c_h=2^{-8-5h^2}\le|g_j|$, $|\Psi|\le25T^{-2\delta}$, and require $T^{2\delta}\ge50c_h^{-2}$. \\
+\addlinespace
+\code{exists_entireL_quadTwist_ne_zero}, lines 765--807 & If every prime in the class were bad, the sublinear bad-prime count would make its logarithmic prime series converge, contradicting divergence. & Supply a finite lower prime count and prove it exceeds a finite upper count of marked candidates below $D$. \\
+\bottomrule
+\end{longtable}
+
+\subsection{The first bottleneck in detail}
+
+The source obtains a positive lower bound for the Gaussian Mellin transform on a compact rectangle by \code{exists_pos_le_norm_gaussianMellin}. That lemma in \code{DirichletTheta.lean}, lines 303--309, invokes compactness. It then uses the limit $CT^{-2\delta}\to0$ to choose an unspecified threshold. This is non-effective as an implemented choice of a natural bound. It is not evidence of an inherent Siegel-type obstruction: the Gamma factor is explicit, and its lower bound can be quantified directly.
+
+The preceding theorem, \code{three_lines_bound_of_LFunction_eq_zero}, lines 206--266, first proves a bound for
+\[
+\Psi(s)=g_j(s)L(s,\chi)\mathcal M(s)-g_j(s)^2
+\]
+throughout a strip and only at the end identifies its value at a zero. Retaining the earlier inequality at every point is the key to obtaining a positive modulus margin.
+
+\subsection{The second bottleneck in detail}
+
+The final choice theorem converts an asymptotic count into convergence of a weighted series and contradicts \code{not_summable_residueClass_prime_div}. It has no output of the form $d\le D$. A finite weighted divergence modulus could replace this step, as the repository's paper plan proposes. In this report the replacement is a general explicit progression-prime count. An upper sieve bound on the number of primes would have the wrong direction.
+
+\subsection{Further constants that need attention}
+
+The family-moment lemmas return existential real constants as well:
+\code{sum_sq_thetaSeries_jacobiSym_le},
+\code{sum_integral_norm_thetaSeries_div_le}, and
+\code{sum_thetaTailIntegral_le}, approximately lines 536--624.
+We majorize them explicitly in the next section. Thus ``two non-effective steps'' identifies the two main choice bottlenecks; it does not mean that every other real-analysis lemma is already a finite arithmetic derivation.
+
+\section{An explicit theta-family moment}
+\label{sec:moment}
+
+For $j\in\{0,1\}$ put
+\[
+w_j(x)=x^j e^{-\pi x^2},\qquad
+\theta_{v,\alpha}(u)=\sqrt u\sum_{n\ge1}\alpha_n
+ \left(\frac{-v}{n^\circ}\right)w_j(nu),
+\]
+where $n^\circ$ is the odd part of $n$ and $|\alpha_n|\le1$. Let
+\begin{equation}
+J_{v,\alpha}(T)=\int_{1/T}^{\infty}
+\left(|\theta_{v,\alpha}(u)|+|\theta_{v,\mu\alpha}(u)|\right)\frac{du}{u}.
+\label{eq:J}
+\end{equation}
+The Moebius factor has absolute value at most one. Complex coefficients are permitted. This matters because a twist of a complex base character need not be a real character.
+
+\begin{lemma}[Explicit second and first moments]
+\label{lem:moment}
+For $k\ge36$, $\delta=1/k$, $T>0$, and $u\ge1/T$,
+\begin{equation}
+\sum_{1\le v\le T^2}|\theta_{v,\alpha}(u)|^2
+\le315(1+2k)^3 T^2u^{-2/k}.
+\label{eq:second}
+\end{equation}
+Consequently,
+\begin{equation}
+\sum_{1\le v\le T^2}J_{v,\alpha}(T)
+\le C_kT^{2+1/k},\qquad C_k=36k(1+2k)^2.
+\label{eq:first}
+\end{equation}
+The sums have upper endpoint $\floor{T^2}$ when necessary.
+\end{lemma}
+
+\begin{proof}
+Expand the square into pairs $(n,m)$. The inner character sum is
+\[
+S_{n,m}(X)=\sum_{1\le v\le X}\left(\frac{-v}{(nm)^\circ}\right).
+\]
+If $(nm)^\circ$ is a square, use $|S_{n,m}(T^2)|\le T^2$.
+Otherwise the source's P\'olya--Vinogradov estimate, followed by
+$\log x\le x^\varepsilon/\varepsilon$, gives
+\begin{equation}
+|S_{n,m}(X)|\le2(1+2k)(nm)^{1/2+1/(2k)}.
+\label{eq:PV}
+\end{equation}
+These are precisely the two branches of the reference pair expansion, so no restriction to real $\alpha_n$ is used.
+
+The source's Gaussian envelope is
+\[
+|w_j(x)|\le3A^Ax^{-A}\quad(x>0,A>0).
+\]
+Use $A_1=1/2+1/k$ for the square pairs and $A_2=3/2+1/k$ for the remaining pairs. Since $A_1\le1$ and $A_2\le2$, their squared envelope constants are at most $9$ and $144$ respectively.
+
+For the square odd-part pairs, the source parametrizes the relevant pairs through triples with product-square weights. The total majorant is at most
+\[
+(1+2^{1/2+1/k})\zeta(1+2/k)^3
+\le3(1+k/2)^3.
+\]
+This uses the elementary integral comparison
+$\zeta(1+\varepsilon)\le1+1/\varepsilon$. The parametrization need not be injective: the sum of all fiber masses equals the mass of all triples, so overcounting is harmless.
+
+For the nonsquare pairs, \eqref{eq:PV} and the second Gaussian envelope give total majorant at most
+\[
+288(1+2k)\zeta(1+1/(2k))^2\le288(1+2k)^3.
+\]
+The factor $u^{-2}$ left by this branch is at most $T^2$. Hence the sum of the pair majorants is bounded by
+\[
+27(1+k/2)^3+288(1+2k)^3\le315(1+2k)^3,
+\]
+which proves \eqref{eq:second}.
+
+Cauchy--Schwarz over at most $T^2$ indices yields
+\[
+\sum_{v\le T^2}|\theta_{v,\alpha}(u)|
+\le18(1+2k)^2T^2u^{-1/k}.
+\]
+Integrating $du/u$ from $1/T$ to infinity contributes $kT^{1/k}$. The same estimate applies to $\mu\alpha$; adding the two proves \eqref{eq:first}.
+\end{proof}
+
+\subsection{Why this estimate is the appropriate input}
+
+It is a second-moment argument for finite character sums, followed by a first-moment bound for a positive detector. It is adapted to the exact smoothing and scale already present in the reference. There is no need to count the zeros individually or to divide by a root count.
+
+Heath-Brown's quadratic large sieve is a natural alternative in ordinary number theory, but a reference to a result for real primitive characters would not by itself prove the required statement for every fixed complex base character. The bounded-coefficient argument above includes that base character in $\alpha_n$ and directly resolves the issue. An approximate functional equation could compute values with certified errors; it does not, by itself, give a uniform positive lower bound for those values. Here the mollifier identity gives the lower bound.
+
+\section{An explicit detector that also produces a margin}
+\label{sec:detector}
+
+Let $\chi$ be a nonprincipal primitive character of conductor $f\le T^2$ and parity $j$. In the notation of the reference,
+\[
+g_j(s)=\frac12\pi^{-(s+j)/2}\Gamma\!\left(\frac{s+j}{2}\right),\qquad
+\mathcal M(s)=\int_{1/T}^{\infty}\theta_{\mu\chi}(u)
+u^{s-1/2}\frac{du}{u}.
+\]
+Let $J(\chi,T)$ denote its two theta tails as in \eqref{eq:J}.
+
+\begin{lemma}[A uniform Gamma floor]
+\label{lem:gamma}
+For $1/2\le\Re s\le2$, $|\Im s|\le h$, and $j\in\{0,1\}$,
+\begin{equation}
+2^{-g}\le|g_j(s)|\le4,\qquad g=8+5h^2.
+\label{eq:gamma}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the upper bound, split the defining Mellin integral at $1$. On $(0,1)$ its absolute integrand is at most $t^{-1/2}$, with integral $2$. On $[1,\infty)$ it is at most $t^2e^{-t}$, whose integral is $5/e<2$.
+
+For the lower bound put $(s+j)/2=x+iy$, so $1/4\le x\le3/2$ and $|y|\le h/2$. The Gamma product identity \cite[\S5.8, equation 5.8.3]{DLMF} gives
+\[
+\frac{|\Gamma(x+iy)|}{\Gamma(x)}
+=\prod_{n\ge0}\left(1+\frac{y^2}{(x+n)^2}\right)^{-1/2}.
+\]
+Since $\log(1+t)\le t$ and
+\[
+\sum_{n\ge0}(x+n)^{-2}\le x^{-2}+x^{-1}\le20,
+\]
+the product is at least $e^{-10y^2}\ge e^{-5h^2/2}\ge2^{-5h^2}$.
+Also
+\[
+\Gamma(x)\ge\int_0^1t^{x-1}e^{-1}\,dt=e^{-1}/x>1/6>1/16.
+\]
+Finally $\pi^{-x}>1/8$. Together with the factor $1/2$ this gives
+$|g_j(s)|\ge2^{-8-5h^2}$. The proof also covers $h=0$.
+\end{proof}
+
+\begin{lemma}[Quantitative estimate at every point]
+\label{lem:allpoint}
+If $J(\chi,T)\le R=T^{2/k}$, $T\ge1$, and $f\le T^2$, then
+\begin{equation}
+|g_j(s)L(s,\chi)\mathcal M(s)-g_j(s)^2|
+\le25/R
+\label{eq:psi}
+\end{equation}
+whenever $1/2+9/k\le\Re s\le2$. Moreover
+\begin{equation}
+|\mathcal M(s)|\le R+3
+\label{eq:mollifier}
+\end{equation}
+on that strip.
+\end{lemma}
+
+\begin{proof}
+The functional equation and folding of the theta integral give on the line $\Re s=1/2$
+\[
+|g_jL|\le2J,\qquad |\mathcal M|\le J.
+\]
+Thus $|\Psi|\le2T^{4/k}+16\le25T^{4/k}$. On $\Re s=2$, the truncated reciprocal Mellin identity in the source gives $|\Psi|\le9/T\le25/T$.
+
+The function $\Psi$ is holomorphic and bounded on the closed strip, as proved in the reference. Apply three-lines. If
+$w=(\Re s-1/2)/(3/2)$, then $w\ge6/k$, and
+\[
+|\Psi(s)|\le25T^{(4/k)(1-w)-w}\le25T^{-2/k}.
+\]
+No assumption $L(s,\chi)=0$ is used. This is the source calculation stopped before its final specialization to a zero.
+
+For \eqref{eq:mollifier}, the portion of its defining integral from $1/T$ to $1$ is bounded by $J$, since $u^{\Re s-1/2}\le1$. On $u\ge1$, the reference Gaussian bound makes the integrand at most $3e^{-u}$. Its integral is less than $3$.
+\end{proof}
+
+\begin{corollary}[A small tail supplies a positive margin]
+\label{cor:margin}
+If $J(\chi,T)\le R$ and $25/R\le2^{-2g-1}$, then
+\begin{equation}
+|L(s,\chi)|\ge\frac{2^{-g}}{2(R+3)}
+\label{eq:primitivemargin}
+\end{equation}
+on $\beta_0\le\Re s\le2$, $|\Im s|\le h$.
+\end{corollary}
+
+\begin{proof}
+Writing $c=2^{-g}$, the previous lemmas give
+\[
+|g_jL\mathcal M|\ge|g_j|^2-c^2/2\ge|g_j|^2/2.
+\]
+Cancel one nonzero factor $|g_j|$ and use $|\mathcal M|\le R+3$. This cancellation explains why the final margin has one factor $2^g$, although the detector threshold uses $2^{2g}$.
+\end{proof}
+
+\subsection{Returning to all characters modulo the base modulus}
+
+For each $\xi\bmod q$, let $\psi_\xi$ be its primitive inducing character. If $d$ is a prime in the required class, $\psi_\xi\chi_d$ is primitive, nonprincipal, and has conductor at most $qd\le qD=T^2$. The change-of-level identity is
+\[
+L(s,\xi\chi_d)=L(s,\psi_\xi\chi_d)
+\prod_{p\in\mathcal E_\xi}\left(1-(\psi_\xi\chi_d)(p)p^{-s}\right),
+\]
+where the omitted Euler factors come from primes dividing $q$. Each factor has modulus at least
+$1-2^{-1/2}>1/4$ when $\Re s\ge1/2$. Bounding the number of factors by $q$ gives the safe loss $4^{-q}$. Therefore \eqref{eq:primitivemargin} implies the lower bound $1/B_{\rm an}$ in Definition~\ref{def:schedule}.
+
+For $\Re s\ge2$, absolute convergence of the reciprocal Euler series gives $|L(s,\xi\chi_d)|\ge1/\zeta(2)>1/2$. This extends the same small floor to the whole half-box. The three-lines estimate itself is used only up to its right boundary $2$.
+
+\section{A finite prime supply and the proof of the selection theorem}
+\label{sec:prime}
+
+\begin{lemma}[A crude explicit progression-prime lower bound]
+\label{lem:primes}
+For $q\ge8$, $\gcd(a,q)=1$, and $X\ge2^{q^4+40}$,
+\begin{equation}
+\pi(X;q,a)>\frac{X}{2q\log X}.
+\label{eq:primes}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+BMOR Theorem 1.2 gives
+\[
+\left|\theta(X;q,a)-\frac X{\varphi(q)}\right|
+\le\frac{X}{160\log X}
+\]
+above $8\cdot10^9$ for $q\le10^5$, and above
+$\exp(0.03\sqrt q\log^3q)$ for $q>10^5$ \cite{BMOR}. The deliberately larger cutoff in the lemma dominates both thresholds: use $\log2>1/2$, $\log q\le q$, and $q^{7/2}\le q^4$. It also gives $\log X\ge q$. Since $\varphi(q)\le q$,
+\[
+\theta(X;q,a)\ge X/q-X/(160\log X)>X/(2q).
+\]
+Every summand $\log p$ is at most $\log X$, so $\pi(X;q,a)\log X\ge\theta(X;q,a)$.
+\end{proof}
+
+This use of BMOR is effective, including the possibility of an exceptional real zero. It does not conceal an ineffective Siegel--Walfisz constant. Its analytic proof and finite verification inputs are substantial; neither is thereby imported into iPRA. A different effective lower count may replace it without changing the rest of the architecture.
+
+\begin{lemma}[Candidate count]
+\label{lem:count}
+At the scale of Definition~\ref{def:schedule}, the number of primes $d\le D$ in the class for which at least one primitive inducing twist has $J>R$ is at most
+\begin{equation}
+qC_kD/W.
+\label{eq:badcount}
+\end{equation}
+If a rational detector approximates each $J/R$ to error at most $1/8$ and marks it at threshold $1/2$, the number of candidates marked for at least one character is at most $3qC_kD/W$.
+\end{lemma}
+
+\begin{proof}
+For $d\equiv7\pmod8$, reciprocity gives
+\[
+\chi_d(n)=\left(\frac{-d}{n^\circ}\right)\quad(n\ge1).
+\]
+For each $\xi$, absorb $\psi_\xi(n)$ into the bounded coefficient sequence. There are $\varphi(q)\le q$ original characters. The total of their positive detector tails over candidate primes is no greater than the total over all integers $1\le v\le T^2$, hence at most $qC_kT^{2+1/k}$ by Lemma~\ref{lem:moment}. Every excluded prime contributes more than $R$ to this sum. Dividing by $R=T^{2/k}$ and using \eqref{eq:identities} gives
+\[
+qC_kT^{2-1/k}=qC_kD/W.
+\]
+If $\widehat J/R\ge1/2$ and its error is at most $1/8$, then $J\ge3R/8$. Replace the preceding divisor by $3R/8$. The resulting factor $8/3$ is less than $3$. Unmarked candidates satisfy $J<5R/8<R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:analytic}]
+First $D\ge W\ge2^{q^4+40}$, so Lemma~\ref{lem:primes} applies. Also
+\begin{equation}
+\log D=(2k-1)\log q+2k\ell\log2\le2k(q+\ell).
+\label{eq:logD}
+\end{equation}
+Thus the number $P$ of candidate primes is greater than $D/[4qk(q+\ell)]$.
+
+Our choice of $\ell$ gives $\ell>2A_0$, $\ell\ge q$, and $\ell\ge5$. The elementary inequality $2^n>n^2$ for $n\ge5$ yields
+\begin{equation}
+W=2^\ell>\ell^2>A_0(q+\ell)
+=12C_kq^2k(q+\ell).
+\label{eq:dominance}
+\end{equation}
+Consequently even the more conservative marked count satisfies
+\[
+3qC_kD/W<D/[4qk(q+\ell)]<P.
+\]
+Some candidate is therefore unmarked, or directly has $J\le R$ for every original character.
+
+Finally $\ell\ge g+50$, so
+\[
+R=q^22^{2\ell}\ge50\cdot2^{2g},\qquad 25/R\le2^{-2g-1}.
+\]
+Apply Corollary~\ref{cor:margin}, the change-of-level factors, and the Euler-product tail. This gives \eqref{eq:analyticmargin} for every character simultaneously.
+\end{proof}
+
+\subsection{A fully arithmetic form of the counting step}
+
+The analytic logarithm need not appear in the final bounded formula. Let $P$ count candidate primes and $Z$ count marked candidates. The following three natural-number inequalities suffice:
+\begin{equation}
+D\le4qk(q+\ell)P,\qquad WZ\le3qC_kD,\qquad
+12C_kq^2k(q+\ell)<W.
+\label{eq:integercount}
+\end{equation}
+If every candidate were marked, $P\le Z$. Multiplying the first two inequalities and cancelling the positive $D$ would contradict the third. This is a finite arithmetic argument using coded bounded sums and induction. The open inputs are the \emph{PRA derivations} of the first two inequalities for the actual predicates, together with the certified implication from being unmarked to passing the table test.
+
+\section{What the arithmetic consumers actually require}
+\label{sec:rows}
+
+The target interface is more specific than a general statement that some analytic function has no zeros. In \code{Completion/SegmentPositivityTwisted.lean}, define for an original-character slot $o$
+\[
+F_{d,o,t}(z)=\operatorname{evaluate}\!\left(
+\operatorname{ownTable}(qd,e(q,d,o),J,t),z\right),
+\]
+where $e(q,d,o)$ is exactly
+\code{entry (table q d) o}. Then the source definition is the conjunction
+\begin{equation}
+\operatorname{twistRow}(q,d,J,t,z,B,M,o)
+\equiv
+\operatorname{lower}(F_{d,o,t}(z),1,B)
+\ \wedge\
+\operatorname{bounded}(F'_{d,o,t}(z),M,1).
+\label{eq:row}
+\end{equation}
+The bounded universal \code{twistRows} ranges over
+$o<\operatorname{count}(q)+1$. It includes the twist of the original principal slot. All twists are nonprincipal at modulus $qd$ under the prime and coprimality guards \cite{SPT}.
+
+\subsection{A modulus floor is a squared-norm comparison}
+
+The rational code \code{lower v A B} means $|v|\ge A/B$. It is implemented through the comparison of squared tolerances with \code{qnormSq}. If $v=u/E$ is a stored Gaussian rational, with positive $E,B$, the exact cleared test is
+\begin{equation}
+A^2E^2\le B^2\operatorname{normSq}(u).
+\label{eq:cleared}
+\end{equation}
+For the required row, $A=1$; for the stronger certificate below, $A=2$. A slope $v/F$ has the exact cap test
+\begin{equation}
+\operatorname{normSq}(v)\le M^2F^2.
+\label{eq:slopecheck}
+\end{equation}
+No square roots, complex comparisons, or numerical tolerances are used by the selector. The relevant equivalence lemmas are already in \code{GaussianRationalLowerBounds}; \code{GaussianRationalMetric} contains the bounded-formula Boolean machinery for the corresponding upper comparison \cite{Lower,Metric}.
+
+\subsection{The twisted root-sum bound}
+
+The theorem \code{twisted_bound_rows} derives, under its prime, coprimality, chart, precision and positivity guards,
+\begin{equation}
+|\Sigma_t(z)|\le(\operatorname{count}(q)+1)
+\left(MB+\frac{2B+2MB^2}{2^{t+1}}\right).
+\label{eq:rootsum}
+\end{equation}
+Its guards include $t\ge550$ and $2B\le2^{t+1}$. This is the desired bound without a root count. The same theorem is available at complex $z$; it does not require $z$ to be real.
+
+There are two limitations on what this input discharges. First, \code{twistSchema} also contains a separate one-sided comparison between the untwisted and twisted root sums. Selecting $d$ with good margin rows does not prove that comparison. Second, the off-axis theorem \code{VerticalCentreBound.centre_two_sided} has other hypotheses in addition to its argument named \code{twisted}. To fill that argument, instantiate its root list with the literal \code{twistedRoots} list and apply \eqref{eq:rootsum}; the remaining vertical hypotheses stay separate \cite{VCB}.
+
+\section{One fixed finite certificate}
+\label{sec:certificate}
+
+The test uses a fixed auxiliary net chosen after $B$. It is independent of the mesh which the later continuation argument eventually uses.
+
+\subsection{Chart and uniform caps}
+
+Take $J=h$ and let
+\begin{equation}
+A=\operatorname{anchor}(J)=1024(J+12)^2,\qquad R_A=128A-1.
+\label{eq:anchor}
+\end{equation}
+The physical query is $s=A+z$. The compact rectangle
+\[
+K_0=\{s:\beta_0\le\Re s\le2,\ |\Im s|\le h\}
+\]
+lies in the source inner chart disk $|z|\le A-1/64$. Indeed,
+\[
+|s-A|^2\le(A-\beta_0)^2+h^2,
+\]
+and the difference between $(A-1/64)^2$ and this upper bound is
+\[
+2A(\beta_0-1/64)-\beta_0^2+1/4096-h^2>0
+\]
+because $1/2<\beta_0\le3/4$ and $A=1024(h+12)^2$.
+
+The inspected object-level source gives the stage-independent derivative and Lipschitz caps
+\begin{align}
+M&=2048(qD+1)(A+1)^2R_A^2,\\
+L_*&=M(R_A+1)=128AM.
+\label{eq:caps}
+\end{align}
+They are the formulas \code{derivativeCap (q*D) J} and \code{cap (q*D) J}. Since $d\le D$, elementary monotonicity of these natural-number expressions bounds the actual modulus-$qd$ caps by $M,L_*$. An alternative implementation takes a bounded maximum over $d\le D$, avoiding a separate monotonicity lemma \cite{Degree,Derivative,Lipschitz}.
+
+\subsection{Precision and the source's shift by one}
+
+Choose
+\begin{equation}
+r=\max\{8,\ceil{\log_2(4B)}\},\qquad t_c=r+542.
+\label{eq:precision}
+\end{equation}
+The ceiling logarithm means the bounded binary-length program: it is the least integer with $4B\le2^r$. No real logarithm is evaluated in the arithmetic program.
+
+The shifts in \eqref{eq:precision} are intentional. \code{ownTable} at split stage $t$ is the scheduled polynomial at degree stage $t+1$. Meanwhile \code{RetainedTaylorEvaluationName.sample r} is the scheduled polynomial at stage $r+543$. Hence
+\begin{equation}
+F_{d,o,t_c}(z)=\operatorname{sample}(r,qd,e(q,d,o),J,z).
+\label{eq:shift}
+\end{equation}
+The root list attached to the split remains at stage $t_c$; it must not be silently shifted with the polynomial \cite{FarRight,Name}.
+
+\subsection{The certificate net}
+
+Put
+\begin{equation}
+E=4BL_*,\qquad
+n_x=\ceil{2E(2-\beta_0)},\qquad n_y=\max\{1,4Eh\}.
+\label{eq:net}
+\end{equation}
+Take all physical points
+\[
+s_{ij}=\beta_0+(2-\beta_0)i/n_x
++\mathrm i\bigl(-h+2hj/n_y\bigr),
+\quad0\le i\le n_x,\quad0\le j\le n_y,
+\]
+and store the canonical query $z_{ij}=s_{ij}-A$. All points lie in the same admissible rectangle and are rational. Every point of the rectangle has a net point within $1/E$: each coordinate spacing is at most $1/(2E)$, and using a lower grid corner gives Euclidean distance at most $\sqrt2/(2E)<1/E$. At $h=0$ repeated vertical points are harmless and can be omitted.
+
+The code should include a bounded nearest-cell program and a derivation of the cover property. For rational target queries this uses integer division, cross multiplication, and elementary squared inequalities. No compactness argument or real choice is needed for the cover.
+
+\begin{definition}[The actual finite passing test]
+\label{def:pass}
+For $1\le d\le D$, \code{Pass(d)} asserts:
+\begin{enumerate}
+\item $d$ is prime, $d\equiv a\pmod q$, $d$ is odd, and $\gcd(q,d)=1$;
+\item the literal twist ordinals and queries satisfy their source and canonicality guards;
+\item at every certificate point and every slot $o<\operatorname{count}(q)+1$,
+\begin{equation}
+\operatorname{lower}(F_{d,o,t_c}(z_{ij}),2,B)
+\quad\text{and}\quad
+\operatorname{bounded}(F'_{d,o,t_c}(z_{ij}),M,1).
+\label{eq:passrows}
+\end{equation}
+\end{enumerate}
+Every item is a bounded formula over primitive recursive natural-number programs. Items \eqref{eq:passrows} are precisely the rational comparisons \eqref{eq:cleared} and \eqref{eq:slopecheck}.
+\end{definition}
+
+The derivative tests may be omitted from the executable selector and discharged from the existing uniform derivative theorem; keeping them in the certificate makes its interface explicit. This makes no difference to the existence proof. Primality is a bounded trial-division predicate, so a separate sophisticated primality algorithm is unnecessary for primitive recursiveness.
+
+\begin{proof}[Proof of Proposition~\ref{prop:ordinarycertificate}]
+The prime of Theorem~\ref{thm:analytic} has $|L|\ge4/B$ on the entire certificate rectangle. The source's ordinary analytic error theorem identifies the actual scheduled table with this uncompleted $L$-function at $s=A+z$, with error at most $2^{-(t_c+1)}$ \cite{Table}. Since $t_c+1=r+543$, that error is at most $1/(4B)$. Thus every tested value has modulus at least $15/(4B)>2/B$. The derivative tests follow from the stage-independent cap. All source guards hold by the arithmetic of twists and the chart geometry.
+\end{proof}
+
+\begin{remark}[The precise logical boundary]
+The preceding proof establishes the truth of finite certificate success in ordinary mathematics. \code{computedApproximant_error} and \code{name_LFunction_error} are standard-model interpretation theorems. They are not judgments of the form $\Gamma\prf\varphi$, and cannot be used in reverse to manufacture a uniform object-PRA proof. The finite detector-to-table obligation below must replace that use within the arithmetic project.
+\end{remark}
+
+\section{From a certificate to all later row schemas}
+\label{sec:transfer}
+
+\begin{proposition}[Finite certificate transfer blueprint]
+\label{prop:transfer}
+Assume a derivation of \code{Pass(d)} for the schedule above, together with its defining arithmetic and source guards. Using existing object-level lemmas, one can derive
+\begin{equation}
+\Gamma\prf\operatorname{twistRows}(q,d,J,t,z,B,M)
+\label{eq:allrows}
+\end{equation}
+for every canonical rational query $z$ with $A+z\in K_0$ and every $t\ge t_c$. Consequently this applies pointwise to every later finite grid satisfying those guards, with the same $d,B,M$. Canonicality is part of the source hypothesis and must be preserved by the grid programs.
+\end{proposition}
+
+\begin{proof}[Construction from the inspected lemmas]
+Choose the bounded net index for $z$ and let $w$ be its certificate point. The object-level lemma \code{RetainedTaylorValueLipschitz.scheduled_distance} gives
+\[
+|F_{d,o,t_c}(z)-F_{d,o,t_c}(w)|\le L_*/E=1/(4B).
+\]
+The certificate gives $|F_{d,o,t_c}(w)|\ge2/B$.
+Next \code{RetainedTaylorEvaluationName.later_observation}, at the same query $z$, gives
+\[
+|F_{d,o,t}(z)-F_{d,o,t_c}(z)|\le2^{-r}\le1/(4B)
+\]
+because of \eqref{eq:shift}. The exact schedule-stage arguments are $t_c+1$ for the spatial comparison and $t+1$ for \code{later_observation}. Therefore
+\[
+|F_{d,o,t}(z)|\ge2/B-1/(4B)-1/(4B)=3/(2B)\ge1/B.
+\]
+All displayed absolute-value inequalities are shorthand for their exact rational metric formulas. The existing \code{GaussianRationalLowerWithError.lower_after_error} and triangle/weakening lemmas perform the arithmetic subtraction \cite{LowerError}.
+
+The derivative clause follows directly from
+\code{RetainedTaylorUniformDerivativeBound.split_source_derivative_bounded}, at the same actual split stage $t$, using the inner-disk guard and \eqref{eq:caps}. Introduce the bounded slot quantifier to obtain \code{twistRows}.
+\end{proof}
+
+This is a proof blueprint for a new wrapper theorem, not a claim that this exact wrapper has been compiled. Its ingredients are already object-PRA derivations, so this part does not require a new zero-density theorem. The only additional routine components are the certificate net, its coverage proof, natural monotonicity of the caps, and the bounded search interface.
+
+\subsection{The required order of choices}
+
+The order is
+\[
+\begin{aligned}
+(q,a,b,h)&\longrightarrow (D,B,J,M,L_*)
+\longrightarrow (r,t_c,\text{certificate net}),\\
+&\longrightarrow d_*
+\longrightarrow \text{later continuation mesh and stage}.
+\end{aligned}
+\]
+The quantities $B,M$ are outer parameters. They do not depend on a mesh point, the final continuation mesh, a requested precision, or an eventual stage. Even the auxiliary certificate net is selected only after $B$. The selected $d_*$ is used for all later nodes; the search is not repeated independently at different nodes.
+
+The statement concerns all sufficiently high stages $t\ge t_c$. It does not assert that a coarse initial truncation already has the required margin. Nor does a local finite Taylor polynomial inherit the ordinary $L$-function's lower bound on an unbounded half-strip outside its chart. The arithmetic consumers require a compact region inside their source guards, which is what the certificate covers.
+
+\section{Bounded search and its success obligation in PRA}
+\label{sec:search}
+
+\subsection{The primitive recursive selector}
+
+Let $\operatorname{pass}(d)\in\{0,1\}$ be the Boolean compiler of Definition~\ref{def:pass}. Define a recursion with sentinel $0$:
+\[
+f(0)=0,\qquad
+f(n+1)=
+\begin{cases}
+f(n),&f(n)>0,\\
+n+1,&f(n)=0\ \text{and}\ \operatorname{pass}(n+1)=1,\\
+0,&\text{otherwise}.
+\end{cases}
+\]
+Set $d_*=f(D)$. This is a bounded search through an explicitly given range. By induction on $n$, either $f(n)=0$ and no earlier candidate passes, or $1\le f(n)\le n$ is the first passing candidate. Thus the uniform theorem
+\begin{equation}
+\Gamma\prf\exists d\le D\,\operatorname{Pass}(d)
+\label{eq:exists}
+\end{equation}
+implies the positive first-hit conclusion, including minimality. Without \eqref{eq:exists}, the definition only gives a total function that may return its sentinel.
+
+The prime test, character and coefficient tables, Horner evaluation, derivative tables, canonical rational reduction, finite products and sums, and bounded quantifiers are primitive recursive. The astronomical values of the bounds do not alter that classification.
+
+\subsection{A proposed conditional arithmetic theorem}
+
+Use bounded finite detector data and define $\operatorname{Marked}(d)$ to mean that at least one original-character detector meets its rational threshold. The new module should first prove the following conditional statement:
+\begin{equation}
+\begin{split}
+\Gamma\prf{}&\bigl(\operatorname{PrimeSupply}\wedge\operatorname{MarkedCount}
+\wedge\operatorname{UnmarkedPass}\bigr)\\
+&\hspace{12mm}\longrightarrow\operatorname{Pass}(d_*)\wedge
+\operatorname{FirstPassing}(d_*).
+\end{split}
+\label{eq:conditional}
+\end{equation}
+Here the first two premises are the integer inequalities in \eqref{eq:integercount}, and
+\[
+\operatorname{UnmarkedPass}\equiv
+\forall d\le D\bigl(\operatorname{Candidate}(d)\wedge
+\neg\operatorname{Marked}(d)\longrightarrow\operatorname{Pass}(d)\bigr).
+\]
+All bounded ranges, arithmetic predicates and table programs must be literal formulas over \code{PTm}; the display is a specification of their intended meaning.
+
+The proof uses only finite counting, the strict comparison \eqref{eq:dominance}, and the first-hit invariant. It is intuitionistically acceptable: the predicates are bounded and decidable. In particular, one can prove that the sum of the indicators for unmarked candidates is positive, then extract its first positive term by bounded recursion. No unrestricted classical choice is needed.
+
+Combining \eqref{eq:conditional} with Proposition~\ref{prop:transfer} yields the intended row-format theorem. To remove the antecedent and obtain a closed uniform iPRA result, actual derivations of those three premises are required. Giving their standard-model proofs or their names as Lean hypotheses is not that derivation.
+
+\subsection{Proposed row statement}
+
+For readability, write $\operatorname{Setup}(q,a,b,h)$ for \eqref{eq:admissible}, the integer guards, and the defining equations for the schedule. The proposed interface is
+\begin{equation}
+\begin{split}
+&\Gamma\prf\operatorname{Setup}(q,a,b,h),\\
+&\Gamma\prf\operatorname{PrimeSupply}\wedge\operatorname{MarkedCount}
+\wedge\operatorname{UnmarkedPass}\\
+&\qquad\Longrightarrow\quad
+\Gamma\prf\operatorname{Prime}(d_*)\wedge d_*\le D\wedge
+d_*\equiv a\pmod q,\\
+&\Gamma\prf(t_c\le t\wedge\operatorname{InRectangle}(z))
+\quad\Longrightarrow\quad
+\Gamma\prf\operatorname{twistRows}(q,d_*,J,t,z,B,M).
+\end{split}
+\label{eq:proposedrow}
+\end{equation}
+Here $\operatorname{InRectangle}$ includes canonicality of the query, as required by the source guard. The source's exact lower and bounded formulas are given in \eqref{eq:row}. This is the requested finite-row contract. The companions list proposed ledger rows with the status \emph{blueprint/open}, not \emph{checked}.
+
+\section{Making the detector finite}
+\label{sec:finite}
+
+The selector itself does not need to compute theta integrals: it tests the actual rational $L$-tables. A detector is useful in the \emph{proof that the selector succeeds}. Its construction must be finite and quantitative as well.
+
+\subsection{An explicit quadrature schedule}
+
+Here is a deliberately coarse schedule illustrating that the integral in \eqref{eq:J} need not conceal an unbounded accuracy search. Let $T\ge1$ be an integer. Set
+\begin{equation}
+V=16,\quad N=32T^2,\quad
+\Delta=\frac1{2^{24}T^3(N+1)^4},\quad
+P=(16T-1)2^{24}T^2(N+1)^4.
+\label{eq:quadrature}
+\end{equation}
+Truncate each theta sum at $n=N$, and use the left grid $u_j=1/T+j\Delta$, $0\le j<P$. The interval has exactly $P$ panels.
+
+The reference Gaussian envelopes imply an upper-tail integral at most $6e^{-16}<1/64$. For the omitted summation indices on $1/T\le u\le16$, the geometric bound
+\[
+\sum_{n>N}|w_j(nu)|\le
+\frac{3e^{-2(N+1)u}}{1-e^{-2u}}
+\]
+gives total integral error less than $192T^2e^{-64T}<1/64$. For the two truncated integrands together, a safe Lipschitz constant is
+\[
+4100T^2(N+1)^4.
+\]
+To see this, differentiate $u^{-1/2}\sum_{n\le N}c_nw_j(nu)$, use $|w_j|\le1$, and use the crude derivative bound $|w_j'(x)|\le1+8x^2+8x$ for $0\le x\le16N$; a direct sharper bound also fits the displayed constant. The norm map is $1$-Lipschitz, so zeros of the complex sum cause no differentiability problem for this estimate.
+
+The left-sum error is less than
+\[
+16\cdot4100T^2(N+1)^4\Delta<1/128.
+\]
+If every integrand value is enclosed to absolute error $1/1024$, the error in the integral from evaluating those values is less than $16/1024=1/64$. The total is therefore less than
+\[
+1/64+1/64+1/128+1/64=7/128<1/8.
+\]
+Since $R\ge1$, this also bounds the normalized error in $J/R$ by $1/8$, which suffices for the marking argument.
+
+For the derivative constant one may use the stronger elementary estimates
+$|w_0'(x)|\le8x$ and $|w_1'(x)|\le1+8x^2$ and sum the corresponding $n$ and $n^3$ terms. The constant $4100$ is chosen to cover both parities, both coefficient sequences, and $T,N\ge1$ with ample room. These analytic inequalities still need finite rational counterparts inside iPRA.
+
+\subsection{Rational elementary-function evaluations}
+
+The quadrature points are rational. Gaussian weights, inverse square roots and character roots of unity can be enclosed by rational algorithms with fixed bounds: bisection for nonnegative square roots; Taylor polynomials with explicit remainder bounds for exponentials and trigonometric functions; and rational enclosures of $\pi$. The finite coefficient catalog already computes the relevant character approximations. A proof must allocate errors through the full expression, including both theta sums and their norms.
+
+One coarse sufficient local precision is
+\[
+\varepsilon=\frac1{8192T(N+1)}
+\]
+for the \emph{output enclosures} of the assembled Gaussian weights, inverse-square-root factor, complex norms and character values, kept in their certified bounded intervals. Error propagation through the sums then has budget at most $8T(N+1)\varepsilon=1/1024$. The internal approximations of $\pi$ and the exponential or phase arguments must be more accurate by the known argument-size factors; an error $\varepsilon$ in a raw input is not generally sufficient. The companion \code{finite_theta_quadrature.md} specifies fixed-loop rational algorithms and those extra precision payments. This part is a specification for a certified rational evaluator; the accompanying Python demonstration evaluates stored rational polynomials only and does not implement these theta enclosures.
+
+\subsection{The genuinely analytic remaining pieces}
+
+Finite quadrature alone does not prove the detector implication. Four identities/inequalities must be implemented with explicit truncation errors:
+\begin{enumerate}
+\item theta folding, or an equivalent finite functional equation, for each primitive twist;
+\item the truncated reciprocal/mollifier identity on the right boundary;
+\item a finite substitute for the strip estimate, including horizontal truncation and a growth cap;
+\item a certified comparison between that finite analytic expression and the literal scheduled tables used by \code{Pass}.
+\end{enumerate}
+The ordinary three-lines argument can give an explicit final constant while using only qualitative boundedness to justify the theorem. A finite rectangle-Cauchy implementation in iPRA must quantify that boundedness as well. The existing Z0 paper outline proposes such a rectangle construction; its open status must be preserved.
+
+The Gamma floor can similarly be expressed using finite products and explicit remainder bounds. The purpose of the large safety margins is to allow rational upper and lower enclosures without equality-sensitive branching. It is still necessary to prove those enclosures in the object theory.
+
+\section{What is and is not already available in the arithmetic project}
+\label{sec:availability}
+
+The audit examined the exact row consumers, their evaluator dependencies, relevant ledger entries, and the plan's Z0 section. A recursive listing of the GRH subtree at the source pin contained 3,441 entries. No theorem supplying the needed quadratic-family moment/detector was found, and the ledger explicitly records auxiliary twist selection as open. This conclusion is supported by the declarations and stated remaining premises, not solely by filenames \cite{Ledger,Z0}.
+
+\begin{longtable}{@{}p{0.25\textwidth}p{0.31\textwidth}p{0.37\textwidth}@{}}
+\toprule
+Component & Available role & Remaining limitation \\
+\midrule
+\endhead
+Twist arithmetic, vectors, ordinals & Represent the exact twists; validate live nonprincipal slots under prime and coprimality guards. & Do not select a prime with a margin. \\
+\addlinespace
+\code{TwistCertifiedLower} & Proves a margin from an already successful residual certificate for the principal-twisted real evaluator. & Does not prove certificate existence for every base character on a complex box. \\
+\addlinespace
+Point-one real/nonreal margins and collars & Provide local information useful for a finite prime-supply argument. & Do not give the family twist margin across the requested strip. \\
+\addlinespace
+\code{Sieve/QuadraticForms}, \code{SievePrimesSharp} & Divisor-weighted sieve identities and upper bounds for progression primes. & The selection argument needs a lower count. \\
+\addlinespace
+\code{PrimeWindowSupplyCofinal} & Conditional supply machinery for special progression windows. & Assumes its tower-supply input and is not a general lower bound in $a\bmod q$. \\
+\addlinespace
+\code{later_observation} & Object-PRA comparison of the actual source tables at different stages. & Does not prove a first good reference sample exists. \\
+\addlinespace
+Uniform derivative and Lipschitz bounds & Supply $M,L_*$ independently of degree and coefficient precision. & Need a reference margin to propagate. \\
+\addlinespace
+Rational lower/metric arithmetic & Exact squared-norm tests and transfer of a lower bound across an error. & No analytic existence theorem is hidden in these algebraic lemmas. \\
+\bottomrule
+\end{longtable}
+
+\subsection{The outstanding modules, in an implementation order}
+
+\begin{enumerate}
+\item \textbf{Certificate wrapper.} Define the literal test, the fixed net, the first-hit program, and Proposition~\ref{prop:transfer}. This is the most immediate useful addition; it uses existing object-level arithmetic.
+\item \textbf{Quadratic character-sum estimate.} Establish a finite P\'olya--Vinogradov substitute, or the Legendre Gram/CRT argument suggested in the plan, uniformly in the prime conductor and the bounded coefficients.
+\item \textbf{Finite family moment.} Prove the square/nonsquare pair estimate, finite tail error budgets, and the marked-count inequality in \eqref{eq:integercount}.
+\item \textbf{Finite detector and literal table bridge.} Prove folding, right-boundary inverse approximation, finite strip interpolation, Gamma floors and the implication from an unmarked candidate to \code{Pass(d)}.
+\item \textbf{Finite prime supply.} Derive a lower count at the chosen $D$, or a weighted prime-mass lower bound exceeding the excluded mass. The external BMOR theorem specifies one sufficient result but is not an available object proof.
+\item \textbf{Final composition.} Discharge the premises of \eqref{eq:conditional}, derive \eqref{eq:proposedrow}, and apply the existing real and vertical adapters. Other inputs of the RH continuation chain remain their own obligations.
+\end{enumerate}
+
+\subsection{Why primitive recursiveness alone is insufficient}
+
+A primitive recursive algorithm for evaluating a finite test and a uniform proof that some test succeeds are different objects. Every fixed finite successful computation can, in principle, be represented by a finite derivation. That observation does not supply a uniform derivation for all $q,b,h$, and it does not make a brute-force run at the present bounds feasible. No claim that the analytic arguments are automatically conservative over iPRA is used here.
+
+\section{Relation to the existing Z0 paper plan}
+\label{sec:plan}
+
+The report under \path{pra/docs/reports/grh_ipra_proof/} already contains an explicit subsection entitled ``Effective blueprint for the auxiliary quadratic twist (Z0)'' in \code{sections/zero_exclusion.tex}, lines 53 onward \cite{Z0}. It proposes:
+\begin{itemize}
+\item finite-strip Cauchy interpolation and Fej\'er Gaussian folding;
+\item a Legendre matrix Gram identity, CRT tensoring, and a dyadic character-sum estimate;
+\item a shell moment and a bound on the excluded logarithmic prime mass;
+\item a prime-supply cap from a point-one collar, and an alternative real-axis construction for an involution residue class.
+\end{itemize}
+The next subsection explicitly lists their formalization as open. The present report develops the same small-tail strategy with a complete set of deliberately coarse analytic constants and a finite table-search contract tied to the current evaluator lemmas. It does not claim to originate the general strategy or to certify the alternative cap formulas already in that plan.
+
+\subsection{General class versus the involution shortcut}
+
+The alternative in the plan uses $a_0=Q/2-1$ for $Q=18480q$, so $a_0^2\equiv1\pmod Q$. This makes every character value $\chi(a_0)$ real and simplifies a local Euler product. The generic criterion permits any reduced class compatible with $7\bmod8$. Such a class need not be an involution; for example, $23\bmod18480$ is reduced and congruent to $7\bmod8$, but $23^2\not\equiv1\pmod{18480}$.
+
+For that special class, formalizing the plan's finite prime-mass argument may fit the existing point-one arithmetic better than importing the full BMOR proof. For the general class, the extra argument must be supplied. The explicit theorem here covers all the classes in \eqref{eq:admissible} uniformly, using general progression prime supply.
+
+\subsection{Other odd residue classes modulo eight}
+
+One cannot impose $d\equiv7\pmod8$ by CRT when it is incompatible with $d\equiv a\pmod q$. For an arbitrary reduced class, one may choose a compatible odd residue $e\bmod8$ and work modulo $\operatorname{lcm}(q,8)$. Quadratic reciprocity then writes the Legendre symbol as a Jacobi symbol with a fixed numerator sign, multiplied by the fixed factor $(2/d)^{v_2(n)}$. These signs can be absorbed into the bounded coefficients. The same style of analytic moment argument survives, with the larger modulus. The existing reference and row arithmetic use their specific congruence convention, so that extension requires its own bookkeeping and is not needed for the stated reference criterion.
+
+\section{Size, verification, and next decisions}
+\label{sec:validation}
+
+\subsection{The bound is elementary but impractical}
+
+The formula for $D$ is primitive recursive, and even has an elementary single-exponential majorant in the integer parameters. Since
+\[
+C_k=O(k^3),\qquad
+\ell=O(q^4+q^2k^4+h^2),
+\]
+we have
+\[
+\log_2D=O(kq^4+q^2k^5+kh^2+k\log q).
+\]
+This does not imply a feasible computation. For $\beta=3/4$ and $H=1$, $b=4$, $k=72$, $C_k=54{,}496{,}800$. When $q=18480$,
+\[
+\ell=32{,}276{,}824{,}367{,}800{,}338{,}543.
+\]
+Already $W=2^\ell$ is far beyond explicit storage. The theorem addresses boundedness and the logical order of choices. Practical twist selection would use much sharper estimates and certified computation at modest conductors; neither is needed to establish primitive recursiveness.
+
+\subsection{What was verified for this deliverable}
+
+The source audit was pinned to one commit. The main schedule and exponent arithmetic were checked independently, including the factor $3$ for rational detector marking, the Gamma floor at height zero, the imprimitive Euler-factor loss, and the right half-plane beyond the strip boundary. The BMOR statement was checked against the primary paper. The source's norm convention, split-stage shift, uniform derivative cap and stage-coherence hypotheses were read directly.
+
+The companion Python code checks exact rational polynomial rows using integer comparisons. Its test data are explicitly artificial polynomials, not Dirichlet $L$-tables. It demonstrates the finite certificate format, failure cases, and first passing prime; it provides no numerical evidence for Theorem~\ref{thm:analytic} and no Lean proof. The schedule utility outputs exact symbolic expressions so that it never tries to allocate $2^\ell$ bits.
+
+No new Lean theorem was compiled, no repository files were edited, and the two project toolchains were kept separate. These limits matter when interpreting the word ``checked'' in the source ledger.
+
+\subsection{The most useful next formalization target}
+
+The first implementation target should be a certificate-to-rows module with an explicit finite existence premise. It fixes the search predicate, makes the margin/precision order mechanically visible, and allows later work on the family estimate and prime supply to converge on a stable interface.
+
+For the analytic work, the appropriate target is the rational marked-count estimate and an unmarked-to-table-certificate theorem. A theorem merely saying ``some twist has no zero'' would leave the modulus and precision problem unresolved. The direct mollifier margin avoids that extra gap. For prime supply, the choice between the general effective progression theorem and the plan's special-class point-one route should be made according to the actual residue-class contract required by the continuation proof.
+
+\appendix
+\section{Source map}
+\label{app:sources}
+
+The following locations are useful for implementing the blueprint. Line numbers refer to the pinned commit; all file links in the bibliography use that commit.
+
+\begin{longtable}{@{}p{0.38\textwidth}p{0.54\textwidth}@{}}
+\toprule
+Source & Relevant declarations or role \\
+\midrule
+\endhead
+\code{QuadraticTwist.lean} & Lines 206--297: three-lines detector and non-effective threshold; 358--624: character sums and theta moment; 684--807: bad-prime count and existential choice. \\
+\addlinespace
+\code{Zeros/Criterion.lean} & Lines 37--58: exact congruence guards and call of the twist choice. \\
+\addlinespace
+\code{SegmentPositivityTwisted.lean} & Lines 110--143: \code{twistRow}, \code{twistRows}, \code{twisted_bound_rows}; 176--199: the separate comparison in \code{twistSchema}. \\
+\addlinespace
+\code{VerticalCentreBound.lean} & Lines 98--154: \code{centre_two_sided}; its \code{twisted} argument is a rational root-sum cap. \\
+\addlinespace
+\code{FarRightSums.lean} & Lines 104--111: \code{ownTable} versus \code{ownRoots}, and the stage shift. \\
+\addlinespace
+\code{RetainedTaylorEvaluationName.lean} & Lines 39--50: source, clock and sample; 94--108: \code{later_observation}. \\
+\addlinespace
+\code{RetainedTaylorValueLipschitz.lean} & Lines 32--45 and proof: degree-independent finite-Horner cap and \code{scheduled_distance}. \\
+\addlinespace
+\code{RetainedTaylorUniformDerivativeBound.lean} & Lines 38, 89--93: explicit cap and derivative bound on the split source. \\
+\addlinespace
+\code{GaussianRationalLowerBounds.lean} & Lines 29, 39--54: squared-tolerance definition and cleared rational tests. \\
+\addlinespace
+\code{GaussianRationalMetric.lean} & Lines 212--246: bounded syntax, Boolean compiler and reflection. \\
+\addlinespace
+\code{NonprincipalExponentTaylorTable.lean} & Lines 117--137: interpretation at $s=A+z$ and ordinary analytic approximation error. \\
+\addlinespace
+\code{sections/zero_exclusion.tex} & Lines 53 onward: prior Z0 blueprint and its explicitly open formalization. \\
+\bottomrule
+\end{longtable}
+
+\section{Suggested ledger entries}
+
+The source ledger uses a two-column ``Module / Content'' format. Proposed entries should preserve the following distinctions. The companion \code{claims_rows.md} gives copyable Markdown rows.
+
+\begin{longtable}{@{}p{0.29\textwidth}p{0.63\textwidth}@{}}
+\toprule
+Proposed module & Content and status \\
+\midrule
+\endhead
+\code{EffectiveTwistCertificate} & \textbf{Blueprint; not implemented here.} Literal finite net, rational lower/slope checker, first-hit program. Success remains a premise. \\
+\addlinespace
+\code{EffectiveTwistRows} & \textbf{Blueprint from existing object lemmas.} A successful reference certificate gives all later \code{twistRows} using stage coherence, finite-Horner Lipschitz and lower-with-error transfer. \\
+\addlinespace
+\code{QuadraticTwistFiniteMoment} & \textbf{Open iPRA obligation.} Finite quadratic-family second moment and the marked-count inequality. The report proves an ordinary analytic version with $C_k$. \\
+\addlinespace
+\code{QuadraticTwistFiniteDetector} & \textbf{Open iPRA obligation.} Folding, mollifier inverse approximation, finite strip estimate, Gamma floor, and identity with the actual table certificate. \\
+\addlinespace
+\code{EffectiveClassPrimeSupply} & \textbf{Open iPRA obligation.} Sufficient reduced-class primes below $D$, or an equivalent finite logarithmic-mass lower bound. External BMOR input is not an object derivation. \\
+\addlinespace
+\code{EffectiveTwistChoice} & \textbf{Conditional until the preceding analytic inputs are derived.} Produces the first passing prime and the fixed $B,M$ rows; does not discharge the separate one-sided comparison or the rest of the RH chain. \\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+
+\bibitem{QT} Vladimir Reshetnikov, \emph{RH repository},
+\source{grh/Lean/grh/src/Lib/Analytic/QuadraticTwist.lean}{Lib/Analytic/QuadraticTwist.lean}.
+Pinned commit stated in Section~\ref{sec:result}.
+
+\bibitem{Criterion} Same repository,
+\source{grh/Lean/grh/src/New/Reduction/Zeros/Criterion.lean}{New/Reduction/Zeros/Criterion.lean}.
+
+\bibitem{BMOR} M. A. Bennett, G. Martin, K. O'Bryant, and A. Rechnitzer,
+\emph{Explicit bounds for primes in arithmetic progressions}, Illinois Journal of Mathematics \textbf{62} (2018), 427--532. Theorem 1.2, printed p.~431; discussion of computational inputs and Appendix A.
+\url{https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf}.
+
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions, \S5.8, especially equation 5.8.3, Gamma product identity.
+\url{https://dlmf.nist.gov/5.8}.
+
+\bibitem{SPT} RH repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SegmentPositivityTwisted.lean}{Completion/SegmentPositivityTwisted.lean}.
+
+\bibitem{VCB} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/VerticalCentreBound.lean}{Completion/VerticalCentreBound.lean}.
+
+\bibitem{FarRight} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/FarRightSums.lean}{Completion/FarRightSums.lean}.
+
+\bibitem{Name} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedTaylorEvaluationName.lean}{RetainedTaylorEvaluationName.lean}.
+
+\bibitem{Degree} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedTaylorDegreeBudget.lean}{RetainedTaylorDegreeBudget.lean}, and
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/Taylor/QuarticTaylorCoefficientProgram.lean}{QuarticTaylorCoefficientProgram.lean}.
+
+\bibitem{Derivative} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedTaylorUniformDerivativeBound.lean}{RetainedTaylorUniformDerivativeBound.lean}.
+
+\bibitem{Lipschitz} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedTaylorValueLipschitz.lean}{RetainedTaylorValueLipschitz.lean}.
+
+\bibitem{Lower} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianRationalLowerBounds.lean}{GaussianRationalLowerBounds.lean}.
+
+\bibitem{Metric} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{GaussianRationalMetric.lean}.
+
+\bibitem{LowerError} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianRationalLowerWithError.lean}{GaussianRationalLowerWithError.lean}.
+
+\bibitem{Table} Same repository,
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Taylor/NonprincipalExponentTaylorTable.lean}{NonprincipalExponentTaylorTable.lean}, and
+\source{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/RetainedTaylorEvaluationReading.lean}{RetainedTaylorEvaluationReading.lean}.
+
+\bibitem{Ledger} Same repository,
+\source{pra/Derivations/GRH-CLAIMS.md}{pra/Derivations/GRH-CLAIMS.md}.
+
+\bibitem{Z0} Same repository,
+\source{pra/docs/reports/grh_ipra_proof/sections/zero_exclusion.tex}{grh_ipra_proof/sections/zero_exclusion.tex}.
+
+\end{thebibliography}
+\end{document}

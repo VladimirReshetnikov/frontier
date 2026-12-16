@@ -1,0 +1,1617 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype}
+\usepackage[margin=1.02in,headheight=15pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{xcolor,booktabs,fancyhdr,titlesec,tikz,hyperref}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{192F48}
+\definecolor{sea}{HTML}{006960}
+\definecolor{rust}{HTML}{AC4426}
+\definecolor{wash}{HTML}{EDF6F5}
+\definecolor{pale}{HTML}{F2F4F8}
+\definecolor{grey}{HTML}{516579}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={Minimum cuts for circuits, maximum cuts for tensor rank},pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Minimum cuts for circuits, maximum cuts for tensor rank}
+\fancyhead[R]{\small\color{sea}Algebraic complexity}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\color{ink}\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\color{sea}\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .6ex minus .3ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .35ex minus .25ex}{.6ex}
+\newtheoremstyle{result}{8pt plus 1pt}{7pt plus 1pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\mathrm R}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\gate}{\mathsf C}
+\newcommand{\gt}{\mathsf T}
+\newcommand{\cost}{\mathsf P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cat}{\mathrm{CAT}(0)}
+\newcommand{\kp}{\boxtimes}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\id}{\mathsf I}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\keyeq}[1]{\begin{center}\begingroup\setlength{\fboxsep}{8pt}\colorbox{wash}{$\displaystyle #1$}\endgroup\end{center}}
+\newcommand{\hdr}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\dd}{\mathrm d}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=8000\widowpenalty=8000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{sea}\textsc{Research manuscript}\hfill 15 December 2026}
+\par\vspace{11pt}\noindent{\color{ink}\fontsize{24}{28}\selectfont\bfseries
+Minimum cuts for circuits,\\[1pt]maximum cuts for tensor rank\par}
+\vspace{6pt}\noindent{\color{sea}\large Exact exponents for contractions with shared indices}\par
+\vspace{5pt}\noindent{\color{sea}\rule{\linewidth}{.75pt}}
+\begin{abstract}
+Consider the scalar obtained by multiplying arbitrary input arrays and
+summing over their shared indices. We prove an exact decomposition of
+its unrestricted arithmetic circuit exponent along every Gomory--Hu tree.
+At a vertex of the tree, replace each incident branch by one array.
+The hardest of these local contractions determines the exponent of the
+whole network. We obtain constant-factor comparisons even before
+taking exponents. For a path, only rectangular matrix multiplication
+and its independent copies remain.
+
+One application determines the cost of a dense change of variables.
+For fixed $k\ge2$, computing all coefficients of $f(Mx)$ from a
+homogeneous degree-$k$ polynomial in $n$ variables and an arbitrary
+$n\times n$ matrix takes $n^{k+1/(4(k-1))+o(1)}$ arithmetic gates.
+The same exponent holds for the action on exterior powers. Over
+$\mathbb C$ it persists for explicit fixed orthogonal matrices
+arbitrarily close to the identity, even with unrestricted constants.
+
+For separated tensor rank we prove a different exact law. On any fixed
+weighted hypergraph, once the weight $L$ of one edge of size two is
+large enough, a grouping into at most three parts attains the full
+asymptotic rank exponent. The correction to the best anchored cut is
+exactly a rational function of $L$. We give an explicit threshold
+and extend the grouping result to nested direct sums and products.
+The cut theorems and the variable-matrix result hold over every field.
+\end{abstract}
+
+\section{What should a cut preserve?}
+
+A cut of a network of arrays exposes a list of indices. For computing
+the network, one can sum over the interior of one side and send an
+array indexed by this list to the other side. The question is whether
+an arbitrary array could occur in its place. If the cut is a minimum
+cut between two vertices, all boundary indices can be routed to a
+single input on either side. This observation gives the converse to
+an algorithm based on passing arrays along a tree.
+
+For tensor rank a different question arises. A large cut is a lower
+bound by flattening. If a single index grows much faster than the
+others, which part of the rank still escapes every flattening?
+We find the exact answer from pairs of nested maximum cuts. In the
+proof, a perturbation of three masses controls the cost of moving
+\emph{every} site in a spectral space. This makes it possible to
+eliminate a remainder term in a previously known asymptotic expansion.
+
+\subsection{Model and main statements}
+Let $\HH=(V,E,w)$ be a fixed finite weighted hypergraph on at least
+two vertices. Parallel edges are allowed. Each edge $e$ meets at
+least two distinct vertices and has weight $w_e\ge0$. Write
+$[d]=\{1,\ldots,d\}$ and take $d_e=2^{\lfloor r w_e\rfloor}$
+at integer scale $r$. There is an independent input array $X_v$
+at every vertex. The contraction polynomial and cut function are
+\begin{align}
+ F_{\HH,r}(X)&=\sum_{i\in\prod_{e\in E}[d_e]}
+           \prod_{v\in V}X_v\big((i_e)_{e\ni v}\big),\label{eq:poly}\\
+ f(S)&=\sum_{\substack{e\cap S\ne\varnothing\\e\setminus S\ne\varnothing}}w_e .
+ \label{eq:cut}
+\end{align}
+The same index appears at \emph{every} incidence of a hyperedge.
+We discard zero weights. A vertex of degree zero supplies a scalar.
+
+Let $\gate_r(\HH)$ be the minimum number of binary additions,
+subtractions and multiplications for \eqref{eq:poly}. Field
+constants and fan-out are free, and correctness means equality of
+formal polynomials, including in finite characteristic. Write
+$\gt_{\HH,r}$ for its coefficient tensor with one factor per vertex.
+We study
+\[
+ \tau(\HH)=\limsup_{r\to\infty}r^{-1}\log\gate_r(\HH),
+ \qquad
+ \Gamma(\HH)=\lim_{r\to\infty}r^{-1}\log\rk(\gt_{\HH,r}),
+\]
+where $\log=\log_2$ and $\rk$ denotes tensor rank. A rank algorithm
+writes the polynomial as a sum of products of linear forms, one from
+each vertex. Circuits in $\tau$ may reuse arbitrary intermediate
+polynomials. We also use $n=2^r$ as base parameter. Rounding and
+the existence of the second limit are justified below.
+
+A tree $\TT$ on $V$ will be called a \emph{cut tree} here if every
+edge of $\TT$ induces a minimum cut for some pair of vertices it
+separates. A Gomory--Hu tree satisfies the stronger condition that
+the endpoints of that edge are such a pair. At $v$ take the partition
+consisting of $\{v\}$ and the vertex sets of the components of
+$\TT-v$. The quotient $\HH_v$ has one vertex per part. Replace
+each edge by the set of parts it meets, retaining its weight, and
+delete edges meeting just one part.
+
+\begin{theorem}[Circuit decomposition]\label{th:tree}
+Over every field and for every cut tree,
+\keyeq{\tau(\HH)=\max_{v\in V}\tau(\HH_v).}
+In fact $\gate_r(\HH)=\Theta_{\HH,\TT}(\max_v\gate_r(\HH_v))$.
+The same equality of exponents holds for a tree of disjoint nonempty
+bags, retaining all inputs in the central bag separately at each step.
+\end{theorem}
+
+In the bag version, each tree-edge cut must still be minimum for
+some separated pair. We take at least two bags, or simply use the
+original problem for a one-bag tree. The bound for a single cut says
+that the exponent is the larger of the two exponents obtained by
+contracting either shore to a single new input.
+
+\begin{theorem}[Shared change of variables]\label{th:forms}
+Fix $k\ge2$ and $b\ge0$. Given $\lfloor n^b\rfloor$ arbitrary dense
+homogeneous degree-$k$ polynomials in $n$ variables and one common
+input matrix $M\in\F^{n\times n}$, the number of gates to output
+all coefficient lists after substituting $Mx$ is
+\[
+ n^{\,k+b+1/[4(k+b-1)]+o(1)} .
+\]
+The same statement holds for applying $\bigwedge^k M$ to that many
+arbitrary exterior vectors.
+\end{theorem}
+
+Our second main result concerns $\HH+L\,ab$, obtained by adjoining a
+new two-vertex edge on distinct specified vertices $a,b$.
+
+\begin{theorem}[Exact rank with a dominant edge]\label{th:rank}
+Let $M_0$ be the maximum of $f(S)$ over $a\in S$, $b\notin S$.
+For each nested pair $S\subseteq U$ of such maximizers put
+$C=U\setminus S$, $R=V\setminus U$. Let $P$ be the total weight
+of edges meeting $S,R$ and missing $C$, and $H$ the total weight
+meeting $S,C$ and missing $R$. Then for all sufficiently large $L$,
+\keyeq{\Gamma(\HH+L\,ab)=L+M_0+
+     \max_{S\subseteq U}\frac{H^2}{4(L+P)}.}
+Grouping into $S,C,R$ for a maximizing pair preserves the exponent.
+The empty middle part is permitted. A threshold polynomial in the
+number of vertices, total weight and reciprocal cut gap is given
+in Section~\ref{sec:rankproof}.
+\end{theorem}
+
+The maximum eventually selects the largest $H$ and, for positive
+$H$, the smallest corresponding $P$. This is an exact tail formula.
+For ordinary graphs $P=M_0-H$. For hypergraphs an edge meeting all
+three parts contributes to $M_0$ but to neither $P$ nor $H$.
+
+\subsection{Relation to earlier results}
+The upper bound in Theorem~\ref{th:tree} is a way of organizing
+tensor contraction by partial derivatives. The new ingredient for
+equality is a simultaneous specialization of all branches to arbitrary
+arrays. The tree exists because hypergraph cut functions are symmetric
+and submodular, so the Gomory--Hu theorem applies
+\cite{gh,chekuri}. For a single edge the submodularity assertion follows
+by writing its crossing indicator as the sum of the two indicators
+that it meets each shore, minus one.
+
+Zhou~\cite[Theorems 6.3 and 6.25]{zhou} gives contraction-tree upper
+bounds and three-terminal circuit lower bounds for graphs. His
+Lemma 6.4 proves monotonicity under fractional path routing for graph
+tensors. We use a related wiring on both sides of every minimum cut,
+including simultaneous routes for shared hyperedge labels. Wang,
+Cao, Li and Gao~\cite[Propositions 36 and 37]{wang} obtain exact
+circuit exponents on weighted cycles and a decomposition at articulation
+vertices. A cut in Theorem~\ref{th:tree} can have arbitrarily many
+boundary indices. The local problems need not have three vertices.
+
+For graphs, Wang et al.~\cite[Theorem 34]{wang} determine the limit
+$L(\Gamma-L-M_0)\to H_{\max}^2/4$ and characterize eventual equality
+to the cut. They also compute the exact three-part \emph{lower}
+bound in that range. Theorem~\ref{th:rank} proves that bound is
+attained by the full exponent and includes arbitrary hyperedges.
+Liu's matrix stabilization theorem~\cite{liu} and the quantitative
+estimate in \cite[Section 8]{odd} motivate the case of a new edge
+disjoint from all old vertices. Section~\ref{sec:sum} extends the
+conclusion to a class closed under local direct sums. It uses the
+entropy calculation behind the matrix-batch manuscript~\cite{batch}.
+
+
+\section{A cut that carries every boundary array}\label{sec:tree}
+
+\subsection{Two elementary circuit facts}
+For a scalar circuit of size $s$, all first partial derivatives cost
+$O(s+1)$ gates by reverse differentiation \cite{bs}. Give the output
+adjoint one and propagate adjoints backwards, adding a contribution
+along each incoming wire. For a product $uv$ the contributions are
+the adjoint times $v$ and times $u$. There are at most $2s$ wires into
+gates. This division-free argument works with formal derivatives in
+every characteristic. In particular, differentiating a contraction
+with respect to one array removes that array and outputs all remaining
+coefficients in its indices.
+
+Also, for fixed $\HH$ and integer $c\ge0$,
+\begin{equation}\label{eq:padding}
+ \gate_{r+c}(\HH)\le O_{\HH,c}(\gate_r(\HH)).
+\end{equation}
+Separate the extra high bits of every index and sum over all assignments
+to those bits. Their number is bounded by $2^{\sum_e\lceil cw_e\rceil}$.
+The remaining problems are copies at scale $r$. Zero padding gives
+monotonicity in the reverse direction. The same argument works for
+rank by subadditivity. It also shows that multiplying any of the
+dimensions by bounded factors does not affect the exponents. Hence
+one can equally take $\lfloor n^{w_e}\rfloor$ with general integer
+$n\to\infty$. For rank the limit exists since the logarithm is
+subadditive up to a fixed additive constant, by splitting the bits at
+two scales and using submultiplicativity under Kronecker products.
+
+\subsection{Routing to one vertex}
+Let $B$ be a nonempty proper subset of $V$. Call its boundary edges
+$\partial B$ and write $u\in B$. The property we need is
+\begin{equation}\label{eq:root}
+ f(Y)\ge f(B)\quad\text{whenever }u\in Y\subseteq B .
+\end{equation}
+A minimum $u$--$z$ cut $B$ with $z\notin B$ has this property.
+The boundary array of $B$ is the sum of the product of its inputs
+over edges internal to $B$, keeping one index for each edge in
+$\partial B$.
+
+\begin{lemma}[Realizing a boundary array]\label{le:route}
+Under \eqref{eq:root}, there is a constant integer $c\ge0$ such that
+at scale $r+c$ the boundary array can be specialized to an arbitrary
+array of the scale-$r$ boundary dimensions, extended by zeros.
+The entries of the latter array occur as entries of $X_u$. All other
+input entries can be fixed to zero or one. If capacities are integer
+numbers of bits at the scale in question and satisfy \eqref{eq:root}
+in those units, one can use that scale with no enlargement.
+\end{lemma}
+
+\begin{proof}
+Make a sink $z$ representing the outside. Internal edges stay as
+they are, and every crossing edge becomes $(e\cap B)\cup\{z\}$.
+For a directed flow construction give each hyperedge two nodes
+$e^-,e^+$ with arc $e^-\to e^+$ of capacity $w_e$. Connect every
+incident vertex $x$ by $x\to e^-$ and $e^+\to x$ of capacity greater
+than the sum of all weights. For any fixed source shore $Y$ of
+original vertices, minimizing over the extra nodes costs exactly
+$f(Y)$. An edge with incidences on both sides must pay its capacity,
+and an edge wholly on one side can place both nodes there.
+
+The max-flow min-cut theorem and \eqref{eq:root} give a flow of
+value $f(B)$ from $u$ to $z$. Decompose it into finitely many simple
+paths, discarding cycles. Every path must use a boundary edge.
+The sum of capacities of these edges is exactly the flow value.
+Hence every such edge is saturated and appears only as the last
+hyperedge of its paths. For integer capacities use an integral flow.
+
+For real weights let $m$ be the number of paths and $\rho_j$ their
+rates. For each boundary edge $e$ allocate exactly $\lfloor rw_e\rfloor$
+bits to the paths ending there, giving path $j$ at most
+$\lceil r\rho_j\rceil$ bits. The sum of these ceilings suffices.
+Every internal edge carries at most $rw_e+m$ bits. Choose $c$ so
+that $cw_e\ge m+1$ on every positive edge. This suffices at all
+scales. Different boundary edges may choose any prescribed ordering
+of their bits.
+
+At each intermediate vertex use a zero-one table testing equality
+of incoming and outgoing bits of the same path. At an incidence of
+a hyperedge unused by that path the table ignores its bits. Bits
+allocated to no path are pinned to zero. At $u$ read the arbitrary
+array using the departing path bits in the corresponding boundary
+order. At redundant incidences the same variable may be reused by free fan-out. A valid boundary assignment determines every used internal
+bit uniquely by following paths backwards. Every unused bit has
+a single allowed value. Thus the sum has coefficient one, even in
+positive characteristic. An oversized boundary assignment is killed
+by the zero constraints. This proves the lemma.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,base/.style={circle,draw=ink,fill=white,inner sep=2pt,minimum size=6mm,font=\small},
+route/.style={line width=1.4pt,sea},edge/.style={line width=.9pt,grey}]
+\fill[wash,rounded corners=6pt] (-.48,-1.19) rectangle (2.43,1.19);
+\fill[pale,rounded corners=6pt] (4.29,-1.19) rectangle (7.18,1.19);
+\node[base] (a) at (0,0) {$u$};
+\node[base] (b) at (1.78,.72) {$i$};
+\node[base] (c) at (1.78,-.72) {$j$};
+\node[base] (d) at (3.36,0) {$v$};
+\node[base] (e) at (4.9,.72) {$k$};
+\node[base] (f) at (4.9,-.72) {$l$};
+\node[base] (g) at (6.66,0) {$z$};
+\draw[route] (a)--(b)--(d)--(e)--(g);
+\draw[route] (a)--(c)--(d)--(f)--(g);
+\draw[edge,dashed] (b)--(c) (e)--(f);
+\draw[rust,thick] (a) .. controls (1.6,2.18) and (5.06,2.18) .. (g);
+\node[font=\small,sea] at (1,-1.49) {left branch};
+\node[font=\small,grey] at (5.74,-1.49) {right branch};
+\draw[-{Stealth[length=2.3mm]},ink,thick] (7.5,0)--(8.25,0);
+\node[base] (h) at (8.92,0) {$U$};
+\node[base] (ii) at (10.48,0) {$v$};
+\node[base] (j) at (12.04,0) {$Z$};
+\draw[route] (h) to[bend left=16] (ii) (h) to[bend right=16] (ii)
+ (ii) to[bend left=16] (j) (ii) to[bend right=16] (j);
+\draw[rust,thick] (h) to[bend left=55] (j);
+\node[font=\small,ink] at (10.48,-1.49) {local contraction};
+\end{tikzpicture}
+\caption{Two minimum cuts at a central input. All edges have weight one.
+Three independent routes carry each boundary to its terminal.
+The long edge bypasses $v$ and is read at both new arrays.
+Dashed indices may be fixed.}
+\label{fig:route}
+\end{figure}
+
+\subsection{Proof of Theorem~\ref{th:tree}}
+Root the tree at any bag. For a nonroot bag use its quotient
+circuit with one dummy input array for its parent branch. Substitute
+the already computed child boundary arrays at the other branch
+inputs. The partial derivatives with respect to the dummy entries
+give precisely the boundary array to be sent to the parent. To see
+this even for a many-way edge, fix the dummy index. Every child
+touching the edge must use this same index. An edge missing the parent
+is summed once in the local contraction if it meets several parts,
+or earlier inside a child if confined there. Internal edges within
+the central bag retain all their original incidences. At the root,
+use the scalar circuit directly. This costs
+$O(\sum_v\gate_r(\HH_v))$, with $v$ indexing bags.
+
+Conversely fix one central bag. Every branch $B$ admits a vertex
+$u$ as in Lemma~\ref{le:route}, by the minimum cut property. Use
+the lemma in all branches simultaneously, taking a common scale
+increase. A shared edge uses the same low bits in all branches.
+Retain the central inputs and zero their entries outside the
+smaller index ranges. The resulting polynomial is exactly the
+quotient contraction, with independent variables in each branch
+array. Therefore
+$\gate_r(\HH_v)\le\gate_{r+c}(\HH)$.
+Apply \eqref{eq:padding} and take the maximum. A finite maximum
+commutes with the upper limit. This proves the theorem. \hfill$\square$
+
+\subsection{A quantitative variant for arbitrary trees}
+For a branch $B$ put
+\[
+ \epsilon(B)=f(B)-\max_{u\in B}\ \min_{u\in Y\subseteq B} f(Y).
+\]
+The following version can certify a nearly sharp answer without
+finding a particular cut tree.
+\begin{corollary}\label{cor:approx}
+For any tree of bags with branch family $\mathcal B_v$ at bag $v$,
+\[
+ \max_v\Big(\tau(\HH_v)-\sum_{B\in\mathcal B_v}\epsilon(B)\Big)
+ \ \le\ \tau(\HH)\ \le\ \max_v\tau(\HH_v).
+\]
+\end{corollary}
+\begin{proof}
+The upper bound used no routing. In each branch route the largest
+possible flow to the sink for the best $u$, ending each path at the
+first boundary edge it uses. This last convention is possible by
+sending the flow straight to the sink there. For each boundary edge
+with unused capacity add a private edge inside $B$ of that capacity
+from $u$ to an incident vertex of the boundary edge. If $u$ itself
+belongs to that edge, use the boundary edge directly. These additions
+complete the required flow and disappear in the quotient. Enumerating
+the added indices bounds the enlarged circuit exponent by the old
+one plus the sum of their weights. Apply the lower-bound construction
+at the chosen bag.
+\end{proof}
+
+\section{Exact circuit exponents}
+
+\subsection{The local calculation on three inputs}\label{sec:local}
+For $x\ge y\ge z\ge0$ put
+\begin{equation}\label{eq:rect}
+ \Psi(x,y,z)=x+y+\frac{\pos{(x+y)z-xy}^2}{4xyz},
+\end{equation}
+interpreting the fraction as zero if $z=0$, and extend symmetrically.
+We use the recent exact rectangular matrix multiplication theorem over
+every field \cite{rect,zhou}. The map multiplying matrices of sizes
+$n^x\times n^y$ and $n^y\times n^z$ has exponent $\Psi(x,y,z)$.
+
+A three-vertex hypergraph with pair weights $x,y,z$ and triple
+weight $u$ has
+\begin{equation}\label{eq:three}
+ \tau=\Gamma=u+\Psi(x,y,z).
+\end{equation}
+Indeed, for each of $n^{u+o(1)}$ values of the common label it
+computes a trace of three matrices. This gives the circuit upper
+bound. For the lower bound one uses the direct sum rule for
+asymptotic rank of identical tensors, or Strassen duality
+\cite{strassen}, since every spectral point adds on direct sums.
+The triangle has log asymptotic rank given by \eqref{eq:rect} in
+the corresponding logarithmic dimensions. The same value follows
+for the scaled rank by rounding and powers. More explicitly, for
+integer weights the tensor at scale $r$ is the $r$th Kronecker power
+of the scale-one tensor. Rational weights follow by clearing a
+denominator and real weights by monotonicity and continuity.
+The passage from rank to the unrestricted circuit lower bound costs
+only a constant. Differentiate with respect to the third array.
+In the resulting bilinear circuit retain components of bidegree at
+most $(1,1)$ in the other two arrays. Each multiplication introduces
+at most two new products of linear forms from opposite groups.
+Thus rank is at most a constant times the original gate count.
+This is also the circuit comparison underlying \cite{batch}.
+
+\begin{corollary}[A path formula]\label{cor:path}
+Suppose an ordering $v_1,\ldots,v_m$ has the property that every
+proper nonempty prefix is a minimum cut for some pair it separates.
+At an interior position group the vertices to its left, the vertex
+itself and the vertices to its right. Write $x_i,y_i,z_i$ for the
+weights meeting exactly the respective pairs of groups, and $u_i$
+for the weight meeting all three. Then $\tau$ is the maximum of
+$u_i+\Psi(x_i,y_i,z_i)$ and the weighted degrees of the two ends.
+Here the circuit exponent is a limit.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{th:tree} and \eqref{eq:three}. At an end the
+problem is a dot product. Every local exponent is a limit, and
+the two-sided finite comparison preserves that property.
+\end{proof}
+
+
+\hdr{A small hypergraph.}
+Take vertices $0,1,2,3,4$ with unit edges
+\[
+ 01,\quad34,\quad024,\quad013,\quad12,\quad234 .
+\]
+Here a string lists the vertices of one hyperedge. All singleton
+degrees are three. Each proper prefix of the indicated order has
+capacity three. Every pair of vertices shares at most two edges,
+and its cut has weight at least three, as is also verified by the
+ten pair cuts in the supplied script. Complements cover all other
+cases. Each interior quotient has one index of each pair type and
+one three-way index. Hence $\tau=1+9/4=13/4$, strictly above
+the input exponent three. Replacing each shared index by unrelated
+pair indices would change the problem.
+
+\subsection{Acyclic flow networks and bypass indices}
+In an ordinary graph suppose the edges can be directed acyclically
+from a source $a$ to a sink $b$, with equal incoming and outgoing
+weight $h_v$ at each internal vertex. Let $T$ be the total flow.
+A topological order beginning at $a$ and ending at $b$ works in
+Corollary~\ref{cor:path}. Every prefix has weight $T$ and every
+$a$--$b$ cut has capacity at least the net flow $T$.
+At $v$ the three weights are $T-h_v,h_v,h_v$.
+In particular, with $h=\max_v h_v$ (zero for an empty maximum),
+\begin{equation}\label{eq:dag}
+ \tau=\begin{cases}
+ T+h^2/[4(T-h)],&0\le h\le 2T/3,\ T>0,\\
+ 2h,&2T/3<h\le T,\\
+ 0,&T=0.
+ \end{cases}
+\end{equation}
+The expression increases with $h$ by differentiation on the first
+interval and continuity at the join. The bypass indices contribute
+to the \emph{row dimension} of one rectangular product at a vertex.
+Evaluating the same square product separately on every row can lose
+a power of $n$.
+
+\hdr{A comparison on one family.}
+Take $k\ge2$ disjoint two-edge paths between $a,b$, all path edges
+of weight one, and a direct edge of weight $L$. Formula~\eqref{eq:dag}
+gives $\tau=L+k+1/[4(L+k-1)]$ for every $L\ge0$.
+All $k$ middle vertices can change shores independently in a maximum
+anchored cut. Theorem~\ref{th:rank} gives
+$\Gamma=L+k+k^2/(4L)$ for large $L$. The two excesses differ by
+a limiting factor $k^2$. For this graph the rank calculation also
+follows by grouping the path vertices and upper bounding the sum
+of their prices separately. The unrestricted circuit can apply the
+$k$ matrices successively.
+
+\subsection{Proof of Theorem~\ref{th:forms}}
+Represent each polynomial by an ordered coefficient array of order
+$k$, placing a monomial's coefficient at its nondecreasing tuple
+and filling the other entries with zero. Act on one index at a time.
+Stacking the other $k-1$ indices and the batch label gives
+$\lfloor n^b\rfloor n^{k-1}$ rows, so each step costs exponent
+$\Psi(k+b-1,1,1)$. Finally add coefficients with the same monomial
+in $O_k(n^{k+b})$ gates. For the exterior power use strictly increasing
+tuples, discard tuples with repeated indices and add with permutation
+signs. Transposing the acting matrix merely changes the input
+convention. These constructions never divide by $k!$.
+
+For the lower bound reserve $k+1$ disjoint coordinate blocks of size
+$m=\lfloor n/(k+1)\rfloor$. Name them $S,T,D_2,\ldots,D_k$.
+Use the substitution
+\[
+ x_S\longmapsto x_S+B x_T
+\]
+and leave the other coordinates unchanged. Here $B$ is an arbitrary
+$m\times m$ input. Use only monomials containing one variable
+from $S$ and one from each $D_j$. Their coefficients form an arbitrary
+matrix $A$ with $m$ columns and $\lfloor n^b\rfloor m^{k-1}$ rows.
+Read out the coefficients with $S$ replaced by $T$. They are
+exactly $AB$. For the action on exterior vectors the same shear takes input
+labels from $T$ to output labels in $S$, with the other blocks
+unchanged. Order both special blocks before the untouched ones.
+This gives the transposed rectangular factor, which is arbitrary. No collisions
+or characteristic-dependent factors occur. Constant-factor padding
+gives the matching rectangular lower bound. The substitution already
+has determinant one, and its inverse uses $-B$ in place of $B$.
+This proves the assertion even under this restriction on the
+substitution. \hfill$\square$
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+One change of variables & Input exponent & Gate exponent & Excess\\
+\midrule
+Quadratic forms & 2 & $9/4$ & $1/4$\\
+Cubic forms & 3 & $25/8$ & $1/8$\\
+Quartic forms & 4 & $49/12$ & $1/12$\\
+Degree $k$ & $k$ & $k+1/(4k-4)$ & $1/(4k-4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hdr{Structure constants.}
+A related operation takes an arbitrary bilinear multiplication
+$\mu\colon\F^n\times\F^n\to\F^n$ and changes its basis. With $M$
+and $M^{-1}$ supplied, the transformation
+$M^{-1}\mu(Mx,My)$ has exponent $25/8$. The three successive
+index operations prove the upper bound. Use the same shear on the
+first input, with the second input and output confined to two
+untouched blocks, to read off an arbitrary rectangular multiplication.
+The lower bound holds already for these shears, with both matrices
+specified by formal expressions in $B$. No algebra identities on
+$\mu$ are imposed.
+
+
+The same lower bound holds on commutative associative multiplications.
+Use $\mu(S,D_2)\subset D_3$ with arbitrary coefficients, extend by
+symmetry and set all remaining products to zero. All triple products
+vanish, and the selected entries still give the required matrix product.
+One may adjoin a unit fixed by the shear. Extending instead by negative
+transpose with zero diagonal gives the analogous example for two-step
+nilpotent Lie brackets.
+
+\subsection{Even a fixed orthogonal substitution can cost as much}
+\label{sec:fixed}
+The preceding restriction used a matrix input. We now remove that
+input completely. This uses the coefficient-derivation argument of
+the prescribed-bases theorem in the supplied Fourier manuscript
+\cite{fft}. Our restriction takes a tangent vector within the
+orthogonal group, and we also give a rational sampling result.
+
+\begin{theorem}[Fixed orthogonal matrices]\label{th:orth}
+For $k,b$ as in Theorem~\ref{th:forms} there is an explicit sequence
+of real orthogonal matrices $M_n$ for which \emph{linear} circuit size
+over $\mathbb C$, with arbitrary constants, has the same exponent
+for both actions. This also holds for general arithmetic circuits.
+One can require $\|M_n-I\|_2\le2^{-n}$.
+There is also a polynomial-time randomized construction of rational
+orthogonal matrices of polynomial bit length with these bounds,
+with failure probability at most $2^{-n}$ for sufficiently large $n$.
+For the sampling assertion take fixed rational $b\ge0$.
+\end{theorem}
+
+\begin{proof}
+Write $M=(I-S)(I+S)^{-1}$ for a skew-symmetric matrix $S$.
+Use the strictly upper triangular entries, in order,
+\[
+ S_{ij}=\rho_n\exp(-\sqrt{p_{ij}}),
+\]
+where consecutive primes $p_{ij}$ are enumerated once
+per \emph{pair} $(i,j)$, with no repetitions, and
+$\rho_n=2^{-2n-4}$. The square roots of distinct primes are
+linearly independent over $\mathbb Q$ by the sign automorphisms of
+the multiquadratic extension. Lindemann--Weierstrass \cite{lw}
+gives algebraic independence of these parameters. For real skew $S$,
+$\|(I+S)^{-1}\|_2\le1$, hence
+$\|M-I\|_2\le2n\rho_n$.
+
+Let $Y$ be a formal skew matrix of tangent parameters. There is a
+derivation on the complex constants, valued in linear forms in $Y$,
+such that $\partial M=MY$. Indeed the inverse Cayley formula
+$S=(I-M)(I+M)^{-1}$ applied to $M(I+\epsilon Y)$ modulo
+$\epsilon^2$ prescribes a skew derivative of $S$, since that
+matrix is orthogonal modulo $\epsilon^2$. Prescribe these derivatives
+on the independent parameters, extend them to a transcendence basis
+by zero and then to the algebraic extension by separability.
+The derivation fixes all input variables.
+
+At a linear gate $u=\alpha v+\beta w$ the differentiated gate is
+\[
+ \partial u=\alpha\partial v+\beta\partial w+
+                        (\partial\alpha)v+(\partial\beta)w .
+\]
+Thus $s$ gates produce a differentiated bilinear map of rank at most
+$2s$ if all scalings are charged. Allowing arbitrary scaled output
+wires adds at most the output length. This reasoning works for a
+circuit built for one fixed $M$ with arbitrary complex constants.
+For a general arithmetic circuit, tracking terms of input degree one
+first yields a linear circuit at constant-factor overhead. Specializing
+the upper bound of Theorem~\ref{th:forms} gives the reverse comparison.
+
+For polynomials the differentiated action is the coefficient of
+$\epsilon$ in $g((I+\epsilon Y)x)$, where $g=f(Mx)$ can be any
+polynomial in the input space. For exterior vectors the fixed
+invertible factor $\bigwedge^k M$ is removed on the output instead.
+In the disjoint blocks used above put $B$ in one off-diagonal block
+of $Y$ and $-B^{\mathsf T}$ in the reverse block. The reverse block
+does not contribute to the selected entries because the input uses
+no target label. The derivative therefore contains the same
+rectangular product. Its rank is $n^{k+b+1/[4(k+b-1)]+o(1)}$,
+strictly larger in exponent than the output length. This proves the
+first statement.
+
+\hdr{Rational sampling.}
+Here are details to keep the bit bound separate from genericity.
+Let $N$ be the larger of the two coefficient input lengths, so $N=O_k(n^{k+b})$.
+Allow arbitrary complex coefficients in linear gates. For either
+problem, let $R_n$ be the rank of the rectangular restriction just
+used. For all sufficiently large $n$, every topology with at most
+$\lfloor R_n/4\rfloor$ gates and unscaled output selections has a
+proper algebraic exceptional set in the skew parameters. To see
+this, write equations equating its transfer matrix to the prescribed
+action, clearing denominators and imposing
+$z\det(I+S)=1$ with one extra variable. If projection to the skew
+parameters were dense, some irreducible component would dominate
+parameter space. Its function field would have independent skew
+parameters and circuit constants solving the equations. The same
+derivation argument there contradicts the rank bound. Here one
+may take the ground field to be $\mathbb C$ and the derivation to
+fix it. Matrix multiplication rank cannot drop over an extension
+of this algebraically closed field, by the Nullstellensatz applied
+to a proposed rank decomposition.
+
+For clarity, $R_n\le O_k(n^{k+b+1})$ by schoolbook multiplication.
+For $s$ gates each entry of the transfer matrix has degree at most
+$s+1$ in the gate constants, by induction on depth. The cleared
+Cayley action has degree $O(kn)$ in $S$. There are at most $N^2+1$
+equations of degree at most $D_0=s+O(kn+1)$. Affine B\'ezout and
+the degree bound for a linear projection \cite[Section 1.2.1 of the linked version]{kps}
+bound the degree of the projected closure by $D_0^{N^2+1}$
+(enlarge $D_0$ to at least two). A proper variety is contained in
+the zero set of a nonzero polynomial of at most the same degree.
+Indeed, project each component of dimension $d$ generically to $d+1$
+coordinates to get a hypersurface, pull back and multiply.
+The number of topologies through size $s$ is at most
+$(2+N+s)^{O(s+N)}$. Applying these bounds to both actions gives
+a nonzero polynomial containing all failures in its zero set with
+logarithmic degree $O_k((N^2+n^{k+b+1})\log n)$.
+
+Choose independent uniform integers from $0$ through $2^J-1$,
+$J=\lceil n^{2k+2\lceil b\rceil+3}\rceil$, and multiply each by
+$\rho_n2^{-J}$ to obtain the upper entries of $S$. The polynomial
+grid bound (by induction on the number of variables) gives failure
+probability at most $2^{-n}$ for large $n$. Rational inversion by
+minors has polynomial bit length and can be performed in polynomial
+time by elimination. This is a sampling guarantee. It does not
+provide a fast test for success.
+\end{proof}
+
+These are exact arithmetic lower bounds. At any fixed error
+tolerance a sufficiently small perturbation of the identity behaves
+very differently. In particular, the theorem makes no numerical
+stability claim.
+
+\subsection{A sufficient condition at a high-degree vertex}
+Even when every cut tree has a large local problem, one input may
+pay for the whole calculation. Here is a criterion for ordinary
+graphs, applicable separately to any quotient.
+
+\begin{proposition}\label{prop:apex}
+At a vertex $v$ let $a_i$ be the weights to the remaining vertices,
+$A=\sum_i a_i>0$, and $B$ the total weight among those remaining
+vertices. If
+\begin{equation}\label{eq:apex}
+ 2AB+\sum_i a_i^2\le A^2,
+\end{equation}
+then $\tau=A$.
+\end{proposition}
+\begin{proof}
+Every coordinate of $X_v$ occurs, so binary fan-in gives the lower
+bound. Keep $A$ fixed as the original budget. At a later step write
+$x_i$ for the weights from the merged vertex, $X=\sum x_i\le A$,
+$s=A-X$, and $B'$ for the remaining weight off that vertex.
+Maintain $2AB'+\sum x_i^2\le A^2$.
+With $m\ge2$ vertices left and $d_i$ their degrees among themselves,
+\[
+ \sum_i d_i=2B'\le A-\sum_i x_i^2/A
+     \le \sum_i \big(x_i(X-x_i)/X+s\big).
+\]
+Indeed the difference of the last two quantities is
+$(m-1)s-s\sum x_i^2/(AX)\ge0$ when $X>0$.
+When $X=0$ use zero for the fraction.
+Choose $i$ meeting its upper allowance. Merging it into the central
+array costs $\Psi(x_i,X-x_i,d_i)\le X+s=A$. Formula~\eqref{eq:rect}
+gives cost $X$ at the threshold $x_i(X-x_i)/X$ and splitting an
+index into slices shows that increasing a weight by $s$ adds at most
+$s$ to the exponent. The new total $X'=X-x_i+d_i$ is at most $A$.
+The sum of squares loses $x_i^2$ and gains at most $2Ad_i$, since
+each remaining weight increases by the corresponding edge from
+$i$ and stays at most $A$. Meanwhile $B'$ drops by $d_i$.
+The invariant follows. At one remaining vertex take a dot product.
+\end{proof}
+
+For example, take $m\ge3$ unit spokes and arbitrary other pair
+weights below one summing to at most $(m-1)/2$. The proposition
+gives $\tau=m$. Each leaf's unique minimum cut from the center
+isolates that leaf. Indeed adding other leaves to its shore gains
+one per added spoke and loses less than one per added leaf in
+edges to the original leaf. Thus the Gomory--Hu tree must be a star.
+
+\subsection{What a dominant edge does to unrestricted circuits}
+For an ordinary graph with all original $ab$ edges removed, write
+$d_a,d_b$ for the two degrees, $d=\max(d_a,d_b)$ and $c$ for the
+minimum $a$--$b$ cut. Add the edge of weight $L$. For $L$ large
+enough the following dichotomy is exact in order.
+\begin{theorem}\label{th:min}
+If $c<d$ or $d=0$ then $\tau=L+d$. If $c=d>0$ then
+$\tau=L+d+\Theta_{\HH}(1/L)$.
+\end{theorem}
+\begin{proof}
+The largest terminal input gives the lower bound $L+d$. In the
+first case, cut at a minimum residual cut. Precompute the two arrays
+of coefficients between the terminal indices and the $c$ cut indices,
+excluding both terminal inputs. More precisely, any cut edge incident
+to a terminal is copied by a Kronecker delta from that terminal's
+residual index to the cut index. All this costs an exponent bounded
+independently of $L$, by enumeration. The remaining two rectangular
+products have weights $(L,d_a,c)$ and $(L,d_b,c)$ followed by a dot
+product of exponent $L+c$. When $c<d$, \eqref{eq:rect} is exactly
+$L+d$ for a terminal of degree $d$ once $L$ is large. At a smaller
+degree the cost is at most $L+d$ eventually, by the same formula.
+For $d=0$ use a dot product and the residual scalar.
+
+If $c=d>0$, both degrees equal $d$. Precompute the entire transfer
+matrix between the terminal indices, again at bounded exponent.
+This gives the upper bound $L+d+d^2/(4L)$ for $L\ge d$.
+Route a maximum flow of value $d$ along simple paths in the residual
+graph. Some internal vertex $v$ carries positive total path weight
+$h$ since there is no direct edge. Preserve the inputs at $a,b,v$,
+and set all other inputs to pass the path indices by equality.
+Unused bits are fixed, including those at $v$. The paths through
+$v$ give two independent collections of indices there, each of
+weight $h$, since at $v$ we leave their incoming and outgoing
+indices free. Bypassing paths give weight $d-h$ between the
+terminals. Rounding each path rate down in bits loses only a
+constant number of bits. Thus \eqref{eq:three} gives the lower
+bound $L+d+h^2/[4(L+d-h)]$. This proves the theorem.
+\end{proof}
+
+The contrast with Theorem~\ref{th:rank} is already visible on a
+four-cycle with three unit edges and one edge of weight $L$.
+For $L\ge1$ its rank exponent is $L+3$ by bipartiteness.
+The circuit exponent is $L+1+1/(4L)$ by \eqref{eq:dag}.
+
+
+\section{The spectral geometry of an almost maximal distance}
+\label{sec:geom}
+
+\subsection{Inputs from the literature}
+For a tensor $T$ let $\ar(T)=\lim_j\rk(T^{\kp j})^{1/j}$,
+where corresponding legs are grouped in a Kronecker power.
+A shared label $\id_J(q)$ has value $\sum_{i=1}^q e_i^{\otimes |J|}$
+on the specified legs $J$ and trivial factors elsewhere.
+The hypergraph tensor is the Kronecker product of these labels,
+one per edge. We record the precise external facts used below.
+
+\begin{enumerate}
+\item Strassen duality \cite{strassen,zhou} expresses $\log\ar(T)$ as
+the maximum of $\log\phi(T)$ over normalized spectral points.
+Such points are multiplicative for Kronecker products, additive for
+direct sums on all legs and monotone under local linear maps.
+By the spectral geometry theorems of OpenAI~\cite{geo}, in the formulation
+of Zhou~\cite[Lemmas 3.5, 3.6, 3.18 and Theorem 3.15]{zhou},
+each gives sites $x_i$ in a complete $\cat$ space. Write
+$\Delta(J)$ for the price, meaning logarithmic value, of a common
+binary label at the sites of $J$. A common label of size $q$
+costs $\Delta(J)\log q$. We have $\Delta(V)=1$,
+$\Delta(\{i,j\})=d(x_i,x_j)$ and $\Delta(\{i\})=0$.
+In particular,
+\begin{equation}\label{eq:spectral}
+ \Gamma(\HH+L\,ab)=\max_\phi\left(Ld(x_a,x_b)+
+                                      \sum_e w_e\Delta(e)\right).
+\end{equation}
+This follows first for integer weights by taking powers, then for
+rational and real weights as in \eqref{eq:three}. The right side
+is Lipschitz in the weights since all $\Delta(e)\in[0,1]$.
+
+\item Label price is monotone under inclusion and unchanged by
+repetition. Moving one copy by a distance $h$ costs at most $h$,
+by routing a binary identity. The price is jointly convex under
+simultaneous constant-speed geodesic motion. Inserting any point
+of the segment between two existing copies is free, by convexity
+between the two repeated copies. Thus a collinear set on a geodesic
+costs its span, and points of the closed hull may be adjoined to
+the full original configuration at no charge.
+
+\item For any nonnegative masses $m_i$ on original sites the
+quadratic inequality of Liu and Zhou
+\cite[Eq.~(8)]{liu}\cite[Lemma 3.2]{zhou} gives
+\begin{equation}\label{eq:mass}
+ 4\sum_{i<j}m_i m_j d(x_i,x_j)\ \le\ \Big(\sum_i m_i\Big)^2 .
+\end{equation}
+Repeated sites are allowed by adding their masses. The estimate
+will be used both at a near-tight triple and after moving part of
+one mass to a fourth site.
+\end{enumerate}
+
+For the lower bounds we use actual three-site spectral points. For
+$0\le t\le1/2$ the pair prices
+\begin{equation}\label{eq:family}
+ d(A,B)=1-t^2,\qquad d(A,X)=d(B,X)=(1+t)/2
+\end{equation}
+are attainable with $\Delta(A,B,X)=1$ over every field. For example,
+apply the three-leg theorem \cite[Theorem 4.19]{zhou}. The matrix with
+entries $1-2d_{ij}$ is the Gram matrix of
+\[
+ (t,\sqrt{1-t^2}),\qquad (t,-\sqrt{1-t^2}),\qquad (-1,0).
+\]
+The distances form a pseudometric, as required. Equivalently,
+differentiate the support function $\Psi$ at $(1,2t,2t)$ for
+$0<t<1/2$ and pass to the endpoints by compactness.
+The prices are $(1-\langle v_i,v_j\rangle)/2$ for the vectors shown, as in \eqref{eq:family}.
+
+\subsection{A four-site estimate}
+Put $A=x_a$, $B=x_b$, $D=d(A,B)>0$ and $t=\sqrt{1-D}$.
+Let $\gamma\colon[0,D]\to[A,B]$ have unit speed. For each site $x_i$
+write
+\[
+ p_i=d(A,x_i),\quad q_i=d(B,x_i),\quad
+ \delta_i=1+t-p_i-q_i .
+\]
+Let $\gamma(u_i)$ be a closest point on the segment, set
+$h_i=d(x_i,\gamma(u_i))$ and $s_i=\min(u_i,D-u_i)$.
+Masses $1/2,1/2,t$ at $A,B,x_i$ in \eqref{eq:mass} give
+$\delta_i\ge0$ if $t>0$. For $t=0$ replace the third mass by a
+positive variable and let it tend to zero.
+
+\begin{lemma}[Moving a fraction of an endpoint mass]\label{le:move}
+For $0<\lambda\le1$ and $t\le\lambda^2/256$, choose any original
+site $x_c$, including an endpoint. Simultaneously for all $i$,
+\keyeq{h_i\le\lambda s_i+2048\,\lambda^{-3}t\delta_c.}
+\end{lemma}
+\begin{proof}
+At the three masses $1/2,1/2,t$ on $A,B,x_c$, the slack in
+\eqref{eq:mass} after division by four is $t\delta_c/2$.
+Move mass $\alpha=\lambda^2/256$ from $A$ to $x_i$. The change
+in the pair sum is
+\[
+ \alpha\left((1/2-\alpha)p_i+(q_i-D)/2
+              +t(d(x_i,x_c)-p_c)\right).
+\]
+Since $d(x_i,x_c)-p_c\ge-p_i$, we obtain
+\begin{equation}\label{eq:transfer}
+ E_i:=p_i+q_i-D\le (2\alpha+2t)p_i+t\delta_c/\alpha .
+\end{equation}
+Interchange the endpoints if needed so that $p_i$ is the smaller
+distance. Then $p_i\le(1+t)/2\le D$. The $\cat$ squared-distance
+inequality \cite[Chapter II.1]{bh} on $[A,B]$ at coordinate $p_i$ gives
+\[
+ h_i^2\le d(x_i,\gamma(p_i))^2
+ \le (p_i/D)\big(q_i^2-(D-p_i)^2\big)\le4p_i E_i.
+\]
+Use $t\le\alpha$, take square roots and apply
+$2\sqrt{p_i t\delta_c/\alpha}\le
+ (\lambda/4)p_i+4t\delta_c/(\alpha\lambda)$.
+It follows that $h_i\le(\lambda/2)p_i+1024\lambda^{-3}t\delta_c$.
+The smaller endpoint distance is at most $s_i+h_i$ by a path via
+the projection. Absorb $(\lambda/2)h_i$ to conclude.
+\end{proof}
+
+Two different choices of witness will matter. Taking $c=a$ gives
+a uniform error at most $4096\lambda^{-3}t^2$.
+Taking a site $c$ whose own three-point bound is nearly tight
+charges the error to its actual slack. The second choice permits
+an exact result.
+
+\section{From projected cuts to three parts}\label{sec:rankproof}
+
+A cut is anchored if it contains $a$ and excludes $b$. Let $g$
+be the least positive gap $M_0-f(Y)$ over anchored cuts.
+If no such gap exists set $g=W$, where $W=\sum_e w_e$. We
+assume $W>0$, since otherwise $\Gamma=L$. Write $k=|V|$.
+
+\subsection{The structure of two nested maximum cuts}
+For maximizers $S\subseteq U$ put $C=U\setminus S$, $R=V\setminus U$.
+Every $S\cup J$ with $J\subseteq C$ is optimal. Indeed submodularity
+applied to $S\cup J$ and $S\cup(C\setminus J)$ forces their values
+to sum to at least $2M_0$, and neither can exceed $M_0$.
+In fact equality holds separately in each edge's submodularity
+inequality. This rules out an edge contained in $C$ with two or
+more vertices, and also an edge touching just one fixed side and
+at least two vertices of $C$. In either case split those vertices
+nontrivially to get a strict inequality.
+
+There are therefore four kinds of edges, with the following
+notation for their weights.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Incidences & Total weight & Price after grouping as in \eqref{eq:family}\\
+\midrule
+Confined to $S$ or $R$ & unrelated to the cut & $0$\\
+Meet $S,R$, miss $C$ & $P$ & $1-t^2$\\
+Meet $S,R,C$ & $K$ & $1$\\
+Meet one side and $\{c\}\subseteq C$ & $b_c$ on each side & $(1+t)/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two weights at $c$ agree by comparing two cuts that differ
+only at $c$. Put $H=\sum_{c\in C}b_c$. Thus
+$M_0=P+K+H$. The last line permits $b_c=0$.
+If $C$ is nonempty, the grouped score with the extra edge is
+\begin{equation}\label{eq:target}
+ (L+P)(1-t^2)+K+H(1+t)
+ = L+M_0+Ht-(L+P)t^2 .
+\end{equation}
+For $L\ge W$ its maximum occurs at $t=H/(2(L+P))\le1/2$.
+Grouping legs cannot increase the rank of any power. This proves
+the lower bound in Theorem~\ref{th:rank}, using a cut when $C$
+is empty.
+
+\subsection{A bound that keeps the loss at bad thresholds}
+At a spectral point order the original sites by $u_i$. For
+$0<y<D$ let $Y_y=\{i:u_i\le y\}$. Call the positive-length
+intervals of constant prefix \emph{good} if their cut has weight
+$M_0$. Let $\ell$ be the total length of the remaining intervals.
+Endpoints are irrelevant. The sum of weighted projected spans is
+\begin{equation}\label{eq:layer}
+ \sum_e w_e(\max_{i\in e}u_i-\min_{i\in e}u_i)
+       =\int_0^D f(Y_y)\,\dd y\le D M_0-g\ell.
+\end{equation}
+If a good interval exists, choose $S,U$ from the first and last
+ones. Every $i\in S$ has $u_i\le\ell$ and every $i\in R$ has
+$D-u_i\le\ell$. Vertices of $C$ are ordered between these two
+sets, even if some have zero one-sided weight. Each $u_i$ for
+$i\in C$ is strictly between 0 and $D$.
+
+\begin{lemma}[Cost of moving the sites]\label{le:peel}
+Suppose $h_i\le\lambda s_i+E$ for all $i$. For the above pair
+$S,U$ and score $Q=LD+\sum_e w_e\Delta(e)$,
+\begin{equation}\label{eq:mainbound}
+ Q\le L+M_0+Ht-(L+P)t^2-\sum_{c\in C} b_c\delta_c
+              -g\ell+2kW(\lambda\ell+E).
+\end{equation}
+If there is no good interval then
+$Q\le(L+M_0)D-gD+kW(\lambda D+E)$.
+\end{lemma}
+\begin{proof}
+With no good interval, move all sites to their projections and
+use \eqref{eq:layer}. Otherwise move the fixed sites $S,R$ to
+their projections, paying at most $k(\lambda\ell+E)$ per edge.
+Edges missing $C$ now cost their spans.
+
+\hdr{An edge meeting $S$ and a single $c$ in $C$.}
+Replace each of its projected fixed points $\gamma(y)$ by the
+point at fraction $y/u_c$ on $[A,x_c]$. Convexity of distance
+bounds the cost per point by
+$(y/u_c)h_c\le\lambda\ell+E$.
+The new span is $p_c(1-\min y/u_c)\le p_c-\min y$ since
+$p_c\ge u_c$ by the projection inequality. This last inequality
+follows from the $\cat$ squared-distance bound on the segment
+from the foot towards $A$, taking a right derivative.
+The excess above projected span is thus at most $p_c-u_c$ plus
+the movement costs. From the other side the corresponding excess
+is $q_c-(D-u_c)$. The paired total contributes
+$b_c(t+t^2-\delta_c)$ in addition to the projected spans.
+
+\hdr{An edge meeting all three parts.}
+Let $\alpha$ be the leftmost projected coordinate and $D-\beta$
+the rightmost. Both $\alpha,\beta\le\ell$. Intermediate fixed
+points may be deleted since inserting them is free.
+Write $J=e\cap C$ and define
+\[
+ F_J(z)=\Delta\big(\gamma(z\alpha),\gamma(D-z\beta),
+                          (x_i)_{i\in J}\big)-D+z(\alpha+\beta).
+\]
+Here and below $\Delta$ can take a list of sites. This function
+is convex up to $D/(\alpha+\beta)$, and $F_J(0)\le t^2$ for
+every subset of $J$, since all original sites together cost one.
+If both speeds are zero the desired bound is immediate.
+For $i\in J$ put
+\[
+ z_i=\min\{u_i/\alpha,(D-u_i)/\beta\},
+\]
+omitting a zero denominator. We have $1\le z_i\le D/(\alpha+\beta)$.
+At the earliest such time $z_i$ one endpoint reaches the projection
+of $i$, so
+$F_J(z_i)\le F_{J\setminus\{i\}}(z_i)+h_i$.
+Interpolate from zero to $z_i$ at time one, then from zero to the
+next time at time $z_i$, and continue in order, allowing ties.
+The product of the interpolation factors through time $z_i$
+is $1/z_i$. Since $F_\varnothing=0$, this gives
+\begin{equation}\label{eq:peel}
+ F_J(1)\le t^2+\sum_{i\in J}h_i/z_i
+          \le t^2+|J|(\lambda\ell+E).
+\end{equation}
+The last inequality uses $s_i/z_i\le\ell$.
+Thus each mixed edge pays at most $t^2$ over its projected span,
+apart from the indicated movement costs. This argument retains the
+loss of span when the endpoints move inward. Simply bounding this
+edge by one would discard that loss.
+
+Combining the cases gives \eqref{eq:layer} plus $Kt^2$,
+$\sum_c b_c(t+t^2-\delta_c)$, and the movement costs. Substitute
+$M_0=P+K+H$ to obtain \eqref{eq:mainbound}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{th:rank} with a threshold}
+Take
+\begin{equation}\label{eq:constants}
+ \lambda=\frac{g}{16kW},\qquad
+ B_0=4096kW\lambda^{-3},\qquad
+ L_0=\max\{8B_0,\,256^2 W\lambda^{-4}\}.
+\end{equation}
+Assume $L\ge L_0$ and consider any point with $Q>L+M_0$.
+The trivial bound $\Delta(e)\le1$ gives $Lt^2<W$.
+In particular $t<\lambda^2/256$ and the preceding lemmas apply.
+
+First take the endpoint witness $c=a$ in Lemma~\ref{le:move}.
+Since $\delta_a=t+t^2\le2t$, this costs at most $2B_0t^2$
+in the last error term of \eqref{eq:mainbound}, besides
+$2kW\lambda\ell=g\ell/8$. The no-good case is impossible.
+Discarding the nonpositive slack terms gives
+\[
+ 0<Q-L-M_0\le Ht-(L+P-2B_0)t^2.
+\]
+Consequently $H>0$, $t>0$ and $B_0t<H/2$.
+
+Now select $c$ minimizing $\delta_c$ among those with $b_c>0$.
+The second application of Lemma~\ref{le:move} costs at most
+$B_0t\delta_c$ besides the same $g\ell/8$. But
+$\sum_i b_i\delta_i\ge H\delta_c$. The slack pays for the entire
+error, even if $\delta_c=0$. We obtain
+\[
+ Q\le L+M_0+Ht-(L+P)t^2
+       \le L+M_0+\frac{H^2}{4(L+P)}.
+\]
+This proves Theorem~\ref{th:rank}. No positive lower bound on any
+individual edge weight was used. \hfill$\square$
+
+
+\subsection{Examples, computation and several large edges}
+The formula involves only finite cut data. Enumerate anchored cuts,
+retain the maximizers and test nested pairs. Each nonterminal vertex
+has three possible locations, so the pair scan costs
+$O(3^{k-2}\operatorname{poly}(k+|E|))$ arithmetic and comparison
+operations on the weights. Rational weights permit exact comparisons
+and yield a rational answer for rational $L$ in the stated range.
+
+As an example, use vertices $a,b,c,d$ with unit edges
+$ac,bc,ad,bd$ and a single four-way label $abcd$ of weight $z>0$.
+Any anchored cut scores $2+z$. Both $c,d$ can be free, giving
+$H=2$, $P=0$, $K=z$. Hence for large $L$ the answer is
+$L+2+z+1/L$. Treating the four-way label as an additional $ab$
+edge would erroneously replace the denominator by $L+z$.
+Indeed a four-way label is a full direct sum of identical copies.
+
+The theorem also applies to a fixed family of large two-vertex edges
+whose support is bipartite. Require every one of these edges to
+cross. Define $M_0$ using this restriction and take nested maximizing
+pairs satisfying it. All endpoints of heavy edges stay on fixed
+shores, since moving either endpoint changes the orientation of a
+crossing and moving both in a nested pair is impossible. Replace
+$L$ in the formula by the sum $L_{\rm tot}$ of the heavy weights.
+
+To prove this for sufficiently large minimum heavy weight, keep
+a fixed amount $c>W$ on each heavy edge and transfer all their
+remaining weight to a longest heavy edge in a maximizing spectral
+configuration. This only increases the score, as in
+\cite[Section 7.3]{wang}. Apply Theorem~\ref{th:rank} to this one
+edge with all fixed amounts in the residual hypergraph. A maximum
+cut anchored there must cross every heavy edge because losing $c$
+costs more than $W$. The fixed amounts enter $P$ and $M_0$ equally.
+The resulting upper bound has $L_{\rm tot}$ as claimed. The lower
+bound follows by grouping the chosen pair and using \eqref{eq:family}.
+For nested pairs without a prescribed anchor orientation, take a
+complement and reverse the pair if needed.
+
+\section{Direct sums, including sums on a subset of legs}\label{sec:sum}
+A batch can have different preferred cuts in its summands.
+It is unsafe to optimize the summands separately and then add.
+We give an exact extension that also allows the batch labels to be
+local to subexpressions.
+
+\subsection{The class and the formula}
+Start with shared labels of fixed integer sizes on subsets of $V$
+and nonzero scalars. Take any fixed finite expression $T$ using
+Kronecker products (grouping corresponding legs), insertion of
+one-dimensional legs, and direct sums on a common specified set
+$J$ of legs of the children. A direct sum introduces its block index
+at \emph{each} leg in $J$ before padding to a larger set. We can
+assume $|J|\ge2$ and that a sum has at least two children. We discard size-one labels and single-site
+factors up to mutual restriction. Use a tree expression,
+duplicating a reused subexpression as needed. Let
+\[
+ M_T=\max_{\substack{a\in Y\\ b\notin Y}}
+       \log\operatorname{rank}\mathrm{Flat}_{Y}(T),\qquad
+ \mathcal R_T(L)=\log\ar(T\kp\id_{ab}(q)),\quad L=\log q .
+\]
+Here $\mathrm{Flat}_Y$ groups legs by the cut. For a partition
+$\mathcal P=(S,C,R)$ with $a\in S,b\in R$ and $C\ne\varnothing$,
+compute $F_{\mathcal P}(t)$ by the following rules.
+\begin{enumerate}
+\item Give each subset $J$ the value $d_J$ determined by the parts
+it meets. One part costs zero, all three cost one, the pair $S,R$
+costs $1-t^2$, and the other pairs cost $(1+t)/2$.
+\item A size-$m$ label on $J$ costs $d_J\log m$, and products
+add costs. For a sum on $J$ of children of costs $f_j$ use
+\begin{equation}\label{eq:gibbs}
+ d_J\log\sum_j 2^{f_j/d_J}
+ =\max_\pi\left(d_J\mathsf H(\pi)+\sum_j\pi_j f_j\right),
+ \qquad \mathsf H(\pi)=-\sum_j\pi_j\log\pi_j .
+\end{equation}
+When $d_J=0$ all children cost zero and use zero. The maximum
+is over probability vectors, with $0\log0=0$.
+\end{enumerate}
+For the actual price at an arbitrary spectral point the same rules
+hold with $d_J=\Delta(J)$. Indeed, when $\Delta(J)>0$, prices on
+$J$ divided by $\Delta(J)$ are logarithms of a normalized spectral
+point \cite[Lemma 3.5 and proof of Lemma 3.10]{zhou}. Additivity
+on that set gives the left side. At zero all legs are coincident.
+The entropy identity follows directly by taking probabilities
+proportional to $2^{f_j/d_J}$. At a two-site cut the result is the
+log flattening rank.
+
+\begin{theorem}[Exact formula for nested sums]\label{th:nested}
+For each fixed expression and all sufficiently large $q$, uniformly
+in the field,
+\begin{equation}\label{eq:nested}
+ \mathcal R_T(L)=
+ \max\left\{L+M_T,\ \max_{\mathcal P}\ \max_{0\le t\le1/2}
+       \left[L(1-t^2)+F_{\mathcal P}(t)\right]\right\}.
+\end{equation}
+Omit the inner maximum if there is no third part. Some grouping
+into two or three parts preserves asymptotic rank exactly.
+\end{theorem}
+
+The lower bound holds for every $q$, by cuts and \eqref{eq:family}.
+The next argument proves a uniform eventual upper bound. It gives
+no explicit onset for general nested sums.
+
+\subsection{Linearization at the maximizing configuration}
+Choose probabilities at each sum node. Denote the tuple of choices
+by $\pi$. Expanding the right side of \eqref{eq:gibbs} recursively
+produces a nonnegative weight system $w(\pi)$ on subsets, with each
+leaf weight $\log m$ and each sum-node weight $\mathsf H(\pi_j)$
+multiplied by the probabilities on its path from the root.
+Here $\pi_j$ denotes the probability vector at node $j$.
+Thus for every placement the exact price is the maximum, over
+$\pi$, of
+\[
+ \sum_e w_e(\pi)\Delta(e).
+\]
+Maximization can be done from children to parents. At a maximizing
+choice we take the unique Gibbs probabilities wherever the scale
+is positive and uniform ones at a collapsed node. All coordinates
+are bounded below by a constant depending only on the expression.
+Indeed a child on $J$ has price between zero and
+$\Delta(J)\log\rk(T_{\rm child})$, and the rank is bounded by
+a constant from the dimensions. Hence on the compact set of
+these choices and their limits, the positive weight support is
+fixed. It includes the leg set of every genuine sum.
+
+Suppose \eqref{eq:nested} fails along $L_n\to\infty$, allowing the
+fields to vary. Choose a maximizing spectral point and probabilities
+$\pi_n$ at each step. Pass to a subsequence with $\pi_n\to\pi_0$,
+and write $w_n=w(\pi_n)$, $w_0=w(\pi_0)$. Write $f_n(Y)$ for
+the corresponding weighted cut, including $n=0$ for the limit.
+Every $f_n(Y)\le M_T$ on anchored cuts. The total weights are
+uniformly bounded by some $W_*>0$. The strict excess over
+$L_n+M_T$ implies $t_n^2=1-D_n\to0$.
+All sites approach the segment in the sense that $\max_i h_i\to0$.
+For instance, Lemma~\ref{le:move} with the endpoint witness gives
+$\limsup\max h_i\le\lambda$ for every fixed $\lambda>0$.
+Projection as in \eqref{eq:layer} now gives
+$\max_Y f_0(Y)=M_T$.
+
+Call the maximizing anchored cuts for $w_0$ good. Every such cut
+also maximizes the actual logarithmic flattening rank, and $\pi_0$
+is maximizing at that cut, since
+\[
+ M_T=f_0(Y)\le\log\operatorname{rank}\mathrm{Flat}_Y(T)\le M_T.
+\]
+At a sum node with a split leg set, $\pi_0$ must therefore be the
+unique maximizing probability vector for the node at that cut.
+Every ancestor has positive path probability, so a strict loss
+there would be a strict loss at the root.
+
+Choose the first and last good projected prefixes for $w_0$.
+A good interval must occur eventually, since otherwise projection
+would lose a fixed positive cut gap while the projection cost tends
+to zero. Pass to a subsequence with the same $S,U$. Let $g_*>0$
+be a lower bound on the limit gap for nongood cuts, arbitrary
+positive if there are none. As before, $\ell$ is the total length
+of nongood intervals. In particular $S\cup J$ is good for every
+$J\subseteq C$. The allowed edge types of Section~\ref{sec:rankproof}
+are the same for every $w_n$, by equality of supports. Their
+one-sided weights need not yet balance.
+
+\subsection{Restoring the balance without losing the bound}
+At each maximal sum node whose leg set meets just one of $S,R$
+and also meets $C$, replace its probabilities and all choices below
+it by those of $\pi_0$. Maximal means closest to the root among
+such nodes on a path. Write $\pi'_n$ for these choices,
+$w'_n=w(\pi'_n)$ and $f'_n$ for its cuts.
+Both systems converge to $w_0$.
+
+\begin{lemma}\label{le:balance}
+All cuts $S\cup J$, $J\subseteq C$, have the same $f'_n$-value
+$m_n\le M_T$. If $h_i\le\lambda s_i+E$ with $0<\lambda\le1$,
+the change in objective satisfies
+\[
+ \sum_e(w_{n,e}-w'_{n,e})\Delta(e)\le o(1)(\ell+E).
+\]
+The factor tending to zero is independent of $\ell,E$.
+\end{lemma}
+\begin{proof}
+Compare any two of these cuts. At each node the difference of
+their linearized evaluations with $\pi'_n$ equals the difference
+with $\pi_0$. For a leaf this is immediate, and at products add
+the differences. A sum touching both fixed sides has scale one at
+both cuts. At $\pi_0$ the two lists of child prices differ by a
+common additive constant, because their normalized exponentials
+are the same positive probability vector. These child prices are
+exact at $\pi_0$ by optimality at the root. By induction their
+differences remain equal after the change. Thus averaging with
+any current probabilities gives the same difference, and the entropy
+terms cancel. A sum on one fixed side and a free vertex was reset
+completely. A sum inside a fixed side contributes zero on both cuts.
+No sum can meet only free vertices since its support edge has at
+least two vertices. This proves the claim at the root. In particular
+the new one-sided totals balance at every $c$.
+
+For the cost estimate consider one reset subtree on, say, $S$
+and a single $c\in C$. Move its fixed sites to $A$. Their distances
+are bounded by $2\ell+E$, so every descendant label price changes
+by at most $k(2\ell+E)$. At the collapsed placement the subtree's
+price is a two-site value times $p_c$. The choices of $\pi_0$ maximize
+it, since some good cut puts $c$ opposite $S$. The path coefficient
+above this subtree is unchanged. Undoing the collapse in the
+\emph{difference} of the two linearizations costs only
+$o(1)(\ell+E)$, since every coefficient difference tends to zero.
+The same argument at $B$ covers the other side. Sum over the
+finitely many disjoint reset subtrees.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:nested}]
+For large $n$ all nongood cuts have $f'_n$ at most $m_n-g_*/2$.
+All good cuts appearing as projected prefixes lie between $S$
+and $U$, so their value is $m_n$. This suffices for
+\eqref{eq:layer} and Lemma~\ref{le:peel}, even if another good cut
+outside this interval has a larger $f'_n$.
+Write $H_n,P_n,b_{n,c}$ for the data of $w'_n$.
+Use the endpoint witness in Lemma~\ref{le:move}, with $\lambda$
+fixed small enough that $2kW_*\lambda<g_*/8$ (enlarge $W_*$
+to bound the reset weights as well). The loss in
+Lemma~\ref{le:balance} is absorbed into a fraction of $g_*\ell$
+and a bounded multiple of $t_n^2$. We obtain
+\[
+ 0<\mathcal R_T(L_n)-L_n-M_T
+       \le H_n t_n-(L_n-O(1))t_n^2 .
+\]
+Hence $H_n>0$. By fixed positive support $H_n$ is bounded away
+from zero. Repeat with a witness of least $\delta_c$ among
+$b_{n,c}>0$. The errors besides the absorbable $\ell$ term are
+$O(t_n\delta_c)$, paid by $H_n\delta_c$. We conclude
+\[
+ \mathcal R_T(L_n)\le L_n+m_n+H_n t_n-(L_n+P_n)t_n^2.
+\]
+This is exactly the linearization at $\pi'_n$ evaluated on the
+three groups with prices \eqref{eq:family}. The full grouped
+expression dominates this value by \eqref{eq:gibbs}, a contradiction.
+\end{proof}
+
+
+\subsection{An analytic tail and its first two coefficients}
+For each partition in \eqref{eq:nested}, a subtree meeting at
+most two parts costs a constant times its pair price, by flattening.
+Expand products and direct sums on all three groups after exponentiating
+their prices. This gives the finite expression
+\begin{equation}\label{eq:word}
+ F_{\mathcal P}(t)=\log\sum_j 2^{a_j+b_jt-c_jt^2},
+ \qquad b_j,c_j\ge0 .
+\end{equation}
+Indeed a label on all three parts contributes a constant, a two-part
+factor contributes a multiple of $1-t^2$ or $(1+t)/2$, products
+add exponents, and a three-part sum concatenates lists.
+At $t=0$ the value is at most $M_T$. To see this, the prices
+$d_J$ at zero are the average of the two cut indicators obtained by
+putting $C$ entirely on the left or entirely on the right, and
+\eqref{eq:gibbs} represents the price as a maximum of linear functions.
+Keep only partitions with $F_{\mathcal P}(0)=M_T$, and also keep
+the constant cut branch. Strictly smaller values cannot win for
+large $L$, by bounded derivatives and the penalty $Lt^2$.
+
+\begin{corollary}\label{cor:analytic}
+For large $q$ the difference $\mathcal R_T(L)-L-M_T$ is the
+restriction of a single real analytic function of $1/L$ near zero.
+For each retained branch use probabilities
+$p_j=2^{a_j-M_T}$ and put
+\[
+ \mu=\mathbb E b_j,\qquad
+ \nu=\tfrac12(\ln 2)\operatorname{Var}(b_j)-\mathbb E c_j .
+\]
+Its optimized excess is
+\begin{equation}\label{eq:taylor}
+ \frac{\mu^2}{4L}+\frac{\mu^2\nu}{4L^2}+O(L^{-3}).
+\end{equation}
+The full excess is eventually zero if all retained means vanish,
+and has order $1/L$ otherwise.
+\end{corollary}
+\begin{proof}
+Write $F=F_{\mathcal P}$. Its Taylor expansion is
+$M_T+\mu t+\nu t^2+O(t^3)$. For large $L$, $F(t)-Lt^2$ is strictly
+concave on the whole interval. If $\mu=0$ it peaks at zero.
+Otherwise the optimizer solves $2t=L^{-1}F'(t)$ and is analytic
+in $1/L$ by the implicit function theorem. It equals
+$\mu/(2L)+\mu\nu/(2L^2)+O(L^{-3})$. Substitution gives
+\eqref{eq:taylor}. Among finitely many analytic branches, the
+sign of every difference near zero on the right is determined by
+its first nonzero coefficient, unless it vanishes identically.
+\end{proof}
+
+\section{Recovering matrix blocks from asymptotic rank}\label{sec:recover}
+Here is a consequence for a family where both supplied complexity
+manuscripts are relevant. Let $\mathcal A=\bigoplus_{j=1}^m
+\operatorname{Mat}_{d_j}(\F)$ and $T_{\mathcal A}$ be its multiplication
+tensor. Give an extra identity matrix of size $q$ its \emph{own}
+two legs. For the complex group algebra, the sizes $d_j$ are the
+irreducible representation degrees, with one entry per irreducible.
+We obtain more than the eventual formula in this case.
+
+\begin{theorem}[Determination of the block sizes]\label{th:recover}
+For every integer $q\ge1$, with $L=\log q$,
+\begin{equation}\label{eq:recover}
+ \log\ar(T_{\mathcal A}\otimes\id_2(q))
+ =\max_{0\le t\le1/2}\left\{L(1-t^2)+
+                 \log\sum_j d_j^{\,2+t-t^2}\right\}.
+\end{equation}
+The symbol $\otimes$ here keeps all five legs separate.
+The exact values on \emph{any unbounded sequence} of $q$ determine
+the multiset of block sizes, hence the split algebra up to isomorphism.
+\end{theorem}
+
+\begin{proof}
+Group the new legs with two different old legs. The three-site family
+\eqref{eq:family} gives the right side as a lower bound, since each
+matrix block is a triangle with all three sizes $d_j$ and
+$(1-t^2)+(1+t)=2+t-t^2$.
+
+For the upper bound apply \eqref{eq:gibbs} to the original three
+legs. Their common label has price at most one, so the entropy
+contribution is at most $\mathsf H(\pi)$. For fixed $\pi$ put
+$s=\sum_j\pi_j\log d_j$. The remaining linear objective is a
+triangle of three equal weights $s$ disjoint from an edge of
+weight $L$. By the five-vertex theorem of Wang et al.
+\cite[Theorem 8]{wang}, its optimum is attained on at most three
+groups. If two triangle vertices coincide the value is at most
+$L+2s$. If all are distinct the extra edge can only add to one of
+the three weights or disappear. The optimal value is therefore
+\[
+ \Psi(L+s,s,s)=L+2s+\frac{s^2}{4(L+s)}
+     =\max_{0\le t\le1/2}\big[L(1-t^2)+s(2+t-t^2)\big],
+\]
+with zero fraction at $s=L=0$. Maximize also over $\pi$ and apply
+\eqref{eq:gibbs} in reverse. This proves \eqref{eq:recover}.
+
+For uniqueness write $G(t)=\log\sum_j d_j^{\,2+t-t^2}$.
+If all $d_j=1$ the excess over $L$ is constant and gives $\log m$.
+Otherwise $G'(0)>0$. For large real $L$ write $R(L)$ for the
+right side of \eqref{eq:recover}. Its maximizing $t(L)>0$ is
+unique, and $R(L)-L$ is analytic in $1/L$ near zero, as in
+Corollary~\ref{cor:analytic}. Thus two matching sequences give
+identical analytic germs, including the same constant term. The
+case $G'(0)>0$ has a positive first correction, distinguishing it
+from the constant case. Differentiation at the maximum yields
+\[
+ t(L)=\sqrt{1-R'(L)},\qquad G(t(L))=R(L)-LR'(L).
+\]
+As $1/L$ varies near zero from the right, these $t(L)$ fill an
+interval because their leading coefficient is $G'(0)/2$.
+Hence the two sums $\sum_j d_j^z$ agree on an interval of real
+$z=2+t-t^2$. Distinct exponential functions of $z$ are linearly
+independent, as follows by differentiating to obtain a Vandermonde
+system. All multiplicities agree.
+\end{proof}
+
+In particular the first correction for the group algebra of a finite
+group $G$ is
+\[
+ \log\ar(T_{\mathbb C[G]}\otimes\id_2(q))
+   =L+\log|G|+
+    \frac{1}{4L}\left(\sum_{\rho}
+        \frac{d_\rho^2}{|G|}\log d_\rho\right)^2+O_G(L^{-2}).
+\]
+The same average of $\log d_\rho$ enters the Fourier lower bound
+in \cite{fft}. This consequence recovers the degrees with multiplicity.
+Different groups can have isomorphic complex group algebras.
+The reconstruction is an injectivity statement for exact data, with
+no guarantee of numerical stability.
+
+
+
+\clearpage
+\subsection{How much of the expansion suffices?}
+There is a finite version of the uniqueness argument. Suppose
+at most $m$ distinct block sizes occur. The constant term and
+coefficients through order $2m-1$ in the expansion of $R(L)-L$
+in $1/L$ determine all sizes and multiplicities.
+Indeed put $s=1/L$ and $P(s)=R(1/s)-1/s$. In the nonconstant case
+the identities used in the proof take the form
+\[
+ t=s\sqrt{P'(s)},\qquad G(t)=P(s)+sP'(s).
+\]
+As $P'(0)>0$, the first series has an inverse at zero.
+Knowing $P$ through degree $r\ge1$ determines both displayed series
+through degree $r$ and therefore determines $G$ to that degree.
+Undo $z=2+t-t^2$ and exponentiate in base two. The derivatives at
+$z=2$ now give the numbers $\sum_j d_j^2(\ln d_j)^i$ for $0\le i\le r$.
+The difference of any two proposed degree lists defines a signed
+measure on at most $2m$ locations $\ln d$. Its first $2m$ moments,
+including the zeroth, determine it by a square Vandermonde subsystem.
+This proves the assertion. The constant case is detected by the first
+derivative. A rough bound for $m$ is already available from
+$2^{P(0)}=\sum_j d_j^2$, since every size is a positive integer.
+
+\subsection{Two groups whose first corrections coincide}
+Take $G_1=D_8\times D_8$, with $D_8$ the dihedral group of order
+eight. Take $G_2=E\times C_2$, where $E$ consists of
+$(x,y,z)\in\mathbb F_2^2\times\mathbb F_2^2\times\mathbb F_2$
+with product
+\[
+ (x,y,z)(x',y',z')=(x+x',y+y',z+z'+y\cdot x').
+\]
+The complex degrees of $D_8$ are four ones and one two, by
+abelianization and the standard plane representation. The group $E$
+has sixteen characters from $x,y$ and one degree-four representation
+\[
+ (x,y,z)e_u=(-1)^{z+y\cdot u} e_{u+x}.
+\]
+It is irreducible since the modulations have distinct joint
+eigenlines and the translations permute these transitively. The
+sum of squares is already 32. Tensor products of these representations
+give the counts below. Let $Z=\log d_\rho$ under probabilities
+$d_\rho^2/64$.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & $d=1$ & $d=2$ & $d=4$ & $\mathbb E Z$ & $\operatorname{Var} Z$\\
+\midrule
+$G_1$ &16&8&1&1&$1/2$\\
+$G_2$ &32&0&2&1&$1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $R_i(L)$ for the two log ranks in \eqref{eq:recover}.
+Both start with $L+6+1/(4L)$. In \eqref{eq:word} the slope and
+the quadratic penalty both equal $Z$ for a given block.
+Consequently
+\[
+ R_2(L)-R_1(L)=\frac{\ln 2}{16L^2}+O(L^{-3}).
+\]
+One can also see the strict ordering for every finite $L\ge0$.
+At $z=2+t-t^2$ the difference of the two power sums is
+$16-8\cdot2^z+4^z=(2^z-4)^2$. The maximizing $t$ for $G_1$
+is positive because the objective has right derivative one at zero.
+Evaluating the other objective there gives strict inequality.
+
+\clearpage
+\section{Scope and further questions}
+
+\hdr{Which ingredients are independent?}
+The circuit decomposition uses ordinary max flow, differentiation
+and minimum cuts. Its validity does not depend on the recent
+numerical value of a matrix exponent. The numerical circuit
+applications use the exact rectangular theorem. The dominant-edge
+proof uses spectral geometry, the mass inequality and attainable
+three-site prices. The all-$q$ calculation adds the five-vertex
+theorem. No hypothesis about ETH or integer multiplication is
+needed. The algorithms are nonuniform in the arithmetic model.
+In particular, a spectral rank equality need not give an efficient
+procedure for finding decompositions.
+
+\hdr{Verification.}
+Both scripts use only the Python standard library. The circuit
+tests compare polynomial coefficients with multiplicities, which
+detects errors from inadvertently summing over a free bit.
+The rank tests check the combinatorial part of the argument by
+a second enumeration that permits all three-part groupings, including
+those placing the two anchors in the same part.
+\begin{center}
+\begin{tabular}{@{}p{.6\linewidth}r@{}}
+\toprule
+Check & Count\\
+\midrule
+Monomials in the two circuit examples & $64+729$\\
+Terms in the degree-two and degree-three substitutions & $136+8436$\\
+Rational skew directions in the Cayley differential & 120\\
+Nonempty simple hypergraphs on four vertices & 2,047\\
+Additional weighted examples on five to seven vertices & 120\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows test the formula at $\lceil L_0\rceil$.
+Of the 2,047 unweighted cases, 400 have a strictly positive correction.
+For the two groups above the numerical value of $L^2(R_2-R_1)$ at
+$L=10^6$ is $0.04332159$, compared with the limit $0.04332170$.
+
+The scripts do not compute the entire asymptotic spectrum, verify
+the external theorems or exhaust arbitrary circuits. This research
+manuscript has not been peer reviewed or formally verified.
+
+\subsection*{Questions suggested by the proofs}
+\begin{enumerate}
+\item Can one recognize in polynomial time whether there is a path
+whose every prefix is a minimum cut for some separated pair?
+How far can the errors in Corollary~\ref{cor:approx} be reduced by
+choosing a different tree?
+\item For saturated terminals in Theorem~\ref{th:min}, determine
+the exact coefficient of $1/L$ without the acyclic orientation
+assumption. A path routing gives a lower bound and the transfer
+matrix gives an upper bound. Their gap is already interesting for
+two paths with a link between their internal vertices.
+\item Does every fixed tensor have an analytic matrix-stabilization
+tail? The proof for sums uses positivity of every local Gibbs
+probability. A comparable fact for arbitrary coefficient tensors
+would have to control cancellations.
+\item Can the explicit threshold in \eqref{eq:constants} be made
+linear in $W$ for suitable classes, or can one dispense with the
+large-edge hypothesis entirely for graphs? The last question
+contains major open cases discussed in \cite{wang,zhou}.
+\item Theorem~\ref{th:orth} gives explicit transcendental examples
+and efficiently sampled rational ones. Can one give a deterministic
+polynomial-time construction of rational examples of polynomial
+bit length with the same linear circuit lower bound?
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{15}
+\small\setlength{\itemsep}{4pt}
+\bibitem{bs} W. Baur and V. Strassen.
+\href{https://doi.org/10.1016/0304-3975(83)90110-X}{The complexity of partial derivatives}.
+\emph{Theoretical Computer Science} \textbf{22} (1983), 317--330.
+\bibitem{bh} M. R. Bridson and A. Haefliger.
+\emph{Metric Spaces of Non-Positive Curvature}. Springer, 1999.
+\bibitem{chekuri} C. Chekuri.
+\href{https://courses.grainger.illinois.edu/cs586/sp2022/main.pdf}{Combinatorial Optimization}.
+Course notes, University of Illinois, 2022, Chapter 7.
+\bibitem{gh} R. E. Gomory and T. C. Hu.
+Multi-terminal network flows. \emph{Journal of the Society for Industrial
+and Applied Mathematics} \textbf{9} (1961), 551--570.
+\bibitem{kps} T. Krick, L. M. Pardo and M. Sombra.
+\href{https://mate.dm.uba.ar/~krick/KrPaSo00.pdf}{Sharp estimates for
+the arithmetic Nullstellensatz}. \emph{Duke Mathematical Journal}
+\textbf{109} (2001), 521--598. See the degree conventions and
+inequalities in Section 1.2.1 of the linked preprint.
+\bibitem{lw} \emph{Encyclopedia of Mathematics}.
+\href{https://encyclopediaofmath.org/wiki/Lindemann_theorem}{Lindemann theorem}.
+The Lindemann--Weierstrass formulation.
+\bibitem{liu} Y. Liu.
+\href{https://hexagonmath.org/2611.00972v1}{A uniform exponent bound
+for asymptotic tensor rank}. Hexagon 2611.00972v1, 2026.
+\bibitem{geo} OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}.
+OpenAI Math Release, 24 November 2026.
+\bibitem{rect} OpenAI.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/107.md}{Exact square and rectangular matrix multiplication exponents over every field}.
+Formalization scope and
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/MatrixExponent.lean}{comparator statement},
+revision \texttt{0a7d702ba75d}, 2026.
+\bibitem{strassen} V. Strassen.
+The asymptotic spectrum of tensors.
+\emph{Journal f\"ur die reine und angewandte Mathematik}
+\textbf{384} (1988), 102--152.
+\bibitem{wang} Z. Wang, Y. Cao, H. Li and X.-S. Gao.
+\href{https://arxiv.org/abs/2611.37796v1}{Three-block bounds for the asymptotic rank of weighted graph tensors}.
+arXiv 2611.37796v1, 2026.
+\bibitem{zhou} H. Zhou.
+\href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}.
+arXiv 2611.38525v3, 2026. Numbering throughout refers to version 3.
+\bibitem{fft} \emph{Fast Fourier transforms on solvable groups and a lower bound for every finite group}.
+Supplied manuscript, 14 December 2026, \texttt{finite\_group\_fft.tex}.
+See the section on generic prescribed bases.
+\bibitem{batch} \emph{Sharp direct-sum bounds for rectangular matrix multiplication}.
+Supplied manuscript, 14 December 2026, \texttt{matrix\_batches.tex}.
+See the batch formula and the circuit comparison.
+\bibitem{odd} \emph{The odd-order excess in asymptotic tensor rank}.
+Preceding research manuscript, 15 December 2026, Section 8.
+\end{thebibliography}
+\end{document}

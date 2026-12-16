@@ -1,0 +1,28 @@
+; Generated exact integer-polynomial encoding; no solver is bundled.
+; On this validated classical knot input: exact SAT=KNOTTED; exact UNSAT=UNKNOT.
+; UNKNOWN, timeout, incomplete search, and approximate feasibility are INCONCLUSIVE.
+; Input SHA256: 2b965b97c8992499d823a0c7632631343f32d8e4b3189cf84ec0da556bebfc64
+(set-logic QF_NRA)
+(declare-fun a1_x () Real)
+(declare-fun a1_y () Real)
+(declare-fun a1_z () Real)
+(declare-fun a2_x () Real)
+(declare-fun a2_y () Real)
+(declare-fun a2_z () Real)
+(define-fun pow_0_1 () Real (* a1_x a1_x))
+(define-fun pow_0_2 () Real (* pow_0_1 pow_0_1))
+(define-fun pow_1_1 () Real (* a1_y a1_y))
+(define-fun pow_1_2 () Real (* pow_1_1 pow_1_1))
+(define-fun pow_2_1 () Real (* a1_z a1_z))
+(define-fun pow_2_2 () Real (* pow_2_1 pow_2_1))
+(define-fun pow_3_1 () Real (* a2_x a2_x))
+(define-fun pow_3_2 () Real (* pow_3_1 pow_3_1))
+(define-fun pow_4_1 () Real (* a2_y a2_y))
+(define-fun pow_4_2 () Real (* pow_4_1 pow_4_1))
+(define-fun pow_5_1 () Real (* a2_z a2_z))
+(define-fun pow_5_2 () Real (* pow_5_1 pow_5_1))
+(define-fun F () Real (+ 2 pow_5_2 (* 2 pow_4_1 pow_5_1) pow_4_2 (* 2 pow_3_1 pow_5_1) (* 2 pow_3_1 pow_4_1) pow_3_2 (* (- 2) a1_z a2_z) (* (- 2) a1_z pow_5_1) (* 2 a1_z pow_4_1) (* 2 a1_z pow_3_1) (* (- 2) pow_2_1 a2_z) (* 2 pow_2_1 pow_5_1) (* 2 pow_2_1 pow_4_1) (* 2 pow_2_1 pow_3_1) pow_2_2 (* 2 a1_y a2_y) (* (- 4) a1_y a2_y a2_z) (* (- 4) a1_y a1_z a2_y) (* 2 pow_1_1 a2_z) (* 2 pow_1_1 pow_5_1) (* 2 pow_1_1 pow_4_1) (* 2 pow_1_1 pow_3_1) (* 2 pow_1_1 pow_2_1) pow_1_2 (* 2 a1_x a2_x) (* (- 4) a1_x a2_x a2_z) (* (- 4) a1_x a1_z a2_x) (* 2 pow_0_1 a2_z) (* 2 pow_0_1 pow_5_1) (* 2 pow_0_1 pow_4_1) (* 2 pow_0_1 pow_3_1) (* 2 pow_0_1 pow_2_1) (* 2 pow_0_1 pow_1_1) pow_0_2))
+(define-fun G () Real (+ pow_4_1 pow_3_1 pow_1_1 pow_0_1))
+(assert (= F 0))
+(assert (> G 0))
+(check-sat)

@@ -1,0 +1,1695 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,array,enumitem,xcolor,fancyhdr,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152C42}
+\definecolor{teal}{HTML}{006B69}
+\definecolor{blue}{HTML}{285687}
+\definecolor{slate}{HTML}{4B6072}
+\definecolor{pale}{HTML}{EEF5F5}
+\definecolor{rust}{HTML}{9A4929}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=blue,
+ pdftitle={Fast bilinear transforms with local constraints},
+ pdfauthor={OpenAI ChatGPT},pdfsubject={Finite-state kernels, local tensor networks, and exact arithmetic}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Fast bilinear transforms}
+\fancyhead[R]{\sffamily\small\color{slate}Finite states and local constraints}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}RESEARCH MANUSCRIPT \quad / \quad DECEMBER 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt}{5pt}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=5pt,parsep=0pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.045}
+\raggedbottom
+\clubpenalty=9000 \widowpenalty=9000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{External input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\rk}{\operatorname{R}}
+\newcommand{\ark}{\widetilde{\operatorname{R}}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\gam}{\gamma_*}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\arankexp}{\alpha_{\Q}}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\small\color{teal}ALGORITHMS \quad / \quad ALGEBRAIC COMPLEXITY}
+\par\vspace{13pt}
+\noindent{\fontsize{27}{31}\selectfont\bfseries\color{ink}
+Fast bilinear transforms\\[2pt]with local constraints\par}
+\vspace{8pt}
+\noindent{\large\sffamily\color{slate}
+Finite-state kernels, spatial interactions, and the universal tensor-rank exponent\par}
+\vspace{12pt}
+\noindent{\small OpenAI ChatGPT\hfill December 13, 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1.1pt}}
+\medskip
+
+\noindent\lab{Abstract.}
+Let two arbitrary tables be indexed by words of length $n$ over a fixed
+alphabet of size $d$, and put $N=d^n$. A fixed rational weighted automaton
+reads a triple of words synchronously and assigns it a weight $K_n(x,y,z)$.
+We compute every entry of
+\[
+                    C_z=\sum_{x,y} A_xB_yK_n(x,y,z).
+\]
+For every fixed $\varepsilon>0$, the algorithm uses
+$O(N^{\gam+\varepsilon})$ rational arithmetic operations, where
+$\gam=10161/8503=1.1949900035\ldots$. Its arithmetic circuits have depth
+$O(\log N)$. For signed $B$-bit integer input tables, the bit time is
+$O(N^{\gam+\varepsilon}\MM(B+\log N))$ and the working space is
+$O(N(B+\log N))$ bits. Constants depend on the fixed automaton and
+$\varepsilon$. Here $\MM$ can be the recent
+$t(1+\log t)^{1/2+o(1)}$ multiplication bound.
+
+The reduction also applies to fixed finite local-tensor palettes on graphs
+that can be cut into bounded pieces by deleting an arbitrarily small
+fraction of their edges. This includes fixed-dimensional grids and
+bounded-degree planar graphs. The input tables remain completely arbitrary.
+We prove that the worst arithmetic-circuit exponent of these finite-state
+transforms is exactly the universal rational asymptotic-rank exponent.
+The equality already holds over a binary word alphabet.
+
+The new step is to retain the universal exponent in the presence of
+finite-state or spatial coupling. We condition on sparse boundaries,
+group equal bounded tensors, and evaluate certified decompositions
+recursively without storing the full rank expansion. Exact denominator
+accounting gives the bit and space bounds. Certified adaptive compilation
+also gives one finite-state algorithm with
+$N^{\gam+o(1)}\MM(B+\log N)$ time and the same linear bit space.
+
+\panel{\lab{Scope.}\quad
+The numerical exponent uses an explicitly identified recent tensor-rank
+theorem. The transfer arguments in this paper are proved in full.
+The accompanying programs check finite identities and the evaluator;
+they do not implement the enormous rank-certificate search underlying
+the asymptotic bound. The paper has not been formally verified or
+independently refereed.}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\medskip
+\noindent\lab{Reading paths.}
+For the algorithmic statement and its scope, start with
+Section~\ref{sec:introduction}. For the proof mechanism, read
+Sections~\ref{sec:palette}--\ref{sec:automata}. The spatial extension
+is in Section~\ref{sec:graphs}; exact bit complexity and the one-machine
+refinement are in Sections~\ref{sec:bits}--\ref{sec:onemachine}.
+Section~\ref{sec:lower} proves the exact exponent characterization.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}YY@{}}
+\toprule
+Question & Main location\\
+\midrule
+What can be computed, and at what cost? &
+Theorem~\ref{th:finite}, page~\pageref{th:finite}\\
+Which spatial kernels are covered? &
+Theorem~\ref{th:graph}, page~\pageref{th:graph}\\
+Can one machine attain the limiting upper exponent? &
+Theorem~\ref{th:onemachine}, page~\pageref{th:onemachine}\\
+What is the exact worst arithmetic exponent? &
+Theorem~\ref{th:exponent}, page~\pageref{th:exponent}\\
+What do the executable artifacts actually check? &
+Section~\ref{sec:checks}, page~\pageref{sec:checks}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\newpage
+
+\section{The result in concrete terms}\label{sec:introduction}
+
+A bilinear transform combines two numerical tables into a third table.
+Each answer is a sum of products, with coefficients specified in advance:
+\[
+             (A,B)\longmapsto C,\qquad
+             C_z=\sum_{x,y} K(x,y,z)A_xB_y.
+\]
+Matrix multiplication, convolution, and many joins in dynamic programming
+have this form. A table of arbitrary coefficients $K$ has $N^3$ entries.
+The present problem gives those coefficients by a small local rule
+instead. The two numerical tables $A$ and $B$ are still explicit arrays
+of length $N$; no factorization or succinct representation of them is
+assumed.
+
+The local rule may remember a state as it reads the coordinates. Thus
+the coefficient of $(x,y,z)$ need not be a product of independent
+coordinate contributions. Carries, finite pattern restrictions, and
+weighted paths through a fixed machine are examples. In a spatial version,
+neighboring sites exchange a bounded state rather than a single machine
+passing a state along a line.
+
+\subsection{Finite-state kernels}
+
+Fix an alphabet $\Sigma$ of size $d\ge2$, a finite set of states $Q$ of
+size $q\ge1$, initial and final vectors $\lambda,\rho\in\Q^q$, and
+matrices
+\[
+             M_{a,b,c}\in\Q^{q\times q}
+             \qquad(a,b,c\in\Sigma).
+\]
+For $x,y,z\in\Sigma^n$, define
+\begin{equation}\label{eq:automaton}
+ K_n(x,y,z)=
+ \lambda^{\mathsf T}
+ M_{x_1,y_1,z_1}\cdots M_{x_n,y_n,z_n}\rho.
+\end{equation}
+For numerical tables $A,B\in\Z^{\Sigma^n}$, the required output is
+\begin{equation}\label{eq:transform}
+          \mathcal T_n(A,B)_z
+          =\sum_{x,y\in\Sigma^n} A_xB_yK_n(x,y,z).
+\end{equation}
+We call \eqref{eq:automaton} a \emph{finite-state kernel}. The machine,
+alphabet, and rational constants are fixed independently of $n$.
+The output contains all $N=d^n$ entries, not a single selected coefficient.
+
+\begin{theorem}[Exact finite-state transforms]\label{th:finite}
+Let a rational finite-state kernel be fixed, and let $\varepsilon>0$
+be fixed. All entries of \eqref{eq:transform} can be computed
+deterministically using
+\[
+                 O_{\varepsilon,K}(N^{\gam+\varepsilon})
+                 \quad\text{arithmetic operations},\qquad
+                 \gam=\frac{10161}{8503}.
+\]
+There are division-free rational arithmetic circuits of this size and
+depth $O_{\varepsilon,K}(\log N)$.
+For signed integer input entries with $\abs{A_x},\abs{B_y}<2^B$,
+the exact bit-time and working-space bounds are
+\begin{align}
+  O_{\varepsilon,K}\bigl(N^{\gam+\varepsilon}\MM(B+\log N)\bigr),
+       &\label{eq:mainbit}\\
+  O_{\varepsilon,K}\bigl(N(B+\log N)\bigr)\ \text{bits}.
+       &\label{eq:mainspace}
+\end{align}
+For rational fixed weights, the output is an integer numerator table
+with one explicitly given common denominator. For integral fixed weights,
+the outputs are integers.
+\end{theorem}
+
+Here and below $B\ge1$, logarithms are binary, and harmless changes at
+$n=0$ or $N=1$ are handled directly. The multiplication function $\MM$
+can be any regular multiplication bound that also supports exact division
+in $O(\MM(t))$ time and $O(t)$ space. In particular, the recent tape
+multiplier in Input~\ref{in:mult} gives
+\begin{equation}\label{eq:expandedbit}
+ O_{\varepsilon,K}\!\left(
+ N^{\gam+\varepsilon}(B+\log N)
+ [1+\log(B+\log N)]^{1/2+o(1)}
+ \right).
+\end{equation}
+This bound charges for the bit lengths of coefficients. It is not an
+arithmetic-operation count presented as a bit-time bound.
+Theorem~\ref{th:onemachine} strengthens the fixed-slack statement to
+one algorithm with time $N^{\gam+o(1)}\MM(B+\log N)$ and the same
+linear bit space; the convergence of the exponent is not quantified.
+
+\subsection{Three extensions and a matching exponent characterization}
+
+The same upper bound allows the matrix family at each position to be
+selected from a \emph{fixed finite palette}. A control word specifying
+those choices is part of the input. Arbitrary new rational matrices at
+each position are not included in this assertion.
+
+The local rule can also live on a graph. Every vertex has three physical
+letters and exchanges a constant-sized label with each neighbor. If,
+for every $\eta>0$, at most $\eta n$ edges can be removed efficiently
+to leave components of bounded size, the same exponent holds.
+Section~\ref{sec:graphs} proves this precisely. Paths, grids of each
+fixed dimension, and bounded-degree planar graphs satisfy the condition.
+
+Finally, write $\arankexp$ for the universal asymptotic-rank exponent over
+$\Q$, defined in Section~\ref{sec:rank}. The worst exponent needed by
+division-free arithmetic circuits for fixed finite-state kernels is
+\begin{equation}\label{eq:exactidentity}
+             \boxed{\ \beta_{\mathrm{finite\ state},\,2}=\arankexp\ } .
+\end{equation}
+The subscript $2$ means that even the word alphabet can be fixed to
+$\bits$. The state set may be any fixed finite set. Thus the local
+memory does not increase the worst exponent, yet is expressive enough
+to realize the full universal exponent on binary words.
+The imported bounds place this common exponent in
+\[
+             [\,1.154700538\ldots,\ 1.1949900035\ldots\,].
+\]
+The lower endpoint concerns arithmetic circuits. We draw no lower-bound
+conclusion for unrestricted Boolean circuits or general bit algorithms.
+
+\subsection{What is new relative to the located literature}\label{sec:prior}
+
+Brand, Curticapean, Li and Pratt \cite{BCLP2026} already treat
+coordinatewise convolution as powers of a fixed rational tensor.
+Their framework includes arbitrary local bilinear coefficients, not
+only a functional convolution rule. Brand et al.\ \cite{BCKLOSW2026}
+discuss the relation between asymptotic rank and arithmetic complexity
+for three-mode tensors. We use this established connection.
+
+Bj\"orklund, Kaski, Koana and Nederlof \cite{BKKN2026} study efficient
+decompositions into small sums of restrictions of fixed tensor powers,
+using a substantial balancing argument for tripartitioning.
+Boundary conditioning here is a different, particularly direct source
+of that kind of decomposition.
+
+The contribution proposed in this paper is the following joint theorem:
+finite-state and decomposable spatial interactions preserve the
+universal exponent; binary finite-state kernels attain its worst-case
+value; and exact evaluation admits the stated bit cost and linear
+workspace. Simply inserting a new rank bound into independent-coordinate
+convolution is not claimed as a new idea.
+
+The attached manuscripts on tours, projected sampling, feedback sets,
+long paths, and sparse Boolean outputs concern other reductions.
+None supplies the finite-state or spatial bilinear-transform theorem
+proved here. We have searched the cited primary literature and recent
+sources, but do not claim an exhaustive determination of priority.
+
+The subsequently supplied manuscript \emph{Subexponential exact counting
+for dense structured matrices} \cite{DenseCounts} counts permanents
+and Hamiltonian sums for Toeplitz and group matrices. Its small-block
+linear factorizations transfer symmetric and exterior powers.
+Those are different counting tasks and a different computational
+input from the universal bilinear-rank method used here.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}YY@{}}
+\toprule
+Setting & Tensor structure & Role in this paper\\
+\midrule
+Independent coordinates & One fixed tensor raised to a power &
+Established rank-to-algorithm transfer\\
+Finite-state interaction & Sum over boundary-state sequences &
+Exponent preservation and binary universality\\
+Spatial local interaction & Sum over labels on deleted edges &
+General bounded-piece transfer theorem\\
+Large integer entries & Fixed rational certificates, growing data &
+Exact precision and workspace accounting\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Computational model and the two external inputs}\label{sec:rank}
+
+\subsection{Rank and asymptotic rank}
+
+For a tensor $T=(T_{a,b,c})\in(\Q^D)^{\otimes3}$, its rank $\rk(T)$
+is the least $r$ for which
+\begin{equation}\label{eq:rankdecomp}
+              T=\sum_{j=1}^r u_j\otimes v_j\otimes w_j,
+              \qquad u_j,v_j,w_j\in\Q^D.
+\end{equation}
+This identity specifies a bilinear algorithm: form the $r$ linear
+combinations $u_j^{\mathsf T}A$ and $v_j^{\mathsf T}B$, multiply corresponding
+values, and combine the products with $w_j$.
+
+The grouped tensor product $S\boxtimes T$ combines corresponding indices.
+For example,
+$(S\boxtimes T)_{(a,a'),(b,b'),(c,c')}=S_{a,b,c}T_{a',b',c'}$.
+Rank is submultiplicative, so
+\[
+       \ark(T)=\lim_{m\to\infty}\rk(T^{\boxtimes m})^{1/m}
+              =\inf_{m\ge1}\rk(T^{\boxtimes m})^{1/m}
+\]
+exists. Define
+\begin{equation}\label{eq:alpha}
+       \arankexp=
+       \sup_{D\ge2}\ \sup_{0\ne T\in(\Q^D)^{\otimes3}}
+                       \log_D\ark(T).
+\end{equation}
+Elementary flattening and basis expansions give $1\le\arankexp\le2$.
+We need exact rational decompositions of fixed powers; a border-rank
+statement by itself is not the interface used in the proof.
+
+\begin{inputthm}[Universal asymptotic rank]\label{in:rank}
+Alman, Micha{\l}ek and Vassilevska Williams
+\cite[Theorem 1.1]{AMVW2026} prove, over every field,
+\[
+        \frac{2}{\sqrt3}\le\alpha_{\mathbb F}
+                    \le\gam:=\frac{10161}{8503}.
+\]
+In particular, for every fixed rational tensor $T$ of side $D\ge2$
+and every $\delta>0$, sufficiently large $p$ admit an exact
+rational decomposition with
+$\rk(T^{\boxtimes p})\le D^{p(\gam+\delta)}$.
+\end{inputthm}
+
+The source defines ordinary rank over the indicated base field.
+Its Lemma 2.7 addresses algebraic field extensions.
+We use its written theorem over $\Q$; we have not rerun its geometric
+or finite-certificate proof. Its stable source identifier is
+\texttt{2611.01211v1}.
+
+\begin{inputthm}[Integer multiplication on tapes]\label{in:mult}
+OpenAI's November 24 manuscript \cite[Theorem 1.1]{OAI2026Multiplication}
+gives one deterministic fixed multitape machine computing full products
+of $t$-bit integers in
+\[
+                  \MM(t)=t(1+\log t)^{1/2+o(1)}
+\]
+time and $O(t)$ visited cells. The manuscript also supplies exact
+division at the same asymptotic cost.
+\end{inputthm}
+
+The first input controls the exponent in table length.
+The second controls the cost of long coefficients. Neither the
+refutation of ETH nor a SAT oracle is needed by our reduction.
+The proof remains valid with another universal rank upper bound $a$
+in place of $\gam$, and with another regular $\MM$ in place of
+Input~\ref{in:mult}.
+
+\subsection{Uniformity and what is fixed}\label{sec:uniform}
+
+For each fixed kernel and positive fixed slack, the algorithms are
+uniform over all word lengths and all input table values. Their
+preprocessing may be extremely expensive, but is a finite computable
+constant independent of those lengths and values.
+
+Here is a precise way to obtain that constant. Given a fixed rational
+tensor $T$ of side $D$ and a rational target exponent $a>\arankexp$,
+dovetail over integers $p,r$ and finite lists of rational factor
+vectors. Check the exact identity
+$T^{\boxtimes p}=\sum_{j=1}^r u_j\otimes v_j\otimes w_j$ and the strict
+inequality $r<D^{pa}$. If $a=u/v$ is rational, the latter is the
+integer comparison $r^v<D^{pu}$. A successful certificate exists
+by the definition of asymptotic rank, so the search terminates.
+
+We may pad a certificate with zero summands until $r\ge D^p$.
+Since $a>1$, this preserves the desired upper bound after an arbitrarily
+small slack adjustment. Zero tensors can instead be discarded at once.
+All certificates used in a particular algorithm come from a fixed
+finite list of bounded tensors. No oracle for tensor rank is assumed.
+
+This is not a running-time theorem polynomial in the description length
+of an arbitrary newly supplied automaton. Its constants depend on
+that automaton. Nor do we claim a useful quantitative bound on the
+certificate-search cost. The certificate interface in the accompanying
+code deliberately separates this asymptotic existence argument from
+the small exact examples that can actually be executed.
+
+\subsection{Bit operations, outputs, and arithmetic circuits}
+
+The exact algorithm works on binary signed integers. The input arrays
+have $N$ entries each and are listed explicitly in lexicographic word
+order. A structural input such as a schedule or graph has polynomial
+length in $n$ and fixed local alphabets.
+
+For rational kernel constants we return one integer numerator for each
+output and one common positive denominator. Fractions need not be
+reduced. Requiring unrelated rational denominators in the input tables
+would require a different precision parameter: $B$-bit denominators
+in $N$ different entries can accumulate far more than $B+\log N$ bits.
+
+Arithmetic circuits have fan-in two and rational constants, and use
+addition, subtraction, and multiplication. Division by a fixed
+nonzero rational constant is multiplication by its reciprocal.
+The depth claim concerns these arithmetic circuits, not the Boolean
+depth of the integer multiplier. When a graph or schedule varies,
+the circuit is generated after that structural input has been fixed;
+the numerical arrays are its inputs.
+
+\section{A finite-palette tensor-product lemma}\label{sec:palette}
+
+The main algebraic ingredient is elementary but its implementation
+matters. A low rank does not justify computing every global linear
+form by a separate dense scan of all $N$ inputs.
+
+\begin{lemma}[Mixed products of a fixed finite palette]\label{lem:palette}
+Fix finitely many rational tensors $T_1,\ldots,T_h$, where $T_i$
+has side $D_i=d^{s_i}$ for fixed positive integers $s_i$.
+Let $c_1,\ldots,c_h\ge0$ and
+\[
+                  n=\sum_i s_i c_i,\qquad N=d^n.
+\]
+For every fixed $a>\arankexp$, the bilinear map with tensor
+\[
+                       \boxtimes_{i=1}^h T_i^{\boxtimes c_i}
+\]
+has an algorithm using $O_a((n+1)N^a)$ arithmetic operations and
+$O_a(N)$ working field elements. Its circuit depth is $O_a(n+1)$.
+The constants also depend on the palette.
+\end{lemma}
+
+\begin{proof}
+For each $i$, choose a positive integer $p_i$ and a rank certificate
+for $S_i=T_i^{\boxtimes p_i}$ of rank
+\[
+                   D_i^{p_i}\le r_i\le D_i^{p_i a}.
+\]
+Use a little unused exponent slack if needed for strict inequalities.
+Write $c_i=p_i k_i+e_i$ with $0\le e_i<p_i$.
+The total number of coordinates in the residual product
+$\boxtimes_i T_i^{\boxtimes e_i}$ is at most
+$\sum_i s_i(p_i-1)$, a constant. Give each possible residual product
+a fixed exact decomposition, padding its rank to at least its side.
+If it has no coordinates, omit it.
+
+After permuting coordinates, the tensor is now a product of
+macroblock tensors
+\[
+                    S^{(1)}\boxtimes\cdots\boxtimes S^{(t)}.
+\]
+The side lengths $E_j\ge2$, ranks $r_j\ge E_j$, and all factor
+coefficients belong to fixed finite lists. They satisfy
+\begin{equation}\label{eq:rankproduct}
+        \prod_{j=1}^t E_j=N,\qquad
+        R:=\prod_{j=1}^t r_j\le C N^a,\qquad t=O(n).
+\end{equation}
+It remains to evaluate this product in $O(tR)$ operations and $O(N)$
+workspace. The next lemma proves precisely that.
+\end{proof}
+
+\begin{lemma}[Recursive evaluation without a full rank table]\label{lem:recursive}
+Suppose the factor tensors $S^{(j)}$ in \eqref{eq:rankproduct}
+come with fixed decompositions
+\[
+          S^{(j)}=\sum_{\nu=1}^{r_j}
+                u_{j,\nu}\otimes v_{j,\nu}\otimes w_{j,\nu},
+                \qquad r_j\ge E_j\ge2.
+\]
+If their sizes and ranks are bounded constants, their product map can
+be evaluated in $O((t+1)R)$ arithmetic operations, $O(N)$ workspace,
+and arithmetic-circuit depth $O(t+1)$.
+\end{lemma}
+
+\begin{proof}
+At the first factor, regard the input arrays as $E_1$ slices.
+For each $\nu=1,\ldots,r_1$, form arrays on the remaining coordinates:
+\[
+ A^{(\nu)}_\xi=\sum_{a=1}^{E_1}u_{1,\nu}(a)A_{a,\xi},
+ \qquad
+ B^{(\nu)}_\eta=\sum_{b=1}^{E_1}v_{1,\nu}(b)B_{b,\eta}.
+\]
+Recursively evaluate the remaining product on this pair, obtaining
+$H^{(\nu)}$. Add
+$w_{1,\nu}(c)H^{(\nu)}_\zeta$ to the output entry $(c,\zeta)$.
+This is exactly the expansion of the first rank decomposition.
+For no remaining factors, multiply two scalars.
+
+The number of recursive calls at level $j$ is
+$\prod_{i<j}r_i$. Each such call forms or accumulates a constant
+number of arrays with
+$\prod_{i\ge j}E_i$ entries, a constant number of times.
+Because $r_i\ge E_i$,
+\[
+ \left(\prod_{i<j}r_i\right)
+ \left(\prod_{i\ge j}E_i\right)\le R .
+\]
+The bounded local ranks and side lengths therefore give $O(R)$
+operations per level and $O((t+1)R)$ overall.
+
+Process the rank summands sequentially, reusing their temporary arrays.
+At most a constant number of arrays of lengths
+$N,N/E_1,N/(E_1E_2),\ldots$ are live along a recursion branch.
+Their sum is at most $2N$. This proves the workspace bound.
+For a circuit, instead evaluate the summands in parallel and use
+balanced addition trees. Every level contributes only constant
+depth, proving the final assertion.
+\end{proof}
+
+\subsection{Permuting and grouping coordinates}
+
+Grouping equal tensor types permutes whole coordinate blocks of all
+three tables in the same way. It does not permute input \emph{values}
+independently: an entry with word $x$ moves to the entry labelled by
+the permuted word. The inverse permutation is applied to the result.
+Equation \eqref{eq:transform} is preserved by this relabelling.
+
+On a random-access model this costs $O(N\poly(n))$ elementary index
+operations. On a fixed multitape machine, attach the new $O(n)$-bit
+index to each entry and merge-sort the records, using sequential
+scans. The resulting $O(N\poly(n))$ record movements and linear
+record storage suffice. These polynomial factors in $n=\log_d N$
+are absorbed by the exponent slack in our final bounds.
+
+\section{Conditioning on a small boundary}\label{sec:boundary}
+
+We first prove a general transfer statement, and then verify that
+finite-state and spatial kernels meet its hypotheses.
+
+\begin{definition}[A bounded-piece expansion]\label{def:expansion}
+For fixed $d$, let $K_n$ be a rational tensor with three indices in
+$\Sigma^n$. A bounded-piece expansion with $J_n$ branches expresses
+it as
+\begin{equation}\label{eq:expansion}
+ K_n=\sum_{\theta=1}^{J_n}
+        P_\theta^{-1}
+        \left(\boxtimes_{C\in\mathcal C_\theta} T_{C,\theta}\right)
+        P_\theta .
+\end{equation}
+Here $P_\theta$ denotes the same coordinate relabelling in all three
+modes, the pieces partition the $n$ coordinates, every piece has at
+most $b$ coordinates, and its tensor belongs to a fixed finite palette.
+The branch data and permutations can be generated in polynomial time
+in $n$ per branch. Scalar prefactors may be included in a fixed
+bounded piece.
+\end{definition}
+
+The notation involving $P_\theta$ in \eqref{eq:expansion} is a
+shorthand for coordinate relabelling of three-tensors, rather than
+ordinary matrix conjugation.
+
+\begin{theorem}[Boundary transfer]\label{th:transfer}
+Under Definition~\ref{def:expansion}, for every fixed $a>\arankexp$
+the bilinear transform associated with $K_n$ has arithmetic cost
+\[
+                 O\bigl(J_nN^a\poly(n)\bigr)
+\]
+and workspace $O(N)$ field elements. If
+$J_n\le C d^{\xi n}$, then for every fixed $\delta>0$ its cost is
+$O(N^{a+\xi+\delta})$. If $\log J_n=O(n)$, its arithmetic circuits
+have depth $O(n)$.
+\end{theorem}
+
+\begin{proof}
+Enumerate the branches. In one branch, group identical bounded-piece
+tensors, permute the arrays, apply Lemma~\ref{lem:palette}, and undo
+the permutation. Add the resulting table to an accumulator and reuse
+the workspace. The number of palette types, including all possible
+piece sizes, is constant. The cost follows from
+$N=d^n$ and $n^c=O_\delta(N^\delta)$ for every fixed $c,\delta>0$.
+For circuits, parallelize the branches and sum their outputs in
+balanced trees of depth $O(\log J_n)$.
+\end{proof}
+
+\panel{\lab{Why the fixed palette is essential.}\quad
+An asymptotic-rank bound for a varying $N\times N\times N$ tensor
+does not bound its ordinary rank by $N^\gam$.
+We apply the bound only to fixed, bounded tensors that recur many
+times. Grouping their powers is what turns the imported asymptotic
+statement into an actual algorithm.}
+
+\section{Proof for finite-state kernels}\label{sec:automata}
+
+\subsection{The block identity}
+
+Fix a positive integer block length $b$ and partition the positions
+into consecutive blocks $I_1,\ldots,I_m$, each of size at most $b$,
+with all but the last of size $b$. For block $I_j$ and states $p,r$,
+define its three-tensor
+\begin{equation}\label{eq:blocktensor}
+ H^{(j)}_{p,r}(u,v,w)=
+ \left(\prod_{i\in I_j}^{\longrightarrow}
+                M_{u_i,v_i,w_i}\right)_{p,r}.
+\end{equation}
+Matrix multiplication gives the exact identity
+\begin{equation}\label{eq:blockidentity}
+ K_n(x,y,z)=
+ \sum_{s_0,\ldots,s_m\in Q}
+   \lambda_{s_0}\rho_{s_m}
+   \prod_{j=1}^m
+       H^{(j)}_{s_{j-1},s_j}
+       (x|_{I_j},y|_{I_j},z|_{I_j}).
+\end{equation}
+The factors $\lambda_{s_0},\rho_{s_m}$ can be absorbed into the first
+and last block. There are at most $q^{m+1}$ branches. For fixed $b$
+and a fixed automaton, the number of possible block tensors is
+finite, including the shorter final block and endpoint factors.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,
+ block/.style={draw=teal,fill=pale,rounded corners=2pt,
+ minimum width=2.8cm,minimum height=1.0cm,align=center},
+ state/.style={circle,draw=blue,fill=white,inner sep=3pt},
+ >=Latex]
+\node[block] (a) at (0,0) {first block\\$H_{s_0,s_1}$};
+\node[state] (s1) at (2.1,0) {$s_1$};
+\node[block] (b) at (4.2,0) {middle block\\$H_{s_1,s_2}$};
+\node[state] (s2) at (6.3,0) {$s_2$};
+\node[block] (c) at (8.4,0) {last block\\$H_{s_2,s_3}$};
+\draw[->,teal,thick] (a)--(s1);
+\draw[->,teal,thick] (s1)--(b);
+\draw[->,teal,thick] (b)--(s2);
+\draw[->,teal,thick] (s2)--(c);
+\node[align=center,text width=11.6cm] at (4.2,-1.35)
+ {Fix the boundary states. The three blocks become independent
+ tensor factors. Sum their transforms over the boundary choices.};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Exponent accounting}
+
+Let $\varepsilon>0$. Choose $a$ with
+$\arankexp<a<\gam+\varepsilon/3$, and then choose the fixed block length
+so that
+\begin{equation}\label{eq:chooseb}
+                        \frac{\log_d q}{b}<\frac{\varepsilon}{3}.
+\end{equation}
+For $q=1$, any positive block length works. Because $m=\ceil{n/b}$,
+\[
+       q^{m+1}\le q^2N^{(\log_d q)/b}.
+\]
+Theorem~\ref{th:transfer} supplies the desired arithmetic bound after
+absorbing its polynomial factor in the remaining exponent slack.
+Its depth bound is $O(n)=O(\log N)$.
+The exact bit and space assertions are proved in
+Section~\ref{sec:bits}. This proves Theorem~\ref{th:finite}.
+
+\subsection{A varying control word from a fixed palette}
+
+Let $\Gamma$ be a fixed finite set of transition systems, with matrices
+$M^\tau_{a,b,c}$ for $\tau\in\Gamma$. Given a control word
+$\tau_1\cdots\tau_n$, replace the $i$th matrix in
+\eqref{eq:automaton} by $M^{\tau_i}_{x_i,y_i,z_i}$.
+For a full block there are at most $q^2|\Gamma|^b$ endpoint-and-word
+types. This is still a constant independent of $n$.
+
+\begin{corollary}[Scheduled local rules]\label{cor:schedule}
+Theorem~\ref{th:finite} remains valid when a supplied control word
+selects the local rule at each position from a fixed finite palette.
+The constants are uniform over all control words.
+\end{corollary}
+
+\begin{proof}
+The block identity is unchanged. Enlarge the finite tensor palette
+to include each length-at-most-$b$ control word and each pair of
+boundary states, and use the same proof.
+\end{proof}
+
+\subsection{What a weighted automaton counts}
+
+Expanding the matrix product in \eqref{eq:automaton} sums the weights
+of all accepting runs. If a nondeterministic machine has two accepting
+runs on the same triple, both contribute. This is intentional.
+For an indicator of membership in a regular language of synchronized
+triples, use a deterministic finite automaton with $0$--$1$ weights.
+A fixed NFA may first be determinized, at a change in the constant
+state count. Arbitrary asynchronous transitions or epsilon moves are
+not part of the stated model.
+
+\section{Spatially coupled kernels}\label{sec:graphs}
+
+The proof does not depend on a line. What matters is the ability to
+expose few boundary labels while leaving bounded local pieces.
+
+\subsection{The graph model}
+
+Fix $d,q,\Delta$ and a finite palette $\mathcal W$ of rational local
+tensors. A palette tensor of degree $r\le\Delta$ has entries
+\[
+             W(a,b,c;\sigma_1,\ldots,\sigma_r),
+             \quad a,b,c\in\Sigma,\quad \sigma_i\in[q].
+\]
+An instance consists of a graph $G=(V,E)$ of maximum degree at most
+$\Delta$, a vertex ordering, an ordering of the incident ports, and a
+compatible palette label $\tau(v)$ at each vertex. Put $n=|V|$ and
+$N=d^n$. Define
+\begin{equation}\label{eq:graphkernel}
+ K_G(x,y,z)=
+  \sum_{\sigma:E\to[q]}
+       \prod_{v\in V}
+         W_{\tau(v)}(x_v,y_v,z_v;\sigma|_{\delta(v)}).
+\end{equation}
+The output is again $\sum_{x,y}A_xB_yK_G(x,y,z)$ for every $z$.
+The variables on the edges are internal labels. The three words
+$x,y,z$ are external indices, and their arbitrary numerical tables
+are not contracted away locally.
+
+\begin{definition}[Effective bounded-piece edge decompositions]\label{def:hyperfinite}
+A graph family has the required decomposition property if, for every
+fixed $\eta>0$, a polynomial-time algorithm finds $F\subseteq E$ with
+$|F|\le\eta n$ such that every connected component of $G-F$ has at most
+$b(\eta)$ vertices. The number $b(\eta)$ is independent of $n$.
+The running-time polynomial may depend on $\eta$.
+\end{definition}
+
+This is the usual bounded-degree hyperfiniteness property with an
+effective decomposition. One may alternatively supply the cut and
+component partition as part of the structural input. In either
+case, we retain every vertex, including isolated ones.
+
+\begin{theorem}[Local spatial transforms]\label{th:graph}
+For each fixed rational local palette on a bounded-degree graph
+family satisfying Definition~\ref{def:hyperfinite}, and every fixed
+$\varepsilon>0$, the complete transform has the time, space, and
+arithmetic-circuit bounds of Theorem~\ref{th:finite}.
+The constants are uniform over all graphs, port orderings, and palette
+labellings in the family.
+\end{theorem}
+
+\begin{proof}
+Choose $\eta$ so that $\eta\log_d q<\varepsilon/3$, taking any
+positive $\eta$ when $q=1$. Cut the $r\le\eta n$ edges in $F$.
+For each assignment $\theta:F\to[q]$, every component $C$ of $G-F$
+has a conditional tensor $T_{C,\theta}$, obtained by summing its
+internal edge labels while fixing the labels of its cut ports.
+Distributivity gives
+\begin{equation}\label{eq:graphcondition}
+                 K_G=
+                 \sum_{\theta:F\to[q]}
+                      \boxtimes_{C\in\operatorname{cc}(G-F)}
+                                  T_{C,\theta},
+\end{equation}
+up to the common coordinate permutation placing components
+consecutively.
+
+There are $q^r\le N^{\eta\log_d q}$ branches.
+For fixed $b=b(\eta)$, only finitely many conditional component
+tensors can occur. Indeed, a component has at most $b$ vertices,
+bounded degree, local labels from a finite list, ordered ports, and
+cut-port labels from $[q]$. Its three side lengths are $d^{|C|}$.
+No graph-isomorphism subroutine is needed: an ordered description
+already selects a member of a finite list.
+
+Choose $a$ with $\arankexp<a<\gam+\varepsilon/3$, apply the
+finite-palette lemma to each branch, and absorb polynomial factors
+in the remaining slack. Section~\ref{sec:bits} supplies exact
+integer accounting. A polynomial-time decomposition in $n$ is
+also absorbed because the arrays have exponential length $N=d^n$.
+\end{proof}
+
+\begin{proposition}[An explicit cut tradeoff]\label{prop:cuttradeoff}
+If a supplied cut has $r$ edges and leaves pieces of size at most a
+fixed $b$, the arithmetic bound before choosing a graph family is
+\[
+             O_{b,\delta,\mathcal W}
+                \bigl(q^rN^{\arankexp+\delta}\poly(n)\bigr)
+                \qquad(\delta>0).
+\]
+The corresponding exact bit bound has an additional
+$\MM(B+n)$ factor and uses $O_{b,\delta,\mathcal W}(N(B+n))$ space.
+\end{proposition}
+
+The proposition explicitly displays the price of the interaction
+between pieces. A small \emph{treewidth} is not required. In
+particular, square grids may have growing treewidth and still meet
+Theorem~\ref{th:graph}.
+
+\subsection{Grids of every fixed dimension}
+
+Consider a finite subgraph of the integer lattice $\Z^t$, where $t$
+is fixed, with lattice coordinates supplied. In each coordinate
+direction choose an offset modulo a positive integer $h$ and delete
+the edges crossing the corresponding periodic coordinate planes.
+Among the $h$ offsets, one deletes at most a $1/h$ fraction of the
+edges in that direction. There are at most $n$ edges per direction.
+Choose the best offset separately in each direction. At most
+$tn/h$ edges are deleted, and every remaining component lies in an
+$h\times\cdots\times h$ box containing at most $h^t$ lattice points.
+
+\begin{corollary}[Grid kernels]\label{cor:grid}
+Every fixed finite rational local palette on subgraphs of each
+fixed-dimensional grid admits the bounds of Theorem~\ref{th:graph}.
+One may take $h=\ceil{t/\eta}$ and $b(\eta)=h^t$.
+\end{corollary}
+
+The coordinate input is assumed to have polynomial length in $n$;
+otherwise its reading cost is included separately.
+Selecting the offsets and finding components are polynomial-time
+operations. Missing vertices and irregular boundaries cause no problem.
+
+\subsection{A separator criterion}
+
+\begin{proposition}[From separators to small edge cuts]\label{prop:separator}
+Suppose a hereditary bounded-degree graph family has a polynomial-time
+separator procedure that, on an $m$-vertex graph, removes at most
+$c m^{1-\zeta}$ vertices and leaves components of size at most
+$\theta m$, where $c>0$, $0<\zeta\le1$, and $0<\theta<1$ are fixed.
+For every integer $b\ge1$, it admits a cut leaving components of
+size at most $b$ and deleting at most
+\[
+              \frac{\Delta c}{1-\theta^\zeta}
+                       \frac{n}{b^\zeta}
+\]
+edges.
+\end{proposition}
+
+\begin{proof}
+Recursively separate every piece larger than $b$. Keep every removed
+separator vertex as a singleton and delete its incident edges.
+At a recursion node of size $m$, charge $c m^{-\zeta}$ to each of its
+vertices. This pays for the separator bound. Along the recursion
+path of a vertex that remains present, the piece sizes shrink by
+a factor at most $\theta$ at every step. Its total charge is at
+most $c b^{-\zeta}/(1-\theta^\zeta)$, by a geometric sum
+read from the smallest separated piece upward.
+Thus at most $c n b^{-\zeta}/(1-\theta^\zeta)$ vertices become
+separator singletons. Deleting their incident edges costs at most
+$\Delta$ times this number.
+\end{proof}
+
+For planar graphs, Lipton--Tarjan \cite{LiptonTarjan1979} provide
+$c=2\sqrt2$, $\zeta=1/2$, and $\theta=2/3$, with a linear-time
+separator procedure. The constant
+$2\sqrt2/(1-\sqrt{2/3})$ is smaller than $16$.
+
+\begin{corollary}[Bounded-degree planar kernels]\label{cor:planar}
+For maximum degree $\Delta$, planar graph kernels satisfy
+Theorem~\ref{th:graph}. A valid component cap is
+\[
+                   b(\eta)=
+                   \max\left(1,\ceil{(16\Delta/\eta)^2}\right).
+\]
+\end{corollary}
+
+The separator singletons still carry their physical letters and
+their local tensors. Deleting them from the physical domain instead
+would change $N$ and the transform; the construction does not do that.
+Trees of bounded degree satisfy the same criterion using centroid
+separators, with $\zeta=1$.
+
+\section{Exact coefficients and linear bit space}\label{sec:bits}
+
+The arithmetic theorem alone does not control bit complexity.
+We give the accounting explicitly, including the rational rank
+certificates.
+
+\subsection{A bound on the actual answers}
+
+Choose one positive integer $L$ clearing the denominators of all
+fixed local weights. Replace every local weight by its product with
+$L$. For a graph kernel, this multiplies the kernel by $L^n$.
+For a finite-state kernel, also clear $\lambda$ and $\rho$; the
+common multiplier can be taken to be $L^{n+2}$.
+The scaled kernel is integral.
+
+Let $W\ge1$ bound the absolute values of the scaled local weights.
+In the graph case, the numerator of one output is a sum of at most
+$d^{2n}q^{|E|}$ terms, each of magnitude at most $2^{2B}W^n$.
+Since $|E|\le\Delta n/2$,
+\begin{equation}\label{eq:answerbound}
+       \abs{H_z}\le
+       2^{2B}\bigl(d^2q^{\Delta/2}W\bigr)^n.
+\end{equation}
+For a finite-state machine, the analogous bound uses at most
+$q^{n+1}$ runs and $n+2$ weight factors. Consequently, in either
+case there is a fixed $c_0$ such that
+\begin{equation}\label{eq:precision}
+                       \abs{H_z}<2^{2B+c_0(n+1)}
+                       \quad\text{for every }z.
+\end{equation}
+Each exact numerator has $O(B+n)$ bits. The common denominator
+has $O(n)$ bits and is reported once.
+
+\subsection{Clearing the rank-certificate denominators}
+
+The conditional bounded tensors of the scaled kernel are integral,
+although their good rank decompositions may use rational factors.
+For each macroblock certificate choose an integer $D_j\ge1$ such that
+\begin{equation}\label{eq:cleareddecomp}
+       D_jS^{(j)}
+       =\sum_{\nu=1}^{r_j}
+           \widehat u_{j,\nu}\otimes
+           \widehat v_{j,\nu}\otimes
+           \widehat w_{j,\nu}
+\end{equation}
+with integral vectors. For example, clearing each of the three
+factor matrices by a common denominator $D$ permits $D_j=D^3$.
+The finite list of certificates makes every such integer a constant.
+
+Run Lemma~\ref{lem:recursive} on the integral factors. For a whole
+boundary branch it returns
+\[
+                         \left(\prod_jD_j\right)H^{(\theta)}
+\]
+instead of $H^{(\theta)}$. Divide every completed entry by the known
+product $\prod_jD_j$ before adding that branch to the global
+accumulator. These divisions are exact: the original conditional
+kernel and the input arrays are integral. The denominator product
+has $O(n)$ bits.
+
+At each recursive level, an input linear form combines a bounded
+number of values with bounded fixed integer coefficients. Its bit
+length increases by at most a constant per level. The leaf products
+therefore have $2B+O(n)$ bits. Output accumulation adds at most another
+$O(n)$ bits because the number of expanded terms and all constant
+multipliers grow at most exponentially in $n$.
+All intermediate integers have $O(B+n)$ bits.
+
+\begin{lemma}[Bit-cost lifting]\label{lem:bitlift}
+For fixed slack, a fixed finite palette, and $J_n\le2^{O(n)}$,
+the recursive evaluator
+and boundary summation use
+\[
+             O\bigl(J_nN^a\poly(n)\MM(B+n)\bigr)
+\]
+bit operations and $O(N(B+n))$ working bits.
+\end{lemma}
+
+\begin{proof}
+Charge $O(\MM(B+n))$ to each bounded-precision multiplication or exact
+division. Additions and products by fixed integers cost no more.
+Lemma~\ref{lem:recursive} bounds the number of live scalar entries
+by $O(N)$, including serial reuse of the boundary branches.
+Equation \eqref{eq:precision} and the preceding intermediate-value
+argument bound their bit lengths by $O(B+n)$.
+Coordinate permutations, counters, and frame bookkeeping contribute
+only polynomial factors in $n$.
+\end{proof}
+
+\subsection{Fixed tapes and data movement}
+
+The recursion does not require random access to an array of
+$R=N^{a+o(1)}$ transformed values. At a recursive call, the slices
+of each input can be streamed to form a child array. After returning,
+the child output is streamed into the parent's output slices.
+A fixed number of tapes stores the current buffers and a serialized
+stack of parent frames. Moving across a saved frame costs its length,
+which is already charged to that node's scans.
+
+Index-based permutations can be performed by sequential merge
+sorting of $O(n)$-bit addresses attached to the records. At fixed
+precision $P=O(B+n)$, this takes $NP\poly(n)$ steps and $O(NP)$
+cells. Thus the explicit bit bounds also apply on a fixed multitape
+model after the stated polynomial factors in $n$ are absorbed.
+No factor polynomial in the numerical values of input entries is
+hidden in this simulation.
+
+\subsection{The precision regimes}
+
+When $B=O(\log N)$, multiplication and indexing contribute only
+polylogarithmic factors, so the total remains
+$N^{\gam+\varepsilon}$ after adjusting the slack.
+For large $B$, the dependence is nearly linear in $B$:
+the table-length exponent is unchanged.
+The workspace is proportional to the table length times a
+worst-case output coefficient length.
+
+These are theoretical bounds. The tensor-rank compiler can have
+enormous constants even for a small machine. In particular, a
+comparison of exponents does not establish a practical crossover
+against a specialized convolution implementation.
+
+\section{One machine with an \texorpdfstring{$o(1)$}{o(1)} exponent}\label{sec:onemachine}
+
+The preceding theorems give a uniform machine for each fixed positive
+slack. It is possible to remove that choice from the user interface
+for finite-state kernels. A precision issue must first be resolved:
+as certificates improve, their denominators and scalar constants
+need not stay bounded.
+
+\begin{theorem}[A single finite-state algorithm]\label{th:onemachine}
+For each fixed rational finite-state kernel, there is one
+deterministic algorithm whose worst-case time on signed $B$-bit
+integer input arrays is
+\begin{equation}\label{eq:onemachine}
+             N^{\gam+o(1)}\MM(B+\log N)
+\end{equation}
+and whose working space is $O(N(B+\log N))$ bits.
+The $o(1)$ tends to zero with $N$, uniformly over $B\ge1$.
+The assertion also holds for a fixed finite palette of transitions
+with an input control word.
+\end{theorem}
+
+The theorem is effective but gives no useful rate of convergence
+for the $o(1)$. It is a uniform asymptotic result, not a practical
+procedure for discovering high-quality rank certificates.
+
+\subsection{Evaluation modulo a prime power}
+
+Scale the original fixed kernel to an integral kernel as in
+Section~\ref{sec:bits}. Its answer bound
+\eqref{eq:precision} depends only on that original kernel, not on
+the selected rank certificates.
+
+For a finite set of rational certificates, find a prime $p$ not
+dividing any of their coefficient denominators. This is a finite
+computable task. Rational identities with these denominators remain
+valid in $\Z/p^e\Z$, because all the denominators are units.
+Hence the recursive evaluator can work modulo $p^e$, without
+clearing denominator products or storing large rational numerators.
+
+Put $F=2B+c_0(n+1)+2$. Choose a modulus of the form
+\[
+                         Q_0=p^{2^t}
+\]
+with $\log_2 Q_0>F$, taking the least possible $t\ge0$.
+If $\log_2p\le n+1$, then $\log_2Q_0=O(B+n)$.
+The residue of an answer determines its unique signed integer
+representative in $(-Q_0/2,Q_0/2)$ by \eqref{eq:precision}.
+
+All modular constants can be prepared within the stated
+multiplication cost. Build the modulus chain by repeated squaring.
+For a denominator $D$ and an inverse $u$ modulo a lower modulus,
+the update
+\[
+                         u\leftarrow u(2-Du)
+\]
+gives the inverse modulo its square. Reduce $D$ down the nested
+modulus chain first, from the largest modulus to the smallest.
+Every multiplication, reduction, and inverse lift is then performed
+at the corresponding geometric precision. The sum of costs is
+$O(\MM(B+n))$ per constant once its finite description is accounted
+for. This uses a regular multiplication bound, with the usual
+geometric-sum property. The bound in Input~\ref{in:mult} can be
+replaced by such a majorant without changing its logarithmic exponent.
+
+When the compiler is selected adaptively below, a coefficient can
+have up to $n^3$ description bits. Reduce longer constants in
+chunks before the geometric lifting. Under that cap and
+$\log_2p\le n+1$, all initial reductions, inverses modulo $p$,
+and lifts take $(n+1)^{O(1)}\MM(B+n)$ time in total, with an
+absolute polynomial degree. This bound is uniform over $B\ge1$;
+it does not assume that every compiled integer already fits in
+the working modulus.
+
+\subsection{A certified sequence of candidate algorithms}
+
+For each positive integer $j$, search for a complete finite-state
+compiler with the following certified properties:
+
+\begin{enumerate}
+\item Its block length $b_j$ satisfies
+$q^{4j}\le d^{b_j}$, so the boundary exponent is at most $1/(4j)$.
+\item Every fixed block tensor has a verified exact power
+decomposition with rank exponent at most $\gam+1/(4j)$.
+\item All residual tensors, coordinate permutations, rational
+coefficients, and a prime avoiding the denominators are explicitly
+recorded.
+\end{enumerate}
+
+Each search terminates by Input~\ref{in:rank}.
+Integral comparisons of powers certify all exponent inequalities;
+no numerical estimate of $\arankexp$ is needed.
+The formulas in Lemma~\ref{lem:recursive} give a computable integer
+$K_j$ bounding the finite local-operation and leftover-tensor
+overheads. More precisely, candidate $j$ has at most
+\[
+                 K_j\,(n+1)^c\,N^{\gam+1/(2j)}
+\]
+modular scalar operations for an absolute integer $c$ independent
+of $j$. The explicit grouping, indexing, sequential sorting, and
+recursive loops have fixed nesting depth; all finite local table
+sizes are charged to $K_j$. Such a $K_j$ can be obtained directly
+from the maximum local side and rank and the product of the
+residual ranks. It is an explicit finite bound, not an unknown
+constant in an asymptotic statement.
+
+\subsection{Slow selection and the space bound}
+
+On a length-$n$ instance, run one fixed universal dovetailer for
+$n^3$ steps, retaining completed candidate compilers. Among them,
+select the largest $j$ for which:
+
+\begin{itemize}
+\item the certificate description and all precompiled integer
+constants occupy at most $n^3$ bits;
+\item every macroblock side and local rank is at most $n$;
+\item the prime has at most $n+1$ bits; and
+\item the certified overhead satisfies $K_j\le2^{\sqrt n}$.
+\end{itemize}
+
+If there is no candidate, use direct evaluation with serial
+accumulation. For every fixed $j$, all its finite requirements
+eventually hold and its compiler eventually completes in the
+dovetailed prefix. Thus the chosen index $j(n)$ tends to infinity.
+For all sufficiently large $n$, modular evaluation takes
+\[
+          2^{\sqrt n}\poly(n)
+          N^{\gam+1/(2j(n))}\MM(B+n)
+          =N^{\gam+o(1)}\MM(B+n).
+\]
+The polynomial factors here have absolute degrees independent of
+the selected candidate. The polynomial amount of compiler data and
+the preparation of modular constants are absorbed in this bound.
+
+Every scalar stored during evaluation is a residue of
+$O(B+n)$ bits, independently of $j(n)$.
+The serial evaluator has an absolute constant number of live arrays
+along a geometrically shrinking recursion stack. The unprepared
+certificate tables and bookkeeping occupy only polynomially many
+bits in $n$. Their prepared modular constants occupy at most
+$\poly(n)(B+n)$ bits. Both quantities are eventually bounded by
+$O(N(B+n))$.
+The finite exceptional range in which direct evaluation is used
+can be accommodated in the same asymptotic space bound.
+This proves Theorem~\ref{th:onemachine}.
+
+The argument concerns an effective sequence of certified algorithms
+and its evaluation. It does not change the imported tensor-rank
+theorem or make the rank search efficient.
+
+\section{Why the universal exponent is exact}\label{sec:lower}
+
+\subsection{The arithmetic-circuit parameter}
+
+For a fixed finite-state kernel $K$, let $\omega(K)$ be the infimum
+of real $\beta$ such that, for every $\varepsilon>0$, its length-$n$
+maps have rational division-free arithmetic circuits of size
+$O_{K,\varepsilon}(N^{\beta+\varepsilon})$.
+Define
+\[
+       \beta_{\mathrm{fs}}=\sup_K\omega(K),
+       \qquad
+       \beta_{\mathrm{fs},2}=
+         \sup_{\substack{K:\ \Sigma=\bits}}\omega(K).
+\]
+The supremum is over fixed machines; the machine does not grow with
+the input length. No uniformity restriction is needed for the lower
+bound. The upper construction is uniform for every fixed slack.
+
+\begin{lemma}[Circuit size bounds bilinear rank]\label{lem:bilinearize}
+If a rational circuit with $s$ multiplication gates computes a
+bilinear map, its coefficient three-tensor has rank at most $2s$.
+In particular, its total circuit size is at least half that rank.
+\end{lemma}
+
+\begin{proof}
+Separate the variables into the two input sets $A$ and $B$.
+At every gate, retain only its bihomogeneous components of degrees
+$(0,0),(1,0),(0,1),(1,1)$.
+At a multiplication gate $fg$, the $(1,1)$ component is
+\[
+        f_{00}g_{11}+f_{11}g_{00}
+                     +f_{10}g_{01}+f_{01}g_{10}.
+\]
+The first two terms are scalar multiples of earlier bilinear
+components. The last two are new products of a linear form in $A$
+and a linear form in $B$. Across all multiplication gates, at most
+$2s$ such products arise. Every output is a linear combination of
+them. The coefficient vector of each product across the outputs
+provides the third factor of a rank-one tensor.
+\end{proof}
+
+\begin{theorem}[Exact class exponent]\label{th:exponent}
+\[
+                         \beta_{\mathrm{fs},2}
+                         =\beta_{\mathrm{fs}}
+                         =\arankexp .
+\]
+\end{theorem}
+
+\begin{proof}
+The upper proof used no special feature of the numerical constant
+$\gam$. For any rational $a>\arankexp$ and arbitrarily small boundary
+exponent, the same construction works. Therefore
+$\beta_{\mathrm{fs}}\le\arankexp$.
+
+For the reverse inequality with a variable alphabet, let
+$T\in(\Q^d)^{\otimes3}$. A one-state weighted automaton with
+$M_{a,b,c}=T_{a,b,c}$ and $\lambda=\rho=1$ realizes
+$K_n=T^{\boxtimes n}$.
+Lemma~\ref{lem:bilinearize} implies that its circuit exponent is
+at least $\log_d\ark(T)$. Taking suprema proves
+$\beta_{\mathrm{fs}}\ge\arankexp$.
+
+To keep the word alphabet binary, fix any $\beta<\arankexp$.
+Choose $d$ and a rational tensor $T$ with
+$\log_d\ark(T)>\beta$. Choose a sufficiently large fixed positive
+integer $k$ so that, with
+$\ell=\ceil{k\log_2d}$,
+\begin{equation}\label{eq:binaryloss}
+                  \frac{k\log_2\ark(T)}{\ell}>\beta.
+\end{equation}
+Pad $T^{\boxtimes k}$ with zero rows in each mode to side $2^\ell$,
+obtaining a fixed rational tensor $S$.
+
+Construct a binary weighted machine that reads blocks of $\ell$
+triples. Its states record the partial triple block. Upon reading
+the last triple of a block, it multiplies the run weight by the
+corresponding entry of $S$ and returns to the empty-prefix state.
+The initial and only accepting state is that state.
+This machine is finite and fixed, even though its state set may be
+large. At lengths $n=\ell m$, its kernel is $S^{\boxtimes m}$.
+At lengths not divisible by $\ell$, it accepts no completed run.
+
+Projection onto the unpadded indices gives
+$T^{\boxtimes km}$ from $S^{\boxtimes m}$; hence
+\[
+       \rk(S^{\boxtimes m})
+          \ge\rk(T^{\boxtimes km})
+          \ge\ark(T)^{km}.
+\]
+Since $N=2^{\ell m}$, Lemma~\ref{lem:bilinearize} and
+\eqref{eq:binaryloss} force circuit size at least
+$\tfrac12N^{\beta'}$ on these lengths for some $\beta'>\beta$.
+Thus $\beta_{\mathrm{fs},2}\ge\beta$.
+Letting $\beta$ increase to $\arankexp$ completes the proof.
+\end{proof}
+
+\begin{corollary}[An obstruction to a universal near-linear arithmetic bound]
+\label{cor:lowernumeric}
+For every $\beta<2/\sqrt3$, some fixed binary finite-state kernel
+requires arithmetic circuits of size $\Omega(N^\beta)$ for
+infinitely many table lengths.
+\end{corollary}
+
+The assertion is about the worst kernel in the class. Many individual
+kernels, including ordinary polynomial convolution, have better
+algorithms. The lower bound does not say that every finite-state
+transform is hard, and it does not apply to general bit algorithms.
+
+\subsection{The lower transfer can use nonnegative weights}
+
+Negative transition weights are not essential to the class exponent.
+Here nonnegative weights still allow weighted path counts, not just
+Boolean acceptance.
+
+\begin{proposition}[Nonnegative finite-state kernels]\label{prop:nonnegative}
+The supremum in Theorem~\ref{th:exponent} is unchanged if the binary
+machines are required to have nonnegative integer transition
+weights and $0$--$1$ initial and final vectors.
+\end{proposition}
+
+\begin{proof}
+In the binary construction, scale the fixed block tensor by a
+positive integer so that all its entries are integral. Nonzero
+scalar scaling does not change rank. Replace each machine state
+by two copies, recording the parity of negative transition weights.
+An original weight $w$ becomes a transition of weight $\abs w$,
+preserving parity for $w\ge0$ and reversing parity for $w<0$.
+All these weights are nonnegative integers.
+
+Add one accepting sink with no outgoing transitions.
+From the original accepting state of sign parity $t\in\bits$,
+allow a transition to the sink on the triple $(0,0,t)$ with
+weight $1$. Keep the ordinary transitions as well.
+Because the sink has no outgoing transitions, an accepting run
+of length $n+1$ enters it on the final symbol.
+Restrict the two input tables to words ending in $0$, and subtract
+the output slice ending in $1$ from the slice ending in $0$.
+This recovers the signed transform of length $n$.
+The extra binary coordinate changes the table length by a factor
+of two, which does not change the exponent.
+\end{proof}
+
+This proposition gives an exponent statement about fixed nonnegative
+weighted machines. We do not assert the same lower characterization
+for every narrower subclass, such as deterministic $0$--$1$
+recognizers with a bounded number of states.
+
+\section{Concrete applications and examples}\label{sec:examples}
+
+\subsection{Convolution subject to a regular constraint}
+
+Fix an operation $h:\Sigma\times\Sigma\to\Sigma$ and a regular language
+$\mathcal L\subseteq(\Sigma^3)^*$ of synchronized triples. Define
+\[
+ C_z=\sum_{\substack{x,y\in\Sigma^n\\h(x_i,y_i)=z_i\ \forall i\\
+                         (x,y,z)\in\mathcal L}} A_xB_y.
+\]
+A deterministic automaton for $\mathcal L$, with transitions suppressed
+when $h(a,b)\ne c$, supplies the kernel. Theorem~\ref{th:finite}
+and Theorem~\ref{th:onemachine} apply. One may also multiply a transition
+by a fixed rational local weight.
+
+The language can constrain a bounded-memory feature of the whole
+coordinate sequence. It need not be a product of one-coordinate
+conditions. Examples include forbidding selected patterns in the
+pairing history, accepting only specified transitions between local
+types, or recording a bounded automaton state used by a dynamic-programming
+join. This statement makes no claim that a specialized instance lacks
+a better algorithm.
+
+\subsection{Addition with a constraint on carries}
+
+Read binary digits from least significant to most significant.
+Let the state $s\in\bits$ be the incoming carry. Define
+\begin{equation}\label{eq:carry}
+        M_{a,b,c}(s,t)=
+        \begin{cases}
+          1,&a+b+s=c+2t\ \text{and }(s,t)\ne(1,1),\\
+          0,&\text{otherwise}.
+        \end{cases}
+\end{equation}
+Take $\lambda=(1,0)^{\mathsf T}$ and $\rho=(1,1)^{\mathsf T}$.
+The kernel is one exactly when $z=x+y\bmod2^n$ and no two
+consecutive outgoing carries are both one. Each triple has at most
+one run. Thus
+\[
+ C_z=
+ \sum_{\substack{x+y\equiv z\pmod{2^n}\\
+                 \text{no adjacent carries}}} A_xB_y.
+\]
+Final overflow is allowed. Changing $\rho$ to $(1,0)^{\mathsf T}$
+forbids it. The carry restriction couples adjacent positions.
+
+For $n=3$, the supplied evaluator uses the following data.
+The word order is lexicographic in the tuples read by the machine:
+the leftmost displayed bit is the \emph{low arithmetic bit}.
+
+\begin{center}
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+Word & Integer represented & $A$ & $B$ & Output $C$\\
+\midrule
+$000$ & $0$ & $2$ & $-1$ & $-4$\\
+$001$ & $4$ & $-1$ & $2$ & $5$\\
+$010$ & $2$ & $3$ & $0$ & $-16$\\
+$011$ & $6$ & $0$ & $3$ & $20$\\
+$100$ & $1$ & $-2$ & $1$ & $14$\\
+$101$ & $5$ & $4$ & $-2$ & $2$\\
+$110$ & $3$ & $1$ & $5$ & $17$\\
+$111$ & $7$ & $-3$ & $1$ & $-10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact checker compares direct matrix-product evaluation against
+a two-position block followed by a one-position block. Its bounded
+block certificates use the elementary slice decomposition when no
+better certificate is supplied. The example demonstrates the
+identity and signed arithmetic; it is not a benchmark for the
+asymptotic theorem.
+
+\subsection{Nearest-neighbor constrained joins}\label{sec:neighbor}
+
+The spatial theorem has a formulation without any hidden-state
+terminology. Put $s_v=(x_v,y_v,z_v)\in\Sigma^3$.
+Choose vertex functions $\phi_v:\Sigma^3\to\Q$ and edge functions
+$\psi_{uv}:\Sigma^3\times\Sigma^3\to\Q$ from fixed finite palettes.
+Compute all entries of
+\begin{equation}\label{eq:neighbors}
+ C_z=\sum_{x,y}A_xB_y
+              \prod_{v\in V}\phi_v(s_v)
+              \prod_{uv\in E}\psi_{uv}(s_u,s_v).
+\end{equation}
+The $\phi$ and $\psi$ factors may be $0$--$1$ compatibility tests,
+signed weights, or fixed rational interaction weights.
+
+\begin{corollary}[Constrained joins on graphs]\label{cor:neighbors}
+For every fixed finite pair of palettes in \eqref{eq:neighbors},
+bounded-degree graph families satisfying
+Definition~\ref{def:hyperfinite} admit the complete transform in
+$O(N^{\gam+\varepsilon}\MM(B+\log N))$ bit time and
+$O(N(B+\log N))$ space for every fixed $\varepsilon>0$.
+\end{corollary}
+
+\begin{proof}
+Orient each edge by the supplied vertex order. Give it an internal
+label consisting of a pair of triples, one for each endpoint.
+There are $q=d^6$ labels. A vertex tensor checks that every incident
+label's own-end triple equals its physical triple $s_v$.
+It multiplies by $\phi_v(s_v)$ and, for each edge assigned to that
+endpoint, by the relevant $\psi$ value.
+
+For fixed $(x,y,z)$ there is exactly one consistent internal-label
+assignment. Hence the internal sum is precisely the coefficient in
+\eqref{eq:neighbors}. Bounded degree, the fixed alphabets, and the
+finite palettes imply finitely many vertex tensor types, including
+the finite choices of orientation flags and incident edge labels.
+Apply Theorem~\ref{th:graph}.
+\end{proof}
+
+For example, the vertex test may enforce
+$z_v=h(x_v,y_v)$, while the edge test forbids selected neighboring
+pairing patterns. The tables $A$ and $B$ may encode arbitrary global
+statistics or counts; they need not factor over vertices. That
+last point is what makes \eqref{eq:neighbors} an all-table bilinear
+computation rather than just the contraction of a small local model.
+
+\subsection{A transparent certificate example}
+
+For the two-dimensional local map
+\[
+              (a_0,a_1),(b_0,b_1)
+                 \longmapsto(a_0b_0,\ a_0b_1+a_1b_0),
+\]
+use the three products
+$p_0=a_0b_0$, $p_1=a_1b_1$, and
+$p_2=(a_0+a_1)(b_0+b_1)$.
+Its output is $(p_0,p_2-p_0-p_1)$.
+This gives three explicit rank-one terms, with output vectors
+$(1,-1),(0,-1),(0,1)$.
+
+The supplied rationally rescaled certificate multiplies factors
+by nonzero rationals whose product is one in each term, leaving the
+tensor unchanged. It introduces denominators divisible by $2,3,5$.
+Evaluation modulo a power of $7$ therefore permits every inverse.
+Three copies of this certificate, on the two input vectors from
+the preceding table, give
+\[
+               (-2,\ 5,\ -3,\ 12,\ 4,\ -13,\ 12,\ -10).
+\]
+Both rational evaluation and centered modular reconstruction return
+this vector. This small certificate exercises precisely the
+denominator and recursive-evaluation interfaces used in the proof.
+
+\section{Reproducible artifacts and proof checks}\label{sec:checks}
+
+The archive contains the LaTeX source, compiled PDF, bibliography,
+source manifest, two independent Python verification packages,
+exact certificate files, and deterministic logs. Python programs
+use only the standard library.
+
+\subsection{Structural verification}
+
+The first package checks \eqref{eq:blockidentity},
+\eqref{eq:graphcondition}, and the binary lower-bound encoding
+using exact \texttt{Fraction} arithmetic. Its recorded run passes
+36,300 exact assertions. This number includes explicitly labelled
+whole-vector and coordinate comparisons.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Y r@{}}
+\toprule
+Structural test category & Exact assertions\\
+\midrule
+All signed $2\times2$ matrices over $\{-1,0,1\}$,
+lengths through five and all ordered block partitions & 2,592\\
+All pairs of binary $2\times2$ matrices, all length-two triple words & 16,384\\
+Position-dependent finite-palette identities & 2,048\\
+Graph edge-conditioning identities & 1,672\\
+Binary tensor-power encodings with padding & 12,416\\
+Rejection at incomplete block lengths & 1,040\\
+Full-transform, state-count, semantic, and mutation checks & 148\\
+\midrule
+Total & 36,300\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The graph cases include paths, cycles, stars, isolated vertices,
+and parallel edges. Mutation tests deliberately omit a boundary
+sum or reverse a block order and verify that a wrong result is
+detected. A nondeterministic two-state example distinguishes
+run counting from Boolean acceptance: the two outputs are
+$(64,64,64,64)$ and $(16,16,16,16)$ on the same all-one inputs.
+
+\subsection{Certificate and evaluator verification}
+
+The second package validates the actual rank identities and
+performs serial recursive evaluation. Its tests include:
+
+\begin{itemize}
+\item three supplied exact certificates, including a rational rescaling;
+\item all $81$ pairs of signed two-entry vectors over $\{-1,0,1\}$
+for the rank-three certificate;
+\item $160$ seeded mixed tensor-product cases and the same number of
+modular reconstructions;
+\item $72$ full finite-state transforms compared with direct summation;
+\item supplied-block certificate validation and rational-kernel
+common-denominator recovery;
+\item $120$ prime-power inverse checks, coordinate permutations,
+and rejection of five invalid inputs or certificates.
+\end{itemize}
+
+In the dimension-two recursive tests, the maximum counted live
+numeric-array entries are $93N/16<6N$, including both inputs and
+the returned output. This is a logical-array metric, not resident
+Python memory. It excludes coefficient tables, outer accumulators,
+permutation buffers, and object overhead.
+
+The programs accept supplied block certificates and otherwise use
+the explicit side-squared slice decomposition. They do not contain
+the enormous decompositions whose existence is guaranteed by
+Input~\ref{in:rank}. Nor do they implement the theoretically
+diagonalized compiler in Section~\ref{sec:onemachine}.
+
+\subsection{What has and has not been verified}
+
+The paper gives mathematical proofs of the reductions, parameter
+accounting, and exact-exponent characterization. Finite tests
+support the implemented identities and evaluator. The external
+rank theorem and multiplication theorem were checked at their
+stated source interfaces; their proofs and formal developments
+were not rebuilt here.
+
+There is no formal proof-assistant artifact in this package.
+The small programs cannot certify an asymptotic running time,
+the external universal-rank theorem, or global novelty.
+The practical and theoretical parts of the deliverable are
+identified separately so that each can be reviewed on its own terms.
+
+\section{Limitations and further research}\label{sec:future}
+
+\subsection{Parameters that must remain fixed}
+
+The alphabet size, machine, local rational weights, and spatial
+palette are fixed. A control word, a graph, and the two numerical
+tables may vary. Supplying arbitrary new rational local weights at
+each position is a different problem: the finite certificate
+palette would no longer be available uniformly.
+
+The main input parameter is $N=d^n$, the explicit table length.
+The result is not subexponential in $n$, nor should it be:
+merely reading a table takes $d^n$ time. For spatial kernels,
+the bounded-piece graph condition is substantive. Arbitrary
+bounded-degree expanders do not satisfy it.
+
+The bit bound uses integer arrays, or arrays with a suitably
+charged common denominator. Independently specified rational
+denominators, reduced-fraction output requirements, or arbitrary
+input-dependent real weights require additional accounting.
+The lower bound is confined to the stated rational arithmetic
+circuit model.
+
+\subsection{Questions opened by the reduction}
+
+\begin{enumerate}
+\item \textbf{Small useful certificates.}
+For natural two- or three-state machines, can one find explicit
+low-rank block certificates with practical sizes?
+The carry-constrained example is a concrete target, although
+its additional structure may permit a better specialized algorithm.
+
+\item \textbf{State-sensitive exponents.}
+For a fixed binary alphabet and a fixed state cap $q$, what is the
+supremum of $\omega(K)$? The universality proof lets the fixed
+state count grow with the chosen hard tensor.
+It does not show that a small specified $q$ already attains $\arankexp$.
+
+\item \textbf{Uniform dependence on local descriptions.}
+Can a useful subclass admit compilation polynomial in the
+description of the local rule? A positive answer would strengthen
+the theorem from a fixed-palette asymptotic result to an algorithm
+with controlled preprocessing.
+
+\item \textbf{Graphs with many unavoidable boundary edges.}
+The explicit tradeoff in Proposition~\ref{prop:cuttradeoff} suggests
+studying decompositions with nonconstant block sizes and correlated
+boundary summation. New quantitative rank information would be
+needed to apply the present proof uniformly in that regime.
+
+\item \textbf{Sharper universal and individual exponents.}
+Any improvement in $\arankexp$ immediately improves the whole class.
+Individual finite-state kernels may have exponents far below the
+universal value. Classifying them would separate the effect of
+memory from the algebra of their local operations.
+
+\item \textbf{Models beyond bilinearity.}
+For three or more numerical input tables, rank and arithmetic
+circuit complexity need not have the same asymptotic relation;
+see \cite{BCKLOSW2026}. Extending the locality theorem to that
+setting requires a different complexity interface.
+\end{enumerate}
+
+\section{Conclusions}
+
+Conditioning on a small boundary converts local interactions into
+a finite palette of tensor products. This is enough to preserve
+the universal asymptotic tensor-rank exponent, while a serial
+evaluation order keeps the workspace proportional to the explicit
+tables.
+
+The resulting exact algorithms cover arbitrary fixed finite-state
+weighted kernels, scheduled finite palettes, and bounded-degree
+spatial kernels with effective bounded-piece decompositions.
+For finite states, the universal exponent is also necessary in
+the arithmetic-circuit sense, already over a binary alphabet.
+The current numerical input gives exponent
+$10161/8503$, with a one-machine $o(1)$ refinement and exact
+coefficient costs based on fast integer multiplication.
+
+\appendix
+\section{A compact implementation specification}\label{app:algorithm}
+
+For a fixed positive slack, the theoretical compiler and evaluator
+can be organized as follows.
+
+\begin{enumerate}
+\item Choose a block cap making the boundary enumeration cost at
+most $N^{\varepsilon/3}$. For a path use
+$\log_d(q)/b<\varepsilon/3$. For a graph choose
+$\eta\log_d(q)<\varepsilon/3$.
+\item Enumerate every possible conditional bounded tensor for
+the fixed local palette. For each, search for and exactly verify
+a rational rank decomposition of a fixed power with exponent
+strictly between $\arankexp$ and $\gam+\varepsilon/3$.
+Compile the finitely many possible leftovers.
+\item On a structural instance, construct the cut or consecutive
+blocks. Enumerate boundary labels serially.
+\item Contract the bounded pieces internally, identify their
+types, group equal types, and form macroblocks according to the
+stored power certificates.
+\item Permute the two input arrays, apply the serial recursive
+evaluator of Lemma~\ref{lem:recursive}, and undo the output
+permutation.
+\item Recover each branch exactly and add it to a length-$N$
+accumulator. Return its integer table and the original kernel's
+common denominator.
+\end{enumerate}
+
+The fixed-slack implementation may use cleared integer
+certificates. The adaptive implementation uses prime-power
+evaluation so that growing compiler constants do not increase
+the number of stored bits per table entry.
+
+\section{Source and dependency record}\label{app:sources}
+
+The mathematical dependencies are deliberately short.
+Input~\ref{in:rank} supplies the numerical universal exponent.
+Input~\ref{in:mult} supplies the logarithmic bit-arithmetic cost.
+The planar corollary also uses the classical separator theorem.
+The proofs of finite-palette grouping, boundary conditioning,
+space reuse, modular adaptive evaluation, and binary universality
+are contained in this paper.
+
+The GitHub snapshot used for the multiplication source is
+\begin{center}\small\ttfamily
+0a7d702ba75db81ba09de7600adeefcd637588c1.
+\end{center}
+The numerical rank input is the versioned Hexagon manuscript
+\texttt{2611.01211v1}. Its record header, deposit history, and
+manuscript date differ; the version identifier is used to avoid
+ambiguity. The source manifest provides stable links, scope notes,
+and the comparison with the supplied papers, including the
+additional dense-counting manuscript.
+
+\noindent\lab{Primary links.}
+\begin{itemize}
+\item \href{https://hexagonmath.org/pdf/2611.01211v1}
+ {Universal asymptotic rank, version 2611.01211v1}.
+\item \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/build/intro.tex}
+ {Pinned integer-multiplication theorem and computational model}.
+\item \href{https://arxiv.org/html/2505.22410v1}
+ {Product-domain convolution and rank transfer}.
+\item \href{https://arxiv.org/html/2504.05772v1}
+ {Kronecker scaling, including the full-version extensions}.
+\item \href{https://doi.org/10.4230/LIPIcs.CCC.2026.11}
+ {Arithmetic complexity of bilinear and higher-order tensors}.
+\item \href{https://doi.org/10.1137/0136016}
+ {The classical planar separator theorem}.
+\end{itemize}
+
+No new theorem in this paper depends on a claim that the sharper
+rank or multiplication inputs have been fully formalized in Lean.
+The result is a mathematical reduction to their printed
+statements. The older integer-multiplication formalization with a
+logarithmic exponent just below one is not substituted for the
+November 24 half-exponent input.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+

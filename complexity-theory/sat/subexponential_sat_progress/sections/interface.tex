@@ -1,0 +1,145 @@
+\section{The imported contraction interface}
+\label{sec:interface}
+
+This section fixes all algorithmic premises used in the new proofs.
+They are the common interface developed in the OpenAI quantitative
+appendix and the subsequent Cauchy, packing, and scheduling
+refinements~\cite{source,oldinterface,oldpoly,flags}. Stating the interface
+explicitly also identifies what a later formalization must import.
+
+\subsection{Inputs, coefficients, and entry costs}
+
+A Boolean bipartite tensor network has edge set \(E\), a tensor \(T_v\)
+at each vertex, and contraction
+\[
+ Z=\sum_{x\in\{0,1\}^{E}}\prod_vT_v(x|_{\delta(v)}).
+\]
+An edge carries one Boolean index. Let \(s\) be a root budget with
+\(|E|\le s\), and assume polynomially many vertices and a description
+of length \(\cL\). The original tensors take values in
+\[
+ R_0=(\ZZ/2^{P_0}\ZZ)[V]/(V^\ell),
+ \qquad 1\le P_0,\ell\le s.
+\]
+An entry is accessed through a uniform procedure taking
+\((s+\cL)^{O(1)}2^{O(s^{9/10})}\) time and polynomial space.
+The clause, equality, and state-transition tensors constructed here
+have polynomial-time entry access, which satisfies this premise.
+
+During recursion, the ring can be extended to
+\[
+ R_p=(\ZZ/2^p\ZZ)[U,V]/(f(U),V^\ell),
+\]
+where \(f\) is monic and irreducible modulo two and all coefficient
+descriptions, degrees, and precisions are polynomially bounded in the
+root budget. Every created tensor retains its creation-time entry
+procedure and canonical representatives. A later computation never
+assumes that canonical lifting is a ring homomorphism.
+
+\subsection{Packing, taper, and retained modes}
+
+At a call with \(M\) wires, choose a fixed alphabet \(r\), an integer
+packet exponent \(a\), and a retained valuation range \(u\).
+Put \(Q=r^a\), \(L_p=2^a\). If \(R,C\) are the two side-degree bounds,
+the sufficient packing gates are
+\begin{equation}\label{eq:interface-gates}
+ \frac{QR}{M}=o(1),\qquad
+ \frac{Q^2C(\log s)^2}{M}=o(1),\qquad
+ \frac{L_pQ^2}{M}=o(1).
+\end{equation}
+The resulting recursive children have
+\((2/r+o(1))M\) wires. Below the root, the fresh side has degree at most
+twice the preceding packet length; the retained side is bounded by
+the maximum of original and earlier packet degrees. Retained vertices
+do not acquire ports.
+
+For a retained valuation \(i<u\), let \(D=2^{a-i}\).
+The guarded working precision is at most
+\((6+o(1))MD/u\). The joint Cauchy modes have weights
+\[
+ a+1-i+4j-2\pc(j),\qquad j\ge0,
+\]
+with at most
+\((2/r^2+o(1))M/D\) mode families per directed pair.
+These formulas encode the improved Hermite loss and the factorial
+two-adic gain. Their proofs are imported; no new precision identity
+is asserted here.
+
+After fixing an exact allocation of weight budgets, the remaining
+contraction is the finite sum
+\begin{equation}\label{eq:mode-sum}
+ \sum_{\xi_{gh}\in\mathcal I_{gh}}
+       \prod_{g=1}^r
+       Z_g\bigl((\xi_e)_{e\ni g}\bigr).
+\end{equation}
+Each \(Z_g\) entry is a recursive contraction, not a unit-cost oracle.
+Empty mode lists are skipped. For fixed \(r\), there are polynomially
+many allocations, and the finite knapsack interface computes the list
+sizes, ranking, and enumeration with polynomial overhead.
+
+\subsection{The entropy inequality}
+
+Write \(h_{gh}=\log_2|\mathcal I_{gh}|\), and combine opposite directions
+as
+\[
+ g_{\{a,b\}}=h_{ab}+h_{ba}.
+\]
+Define
+\[
+ K(M,u)=\kappa\frac{M}{\sqrt u},
+ \qquad \kappa=\frac{\pi\sqrt2}{\ln2}.
+\]
+For every fixed finite family of nonnegative undirected support vectors
+\(v\), the common-tilt estimate is
+\begin{equation}\label{eq:interface-entropy}
+ v\cdot g
+ \le\left(\frac{\sqrt2\,\norm v}{r}+o(1)\right)K(M,u).
+\end{equation}
+The error is uniform over the finite family and the active depths of the
+guarded schedules. The factor \(\sqrt2\) is retained because each
+undirected coordinate combines two directed classes.
+
+In the cached evaluator, a singleton group table uses at most
+\(2^{(\alpha_r+o(1))K}\) paid recursive entries, where
+\[
+ \alpha_r=\frac{\sqrt{2(r-1)}}r.
+\]
+If all local table operations and storage have coefficient \(\beta_r\),
+the fully paid recurrence is
+\begin{equation}\label{eq:interface-paid}
+ T_d\le\poly(s)\left(
+     2^{(\alpha_{r_d}+o(1))K_d}T_{d+1}
+      +2^{(\beta_{r_d}+o(1))K_d}\right).
+\end{equation}
+Fixed dependence on the original description is kept in one polynomial
+factor. Both the local aggregation routes and the route continuing to
+the direct leaves must be bounded.
+
+For the separate polynomial-space evaluator, adaptive linear flags on a
+power-of-two alphabet give
+\[
+ b_r=\frac1r\sqrt{\frac{(r-1)(4r+10)}9}
+\]
+and a streamed recurrence that adds \((b_r+o(1))K_d\) to the exponent at
+each level~\cite{flags}. This imported identity is the sole local
+evaluation input to the new polynomial-space schedule.
+
+\subsection{How the present contributions use the interface}
+
+The new matrix construction changes \(\beta_r\), leaving the exact
+mode sum and its entropy estimate intact. Its supports form a fixed
+finite family, so the uniformity requirement in
+\eqref{eq:interface-entropy} applies directly. The new schedules verify
+every gate in~\eqref{eq:interface-gates} and every route in
+\eqref{eq:interface-paid}. The compiler constructs only original clause,
+equality, and state-transition tensors, with direct polynomial entry
+access. It makes no claim to factor arbitrary derived tensors from the
+dense-formula reduction.
+
+All resource claims use a standard deterministic bit implementation
+with polynomial overhead for integer and ring operations and for
+address descriptions. In particular, converting a fixed finite
+rectangular algorithm into an exact bit algorithm is explicitly
+charged. The new asymptotic constants are not attributed to a
+unit-cost arithmetic model.
+

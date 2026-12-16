@@ -1,0 +1,551 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{lmodern,amsmath,amsthm,booktabs,microtype,fancyhdr,xcolor,tikz,hyperref,enumitem}
+\setlength{\textwidth}{6.36in}
+\setlength{\textheight}{8.77in}
+\setlength{\oddsidemargin}{.07in}
+\setlength{\evensidemargin}{.07in}
+\setlength{\topmargin}{-.45in}
+\setlength{\headheight}{16pt}
+\setlength{\headsep}{23pt}
+\setlength{\footskip}{32pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.65em,topsep=4pt,itemsep=3pt}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{teal}{HTML}{175D83}
+\definecolor{rust}{HTML}{A34521}
+\definecolor{wash}{HTML}{E7F2FA}
+\definecolor{cloud}{HTML}{EEF2F7}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={TideSeq - A strict tradeoff for persistent sequences},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Endpoint updates, indexed reads and immutable rebuilding}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}TideSeq\enspace / \enspace Persistent sequences}
+\fancyhead[R]{\sffamily\small\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Data structures \quad $\cdot$ \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\hd}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\endgroup\smallskip}
+\newcommand{\prov}{734ca6d57353663146439e54b2dacb56b54c7079}
+\raggedbottom
+\linespread{1.075}
+\newcommand{\SJ}{\mathsf{SJ}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/\prov/docs/design/catenable-sequences/#1}{#2}}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal} RESEARCH MANUSCRIPT \hfill 12 DECEMBER 2026}\par
+{\color{teal}\rule{\linewidth}{1pt}}\par\vspace{8pt}
+{\sffamily\bfseries\color{ink}\fontsize{28}{32}\selectfont
+TideSeq\\[3pt] How much should a persistent\\ sequence spend at its ends?\par}
+\vspace{5pt}
+{\sffamily\large\color{teal} A worst-case tradeoff between endpoint updates and indexed reads\par}
+\vspace{6pt}
+{\small OpenAI ChatGPT \quad $\cdot$ \quad Prepared for Vladimir Reshetnikov}\par
+\hd{Abstract}
+A persistent sequence can provide constant-time indexing and splitting by keeping shallow indexes over shared slices. The price appears at joins and in the memory retained by a small slice. We explore a different point in the design space. A sequence should accept a long stream of pushes and pops, then split or join at an arbitrary position, while every old version remains editable.
+
+With bounded page width we obtain worst-case constant-time pushes and pops at either end, logarithmic indexed reads, ordered range products, splits and joins, and linear space reachable from any single root. No operation depends on future work by a sibling version. With growing pages, let $Q=\log n/\log\log n$ for large $n$. A second setting takes $O(\sqrt Q)$ per endpoint update, $O(Q)$ per indexed or range read and $O(Q^{3/2})$ per split or join. Whole reversal and uniform actions take constant time throughout.
+
+The main device is a second representation of a frozen snapshot, rebuilt in small steps. New pushes stay in separate stacks. Pops of old elements need only two counters. A single composed action suffices even for assignments. We give a deadline proof, an immutable implementation and a matching read lower bound under a bound on the size of immutable allocations per push.
+
+\callout{\textbf{Practical distinction.} In a balanced reduction of 128 fragments of 256 cells, the direct tree took $16.5\,\mu$s per join and two reads, versus $37.2$ for three-level SliceJoin and $73.5$ for the acted finger tree. Preparing both ends at every intermediate join increased the scheduled version to $713\,\mu$s. The experiments distinguish these interfaces.}
+
+\pg{The tradeoff at a glance}
+We support indexed access, an associative range product in either direction, pushes and pops at both ends, splitting, concatenation, slicing, replacement, reversal and uniform actions. An output can become either input of any later join. Forking takes one handle copy. All asymptotic upper bounds include fresh storage, with reclamation of dead versions charged separately.
+
+For all scales let $L=\log_2(n+2)$ and $Q=L/\log_2(L+2)$, adding a unit to either quantity when needed. For a binary join, $n$ is the output length. For a split it is the input length. For a general edit use the larger of the original and resulting lengths, including any inserted material.
+\begin{theorem}[Scheduled sequence]\label{th:main}
+Under the word and algebra assumptions of Section~2, the following are strict per-call upper bounds for TideSeq. Every row permits arbitrary branching, overlap of operands and self-joins.
+\end{theorem}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Profile & Push or pop & Index or range & Split or join\\\midrule
+Fixed, $k=0$ & $O(1)$ & $O(L)$ & $O(L)$\\
+Square root, $k=2$ & $O(\sqrt Q)$ & $O(Q)$ & $O(Q^{3/2})$\\
+Growing, $k=1$ & $O(Q)$ & $O(Q)$ & $O(Q^2)$\\
+Any fixed $k\ge1$ & $O_k(Q^{1/k})$ & $O_k(Q)$ & $O_k(Q^{1+1/k})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Whole actions, reversal, length, the total product and inspection of the exposed first or last element cost $O(1)$. Bulk load and enumeration cost $O(n+1)$. Each single root reaches $O(n+1)$ structural words, including any partially completed work. Interior edits cost a constant number of splits and joins.
+
+\hd{Where each interface fits}
+\textbf{TideTree} is the direct tree. Its ordinary endpoint bound is the edit bound, but it can concatenate equal-rank regular roots in constant time. It uses no end stacks. \textbf{TideSeq} adds a schedule to make the first column possible. Switching interfaces costs at most the edit bound and preserves the original version.
+
+Section~12 gives a uniform ceiling on page growth. Section~13 proves that the read bound has the right order for the corresponding push budget in a model with immutable arrays and opaque references. This lower bound uses only inputs constructed by pushes.
+
+\pg{Semantics and machine assumptions}
+Let $F(X)$ be the ordered product of lifted elements of a word $X$, with identity $e$ and associative product $\circ$. Cache
+\[
+ D(X)=(|X|,F(X),F(\bar X)),\qquad
+ (i,a,b)\odot(j,c,d)=(i+j,a\circ c,d\circ b).
+\]
+Here $\bar X$ reverses $X$. The two orders are needed even when an application usually reads forward. Swapping the two components measures a reversal. Products need neither inverses nor cancellation.
+
+\hd{An action must work on aggregates}
+Write $u\star v$ for applying $v$ and then $u$. The policy acts on each element independently of its position. It also supplies $A$ satisfying
+\[
+ A(u,|X|,F(X))=F(uX)
+\]
+on every legal word. This entails compatibility with concatenation, composition and the empty word. Both directions transform using the same action, since $u\bar X=\overline{uX}$. For example, an affine map $x\mapsto ax+b$ on sums gives $s\mapsto as+b|X|$. Setting $a=0$ assigns a constant even if an earlier tag has destroyed information.
+
+For a noncommutative example, use a fixed automaton and cache the state transition of a substring. The operation is composition in reading order. An alphabet transformation can be supported whenever it induces the required transformation on the cached state functions. The identity action always works.
+
+\hd{Computational model}
+The RAM provides constant-time indexing, arithmetic, integer division, shifts and bit length. A bounded number of words accommodate addresses of live objects, lengths, offsets, weights and intermediate arithmetic. Each policy operation, including comparison with the identity, costs $O(1)$ and returns a bounded-size value. Python's unbounded integers are a convenience. Their bit cost must be included when a user selects a large-integer policy.
+
+Published nodes and jobs are immutable. Building a local array of $r$ entries costs $O(r)$ before publication. A suspended computation stores a constant-size instruction plus references to its environment. Executing a transition returns another such instruction or a value. There is no shared mutable evaluation cell. The proof bounds work in this model and does not promise a wall-clock deadline under a garbage collector.
+
+\callout{\textbf{Why persistence changes the question.} If a particular retained root has one very expensive next push, a client may branch from it a million times. The schedule below charges only the prescribed work to each branch, even if no other branch ever progresses.}
+
+\pg{Weights and immutable pages}
+A leaf has rank zero and holds one element. Set $W_0=1$, $W_i=b_iW_{i-1}$ for $i\ge1$. The two principal schedules are
+\[
+ b_i=8\quad(k=0),\qquad
+ b_i=7+2^{\lfloor(\lfloor\log_2 i\rfloor)/k\rfloor}\quad(k\ge1).
+\]
+The inner rounding lets the code use integer bit length. Write $m(n)$ for the least positive rank with $W_m>n$ and put $B=b_m$. We use $m$ for both the height bound and the duration of a group of endpoint edits.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Rank $i$ &1&2&3&4&5&6&7\\\midrule
+$b_i$, $k=1$ &8&9&9&11&11&11&11\\
+$W_i$, $k=1$ &8&72&648&7,128&78,408&862,488&9,487,368\\
+$b_i$, $k=2$ &8&8&8&9&9&9&9\\\bottomrule
+\end{tabular}
+\end{center}
+
+\hd{The weight invariant}
+Every internal page has at least two children of the preceding rank. Every rank-$i$ node has mass below $4W_i$. A nonroot also has mass at least $W_i$. A node satisfying both inequalities is called regular. A root of rank $h>0$ has at least $2W_{h-1}$ cells, so $h\le m$. A rank-$i$ page has fewer than $4b_i$ children. Its size is controlled by its own rank, with no limit on the eventual sequence length.
+
+\hd{A linear directory}
+Let $p_j$ be the start of child $j$, and $u=W_{i-1}$. Sample the child containing each multiple of $u$ below the page mass. To locate a cell $x$, take the sample at $\lfloor x/u\rfloor u$ and check whether the next prefix is at most $x$. At most one correction is possible since every child has mass at least $u$. A page of arity $a$ has at most $4a$ samples by the upper bound on child masses. Ordered scans fill both arrays in $O(a)$.
+
+A page view also holds its total dual summary, a reversal bit and a pending action. Whole operations change just this descriptor. Opening a page for an edit reverses the child order if needed and composes the enclosing bit and action into those children. All children remain whole. A read can instead transform its position or summary while crossing the page.
+\pg{Ordered products with one scan}
+The preceding SliceJoin paper used disjoint sparse tables at all ranks~\cite{sj}. A tall tree allows a cheaper index. In each page store just the dual products of child prefixes and suffixes. Construct both by linear scans. A point read follows one path, carrying the outer action and accounting for every reversal.
+
+\begin{lemma}[One interior scan]\label{lem:scan}
+A range product in TideTree takes $O(m+B)$ time and hence $O(m)$. Page construction and storage are linear in the arity.
+\end{lemma}
+\begin{proof}
+For a nonempty logical interval $[l,r)$ in a page of mass $N$, map it to $[N-r,N-l)$ under a flip. Use the directory on its first and last physical cells. If the interval fits in one child, descend. Return a cached total immediately on an entire node.
+
+At the first page where the interval meets distinct children, it consists of a suffix of the first, whole intervening children, and a prefix of the last. Scan the intervening summaries in order. For a prefix of a page, directly take the cached product before the last touched child and descend into it. Use the symmetric rule for a suffix. A reversal swaps prefix and suffix. Thus neither boundary path ever needs another interior scan. At each return apply that page's pending tag and swap the dual products as needed. The total cost is two paths and at most one scan of fewer than $4B$ children. Here $B\le7+m$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=.87cm,y=.61cm]
+\foreach \j in {0,...,9} {\filldraw[fill=cloud,draw=white,line width=1pt] (\j,0) rectangle +(1,1);}
+\foreach \j in {3,...,6} {\filldraw[fill=teal,draw=white,line width=1pt] (\j,0) rectangle +(1,1);}
+\fill[rust] (2.4,0) rectangle (2.97,1);
+\fill[rust] (7.03,0) rectangle (7.76,1);
+\draw[rust,thick] (2.4,-.24)--(2.4,1.25) (7.76,-.24)--(7.76,1.25);
+\node[teal] at (5,1.55) {One scan};
+\draw[rust] (2.65,-.16)--(1.78,-.8);
+\draw[rust] (7.4,-.16)--(8.22,-.8);
+\node at (1.72,-1.14) {Suffix path};
+\node at (8.27,-1.14) {Prefix path};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}Figure 1. Only the first divergence can require an arbitrary interior child product. The rust fragments use the one-sided tables below this page.}
+
+\hd{Construction and live space}
+For bulk loading, collect consecutive regular rank-$(i-1)$ children until their mass reaches $W_i$. Their mass then lies below $W_i+4W_{i-1}$. Let the final complete group absorb any undersized remainder. The result is below $2W_i+4W_{i-1}<4W_i$. When all remaining children fit under one legal root, finish there. Every internal node has at least two children. Even if all sharing is unfolded, the total number of child slots is linear in the number of leaves. This proves the construction and one-root space bounds for the direct tree.
+
+\pg{Structural edits on the direct tree}
+\hd{Joining}
+If either operand is empty, return the other. At equal ranks, two regular roots can become the two children of a new root in constant time. Otherwise descend the touching spine of the taller root until the ranks agree. Return one or two nodes of the meeting rank and replace the touched child by those nodes on ascent. Each visited page opens only its own immediate children.
+
+At equal rank inside the descent, two regular nodes can again be returned intact. If either is underweight, concatenate the child lists and pack them. Leaves are always regular. At rank $i>0$ put $W=W_i$. A list with total mass $T<4W$ forms one page. If destined for a parent it has a regular host and hence $T\ge W$. In the overflow case
+\[
+ 4W\le T<5W .
+\]
+At the meeting rank the extra input was underweight. At a higher rank the incoming mass was below $4W_{i-1}\le W/2$. Split at the last prefix of mass at most $T/2$. Each child weighs less than $W/2$, so both results lie strictly between $T/2-W/2$ and $T/2+W/2$. Each is regular and must have at least two children. Promote a final pair under a fresh root. A join visits $O(1+|h_1-h_2|)$ ranks for nonempty operands.
+
+\hd{Splitting without rebuilding each path repeatedly}
+Descend through the child containing the first cell of the right result. On return at rank $i$, assemble each untouched sibling list as empty, its unique child, or one page of rank $i$. Join these two forests to their corresponding returned pieces in order.
+
+\begin{lemma}[Rank accounting]\label{lem:tel}
+A split of a rank-$h$ tree visits $O(1+h)$ pages, including the joining descents.
+\end{lemma}
+\begin{proof}
+On either side the outgoing piece after rank $i$ has rank at most $i$. The incoming rank is at most $i-1$. A forest of rank $i-1$ can promote at most once. A rank-$i$ forest cannot promote, since the incoming rank is smaller and the total fits in the original page. Joins never decrease the larger rank. Whenever both inputs are nonempty the forest rank is $i-1$ or $i$, at least the incoming rank. The rank gap paid by the join is therefore bounded by the increase of that side's output rank. These increases sum to at most $h$. Empty cases and one visit per level add $O(1+h)$.
+\end{proof}
+Consequently direct splits and arbitrary joins take $O(mB)$ worst-case work and fresh words. The direct endpoint operations inherit this bound. The rest of the construction reduces their cost.
+
+\pg{The two ends of a live sequence}
+A long sequence is divided into three parts in a fixed physical orientation. For the next $m$ endpoint edits let $L$ and $R$ be stacks, both stored outside first, and let $C$ be a direct tree. The physical word is
+\[
+ L\,C\,\bar R .
+\]
+A single root bit says whether to reverse this entire word. A reversal changes which physical end a logical push or pop uses. It never makes the repair procedure exchange its ends.
+
+\hd{At the start of an epoch}
+Let $n_0\ge32$ and $m=m(n_0)$. Each end consists of at most two stacks of total length between $m$ and $6(m+1)$. Reserve an empty third stack $P$ at each end for all new pushes. A stack cell stores a value, its tail, a pending uniform tag and the dual summary of the entire stack starting at this cell. A push creates one cell. A pop applies that cell's tag to its value and to its tail descriptor. Both operations take constant time.
+
+\begin{center}
+\begin{tikzpicture}[x=.84cm,y=.61cm,font=\small\sffamily]
+\fill[teal] (0,2) rectangle (1.3,3.2);
+\fill[wash] (1.35,2) rectangle (3.85,3.2);
+\fill[ink] (3.9,2) rectangle (8.1,3.2);
+\fill[wash] (8.15,2) rectangle (10.65,3.2);
+\fill[teal] (10.7,2) rectangle (12,3.2);
+\node[white] at (.65,2.6) {$P_L$};
+\node at (2.6,2.6) {$L$};
+\node[white] at (6,2.6) {Tree $C$};
+\node at (9.4,2.6) {$\bar R$};
+\node[white] at (11.35,2.6) {$\bar P_R$};
+\draw[teal,thick,->] (1.2,3.65)--(.05,3.65);
+\draw[teal,thick,->] (10.8,3.65)--(11.95,3.65);
+\draw[rust,thick] (1.35,1.8)--(1.35,1.35)--(10.65,1.35)--(10.65,1.8);
+\node[rust] at (6,.82) {Rebuild the epoch-start word};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}Figure 2. The job works on a snapshot taken before these new pushes. It retains its own original references even as pops shorten the live stacks.}
+
+\hd{While the epoch runs}
+A pop consumes $P$ first. If $P$ is empty it takes an old element and records a removal on that physical side. Since at most $m$ endpoint edits occur and each end initially holds at least $m$ elements, no endpoint edit needs to open $C$. At the beginning of each live call there is still an exposed cell on each side. Whole actions return fresh descriptors for a bounded set of stacks and for the center tree.
+
+A read ignores the scheduled computation. It scans at most $O(m)$ stack cells and uses at most one tree query. Cached stack totals make the entire word's dual measurement available in constant time. The end elements themselves take constant time to inspect, including at the last call of an epoch.
+
+\pg{Rebuilding a snapshot while it is in use}
+Fix the physical word $S$ at epoch start. The live word can change at both ends while a separate immutable program constructs
+\[
+ S=L^* C^*\overline{R^*}, \qquad 3m\le |L^*|,|R^*|\le5m.
+\]
+Each replacement end is one stack. There is no new action or reversal in this equation. These are the values in the original snapshot.
+
+\hd{Two cases on one side}
+Orient $C$ toward the side under repair. First repair the left, then reverse the resulting center view, repair the right, and reverse that center back. The opposite end remains untouched during each repair.
+\begin{enumerate}
+\item If the old end has between $3m$ and $5m$ elements, combine its two stacks. Copy only the outer stack, first into reversed order and then back onto the inner stack. A missing partner makes the operation immediate.
+\item Otherwise load that end into a small tree, concatenate it before the oriented center, and cut the result after $4m$ elements. Enumerate the cut prefix backwards into a new stack. The remaining tree becomes the center.
+\end{enumerate}
+Each case preserves the word. We call an epoch a \emph{transfer} if either side uses the second case. All other epochs are \emph{stable}.
+
+\hd{Why there is room}
+For $n_0\ge32$, $m\ge2$ and $n_0\ge12m$. Indeed $m=2$ starts here at 32, and for $m\ge3$ we have $n_0\ge8^{m-1}$. The other old end is at most $6(m+1)\le9m$. A separate check is needed when $m$ is small. For $m=2$, $n_0-6(m+1)\ge14>4m$. For $m\ge3$, $8^{m-1}-6(m+1)>4m$. Thus the first transfer has a positive remainder. After the first side has been repaired it occupies at most $5m$, leaving more than $4m$ for the second. Initial construction simply cuts $4m$ cells off each end.
+
+\callout{\textbf{What may be discarded.} An arbitrary split or join can interrupt this program at any time. The live stacks and tree already represent the current word exactly. Make a direct tree from them, perform the requested edit, and start new epochs on the results. The abandoned job is never forced by the edit.}
+\pg{Reconciliation without undoing an action}
+Let $d_L,d_R$ count pops of snapshot elements since this epoch began. A pop of a new push leaves both counts unchanged. Let $u$ be the chronological composition of all new uniform actions, and let $P_L,P_R$ be the stacks of surviving new pushes, with their own correctly timed action tags.
+
+\begin{lemma}[Snapshot identity]\label{lem:identity}
+The live physical word at any time in the epoch equals
+\[
+ P_L\ \cdot\ u\bigl(S[d_L,n_0-d_R)\bigr)\ \cdot\ \overline{P_R}.
+\]
+Here $S[a,b)$ denotes the half-open subword of the epoch-start snapshot. The current orientation bit is applied only after forming this physical word.
+\end{lemma}
+\begin{proof}
+Initially the new stacks and counts are empty, and $u$ is the identity. A push touches exactly one new stack. A pop either undoes a surviving push or deletes one more snapshot element on the corresponding physical side. A whole action composes onto $u$ and also transforms the two live new stacks. A reversal changes just the orientation bit. These cases give the identity by induction without ever recovering an earlier value from a transformed one.
+\end{proof}
+
+\hd{After the replacement stacks become available}
+Before completion, counters record all unpaid snapshot pops. After completion, remove up to eight unpaid cells per side on each tick, including the completion tick. The program remembers a cursor into each replacement stack and only the remaining counts. When both counts vanish, the untransformed replacement represents exactly the surviving slice of $S$. At handover apply $u$ once to these cursors and the replacement tree. Keep each live new stack above the corresponding cursor. No action is reapplied to the new stacks.
+
+\hd{A noninvertible example}
+Start with physical snapshot $(a,b,c,\ldots,z)$, facing forward. Push $9$ left, assign $5$ everywhere, then push $2$ left. Reverse the logical sequence and pop from logical left. This removes the transformed $z$ at physical right. The physical left stack contains $(2,5)$ and $d_R=1$. The replacement must assign $5$ to the surviving old elements and leave $2$ intact. Applying the accumulated assignment to the entire new word would be wrong.
+
+\callout{The old word need never be replayed through an edit log. Two removal counts, one orientation bit, one composed action and two stacks of new cells are enough. The replacement program can even finish before the last action arrives.}
+
+\pg{A clock with an explicit deadline}
+A transition means one call of a saved zero-argument function in \code{tideseq.py}. It returns a next function or a completed triple. Its continuation may construct a new instruction but cannot execute it in the same transition. An instruction processes at most a bounded number of pages, hence costs $O(B)$, including new words. The following count also explains the constants in the code.
+\begin{lemma}[Program length]\label{lem:clock}
+The program is ready after at most $6m$ transitions in a stable epoch or $68m$ in a transfer epoch.
+\end{lemma}
+\begin{proof}
+A join across a height gap $g$ uses at most $2g+2$ transitions. Count $g$ downward moves, a meeting, $g$ returns and one final promotion test. An empty join takes one. A split at height $h$ has $h+1$ descent calls, up to two joins and one extra continuation step per visited internal rank. By Lemma~\ref{lem:tel} the two sums of height gaps are at most $2h$ together. The total is at most $10h+1$.
+
+For a stable side with two nonempty stacks, copying an outer stack of length $a$ takes $2a+3$ transitions including termination and handoff. A single stack costs two. At initialization both sides are single stacks. Later the copied outer stacks together came from at most $m_{\rm old}\le m+1$ pushes, as justified in Section~10. Thus the stable total is at most $2(m+1)+6\le6m$.
+
+For a transfer side let $s\le6(m+1)$ be its length. The small loader bisects until at most 16 values remain, which it builds directly. Its instruction count is at most $1+11s/8$ by the calculation below. Joining it to the center costs at most $2m+2$, then splitting costs at most $10m+1$. The output prefix has $4m$ leaves and at most $2m$ internal nodes since every nonroot internal node has at least three children. Its depth-first conversion takes at most $6m+2$ steps including handoff. The total is bounded by
+\[
+ 1+11\cdot6(m+1)/8 + 2m+2 +10m+1 +6m+2
+ \le 34m \qquad (m\ge2).
+\]
+A stable side also fits $34m$. Doubling proves the claim.
+\end{proof}
+{\small\lead{Loader calculation.} Group internal calls of size $s'$ by $8\cdot2^j<s'\le16\cdot2^j$ for $j\ge1$. Calls in one group have disjoint inputs, since each half has size at most $8\cdot2^j$. Their ranks are bounded by $h_j=1+(4+j)/3$. Charge each internal call $2h_j+5$ including its join, return, entry and one leaf call. One leaf remains. Now $\sum_{j\ge1}(2h_j+5)2^{-j}=11$.}
+
+\pg{The handover invariant}
+\hd{One endpoint operation is one tick}
+Run at most eight transitions in each stable tick, or 80 in each transfer tick, stopping if complete. Since $8\cdot7/8=7>6$ and $80\cdot7/8=70>68$, the replacement is ready by tick $\lceil7m/8\rceil$. Including that tick there are at least $m/8$ opportunities to advance the two cursors.
+
+\begin{lemma}[No unfinished removal]\label{lem:ready}
+At the end of tick $m$, both cursors have processed every snapshot pop.
+\end{lemma}
+\begin{proof}
+For a fixed side there are at most $m$ removals in all. Once ready, pay up to eight after recording the current tick's removal. If the pending count ever hits zero during this period it stays zero after each later payment, because at most one new removal arrives per tick. Otherwise every payment processes eight. That suffices to process $m$ removals, contradicting a positive final count.
+\end{proof}
+
+\hd{Why the next epoch is legal}
+The length changes by at most $m$ from $n_0$ to $n_1$. For $n_1\ge32$, $n_1/n_0$ lies between $11/12$ and $13/12$. Consecutive $W_i$ grow by a factor of at least eight. Hence $m'=m(n_1)$ differs from $m$ by at most one. Store $(m,W_m)$ in the epoch record. One multiplication or division updates it on a boundary crossing. This avoids a height scan in an endpoint operation.
+
+Each repaired end began with $3m$ to $5m$ cells. The surviving pushes and removed old elements change its length by at most $m$. Thus its next initial length is between $2m$ and $6m$, contained in $[m',6(m'+1)]$. It has at most two stacks. When both are present the outer one consists exactly of surviving new pushes. The bound on the combined length of these newly pushed portions used in Section~9 follows as well. This is simultaneous induction on epochs, starting from the two single stacks of length $4m$.
+
+\hd{The small cases}
+Below 32, a newly constructed root uses the direct tree alone. Crossing the threshold by one endpoint edit has bounded cost. An epoch that begins at or above 32 can finish below it. In that case its final word is small and the implementation returns to a direct tree. Between boundaries the stored length scale can deviate by at most one rank, and adjacent page ratios differ by at most a constant factor. The asymptotic bounds therefore use current length even on a threshold crossing.
+
+\pg{Proof of the tradeoff}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The direct tree stores the correct ordered word by induction on joins and splits. The stack representation preserves this word between handovers, and Lemmas~\ref{lem:identity} and~\ref{lem:ready} show that installing a replacement preserves the same current value. Whole operations transform a bounded number of descriptors and the post-snapshot action. A tick uses a bounded number of stack operations, instructions and cursor advances. Its cost is $O(B)$ by the transition model and Lemma~\ref{lem:clock}. Queries take $O(m+B)=O(m)$ by Lemma~\ref{lem:scan} and the stack length invariant.
+
+For a structural edit convert each live end into a direct tree in $O(m)$ time, join around the existing center and account for orientation. Perform the requested structural operation on direct trees, then cut the new end stacks using at most two further splits per result. Enumerating $O(m)$ cells costs $O(m)$. The total bound is $O(mB)$. The same argument bounds either change of interface. Inputs remain available after all calls.
+
+Bulk creation takes $O(n)$ direct work followed by $O(mB)$ to seed the ends. Since $m=O(1+\log n)$ and $B\le7+m$, this is $O(n+1)$. Enumeration traverses the current structure once. One live root includes its direct tree and $O(m)$ live stack cells, plus one epoch-start snapshot and at most $O(mB)$ program allocations. The program receives only the end stacks, center and fixed parameters. It never captures a previous epoch's job. This gives $O(n+1)$ reachable words even for a partially executed program. Multiple retained versions together cost at most initial storage plus the sum of the fresh allocation bounds.
+
+For $k=0$, $W_m=8^m$, giving $m=\Theta(L)$ and $B=8$. For fixed $k\ge1$, $\log_2 W_i=\Theta_k(i\log(i+1))$ by summing $\log_2 b_j$ over all ranks for the upper bound and over the upper half for the lower bound. Consequently $m=\Theta_k(Q)$ and $B=\Theta_k(m^{1/k})$, with the usual unit adjustment at tiny sizes. Substitution gives the table.
+\end{proof}
+
+\callout{\textbf{One consequence for small slices.} After a structural cut, every exposed tree child is a complete positive-mass subtree. A seven-element result has a bounded amount of reachable metadata even if its parent represented billions of elements. User payloads or policies can retain arbitrary external objects and are excluded from this statement.}
+\pg{Choosing a ceiling for endpoint work}
+The implementation accepts \code{Cap($D$)} for any integer $D\ge8$ instead of a power parameter. Define
+\[
+ b_i=\min\{D,7+2^{\lfloor\log_2 i\rfloor}\},\qquad
+ B=b_{m(n)},\quad
+ R_D=\max\left\{Q,\frac{L}{\log_2 D}\right\}.
+\]
+The ceiling is fixed for compatible versions. It sets a bound on local arity growth and imposes no upper capacity on the sequence.
+\begin{theorem}[Uniform ceiling]\label{th:uniform}
+With constants independent of $D$ and $n$, the scheduled implementation takes
+\[
+ \begin{array}{ll}
+ O(B) & \text{per push or pop},\\
+ O(R_D) & \text{per indexed or ordered interval read},\\
+ O(B R_D) & \text{per arbitrary join or split}.
+ \end{array}
+\]
+Here $B=\Theta(\min\{D,7+R_D\})$ and $R_D=\Theta(1+L/\log_2 B)$.
+\end{theorem}
+\begin{proof}
+All structural proofs used $8\le b_i\le7+i$, monotonicity, and bounded ratios between adjacent $b_i$. For the capped choice, the upper half of the ranks through $m-1$ have $b_i$ within a constant factor of $B$. Thus $\log_2(n+2)=\Theta(m\log_2 B)$ since $W_{m-1}\le n<W_m$ for positive $n$ and tiny cases have bounded cost. All constants are uniform. Also $B=\Theta(\min(D,7+m))$.
+
+If $D$ is active at rank $m$, this gives $m=\Theta(L/\log D)$. If it is inactive, $m=\Theta(L/\log(L+2))$ by the same inversion as in Section~11. In both cases $m$ is at least a constant times both expressions by $B\le D$ and $B=O(L+1)$. The preceding analysis now applies with $m=\Theta(R_D)$.
+\end{proof}
+
+\hd{Interpreting a budget}
+For $D=8$ this is the constant endpoint profile. Raising $D$ reduces the height on large inputs, eventually reaching the growing profile. If a deployment uses $D$ near $\log\log N$ at a target length $N$, indexed reads there cost $O(\log N/\log\log\log N)$ and endpoint work costs $O(\log\log N)$. All other lengths still have the same uniform theorem. In particular nothing has to be rebuilt when $n$ passes $N$.
+
+\callout{\textbf{A distinction about units.} $D$ caps the ratio of consecutive rank thresholds. There can be up to $4D-1$ children in a page and multiple page operations per endpoint call. Choosing $D=8$ never means that an update has only eight machine instructions.}
+
+\pg{A matching lower bound from pushes alone}
+Assume that an immutable array must be initialized and paid for in one operation. A reference permits random access within its array. It cannot be manufactured from integer arithmetic or extended to a neighboring allocation. Each slot stores a bounded number of opaque references or atoms. The handle has constant size. Returning an opaque atom requires a path of reference reads from that handle. Fixed external constants can be reached but contain no input atoms. There are no external address maps, later writes to old arrays, mutable memo cells or query-time access to the whole history.
+
+\begin{theorem}[Endpoint budget versus access]\label{th:lb}
+Suppose a structure starting empty uses at most $u(n)$ newly initialized words on any push while the size is at most $n$, including all cells of any new flat array. After $n$ pushes of distinct opaque atoms, some indexed read needs
+\[
+ \Omega\left(\frac{\log(n+2)}{\log(2+u(n))}\right)
+\]
+reference probes, up to the constant allowance for direct handle fields. The same asymptotic bound holds for the mean under a uniform random index when the expression grows.
+\end{theorem}
+\begin{proof}
+Choose a trivial measurement policy. Every input-bearing object was created during some push, so it has at most $c(2+u(n))$ outgoing reference or terminal slots for a fixed constant $c$. The number of distinct atoms reachable in $q$ steps is at most $c'(c(2+u(n)))^{q+1}$, including shorter paths. This counts all possible choices of slot indices, allowing unlimited integer computation. If that number is below $n/2$, at least half the atoms need more than $q$ steps. Taking logarithms proves the assertion. A constant bound for very small ratios follows for large $n$ from the constant-size handle alone.
+\end{proof}
+
+\hd{How closely the upper bound fits}
+For TideSeq, $u(n)=O(b_{m(n)})$ by monotonicity and the constant-factor slack at epoch crossings. For every profile here $\log(n+2)=\Theta(m\log(2+B))$ with the stated parameter convention. Therefore the read bound matches the lower bound for a push budget of order $B$. A faithful singleton range product can also return an opaque atom, for instance using the monoid of first nonempty values.
+
+\callout{The lower bound applies even if joins are free to be extremely expensive, since this history never joins. The result says nothing about an implementation allowed to fill a large array in stages and publish the whole array at the end. That detail matters for the reference model.}
+
+\pg{A faster path for balanced assembly}
+The scheduled wrapper can spend most of its time preparing ends that a client never uses. The direct tree has an additional guarantee for assembling comparable fragments. Its rank argument is independent of the endpoint clock.
+
+\begin{proposition}[Comparable operands]\label{prop:balanced}
+Suppose two nonempty direct trees have lengths within a factor of four. Joining them takes $O(B)$ time and new words. If their ranks agree and both are regular, it takes $O(1)$.
+\end{proposition}
+\begin{proof}
+If the smaller rank is $i$, that tree has mass below $4W_i$. A tree of rank at least $i+2$ has mass at least $2W_{i+1}\ge16W_i$, more than four times as much. Thus the rank gap is at most one. Section~5 gives a bounded number of page operations. Two regular roots require only a two-child parent, whose directory has bounded length.
+\end{proof}
+
+\begin{corollary}[A binary reduction]
+Combine $r=2^a$ independent direct trees of equal length $s\ge1$ by balanced rounds. The joins alone cost $O(r b_{m(s)})$ in total. Including a point read and an arbitrary range query at each internal result costs $O(r m(s))$.
+\end{corollary}
+\begin{proof}
+At round $j$ there are $r/2^j$ joins to length $2^js$. Since weights grow at least eightfold, $m(2^js)\le m(s)+j$. The growth schedules give $b_{i+j}=O(b_i+j)$ directly by rounding the corresponding powers and, where appropriate, clipping to the ceiling. Apply Proposition~\ref{prop:balanced} and sum the two geometric series with numerators $1$ and $j$. For observations use Lemma~\ref{lem:scan} and $B\le7+m$.
+\end{proof}
+
+\hd{When to switch interfaces}
+A parallel reduction of parsed chunks, tile summaries or independent logs can produce a direct tree at every internal result. If the final consumer needs repeated cheap pushes and pops, convert only the final root with \code{with\_ends()}. A later call to \code{as\_tree()} recovers a direct tree of the edited sequence. Both inputs remain valid. The conversion cost is explicit. Repeating it at every internal result loses the advantage proved above.
+
+The reduction bound counts assembly after the inputs exist. Constructing $r$ blocks from their elements takes an additional $O(rs)$ time. Keeping all intermediates incurs at most the initial storage plus the total new words of the reduction.
+\pg{Comparisons with running programs}
+All timings use CPython 3.12.16 on x86-64 and \code{perf\_counter\_ns}. The programs implement integer sums under affine actions. Normal Python garbage collection remains enabled. We use the same immutable policy instance for compatible inputs where required. APFT may use the commutativity of sums. The new programs always maintain both directions.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Label & Program\\\midrule
+APFT & Acted Persistent Finger Tree, ProveIt~\cite{progs}\\
+DSD & DirectSparseDeque, ProveIt~\cite{progs}\\
+SJ3 & Three-level SliceJoin, \code{DeepJoin}~\cite{sj}\\
+Ladder & Prior variable-height tree, $d=3$~\cite{sj}\\
+C0, C1 & Direct TideTree, $k=0,1$ respectively\\
+T0, T1 & Scheduled TideSeq, $k=0,1$ respectively\\\bottomrule
+\end{tabular}
+\end{center}
+
+\hd{Balanced assembly of 128 fragments}
+Each trial creates independent equal-length fragments, reads them back, and then times 127 pairwise joins in balanced rounds. At each result the driver reads the first cell of the right operand and the sum of the central half. It retains all outputs and checks every one against a list after timing. Entries below are medians over seven seeds in microseconds per join with both reads. The order of programs is shuffled per seed. Fragment preparation is excluded.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+Length & APFT & DSD & SJ3 & Ladder & C0 & C1 & T0 & T1\\\midrule
+16 &39.1&118.1&30.8&18.0&\textbf{13.7}&14.2&250.8&230.1\\
+64 &56.2&999.7&40.9&20.0&\textbf{15.6}&23.1&416.0&480.8\\
+256 &73.5&6,605.7&37.2&28.7&21.6&\textbf{16.5}&655.1&712.9\\\bottomrule
+\end{tabular}
+\end{center}
+For 256 cells per fragment C1 beat each of APFT, DSD, SJ3 and Ladder on all seven paired trials. The ratios of medians against APFT and SJ3 were $4.46$ and $2.26$. At length 64 C1 lost to Ladder on every seed. The ranks at which roots are regular affect the constants. The fixed version C0 performed especially well there.
+
+\callout{\textbf{A costly policy choice.} On length 256 the full scheduled version T1 spent about 43 times as long as C1. Eagerly creating fresh end stacks at every intermediate merge overwhelms the cost of the underlying assembly.}
+
+\pg{Where the scheduled wrapper pays off}
+We use the branching pattern of the earlier SliceJoin experiment. At operation $j$ take the most recent output except when $7$ divides $j$, in which case take version $\lfloor j/2\rfloor$. Retain all 257 roots. Each operation observes one point and one range sum, with indices from the starting domain. The push trace always appends. The mixed trace cycles through an interval reversal, an interval map $x\mapsto4-x$ and a rotation by splitting and swapping the sides.
+
+\hd{Median microseconds per operation including both reads}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Initial length & APFT & SJ3 & Ladder & C0 & C1 & T0 & T1\\\midrule
+\multicolumn{8}{@{}l}{\emph{Push trace}}\\
+1,024&\textbf{24.5}&67.9&156.3&95.7&89.5&68.3&65.9\\
+16,384&\textbf{50.8}&88.9&405.2&120.5&199.0&101.2&114.9\\
+65,536&\textbf{48.2}&97.5&336.8&148.7&150.7&92.0&97.2\\\midrule
+\multicolumn{8}{@{}l}{\emph{Mixed trace}}\\
+1,024&\textbf{250.8}&258.1&738.0&408.2&455.5&1,152&1,195\\
+16,384&403.7&\textbf{280.4}&1,370&862.3&845.7&2,211&2,436\\
+65,536&521.7&\textbf{349.4}&3,348&1,190&1,216&3,257&3,033\\\bottomrule
+\end{tabular}
+\end{center}
+
+For each size the driver runs seven independent seeds, shuffles the order of programs, and checks the accumulated result and final word against a list oracle. The timed interval includes the creation of versions and excludes release of the retained history.
+
+\hd{Reading the table}
+The scheduled T1 beats its corresponding direct tree C1 on median push cost at all three sizes. It beats Ladder in all 21 paired push trials. It loses to APFT on every push trial. When rapid appends are the dominant operation and amortized behavior is acceptable, APFT is an attractive choice in this Python environment.
+
+On the mixed trace each new cut starts another round of stack preparation. SJ3's inexpensive cuts matter more than the direct tree's better asymptotic bound on an arbitrary join. The case for the scheduled representation comes from combining a strict bound on an individual endpoint update with cheap reads, linear live space and the ability to interrupt a partially completed rebuild.
+
+\callout{Medians measure throughput on these particular traces. A bound on the largest abstract operation cannot be inferred from them. Section~18 tests the step counts separately.}
+
+\pg{Individual operations and a practical workflow}
+The next experiment repeatedly branches from a single bulk root of length 16,384. Each number is the median of seven calibrated batches in microseconds per operation. Index uses 128 fixed random points and range uses 64 fixed nonempty intervals per batch unit. The tests read results to include work that a lazy implementation might otherwise defer.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Index & Range & Self-join & Tag, push & Pop & Split\\\midrule
+APFT&6.03&21.72&62.47&\textbf{13.89}&\textbf{2.25}&53.38\\
+SJ3&\textbf{1.10}&\textbf{5.24}&7.91&26.24&6.90&\textbf{11.30}\\
+Ladder&1.54&14.60&\textbf{7.26}&233.20&394.60&180.14\\
+C0&1.62&8.14&17.40&113.74&163.99&48.31\\
+C1&1.44&10.03&9.93&153.81&147.56&172.77\\
+T0&2.46&9.49&889.13&19.66&9.66&943.40\\
+T1&1.78&9.92&837.19&20.54&10.26&1,028.74\\\bottomrule
+\end{tabular}
+\end{center}
+Self-join observes the total and seam cell. Tag, push applies $x\mapsto4-x$, appends 19 and reads the total and a middle point. Pop observes the removed value and remaining total. Split reads both totals at the one-eighth cut. A fresh bulk root begins a stable epoch. Repeatedly taking its first step leaves later transfers unmeasured, which is why the sustained tests matter.
+
+\hd{Using both interfaces}
+{\small
+\begin{verbatim}
+from tideseq import TideTree, make_affine_sum_monoid
+p = make_affine_sum_monoid()
+a = TideTree.from_list(range(128), p, k=0)
+b = TideTree.from_list(range(128, 256), p, k=0)
+stream = a.concat(b).with_ends()
+v = stream.push_left(9).apply_all((0, 5)).push_left(2).reverse()
+popped, tail = v.pop_left()
+assert popped == 5 and tail.measure_all() == 1282
+assert stream.measure_all() == 32640
+direct = tail.as_tree()
+assert direct.to_list() == tail.to_list()
+\end{verbatim}}
+The original 256 values survive in \code{stream}. The edited root contains 256 copies of 5 and the later 2. Keeping both versions tests the distinction between an action on snapshot values and an action on later pushes. The included \code{demo.py} also splits and reorders the converted result.
+
+\pg{Validation under branching}
+\hd{A deterministic correctness oracle}
+The principal test policy encodes a word of digits from 0 through 11 by a pair consisting of its power of 13 and its exact positional value. Concatenation is ordered and assignment and reflection have exact aggregate formulas. The oracle uses growing integers, deliberately outside the unit-cost performance assumption.
+
+The independent checks cover 18,000 randomized operations across two classes and three profiles, 10,350 end-stream operations and 2,368 terminal branches of short exhaustive edit trees. Across 24,040 state comparisons they verify enumeration, both summary orders, points and intervals. They also inspect routing, mass, arity and rank relationships. The two upstream DSD correctness checks pass on both new classes with a placeholder solely for the printed chunk count.
+
+\hd{Testing the hidden work}
+In 3,222 checks, the test finishes a saved job independently, drops still-unpaid old cells, applies the outstanding action and restores surviving new stacks. The result must agree with the list oracle. The sampled states included 111 cases with pending old removals. Another test uses three shared towers built by 180 doublings in total, reaching logical length $2^{60}$, with 3,906 subsequent end edits on temporary branches.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Profile & Initial $n$ & Initial $m$ & Stable max & Transfer max & Tick max\\\midrule
+Fixed & $2^{10}$ &4&14&104&80\\
+Fixed & $2^{30}$ &11&28&316&80\\
+Fixed & $2^{60}$ &21&48&621&80\\
+Growing & $2^{10}$ &4&14&104&80\\
+Growing & $2^{30}$ &9&24&271&80\\
+Growing & $2^{60}$ &17&40&532&80\\\bottomrule
+\end{tabular}
+\end{center}
+The clock test covers 200 epochs for each of five starting powers and five profiles, including ceilings 9 and 12. The first two maxima count transitions for a whole epoch's job. The last is the maximum number scheduled in one tick, excluding the bounded cursor payments. The test counts the actual instructions independently by running a duplicate of each starting job to completion and checks the readiness flag after scheduled calls. The cap follows from the code and the deadline proof. These observations are consistency checks.
+
+\callout{One transition can copy a whole page. Even the fixed profile's constant bound permits appreciable latency. The Python implementation includes object allocation, reference-count work and interpreter overhead absent from the model.}
+\pg{Relationship to earlier work and open questions}
+The earlier SliceJoin manuscript~\cite{sj} provided the dual action policy and a fixed-depth hierarchy with hereditary cut bounds. Its companion Ladder used a weight invariant and a spine reconstruction very close to Section~5. TideTree changes the weights to grow the arity much more slowly, and uses one-sided tables with a single allowed scan. The new scheduling argument surrounds that tree with live and replacement ends. The fanout lower bound here is simpler than the earlier summability argument. It targets a different parameter, the maximum allocation on one push.
+
+\hd{Precedents}
+Distributing a list reversal across queue operations goes back at least to Hood and Melville~\cite{hood}. Purely functional real-time deques and catenation are classical~\cite{chuang,kaplan}. Purely functional finger search trees also give strong catenation guarantees~\cite{sorted}. Measured finger trees~\cite{finger} and ProveIt's acted implementation~\cite{progs} are natural reference points for the richer interface. The present bounds concern the joint requirements of ordered interior measurements, uniform actions, strict endpoint costs and a tunable width bound. We do not claim priority for real-time deques or for the individual balancing techniques.
+
+\hd{What remains difficult}
+\begin{enumerate}
+\item \textbf{Faster scheduled joins.} A comparable-size direct join costs $O(B)$. Can one preserve that bound with both end schedules already installed? The touching stacks become interior data, and small unfinished programs from either side may still refer to the old center.
+\item \textbf{Smaller constants.} The proof permits 80 instructions per transfer tick. One could schedule the actual cost of opening a page instead of allowing every transition the maximum page width. The continuation representation would need an explicit invariant for partially constructed pages.
+\item \textbf{A stronger allocation model.} Can sublogarithmic access and constant endpoint updates coexist if a background program may privately fill a large flat array over many calls? A proof would have to address branching from a partially filled state and the ownership of that array.
+\item \textbf{Locality and compression.} The time bounds use logical length. A self-joined word may have a small reachable graph and a very large logical size. A workload-specific bound based on distinct reachable nodes could change the preferred schedule.
+\end{enumerate}
+The proofs give a design tradeoff and a lower bound for a specified model. The programs are research implementations. No general claim about the fastest implementation or a complete literature priority search is intended.
+
+\clearpage
+\markboth{Sources and reproduction}{}
+\begin{thebibliography}{9}\raggedright
+\small
+\bibitem{sj} OpenAI ChatGPT. \emph{SliceJoin. Catenable sequences with constant-time cuts}. Prior manuscript, 12 December 2026. Sections 1--3 and 9--13. The prior Python implementations used for the comparisons accompany this article.
+
+\bibitem{progs} V. Reshetnikov, ProveIt repository. Catenable sequences.
+\repo{acted_persistent_finger_tree/src/apft.py}{Acted Persistent Finger Tree},
+\repo{direct_sparse_deque/direct_sparse_deque.py}{DirectSparseDeque},
+\repo{direct_sparse_deque/test_direct_sparse_deque.py}{supplied tests} and
+\repo{reports/catenable_sequences_review/sections/02_structural.tex}{structural review}.
+Pinned revision \code{\prov}.
+
+\bibitem{hood} R. T. Hood and R. C. Melville.
+\href{https://ecommons.cornell.edu/entities/publication/ddc7b5af-c5ea-43dc-889e-bab2a00278bc}{\emph{Real Time Queue Operations in Pure LISP}}.
+Cornell University technical report TR80-433, 1980.
+
+\bibitem{chuang} T.-R. Chuang and B. Goldberg.
+\href{https://cs.nyu.edu/~goldberg/pubs/cg93.pdf}{\emph{Real-Time Deques, Multihead Turing Machines, and Purely Functional Programming}}. 1993.
+
+\bibitem{kaplan} H. Kaplan and R. E. Tarjan.
+\href{https://collaborate.princeton.edu/en/publications/purely-functional-real-time-deques-with-catenation/}{\emph{Purely Functional, Real-Time Deques with Catenation}}. Journal of the ACM 46(5), 577--603, 1999.
+
+\bibitem{sorted} H. Kaplan and R. E. Tarjan.
+\href{https://www.cs.princeton.edu/research/techreps/211}{\emph{Purely Functional Representations of Catenable Sorted Lists}}.
+Princeton University technical report TR-511-96, 1996.
+
+\bibitem{finger} R. Hinze and R. Paterson.
+\href{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}{\emph{Finger trees. A simple general-purpose data structure}}.
+Journal of Functional Programming 16(2), 197--217, 2006.
+\end{thebibliography}
+
+\hd{Reproduction guide}
+\code{src/tideseq.py} contains the implementation. The beginning of the module defines pages and queries. The continuation functions \code{\_seam}, \code{\_join} and \code{\_cut} implement structural operations. The snapshot program starts in \code{\_plan}. The functions \code{\_advance} and \code{TideSeq.\_end} enforce its deadline and handover. The example in Section~17 is expanded in \code{demo.py}.
+
+Run \code{make check} to exercise the independent checks and recompute the benchmark summaries from the included data. Run \code{make fetch} and \code{make compare} for fresh comparisons using the pinned repository files. The archive includes raw observations, scripts, build instructions and a checksum manifest. The LaTeX file embeds all tables and figures.
+\end{document}

@@ -1,0 +1,68 @@
+# Frontier research library
+
+Browse **142 research packages** across **6 subjects** and **29 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+
+Find a ZIP by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
+
+## Browse by problem
+
+### [Complexity theory and algorithms](complexity-theory/README.md) · 48 packages
+
+Running time, circuit size, space, reductions, data structures and exact algorithms.
+
+[Boolean and arithmetic circuits](complexity-theory/circuits/README.md) · [Tensors, matrices and data movement](complexity-theory/tensors/README.md) · [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md) · [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md) · [Projected counting and sampling](complexity-theory/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md) · [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md) · [Discrete logarithms](complexity-theory/discrete-logarithms/README.md) · [Persistent sequences](complexity-theory/persistent-sequences/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md) · [Unknot recognition](complexity-theory/unknot-recognition/README.md)
+
+### [Number theory](number-theory/README.md) · 29 packages
+
+Expansions of π, transcendence, periods, zeta values and proof plans for the Riemann hypothesis.
+
+[Digits of π and Diophantine approximation](number-theory/pi-digits/README.md) · [Periods, transcendence and zeta values](number-theory/periods/README.md) · [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
+
+### [Analysis and special functions](analysis/README.md) · 17 packages
+
+Special functions, asymptotic series, zeros, Fourier decay, q-products and partition identities.
+
+[Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md)
+
+### [Geometry and topology](geometry/README.md) · 18 packages
+
+Convex bodies, rigidity, projection data, dissections and color patterns.
+
+[Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md) · [Shortest paths and rigid motion](geometry/convex-bodies/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Surreal and surcomplex distance geometry](geometry/distance-geometry/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md)
+
+### [Logic, order and algebra](logic-and-algebra/README.md) · 14 packages
+
+Axioms and models, computability, orders of growth and the algebra of surreal integers.
+
+[Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Omnific integers and Hahn series](logic-and-algebra/omnific-integers/README.md)
+
+### [Combinatorics and probability](combinatorics-and-probability/README.md) · 16 packages
+
+Enumeration, formal power series, graph spectra, random walks and inference.
+
+[Combinatorial coefficient calculus](combinatorics-and-probability/coefficient-calculus/README.md) · [Combinatorics of ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) · [Spectra of oriented Cayley graphs](combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](combinatorics-and-probability/probability/README.md)
+
+## When a term has several meanings
+
+| Looking for | Where to start |
+| --- | --- |
+| CNF | [Boolean formulas](complexity-theory/sat/README.md) or [Cantor normal forms below ε₀](complexity-theory/ordinal-arithmetic/README.md) |
+| Counting | [Satisfying assignments](complexity-theory/sat/README.md), [distinct projected outputs](complexity-theory/projected-counting/README.md), [graph objects](complexity-theory/graph-algorithms/README.md) or [equal ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) |
+| Fourier transforms | [Cost of computing transforms](complexity-theory/fourier-algorithms/README.md), [analytic decay and peaks](analysis/fabius-rvachev/README.md) or [finite field spectra](combinatorics-and-probability/cayley-graphs/README.md) |
+| Knots | [Recognition from diagrams](complexity-theory/unknot-recognition/README.md) or [indistinguishability from X-rays](geometry/tomography/README.md) |
+| π | [Digits, bases, continued fractions and normality](number-theory/pi-digits/README.md) or [the reciprocal of π as a period](number-theory/periods/README.md) |
+| Lean | [PRA and iPRA proof audits](number-theory/riemann-hypothesis/README.md) or [binary discrete logarithms in English](complexity-theory/discrete-logarithms/binary-logarithms/README.en.md) |
+
+## Using the collection
+
+A package keeps the original research files together. Some include several manuscripts. Open the topic guide to pick a paper, or the package README for details about proofs, code and verification. The [elliptic curve discrete logarithm study](complexity-theory/discrete-logarithms/hexagon-source/README.md) is distributed as LaTeX source only.
+
+Topic pages suggest a reading order. Registry dates come from the original ZIP files. Recorded checks and claims belong to the supplied reports. This catalog does not independently assess the mathematics.
+
+The original ZIPs are preserved in Git under the source tags in [archives.tsv](archives.tsv). The initial tag is `original-archives`. To recover one ZIP, first check that its filename is unused, then run this from the repository root with the appropriate tag and name.
+
+```powershell
+git restore --source=original-archives --worktree -- "tetrahedral_four_sections (1).zip"
+```
+
+See [AGENTS.md](AGENTS.md) for how to add and verify new archives.

@@ -1,0 +1,1227 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.94in,bottom=.96in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{microtype,xcolor,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{122F4B}
+\definecolor{teal}{HTML}{006E71}
+\definecolor{copper}{HTML}{934722}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Fast Fourier transforms beyond solvable groups},pdfsubject={Rank-one groups, tensor products and complex linear circuits}}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Fast Fourier transforms beyond solvable groups}
+\fancyhead[R]{\small\color{teal}Algebraic complexity}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\FFT}{\mathcal F}
+\newcommand{\class}{\mathcal G}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\sgn}{\sigma}
+\newcommand{\borel}{\mathcal B}
+\newcommand{\ind}[1]{\mathbf1_{\{#1\}}}
+\newcommand{\word}{\mathcal W}
+\newcommand{\ord}{\operatorname{ord}}
+\allowdisplaybreaks[2]
+\emergencystretch=1.75em
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{teal}ALGEBRAIC COMPLEXITY\hfill 15 December 2026}\par
+\vspace{10pt}
+\noindent{\color{navy}\LARGE\bfseries Fast Fourier transforms beyond solvable groups\par}
+\vspace{5pt}
+\noindent{\large\color{teal}Two quadratic planes, folded transforms and unbounded products\par}
+\vspace{5pt}
+\noindent{\color{teal}\rule{\linewidth}{.75pt}}
+\begin{abstract}
+We give an exact algorithm for the Fourier transform of a finite group whose
+nonabelian composition factors are $\PSL_2(\F_q)$, with no bound on their
+number or field sizes. For $n$ group elements the algorithm takes
+$O(n\log n)$ complex linear gates with classical abelian FFTs and
+$O_\eps(n(\log n)^{1/2+\eps})$ with the recent abelian circuits.
+It also works for twisted group algebras and permits any fixed finite
+list of additional simple factors. Combined with the lower bound of the
+preceding paper, this determines the logarithmic exponent.
+In particular it applies to all subquotients of $\GL_2(R)$ over all
+finite commutative rings $R$.
+
+The local algorithm reads two families of Weil representations from
+one additive transform on three field coordinates. The two rotation
+groups give the two roots of a single quadratic equation. A repeated
+root makes room for precisely one datum from the triangular cell.
+Keeping that datum leads to a factorization that can be synchronized
+over arbitrarily many simple factors without multiplying the workspace
+overheads.
+\end{abstract}
+
+\section{The problem and the result}
+
+A function on $G=\SL_2(\F_q)$ has $q^3-q$ values. Most of its irreducible
+Fourier blocks have about $q$ rows and $q$ columns. Can one compute
+\emph{all} the matrix entries at close to the cost of an abelian
+transform on the same number of inputs? We give a positive answer.
+The same bound survives passage to projective representations, products,
+subgroups and extensions in a class described by composition factors.
+
+Let $\class_B$ be the class of finite groups in which every nonabelian
+composition factor is isomorphic to $\PSL_2(\F_q)$ for some prime power
+$q\ge4$, or has order at most a fixed constant $B$. Take $B=1$ to
+omit the second option. A normalized complex cocycle $\alpha$ defines a
+basis $u_g$ of the algebra $\C^\alpha[G]$ with
+$u_gu_h=\alpha(g,h)u_{gh}$ and $u_1=1$. The cocycle identity is precisely
+associativity. Its transform is
+\[
+ \FFT_{G,\alpha}(f)=
+ \left(\sum_{g\in G} f_g\rho(u_g)\right)_{\rho\in\Irr(\C^\alpha[G])}.
+\]
+There is one matrix per simple module, in a basis we may choose. Averaging
+projections by conjugation gives semisimplicity, so this is an invertible
+map with $n=|G|=\sum_\rho d_\rho^2$ scalar outputs, $d_\rho=\dim\rho$.
+The ordinary transform has $\alpha=1$.
+
+\begin{theorem}[Main theorem]\label{main}
+Let $G\in\class_B$, $n\ge2$. For every $\alpha$ there are bases in which
+both the transform and its inverse admit exact complex linear circuits of size
+\[
+ \boxed{\quad O_{B,\eps}\!\left(n(\log n)^{1/2+\eps}\right)
+       \quad\text{for every }\eps>0.\quad}
+\]
+For unit-modulus twists these bases may be unitary. With only classical
+abelian FFTs the bound is $O_B(n\log n)$.
+\end{theorem}
+
+\noindent
+A gate forms $ax+by$ with arbitrary fixed complex $a,b$. We allow
+fan-out, permutations and scaled readouts. Charging also for all scalings
+in the construction leaves the stated bounds unchanged. The circuits are
+nonuniform. Finding a series, constructing the representation data and
+preparing the constants are outside the gate count. All logarithms are
+binary. We use the abbreviation $L(s)=1+\log s$.
+
+\begin{cor}[Logarithmic exponent]\label{lower}
+Using the universal lower bound of \cite[Theorem 1]{prior}, the minimum
+gate count over bases for either direction is
+$n(\log n)^{1/2+o(1)}$ on every growing sequence in $\class_B$ with
+$B$ fixed. This also holds for division-free arithmetic circuits for the
+linear map.
+\end{cor}
+\begin{proof}
+The cited lower bound is $\Omega(n\sqrt{\log n})$ for every basis and
+twist. At each arithmetic gate, tracking its constant and degree-one
+parts produces a linear circuit at constant overhead. Theorem~\ref{main}
+gives the other direction.
+\end{proof}
+
+\subsection{Inputs, scope and precedents}
+The first question in Section 10 of \cite{prior} asked for exponent
+$1/2$ beyond solvable groups. A single simple factor answers part of
+that question. A uniform theorem on composition factors needs another
+argument. Even a factor of two in temporary storage per simple factor
+would give $2^r$ on a product of $r$ groups if the padded arrays were
+tensored directly. Sections~\ref{words}--\ref{width} deal with this issue.
+
+Lafferty and Rockmore gave an $O(q^4\log q)$ algorithm for $\SL_2(\F_q)$
+\cite{lr}. Umans's general bound is $O_\eps(n^{\omega/2+\eps})$ for
+arbitrary finite groups and prescribed bases \cite{umans}. The choice
+of bases here is material. In a closely related direction, Bruinsma,
+Posta, Stokvis, Grinko and Ozols give an efficient approximate quantum
+Fourier transform for $\GL_2(\F_q)$ \cite[Section 6]{qft}. Their
+factorizations also use split and nonsplit tori. Exact high-level
+factorizations in that work may have further classical consequences.
+Our proof uses the two-plane realization of $\SL_2$ directly, treats
+both central signs, and proves an arithmetic bound uniform under
+arbitrary products and extensions. We make no priority claim for the
+individual representation formulas or for every special case.
+
+The only recent complexity input for the sharp \emph{upper} bound is
+the finite abelian theorem of \cite{fourier}. We adapt its method of
+restoring occupied registers. The lower bound in Corollary~\ref{lower}
+uses \cite{prior}, hence also the spectral geometry of \cite{geometry}.
+The later arithmetic development of that geometry \cite{arithmetic}
+concerns approximation at different places. Our computation is exact
+over $\C$ and uses no adelic comparison. We give the upper-bound
+argument independently of the proof of \cite{prior}. The external
+results are used as stated. Neither the new deductions nor the previous
+paper have been checked here by a proof assistant.
+
+\section{Two planes and a complete list of blocks}\label{planes}
+
+Write $F=\F_q$ and fix a nontrivial additive character $\psi$ of $F$.
+Use the two commutative $F$-algebras with involution
+\[
+ E_+=F\times F,\quad \overline{(x,y)}=(y,x),\qquad
+ E_-=\F_{q^2},\quad \bar x=x^q .
+\]
+Write $e=+1,-1$ for the sign of the plane, $Q(v)=v\bar v$,
+$\Tr(v)=v+\bar v$, $B(v,z)=\Tr(\bar v z)$ and
+$T_e=\{z\in E_e^\times: Q(z)=1\}$. Scalars in the split algebra
+are diagonal pairs. The group $T_e$ is cyclic of order $m_e=q-e$.
+It acts regularly on each nonzero norm fibre. There are two additional
+free orbits on the punctured split axes, and the origin is a singleton.
+These facts follow from cyclicity of the multiplicative groups of finite
+fields and the formula for the norm. They give, for $x\ne0$,
+\begin{equation}\label{gauss}
+ \sum_{v\in E_e}\psi(xQ(v))=e q.
+\end{equation}
+Indeed there are $q+e(q-1)$ zero-norm vectors and $q-e$ vectors
+at every other norm.
+
+\subsection{The action and its trace}
+Use the matrices
+\[
+ u(x)=\begin{pmatrix}1&x\\0&1\end{pmatrix},\qquad
+ h(t)=\begin{pmatrix}t&0\\0&t^{-1}\end{pmatrix},\qquad
+ w=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+The two Bruhat cells have unique expressions $u(x)h(t)$ and
+$u(x)h(t)wu(y)$, $x,y\in F$, $t\in F^\times$, by comparing
+the bottom rows and then the top rows. On the orthonormal basis
+$\mathbf e_v$ of $\C[E_e]$ put
+\begin{equation}\label{weil}
+ U(x)\mathbf e_v=\psi(xQ(v))\mathbf e_v,\qquad
+ H(t)\mathbf e_v=\mathbf e_{v/t},\qquad
+ W_{a,b}=\frac{e}{q}\psi(B(a,b)).
+\end{equation}
+This is the classical Weil construction
+\cite{tanaka,buzzard}. We give details to fix phases, including in
+characteristic two.
+
+\begin{lemma}\label{action}
+The operators in \eqref{weil} give a unitary representation $R_e$ of
+$\SL_2(F)$ commuting with $P_z\mathbf e_v=\mathbf e_{zv}$ for
+$z\in T_e$. Its joint trace is
+\begin{equation}\label{joint}
+ \tr(R_e(g)P_z)=1+(eq-1)\ind{\Tr z=\tr g}
+       +q(q-e)\ind{g=sI,\ z=s\text{ for some }s^2=1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Nondegeneracy of $B$ gives unitarity of $W$ and $W^2=H(-1)$.
+One has $WH(t)=H(t^{-1})W$ and
+$H(t)U(x)H(t)^{-1}=U(t^2x)$. For $x\ne0$,
+\[
+ WU(x)W=U(-1/x)H(-1/x)WU(-1/x).
+\]
+Indeed the $(a,b)$ entry on the left is the sum of
+$q^{-2}\psi(xQ(v)+B(v,a+b))$ over $v$. Translating $v$ by
+$(a+b)/x$ and using \eqref{gauss} gives
+$(e/q)\psi(-Q(a+b)/x)$, the right entry. Along with the multiplication
+rules for $U,H$, these are the matrix relations needed to reduce a word
+to one of the two unique cells. To see sufficiency, move diagonal terms
+through $W$ and collapse consecutive pairs of $W$'s separated by an
+upper unipotent. Norm and polar invariance give commutation with $P_z$.
+
+On the open cell the diagonal summand at $v$ is
+$(e/q)\psi((x+y+t\Tr z)Q(v))$, and $\tr g=-(x+y)/t$.
+Apply \eqref{gauss}. On the triangular cell the fixed vectors of
+multiplication by $z/t$ consist of the origin unless $z=t$ as a scalar
+or one split component of $z$ equals $t$. In the latter case with
+$t^2\ne1$ they form one isotropic line, giving trace $q$. For scalar
+$z=t$ the trace is $eq$ if $x\ne0$ and $q^2$ otherwise. These are
+exactly \eqref{joint}.
+\end{proof}
+
+\subsection{Choosing each irreducible once}
+For a character $\theta$ of $T_e$ use its eigenspace for $P_z$.
+For each orbit of size $m_a$ with representative $v_a$ on whose
+stabilizer $\theta$ is trivial, take the unit vector
+\begin{equation}\label{orbit}
+ b_{a,\theta}=\frac{\sqrt{m_a}}{m_e}
+       \sum_{z\in T_e}\theta(z)^{-1}\mathbf e_{zv_a}.
+\end{equation}
+Here $a$ may be an orbit label rather than a norm. When the norm is
+nonzero we use that norm as the label. Each basis vector has
+$U$-weight $Q(v_a)$, meaning that $U(x)$ acts by $\psi(xQ(v_a))$.
+
+\begin{prop}\label{list}
+Take the trivial representation and the $\theta=1$ space of $E_-$,
+denoted $\St$. In each plane take one $\theta$ from each nontrivial
+inverse pair. For $\theta^2\ne1$ use the entire space. For $\theta$
+of order two use the two eigenspaces of $J\mathbf e_v=\mathbf e_{\bar v}$
+separately. This gives a complete irredundant list. The degrees are
+$1,q,q+e,(q+e)/2$, respectively. In these bases every $U$-weight has
+multiplicity at most two. The central element $-I$ acts by
+$\theta(-1)$ on the indicated plane spaces.
+\end{prop}
+\begin{proof}
+Let $\chi^e_\theta$ be the character of the indicated space before any
+splitting. Projecting \eqref{joint} gives
+\[
+ \chi^e_\theta=\ind{\theta=1}\,\mathbf1+\xi^e_\theta,\qquad
+ \xi^e_\theta(g)=e\!\sum_{\substack{z\in T_e\\\Tr z=\tr g}}
+       \theta(z)^{-1}+q\!\sum_{\substack{s^2=1\\g=sI}}\theta(s)^{-1}.
+\]
+These real-valued functions satisfy
+\begin{equation}\label{inner}
+ \langle\xi^e_\theta,1\rangle=e\ind{\theta=1},\qquad
+ \langle\xi^e_\theta,\xi^{e'}_\eta\rangle=
+ \begin{cases}
+ \ind{\theta=\eta}+\ind{\theta=\eta^{-1}},&e=e',\\
+ 0,&e\ne e'.
+ \end{cases}
+\end{equation}
+For clarity the number of matrices of trace $r$ is
+$q(q-1)+q\,\#\{a:a^2-ra+1=0\}$, by solving for the product of
+the off-diagonal entries. A regular trace from $T_e$ thus has
+$q(q+e)$ matrices, and comes from $z,z^{-1}$. At $r=2s$ with
+$s^2=1$ there are $q^2-1$ noncentral matrices and $sI$. For the
+first inner product these together contribute
+$e q(q+e)\theta(s)^{-1}$ before division by the group order.
+For the second they give the coefficient
+\[
+ (q+e)(q+e')+(q^2-1)ee'
+ =\begin{cases}2q(q+e),&e=e',\\0,&e\ne e'.\end{cases}
+\]
+Multiplying by $\theta(s)^{-1}\eta(s)$ at each such trace and summing
+the regular pairs now gives \eqref{inner} by cyclic orthogonality.
+
+In particular $1+\xi^-_1$ has norm one, is orthogonal to the trivial
+character and has degree $q$. The remaining assertions for nonquadratic
+characters follow from \eqref{inner}. For a quadratic character, the reflection $J$
+commutes with $R_e$ and acts on the weight $a\ne0$ by
+$\theta(\bar v_a/v_a)$, equal to the quadratic character of $a$ in $F$.
+In the split case use $(a,1)$, and in the field case express $v_a$ as
+a power of a generator of $E_-^\times$ and take its norm. On the two
+split axes $J$ exchanges the basis vectors when the representatives are
+$(1,0),(0,1)$. Both signs therefore have dimension $(q+e)/2$.
+Squared character norm two forces two inequivalent irreducibles.
+In characteristic two there is no quadratic character. Finally
+\[
+ 1+q^2+\tfrac12\sum_{e=\pm1}(q-e-1)(q+e)^2=q^3-q.
+\]
+This proves completeness. The weight assertion follows from the orbit
+list, and $H(-1)=P_{-1}$ gives the central action.
+\end{proof}
+
+\section{One additive transform supplies both planes}\label{local}
+
+For the input on the two cells write $f^\circ(x,t,y)$ and $f^\triangle(x,t)$.
+Form
+\begin{align}
+ X_{a,b}(t)&=\sum_{x,y} f^\circ(x,t,y)\psi(ax+by),&
+ Y_a(t)&=\sum_x f^\triangle(x,t)\psi(ax),\label{XY}\\
+ F_{a,b}(k)&=\sum_{t\ne0}X_{a,b}(t)\psi(tk).\label{Fk}
+\end{align}
+All subscripts in these formulas are field elements. Thus $F_{a,b}(k)$
+is a single transform on the additive group of $F^3$ after filling
+the missing $t=0$ slice with zeros.
+
+\begin{prop}[Two rotation transforms]\label{basic}
+In the orbit basis of a plane, the open cell contributes at output
+orbit $i$ and input orbit $j$ the number
+\begin{equation}\label{lookup}
+  \frac{e\sqrt{m_i m_j}}{q m_e}\sum_{z\in T_e}
+     \theta(z)^{-1} F_{Q(v_i),Q(v_j)}\big(B(v_i,zv_j)\big).
+\end{equation}
+For each $t\ne0$ and input orbit $j$, let $v_j/t=z'v_i$. Add
+$\theta(z')Y_{Q(v_i)}(t)$ to the corresponding entry. These formulas,
+the change of basis for $J$, and a separate sum for the trivial block
+compute the complete transform.
+\end{prop}
+\begin{proof}
+On the plane, the $(v,v')$ entry on the open cell is
+\[
+ \frac{e}{q}\psi\big(xQ(v)+yQ(v')+tB(v,v')\big).
+\]
+Insert \eqref{orbit} on both sides. Dividing the second rotation by
+the first cancels one sum exactly and gives \eqref{lookup}.
+On the triangular cell $H(t)$ sends $b_{j,\theta}$ to
+$\theta(z') b_{i,\theta}$. Any ambiguity in $z'$ lies in the stabilizer,
+where $\theta$ is trivial.
+\end{proof}
+
+There are $O(q^2)$ pairs of orbits. For each pair \eqref{lookup} is
+a cyclic transform of order $q-e$ supplying all the characters together.
+Discard outputs incompatible with a singleton stabilizer. There are
+$O(q^3)$ triangular updates since we loop over $t,j,\theta$. Each basis
+change for the reflection mixes at most two vectors. If abelian
+transforms of order $s$ cost $O(sL(s)^\beta)$, the total is
+$O(q^3 L(q)^\beta)$. Unitarity and the usual block weights $d_\rho/|G|$
+give inversion by conjugate transposition and scaling. Equivalently
+one can transpose the circuit and invert group elements.
+
+This already proves the desired upper bound for a single $\SL_2(F)$.
+For odd $q$ it also proves it on the subspaces
+\begin{equation}\label{sign}
+                f(-g)=\sgn f(g),\qquad \sgn\in\{1,-1\}.
+\end{equation}
+Indeed one keeps only representations with central sign $\sgn$.
+Each restriction is square after storing one coordinate per central
+coset. To handle products we need a more careful implementation.
+
+\subsection{A quadratic equation and the missing coordinate}\label{roots}
+
+Fix a pair of nonzero weights $a,b$ and abbreviate $F_{a,b}(k)$ to
+$F_k$. Choose $Q(v_a)=a$, $Q(v_b)=b$ on each plane. For $z\in T_e$,
+the element $r=\bar v_a z v_b$ runs through the elements of norm $ab$,
+and $k=B(v_a,zv_b)=\Tr(r)$. Consequently
+\begin{equation}\label{quad}
+                          r^2-kr+ab=0 .
+\end{equation}
+For distinct roots in $F$ the two orderings give two split elements.
+For an irreducible polynomial the two roots give two nonsplit elements.
+At a repeated root there is one scalar in each plane. In the last
+case $zv_b=t v_a$, with $t^2=b/a$ and $k=2ta$. This is a bijection
+between repeated-root values and triangular contributions at $(a,b)$,
+also in characteristic two. There the sole repeated-root value is zero.
+
+Since $m_a=m_b=m_e$, the complete list at $(a,b)$ before removing
+the split trivial character is the pair of torus transforms of
+\begin{equation}\label{sheets}
+  l_e(z)=\frac{e}{q}F_{B(v_a,zv_b)}
+            +\sum_{t:\,zv_b=t v_a}Y_a(t).
+\end{equation}
+In fact $z'=z^{-1}$ in Proposition~\ref{basic}. The involution
+$r\mapsto\bar r$ preserves $l_e$, and in cyclic indices for $T_e$
+it is $j\mapsto c-j$ for some $c$. This follows since conjugation
+inverts a norm-one element. At a repeated root the two independent
+coordinates are obtained by the invertible map
+\begin{equation}\label{mix}
+                (F_k,Y_a(t))\longmapsto
+                   (F_k/q+Y_a(t),-F_k/q+Y_a(t)).
+\end{equation}
+At every other root the folded value is just a scaling.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,x=1cm,y=1cm]
+\node[anchor=west,text=navy] at (-.1,2.45){\textbf{Distinct roots}};
+\node[anchor=west,text=navy] at (6.65,2.45){\textbf{Repeated root}};
+\draw[black!20] (6.28,-.35)--(6.28,2.6);
+\node[draw=navy,rounded corners=2pt] (f) at (.55,1.05){$F_k$};
+\node[draw=teal,rounded corners=2pt] (x) at (3.24,1.68){$eF_k/q$};
+\node[draw=teal,rounded corners=2pt] (y) at (3.24,.42){$eF_k/q$};
+\draw[->,navy] (f)--(x);\draw[->,navy] (f)--(y);
+\draw[teal,thick] (4.18,.35)--(4.3,.35)--(4.3,1.76)--(4.18,1.76);
+\node[align=left,anchor=west] at (4.32,1.04){one\\orbit};
+\node[draw=navy,rounded corners=2pt] (g) at (7.45,1.68){$F_k$};
+\node[draw=copper,rounded corners=2pt] (h) at (7.45,.42){$Y_a(t)$};
+\node[draw=teal,rounded corners=2pt] (a) at (11.45,1.68){$F_k/q+Y_a(t)$};
+\node[draw=teal,rounded corners=2pt] (b) at (11.45,.42){$-F_k/q+Y_a(t)$};
+\draw[->,navy] (g)--(a);\draw[->,navy] (g)--(b);
+\draw[->,copper] (h)--(a);\draw[->,copper] (h)--(b);
+\node[anchor=west,text=teal] at (13,1.68){$+$};
+\node[anchor=west,text=teal] at (13,.42){$-$};
+\end{tikzpicture}
+\caption{The two roots of $X^2-kX+ab$. Distinct roots give one
+coordinate after folding. At a repeated root the two planes keep two
+coordinates and absorb one input from the triangular cell.}
+\label{picture}
+\end{figure}
+
+Write $D_e=\sum_z l_e(z)$. Counting the two roots with multiplicity
+gives the useful identity
+\begin{equation}\label{DC}
+              D_+-D_-=\frac{2}{q}\sum_{k\in F}F_k=0.
+\end{equation}
+The last equality holds since $t=0$ was absent in \eqref{Fk}.
+Thus the omission of split $\theta=1$ removes precisely one dependency.
+In the negative central sector both sides already vanish separately.
+
+\begin{example}[Five field elements]
+Take $q=5$ and $a=b=1$. For $k=0$ the roots are $2,3$ in the split
+plane. For $k=1,4$ the discriminant is $2$, a nonsquare. For
+$k=2,3$ one obtains the double roots $1,-1$. The folded input sizes
+on the two tori are therefore $3$ and $4$. Removing one constant
+coefficient gives $6$, exactly the four open-cell coordinates and
+two triangular coordinates. Before removal
+$D_+=2F_0/5+(F_2+F_3)/5+Y_1(1)+Y_1(4)$, which makes the
+cancellation in \eqref{DC} visible.
+\end{example}
+
+\section{Synchronizing many transforms}\label{words}
+
+A layer on $d$ registers is an invertible monomial matrix or a direct
+sum of abelian Fourier matrices, allowing singleton identities.
+We also allow disjoint invertible operations of bounded order. These
+last operations take a bounded number of the first two kinds of layers.
+Indeed the two-point Fourier matrix
+$H=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+and arbitrary invertible diagonals generate all invertible two-by-two
+matrices in bounded length. Any invertible matrix with four nonzero
+entries is diagonally equivalent to
+$\left(\begin{smallmatrix}1&r\\r&1\end{smallmatrix}\right)$
+by taking a square root of the cross ratio. This last matrix is
+$H\diag(1+r,1-r)H/2$. For a matrix with zeros, factor it as a
+product of two matrices with no zero entries by choosing the first
+one generically. Gaussian elimination now proves the bounded-order
+assertion. Inverses and transposes of layers cost a bounded number of
+layers as well.
+
+A family of square transforms $T$ of order $d$ will be called
+\emph{paired} if $T\oplus T\oplus I$ can be implemented by a bounded
+number of layers on $O(d)$ registers, uniformly in the family.
+The last summand is occupied workspace. Its initial contents are
+arbitrary and must be restored. The property is closed under products
+of bounded length and under direct sums, by reusing space and
+synchronizing the layers. We use two variants of the occupied-register
+method of \cite[Section on synchronized operations]{fourier}.
+
+\begin{lemma}[Paired implementation]\label{pair}
+Suppose $T$ and $T^{-1}$ are computable by a bounded number of layers,
+coordinate injections, coordinate projections and direct sums of
+bounded-size linear maps on arrays of length $O(d)$. If $T^{-1}$ is monomially
+equivalent to $T$, then $T$ is paired.
+\end{lemma}
+\begin{proof}
+For any one invertible layer $A$ we can perform $y\gets y+Ax$ by
+applying $A$ to $x$, adding componentwise and undoing $A$. The other
+allowed individual maps admit such updates by disjoint additions.
+For a product $A_2 A_1$, on occupied temporary registers $z$, perform
+\[
+ z\gets z+A_1x,\quad y\gets y+A_2z,\quad
+ z\gets z-A_1x,\quad y\gets y-A_2z.
+\]
+This restores $z$ and adds $A_2 A_1x$ to $y$. Induction has constant
+overhead since the number of factors is bounded. Now
+\[
+ \begin{pmatrix}I&T\\0&I\end{pmatrix}
+ \begin{pmatrix}I&0\\-T^{-1}&I\end{pmatrix}
+ \begin{pmatrix}I&T\\0&I\end{pmatrix}
+ \begin{pmatrix}0&-I\\I&0\end{pmatrix}
+       =\diag(T,T^{-1}).
+\]
+Correct the second map on both sides by the given monomial operations.
+\end{proof}
+
+\begin{lemma}[Even axes]\label{sync}
+For a uniform paired family of even orders $d_i$, a tensor product of
+arbitrarily many members is computable by a bounded number of layers
+on $O(\prod_i d_i)$ registers. For sufficiently many axes no extra
+registers are needed.
+\end{lemma}
+\begin{proof}
+Choose a constant $C$ so a pair needs altogether at most $Cd_i$
+registers. Choose $k\ge2$ with $2^{k-1}\ge C+2$. Group the axes
+into blocks of $k$ to $2k-1$ axes. Within one block a particular
+axis has an even number of parallel fibres, at least $2^{k-1}$.
+Partition them into sets of even sizes between the smallest even
+integer $\ge C$ and twice that integer, by merging a short remainder.
+Process one pair at a time in each set, borrowing the other fibres and
+restoring them. All sets run in parallel. Processing each axis of
+this block in turn still takes only a bounded number of layers.
+This produces a word on exactly the original coordinates of the block.
+
+Synchronize the resulting words for all blocks by inserting identity
+layers in separate monomial and Fourier slots. A tensor product of
+direct sums of Fourier matrices is, up to permutation, a direct sum of
+Fourier matrices on product groups. No extra factor in the count
+depends on the number of blocks. If there are fewer than $k$ axes
+overall, process them successively, with an auxiliary second copy and
+linear workspace for each axis, retaining the desired first output.
+\end{proof}
+
+\subsection{The folded cyclic transform}\label{fold}
+Write $\mathrm e(x)=\exp(2\pi i x)$. Fix the cyclic group of order
+$n_0=\ell m$ with $\ell=1$ or $2$. Impose
+\[
+ x_{c-j}=x_j,\qquad x_{j+m}=\sigma x_j,
+\]
+where $\sigma=1$ for $\ell=1$ and $\sigma=\pm1$ otherwise.
+Compute the cyclic Fourier transform, recording one free coefficient
+per reflection orbit on the frequency side. We use ordinary coordinate
+values on the input orbits, omitting any forced zeros.
+
+\begin{lemma}[Folding]\label{foldlem}
+All these square transforms are paired, with absolute constants.
+\end{lemma}
+\begin{proof}
+Fix an integer representative for $c$.
+Take $u\in\{0,1/2\}$ congruent to $c/2$ modulo one and choose
+$v=0,1/2$ with $\mathrm e(v)=\sigma$. Centering at $c/2$ gives even
+data $f(z)$, $z\in\Z+u$, with $f(z+m)=\sigma f(z)$.
+The allowed frequencies are $\ell w$, $w\in\Z+v$. Removing a row phase
+and a factor $\ell$ gives
+\[
+                 Y(w)=\sum_{z\bmod m} f(z)\,\mathrm e(zw/m).
+\]
+The summand is well defined and $Y$ is even with
+$Y(w+m)=\mathrm e(u)Y(w)$. Put
+\[
+ J_{uv}=([0,m/2]\cap(\Z+u))\setminus
+             \{m/2:\ v=1/2\}.
+\]
+Here the set subtracted is empty when $v=0$. The free input labels
+are $J_{uv}$ and the output labels $J_{vu}$. The matrix is
+\[
+ E_{vu}(w,z)=a_z\cos(2\pi wz/m),\qquad
+ a_z=\begin{cases}1,&z\in\{0,m/2\},\\2,&\text{otherwise}.\end{cases}
+\]
+Orthogonality on the full
+shifted grids gives $E_{uv}E_{vu}=mI$, since two transforms reflect
+an even function. For $u=v$ apply Lemma~\ref{pair}. The maps lift the
+folded array by copies and signs, perform a length-$m$ Fourier transform
+between diagonal phases, and select the output representatives.
+The lift has at most two copies per coordinate on this grid. Empty
+transforms may be discarded.
+
+For $m$ odd and $(u,v)=(1/2,0)$ write $z=m/2-r$. This gives $E_{00}$
+with a reversal and row signs $(-1)^w$. Use inversion for the other
+case. For $m=2h$ and $(u,v)=(1/2,0)$ we need the matrix
+$2\cos(\pi(j+1/2)k/h)$, $0\le j,k<h$. Reorder the input as
+$s_r=x_{2r}$ for the even indices and $s_{h-1-r}=x_{2r+1}$ for the odd
+indices. For the positive-exponent length-$h$ Fourier transform $Z$ of
+$s$, the output is
+\[
+        \mathrm e(k/(4h)) Z_k+\mathrm e(-k/(4h))Z_{-k}.
+\]
+The mixers on $k,h-k$ have determinant $2i$ in that order.
+The fixed positions give nonzero scalings $2$ and, when present,
+$\sqrt2$. This is an invertible layer computation over complex inputs.
+Inverting it handles $(0,1/2)$.
+\end{proof}
+
+\section{A transform that survives tensor products}\label{width}
+
+We now prove the stronger local statement required by
+Lemma~\ref{sync}. It is important to keep the two copies in
+Lemma~\ref{pair} available until the entire local transform is finished.
+
+\begin{theorem}[Central sectors]\label{sector}
+The transforms on $\SL_2(F)$ in Proposition~\ref{list}, and each
+central sector \eqref{sign} separately for odd $q$, form a paired
+family. The constants are uniform over prime powers.
+\end{theorem}
+\begin{proof}
+Small bounded field sizes can always be handled by elimination. We
+detail the maps for the general case. For the full transform we impose
+no relation under negation. In a sector the $t$-coordinate in both
+cells has parity $\sigma$. Thus \eqref{XY} uses exactly the given
+number of registers and ordinary additive transforms, with one
+representative of each allowed $t$-pair in a sector. Assign $Y_a(t)$
+to the pair $(a,t^2a)$, as required by the input weight of $H(t)$.
+The rest of the computation is independent for each pair of weights.
+
+\medskip\noindent\textbf{A square version of the additive step.}
+For every pair retain only $F_k$ with $k\ne0$, in the same parity
+convention as $X$. This square map needs only invertible abelian layers.
+In fact for a multiplicative character $\lambda$,
+\begin{equation}\label{mellin}
+ \sum_{k\ne0}\lambda(k)^{-1}F_k
+   =\left(\sum_{s\ne0}\lambda(s)^{-1}\psi(s)\right)
+      \sum_{t\ne0}\lambda(t) X_{a,b}(t).
+\end{equation}
+The first factor is $-1$ for the trivial character and has absolute
+value $\sqrt q$ otherwise. For the latter assertion square the modulus,
+put $s=rs'$ in the double sum and use
+$\sum_{s'\ne0}\psi((r-1)s')=q\ind{r=1}-1$.
+In a sector use just the characters with $\lambda(-1)=\sigma$.
+After division by a fixed character of that sign one has a transform
+on $F^\times/\{\pm1\}$, up to scalings. This proves the claim.
+The one omitted value always satisfies $F_0=-\sum_{k\ne0}F_k$.
+
+\medskip\noindent\textbf{Both weights nonzero.}
+Apply \eqref{sheets} in folded coordinates. For each $k$ with two
+distinct roots there is one slot after reflection. For each repeated root there are
+two slots and one extra $Y$ entry. Thus \eqref{mix} and scalings
+give a bijective change of coordinates when $F_0$ is included as a
+free variable. The same holds on the central sector. For odd $q$,
+negation sends $k,t,z$ to $-k,-t,-z$. At $k=0$ the two distinct roots
+are exchanged, so the folded value vanishes if $\sigma=-1$.
+In cyclic coordinates negation of $z$ is translation by $m_e/2$.
+Lemma~\ref{foldlem} now computes the two folded torus transforms.
+Choosing the sign convention for $\theta$ just permutes frequencies.
+
+A non-self-inverse pair of characters supplies one free output.
+A nontrivial quadratic character supplies one exactly when the two
+$J$-signs agree. Indeed if $\bar v_a/v_a=z_a$ and
+$\bar v_b/v_b=z_b$, the reflection on $z$ is
+$z\mapsto z_b z_a^{-1}z^{-1}$, so that the quadratic coefficient
+vanishes precisely as a forced coordinate when
+$\theta(z_b)\ne\theta(z_a)$. Thus the free coefficients coincide with
+the entries required by Proposition~\ref{list}, apart from the split
+trivial character. This discussion concerns structural zeros, regardless
+of additional cancellations for particular data.
+
+In the negative sector the omitted zero frequency and both constant
+outputs are already absent. Otherwise borrow a scalar $u$ and use it
+to insert $F_0=u-\sum_{k\ne0}F_k$. Now \eqref{DC} reads
+$D_+-D_-=2u/q$. Replace the unneeded $D_+$ slot by $u$ using this
+identity. Subtract from the retained vector $u$ times the fixed response
+to the extra input $F_0=1$. The slot is restored and all wanted entries
+are correct. The update $u\gets u+\sum c_i x_i$ takes a bounded
+number of layers. Scale the coordinates with $c_i\ne0$, transform
+them cyclically, add the constant coefficient to $u$ and undo the
+transform and the scaling. Transposition handles the vector update.
+This also accounts for orbit multiplicities in a signed sum.
+
+\medskip\noindent\textbf{Exactly one zero weight.}
+Write $C_\theta=\sum_{k\ne0}\theta(k)^{-1}F_k$ identifying
+$T_+$ with $F^\times$ by $s\mapsto(s,s^{-1})$.
+There are no triangular entries. Use $v_a=(a,1)$ at nonzero
+weights and the ordered split axes $(1,0),(0,1)$. At weights $(0,b)$
+the two split entries for a nontrivial character are
+\[
+            q^{-1}(C_{\theta^{-1}},\ \theta(b)C_\theta),
+\]
+and at $(a,0)$ they are
+$q^{-1}(C_\theta,\theta(a)^{-1}C_{\theta^{-1}})^{\mathsf T}$.
+These follow by the substitutions $k=s^{-1},sb$ and $k=s,a/s$
+respectively in \eqref{lookup}. A quadratic character gives just
+the appropriate one-dimensional projection with a nonzero scaling.
+The singleton of $\St$ supplies $-\sqrt{q+1}F_0/q$ in place of
+the trivial frequency, hence $\sqrt{q+1}C_1/q$.
+In the negative sector that slot is absent. All these operations are
+a multiplicative transform, permutations and scalings.
+
+\medskip\noindent\textbf{Both weights zero.}
+In addition to $C_\theta$ let
+$D_\theta^\triangle=\sum_{t\ne0}\theta(t)^{-1}Y_0(t)$.
+For nontrivial split $\theta$ the two axes give
+\[
+       \begin{pmatrix}
+         D_\theta^\triangle & C_{\theta^{-1}}/q\\
+         C_\theta/q & D_{\theta^{-1}}^\triangle
+       \end{pmatrix}.
+\]
+For quadratic $\theta$ take $D_\theta^\triangle\pm C_\theta/q$.
+The trivial representation and $\St$ give
+$D_1^\triangle-C_1$ and $D_1^\triangle+C_1/q$, respectively, since
+$F_0=-C_1$. Again keep just the allowed signs in a sector.
+The displayed formulas use two multiplicative transforms and invertible
+blocks of order at most two. All four cases use boundedly many layers
+on two copies with linear restored workspace, as asserted.
+\end{proof}
+
+\subsection{Passing to projective simple groups}
+We record the extra compatibility needed for extensions. Call a map
+on a twisted algebra a \emph{basis-line automorphism} if it sends each
+$u_x$ to a nonzero multiple of $u_{\phi(x)}$ for a group automorphism
+$\phi$. Between different algebras we use the analogous isomorphisms.
+
+\begin{prop}[Simple products]\label{simple}
+Let $N$ be a product of nonabelian simple groups of the allowed types.
+For every twist, its transform and inverse admit $O_B(1)$ layers on
+$O_B(|N|)$ registers. One can choose a subgroup $U_*$ of $N$ so that
+every automorphism carries $U_*$ to an inner conjugate. Every basis-line
+automorphism preserving $U_*$ induces on corresponding simple matrix
+blocks a change of basis whose implementing matrices and their inverses
+use $O_B(1)$ layers on their own vector coordinates.
+\end{prop}
+\begin{proof}
+For a large $S=\PSL_2(F)$ use the standard Schur covering theorem
+for this family \cite[Section 1.3]{schur}. Outside bounded exceptions
+(in particular $q=4,9$), its universal central extension is $\SL_2(F)$,
+with kernel of order $\gcd(2,q-1)$. We may take every $q\le 9$ as
+a bounded case. For clarity, the central extension of $S$ by
+$\C^\times$ given by the units $c u_s$ receives a homomorphism from
+the universal cover over $S$. Choosing a section of that cover therefore
+expresses the given cocycle, up to rescaling the basis, as the image of
+the section cocycle under a character of the central kernel. The
+twisted algebra is the corresponding central summand. For kernel order
+two a basis element at a lift $g$ becomes $(g+\sigma(-g))/2$ in group
+algebra notation. Theorem~\ref{sector} gives precisely the required
+paired transform up to scalings. In unit-modulus problems the extension
+by the circle can be used throughout.
+
+On a direct product, basis units from different simple factors commute.
+Their commutators are scalars multiplicative in each variable, hence
+trivial by perfectness. Ordered products of factor units are rescalings
+of the original basis, so the algebra is the tensor product of its
+factor algebras. For bounded factors any invertible block transform
+uses $O_B(1)$ layers on its own coordinates by elimination. For the
+remaining factors the orders $|\PSL_2(F)|=q(q^2-1)/\gcd(2,q-1)$
+are even. Lemma~\ref{sync} applies, with absolute constants on the
+large factors, and the bounded factors can be synchronized separately.
+Taking inverses reverses the layers.
+
+Choose identical models for isomorphic factors. Take $U_*$ to be the
+product of the images of the upper unipotent groups on large factors
+and trivial subgroups on the bounded ones. Use the bounded convention
+whenever a type has bounded order, including any exceptional small
+isomorphisms. Automorphisms permute simple factors since these are
+the minimal nonidentity normal subgroups. They carry our selected
+Sylow subgroups on large factors to conjugates, proving the assertion.
+
+Finally a basis-line isomorphism between individual large factors
+preserving the selected unipotents sends their lifted group operators
+to the corresponding ones times a character. Indeed the chosen
+unipotents split in the cover, so the lifted operators multiply
+exactly in these coordinates. The induced intertwiner carries one
+weight space to another. Proposition~\ref{list} bounds their dimensions
+by two. Thus this intertwiner uses just permutations and bounded-size
+blocks. For a product the isomorphism is determined by its action on the
+factor subalgebras. Its intertwiner is a tensor product of the individual
+ones followed by a tensor permutation, up to scalar by Schur's lemma.
+The bounded layers synchronize on the original vector coordinates.
+\end{proof}
+
+\section{The extension step}\label{extension}
+
+For a normal subgroup $N$ we must pay both for its own Fourier
+transform and for transporting its simple blocks. This section makes
+the latter cost explicit. We first recall the abelian case, in order
+to have one recursion for all twists.
+
+\subsection{The abelian input}
+\begin{lemma}\label{abel}
+If $N$ is abelian, the transform of its twisted algebra has a bounded
+number of layers on its own coordinates. In the same bases, implementing
+matrices for all basis-line automorphisms between corresponding blocks
+also have this property.
+\end{lemma}
+\begin{proof}
+We give the argument of \cite[Section 2]{prior} in brief. Write $N$
+additively. Its alternating commutator pairing is
+$\alpha(x,y)/\alpha(y,x)$, a bicharacter by the commutation rule.
+Let $R$ be the radical. The central subalgebra has basis
+$\{u_r:r\in R\}$ by diagonal conjugation. Rescale its basis to the
+ordinary group basis by dividing by any algebra character of this
+commutative semisimple algebra. A transform on $R$ for each coset
+separates the central idempotents.
+
+The nondegenerate alternating group $N/R$ is an orthogonal sum of
+hyperbolic pairs. Indeed a maximum-order element has a partner whose
+pairing with it has that order, by duality. The two span a nondegenerate
+product of two cyclic groups, split off by taking its orthogonal
+complement. Iterate to write $N/R=L_0\times\widehat L_0$.
+In each central block the resulting basis lines are the Weyl lines
+on $\C[L_0]$,
+\[
+             X_aZ_\chi\mathbf e_y=\chi(y)\mathbf e_{a+y}.
+\]
+To see this choose generators of the hyperbolic pairs and rescale
+their lifts to have the required powers equal to the identity of
+the block. The powers and commutation rules present the algebra,
+since ordered monomials span and have the required cardinality.
+The displayed Weyl matrices are independent by character orthogonality
+on every shifted diagonal. Passing from their coefficients to entries
+takes one Fourier layer on the character coordinate.
+
+In these identifications any implementing matrix $V$ permutes Weyl
+lines by conjugation. Write
+$V Z_\lambda V^{-1}=c_\lambda X_{a_\lambda}Z_{\chi_\lambda}$,
+and put $D=\operatorname{im}(\lambda\mapsto a_\lambda)$.
+The label map $\lambda\mapsto(a_\lambda,\chi_\lambda)$ is an injective
+homomorphism. On the kernel of the first component the second gives
+all of $D^\perp$, by commutation and cardinality. The eigenvector
+equations for $V\mathbf e_y$ therefore confine it to one coset of $D$,
+and translation by all $a_\lambda$ makes its support the whole coset.
+Dividing columns in the same coset pointwise by a reference column
+cancels $c_\lambda$ and the diagonal factors. Translation by
+$a_\lambda$ multiplies the resulting ratio by $\lambda(y_0-y)$,
+where $y_0$ is the reference index. After a scalar normalization
+these ratios are characters of $D$. Invertibility forces all characters
+once per coset. Thus $V$ is a single abelian layer up to monomial maps.
+For a unitary twist the algebra basis can be rescaled by phases,
+and the implementing matrices may be chosen unitary by normalizing
+the Fourier blocks.
+\end{proof}
+
+\subsection{Matrix blocks over stabilizers}
+\begin{lemma}[One recursion step]\label{recur}
+Let $1\ne N\triangleleft G$ be abelian or a direct product as in
+Proposition~\ref{simple}. Let $Q_0=G/N$. For each $Q_0$-orbit of
+simple blocks of $\C^{\alpha|_N}[N]$ let $t$ be its size, $d$ the
+degree and $H\le Q_0$ the stabilizer of a representative. There are
+twists $\gamma$ on these $H$ giving an isomorphism
+\begin{equation}\label{corner}
+ \C^\alpha[G]\simeq\bigoplus_{\rm orbits}
+       \Mat_{td}(\C^\gamma[H]),\qquad
+       \sum_{\rm orbits}(td)^2|H|=|G|.
+\end{equation}
+Before recursion on $H$, the coordinate change in either direction
+costs $O_B(|G| L(|N|)^\beta)$ whenever the abelian bound is
+$O(sL(s)^\beta)$, $0<\beta\le1$.
+\end{lemma}
+\begin{proof}
+Put $A=\C^\alpha[G]$ and $D=\C^{\alpha|_N}[N]$. Choose coset units
+$v_x=u_{\dot x}$ for $x\in Q_0$ and $v_1=1$. In the simple product
+case we may take every $\dot x$ to normalize $U_*$ by
+Proposition~\ref{simple}, multiplying each lift by an element of $N$.
+Conjugation on $D$ permutes its primitive central idempotents and this
+permutation is independent of the lift. Write $A=\bigoplus_x Dv_x$.
+
+In an orbit choose a representative $p$ and units $w_i=v_{x_i}$
+carrying $p$ to $p_i$. On its summand use the matrix
+$(p w_i^{-1} a w_j p)_{ij}$ with entries in $pAp$. Its inverse sends
+$(a_{ij})$ to $\sum_{i,j}w_i a_{ij} w_j^{-1}$. Multiplicativity follows
+by inserting the orbit identity $\sum_i p_i$. In the corner only
+$h\in H$ survive. The algebra $pD$ is a full matrix algebra.
+Conjugation by $p v_h p$ on it is implemented by a matrix $V_h$,
+with $V_1=I$. The elements $z_h=V_h^{-1}p v_h p$ centralize $pD$.
+Since $z_hz_{h'}z_{hh'}^{-1}$ lies in $pD$ it is a scalar there.
+These scalars are a normalized cocycle $\gamma$ by associativity.
+The direct-sum grading gives
+$pAp=\Mat_d(\C)\otimes\C^\gamma[H]$, proving the algebra assertion.
+
+For the cost, transform $D$ once for each coset. For a matrix $X$
+in block $p_iD$ attached to $x$ there is one $j$ with $xp_j=p_i$.
+Transport $X$ to $pD$ by conjugation with $w_i^{-1}$, calling its
+image $X'$. Put $h=x_i^{-1}xx_j\in H$. The new coefficient is
+\[
+                  X' P_{ixj} V_h,\qquad
+   P_{ixj}=p(w_i^{-1}v_xw_j v_h^{-1})p.
+\]
+Here $P_{ixj}$ is a scalar times the block of a group unit of $N$,
+normalizing $U_*$ in the product case. In particular it too implements
+a basis-line automorphism on that block. All left and right matrix
+operations thus use Lemma~\ref{abel} or Proposition~\ref{simple} on
+individual columns or rows. A transpose has the same layer bound.
+The correspondence $(x,i)\leftrightarrow(i,j,h)$ is bijective within
+the orbit. Every layer acts on a total of $O_B(|G|)$ registers with
+individual Fourier sizes $O_B(|N|)$, and
+$t|Q_0|d^2=t^2d^2|H|$ proves the dimension identity. Reversing the
+operations gives the inverse cost. In the unitary case conjugation is
+a star isomorphism. The implementing matrix may be made unitary since
+for an implementer $V$, the matrix $V^*V$ commutes with the full matrix algebra. The $z_h$
+are then unitary in the corner, so the child twists retain modulus one.
+\end{proof}
+
+\section{Bounding every stabilizer path}\label{depth}
+
+We fix a series of the original group. When recursion restricts a
+quotient to a subgroup, all remaining layers of the series are
+intersected with that subgroup. In particular the part of any next
+layer encountered on a path is a subgroup of the original layer.
+We show how to process each such part without restarting the series.
+
+\begin{lemma}[Number of layers]\label{series}
+Every finite group of order $n\ge2$ has a series of subgroups normal
+in the group of length $O(1+\log\log n)$, each factor solvable or a
+direct product of nonabelian simple groups.
+\end{lemma}
+\begin{proof}
+Here is a proof using the nonsolvable-length theorem of Fumagalli,
+Leinen and Puglisi \cite[Lemma 2.4 and Theorem 5.6]{flp}.
+Divide by the solvable radical. If the quotient is nontrivial, its
+socle $S$ is a product of $r\le\log n$ nonabelian simple factors and
+has trivial centralizer. This follows also because a nontrivial
+normal centralizer would contain a minimal normal subgroup of the
+quotient, while $Z(S)=1$. Modulo $S$, the kernel of the action on
+the factors embeds in the product of their outer automorphism groups,
+which are solvable by the Schreier theorem. The permutation image
+has nonsolvable length at most $\lfloor\log_5 r\rfloor$ for $r\ge5$
+and zero otherwise. Lifting a radical--socle series of the image and
+including the layers just described gives the assertion. In the
+$\PSL_2$ family the solvability of the outer groups follows also from
+the diagonal and field description of automorphisms \cite[Appendix A]{gz}.
+\end{proof}
+
+A solvable normal part $K$ is processed by taking the last nontrivial
+derived subgroup of $K$ in Lemma~\ref{recur}. If that subgroup is
+$N$, at the next call the remaining part is $H\cap(K/N)$ and its
+derived length has fallen by at least one. By Glasby's bound
+\cite{glasby} a solvable group of composition length $l$ has derived
+length less than $3\log l+9$ for $l\ge1$. Thus each solvable part
+costs $O(1+\log\log n)$ steps.
+
+\begin{lemma}[Subgroups of a simple layer]\label{residual}
+A normal part $K$ isomorphic to a subgroup of a direct product of
+allowed simple factors can be processed along every path in
+$O(1+\log\log n+\log(2+B))$ steps of Lemma~\ref{recur}.
+\end{lemma}
+\begin{proof}
+First let all factors be $\PSL_2$ groups. The last stable term
+$P=K^{(\infty)}$ of the derived series is characteristic. For each
+coordinate projection the corresponding image of $P$ is the perfect
+residual of the image of $K$. By Dickson's subgroup theorem
+\cite[Theorem A.1]{gz}, these images of $K$ are solvable, $A_5$,
+or of type $\PSL_2$ or $\PGL_2$ over a subfield. Thus every nontrivial
+image of $P$ is simple of allowed type, since $A_5\simeq\PSL_2(4)$.
+A subdirect product of nonabelian simple groups is a product of
+diagonal simple groups. Indeed, project away the last factor and
+induct. The kernel on the last coordinate is normal there, hence
+either full or trivial. In the latter case the last projection is a
+surjection from the preceding product and factors through a single
+simple factor, because the images of different factors commute.
+This proves the assertion about $P$. Peel $P$ first if nontrivial.
+All remaining intersections inside $K/P$ are solvable and are
+processed as above.
+
+For the general case put $J_m(K)$ equal to the intersection of the
+kernels of all homomorphisms of $K$ to groups of order at most $m$.
+It is characteristic, and $K/J_m(K)$ embeds in a finite product of
+such groups. The part $J_B(K)$ injects into the product of the
+$\PSL_2$ coordinates. Apply the preceding paragraph to this normal
+part, throughout keeping track of the image of $K/J_B(K)$.
+
+It remains to handle a subgroup $L$ of a product of groups of order
+at most $m$, initially $m=B$. For $m\ge2$ take
+$J=J_{\lfloor m/2\rfloor}(L)$. In any projection with image $Q$,
+the image of $J$ lies in every nontrivial normal subgroup of $Q$,
+since every proper quotient has order at most $\lfloor m/2\rfloor$.
+If the image of $J$ is nontrivial it is the unique minimal normal
+subgroup of $Q$. It is elementary abelian or a direct product of
+isomorphic nonabelian simple groups. Consequently $J'$ embeds
+subdirectly into the nonabelian simple coordinates after splitting
+these products, since commutation kills the abelian coordinates
+and surjects on each perfect one. The preceding subdirect argument
+shows $J'$ is a product of allowed simple groups, now of orders at
+most $B$. Peel the characteristic $J'$ first and then the remaining
+abelian part of $J$. The image left embeds in a product with bound
+$\lfloor m/2\rfloor$, even after further subgroup restrictions.
+Iteration ends at $m=1$. Trivial parts require no recursion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix the series of Lemma~\ref{series}. Each stabilizer restriction at
+a step $N\triangleleft G$ sends a remaining normal subgroup $K\ge N$
+to $H\cap(K/N)$. For consecutive such subgroups the quotient of
+their intersections injects into the old quotient. This justifies
+the tracking rule used in Lemma~\ref{residual}. At each removal we take a characteristic subgroup of a currently
+normal part, possibly the part itself. Tracked images remain normal
+under intersection. For fixed $B$ the resulting path length is
+\[
+                       s=O_B((1+\log\log n)^2).
+\]
+Let $a_j\ge2$ be the orders removed along a path. Their product is
+at most $n$, because the next group embeds in the quotient. By
+\eqref{corner} the recursive cost divided by group order is a weighted
+average of the corresponding costs per coordinate on the children.
+It is therefore bounded by the largest path sum of the local costs
+per coordinate. For the abelian exponent $\beta\in(0,1]$ this is at most
+\[
+ O_B\!\left(\sum_{j=1}^s L(a_j)^\beta\right)
+       =O_B\!\left(s^{1-\beta}(\log n)^\beta\right)
+\]
+by concavity. Classical abelian FFTs give $\beta=1$. For example,
+a cyclic transform uses a chirp and a padded convolution at a
+power of two, and cyclic axes are processed successively.
+With \cite[The Fourier exponent]{fourier} take
+$\beta=1/2+\eps/2$ for $0<\eps<1$. The path factor is
+$O_{B,\eps}((\log n)^{\eps/2})$, proving the result.
+\end{proof}
+
+\begin{cor}[Slowly growing exceptional factors]\label{growth}
+The exponent in Corollary~\ref{lower} remains $1/2$ if
+$B=(\log n)^{o(1)}$.
+\end{cor}
+\begin{proof}
+Use a fixed absolute threshold for the exceptional small $\PSL_2$
+models. All other bounded simple factors of order at most $B$ need at
+most $O((1+B)^2)$ layers each by elementary elimination on at most
+$B$ coordinates. These words are synchronized on their original
+coordinates, separately from the paired large factors. The same holds
+for their implementing matrices. Thus the step constant grows at most
+polynomially in $1+B$. The additional path length in
+Lemma~\ref{residual} is harmless. For each fixed $\eps>0$ all these
+losses together are $(\log n)^{o(1)}$.
+\end{proof}
+
+\section{Consequences and checks}
+
+\subsection{Matrix groups over rings}
+\begin{cor}\label{ring}
+For every finite commutative ring $R$ with identity, every subquotient
+of $\GL_2(R)$ belongs to $\class_1$. Theorem~\ref{main} applies with
+constants independent of the ring, including to all $\SL_2(\Z/m\Z)$.
+\end{cor}
+\begin{proof}
+Let $J$ be the Jacobson radical. The ring is Artinian, so $J$ is
+nilpotent and $R/J$ is a product of finite fields. The kernel of
+reduction modulo $J$ is solvable, since
+$1+\Mat_2(J^i)$ modulo $1+\Mat_2(J^{i+1})$ is additive for $i\ge1$.
+The field factors have a determinant quotient and a scalar center
+in the special linear subgroup. The remaining factor is $\PSL_2$,
+solvable for $q=2,3$ and simple otherwise. The class $\class_1$ is
+closed under subgroups by intersecting a composition series and using
+Dickson's theorem on each simple section. It is closed under quotients
+by Jordan--Hölder.
+\end{proof}
+
+For instance, at a prime power $p^a$ the special linear group has order
+$p^{3(a-1)}p(p^2-1)$. At each lift from level $j$ to $j+1$ the four new
+residues satisfy one nonzero linear determinant equation, so every
+matrix has $p^3$ lifts. The Chinese remainder theorem multiplies these
+orders. The bound is in terms of the actual group size, including when
+$m$ has many distinct prime divisors.
+
+\subsection{An independent check of the exponent for the chosen bases}
+There is a short lower bound in the bases just constructed on
+$\SL_2(F)$ and its central sectors. It uses only the abelian lower
+bound in \cite{fourier}. In particular, one can see exactly where
+the logarithm enters even when the degree is large.
+
+\begin{prop}\label{adaptive}
+Consider any product of the $\SL_2$ transforms of
+Proposition~\ref{list}, with optional central signs on the odd factors.
+Write $n$ for its dimension. In the indicated tensor bases the cost
+of $J$ copies, with joint processing allowed, is
+$Jn(\log n)^{1/2+o(1)}$ uniformly in $J$ as $n$ grows.
+\end{prop}
+\begin{proof}
+Let $U$ be the product of the upper unipotent groups, of order
+$r=\prod q_i$. We have $r\ge n^{1/3}$. In each central sector take
+coset representatives adapted to $U$, possible since it meets the
+scalar kernel trivially. A left convolution supported on $U$ acts
+on $n/r$ right cosets by identical ordinary convolutions. In the
+specified output bases this operator is diagonal, since all the rows
+are weight vectors. Hence one forward and one inverse transform
+implement it up to scalings.
+
+On an elementary abelian factor of odd characteristic one may take
+$h(x)=\psi(-x^2/2)$, so $h(x-y)=h(x)h(-y)\psi(xy)$. In characteristic
+two choose binary additive coordinates and take $h(x)=i^{|x|}$,
+where $|x|$ is the Hamming weight. Then
+$h(x-y)=h(x)h(y)(-1)^{x\cdot y}$. Take the product of these functions.
+Each convolution is an abelian Fourier matrix up to monomial maps.
+The abelian direct-sum lower bound now gives
+$\Omega(Jn\sqrt{\log r})$ for the sum of the two costs. They are
+comparable up to $O(Jn)$ by transposition and the Plancherel block
+scalings. Indeed a transposed circuit accumulates the contributions
+along the reversed edges, using at most a constant times the edge
+count plus the number of inputs and outputs. Conjugating the constants
+is free. This proves the lower bound for either direction. The upper
+bound follows from Theorem~\ref{sector} and Lemma~\ref{sync}, since
+these transform orders are even, and by running the $J$ tasks separately.
+\end{proof}
+
+The companion paper \cite{batch} obtains the lower bound for arbitrary
+bases, unrelated groups of the same order and arbitrary twists. Its
+argument is independent of Theorem~\ref{main}. Combining the two
+results gives the same logarithmic exponent for unrestricted batches
+from $\class_B$ in the bases of Theorem~\ref{main}.
+
+\subsection{How much can a change of basis cost?}
+The new upper bound also extends the comparison in
+\cite[Sections 8--9]{prior} to $\class_B$. The following application
+additionally uses the square matrix multiplication exponent of
+\cite{matrix}. Put
+\[
+      W=\sum_\rho d_\rho^{9/4},\qquad \mu=W/n .
+\]
+For any prescribed bases, and for multiplication in the original
+twisted group basis, one has the upper bound
+\begin{equation}\label{cost}
+  O_{B,\eps}\!\left(nL(n)^{1/2+\eps}
+                          +\sum_\rho d_\rho^{9/4+\eps}\right).
+\end{equation}
+Indeed on each matrix block one uses either conjugation by a fixed
+matrix or one independent matrix product. For conjugation specialize
+one factor in a multiplication circuit and take linear parts.
+For convolution use two transforms followed by block multiplication
+and the inverse transform.
+
+By \cite[Theorems 16--17]{prior} the lower bound
+$\Omega(n\sqrt{\log n}+W)$ holds for algebra multiplication and for
+the generic basis changes specified there. The same source proves
+$\max d_\rho\le\mu^{12}$ for arbitrary twists. Consequently
+\eqref{cost} and the lower bound give, for both of these tasks,
+\[
+               n\big(\sqrt{\log n}+\mu\big)^{1+o(1)} .
+\]
+In the ordinary $\SL_2(F)$ case the list of degrees gives
+$W=(1+o(1))q^{13/4}$ as $q$ grows. Restricting to the positive
+central sector for odd $q$ halves the leading term, since exactly
+half the torus characters have each sign and only boundedly many
+are self-inverse. Thus on the simple groups $\PSL_2(F)$ the chosen
+Fourier bases cost $n(\log n)^{1/2+o(1)}$, while generic prescribed
+bases and full convolution cost $n^{13/12+o(1)}$.
+The same comparison holds on $\SL_2(F)$ itself.
+
+\begin{example}[Fixed small groups in long products]
+For $A_5=\PSL_2(4)$ the degrees are $1,3,3,4,5$. For $A_5^j$ the
+orders are $n=60^j$, and $W=(1+2\cdot3^{9/4}+4^{9/4}+5^{9/4})^j$.
+The chosen Fourier cost is $60^j j^{1/2+o(1)}$. Applying the fixed
+small transform on one axis after another charges a
+full pass for each of the $j$ axes.
+\end{example}
+
+\subsection{Finite checks and remaining problems}
+The accompanying \texttt{check\_bruhat.py} evaluates the two-plane
+formulas at $q=2,3,4,5,7,8,9$ over auxiliary prime fields containing the
+required roots. It checks the action of the generators against every
+group element, the regular character, the open and triangular
+contributions on a test vector and the inverse formula. For nonzero
+weight pairs it also checks the root counts, constant outputs and
+central signs.
+The separate \texttt{check\_folds.py} checks the shifted grids,
+frequency selection, inverses and several elementary factorizations for
+255 folds of cyclic orders through 64. These are exact checks in the auxiliary
+fields. The proof over $\C$ is independent of them.
+
+A natural next test is $\PSL_3(F)$. There are two specific tasks.
+One needs a transform on each central sector that admits a paired
+implementation with uniform constants. One also needs fast transport
+between the resulting bases. For $\PSL_2$ the latter came from
+multiplicity at most two on upper unipotent weights. The upper
+unipotent subgroup in dimension three is already nonabelian, so one
+would need an efficient way to act on its multiplicity spaces.
+Even in dimension two the exact endpoint $O(n\sqrt{\log n})$
+is left open.
+
+\begin{thebibliography}{99}\small
+\bibitem{prior}
+\emph{Fast Fourier transforms on solvable groups and a lower bound
+for every finite group}. Preceding manuscript, 14 December 2026.
+Sections 2--3 and 6--10.
+\bibitem{batch}
+\emph{Unrestricted batches of finite group transforms}.
+Companion manuscript, 15 December 2026.
+\bibitem{qft}
+C. Bruinsma, P. M. Posta, J. Stokvis, D. Grinko and M. Ozols.
+\href{https://arxiv.org/abs/2608.28573}{Quantum Fourier transform toolbox}.
+Preprint, 2026, Section 6.
+\bibitem{buzzard}
+K. Buzzard.
+\href{https://www.ma.imperial.ac.uk/~buzzard/maths/research/notes/automorphic_forms_short_course.pdf}{Automorphic forms}.
+Course notes, Theorem 8.
+\bibitem{schur}
+J. Chen, W. Fan, C. H. Li and Y. Z. Zhu.
+\href{https://arxiv.org/abs/2409.01979}{Coverings of groups, regular dessins, and surfaces}.
+Section 1.3, discussion before Theorem 1.12, 2024.
+\bibitem{flp}
+F. Fumagalli, F. Leinen and O. Puglisi.
+\href{https://arxiv.org/abs/1805.05649}{A reduction theorem for nonsolvable finite groups}.
+Lemmas 2.4--2.5 and Theorem 5.6, 2018.
+\bibitem{glasby}
+S. P. Glasby.
+\href{https://doi.org/10.1016/0021-8693(89)90204-4}{The composition and derived lengths of a soluble group}.
+Journal of Algebra \textbf{120} (1989), 406--413.
+\bibitem{gz}
+R. M. Guralnick and M. E. Zieve.
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf}{Polynomials with PSL(2) monodromy}.
+Annals of Mathematics \textbf{172} (2010), 1315--1359. Appendix A.
+\bibitem{lr}
+J. D. Lafferty and D. Rockmore.
+\href{https://doi.org/10.1080/10586458.1992.10504252}{Fast Fourier analysis for $\SL_2$ over a finite field and related numerical experiments}.
+Experimental Mathematics \textbf{1} (1992), 115--139.
+\bibitem{geometry}
+OpenAI. \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}.
+Preprint, 24 November 2026.
+\bibitem{fourier}
+OpenAI. \href{https://github.com/openai/math/tree/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{The logarithmic exponent of finite Fourier transforms}.
+Preprint, 24 November 2026. See also
+\href{https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/layers.tex}{Synchronized operations on tensor products}.
+\bibitem{matrix}
+OpenAI. \href{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{The matrix multiplication exponent is nine fourths}.
+Preprint, 24 November 2026.
+\bibitem{arithmetic}
+OpenAI. \href{https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026}{Arithmetic tensor geometry}.
+December 2026. See the \href{https://github.com/openai/math/blob/main/history.md}{repository history} for the sequence of developments.
+\bibitem{tanaka}
+S. Tanaka.
+\href{https://doi.org/10.18910/5955}{Construction and classification of irreducible representations of special linear group of the second order over a finite field}.
+Osaka Journal of Mathematics \textbf{4} (1967), 65--84.
+\bibitem{umans}
+C. Umans.
+\href{https://doi.org/10.1137/20M1316342}{Fast generalized DFTs for all finite groups}.
+SIAM Journal on Computing \textbf{54} (2025).
+\end{thebibliography}
+\end{document}

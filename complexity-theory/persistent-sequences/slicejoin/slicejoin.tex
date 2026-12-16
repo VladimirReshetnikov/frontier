@@ -1,0 +1,599 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{lmodern,amsmath,amsthm,booktabs,microtype,fancyhdr,xcolor,tikz,hyperref,enumitem}
+\setlength{\textwidth}{6.36in}
+\setlength{\textheight}{8.77in}
+\setlength{\oddsidemargin}{.07in}
+\setlength{\evensidemargin}{.07in}
+\setlength{\topmargin}{-.45in}
+\setlength{\headheight}{16pt}
+\setlength{\headsep}{23pt}
+\setlength{\footskip}{32pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.65em,topsep=4pt,itemsep=3pt}
+\definecolor{ink}{HTML}{172E45}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{rust}{HTML}{A34521}
+\definecolor{wash}{HTML}{E9F4F2}
+\definecolor{cloud}{HTML}{EEF2F7}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={SliceJoin - Catenable sequences with constant-time cuts},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Hereditary density, ordered range products and join complexity}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}SliceJoin\enspace / \enspace Catenable sequences}
+\fancyhead[R]{\sffamily\small\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Data structures \quad $\cdot$ \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\hd}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\endgroup\smallskip}
+\newcommand{\prov}{734ca6d57353663146439e54b2dacb56b54c7079}
+\raggedbottom
+\linespread{1.10}
+\newcommand{\SJ}{\mathsf{SJ}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\repo}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/blob/\prov/docs/design/catenable-sequences/#1}{#2}}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal} RESEARCH MANUSCRIPT \hfill 12 DECEMBER 2026}\par
+{\color{teal}\rule{\linewidth}{1pt}}\par\vspace{6pt}
+{\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont
+SliceJoin\\[3pt] Catenable sequences with\\ constant-time cuts\par}
+\vspace{5pt}
+{\sffamily\large\color{teal} Local density, ordered range products and the cost of joining\par}
+\vspace{6pt}
+{\small OpenAI ChatGPT \quad $\cdot$ \quad Prepared for Vladimir Reshetnikov}\par
+\hd{Abstract}
+Take any two slices of two old versions, independently transform or reverse them, and join them. How much of either index has to change? We study this question for the acted, measured sequence interface in ProveIt, particularly DirectSparseDeque. Its fast reads rely on a shallow layout whose preferred block size changes when a sequence shrinks. We give a layout in which every interval already satisfies the density bound it will need as a separate sequence.
+
+Our three-level implementation supports worst-case constant-time indexing, ordered range products in both directions, splitting, popping and whole-sequence actions. Arbitrary concatenation costs $O(n/(\log n\log\log n))$ in the worst case. Another fixed level buys another iterated logarithm. The bounds use current lengths, allow self-concatenation and branching, and charge all index construction immediately. Small slices can retain large allocations.
+
+We prove a converse for immutable arrays of opaque references. Constant access requires divergence of the normalized join costs along dyadic sizes. This rules out any fixed polynomial saving and bounds the exponent attainable at each finite logarithmic scale. A second design attains double-logarithmic access with polynomially sublinear edits.
+\callout{\textbf{Two measured wins.} Joining independent bulk roots of lengths 16,384 and 1,024 takes two monoid products in the three-level design versus 67,284 in DirectSparseDeque. Across seven mixed histories starting at 16,384 elements, the median time per edit and two reads was $242\,\mu$s versus $382\,\mu$s for the acted finger tree. DirectSparseDeque wins individual lookups and the finger tree wins the push workload.}
+\pg{The contract and the results}
+A sequence is an immutable value. Every operation can use any old root, including the same root twice. The elements may be opaque. A policy supplies a monoid of measurements, a lift of one element, and uniform actions. We count bounded-size operations on elements, summaries and tags at unit cost. Section~2 specifies the laws. Positions start at zero. Intervals are half open.
+
+Write $\ell_1(n)=\max(2,\log_2(\max(1,n)))$, $\ell_{j+1}(n)=\ell_1(\ell_j(n))$, and
+\[
+ P_r(n)=\prod_{j=1}^r\ell_j(n),\quad P_0(n)=1,\qquad
+ J_h(n)=1+\frac{n}{P_{h-1}(n)} .
+\]
+Fix an integer $h\ge2$, independently of $n$. Level zero holds elements. The $h$ further levels hold pages of references. The supplied Python classes are \code{SliceJoin} for $h=2$ and \code{DeepJoin} for $h\ge3$. We write $\SJ_h$ for either.
+\begin{theorem}[Fixed depth]\label{th:main}
+The following are worst-case upper bounds for $\SJ_h$ on a word RAM. Each bound also covers the number of fresh words. Constants can depend on $h$.
+\end{theorem}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Time\\\midrule
+Index, range product in either or both orders & $O_h(1)$\\
+Split, contiguous slice, pop at either end & $O_h(1)$\\
+Fork, whole action, whole reversal, total & $O_h(1)$\\
+Join any two compatible roots, push at either end & $O_h(J_h(n))$\\
+Partial reversal, interval action, splice & $O_h(J_h(n))$\\
+Join exposing at most eight outer pieces in total & $O_h(1)$\\
+Bulk construction, explicit compaction & $O_h(1+n\ell_2(n))$\\
+Enumeration & $O_h(1+n)$\\\bottomrule
+\end{tabular}
+\end{center}
+Here $n$ is output length for join, the larger input or output length for general edits, and the visible length for construction or enumeration. No parameter depends on a future capacity. Even an output made of two tiny slices of very large parents uses its own length bound for joining.
+\hd{Two useful comparisons}
+Sections 9--10 give the lower bound and its limits. Sections 11--13 give a variable-height alternative with linear reachable space. Sections 14--17 compare actual operations against four supplied implementations. The speedups concern particular workloads. A fixed-layout square-root update bound, when applicable, is smaller than $J_h$.
+
+\pg{What a view remembers}
+For sequences $X,Y$, write $XY$ for concatenation, $\bar X$ for reversal, and $F(X)$ for the product of the lifted elements, in order, with empty product $e$. Let the measurement operation be $\circ$. Cache
+\[
+ D(X)=(|X|,F(X),F(\bar X)),\qquad
+ (a,p,q)\odot(b,r,s)=(a+b,p\circ r,s\circ q).
+\]
+Then $D(XY)=D(X)\odot D(Y)$. Reversal swaps the last two fields. This works for matrix multiplication, transition functions on a fixed automaton and many other products where order matters.
+
+\hd{Actions}
+The action monoid acts pointwise. Write $u\star v$ for applying $v$ first and $u$ second. The policy must compute $A(u,|X|,F(X))=F(uX)$, respecting the empty word, products with their lengths, and composition. Apply $A$ independently to both directions. Since actions are uniform, they commute with reversal. For sums and $x\mapsto ax+b$, the summary becomes $aF(X)+b|X|$. Assignment $a=0$ is allowed. A position-dependent transformation needs additional laws and falls outside this interface.
+
+\hd{One descriptor per view}
+A nonempty view stores $(B,s,t,f,u,D)$, where $B$ is a backing block, $[s,s+t)$ is in its physical order, $f$ is a flip bit, $u$ is the pending action and $D$ measures the current logical word. A block holds either raw elements or child views, each already carrying its own logical interpretation. An empty view is a distinguished null value.
+\[
+ [i,j)\ \longmapsto\
+ \begin{cases}
+ [s+i,s+j) & f=0,\\
+ [s+t-j,s+t-i) & f=1 .
+ \end{cases}
+\]
+To slice a view, keep its block and store the mapped interval together with the old bit and action and the measured logical subrange. To apply a new bit $g$ and tag $v$, keep the interval, store $(f\mathbin{\rm xor}g,v\star u)$ and update $D$ immediately. A chain of a million slices still has one descriptor at its root.
+
+\callout{\textbf{Order check.} With $X=(1,2,3,4,5)$, reverse and apply $2x+1$. Logical positions $[1,4)$ give $(9,7,5)$ from physical $[1,4)$. Applying $3x-2$ now gives the composite $6x+1$. Reversing the order of the two tags would give $6x-3$.}
+
+\pg{The immutable page index}
+A page of mass $N$ has $k$ nonempty children, prefixes $0=p_0<\cdots<p_k=N$, their dual summaries and a router. A raw block uses the same summary index directly on its elements. All arrays become immutable upon construction.
+
+\hd{Two table entries suffice}
+For each $j$ with $2^j<k$, divide the child list into aligned spans of length $2^{j+1}$. Store suffix products of each left half up to the midpoint and prefix products of the right half from the midpoint. Truncate at the end of the list. For $[a,b)$ with $a<b-1$, use the row
+\[
+ j=\lfloor\log_2(a\mathbin{\rm xor}(b-1))\rfloor .
+\]
+The two indices agree above bit $j$ and differ there. Thus the two stored products at $a$ and $b-1$ partition the range at precisely that midpoint. Combine them left to right. Singletons have their own entries. This disjoint sparse table (DST) uses $O(k\log(k+1))$ work and words.
+
+\hd{Find the child of a physical position}
+The target is the number of internal starts $p_i\le x$. For $k\le8$ scan. Otherwise let $w=1+\lfloor\log_2 N\rfloor$. At levels 1 and 2 use one of two routers.
+\begin{itemize}
+\item If the shortest child has length $b\ge w$, store the child at each multiple of $b$. From the preceding sample there can be at most one further start up to $x$. Test the next prefix once.
+\item Otherwise pack a bit at each internal start in groups of $w$ positions. Store the number of earlier starts before each group. Add a population count of the current mask through bit $x\bmod w$, inclusive.
+\end{itemize}
+Both build in $O(1+k+N/w)$ work and words. The sparse alternative above level 2 is given in Section~8.
+
+\hd{Read paths}
+To measure an interval, descend into the child containing it, or combine a left suffix, a DST query for all intervening children and a right prefix. Skip empty parts and return cached totals for whole views. Induction using $\odot$ and the view map proves correctness. Only the two interval endpoints can continue into partial children per rank. Thus reads take $O(h+1)$ even when height varies. A point follows one path. The RAM supports word indexing, arithmetic, division, bit operations, most significant bit and population count. Lengths, masks with a guard bit, offsets and addresses fit in a bounded number of words.
+\pg{An invariant that survives every cut}
+An internal cut at position $c$ separates cells $c-1$ and $c$. An interval $[a,b)$ contains it internally when $a<c<b$. The following invariant is imposed independently at each positive level. Use $p=2$ at levels 1 and 2 and $p=3$ above them.
+\begin{equation}\label{eq:quota}
+ m_j=2^j,\qquad
+ K_j=\max\left(8,\left\lceil\frac{2^j}{(j+1)^p}\right\rceil\right).
+\end{equation}
+\callout{\textbf{Local density rule.} For every integer $j\ge0$, every interval of at most $m_j$ cells in a page contains at most $K_j$ internal cuts between its immediate children. Intervals may start at any position.}
+The floor of eight is a small constant that simplifies the proof and the fast path. The quotas are nondecreasing. Indeed the unfloored ratios between consecutive scales are $2(j/(j+1))^p$ for $j\ge1$, and any initial decrease occurs under the floor. We need only check through $H=\lceil\log_2 N\rceil$ for a page of length $N$.
+
+\begin{lemma}[Heredity]\label{lem:inherit}
+A view of length $t>0$ exposes at most $1+K_{\lceil\log_2t\rceil}=O(1+t/\ell_1(t)^p)$ children. The induced child list obeys the same rule.
+\end{lemma}
+\begin{proof}
+Intersect every child with the view and discard empties. Internal cuts are exactly old cuts strictly inside the view. Every subinterval maps back to an interval of the same size, also under reversal. Tags preserve lengths. Apply the rule first to each subinterval and then to the whole view.
+\end{proof}
+
+\hd{Why a bound on the entire page would fail}
+A long page could satisfy a bound on the total number of children while placing every cut in a short prefix. After a split that prefix could have one child per element. A subsequent join of two such prefixes could take linear time merely to inspect their children. The quantifier over all intervals is what allows us to forget the size of the source.
+
+\hd{Initialization}
+For length $n>0$ let $H=\lceil\log_2 n\rceil$. Create raw slabs of $(H+1)^2$ cells, with just the last possibly shorter. At level 1 the starts are equally spaced. An interval of length at most $2^j$ sees at most $\lceil 2^j/(H+1)^2\rceil$ cuts for $j\le H$. A single page at each higher level wraps the entire preceding one. Their cut counts are zero.
+
+\pg{Joining across a seam}
+To concatenate two nonempty views of the same positive level, locate the first and last visible child in each page. Visit only the intervening span, trim boundary children with the slice operation, and propagate the enclosing tag and bit to each child. Reverse the list when required. Each exposed child is a lower-level view. Place the two lists on opposite sides of a permanent cut, the \emph{seam}. All subsequent mergers are confined to one side.
+
+\hd{An executable rule}
+At a scale $j$, abbreviate $m=2^j$, $K=K_j$. Define a deletion budget per side and a length cap per merger by
+\[
+ s_j=2K_{j-1}+1-K_j,\qquad L_j=\left\lceil4m/K_j\right\rceil .
+\]
+Since $K_j\le2K_{j-1}$, the budget is positive. The input length to each lower-level join is bounded by the cap.
+\begin{enumerate}
+\item Visit $j=4,\ldots,\lceil\log_2 n\rceil$ in increasing order. If all cuts together number at most $K$, finish. If the cuts at distance strictly below $m$ from the seam, including the seam, number at most $K$, skip this scale.
+\item On each side separately, test surviving internal cuts in order away from the seam, at distances strictly below $m$. If the two current neighbors total at most $L_j$ cells, replace them by their lower-level concatenation in logical order. Otherwise leave that cut in place.
+\item Stop a side after $s_j$ successful deletions there or after all its eligible cuts have been visited. Proceed to the next scale. At the end build one fresh page over the survivors.
+\end{enumerate}
+At level zero concatenate by enumerating the two raw views in order and constructing a new raw block. The recursion always drops a level. Every step preserves the represented word by induction.
+
+\begin{center}
+\begin{tikzpicture}[x=.34cm,y=.52cm,font=\small\sffamily]
+\foreach \i in {0,...,17}{
+\filldraw[fill=cloud,draw=white,line width=1pt] (\i,2) rectangle +(1,.9);
+\node at (\i+.5,2.45) {\scriptsize 1};}
+\foreach \i in {0,17}{
+\filldraw[fill=cloud,draw=white,line width=1pt] (\i,0) rectangle +(1,.9);
+\node at (\i+.5,.45) {\scriptsize 1};}
+\foreach \i in {1,9}{
+\filldraw[fill=wash,draw=teal] (\i,0) rectangle +(8,.9);
+\node[teal] at (\i+4,.45) {8};}
+\draw[very thick,rust] (9,-.22)--(9,3.2);
+\node[anchor=east] at (-.5,2.45) {Two sides};
+\node[anchor=east] at (-.5,.45) {After $j=4$};
+\node[anchor=west] at (18.4,2.45) {17 cuts};
+\node[anchor=west] at (18.4,.45) {3 cuts};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}Figure 1. Two nine-cell inputs. At $m=16$ the cap is eight. The rust line is the seam. Numbers are piece lengths. Each side loses seven cuts.}
+
+\pg{Why the repair suffices}
+\begin{lemma}[Seam repair]\label{lem:seam}
+Joining legal inputs at any fixed positive level by the preceding rule yields a legal page at that level.
+\end{lemma}
+\begin{proof}
+Scales $j\le3$ hold automatically since a window has at most seven internal cuts. Induct upward. Deleting a cut preserves every smaller-scale guarantee. An interval lying wholly on one side inherits the bound at the current scale from the original side, because no new cut has been inserted there.
+
+Consider a crossing interval $I$ of at most $m$ cells. Before this scale it has at most $2K_{j-1}+1$ cuts. Split it into two intervals of at most $m/2$ cells and allow one extra cut at the split. Thus $s_j$ deletions inside $I$ would suffice. All eligible cuts of $I$ lie at distance strictly below $m$, justifying the skip test.
+
+Suppose fewer than $s_j$ cuts of $I$ disappear at this scale. Each remaining nonseam cut in $I$ was tested. Otherwise its side exhausted the budget at nearer cuts, all inside $I$. It failed the length test, and later mergers can only increase the lengths of its neighbors. Consequently the final pair of pieces on either side of each such cut has combined length greater than $L_j$.
+
+On one side let $x$ be the number of cells in $I$ and $t$ its surviving internal cuts on that side. The $t$ pieces starting at the seam and ending at these successive cuts are entirely present. Pair consecutive pieces, leaving at most one unpaired. Each pair exceeds $L_j$, so $t\le2x/L_j+1$. Sum the two side bounds and count the seam once. The final count is at most
+\[
+ \frac{2m}{L_j}+3\ \le\ K_j/2+3\ \le\ K_j .
+\]
+The last inequality uses $K_j\ge8$. This proves the induction including truncated intervals and exact endpoint coincidences.
+\end{proof}
+\hd{A trace with actual stopping decisions}
+For Figure 1 at $j=4$, $K=8$, $s=9$, $L=8$. Each side grows its nearest piece from one cell to eight. The final singleton on that side fails since $8+1>8$. The surviving lengths are $(1,8\mid8,1)$. The next scale stops immediately. At no time does the procedure need to identify a violating window. It may merge more pieces than a minimum repair.
+
+\callout{\textbf{Implementation detail.} Each side is a stack with its near end at the top. A rejected inner piece goes on a temporary stack while the next piece becomes current. Restore the rejected pieces in reverse removal order. Distances are measured in cells and remain unchanged at surviving cuts.}
+\pg{Paying for every merger}
+At a single scale it would be too expensive to rebuild a piece of size $L_j$ for every nearby cut. The improvement comes from the \emph{difference} of the two successive quotas. For $j\ge4$, with $m=2^j$ and either $p$, we have
+\begin{align}
+ K_j&=O(1+m/(j+1)^p), & L_j&=O((j+1)^p),\label{eq:charges}\\
+ s_j&=O(1+m/(j+1)^{p+1}). \nonumber
+\end{align}
+Indeed $2K_{j-1}+1-K_j$ is bounded by a constant plus $m(j^{-p}-(j+1)^{-p})$. The mean value theorem supplies the extra reciprocal factor. For large $j$ the cap is also $\Omega((j+1)^p)$.
+
+\hd{Exposure, scans and table construction}
+Lemma~\ref{lem:inherit} bounds the two exposed lists together by $O(1+n/\ell_1(n)^p)$, since $t/\ell_1(t)^p$ is eventually increasing. The cuts tested per side per scale are bounded by $K_j$ in the original side's nearest $m$ cells. Even a complete copy of the exposed list once per scale fits $O(1+n/\ell_1(n)^{p-1})$. This also accommodates resizing temporary dynamic arrays. The DST on survivors fits the same bound. At $p=2$ so does routing.
+
+\hd{The first two levels}
+Let $C_i(t)$ denote a nondecreasing worst-case work envelope up through input mass $t$ at level $i$, for fixed levels. Raw merging costs $C_0(t)=O(1+t\log(t+1))$. At level 1 the total merger charge is at most
+\[
+ 2\sum_{j=4}^{H}s_j C_0(L_j)
+ =O\left(\sum_{j=4}^{H}
+ \left((j+1)^2+\frac{2^j}{j+1}\right)\log(j+2)\right)
+ =O\left(1+\frac{n\ell_2(n)}{\ell_1(n)}\right),
+\]
+where $H=\lceil\log_2 n\rceil$. This is in particular $O(1+n)$. At level 2 use this linear envelope in the same sum, removing the factor $\log(j+2)$. We obtain
+\[
+ C_2(n)=O\left(1+\frac{n}{\ell_1(n)}\right).
+\]
+For both sums split the scales at $H/2$. Earlier terms contribute at most $2^{H/2}$ times a polynomial in $H$. In the later half, denominators are comparable to their values at $H$, and the numerators sum geometrically. This is worst-case work on the current call, independent of earlier repairs.
+
+\callout{\textbf{Why two levels before the first logarithm?} The first sweep has to pay for table construction on raw values, at a cost above linear in the merged mass. The second can merge already indexed sequences at a linear upper bound. This removes that extra logarithm from the scale sum.}
+
+\pg{An extra logarithm per level}
+The $N/w$ router from Section~3 would prevent improvement at greater depths. We change the density exponent and the router together. This section proves the general form of Theorem~\ref{th:main}.
+\hd{A sparse rank directory}
+Use $p=3$ above level 2. Split the $N$ physical positions into bins of $w^2$ cells. An empty bin stores the count of preceding internal starts. A bin containing any starts stores $w$ pairs, one per $w$ cells. Each pair holds the total rank before that group and its local bit mask. One bin lookup followed by at most one pair lookup and a masked population count gives the answer. A scan of sorted prefixes fills the directory in work and words
+\[
+ O(1+N/w^2+kw)=O(1+N/\ell_1(N)^2).
+\]
+There are at most $k-1$ occupied bins. No length-$N$ initialization occurs. The DST fits this same charge. With eight or fewer children we omit both kinds of large directory entirely.
+
+\hd{Induction on depth}
+Suppose $C_{i-1}(t)=O_i(1+t/P_{i-2}(t))$ for $i\ge3$. At large $j$ we have $L_j=\Theta((j+1)^3)$. Each fixed iterated logarithm of $L_j$ is comparable to the corresponding iterated logarithm of $j+1$. From~\eqref{eq:charges}, the scale's merger charge is
+\[
+ O_i\left((j+1)^3+\frac{2^j}{(j+1)P_{i-2}(j+1)}\right).
+\]
+Summing as in Section~7 gives $O_i(1+n/P_{i-1}(n))$. The page and scan charge $O(1+n/\ell_1(n)^2)$ fits because $P_{i-1}(n)=O_i(\ell_1(n)^2)$. The base case is $C_2$. The use of nondecreasing envelopes is legitimate since each fixed $t/P_r(t)$ eventually increases.
+
+\hd{Completing the operation bounds}
+Splits and pops are views plus a bounded number of reads. A splice, a partial reversal or an interval action uses a bounded number of splits, whole operations and joins. For at most eight exposed children there is no sweep past the first stop test, and the new index has constant size. Bulk slab tables cost $O(1+n\ell_2(n))$ in total and higher indexes fit. Enumeration uses one fixed-depth read per cell. Compaction enumerates and bulk loads. No debt remains in the returned version. \hfill\qedsymbol
+
+\pg{A converse for immutable references}
+Could an unrestricted resize algorithm achieve, for instance, $O(\sqrt n\log n)$ per join and constant lookup? We give a model in which that combination is impossible. It includes the strict, separately allocated page implementations here.
+
+\hd{What is being counted}
+A handle consists of a bounded number of words. Arrays may have any length and support random indexing. On creation all slots are charged, and thereafter they are immutable. A reference is opaque. It permits addressing indices inside its own array. It cannot be manufactured from an integer or extended to neighboring allocations. One slot carries at most a constant number of references or atoms. Queries may do arbitrary integer computation, but to return an opaque atom they must obtain it along a path from the input handle. Count a copied atom as a terminal reference.
+
+A singleton receives just its own atom. A join can reach only its operands' graphs, its own new allocations and fixed atom-free resources. We exclude external address maps, later writes into reserved storage, mutable memoization and reading unrelated versions. Newly returned handles count as writes even for aliases. Choose distinct atoms with a trivial measurement policy. This is a restriction on data representation as well as the cost model.
+
+\begin{theorem}[Summability obstruction]\label{th:lower}
+Let $t_j$ bound the number of new reference slots, including the output handle, in every balanced join of two size-$2^{j-1}$ words to size $2^j$. If indexing takes a uniformly bounded number of probes then
+\[
+ \sum_{j\ge1}\frac{t_j}{2^j}=\infty .
+\]
+\end{theorem}
+\begin{proof}
+Build $2^H$ distinct singletons and combine them in a perfect binary tree. Label every allocated object by the height of its creating operation. Objects made at height $j$ reach at most $2^j$ atoms by operand locality. Heights along reference paths never increase. Label terminals zero and the final handle $H$.
+
+\renewcommand{\qedsymbol}{}Fix a band $[r,s]$ with $1\le r\le s<H$. Count the constituent references in a slot separately. Any path missing the band must have a slot written at some height $j>s$ pointing below $r$. There are $2^{H-j}$ operations at that height. Each such slot can lead to at most $2^r$ atoms. Thus the fraction of atoms having \emph{any} path missing the band is bounded by
+\begin{equation}\label{eq:skip}
+ 2^{-H}2^r\sum_{j>s}^{H}2^{H-j}t_j
+ \ \le\ 2^r\sum_{j>s}t_j/2^j .
+\end{equation}
+\end{proof}
+\noindent{\small\color{rust}The band count is completed on the next page.}
+
+\pg{Consequences and limits of the converse}
+\lead{Conclusion of the proof.}
+If the series converges, choose any number $b$ of disjoint bands. Start with $r=1$ and choose $s$ large enough that the right side of~\eqref{eq:skip} is at most $1/2$. Set the next $r$ to $s+1$ and repeat. Choose $H$ above all the bands. For a uniformly chosen atom, the expected number of bands that \emph{every} path must visit is at least $b/2$, by linearity of expectation. Some atom therefore requires at least $b/2$ distinct band visits. Each visit requires obtaining a reference along the path. This contradicts uniform constant access. \hfill\qedsymbol
+
+\begin{corollary}[Exponents at every fixed depth]\label{cor:power}
+For any fixed $r\ge1$ and $\delta>0$, constant indexing precludes a uniform balanced-join bound
+\[
+ O\left(1+\frac{n}{P_{r-1}(n)\,\ell_r(n)^{1+\delta}}\right)
+\]
+in this model. The exponent one in the last factor is attainable by $\SJ_{r+1}$.
+\end{corollary}
+\begin{proof}
+At $n=2^j$ the first logarithm becomes $j$ and each subsequent one drops an iteration. The resulting upper series converges by the integral test, using successive logarithmic substitutions. The upper bound follows from Theorem~\ref{th:main}.
+\end{proof}
+This is a sequence of exponent thresholds. It does not give a single optimal join function. In fact $\SJ_{r+2}$ improves on $\SJ_{r+1}$ by a further unbounded factor. Constants grow with depth and the theorem takes depth fixed before $n$ varies.
+
+\begin{corollary}[Polynomial savings]\label{cor:poly}
+If $t_j=O(2^{(1-\delta)j})$ for fixed $0<\delta<1$, worst-case lookup requires $\Omega_\delta(\log\log n)$ probes at dyadic lengths $n$.
+\end{corollary}
+\begin{proof}
+For a band ending at $s$ choose $r=\lfloor\delta s/2\rfloor$. Equation~\eqref{eq:skip} is $O_\delta(2^{-\delta s/2})$, at most $1/2$ for large $s$. Grow the endpoints $s$ by a factor $4/\delta$, rounding up. There are $\Omega_\delta(\log H)$ disjoint bands below $H$. Apply the same expectation argument.
+\end{proof}
+In a strictly pure implementation a client can also repeat an expensive join of the same two handles arbitrarily often. An amortized guarantee over all branching histories cannot rely on paying for this identical computation only once. Mutable caching would change that premise. Neither conclusion is a general cell-probe lower bound.
+\pg{Ladder, for a different edit budget}
+For workloads that cannot tolerate a nearly linear worst-case join, one can give up constant indexing. The following companion uses the same ordered page algebra and an exponential hierarchy of weights, in the tradition of exponential search trees~\cite{exp}. It never keeps a proper slice as a child. This also removes the small-slice retention issue for the structure itself.
+
+\begin{theorem}[Variable height]\label{th:ladder}
+For every fixed integer $d\ge2$, Ladder has $O_d(1+n)$ reachable words per root, $O_d(1+n)$ bulk construction, $O_d(\ell_2(n))$ indexing and ordered range queries, and worst-case $O_d(1+n^{1/d}\ell_1(n))$ work and fresh words for join, split and edits made of constantly many of these operations. Whole actions, total measurement and reversal take constant time.
+\end{theorem}
+Use the same length conventions as before. For any fixed $\epsilon>0$, choosing $d>1/\epsilon$ absorbs the logarithm into $O_\epsilon(1+n^\epsilon)$. Corollary~\ref{cor:poly} makes the order of the query bound optimal for indexing in the stated reference model when edits save a fixed polynomial factor.
+
+\hd{Ranks}
+Choose $b_0=0$ and define
+\[
+ b_{i+1}=b_i+\max(3,\lceil b_i/(d-1)\rceil),\qquad W_i=2^{b_i}.
+\]
+A leaf of rank zero holds one element. A node of rank $i>0$ has at least two whole children of rank $i-1$. Each nonroot has mass in $[W_i,4W_i)$. The root obeys only the upper bound and the arity requirement. A node satisfying both weight bounds is \emph{regular}. The empty word is separate.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Rank $i$ &0&1&2&3&4&5\\\midrule
+$W_i$, $d=2$ &1&8&64&4,096&16,777,216&$2^{48}$\\
+$W_i$, $d=3$ &1&8&64&512&16,384&2,097,152\\
+$W_i$, $d=4$ &1&8&64&512&4,096&65,536\\\bottomrule
+\end{tabular}
+\end{center}
+In all cases $8W_{i-1}\le W_i\le 8W_{i-1}^{d/(d-1)}$. A nonleaf root of rank $H$ contains at least $2W_{H-1}$ cells. After the first step, the $b_i$ grow at least geometrically, proving $H=O_d(\ell_2(n))$. Even the root's nominal weight fits a bounded number of words since $W_H=O_d(n^2)$.
+
+\pg{Ladder joins and splits}
+\hd{A join returns one or two pages}
+Drop empty operands. When two regular roots have the same rank, put a parent over them. Otherwise descend the taller root's touching spine. On the way back replace the touched child by the one or two returned children, then pack the resulting list. Each descent propagates the orientation and tag only to immediate children.
+
+At the meeting rank, two regular nodes can be returned intact, even inside a descent. Otherwise concatenate their child lists and pack them. Two leaves are always regular. At equal rank in a recursive descent the taller side supplied a regular node. The only place where both inputs can be underweight is the initial equal-rank call.
+
+\hd{Packing and a boundary trap}
+At rank $i$ set $W=W_i$. Below $4W$, form one page. Any such result used below a parent has at least $W$ cells because a regular host was present. For overflow the total $T$ satisfies
+\[
+ 4W\le T<5W .
+\]
+Indeed the equal-rank merger includes an underweight input. On ascent the extra mass came from a lower-rank input of size below $4W_{i-1}\le W/2$. Split at the last prefix of length at most $T/2$. Each child has mass below $W/2$, so the two parts have mass greater than $T/2-W/2$ and less than $T/2+W/2$. Both are regular with at least two children. Promote a final pair under one new root, which obeys its upper bound.
+
+\callout{\textbf{Why preserve a good boundary?} For $W=64$, take two nodes of masses $254$ and $253$. The first has nine children of mass $25$ and one of mass $29$. A split at the last prefix at most $253.5$ gives $225$ and $282$. The latter violates the strict upper bound $256$. Keeping both regular nodes avoids this error.}
+
+\hd{Cut through one child}
+A cut at either extreme is immediate. Otherwise locate the child containing the first right-side element and cut recursively. At rank $i$, make an independent prefix tree from untouched left siblings and a suffix tree from untouched right siblings. Use empty for none, the child itself for one, and a rank-$i$ page for two or more. Join the prefix to the returned left part and the returned right part to the suffix. Order is preserved. All sibling pages respect their root bound, and the join proof reinstates regularity wherever a root becomes a child.
+
+\pg{Ladder cost and reachable space}
+\hd{A rank is rebuilt only a bounded number of times}
+After processing rank $i$ in a split, the partial result on either side has rank at most $i$. Inductively its incoming rank is at most $i-1$. An untouched sibling tree of rank $i-1$ can cause at most one promotion. A sibling tree of rank $i$ cannot promote, because the lower incoming rank precludes the equal-rank shortcut and the total mass is at most that of the original rank-$i$ page, below $4W_i$.
+
+Consider one side across successive nonempty sibling trees. Their ranks at step $i$ are $i-1$ or $i$. Hence the joining descent goes from that rank down to the incoming rank, and the outgoing rank is at least the starting rank. The next descent ends at this outgoing rank or higher. The interiors of the traversed rank intervals are disjoint. Each rank is a possible starting rank in at most two steps. Including endpoint visits, the cut path and forest creation, the number of pages read or built per rank is bounded by a constant.
+
+\hd{Cost of one page}
+A page of rank $i$ and mass $m$ has $k\le m/W_{i-1}$ children. Since $m<4W_i\le32W_{i-1}^{d/(d-1)}$, this gives $k=O_d(m^{1/d})$. The stride router consumes $O(1+m/W_{i-1})$ words and work. At high ranks $W_{i-1}$ exceeds the bit length of $m$ and the stride option applies. All exceptional ranks cost a bounded constant depending on $d$. The DST costs $O(k\log(k+1))$.
+
+At the highest input rank $H$, work is $O_d(1+n^{1/d}\ell_1(n))$. Any new higher root holds two children. Lower ranks can be charged using $m=O(W_i)$, and $\sum_{i<H} W_i^{1/d}=O_d(W_{H-1}^{1/d})$ by geometric growth. This proves the edit bound. The Python code recomputes weights with $O_d(H^2)$ total extra arithmetic, absorbed by the bound. Indexed reads use stored routes.
+
+\hd{Space and construction}
+Even unfolding all sharing, the rank-$i$ pages of a given root have total mass at most $n$. Their total charge is $O_d(n(1+b_i)/W_{i-1})$ for $i>0$, summable over ranks. A balanced bulk build by joins costs $O_d(n)$ because $\sum_{j\ge1}2^{-j(1-1/d)}(1+j)$ converges. The two-boundary argument of Section~3 proves the query bound. This completes Theorem~\ref{th:ladder}. \hfill\qedsymbol
+
+\hd{Why the size parameter matters}
+A shared tower may encode billions of logical cells in a small graph. The bound is in terms of its logical length. The proof of the space bound deliberately counts a shared node once per occurrence. A claim in terms of compressed graph size would require a different analysis.
+
+\pg{An implementation-level separation}
+The starting point is the adaptive-layout question in the ProveIt review~\cite{review}. The example below comes from that review. We reproduce it in operation counts, then apply the new representation. We use the Python code of DirectSparseDeque (DSD) at the revision in~\cite{dsd}.
+
+\begin{proposition}[A repeatable split]\label{prop:dsd}
+Let $n=4^q$ with $q\ge4$, and construct the DSD parent from a list. A split at $n/8$ lifts exactly $n/8+\sqrt n$ elements in the cited implementation and costs $\Theta(n\log n)$ with its explicit sparse tables. Splitting the same logical input in $\SJ_h$ requires constant work with no element lifts.
+\end{proposition}
+\begin{proof}
+DSD chooses $B=\sqrt n=2^q$ and packs full chunks. The index $n/8$ is a multiple of $B$. Even at offset zero, \code{split\_at} materializes the located chunk and constructs the full right fragment of length $B$. The small side has length $n/8<B^2/4$ with $B>8$. Therefore \code{\_normalize\_chunks} materializes this entire side and calls \code{from\_list}. The other side has full chunks and stays within scale. Apart from harmless rounding, the new left chunks have lengths of order $\sqrt n$ and build explicit rows over them at logarithmic cost per element. In $\SJ_h$ both outputs are normalized descriptors on one backing block.
+\end{proof}
+The old parent can produce $b$ such pairs at cost $\Theta(bn\log n)$ for DSD versus $O_h(b)$ after construction here. A first-eighth reversal also performs the expensive split in DSD, even though its final length is unchanged.
+
+\hd{Counts on one retained parent of length 16,384}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ &\multicolumn{2}{c}{DSD}&\multicolumn{2}{c}{$\SJ_2$}\\
+ & Lifts & Products & Lifts & Products\\\midrule
+Build &16,384&165,894&16,384&196,892\\
+Split at $n/8$ &2,176&17,970&0&16\\
+Reverse $[0,n/8)$ &10,966&115,132&0&34\\
+Self-join &0&3,078&0&2\\
+Pop right &127&2,560&0&8\\
+Measure $[1,n-1)$ &0&10&0&10\\\bottomrule
+\end{tabular}
+\end{center}
+Counts instrument the lift and binary product functions separately from timing. $\SJ_2$ spends more products at construction here. On the bulk parent the self-join simply joins two outer pieces. No claim of constant time for an arbitrary self-join follows.
+\pg{A separation for concatenation itself}
+A shrink threshold might seem to be the entire problem. Here is a different family that leaves the global scale test inactive. All the expensive changes come from the local cleanup loop.
+
+\begin{proposition}[Different natural scales]\label{prop:scales}
+Bulk load two independent words of lengths $n=4^q$ and $n/16$ for $q\ge5$. In either order, their concatenation takes $\Theta(n\log n)$ in the cited DSD implementation. For every fixed $h$, $\SJ_h$ concatenates these roots in $O_h(1)$ and uses $O_h(1)$ new words. The latter conclusion still holds for independently tagged, reversed or clipped views of those two bulk roots.
+\end{proposition}
+\begin{proof}
+Set $B=2^q$. The parents have $B$ chunks of size $B$ and $B/4$ chunks of size $B/4$, respectively. DSD uses the larger scale $B$, and $17n/16$ lies in its allowed scale interval. Every incoming smaller chunk has size $B/4<B/2$. Whenever the cleaned list is nonempty, this forces the algorithm to materialize the previous last chunk and the new one, concatenate them and rebuild by \code{\_pack\_items}. At most the very first small chunk avoids this test, whichever word comes first.
+
+Every such rebuild processes at least $B/4$ and at most $2B+B/4$ elements. Packing returns a bounded number of blocks of size at most $2B$, at least one of size $\Omega(B)$. The table cost is $\Theta(B\log B)$ per step, repeated $\Theta(B)$ times. Even allowing a further cleanup per large chunk gives the same upper bound. The final directory and table fit it. In $\SJ_h$ each bulk root exposes just one outer piece. Clipping and applying whole tags cannot increase that number.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Larger $n$ & Smaller side & DSD lifts & DSD products & $\SJ_3$ lifts / products\\\midrule
+4,096 & right &1,556&14,966&0 / 2\\
+16,384 & right &5,911&67,284&0 / 2\\
+16,384 & left &5,554&63,044&0 / 2\\
+65,536 & right &23,249&309,542&0 / 2\\
+65,536 & left &22,413&296,490&0 / 2\\\bottomrule
+\end{tabular}
+\end{center}
+At 16,384 with the smaller input on the right, the call plus a total and one point observation took $29{,}626\,\mu$s for DSD and $7.74\,\mu$s for $\SJ_3$. These are bulk-root timings. For fully fragmented operands, Theorem~\ref{th:main} still supplies a sublinear worst-case bound.
+
+\callout{\textbf{Why constant-time joining here is consistent with Theorem~\ref{th:lower}.} Constructing a bulk root has already paid for an index over all of its cells. The lower bound builds its inputs by repeated joins of singletons. Its intermediate roots need not be bulk roots.}
+
+\pg{Timings on a retained parent}
+We compare the Python implementations in the pinned repository~\cite{dsd,others}. APFT is the acted persistent finger tree, LLFD the log-log fusion deque and AFSD the acted fusion spine deque. All use integer sums with affine actions. APFT is told that addition commutes. Our designs always maintain both orders. The host ran CPython 3.12.16 on x86-64. We used \code{perf\_counter\_ns} with normal garbage collection.
+\hd{One bulk-loaded or sequentially built parent, $n=16{,}384$}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Build (ms)& Index & Range & Split & Turn & Self-join\\\midrule
+DSD &116.6&\textbf{0.41}&5.68&8,724&68,865&1,253\\
+APFT &\textbf{44.5}&5.85&20.64&53.2&181.4&68.4\\
+LLFD &952.9&25.25&90.43&3,899&4,659&316.2\\
+AFSD &918.8&12.16&76.08&---&---&43.1\\\midrule
+$\SJ_2$ &100.5&0.81&\textbf{4.66}&12.6&33.8&7.84\\
+$\SJ_3$ &97.7&0.96&5.98&\textbf{11.1}&\textbf{32.7}&7.67\\
+$\SJ_4$ &87.4&1.18&5.31&12.0&35.5&8.06\\
+Ladder, $d=3$ &216.0&1.47&14.90&167.3&286.1&\textbf{6.96}\\\bottomrule
+\end{tabular}
+\end{center}
+All operation columns are microseconds. The split reads both resulting totals at $n/8$. Turn reverses the first eighth, then reads the total and a point inside. Self-join reads the result at $n$ and its total. Index and range divide a batch of 128 points or 64 nonempty intervals by its size. AFSD lacks the two omitted public operations. LLFD and AFSD use repeated right pushes for setup. Construction is a single observation and especially noisy.
+
+\hd{What these numbers can tell us}
+Outside setup, the harness first checks answers, including enumerating the starting root. It then calibrates iterations toward 1.5 ms with caps and reports the median of five batches. Calls reuse the same parent, which allows caches to warm. The three experimental depths were timed in separate runs. Differences of a few percent should carry little weight.
+
+For pop right the corresponding times for APFT, $\SJ_2$ and DSD were $2.10$, $6.53$ and $959\,\mu$s. A whole affine transform followed by one right push and observation took $14.2$, $19.5$ and $1{,}709\,\mu$s. Both favor APFT over our design. The cheap reversal and join results depend on starting from a short outer list. We next let that list grow.
+
+\pg{Sustained branching histories}
+A history retains all outputs. At edit $j$ starting from zero, use the latest version except when $7$ divides $j$, when we use version $\lfloor j/2\rfloor$. Cycle through interval reversal, an interval map $x\mapsto4-x$, and rotation by splitting and joining the two sides in swapped order. After each edit read one point and one range sum. The push workload instead appends one integer per edit and keeps the same two reads within the original position domain.
+\hd{Median microseconds per edit and both reads, 128 edits}
+\begin{center}\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Initial $n$ & Workload & DSD & LLFD & APFT & $\SJ_2$ & $\SJ_3$\\\midrule
+1,024 & Mixed &4,064&4,416&226&550&214\\
+4,096 & Mixed &17,299&6,718&433&380&191\\
+16,384 & Mixed &77,654&14,448&408&285&222\\
+16,384 & Push &2,045&164&\textbf{40.7}&81.5&61.8\\\bottomrule
+\end{tabular}
+\end{center}
+The test first compares every version with a list oracle. Three timed histories per implementation then check the read checksum. The starting root and operation list are reused. The timer excludes releasing the retained history. At 16,384, $\SJ_2$ reached 42 visible outer pieces in the mixed run. Ladder took $1{,}149$ and $278\,\mu$s on those mixed and push cases, respectively.
+\hd{A second test with seven seeds and 256 edits per seed}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Initial $n$ & APFT & $\SJ_2$ & $\SJ_3$ & $\SJ_2$ wins & $\SJ_3$ wins\\\midrule
+1,024 &238.1&732.6&244.0&0/7&2/7\\
+4,096 &321.1&419.2&263.9&1/7&6/7\\
+16,384 &381.6&363.6&242.1&6/7&7/7\\
+65,536 &492.7&451.7&333.6&5/7&7/7\\\bottomrule
+\end{tabular}
+\end{center}
+Each seed uses the same mixed trace across all three methods in shuffled execution order. We compare final sequences and checksums. Times are medians over seeds, wins compare paired times with APFT. At 16,384 the ratio of medians is $381.6/242.1=1.58$. At 1,024 the advantage disappears. Longer traces also change the ranking of $\SJ_2$ at 4,096. This sensitivity is why one small benchmark would be misleading. There is no prediction here of crossover sizes in a compiled implementation.
+
+\pg{Retention and verification}
+\hd{A seven-cell slice can pin an entire page}
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Original length & Full root (bytes) & Seven visible & After compaction\\\midrule
+1,024&756,392&756,576&3,184\\
+4,096&3,489,816&3,490,000&3,184\\
+16,384&14,612,608&14,612,792&3,184\\
+65,536&65,100,048&65,100,232&3,184\\\bottomrule
+\end{tabular}
+\end{center}
+These are live allocations observed by Python's \code{tracemalloc} for $\SJ_2$, with collection at each checkpoint. We create the policy before tracing, build from \code{range}, slice near one third, delete the original handle and then replace the slice by its compacted form. The numbers include Python object costs. Process-wide memory usage can differ.
+
+A version graph occupies at most the initial storage plus the sum of fresh allocation bounds over all operations. A bound solely in terms of visible length would be false for $\SJ_h$. Compaction detaches the sequence metadata in $O_h(1+t\ell_2(t))$ work for $t$ visible elements. Retaining the parent elsewhere keeps it alive. Payloads may of course carry references of their own. Complexity statements exclude reclamation of obsolete graphs, which can be synchronous under reference counting.
+
+\hd{Independent checks supplied with the paper}
+\begin{itemize}
+\item \code{verify.py} tests all $511^2=261{,}121$ ordered pairs of positive compositions of lengths 1 through 9 using the actual sweep with length-only merges. It checks all windows by testing whether $K_j+1$ consecutive cuts span at most $2^j-2$ positions.
+\item It also runs 6,500 branching edits with exact base-13 ordered products, including noninvertible assignments. It checks 9,490 version states and 18,980 dual intervals, plus 880 larger edits, 18 doublings and 7,221 page visits. Big integers are used for this oracle only.
+\item \code{deep\_check.py} exercises depths 3, 4 and 5 with 2,580 edits, 45,180 page visits and 98,758 independent directory queries. \code{ladder\_check.py} covers 4,500 edits, both near-overflow orders and 93 splits of shared words reaching length 6,442,450,944.
+\item The two upstream DSD tests passed first on DSD and then with $\SJ_2$ substituted for the class. Their fingerprint checks test behavior. Equality of fingerprints or arbitrary measurements cannot establish equality of strings in general.
+\end{itemize}
+\pg{Using the representation}
+\hd{A fixed number of excerpts}
+Suppose an editor assembles a preview from several independently indexed source files. Choose at most eight excerpts in any order, with repetitions, individually tagged or reversed. Each bulk root contributes one outer piece per nonempty excerpt. Repeated binary joins expose at most eight pieces at every step. Thus construction of the preview, access to any location and a range product anywhere in it take $O_h(1)$ each, regardless of the original file lengths. Emitting its text still takes linear time.
+\begin{center}
+\begin{tikzpicture}[x=.51cm,y=.60cm,font=\small\sffamily]
+\fill[cloud] (0,3) rectangle (10,4);
+\fill[cloud] (0,1.5) rectangle (10,2.5);
+\fill[teal] (1,3) rectangle (4,4);
+\fill[ink] (6,3) rectangle (9,4);
+\fill[rust] (3,1.5) rectangle (7,2.5);
+\node[anchor=east] at (-.3,3.5) {Source $A$};
+\node[anchor=east] at (-.3,2) {Source $B$};
+\node[white] at (2.5,3.5) {$X$};
+\node[white] at (7.5,3.5) {$Y$};
+\node[white] at (5,2) {$Z$};
+\node[anchor=east] at (-.3,0) {Preview};
+\fill[ink] (0,-.5) rectangle (3,.5);
+\fill[rust] (3,-.5) rectangle (7,.5);
+\fill[teal] (7,-.5) rectangle (10,.5);
+\fill[ink] (10,-.5) rectangle (13,.5);
+\node[white] at (1.5,0) {$Y$};
+\node[white] at (5,0) {$\bar Z$};
+\node[white] at (8.5,0) {$uX$};
+\node[white] at (11.5,0) {$Y$};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}Figure 2. The two occurrences of $Y$ can refer to the same block. Only the descriptor for $X$ carries the new action. The two inputs remain independent editable versions.}
+
+\hd{A short trace using the public interface}
+{\small
+\begin{verbatim}
+from deepjoin import DeepJoin
+from slicejoin import make_affine_sum_monoid
+m = make_affine_sum_monoid()
+a = DeepJoin.from_list(range(10), m)
+b = DeepJoin.from_list(range(10, 20), m)
+x, y, z = a.slice(1, 4), a.slice(6, 9), b.slice(3, 7)
+v = y.concat(z.reverse()).concat(x.apply_all((2, 1))).concat(y)
+assert v.query_range(3, 10) == 73
+assert v[0] == v[-3] == a[6] == 6
+\end{verbatim}}
+Here $\bar Z=(16,15,14,13)$ sums to 58, and $uX=(3,5,7)$ sums to 15. The included demo also checks the complete preview. Use the same immutable policy instance for both operands. For affine sums with unrestricted Python integers, large values can make each arithmetic operation expensive.
+
+\hd{Selecting a design}
+Use $\SJ_3$ first for repeated cuts, cross-source assembly or branching range edits. For prolonged endpoint traffic, the measured APFT is a stronger default. Ladder offers explicit worst-case edit and live-space bounds if those outweigh the observed Python overhead. Very long-lived small excerpts are good candidates for compaction.
+
+\pg{Context, limits and further questions}
+\hd{What comes from earlier designs}
+The ProveIt implementations and their review~\cite{dsd,review,others} supply the acted interface, the stable-layout comparison and the difficult shrink test. Disjoint sparse tables and the distinction between static preprocessing and query work belong to the broader study of semigroup product queries~\cite{alon}. Measured finger trees~\cite{finger} support a broad set of operations. Classical catenable deques~\cite{kaplan} already achieve constant endpoint and catenation bounds for a different interface. Adding direct indexing and products of arbitrary interior intervals changes the tradeoff.
+
+Exponential weights have substantial precedent~\cite{exp}. The Ladder argument uses them for purely functional sequence reconstruction with dual products. Prior lookup lower bounds include predecessor reductions for persistent arrays~\cite{straka} and cell-probe results for grammar-compressed strings~\cite{grammar}. The band proof here counts the references that can be created by local balanced joins. It uses different assumptions and does not transfer either earlier lower bound to this setting.
+
+\hd{What the construction contributes}
+The proposed combination is an all-interval cut quota, bounded greedy deletions at a seam, and an extra sparse rank level that converts the lower-level join saving into a further iterated logarithm. The summability argument explains why a hierarchy of logarithmic factors is relevant. These results are proved here under explicit assumptions. An exhaustive priority claim would require a broader literature review.
+
+\hd{Open directions}
+\begin{enumerate}
+\item Can a single constant-probe representation improve on the whole family of finite products $P_r$, while respecting the divergent-series condition? The lower bound leaves a gap between a fixed query budget and an arbitrary constant.
+\item Can shallow indexing support a bound on \emph{live} metadata in terms of the visible version alone, with constant-time cuts? Partial reclamation of backing arrays would need a model of its own.
+\item Can a compact native implementation reduce the cost of the outer directory when the ninth child appears? Scanning a larger constant fanout may move the practical crossover. Such tuning should use new traces.
+\item How far can one specialize the construction for groups or idempotent products? The proofs deliberately permit a completely general ordered monoid, even when its extra metadata is expensive.
+\end{enumerate}
+\callout{\textbf{Scope.} The Python experiments compare specific programs and inputs. Theorems~\ref{th:main} and~\ref{th:ladder} describe algorithms in a unit-cost word model. Theorem~\ref{th:lower} additionally restricts how references and elements can be obtained.}
+
+\clearpage
+\markboth{Sources and artifact guide}{}
+\begin{thebibliography}{9}
+\small
+\bibitem{dsd} V. Reshetnikov, ProveIt repository, catenable sequences.
+\repo{direct_sparse_deque/direct_sparse_deque.tex}{\emph{DirectSparseDeque} manuscript} and
+\repo{direct_sparse_deque/direct_sparse_deque.py}{Python implementation}.
+See \code{\_pack\_items}, \code{\_normalize\_chunks}, \code{concat} and \code{split\_at}.
+
+\bibitem{review} \emph{Catenable Sequences in ProveIt. A Comparative Technical Review}, 4 December 2026.
+\repo{reports/catenable_sequences_review/sections/02_structural.tex}{Structural review} and
+\repo{reports/catenable_sequences_review/sections/06_validation.tex}{validation and further questions}. See the question on persistent adaptive shallow layouts.
+
+\bibitem{others} ProveIt comparison programs.
+\repo{acted_persistent_finger_tree/src/apft.py}{Acted Persistent Finger Tree},
+\repo{loglog_fusion_deque/loglog_fusion_deque.py}{LogLogFusionDeque} and
+\repo{acted_fusion_spine_deque/acted_fusion_spine_deque.py}{ActedFusionSpineDeque}.
+All repository links here use revision \code{\prov}.
+
+\bibitem{alon} N. Alon and B. Schieber.
+\href{https://arxiv.org/abs/2406.06321}{\emph{Optimal Preprocessing for Answering On-Line Product Queries}}. arXiv 2406.06321, posted 2024.
+
+\bibitem{finger} R. Hinze and R. Paterson.
+\href{https://www.staff.city.ac.uk/~ross/papers/FingerTree.html}{\emph{Finger trees. A simple general-purpose data structure}}. Journal of Functional Programming 16(2), 197--217, 2006.
+
+\bibitem{kaplan} H. Kaplan and R. E. Tarjan.
+\href{https://collaborate.princeton.edu/en/publications/purely-functional-real-time-deques-with-catenation/}{\emph{Purely Functional, Real-Time Deques with Catenation}}. Journal of the ACM 46(5), 577--603, 1999.
+
+\bibitem{exp} A. Andersson and M. Thorup.
+\href{https://arxiv.org/abs/cs/0210006}{\emph{Dynamic Ordered Sets with Exponential Search Trees}}. Journal of the ACM 54(3), article 13, 2007.
+
+\bibitem{straka} M. Straka.
+\href{https://ufal.mff.cuni.cz/~straka/theses/doctoral-functional_data_structures_and_algorithms.pdf}{\emph{Functional Data Structures and Algorithms}}. Doctoral thesis, Charles University, Section 5.2, Lower Bound on Persistent Array Lookup.
+
+\bibitem{grammar} S. Chen, E. Verbin and W. Yu.
+\href{https://arxiv.org/abs/1203.1080}{\emph{Data Structure Lower Bounds on Random Access to Grammar-Compressed Strings}}. arXiv 1203.1080.
+\end{thebibliography}
+
+\hd{Reproducing the results}
+The archive includes this source and PDF, three implementation modules in \code{src/}, the example in \code{demo.py}, independent checks and benchmark drivers in \code{tests/}, and raw CSV and JSON files in \code{results/}. Run \code{make check} for offline tests. To repeat the comparisons, \code{make fetch} retrieves the pinned programs and verifies normalized SHA-256 digests. Then \code{make compare} writes a separate run. The README describes dependencies, exact commands and column meanings. The repository links above are clickable. For a quick numerical audit, \code{make summary} recomputes the paired medians and win counts from the archived observations.
+\end{document}

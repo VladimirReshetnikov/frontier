@@ -1,0 +1,43 @@
+REFERENCE ONLY — Lean 4.35 / Mathlib; do not import from iPRA.
+Proposed edits (not executed or compiled). Pinned commit in README.
+
+1. New/Determinant/Twist/LongForms.lean: copy integral_forms_long to
+   integral_forms_long_tight, retain all premises and the proof up through
+   h_completion. In the conclusion replace 3 * (D.f * D.a * D.logB ^ 4)
+   with 2 * (D.f * D.a * D.logB ^ 4). Replace the final h_b_le_error by:
+
+  have h_two_b : 2 * D.b ≤ D.f * D.a * D.logB ^ 4 := D.le_of_hasLogBound
+  have h_b_le_error : D.targetDim * (2 * D.b) ≤
+      D.targetDim * (D.f * D.a * D.logB ^ 4) :=
+    mul_le_mul_of_nonneg_left h_two_b D.targetDim.cast_nonneg
+  linarith only [h_nonneg, h_completion, h_b_le_error]
+
+   The scale inequality can also be proved explicitly from f≥1, a=x*b,
+   x≥1, logB≥2. Depending on elaboration, ring-normalize the terms or use
+   nlinarith for the two products of b. The mathematical comparison is exact.
+
+2. New/Reduction/MainInequality.lean: copy star_inequality to
+   star_inequality_nine, replace its conclusion 11 by 9. Keep the proof up to
+   h_index; change h_long's 3 to 2, and call integral_forms_long_tight.
+   Replace the remainder of the proof by the following proposed code:
+
+  have h_scale : 8 * D.logB ^ 4 ≤ D.x ^ 4 := D.le_of_hasLogBound
+  have h_main_ge : 8 * loss ≤ D.mainAmount := by
+    calc
+      8 * loss = (D.f * D.a) * (8 * D.logB ^ 4) := by dsimp [loss]; ring
+      _ ≤ (D.f * D.a) * D.x ^ 4 :=
+        mul_le_mul_of_nonneg_left h_scale (by positivity)
+      _ = D.x ^ 4 * D.f * D.a := by ring
+      _ ≤ D.mainAmount := D.le_mainAmount
+  have h_pay := mul_le_mul_of_nonneg_left
+    (sub_nonneg.mpr h_main_ge) (sub_nonneg.mpr hn_le)
+  have hn_pos : 0 < (n : ℝ) := by
+    linarith [show (0 : ℝ) < D.targetDim by exact_mod_cast h_dim_pos]
+  have h_both : n * (D.m * D.totalRemainder) ≤ n * (9 * loss) := by
+    dsimp only [logNormSq] at h_long
+    nlinarith only [h_long, h_pay]
+  exact le_of_mul_le_mul_left h_both hn_pos
+
+   The corresponding ten-unit version does not need edit 1: change h_scale
+   and h_main_ge to 9, keep original h_long, and conclude 10 units.
+   Exact casts/tactic elaboration must be checked in the pinned reference.

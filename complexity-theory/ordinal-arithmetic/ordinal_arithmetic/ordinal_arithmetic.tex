@@ -1,0 +1,3224 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=1.03in,right=1.03in,top=1.04in,bottom=1.01in,headheight=15pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,enumitem}
+\usepackage{xcolor,fancyhdr,titlesec,listings}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{sea}{HTML}{006A70}
+\definecolor{pale}{HTML}{EFF7F7}
+\definecolor{muted}{HTML}{486172}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={The complexity of ordinal arithmetic below epsilon zero},
+pdfauthor={ChatGPT},bookmarksnumbered=true]{hyperref}
+\usepackage{bookmark,needspace}
+\usepackage{etoolbox}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Ordinal arithmetic below $\varepsilon_0$}
+\fancyhead[R]{\sffamily\small\color{sea}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Algorithms and complexity\enspace / \enspace Cantor normal forms}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\color{sea}\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{3ex plus .8ex minus .3ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{2ex plus .4ex minus .3ex}{.7ex}
+\newtheoremstyle{paper}{8pt plus 2pt minus 1pt}{6pt plus 2pt minus 1pt}{\normalfont}{}{\sffamily\bfseries\color{sea}}{.}{.55em}{}
+\theoremstyle{paper}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{ex}[thm]{Example}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2.1pt plus .6pt minus .3pt}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=1.65em}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.6em}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\raggedbottom
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{pale},frame=single,framerule=0pt,
+framesep=5pt,xleftmargin=5pt,xrightmargin=5pt,aboveskip=10pt,belowskip=9pt,
+columns=fullflexible,keepspaces=true,showstringspaces=false,mathescape=true,
+morekeywords={if,then,else,for,each,return,emit,while,do,in,from,down,to,stop,rewind,copy,let},
+keywordstyle=\color{sea}\bfseries}
+\newcommand{\dg}{\operatorname{deg}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\Enc}{\mathsf{E}}
+\newcommand{\bn}{\mathsf{bin}}
+\newcommand{\MM}{\mathcal{M}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\w}{\omega}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\head}[1]{\par\smallskip\noindent\textsf{\bfseries\color{ink}#1}\enspace}
+\newcommand{\kicker}[1]{\noindent{\sffamily\bfseries\small\color{sea}#1}\par}
+\newcommand{\alg}[1]{\par\medskip\noindent{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\ud}{\mathop{}\!\mathrm{d}}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\pop}{\operatorname{pop}}
+\newcommand{\Ind}[1]{[\,#1\,]}
+\newcommand{\gth}{\gamma_*}
+\newcommand{\mt}{\mathsf{M}}
+\newcommand{\Abs}[1]{\left|#1\right|}
+\newcommand{\oa}{0a7d702ba75db81ba09de7600adeefcd637588c1}
+\newcommand{\gh}[2]{\href{https://github.com/openai/math/blob/\oa/#1}{#2}}
+\newcommand{\provelink}[2]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems/web/#1}{#2}}
+
+\AtBeginEnvironment{thm}{\Needspace{5\baselineskip}}
+\AtBeginEnvironment{prop}{\Needspace{5\baselineskip}}
+\AtBeginEnvironment{lem}{\Needspace{5\baselineskip}}
+\AtBeginEnvironment{cor}{\Needspace{5\baselineskip}}
+\AtBeginEnvironment{ex}{\Needspace{5\baselineskip}}
+
+\newcommand{\route}[2]{%
+  \noindent\hyperref[#1]{\makebox[1.85em][l]{\sffamily\bfseries\ref*{#1}}%
+  \textsf{\bfseries\nameref*{#1}}\enspace\dotfill\enspace\pageref*{#1}}\par
+  \noindent\hspace*{1.85em}{\small\color{muted}#2}\par\vspace{2.1pt}}
+\newcommand{\grouphead}[1]{\par\vspace{7pt}\kicker{#1}\vspace{2pt}}
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[0]{The complexity of ordinal arithmetic}{title}
+\kicker{ALGORITHMS AND COMPLEXITY \quad / \quad DECEMBER 2026}
+\vspace{10pt}
+{\noindent\fontsize{27}{31}\selectfont\sffamily\bfseries\color{ink}
+The complexity of ordinal\\[1pt] arithmetic below $\varepsilon_0$\par}
+\vspace{7pt}
+{\noindent\large\sffamily\color{muted}Cantor normal forms, exact output sizes and direct access\par}
+\vspace{10pt}
+\noindent{\color{sea}\rule{\linewidth}{1.05pt}}\par
+\vspace{4pt}
+\noindent
+The expressions $\w^b$ and $(\w+1)^b$ differ by a single finite term
+in the base. For a positive integer $b$, the first answer is a monomial.
+The second contains every exponent from $b$ down to zero. If $b$ has
+ten thousand binary digits, writing that list is out of reach.
+How much work does it take to find its length or read its middle digit?
+
+\head{Abstract.}
+We analyze ordinary addition, multiplication and exponentiation below
+$\eps$ on hereditary Cantor normal forms with binary coefficients.
+For a combined budget of $N$ input symbols, the largest output and the
+optimal worst-case time on a deterministic multitape machine have
+the same orders.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textsf{Operation} & \textsf{Tight order} & \textsf{What determines the worst case}\\
+\midrule
+Addition & $\Theta(N)$ & A surviving prefix and suffix\\
+Multiplication & $\Theta(N^2/\log N)$ & Copies of a long exponent\\
+Exponentiation & $\Theta(N2^N)$ & Consecutive blocks of terms\\
+\bottomrule
+\end{tabular*}
+\end{center}
+We give exact eventual maxima. The unique maximizing base for powers
+changes from $3$ to $\w+1$ at $N=62$. For products, counting short
+ordinal codes gives a leading constant of $0.32054988\ldots$ and
+a periodic correction to the denominator.
+
+With the answer capped at $T$ symbols, multiplication and
+exponentiation inherit the integer multiplication bound
+$T\log^{1/2+o(1)}(2+T)$ on tapes. Under variable-count Weak ETH the
+infimum logarithmic exponent is $1/2$. Even the length of
+$(\w^h+1)^{2^m}$ can encode a full integer product.
+
+For an infinite base we compute the length or any indexed symbol of
+a power in optimal linear time on a word RAM with one input symbol
+per cell. On tapes both take $O(N\log^2(2+N))$ steps.
+
+Rectangular matrix multiplication gives an
+$O_\epsilon(n^{(13-\sqrt7)/4+\epsilon})$ algorithm for all $n^2$
+product lengths of two lists with $\widetilde O(n)$ symbols per
+ordinal. When the matrix entries themselves are ordinals of bounded
+finite degree with logarithmic-size coefficients, we compute the
+ordered matrix product in $O_\epsilon(n^{5/2+\epsilon})$ word
+operations.
+
+\vfill
+\noindent{\color{sea}\rule{\linewidth}{.45pt}}\par
+\noindent{\small\sffamily\color{muted}
+\hyperref[map]{Guide to the results}\hfill
+\hyperref[sec:code]{Executable checks}\qquad
+\hyperref[refslink]{References}}
+\clearpage
+
+\phantomsection\label{map}\pdfbookmark[0]{Guide to the results}{guide}
+\markboth{Guide to the results}{}
+{\noindent\Large\sffamily\bfseries\color{ink}Guide to the results\par}
+\begingroup
+\setlength{\parskip}{0pt}
+\grouphead{I \quad COMPUTING A SINGLE ANSWER}
+\route{sec:reading}{CNF trees, machine models and the arithmetic assumptions used in the bounds.}
+\route{sec:add}{Compare two subtrees, find the surviving terms and emit shifted exponents.}
+\route{sec:pow}{Reduce powers of infinite bases to a common prefix and a descending sequence of blocks.}
+\route{sec:worst}{Separate input budgets, an output cap and lower bounds from integer multiplication.}
+\grouphead{II \quad HOW LARGE CAN AN ANSWER BE?}
+\route{sec:exactpower}{Identify the extremal powers and optimize the number of terms in a product.}
+\route{sec:count}{Count short exponents, extract the leading constant and resolve the rounding term.}
+\grouphead{III \quad ANSWERING QUERIES WITHOUT EXPANSION}
+\route{sec:predict}{Count retained prefixes and handle finite powers by certified logarithms.}
+\route{sec:digits}{Count all changes of digit length from overlapping windows of a single quotient.}
+\route{sec:access}{Locate a term by division or a symbol by testing at most six intervals.}
+\grouphead{IV \quad COMPUTING MANY ANSWERS TOGETHER}
+\route{sec:table}{Turn coefficient carries into comparisons and use rectangular matrix products.}
+\route{sec:reverse}{Reuse the power data and recover dominance products from tables of lengths.}
+\route{sec:ordered}{Respect the order of summation by finding the last contribution at each degree.}
+\grouphead{V \quad REPRESENTATION AND VERIFICATION}
+\route{sec:representations}{Validate the input, share substrings and change the coefficient encoding.}
+\route{sec:code}{Run the examples, check the reductions and identify the remaining complexity gaps.}
+\endgroup
+\vfill
+\noindent{\small\color{muted}The exact enumeration in Part II is independent of the
+query and matrix algorithms. For those algorithms, the block formula
+on page~\pageref{thm:block} is the main prerequisite.}
+\clearpage
+
+\section{Representation and cost models}\label{sec:reading}
+
+A positive ordinal below $\eps$, the least fixed point of $\xi\mapsto\w^\xi$,
+has a unique Cantor normal form (CNF)
+\[
+ x=\w^{e_1}c_1+\cdots+\w^{e_r}c_r,\qquad
+ e_1>\cdots>e_r\ge0,\qquad 1\le c_i<\w .
+\]
+We write this as the list $((e_1,c_1),\ldots,(e_r,c_r))$, and $0$ as the
+empty list. Each $e_i$ is itself in CNF. Below $\eps$ these trees are finite.
+An integer on the right of a power of $\w$ is a right multiplier.
+All sums, products and powers are the usual ordinal ones, in the printed order.
+We use $0^0=1$. In particular $2+\w=\w$, $\w+2>\w$ and $2\w=\w<\w2$.
+
+\Needspace{6\baselineskip}
+\subsection{What counts as a symbol?}
+
+Let $\bn(c)$ be the ordinary most-significant-bit-first binary expansion
+of $c>0$, of length $\ell(c)=1+\floor{\log_2 c}$. Put $\ell(0)=0$
+for an absent coefficient. Write
+\begin{equation}
+ \Enc(x)=\texttt{[}\,\Enc(e_1)\bn(c_1)\cdots
+ \Enc(e_r)\bn(c_r)\,\texttt{]},\qquad
+ |x|=2+\sum_{i=1}^r(|e_i|+\ell(c_i)).
+ \label{eq:encode}
+\end{equation}
+Juxtaposition means concatenation, with no spaces. A run of digits stops
+at the next bracket, so no length prefix is needed. This is a tree encoding
+with every occurrence written in full.
+\begin{center}
+\begin{tabular}{@{}llr@{\qquad}llr@{}}
+\toprule
+$x$&$\Enc(x)$&$|x|$&$x$&$\Enc(x)$&$|x|$\\
+\midrule
+$0$ & \texttt{[]} & 2 & $\w$ & \texttt{[[[]1]1]} &8\\
+$1$ & \texttt{[[]1]} & 5 & $\w+1$ & \texttt{[[[]1]1[]1]} &11\\
+$6$ & \texttt{[[]110]} & 7 & $\w^2\,3$ & \texttt{[[[]10]11]} &10\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hereafter $\log$ is base two and $\ln$ is natural. Write $m=|\alpha|$,
+$n=|\beta|$, and $L=|\alpha\star\beta|$ for the operation in question.
+A total budget means $m+n\le N$. Separate budgets mean $|\alpha|\le m$,
+$|\beta|\le n$, allowing slack. Exact formulas use actual lengths unless
+a budget is explicitly indicated.
+
+\head{Bits versus symbols.}
+Two bits per symbol give an exact binary representation. For a budget of
+$B$ bits in that representation use $N=\floor{B/2}$ in the total-budget bounds.
+In particular the power bound becomes $\Theta(B2^{B/2})$.
+For encodings with only a constant-factor size comparison, the invariant
+exponential statement is $2^{\Theta(B)}$. The factor in the exponent
+deserves attention whenever coefficients can be exponentially large.
+
+\Needspace{6\baselineskip}
+\subsection{Sequential tapes and random access}\label{sec:model}
+
+\head{Tapes.}
+A deterministic machine has a fixed finite alphabet, two read-only
+inputs, a fixed number of work tapes and a write-only output stream.
+Each tape is one-dimensional. Its head starts at the first symbol
+and moves at most one cell per step. We charge for every symbol
+written, including brackets. Unless stated otherwise the two inputs
+are valid CNFs. An algorithm can stop before it has read every symbol.
+Requiring full input scans adds $O(m+n)$ time. Section~\ref{sec:validate}
+treats the cost of checking the promise.
+
+\head{Random access.}
+For queries we use a word RAM with $\Theta(\log(2+N))$ bits per word,
+large enough to address polynomial space. A bracket or digit occupies
+one input cell. Word arithmetic, shifts, bit operations, comparisons and
+indexing take constant time. An index can be larger than a machine word.
+Nothing requires a word large enough to store the expanded
+answer's address. A quantity with $N$ bits uses multiple words.
+For batches $n$ will instead be the number of members on each side,
+with word length $\Theta(\log(2+n))$ for polynomial input and
+address sizes. A tilde on $O$ suppresses powers of a logarithm.
+We use $\Ind{\mathcal P}$ for the indicator of a condition $\mathcal P$.
+
+For full outputs we allow $\Theta(\log(2+N+L))$ bits per word so
+the address space can grow with the answer. The output still receives
+one symbol at a time. We write $O_\epsilon$ when the implicit constant
+may depend on a fixed parameter $\epsilon>0$.
+
+\head{Three different questions.}
+Worst-case time under a total input budget, time on a particular pair,
+and the cost of producing a compressed answer can give very different
+answers. For example, a long positive integer $u$ has $u+\w=\w$ and
+$u\w=\w$. A computation can finish either operation after seeing only the
+beginning of $u$. At the other extreme $\w^{2^t}$ has length $O(t)$ while
+$(\w+1)^{2^t}$ has length $\Theta(t2^t)$. A single finite tail changes
+the complexity.
+
+\Needspace{6\baselineskip}
+\subsection{Prior work and scope}
+
+Manolios and Vroon \cite{MV03,MV} developed CNF algorithms for all three
+operations, with proofs and ACL2 implementations. Their journal paper,
+especially Sections 3--7, uses constant-cost integer arithmetic, a
+recursive structural size and a separate count of top-level terms. It
+already establishes a short-side comparison bound, exploits monotone
+cuts in multiplication and identifies exponential expansion for a
+successor base. We use these ordinal identities and credit the same
+source for the basic algorithmic organization. Our comparison of costs
+keeps binary digits, copied subtrees and sequential tape motion explicit.
+
+\Needspace{6\baselineskip}
+\subsection{Integer arithmetic on tapes}\label{sec:source}
+
+Let $\MM(p,q)$ be a time bound for multiplying $p$- and $q$-bit
+integers including the cost of writing the result. Denote an equal-size
+bound by $\mt(s)$. For all three worst-case orders on the first page
+it suffices to use the theorem of Harvey and van der Hoeven \cite{HvH}
+and its elementary extension to unequal lengths,
+\begin{equation}
+ \mt(s)=O(s\log(2+s)),\qquad
+ \MM(p,q)=O\bigl((p+q)\log(2+\min(p,q))\bigr).
+ \label{eq:integer}
+\end{equation}
+Split the longer factor into chunks the size of the shorter. Multiply
+each by the shorter and process from low to high, carrying one chunk
+between products. Rewinds, digit reversals and additions take linear
+time in the total length of the chunks. This reduction also applies to
+the faster bound below.
+
+For estimates that isolate the cost of coefficient arithmetic, we
+use the uniform multiplication theorem of \cite{tapes}, indexed in
+the \provelink{}{ProveIt catalog} \cite{ProveIt}. In the same tape
+model, allowing leading zeros in integer inputs, it gives
+\begin{equation}
+ \mt(s)=s\log^{1/2+o(1)}(2+s),\qquad \text{space }O(s).
+ \tag{M}\label{eq:M}
+\end{equation}
+This is an upper bound for one fixed deterministic program. In estimates
+with unspecified constants it means $O_\epsilon(s\log^{1/2+\epsilon}(2+s))$
+for every $\epsilon>0$ with the same program. We use the same convention
+for sums of geometrically decreasing calls. The manuscript gives the
+same upper bound for exact division with remainder.
+
+The lower bound from \cite{tapes} assumes \emph{variable-count Weak ETH}.
+It excludes a deterministic algorithm for 3-SAT with $v$ variables and
+input length $s$ taking $2^{O(v^{1-\delta})}s^{O(1)}$ time for some fixed
+$0<\delta<1$. A saving from $v$ to $v/\log v$ in the exponent does not
+refute that hypothesis. Under it every fixed exact multitape multiplier
+needs $\Omega(s\sqrt{\log s})$ worst-case time at each sufficiently
+large operand length. The distinction between the infimum logarithmic
+exponent and an attained $O(s\sqrt{\log s})$ bound will persist here.
+
+The repository's scope notes \cite{formal} distinguish the formal
+multiplication theorems from the division application proved in the
+manuscript. The references link to fixed versions. We inspected the
+statements and proof entry points without rebuilding the Lean
+dependencies. The ordinal arguments below are mathematical proofs
+supplemented by executable checks.
+
+\Needspace{6\baselineskip}
+\subsection{From bit costs to word costs}\label{sec:models}
+
+\begin{lem}[Word cost of bit arithmetic]\label{lem:word}
+A constant number of multiplications and divisions with remainder
+on $s$-bit numbers costs $O(s)$ word operations for $s=O(N)$ on our RAM, with
+one cell per input and output digit. The same is true of a collection
+of calls whose total bit budget is $O(N)$. For full outputs one may
+replace $N$ by $N+L$ in these statements.
+\end{lem}
+\begin{proof}
+An $O(s\log(2+s))$ fixed-tape algorithm suffices. For multiplication
+use \cite{HvH}. For division use \cite{tapes}, or the classical reduction
+to products of increasing precision \cite{BZ}. To simulate a fixed
+machine, group $k=\floor{\eta\log s}$ steps for sufficiently small
+constant $\eta$. Each tape head sees only a window of $2k+1$ symbols.
+For bounded $s$ work directly. Otherwise enumerate all combinations of
+windows and state and store the result of simulating $k$ steps, including
+any early halt. Their $O(k)$-bit descriptions fit a constant number
+of words. Choosing $\eta$ small bounds the number of records by $\sqrt s$,
+so constructing the table costs $O(s)$ even with polynomial overhead in
+$k$. Pack work tapes into chunks of $\Theta(k)$ cells. Extracting a
+window, looking it up and replacing it touch only constantly many
+chunks. One can keep the offsets within the chunks in the simulated
+state. There are $O(s)$ groups, including the final partial group, and
+packing and unpacking take $O(s)$ as well. Rebuilding the table on
+each call is affordable under the sum-of-lengths condition.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Cuts, sums and products}\label{sec:add}
+
+For $x>0$ let $\dg x$ and $\lc x$ be its first exponent and coefficient.
+Ordering CNFs means comparing successive exponents recursively, then the
+coefficients when their exponents agree. A proper initial sublist is smaller.
+Indeed a first differing larger exponent dominates the entire remaining
+list on the other side. At equal exponents one extra copy dominates the
+smaller terms. Addition of the common prefix on the left preserves the
+strict comparison.
+
+\begin{lem}[Comparison with rewind]\label{lem:compare}
+Two subtrees $X,Y$ can be compared and both input heads restored to their
+starting positions in $O(\min(|X|,|Y|))$ steps.
+\end{lem}
+\begin{proof}
+Scan the two serializations together. Where a new term can start,
+\texttt{]} precedes \texttt{[}. Matched opening brackets enter exponents,
+and matched closing brackets complete them. Compare runs of binary digits
+synchronously, remembering the first differing bit. The longer run wins
+even if that first bit pointed the other way. Only if lengths tie does the
+saved bit decide. Stop on the first resolved difference or when both
+outer lists end.
+
+A unary stack tracks the common nesting depth. As long as comparison
+continues, both heads have moved in synchrony. At most one extra lookahead
+symbol is needed. A second stack marks the distance walked so that a
+rewind costs at most the original scan. No untouched suffix needs to be
+traversed, even for a mismatch deep in the tree.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{The surviving prefix}
+
+For $Y>0$ let $f=\dg Y$. In $X$ retain just the initial terms with
+exponents above $f$. If the next exponent equals $f$, merge its coefficient
+with that of $Y$. Otherwise append $Y$ directly. Everything in $X$ strictly
+below grade $f$ disappears because $z+\w^f=\w^f$ for $z<\w^f$.
+At $f=0$ the discarded part is empty. Write $\operatorname{body}(X)$ for
+the code without its two outer brackets.
+\noindent\begin{minipage}{\linewidth}
+\alg{Algorithm 1 \quad Emit the body of $X+Y$}
+\begin{lstlisting}
+if $Y=0$ then copy body($X$) and return
+let $(f,v)$ be the first term of $Y$
+while $X$ has a current term $(e,c)$ do
+    compare $e$ with $f$ and rewind both comparison heads
+    if $e<f$ then stop the loop
+    if $e=f$ then
+        emit $(f,c+v)$ and the remaining terms of $Y$
+        return
+    copy $(e,c)$ and advance to the next term of $X$
+copy body($Y$)
+\end{lstlisting}
+\end{minipage}\par
+Names such as $(e,c)$ refer to fields at the cursor. Looking at the next
+exponent never requires first locating its coefficient.
+
+\begin{thm}[Addition]\label{thm:add}
+The algorithm writes the canonical sum in $\Theta(|X+Y|)$ time, with
+\begin{equation}
+ |Y|\le |X+Y|\le |X|+|Y|-2 .
+ \label{eq:cut}
+\end{equation}
+For total budget $N\ge13$ the maximum length is $N-2$.
+\end{thm}
+\begin{proof}
+The cut rule proves correctness. In the merge, the new digit length is
+at least either old length and at most their sum. All other surviving
+fields are unchanged. This proves both size inequalities.
+
+Charge each successful strict comparison to the copied exponent of $X$
+by Lemma~\ref{lem:compare}. The unique possible stopping comparison costs
+at most a constant times $|f|$, present in the result. A merge takes
+linear time in its output digits by ordinary binary addition. The output
+also pays for restoring the $X$ head if the caller will reuse it, since
+one can track the distance walked on a spare tape. Writing the result
+gives the matching lower bound. Take $X=\w$ and $Y$ a positive integer of
+length $N-8$ for equality in the upper bound.
+\end{proof}
+
+\head{Example.}
+For $X=\w^{\w+1}2+\w^5\,7+\w^2\,9+1$ and $Y=\w^5\,3+\w^4$ the first
+comparison copies a term, the second produces coefficient $10$, and
+the answer is $\w^{\w+1}2+\w^5\,10+\w^4$. The last two terms of $X$
+can remain unread. A product will use this cut repeatedly with
+the same left operand.
+
+\Needspace{6\baselineskip}
+\subsection{Multiplication by a limit and a finite tail}\label{sec:mult}
+
+Split the right operand uniquely as
+\[
+ \beta=\lambda+b,\qquad
+ \lambda=\sum_{\nu=1}^{k}\w^{f_\nu}y_\nu,\qquad
+ f_1>\cdots>f_k>0,\qquad 0\le b<\w .
+\]
+The sum $\lambda$ is zero or a limit ordinal. For $\alpha>0$ write
+$\alpha=\w^d c+R$, $R<\w^d$. This includes a finite $\alpha$ by setting
+$d=0$. Two different rules handle the two parts of $\beta$.
+
+\begin{lem}[Scaling and shifting]\label{lem:scale}
+For $s$ a positive integer and $f>0$,
+\[
+ \alpha s=\w^d(cs)+R,\qquad \alpha\w^f=\w^{d+f}.
+\]
+After expanding the exponents and $R$, the following expression
+is a decreasing CNF.
+\begin{equation}
+ \alpha\beta=\sum_{\nu=1}^k\w^{d+f_\nu}y_\nu+
+ \begin{cases}0&b=0,\\ \w^d(cb)+R&b>0.\end{cases}
+ \label{eq:product}
+\end{equation}
+\end{lem}
+\begin{proof}
+Adding one more $\alpha$ removes the previous $R$ and merges leading
+coefficients. This proves the finite rule by induction. Its supremum over
+$s$ gives $\alpha\w=\w^{d+1}$. The successor step for $f$ follows by
+multiplication by $\w$ and the limit step by continuity in the right
+argument. Left distributivity over the sum for $\beta$ gives
+\eqref{eq:product}. The map $f\mapsto d+f$ is strictly increasing, and
+$d+f_\nu>d$. Thus no term collides with its neighbor.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\alg{Algorithm 2 \quad Emit the body of $\alpha\beta$}
+\begin{lstlisting}
+if $\alpha=0$ or $\beta=0$ then return
+for each positive-exponent term $(f,v)$ of $\beta$ in order do
+    emit an opening bracket, Algorithm 1 on $(d,f)$, and a closing bracket
+    copy the digits of $v$ and rewind the cursor for $d$
+if the finite term $(0,b)$ is present then
+    copy $d$, emit the digits of $cb$, and copy body($R$)
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{thm}[Product cost]\label{thm:mult}
+A product of output length $L$ takes time
+\[
+ O(L)+
+ \begin{cases}
+ O(\MM(\ell(c),\ell(b))) &\alpha>0,\ b>0,\\
+ 0 &\text{otherwise}.
+ \end{cases}
+\]
+For separate sufficiently large budgets $m,n$ the largest output is
+\begin{equation}
+ \Theta\left(m+n+\frac{mn}{\log(2+n)}\right).
+ \label{eq:multi}
+\end{equation}
+For total budget $N$ both length and optimal worst-case time are
+$\Theta(N^2/\log N)$.
+\end{thm}
+
+\begin{proof}
+The output of each call to Algorithm 1 is a separate exponent of
+\eqref{eq:product}. Theorem~\ref{thm:add} includes the rewind cost.
+The final scaled copy, if present, contains all the remaining fields
+that need to be read. A large $d$ swallowed in every sum is never scanned
+in full merely to locate $c$.
+
+For the input bound, $k$ distinct exponents require $\Omega(k\log(2+k))$
+symbols. Indeed fewer than half can have length below
+$\floor{\log_4 k}-1$ for large $k$, by counting all words over the alphabet.
+Inverting gives $k=O(n/\log(2+n))$ (separate $k<\sqrt n$ if desired).
+Every new exponent costs at most $|d|+|f_\nu|-2$, and
+$\ell(cb)\le\ell(c)+\ell(b)$. This proves the upper bound for length.
+Under a total budget, the right width
+is $O(N/\log N)$ and the one integer product costs $O(N\log N)$.
+Both contributions fit $O(N^2/\log N)$.
+
+For the lower bound put $d=\w H$ with $H$ a positive integer of
+$\Theta(m)$ bits and take $\alpha=\w^d$. Take $\beta$ with exponents
+$k,k-1,\ldots,1$ and unit coefficients, where $k$ is a sufficiently
+small constant times $n/\log(2+n)$, rounded down. Every exponent $d+i$
+retains the complete large coefficient $H$. These copies cost
+$\Omega(mk)$ and the finite exponents cost $\Omega(n)$.
+The identity factors $\alpha\cdot1$ and $1\cdot\beta$ also give the linear
+terms. These examples force the claimed output cost.
+Choosing comparable budgets gives the time lower bound for total size.
+\end{proof}
+
+\begin{ex}
+With $d=\w^2\,5+\w3+7$ and $\alpha=\w^d\,2+1$, take
+$\beta=\w^{\w^2}\,4+\w^\w\,2+\w^3+5$. The terms coming from the
+limit part of the right operand have exponents
+\[
+ \w^2\,6,\qquad \w^2\,5+\w4,\qquad \w^2\,5+\w3+10.
+\]
+Their coefficients remain $4,2,1$. The final part is $\w^d\,10+1$.
+Only the leading coefficient of this last copy changes.
+\end{ex}
+
+\Needspace{6\baselineskip}
+\subsection{Unequal budgets and the integer subproblem}
+
+Put $F(m,n)=m+n+mn/\log(2+n)$. Up to a cost of $O(F(m,n))$, the separate-budget problem
+is a single integer multiplication with at most $m-4$ and $n-4$ bits.
+Conversely a multiplier for these ordinals handles all such positive
+integer inputs by wrapping each digit string in \texttt{[[]} and
+\texttt{]}. The output is unwrapped in linear time. Thus, for any proposed
+time bound $U(m,n)=\Omega(F(m,n))$, an $O(U)$ algorithm exists for one
+problem exactly when it exists for the other.
+
+Only the right input supplies many exponents. Applying the chunk
+reduction of Section~\ref{sec:source} to \eqref{eq:M} gives time
+\begin{equation}
+ O(F(m,n))+(m+n)\log^{1/2+o(1)}(2+\min(m,n)).
+ \label{eq:unbalanced}
+\end{equation}
+
+For bounded $m$ this is linear in $n$. At $m\asymp\log n$ the
+upper bound exceeds linear time by at most
+$(\log\log n)^{1/2+o(1)}$. For each fixed $\epsilon>0$ the bound is
+$O(F(m,n))$ when $m\ge\log n\,(\log\log n)^{1/2+\epsilon}$ and
+$n$ is large. For $m\le\log^2 n$ this follows by taking half the
+slack in \eqref{eq:unbalanced}. For $m\ge\log^2 n$ already
+\eqref{eq:integer} suffices. The balanced lower bound for integers
+does not give a matching extra factor in the intermediate regime.
+Every chunk uses the same short multiplier.
+
+\Needspace{9\baselineskip}
+\section{Blocks of an ordinal power}\label{sec:pow}
+
+First return $1$ if $\beta=0$, then $0$ if $\alpha=0$, and $1$ if
+$\alpha=1$. These tests need only constant lookahead in \eqref{eq:encode}.
+As before, $\beta=\lambda+b$, with $\lambda$ zero or limit and $b$
+a finite integer.
+
+\Needspace{6\baselineskip}
+\subsection{Finite base}
+
+For a finite $u\ge2$, $u^\w=\sup_{s<\w}u^s=\w$. Find $\delta$ with
+$\lambda=\w\delta$ by replacing each positive exponent $f$ in $\lambda$
+by $f-1$ when $f$ is finite, and leaving infinite $f$ alone.
+Indeed $1+(f-1)=f$ for positive finite $f$ and $1+f=f$ for infinite
+$f$. This change preserves strict order. The product formula verifies
+the division, including $\lambda=0$. Hence
+\begin{equation}
+ u^{\lambda+b}=\w^\delta u^b .\label{eq:finite}
+\end{equation}
+For instance $3^{\w^\w+\w^3\,2+\w4+5}=\w^{\w^\w+\w^2\,2+4}\,243$.
+The quotient is taken with $\w$ on the left.
+
+\begin{prop}[Cost of a finite base]\label{prop:finite}
+Outside the constant cases, the time is $O(L)$ plus the cost of
+computing $u^b$ in binary. With $B=\ell(u^b)$, the latter is
+$O(B\log^{1/2+o(1)}(2+B))$ under \eqref{eq:M}. If $b=0$, there is
+no need to read the digits of $u$ beyond the constant initial test.
+\end{prop}
+\begin{proof}
+Each exponent transformation costs linear time. Replacing $1$ by $0$
+shortens a code by three symbols and all other changes shorten by at most
+one. Thus $|\lambda|=O(|\delta|)$. For $b>0$, both $\ell(b)$ and
+$\ell(u)$ are $O(B)$. To compute the power, read $b$ from high bit to
+low bit, square the accumulator and multiply by $u$ for a one.
+At a stage with $j$ bits still unread its exponent is $\floor{b/2^j}$,
+so the lengths of that stage's results are $O(1+B/2^j)$.
+Their multiplication bounds sum geometrically, giving the stated
+estimate, or $O(B\log(2+B))$ using only \eqref{eq:integer}.
+In particular there is no additional factor $\ell(b)$.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{Infinite base and the common prefix}
+
+Write
+\begin{equation}
+ \alpha=A+a,\quad A=\sum_{i=1}^r\w^{e_i}c_i,\quad
+ d=e_1>\cdots>e_r>0,\quad c=c_1,\quad 0\le a<\w .
+ \label{eq:baseform}
+\end{equation}
+Here $r\ge1$. Split the exponent $d$ itself as
+$d=\w^g h+D$, $D<\w^g$, $h>0$. Define
+\[
+ P=d\lambda,\qquad
+ J_0=0,\qquad J_j=dj=\w^g(hj)+D\quad(j\ge1).
+\]
+
+\begin{lem}[Limit power]\label{lem:limit}
+For an infinite base, $\alpha^\lambda=\w^{d\lambda}$.
+Every exponent in the CNF of $P$ exceeds $g$.
+\end{lem}
+\begin{proof}
+For $\lambda=0$ both claims are immediate. Otherwise
+$\w^d\le\alpha<\w^{d+1}$. The leading exponents of $d$ and $d+1$
+agree, even if $d$ is finite. Formula~\eqref{eq:product} with no finite
+right part gives $(d+1)\lambda=d\lambda$, whose exponents are
+$g+f_\nu>g$. Raising the sandwich to $\lambda$ and applying
+$(x^y)^z=x^{yz}$ proves the result.
+\end{proof}
+
+Each $J_j+e_i$ has leading exponent at most $g$. Thus
+$P+(J_j+e_i)$ is made by concatenating the two lists of terms, with no
+merge at their junction. When $P=0$ this is just the second list.
+
+\Needspace{6\baselineskip}
+\subsection{The blocks of a successor power}
+
+For $j\ge0$ and a positive integer $s$, define
+\[
+ B_j(s)=\w^{J_j+e_1}(c_1s)+
+          \sum_{i=2}^r\w^{J_j+e_i}c_i .
+\]
+Let $\operatorname{shift}_P$ replace each exponent $E$ in a CNF by
+$P+E$, including $0$ if present. By the product formula this is left
+multiplication by $\w^P$.
+\begin{thm}[Decreasing block formula]\label{thm:block}
+For $\alpha$ as in \eqref{eq:baseform} the CNF of the power is
+\begin{equation}
+ \alpha^{\lambda+b}=
+ \begin{cases}
+ \w^P, & b=0,\\
+ \operatorname{shift}_P(B_{b-1}(1)), & b>0,\ a=0,\\
+ \operatorname{shift}_P\bigl(B_{b-1}(1)+
+           \displaystyle\sum_{j=b-2,\ldots,0}B_j(a)+a\bigr),
+      & b>0,\ a>0 .
+ \end{cases}
+ \label{eq:block}
+\end{equation}
+The last sum runs in decreasing order and is empty for $b=1$.
+The numbers of top-level terms are respectively $1$, $r$, and $br+1$.
+\end{thm}
+\begin{proof}
+For finite powers, $\alpha^0=1$ has leading exponent zero. Inductively
+$\dg(\alpha^j)=dj$, since the first term of
+$\alpha^j\alpha$ has exponent $dj+d$. Formula~\eqref{eq:product} gives
+\[
+ \alpha^{j+1}= B_j(1)+\alpha^j a .
+\]
+When $a=0$ the recursion stops. Otherwise the second summand multiplies
+only the first coefficient of the expansion of $\alpha^j$ by $a$,
+keeping all its lower terms. This accounts for exactly one factor $a$
+on the first term of each lower block and leaves the terminal $a$.
+For $j>0$ the smallest exponent of block $j$ exceeds $dj$, the
+largest exponent of block $j-1$. The last block has only positive
+exponents. Within a block strict order follows from strict increase in
+the right argument of addition. The shift preserves every strict
+inequality. Finally $\alpha^{\lambda+b}=\alpha^\lambda\alpha^b$ and
+Lemma~\ref{lem:limit} give the displayed formula.
+\end{proof}
+
+\begin{ex}[Tracing every coefficient]\label{ex:block}
+Take $\alpha=\w^3\,2+\w5+4$ and $\beta=\w+3$. Then $P=3\w=\w$,
+$r=2$ and $a=4$. The blocks are as follows.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Stage & Before adding $P$ & Final exponents & Coefficients\\
+\midrule
+$j=2$ & $9,7$ & $\w+9,\ \w+7$ & $2,5$\\
+$j=1$ & $6,4$ & $\w+6,\ \w+4$ & $8,5$\\
+$j=0$ & $3,1$ & $\w+3,\ \w+1$ & $8,5$\\
+Terminal & $0$ & $\w$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus
+\[
+ \alpha^\beta=\w^{\w+9}2+\w^{\w+7}5+\w^{\w+6}8+\w^{\w+4}5
+ +\w^{\w+3}8+\w^{\w+1}5+\w^\w 4.
+\]
+
+The inputs occupy $23+12$ symbols and the answer $108$.
+Deleting $4$ from the base removes the last three rows.
+Deleting $3$ from the exponent leaves the single term $\w^\w$.
+\end{ex}
+
+\Needspace{6\baselineskip}
+\subsection{Generating the power in order}\label{sec:emit}
+
+Formula \eqref{eq:block} allows us to emit one term at a time. The following pseudocode uses a routine $\operatorname{prefix}()$
+which emits the body of $P$ by running Algorithm 2 on $d,\lambda$ and
+rewinding. This invocation has no finite right part.
+
+\noindent\begin{minipage}{\linewidth}
+\alg{Algorithm 3 \quad Emit the body of an infinite-base power}
+\begin{lstlisting}
+split $\beta$ into $\lambda$ and $b$
+if $b=0$ then emit $(P,1)$ and return
+split $\alpha$ into $A$ and $a$, and $d$ into $(g,h)$ and $D$
+if $a>0$ and $b>1$ then prepare $z=c a$ once
+let $j=b-1$ and prepare $H_j=hj$
+while true do
+    for each $(e_i,c_i)$ of $A$ in order do
+        emit an opening bracket and prefix()
+        if $j=0$ then copy body($e_i$)
+        else emit the body of $(\omega^g H_j+D)+e_i$ by Algorithm 1
+        emit a closing bracket
+        if $i=1$ and $j<b-1$ then emit $z$ else emit $c_i$
+    if $a=0$ or $j=0$ then stop the loop
+    rewind $A$ and set $H_{j-1}=H_j-h$, $j=j-1$
+if $a>0$ then emit $(P,a)$
+\end{lstlisting}
+\end{minipage}\par
+
+\begin{thm}[One integer product suffices]\label{thm:emit}
+For an infinite base, generation takes $O(L)$ steps apart from
+at most one integer multiplication, determined by the following cases.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Additional product\\
+\midrule
+$b\le1$ & None\\
+$b\ge2,\ a=0$ & $h(b-1)$\\
+$b\ge2,\ a>0$ & $ca$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All factors have $O(L)$ bits. In the last row the initialization of $H_{b-1}$
+can be carried out by addition within the $O(L)$ term.
+\end{thm}
+\begin{proof}
+First consider the scan of $\beta$. The formula for $P$
+retains the coefficients of $\lambda$ and replaces $f_\nu$ by an ordinal
+of size at least $|f_\nu|$. Moreover $b>0$ puts a coefficient of size at
+least $\ell(b)$ inside the leading exponent $P+db$.
+For $b=0$ there is no reason to scan $\alpha$ past whatever part of $d$
+the prefix call visits. For $b>0$ the highest block contains copies of
+all the $c_i$ and exponents of sizes at least $|e_i|$ by
+Theorem~\ref{thm:add}. If $a>0$ its digits are present in the terminal
+term. Thus the full scan of $\alpha$ in this case costs $O(L)$.
+
+Use separate tapes for the scanned list $A$, for $d$, and for any
+independently moving copy needed by the prefix routine. When $b=0$ the
+original tape suffices. Every invocation of the prefix routine costs
+$O(|P|)$, including rewind. Even an empty prefix has constant cost per
+term. Each new exponent pays for its call of Algorithm 1. Rewinding
+$A$ for the next block costs no more than a constant times the block
+just written, since every $e_i$ contributes at least its own length and
+each coefficient only stays the same or grows. For $j>0$ the leading
+exponent of a block includes $d(j+1)$, so constructing or resetting the
+working copy of $J_j$ once per block is affordable as well.
+
+When $a=0$ there is only one block and $h(b-1)$ is the only possible
+product. Otherwise the block leaders contain, in their exponents, the
+digit strings for $h,2h,\ldots,bh$. In particular
+\[
+ \sum_{k=1}^{b}\ell(hk)\le L,\qquad
+ b(\ell(h)+\ell(b))=O(L).
+\]
+The second estimate follows from the upper half of the indices.
+Starting at zero, add $h$ a total of $b-1$ times. Even a full scan of
+a $\ell(b)$-bit counter at each iteration fits this bound. The descending
+subtractions fit it too. Only the product $ca$ remains and it occurs in
+the second block when needed. A faster direct initialization is also
+possible, but repeated addition proves the asserted operation count.
+\end{proof}
+
+\head{Space and delay.}
+With a linear-space integer multiplier, Algorithm 3 for an infinite base
+uses $O(m+n)$ work cells excluding its output. Regenerate $P$ on demand
+and retain only $J_j$ and the current input fields. A product initialized
+by repeated addition can delay the first term. If early access matters,
+use a second fast multiplication for $h(b-1)$, or the query method in
+Section~\ref{sec:access}. The extra fast multiplication also fits the
+linear term for $a>0$ by the elementary schoolbook bound
+$O(\ell(h)\ell(b))=O(L)$. Thus no exponential startup is necessary.
+
+\Needspace{9\baselineskip}
+\section{Input budgets and output caps}\label{sec:worst}
+
+A large input can be absorbed by a short suffix. Conversely, a pair
+of small inputs can force a long output. We first bound the work
+when only the answer length is controlled, then determine how much of
+that work can occur within an input budget.
+
+\Needspace{6\baselineskip}
+\subsection{The cost of a bounded answer}
+
+\begin{thm}[The exponent for a bounded answer]\label{thm:conditional}
+Let $T$ bound the serialized result length and place no bound on the
+length of a valid input. For each of multiplication and exponentiation
+there is one deterministic multitape algorithm of worst-case time at most
+\[
+ T\log^{1/2+o(1)}(2+T)
+\]
+and work space $O(T)$. Under variable-count Weak ETH, every such exact
+algorithm requires $\Omega(T\sqrt{\log T})$ worst-case time at each
+sufficiently large $T$. The lower bound holds even with both operands
+infinite, and for powers even if the base is restricted to either
+infinite successors or infinite limits. Addition costs $\Theta(T)$.
+\end{thm}
+\begin{proof}
+Combine Theorems~\ref{thm:mult} and \ref{thm:emit} with the
+geometric sum in Proposition~\ref{prop:finite}. Each nontrivial coefficient product has
+factors whose bit lengths are bounded by the output length. Holding a
+bounded number of copies of scanned portions and using the linear-space
+multiplier suffices.
+
+For positive integers $x,y$ three identities give the reductions.
+\begin{align}
+ (\w x)(\w+y)&=\w^2+\w(xy),\nonumber\\
+ (\w x+y)^{\w+2}&=\w^{\w+2}x+\w^{\w+1}(xy)+\w^\w y,\label{eq:hard}\\
+ (\w^x)^{\w+y}&=\w^{\w+xy}.\nonumber
+\end{align}
+Each converts two $s$-bit integers, after removing leading zeros, to
+two infinite CNFs in $O(s)$ time. Each output has at most $Cs+C$
+symbols for an absolute $C$, and the product can be read out, padded
+and returned in the integer machine's prescribed format in $O(s)$
+time. Zero factors are handled directly. Taking
+$s=\floor{T/(2C)}$ for all sufficiently large $T$ transfers the
+every-length lower bound. The argument treats $T$ as an analysis
+parameter of a fixed algorithm. It supplies no advice depending on $T$.
+For addition use the cut rule and a sum with disjoint surviving parts.
+\end{proof}
+
+The infimum of achievable logarithmic exponents in
+$O(T\log^\gamma(2+T))$ is therefore $1/2$ under the hypothesis. Neither
+the assertion that the infimum is attained nor an unconditional
+superlinear lower bound follows. On the symbol-stream word RAM,
+Lemma~\ref{lem:word} gives $\Theta(L)$ work for each operation
+with $\Theta(\log(2+N+L))$-bit words to address working storage.
+
+\head{Equivalence of time scales.}
+For either multiplication or exponentiation and any fixed $\gamma\ge0$,
+an ordinal algorithm taking $O(T\log^\gamma(2+T))$ time under
+answer cap $T$ exists if and only if integer multiplication admits
+that time bound with $T$ the operand width.
+The geometric sum in Proposition~\ref{prop:finite} gives the upper
+direction, and
+\eqref{eq:hard} gives the reverse direction even on infinite inputs.
+For finite bases alone, integer squaring is an allowed power and
+$2xy=(x+y)^2-x^2-y^2$ gives the reduction with three calls.
+
+\Needspace{6\baselineskip}
+\subsection{Total input length and the role of the finite tail}
+
+Write
+\[
+ t=\ell(b),\quad u=|\lambda|-2,\quad p=|P|-2,\quad
+ W(s)=s/\log(2+s).
+\]
+Here $u$ measures the length of the transfinite part of the
+exponent without brackets. Thus $n=4+t+u$ for $b>0$ and $n=2+u$
+for $b=0$. The width argument of Theorem~\ref{thm:mult} gives
+\begin{equation}
+ r=O(W(m)),\qquad p=O(u+mW(u)).
+ \label{eq:widthp}
+\end{equation}
+For $j\ge1$, $|J_j|\le |d|+\ell(j)$ by the finite rule and
+$|J_j+e_i|\le |d|+\ell(j)+|e_i|-2$. These estimates count
+every repeated occurrence, including every copy of $P$.
+
+\begin{prop}[Dependence on the finite tail]\label{prop:tails}
+For an infinite base, the exact number of terms and bounds on length
+are as follows.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Case & Terms & Output length\\
+\midrule
+$b=0$ & $1$ & $p+5$\\
+$b>0,\ a=0$ & $r$ & $O(r(p+m+t))$\\
+$b>0,\ a>0$ & $br+1$ & $O(br(p+m+t))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the middle row when $b=1$, the exact length is $m+rp$.
+\end{prop}
+\begin{proof}
+Sum the lengths of the exponents of \eqref{eq:block}. The coefficients in
+any one block contribute at most $\sum_i\ell(c_i)+\ell(a)\le m$.
+For $b=1$ the only change to the list $A$ is the prefix in each exponent.
+\end{proof}
+
+\begin{thm}[Total budget]\label{thm:total}
+Over all pairs with combined length at most $N$, the largest power output
+and optimal worst-case time are both $\Theta(N2^N)$.
+\end{thm}
+\begin{proof}
+For infinite bases with $b=0$, the bound is polynomial. For $b>0$ use
+$p=O(u+mu)$ and $r\le m$ to obtain
+\[
+ L=O\bigl(2^{N-4-m-u}\,m(m+u+mu+N)\bigr)=O(N2^N).
+\]
+Any fixed polynomial in $m+u$ times $2^{-m-u}$ is bounded.
+The residual integer multiplication takes $O(N\log(2+N))$.
+For finite bases at least two and $b>0$, the integer answer has
+$B=O(m2^{N-4-m})=O(2^N)$ bits. Proposition~\ref{prop:finite} with \eqref{eq:integer}
+therefore gives $O(N2^N)$ time. The cases with no finite tail cost
+at most linear time for finite bases.
+
+In the other direction set $\alpha=\w+1$ and $\beta=2^t-1$, with
+$t=N-15\ge1$. Formula~\eqref{eq:block} gives
+\begin{equation}
+ (\w+1)^b=\w^b+\w^{b-1}+\cdots+\w+1,\qquad
+ |(\w+1)^b|=5+5b+\sum_{j=1}^b\ell(j).
+ \label{eq:ladder}
+\end{equation}
+For $b=2^t-1$ the sum is $\sum_{i=1}^t i2^{i-1}=(t-1)2^t+1$.
+The result occupies $1+(t+4)2^t$ symbols, proving the lower bound.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{Two input budgets and two polynomial regimes}
+
+\begin{thm}[Separate power budgets]\label{thm:seppow}
+For sufficiently large separate budgets $m,n$ put
+\[
+ Q(m,n)=2^n W(m)(m+n).
+\]
+The maximum length is $\Theta(Q(m,n))$, already on infinite successor
+bases. The optimal worst-case time on infinite bases has that same order.
+On the subclass of infinite limit bases both maxima are
+$\Theta(W(m)[m+n+mW(n)])$. On infinite bases with a nonzero limit
+exponent both are $\Theta(n+mW(n))$.
+\end{thm}
+\begin{proof}
+For $b>0$, $2^t\le 2^{n-4-u}$. In Proposition~\ref{prop:tails},
+$2^{-u}p=O(m+1)$ by \eqref{eq:widthp}. This proves the first upper
+bound, with room for $b=0$. The one product for an infinite base fits
+the stated time. Finite bases have length $O(n+m2^n)$.
+For the lower bound choose $H$ of $\Theta(m)$ bits, set $d=\w H$, and use
+\[
+ \alpha=\w^d+\w^k+\w^{k-1}+\cdots+\w+1,\qquad
+ \beta=2^{n-4}-1 .
+\]
+Choose $k=\Theta(W(m))$ with a small constant, leaving enough space
+for $H$. For a positive fraction of the indices $j$, each of the $k$
+lower exponents in the block contains $\w(Hj)$ and has size
+$\Omega(m+n)$. This proves the lower bound uniformly in the ratio of
+the budgets.
+
+For a limit base there is at most one block, giving the claimed upper
+bound by \eqref{eq:widthp}. The possible product $h(b-1)$ costs
+$O((m+n)\log(2+m))$, which fits since $\log(2+m)=O(W(m))$.
+For a matching example take $g=\w H$, $d=\w^g$, and the same base
+with this $d$ and no final $1$. Take $\lambda$ with the positive
+finite exponents $l,\ldots,1$, all coefficients one, where
+$l=\Theta(W(n))$, and use $b=1$. Now $P$ contains $g+i$ for every
+$i$ and costs $\Theta(n+mW(n))$. Each of $k+1$ exponents gets this
+prefix. For a nonzero limit exponent use $b=0$ in the same example and
+apply the first row of Proposition~\ref{prop:tails}.
+\end{proof}
+
+In particular a total budget $N$ on infinite limit bases gives
+$\Theta(N^3/\log^2 N)$, by taking $m,n$ comparable in the last
+construction. A limit exponent gives $\Theta(N^2/\log N)$ even
+allowing finite bases. These examples delineate where the exponential
+cost enters.
+
+\head{Including finite bases.}
+With \eqref{eq:M}, the worst-case time under separate budgets
+is $\Theta(Q(m,n))$ over all bases. Indeed the finite coefficient
+has $O(m2^n)$ bits. Proposition~\ref{prop:finite} bounds this branch by
+\[
+ O_\epsilon\!\left(n+m2^n(n+\log(2+m))^{1/2+\epsilon}\right).
+\]
+The ratio of the second term to $Q$ is
+$O_\epsilon(\log(2+m)/(m+n)^{1/2-\epsilon})$ for $0<\epsilon<1/2$.
+It tends to zero. Any fixed logarithmic exponent strictly below
+one would suffice here.
+
+\Needspace{6\baselineskip}
+\subsection{A transition between copying and arithmetic}
+
+\begin{thm}[Two caps]\label{thm:caps}
+For multiplication, or for exponentiation restricted to infinite bases,
+let $S(N)$ be the maximum length under combined budget $N$ on
+the domain in question. Impose both $m+n\le N$ and $L\le T$.
+Set $D=\min(T,S(N))$ and $s=\min(T,N)$. For sufficiently large $N,T$
+the worst-case time of our algorithms is at most
+\[
+ O(D)+s\log^{1/2+o(1)}(2+s).
+\]
+Every algorithm needs $\Omega(D)$, and under variable-count Weak ETH
+it needs $\Omega(D+s\sqrt{\log s})$.
+\end{thm}
+\begin{proof}
+The residual product has factors of $O(s)$ bits. For the conditional
+part choose the operand length in \eqref{eq:hard} a small fixed fraction
+of $s$ so that inputs and output fit both budgets.
+For the copying bound, use the families in Theorems~\ref{thm:mult} and \ref{thm:total} at
+a smaller budget $k\le N$. Their lengths lie between $c f(k)$ and
+$C f(k)$ for $f(k)=k^2/\log k$ or $k2^k$ and all sufficiently large
+$k$. Choose the largest $k\le N$ with $C f(k)\le T$.
+Successive ratios of $f$ are bounded, so the achieved length is
+$\Omega(\min(T,f(N)))$. Taking the larger of the two lower bounds
+proves the sum up to a factor of two.
+\end{proof}
+
+In particular, for $T\asymp N$ one sees the full conditional
+logarithmic exponent. When $T$ and the potential output size both
+exceed $N\log^{1/2+\epsilon}N$ by a fixed factor, writing dominates.
+For finite bases, $x^b$ may entail integer calls on more than $N$ bits.
+The upper bound with $s=\min(T,N)$ is not asserted in that case.
+
+\Needspace{9\baselineskip}
+\section{Exact maxima for powers and products}\label{sec:exactpower}
+
+The addition maximum is $N-2$ for $N\ge13$ by Theorem~\ref{thm:add}.
+The other two maxima arise by different optimizations. For powers the
+decisive choice is how many digits to leave for a finite exponent.
+For products it is how many distinct exponents the right operand can
+supply at the lowest cost.
+
+\Needspace{6\baselineskip}
+\subsection{The maximizing base changes at 62}
+
+\begin{thm}[Extremal pair]\label{thm:crossover}
+For \eqref{eq:encode} the unique maximizing pair and maximum output
+length under combined budget $N\ge32$ are
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range & $(\alpha,\beta)$ & Maximum length\\
+\midrule
+$32\le N\le61$ & $(3,2^{N-10}-1)$ &
+$5+\floor{(2^{N-10}-1)\log 3}$\\
+$N\ge62$ & $(\w+1,2^{N-15}-1)$ &
+$1+(N-11)2^{N-15}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thm}
+\begin{proof}
+Put $Z=2^{N-15}$. The two candidates have lengths $L_3,L_\w$,
+where by \eqref{eq:finite} and \eqref{eq:ladder}
+\[
+ 32\log 3 < L_3/Z < 32\log 3 +5/Z,\qquad
+ L_\w/Z=N-11+1/Z.
+\]
+The elementary inequalities $50.7<32\log 3<50.8$ follow, for example,
+from comparing $3^{320}$ with $2^{507}$ and $2^{508}$.
+Thus the larger normalized length always exceeds $50.7$ and switches
+exactly as stated. We eliminate every other possibility.
+
+\head{Finite bases.}
+For $x\ge2$ finite, put $v=\ell(x)\ge2$, so $m=v+4$.
+When $b>0$ the transformed quotient has length at most $u+2$.
+The answer has length at most
+\[
+ u+5+b\log x\le N+5+2^{7-v-u}Z\log x .
+\]
+For $v\ge3$ the multiplier of $Z$ is at most $v2^{7-v}\le48$.
+For $v=2$ the base $2$ gives at most $32$ and a nonempty $\lambda$
+uses $u\ge6$ extra symbols. The remaining case $x=3,u=0$ is strictly
+increasing in $b$. Bases zero or one and the case $b=0$ for finite
+bases are immediate.
+
+\head{No repeated blocks.}
+For an infinite base with $b=0$ or $a=0$, a crude bound $4N^3$
+suffices. Indeed $p\le u(1+m/6)$ since each positive-exponent term of
+$\lambda$ costs at least six symbols and adds at most $m$ in the product
+for $P$. There are at most $N$ terms of length at most
+$p+3N+N$ each, apart from outer brackets. For $N\ge32$,
+$4N^3/Z\le1$ and decreases.
+
+\head{Repeated blocks.}
+Suppose $a,b>0$ and $\alpha$ infinite. Put $v=m-11\ge0$ and $s=v+u$.
+Each positive-exponent term costs at least six symbols, whence
+$r\le1+v/6$. Also $b\le Z\,2^{-s}$, $m+t\le N-4$ and
+$p\le s(17+s)/6$. One block costs at most
+\[
+ m-4+r(p+m+t).
+\]
+Indeed the original positive terms cost $m-4-\ell(a)$, changing
+$c$ to $ca$ adds at most $\ell(a)$, and each exponent acquires at most
+$p+m+t$ symbols. The terminal term and outer brackets cost at most
+$p+m+4$. For $s\ge1$ we therefore have
+\begin{equation}
+ \frac{L}{Z}\le
+ 2^{-s}\left[7+s+(1+s/6)\left(N-4+\frac{s(17+s)}6\right)\right]
+ +\frac{4N^3}{Z}.
+ \label{eq:compete}
+\end{equation}
+The bracket times $2^{-s}$ decreases with $s\ge1$.
+On incrementing $s$, the factors $1+s/6$ and
+$N-4+s(17+s)/6$ grow by ratios at most $8/7$ and $4/3$ respectively,
+as direct expansion shows. Their product grows by less than two,
+as does $7+s$. At $s=1$ the full right side of \eqref{eq:compete} is
+at most $5+7(N-1)/12$, which is below $50.7$ for $N\le61$
+and below $N-11$ for $N\ge62$.
+
+Finally $s=0$ forces $m=11$ and $\lambda=0$. The unique cheapest
+infinite successor is $\w+1$, since the shortest positive exponent
+is $1$ and both coefficients must have one digit. Its length in
+\eqref{eq:ladder} increases strictly with $b$. This proves uniqueness.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{The exact product envelope}\label{sec:exactmul}
+
+The elementary width bound used in Section~\ref{sec:mult} is enough to
+obtain the tight order. To find the leading constant it is necessary to
+count all the syntactically short exponents, including highly nested ones.
+
+Arrange the lengths of the codes of \emph{all} ordinals below $\eps$ in
+nondecreasing order, with one entry for each ordinal. Call them
+$s_1,s_2,\ldots$. The sequence starts $2,5,6,6,7,7,7,7,\ldots$.
+Define
+\[
+ C(k)=2+\sum_{i=1}^k(s_i+1),\qquad
+ K(n)=\max\{k:C(k)\le n\}.
+\]
+Here $k$ counts every term, including a possible finite one.
+The cheapest $k$ exponents can be sorted into decreasing ordinal order
+and each given coefficient one. This realizes $C(k)$ exactly. No cheaper
+choice is possible, and arbitrary slack can be spent on coefficient digits.
+Consequently $K(n)$ is the exact maximum width.
+
+\begin{lem}[Attaining the copying bound]\label{lem:exact}
+For a right input of $k\ge2$ terms and actual lengths $m,n$ with
+$\alpha>0$,
+\begin{equation}
+ |\alpha\beta|\le n+k(m-5).
+ \label{eq:exact}
+\end{equation}
+Equality is attainable for any $n\ge C(k)$ and $m\ge11+3s_k$.
+\end{lem}
+\begin{proof}
+Let $c=\lc\alpha$, $d=\dg\alpha$. Each positive-exponent term of
+$\beta$ grows by at most $|d|-2\le m-5-(\ell(c)-1)$.
+If the finite term is present, replacing its body of length $2+\ell(b)$
+by the body of $\alpha b$ increases the length by
+\[
+ m-4+\ell(cb)-\ell(c)-\ell(b)\le m-4.
+\]
+For $c=1$ the increment is $m-5$. For $c>1$, at least one positive
+term has already saved a symbol, which pays for the possible extra one.
+
+To attain equality use the $k$ cheapest exponents, including zero.
+Put $T_0=1$ and $T_{j+1}=\w^{T_j}$. A subtree with code length at most
+$s$ represents an ordinal below $T_s$. For example, this follows by
+induction on the length, since exponents shorter than $s$ lie below
+$T_{s-1}$ and a finite CNF with such exponents lies below $T_s$.
+Take
+\[
+ g=T_{s_k},\qquad d=\w^g H,\qquad \alpha=\w^d .
+\]
+As $|g|=5+3s_k$, an $H$ of $m-5-|g|$ digits fills the budget.
+Every positive chosen exponent $f$ has $\dg f<g$, so $d+f$ keeps
+both bodies intact. The leading coefficient of $\alpha$ is one.
+Increasing the digit length of the finite right coefficient to use
+any remaining slack preserves equality.
+\end{proof}
+
+\begin{thm}[Finite maximization]\label{thm:maxprod}
+Let $S_\times(N)$ be the maximum length of a product under total budget
+$N$. For $N\ge79$,
+\begin{equation}
+ S_\times(N)=\max_{k\ge2} F_k(N),\qquad
+ F_k(N)=C(k)+k\bigl(N-C(k)-5\bigr).
+ \label{eq:env}
+\end{equation}
+The maximizing index can be located by stopping at the first nonpositive
+forward difference. If it is zero, the next index also maximizes.
+\end{thm}
+\begin{proof}
+For $k\ge2$ the bound in \eqref{eq:exact} decreases as $n$ increases
+with $m+n$ fixed. Thus the best possible choice spends just $C(k)$
+on the right. The forward differences
+\begin{equation}
+ F_{k+1}(N)-F_k(N)=N-5-C(k)-k(s_{k+1}+1)
+ \label{eq:deltaF}
+\end{equation}
+strictly decrease. The difference at $k=5$ equals $N-78$, so every
+maximizer for $N\ge79$ has $k\ge6$. Nonnegativity of the preceding
+difference implies
+\[
+ m=N-C(k)\ge5+(k-2)(s_k+1)\ge11+3s_k .
+\]
+This is enough for Lemma~\ref{lem:exact}. The zero and one-term cases
+give at most $N$ symbols, less than $F_2(N)=2N-21$ in this range.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$N$ & $K(N)$ & Optimal $k$ & $C(k)$ & $S_\times(N)$\\
+\midrule
+79 & 10 & 6 & 41 & 239\\
+128 & 15 & 8 & 57 & 585\\
+256 & 28 & 15 & 120 & 2\,085\\
+1\,024 & 97 & 50 & 481 & 27\,381\\
+10\,000 & 766 & 398 & 4\,845 & 2\,054\,545\\
+$10^6$ & 54\,837 & 27\,431 & 478\,828 & 14\,296\,610\,805\\
+$10^9$ & 38\,283\,915 & 19\,158\,225 & 483\,606\,368 & 9\,893\,185\,778\,238\,443\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The distinction between the second and third columns matters. A very wide
+right input leaves little room for the copied exponent on the left. The
+optimizing right budget approaches half of $N$.
+
+\Needspace{9\baselineskip}
+\section{Counting short exponents}\label{sec:count}
+
+This section derives the counting law used to evaluate \eqref{eq:env}.
+Classical ordinal enumeration often uses a norm that counts
+occurrences of $\w$ in an expanded tree, as in Weiermann \cite{Weiermann}.
+Here a coefficient contributes its binary length and there is only one
+subtree for each distinct exponent of a list. This changes the generating
+function.
+
+\Needspace{6\baselineskip}
+\subsection{A product over all possible exponents}
+
+Let $a_s$ be the number of codes of length $s$, and set
+\[
+ A(z)=\sum_{s\ge2}a_sz^s,\qquad
+ B(z)=\sum_{j\ge1}2^{j-1}z^j=\frac z{1-2z}.
+\]
+Each potential exponent can be absent or present exactly once, carrying
+one positive coefficient. There is only one allowed order. Hence, as an
+identity of formal power series,
+\begin{equation}
+ A(z)=z^2\prod_{s\ge2}\bigl(1+B(z)z^s\bigr)^{a_s}.
+ \label{eq:gf}
+\end{equation}
+The coefficient of degree $j$ on the right uses only $a_s$ with
+$s\le j-3$. The initial values are
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+ s&2&3&4&5&6&7&8&9&10&11&12&13\\ \hline
+ a_s&1&0&0&1&2&4&9&20&44&98&220&496 .
+\end{array}
+\]
+A convenient exact recurrence uses the logarithmic derivative. If
+\[
+ h_j=[z^j]\sum_{s\ge2}a_s z\frac{\ud}{\ud z}
+              \ln\left(\frac{1-2z+z^{s+1}}{1-2z}\right),
+\]
+then $(s-2)a_s=\sum_{j=1}^{s-2}h_j a_{s-j}$ for $s>2$.
+For a given exponent size, the numerator's logarithmic derivative
+times $z$ has coefficients
+$g_j=2g_{j-1}-g_{j-s-1}-2\mathbf{1}_{j=1}+(s+1)\mathbf{1}_{j=s+1}$
+with $g_j=0$ for $j\le0$. Adding $2^j$ for $j\ge1$ accounts for the
+denominator. This yields the first $S$ counts in $O(S^2)$ integer
+operations. It is enough to take $S=O(\log N)$ to evaluate
+\eqref{eq:env}, since even finite ordinals furnish exponentially many
+codes. Differences over an interval of equal costs form an arithmetic
+progression and can be processed as a group.
+
+\Needspace{6\baselineskip}
+\subsection{The square-root singularity}
+
+Define $u_s(z)=B(z)z^s$ and
+\begin{align}
+ D(z)&=\sum_{s\ge2}a_s\bigl(\ln(1+u_s(z))-u_s(z)\bigr),\nonumber\\
+ G(z)&=z^2 B(z)\exp D(z),\qquad Y(z)=B(z)A(z).
+ \label{eq:aux}
+\end{align}
+The logarithm here is the branch at $1$. Equation~\eqref{eq:gf} becomes
+\begin{equation}
+ Y(z)\exp(-Y(z))=G(z).
+ \label{eq:impl}
+\end{equation}
+
+\begin{thm}[Enumeration by code length]\label{thm:counts}
+There is exactly one $\rho\in(0,0.42)$ satisfying $G(\rho)=\ee^{-1}$.
+With $q=1/\rho$ and $\kappa=\log q$ we have
+\begin{equation}
+ a_s\sim c_* q^s s^{-3/2},\qquad
+ c_*=\frac{\sqrt{2\ee\rho G'(\rho)}}{2\sqrt{\pi}\,B(\rho)} .
+ \label{eq:as}
+\end{equation}
+In particular $\rho=0.411168162865\ldots$ and
+$\kappa=1.28219953525\ldots$.
+\end{thm}
+\begin{proof}
+First $a_s\le4^s$, so $A$ converges at least for $|z|<1/4$.
+For $|z|\le0.42$, $|u_s(z)|\le0.42^3/0.16<0.464$, and the summands
+in $D$ are bounded in modulus by a constant times $a_s|z|^{2s}$.
+Both inequalities are strict at the endpoint. Thus $D$ and $G$ are analytic on
+a neighborhood of the closed disk, even though $A$ need not be.
+
+For explicit real bounds allow arbitrary ordered lists of subtrees,
+including unsorted and repeated entries. The resulting series $H$ dominates
+$A$ coefficientwise and satisfies
+\[
+ H(w)=\frac{w^2}{1-B(w)H(w)}
+     =w^2+B(w)H(w)^2 .
+\]
+The smaller quadratic root, or its expansion using the Catalan series,
+converges at $w=1/5$ and gives $H(1/5)<0.041$ and
+$H'(1/5)<0.42$ by substitution and implicit differentiation.
+For $0<x\le0.42$ put $t(x)=x^2B(x)$. Then
+\[
+ 0\ge D(x)\ge-\tfrac12 B(x)^2H(x^2),\qquad
+ \frac{-D'(x)}{t'(x)/t(x)}
+ \le\sum_{s\ge2}a_s\frac{s}{2}u_s(x)^2
+ \le\frac{B(x)^2}2 x^2H'(x^2)<0.30 .
+\]
+For the derivative inequality use
+$u_s'/u_s=s/x+B'/B\le(s/2)t'/t$ and differentiate the logarithm.
+The endpoint bounds follow using $B(0.42)=2.625$ and $x^2<1/5$.
+Consequently $G$ increases strictly, with
+$G(0.42)\ge t(0.42)\exp(-2.625^2\cdot0.041/2)>0.40>\ee^{-1}$.
+
+Along the positive real axis the branch of \eqref{eq:impl} starting
+at zero stays below $1$ until $x=\rho$. To rule out a smaller radius, recall that
+a power series with nonnegative coefficients and finite radius has a
+singularity at its positive radius (Pringsheim's theorem \cite{FS}).
+At any earlier such point the branch has a limit below $1$ and the
+implicit function theorem continues it. The radius cannot be larger
+either, since differentiating at $Y=1$ would give $G'(\rho)=0$.
+Monotone convergence gives $Y(\rho)=1$.
+
+The series converges absolutely on the boundary. For $|z|=\rho$,
+$z\ne\rho$, we have $|Y(z)|<1$ because the coefficients at every
+degree at least three are positive and equality in the triangle
+inequality would require a common phase. The implicit function theorem
+therefore continues the solution across every other boundary point.
+Near $\rho$ the function $y\exp(-y)$ has a simple quadratic critical
+point at $1$. Factoring its difference from $\ee^{-1}$ as
+$(y-1)^2$ times an analytic unit gives a convergent expansion in
+$\sqrt{1-z/\rho}$ on a slit neighborhood. The real branch starts with
+\[
+ Y(z)=1-\sqrt{2\ee\rho G'(\rho)}\,(1-z/\rho)^{1/2}
+                  +O(1-z/\rho).
+\]
+These continuations give the indented disk required by the standard
+singularity transfer theorem \cite{FO,FS}. The coefficient of
+$(1-z/\rho)^{1/2}$ transfers with factor
+$-\rho^{-s}s^{-3/2}/(2\sqrt\pi)$. Dividing by $B$ at the singularity
+proves \eqref{eq:as}.
+\end{proof}
+
+\head{Numerical certificate.}
+The exact rational sign tests in \texttt{counts.py} give
+\[
+ \frac{411168162865}{10^{12}}<\rho<
+ \frac{411168162866}{10^{12}} .
+\]
+For clarity, the test evaluates $1+\ln(x^2 B(x))+D(x)$ at both endpoints.
+For $s>S$ the absolute tail of $D$ is bounded by
+\[
+ \tfrac12 B(x)^2\,(0.041)\,(5x^2)^{S+1},
+\]
+by comparison with $H(1/5)$. For $S=300$ the remaining logarithms in
+the sum use alternating Taylor bounds. For $\ln t$ use
+$-2\sum_{j\ge0}w^{2j+1}/(2j+1)$ with $w=(1-t)/(1+t)$, bounding the
+tail by a geometric series. The two enclosed signs are opposite.
+Decimal approximations do not enter the extremal proofs.
+
+\Needspace{6\baselineskip}
+\subsection{From counting to copying}
+
+Let $A_s=\sum_{i\le s}a_i$ and $C_*=c_* /(1-\rho)$.
+Geometric summation of \eqref{eq:as} gives
+$A_s\sim C_*q^s s^{-3/2}$. Indeed the ratio of consecutive counts
+tends to $q>1$, so the reversed sum is dominated by a convergent
+geometric tail. Inverting $A_{s_k-1}<k\le A_{s_k}$ gives
+\begin{align}
+ s_k&=\frac{\log k+\tfrac32\log\log k}{\kappa}+O(1),\nonumber\\
+ C(k)&=\frac{k}{\kappa}\left(\log k+\tfrac32\log\log k+O(1)\right),\nonumber\\
+ K(n)&=\frac{\kappa n}{\log n+\tfrac12\log\log n+O(1)} .
+ \label{eq:width}
+\end{align}
+For the second line, the mean deviation below $s_k$ stays bounded by
+the same geometric estimate. For the last line first obtain
+$K(n)\sim\kappa n/\log n$. Substitution into the second line contributes
+$-\log\log n+O(1)$ from $\log K(n)$, leaving the factor $1/2$.
+The unused budget is smaller than the cost of the next term, $O(\log n)$.
+
+\begin{cor}[Leading constant]\label{cor:constant}
+The largest length of a product satisfies
+\[
+ S_\times(N)=\frac{\kappa N^2}
+ {4\left(\log N+\tfrac12\log\log N+O(1)\right)}
+ \sim 0.32054988\ldots\,\frac{N^2}{\log N}.
+\]
+\end{cor}
+\begin{proof}
+At a maximizing $k$, \eqref{eq:deltaF} changes sign (or is zero).
+By \eqref{eq:width} this implies
+$k\sim\kappa N/(2\log N)$ and $C(k)\sim N/2$. For such $k$,
+$C(k)/k=(\log N+\tfrac12\log\log N+O(1))/\kappa$.
+Substitute this estimate into \eqref{eq:env} and maximize the bounding
+quadratic $Nk-k^2 C(k)/k$ with the ratio replaced by its lower bound.
+The terms $C(k)-5k$ are $O(N)$. For the matching lower estimate use
+the nearest integer to $\kappa N/[2(\log N+\tfrac12\log\log N)]$.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{The bounded correction is periodic}
+
+The $O(1)$ in the denominator has a more precise description. For real
+$x$, let $\delta(x)=\ceil{x}-x$ and define the continuous one-periodic
+function
+\[
+ \Psi(x)=1+\delta(x)-\frac{q^{\delta(x)}}{q-1}.
+\]
+Its endpoint values agree since $1-1/(q-1)=2-q/(q-1)$.
+Set
+\[
+ X_N=\frac{\log N+\tfrac12\log\log N-1-\log C_*-\tfrac12\log\kappa}{\kappa}.
+\]
+
+\begin{thm}[Discrete correction]\label{thm:period}
+The exact envelope satisfies
+\[
+ S_\times(N)=\frac{N^2}{4\bigl(X_N+\Psi(X_N)+o(1)\bigr)} .
+\]
+\end{thm}
+\begin{proof}
+Let $x_k=(\log k+\tfrac32\log\log k-\log C_*-\tfrac32\log\kappa)/\kappa$.
+For $s=s_k$, substitution in the asymptotic for $A_s$ gives
+$A_s/k=q^{s-x_k}(1+o(1))$, with $s-x_k$ between $-o(1)$ and
+$1+o(1)$. Count the total deficit from the most expensive chosen
+length by summing the counts at each lower threshold. This yields
+\[
+ \frac{C(k)}k=s+1-\frac1k\sum_{j<s}A_j+\frac2k
+             =s+1-\frac{q^{s-x_k}}{q-1}+o(1)
+             =x_k+\Psi(x_k)+o(1).
+\]
+Continuity at the endpoints justifies the last equality even if rounding
+places $s$ one unit away from $\ceil{x_k}$.
+
+Whenever $k\sim\kappa N/(2\log N)$ we have $x_k=X_N+o(1)$.
+Write $U_N=X_N+\Psi(X_N)$. At the maximizing index, and also at the
+nearest integer to $N/(2U_N)$, the envelope is therefore
+$Nk-U_N k^2+o(N^2/\log^2 N)$. Complete the square for the upper bound
+and evaluate at that nearest integer for the lower bound. The resulting
+additive error is exactly small enough to give the displayed $o(1)$ in
+the denominator.
+\end{proof}
+
+The function $\Psi$ is nonconstant, and $X_N$ increases without bound
+with increments tending to zero. Its fractional parts come arbitrarily
+close to every point of the unit interval. A single fixed constant cannot
+replace this periodic contribution with an $o(1)$ remainder.
+
+\Needspace{9\baselineskip}
+\section{Lengths without expansion}\label{sec:predict}
+
+We now change the requested output. Given two CNFs, return the
+number of symbols their sum, product or power would occupy. This
+integer has $O(N)$ binary digits even in the worst case. Throughout
+the query sections, $N$ is the actual input size, including any index.
+All query bounds include preprocessing.
+
+For multiplication the main challenge is to account for many copies
+of a long prefix. For powers we must also account for many changes
+in coefficient width. Both problems start with a single pass over
+a sequence of additions.
+
+\Needspace{6\baselineskip}
+\subsection{Counting retained prefixes without printing them}
+
+\begin{lem}[Monotone cuts]\label{lem:cutseries}
+For a fixed CNF $X$ and a decreasing list of nonzero CNFs $Y_i$ with
+combined input size $S$ including $X$, all lengths $|X+Y_i|$ can be
+obtained in $O(S)$ word operations or $O(S\log(2+S))$ tape steps.
+The RAM also obtains the cut positions. The sum of the lengths alone
+can be found in $O(S)$ tape steps.
+\end{lem}
+\begin{proof}
+The leading exponents of the $Y_i$ are nonincreasing. Move a cursor
+through the terms of $X$ that strictly exceed the current leading
+exponent. A comparison advancing the cursor is paid by that left
+term, and a stopping comparison by the current right exponent.
+Keep the total length of the retained body. Add it to $|Y_i|$.
+On an equality, with coefficients $x$ on the left and $y$ on the
+right, also add $\ell(x+y)-\ell(y)$.
+
+For a repeatedly used $x$ of $p_x$ bits cache $2^{p_x}-x$ once.
+For $\ell(y)\le p_x$ a carry beyond $p_x$ occurs exactly if
+$y\ge2^{p_x}-x$. If $y$ is longer, form its own complement and
+compare against $x$. The short-side comparison with rewind costs
+$O(1+\ell(y))$. This avoids rereading a long $x$ for every match.
+Binary position and length counters cost $O(\log(2+S))$ per record
+on tapes. The RAM keeps those counters in a word.
+
+For the aggregate tape claim, regard each symbol of a retained term
+as an event and each query as a marker. The sum of all retained lengths
+is the number of event--marker pairs with event first. A term generates
+its events once, at the moment it enters the retained prefix.
+For a repeated equality at $x$ with $\ell(y)\le p_x$, the correction
+is $p_x-\ell(y)$ plus the carry bit. Charge $p_x$ on each such query
+by a second stream of $p_x$ events followed by those query markers
+for this $x$, resetting between groups. Equivalently emit $p_x$
+positive events before the group and $p_x$ negative events after it.
+The remaining adjustments have total absolute size $O(S)$ and can
+be counted by separate unary streams. The shorter-side test of digit
+lengths requires no per-query binary counter if unary copies are kept.
+Each group costs $O(p_x)$ once apart from the right-side work.
+
+To count event--marker pairs on a tape, summarize adjacent intervals
+by event total, marker total and signed pair count. Combine by adding
+the two internal counts and the product of the left event total with
+the right marker total. At level $k$ of pairwise reduction there are
+$O(S/2^k+1)$ records of $O(1+k)$ bits, with schoolbook cost
+$O((1+k)^2)$ each. Summation through $\ceil{\log S}$ levels is linear,
+using alternating sequential tapes. The marker streams, comparisons
+and scans all have linear total length. This proves the aggregate
+claim.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{Sum and product lengths}
+
+\begin{prop}\label{prop:width}
+A sum length costs $\Theta(N)$ tape steps in the worst case.
+A product length is equivalent, up to linear tape work and one
+call, to finding $\ell(xy)$ for two positive binary integers.
+In particular its upper bound under \eqref{eq:M} is
+$N\log^{1/2+o(1)}(2+N)$. If the right ordinal is a limit the
+product length takes only $O(N)$ steps. On the word RAM both
+general length problems take $\Theta(N)$ time.
+\end{prop}
+\begin{proof}
+The sum has linear length and the cut algorithm runs in linear time.
+Record a unary mark per symbol and reduce the marks to a binary count
+as in Lemma~\ref{lem:cutseries}. In $(2^u-1)+1$ every nonleading bit
+of the first number affects the result length when flipped.
+
+For $\alpha>0$ evaluate the sum of widths in \eqref{eq:product} by
+Lemma~\ref{lem:cutseries} with $X=\dg\alpha$ and right arguments
+$f_\nu$. If $b=0$ this finishes the work after counting the outer
+brackets and coefficient digits. If $b>0$ add
+$|\alpha|-2+\ell((\lc\alpha)b)-\ell(\lc\alpha)$. The converse
+uses the finite inputs $x,y$, for which $|xy|=4+\ell(xy)$.
+The RAM upper bound follows from Lemma~\ref{lem:word}. For the lower
+bound let $u$ be even and $c=\floor{2^u/3}$. The digits of $c$
+alternate and $3c=2^u-1$. Changing any internal zero to a one
+increases $\ell(3c)$ by one, so the original input requires inspection
+of $\Theta(u)$ cells.
+\end{proof}
+
+Once the operand widths are known, $\ell(xy)$ amounts to a single
+threshold test. The conditional lower bound for returning a full
+product therefore needs a different argument for a length query.
+For powers such an argument is possible. Theorem~\ref{thm:recip}
+will recover every bit of a product from a single reported length.
+
+\Needspace{6\baselineskip}
+\subsection{Finite bases and certified logarithms}\label{sec:finite}
+
+For $x\ge2$ finite, \eqref{eq:finite} gives
+$|x^{\lambda+b}|=2+|\delta|+\ell(x^b)$, where $\w\delta=\lambda$.
+The quotient takes linear time. The challenge is to compute
+$1+\floor{b\log x}$ even when this logarithm lies very close to an
+integer.
+
+\begin{prop}[A polynomial precision bound]\label{prop:finiteprecision}
+For $x\ge2$, $b>0$, let $s=\ell(x)$, $t=\ell(b)$ and
+$Q=s(t+\log(2+s))$. The exact length can be computed on tapes in
+\[
+ O_\epsilon\big(N+Q\log^{3/2+\epsilon}(2+Q)\big)
+\]
+for every fixed $\epsilon>0$ under \eqref{eq:M}. For a power of two
+one needs only the coefficient-length product $(s-1)b$ and an increment
+in addition to parsing. For $b=0$ the coefficient is one.
+\end{prop}
+\begin{proof}
+For $x$ other than a power of two, $b\log x$ cannot be an integer
+by unique factorization. The distance from this number to the
+nearest integer $k$ can be bounded effectively. Apply the real
+two-logarithm estimate of Matveev \cite{Mat,real} to $x^b2^{-k}-1$.
+The number field is $\mathbb Q$, the logarithmic heights are $\ln x$
+and $\ln 2$, and $1\le k\le bs+1$. For an absolute constant $c$,
+\[
+ |x^b2^{-k}-1|>\exp\big(-cs(1+\ln(bs+1))\big).
+\]
+On $[-1/2,1/2]$ the derivative of $2^z$ is bounded by two, so
+$\Abs{b\log x-k}>2^{-O(Q)}$.
+
+Normalize $x$ by $2^{s-2}$ into $[2,4)$ and compute a rigorous
+enclosure of its natural logarithm and of $\ln2$. Take the ratio,
+add the integer shift and multiply by $b$, rounding outward.
+Double the precision until both endpoints have the same floor.
+Return that floor plus one for the digit length. A working precision
+$O(Q)$ suffices, including the $t+O(\log(2+s))$ guard bits for
+multiplication and bookkeeping. There is no need to use the large
+constant of the separation theorem in the program.
+
+The classical fast logarithm algorithm on a fixed compact interval
+away from zero gives $p$-bit accuracy in $O(\mt(p)\log(2+p))$
+operations at bit cost \cite{Brent,BZ}. One may enclose an approximation
+with its certified absolute error and use rational endpoint comparisons.
+Start at precision at least $s+t$ so input conversion is paid once
+per geometrically increasing precision. With \eqref{eq:M}, summing
+these costs proves the claim.
+\end{proof}
+
+For instance $2^{\w^2+5}=\w^\w 32$. Replacing $2$ by $3$ leaves
+the shift unchanged and changes the coefficient to $243$.
+The logarithm argument determines the width of an enormous finite
+coefficient. It gives no comparable algorithm here for an arbitrary
+interior bit of that coefficient.
+
+\Needspace{6\baselineskip}
+\subsection{Lengths of the blocks of an infinite power}
+
+Suppose now that $\alpha$ is infinite. Return to
+\eqref{eq:baseform} and \eqref{eq:block}. Each exponent in a block
+is the concatenation of the body of $P=d\lambda$ and the body of
+$J_j+e_i$, enclosed by one pair of brackets. The former has fixed
+length $p=|P|-2$. In the latter only one coefficient can change
+width as the block index $j\ge1$ varies.
+
+The offset for an exponent $e_i$ is
+\[
+ v_i=
+ \begin{cases}\lc e_i,&\dg e_i=g,\\0,&\dg e_i<g.\end{cases}
+ \qquad
+ K_i=|d+e_i|-\ell(h+v_i).
+\]
+We have $0\le v_i\le h$ because $e_i\le d$, with $v_1=h$.
+Moreover $\sum_i(1+\ell(v_i))=O(N)$ since the offsets come from
+disjoint subtrees. For $j\ge1$ the exact identity is
+\begin{equation}
+ |J_j+e_i|=K_i+\ell(hj+v_i).
+ \label{eq:offset}
+\end{equation}
+At grade $g$ a merge changes the coefficient to $hj+v_i$ and discards
+$D$. Below $g$ the term with coefficient $hj$ is untouched and only
+$D+e_i$ remains to be computed. This proves \eqref{eq:offset}.
+
+Define the following constants, with an artificial scaling of the
+highest block that will be removed afterward.
+\begin{align}
+ \Delta&=\ell(c_1\max(1,a))-\ell(c_1),\qquad
+ U=\Delta+\sum_i\ell(c_i),\nonumber\\
+ C&=rp+U+\sum_i K_i,\qquad Z_0=rp+U+\sum_i|e_i|,\nonumber\\
+ F(J)&=CJ+\sum_{j=1}^J\sum_{i=1}^r\ell(hj+v_i),\qquad F(0)=0 .
+ \label{eq:F}
+\end{align}
+Here $Z_0$ is the length of block zero under the artificial scaling,
+and $F(J)$ is the corresponding length of blocks $1$ through $J$.
+Block lengths exclude the brackets enclosing the entire answer.
+For $b>0$ write $B=b-1$. We get
+\begin{equation}
+ L=\begin{cases}
+ p+5,& b=0,\\
+ 2+Z_0,& b=1,\ a=0,\\
+ 2+F(B)-F(B-1),& b\ge2,\ a=0,\\
+ 2+Z_0+F(B)-\Delta+p+2+\ell(a),& b>0,\ a>0 .
+ \end{cases}
+ \label{eq:length}
+\end{equation}
+The constants needed for this formula can be computed before
+processing a single block.
+
+Apply Lemma~\ref{lem:cutseries} first to $X=g$ and $Y_\nu=f_\nu$. By
+\eqref{eq:product}, $p=\sum_\nu(|g+f_\nu|+\ell(y_\nu))$.
+Apply it again to $X=d$ and $Y_i=e_i$ for the $K_i$. The digit
+lengths $\ell(h+v_i)$ require the same cached carry test.
+The term $r\ell(h)$ in their aggregate can be formed in
+$O(\log^2(2+N))$ steps. There is no hidden scan of all copies of $P$.
+
+\Needspace{9\baselineskip}
+\section{One reciprocal for all the blocks}\label{sec:digits}
+
+An algorithm that visits all $r$ offsets for every bit of $b$ can
+take quadratic time. Two observations remove that loop. The cumulative
+length is affine between consecutive binary thresholds, and the
+remainders for different thresholds are encoded by overlapping
+windows of one string.
+
+\Needspace{6\baselineskip}
+\subsection{A piecewise affine formula}
+
+Write $H=\ell(h)$ and, for $t\ge0$, define
+\[
+ q_t=\floor{\frac{2^t-1}{h}},\qquad R_t=2^t-hq_t\in[1,h].
+\]
+Using $2^t-1$ puts an exact multiple of $h$ at remainder $h$.
+Set
+\[
+ A_t=\begin{cases}0,&t<H,\\
+ \#\{i:v_i\ge R_t\},&t\ge H,\end{cases}
+ \qquad V_t=\sum_{u=0}^t A_u,\qquad
+ t(J)=\floor{\log\big(h(J+1)\big)}.
+\]
+Here $\pop(q)$ counts the ones of the binary expansion of $q$.
+
+\begin{thm}[Cumulative length]\label{thm:aff}
+For every $J\ge1$, put $t=t(J)$, equivalently $q_t\le J<q_{t+1}$.
+Then
+\begin{align}
+ F(J)&=(C+r(t+1))J-r(2q_t-\pop(q_t))+V_t,\label{eq:aff}\\
+ F(J)-F(J-1)&=C+rt+
+ \begin{cases}A_t,&J=q_t,\\r,&J>q_t.\end{cases}\label{eq:single}
+\end{align}
+\end{thm}
+\begin{proof}
+Count one unit for every power of two at most $hj+v_i$.
+Only thresholds $2^u$ with $u\le t$ can count for $1\le j\le J$.
+For a fixed $u$ all $j>q_u$ qualify and all $j<q_u$ fail, using
+$0\le v_i\le h$. At $j=q_u$ the test is $v_i\ge R_u$ and this
+block exists only for $q_u\ge1$, that is, $u\ge H$. The contribution
+is $r(J-q_u)+A_u$. Moreover $q_{u-1}=\floor{q_u/2}$, by division
+of $2^u-1$ by $2h$ and rounding down. Consequently
+\[
+ \sum_{u=0}^t q_u=\sum_{j\ge0}\floor{q_t/2^j}
+ =2q_t-\pop(q_t),
+\]
+where a set bit of weight $2^l$ contributes $2^{l+1}-1$.
+This gives \eqref{eq:aff}. In block $J$, every threshold strictly
+below $2^t$ qualifies since $hJ\ge h(J+1)/2$. Only the last
+threshold can split the block, proving \eqref{eq:single}.
+\end{proof}
+
+\begin{ex}[Counting the worked power]\label{ex:108}
+For the base and exponent of Example~\ref{ex:block},
+we have $P=\w$, $p=6$, $h=3$, $(v_1,v_2)=(3,1)$, $K_1=K_2=4$,
+$\Delta=2$, $U=7$, $Z_0=30$ and $C=27$. The interesting thresholds
+are
+\[
+\begin{array}{c|rrr|c}
+ t&q_t&R_t&A_t&\text{offsets counted at the boundary}\\\hline
+ 2&1&1&2&3,1\\
+ 3&2&2&1&3
+\end{array}
+\]
+The pairs of variable coefficients are $(6,4)$ and $(9,7)$, of
+total bit length $6+7=13$. Formula \eqref{eq:aff} gives
+$F(2)=35\cdot2-2(4-1)+3=67$.
+
+It follows that $L=2+30+67-2+11=108$. In the order in which
+Algorithm 3 emits the answer, the top block costs $34-2=32$
+symbols, the next two cost $33$ and $30$, and the last term costs
+$11$. The outer brackets account for two more symbols.
+\end{ex}
+
+\Needspace{6\baselineskip}
+\subsection{Short thresholds and long overlapping windows}
+
+We need all $A_t$ up to some $T\ge H$, usually $T=H+\ell(b)$.
+Generating $R_t$ separately by repeated modular doubling can cost
+$\Theta(TH)$ digit operations. We give a deterministic alternative.
+
+\begin{lem}[Windows]\label{lem:win}
+Let $w=H+2$. Write $q_{T+w}$ with exactly $T+w$ digits, including
+leading zeros. Its first $t$ digits encode $q_t$. The $w$ digits
+immediately following these form the positive integer
+\[
+ W_t=q_{t+w}-2^w q_t=\ceil{2^w R_t/h}-1 .
+\]
+For each $0<v<h$ there is a positive integer $\theta_v<2^w$ of
+at most $\ell(v)+O(1)$ bits satisfying
+\begin{equation}
+ R_t\le v \quad\Longleftrightarrow\quad W_t<\theta_v .
+ \label{eq:theta}
+\end{equation}
+There are no equalities $W_t=\theta_v$.
+\end{lem}
+\begin{proof}
+The prefix claim follows by repeated shifts. Substitute $2^t=hq_t+R_t$
+in the quotient for $t+w$. This also handles $R_t=h$, which gives
+an all-ones window.
+
+Compute $Z=\floor{2^{w+H+1}/h}$ once. For $s=\ell(v)$ use
+\[
+ Z_s=\floor{Z/2^{H-s}}=\floor{2^{w+s+1}/h},
+ \qquad
+ \theta_v=\floor{\frac{(2v+1)Z_s}{2^{s+2}}}.
+\]
+Only the leading $s+O(1)$ bits of $Z$ are needed. Put $u=2^w/h$,
+so $4<u\le8$. The rounding error satisfies
+\[
+ 0\le u(v+1/2)-\theta_v
+ <1+(2v+1)2^{-s-2}<3/2 .
+\]
+Consequently $uv<\theta_v<u(v+1)-1$. On the two sides of
+the threshold, $W_t<uv$ or $W_t\ge u(v+1)-1$, respectively.
+The size and strictness assertions follow.
+\end{proof}
+
+The use of a midpoint in this proof is helpful. Computing a rounded
+value at $v$ itself could require resolving a near equality, even
+for a short $v$.
+
+\begin{thm}[All crossing counts]\label{thm:cross}
+Put $S=T+\sum_i(1+\ell(v_i))$. The arrays $A_t,V_t,\pop(q_t)$,
+and a representation of all quotients by prefixes, take $O(S)$
+time and space in words. They can be constructed in
+$O(S\log^2(2+S))$ steps on a fixed number of tapes.
+\end{thm}
+\begin{proof}
+Ignore zero offsets, and add the number of offsets equal to $h$
+to every count with $t\ge H$. Two divisions produce the window text
+and $Z$ of Lemma~\ref{lem:win}. The products for the other thresholds
+have total operand length $O(S)$. Distinguishing $v_i=h$ is also
+linear by comparing lengths first. On tapes read the required prefix
+of $Z$ from its high end and rewind after each use. Lemma~\ref{lem:word}
+or \eqref{eq:M} pays for the arithmetic.
+
+Concatenate the padded quotient and the \emph{unpadded} strings
+$\bn(\theta_v)$, each followed by a separator $\#$ smaller than either
+digit. The resulting string has length $O(S)$. Rank all suffixes by
+the linear-work suffix array algorithm of K\"arkk\"ainen, Sanders and
+Burkhardt \cite{DC3}. Give each window and each threshold the key
+\[
+ \big(-\text{number of initial zeros in width }w,\
+       \text{suffix rank at the first one}\big).
+\]
+A backward scan locates the next one for every window start.
+For a threshold the omitted zeros contribute $w-\ell(\theta_v)$.
+These keys give the correct order for every window--threshold pair.
+At equal zero counts the first differing significant digit occurs
+inside both words by Lemma~\ref{lem:win}. Characters beyond the window
+cannot change this comparison. Comparisons within a type need no
+special tie convention. Radix sort the keys and scan in decreasing
+order, counting threshold records already seen at each window.
+Restore the time indices, add the fixed counts and form the prefix
+sums. Populations of quotients are prefix sums of individual bits.
+
+For the tape bound we detail the simulation. The difference-cover
+suffix construction with modulus three sorts triples, names them,
+recurses on at most $2m/3+O(1)$ positions of a text of length $m$,
+sorts the remaining suffixes and merges. Its order tests in the merge
+use at most two characters and one sampled rank on each side.
+Attach the needed nearby ranks by sorting copies on position and
+scanning. Each level uses a constant number of sorts and scans on
+$O(m)$ records of $O(\log(2+S))$ bits. A sort by sequential merges
+on alternating tapes takes $O(m\log(2+m)\log(2+S))$ steps.
+Store pending levels as a stack of runs, with a constant-size base
+case. Geometric summation and the final sorts on keys give the stated
+time and $O(S\log(2+S))$ work bits for these records.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\alg{Algorithm 4 \quad Length of an infinite-base power}
+\begin{lstlisting}
+Split $\beta=\lambda+b$.  Compute $p$ by the monotone cut scan on $g$ and the $f_\nu$.
+if $b=0$ then return $p+5$
+Obtain $K_i,v_i,\Delta,C,Z_0$ by the second scan and the coefficient product.
+if $b=1$ then return $2+Z_0+\Ind{a>0}(p+2+\ell(a)-\Delta)$
+Prepare crossings up to $H+\ell(b)$.  Let $B=b-1$.
+if $a=0$ then return $2$ plus the single block length at $B$
+return $2+Z_0+F(B)-\Delta+p+2+\ell(a)$
+\end{lstlisting}
+\end{minipage}\par
+For $t(J)$ try $u=H+\ell(J+1)-1$. The answer is $u$ if $q_u\le J$,
+and $u-1$ otherwise, since the length of a product has just two
+possibilities. The quotients are substrings of the stored text. Even
+large values in \eqref{eq:aff} have $O(N)$ bits. Thus the work outside
+the two scans and the crossing construction consists of a bounded
+number of linear-length arithmetic operations.
+
+\begin{cor}\label{cor:length}
+For an infinite base the length is computable in $O(N)$ words of storage
+and $O(N)$ word operations, or $O(N\log^2(2+N))$ tape steps. When
+$h$ is a power of two the tape bound improves to
+$N\log^{1/2+o(1)}(2+N)$ under \eqref{eq:M}.
+\end{cor}
+\begin{proof}
+Use Theorems~\ref{thm:aff} and \ref{thm:cross} and
+Lemma~\ref{lem:cutseries}. In the special case $R_t=h$ for $t\ge H$,
+so the count is always the multiplicity of $h$, and $V_t$ follows by
+one multiplication. Compute aggregates in the cut lemma, counting
+$\ell(h+v_i)=H+\Ind{v_i=h}$, and use shifts, population counts
+and the displayed formulas. Sums of unary lengths or single bits
+can be reduced in linear time as in that lemma.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{A length that contains a full integer product}\label{sec:hardlength}
+
+The prediction problem has its own arithmetic lower bound. Even
+though no coefficient of the expanded answer is returned, a long
+quotient can be recovered from the count of its digits.
+
+\begin{thm}[Reciprocal reduction]\label{thm:recip}
+Consider just the function
+\[
+ (h,m)\longmapsto \left|(\w^h+1)^{2^m}\right|,\qquad h,m\ge1,
+\]
+with the two ordinal operands encoded as in \eqref{eq:encode}
+and the answer written in binary. It has a tape algorithm of time
+$N\log^{1/2+o(1)}(2+N)$ under \eqref{eq:M}. One call on $O(s)$ input
+symbols and $O(s)$ additional tape steps suffice to multiply two
+$s$-bit integers. Under variable-count Weak ETH the infimum logarithmic
+exponent for this restricted length problem is $1/2$. In particular
+the unrestricted infinite-base length problem requires
+$\Omega(N\sqrt{\log N})$ worst-case time under the same assumption,
+using an input budget of at most $N$.
+\end{thm}
+\begin{proof}
+Here $H=\ell(h)$, $b=2^m$, $P=0$, $r=1$, $v_1=h$, $C=5$,
+$Z_0=H+5$ and $\Delta=0$. The count $A_u$ is just $\Ind{u\ge H}$.
+With $t=H-1+m$, equations \eqref{eq:length} and \eqref{eq:aff}
+simplify to
+\begin{equation}
+ \left|(\w^h+1)^{2^m}\right|
+   =(t+6)2^m+5-\big(2q_t-\pop(q_t)\big).
+ \label{eq:recip}
+\end{equation}
+Computing the quotient once and counting bits proves the upper bound.
+The same tape bound in fact applies whenever every offset is in
+$\{0,h\}$, since the counts for $u\ge H$ are then constant and
+$\ell(h+v_i)=H+\Ind{v_i=h}$.
+
+\head{Recover the quotient in linear time.}
+Given the length, subtraction from the easily shifted first two
+terms gives $D=2q_t-\pop(q_t)$. We have $0\le q_t<2^m$ and
+\[
+ \ceil{D/2}\le q_t\le\floor{(D+m)/2}.
+\]
+The map $q\mapsto2q-\pop(q)$ increases by one plus the number of
+trailing ones in $q$. It is strictly increasing. To avoid a logarithmic
+number of long scans, split candidate integers after their lowest
+$l=\ceil{\log(m+2)}$ bits. The candidate interval meets at most two
+such aligned blocks. In each block with high part $a$, compute
+$2^{l+1}a-\pop(a)$ once and subtract this from $D$.
+Solve $2z-\pop(z)$ equal to the residual by binary search on
+$l$-bit $z$, checking the interval. The short searches take
+$O(l^2)$ steps in all. The long population counts take linear time
+by pairwise reduction of adjacent counts. Thus inversion costs
+$O(H+m)$ on tapes.
+
+\head{Choose a reciprocal that gives a square.}
+For any $0<x<2^u$ put $k=3u+1$, $h=2^k-x$ and $m=2k+1$.
+Then $H=k$ and $t=3k$. The identity
+\[
+ \frac{2^{3k}-1}{2^k-x}
+ =2^{2k}+2^k x+x^2+\frac{x^3-1}{2^k-x}
+\]
+has final fraction in $[0,1)$. Hence the low $k$ bits of $q_t$
+are exactly $x^2$. All transformations of the input use only
+shifts, subtraction and copies. No square is required to construct
+the request.
+
+\head{One call for two factors.}
+Given nonnegative $s$-bit $a,b$, let $d=2s+1$ and
+$x=a+2^d b$, using $u=d+s$. Handle $x=0$ directly.
+In $x^2=a^2+2^d(2ab)+2^{2d}b^2$ both $a^2$ and $2ab$ fit in $d$
+bits. Read the middle field and shift right by one. All CNFs and
+the binary length response have $O(s)$ symbols. The every-length
+transfer used in Theorem~\ref{thm:conditional} now applies.
+\end{proof}
+
+For example $x=3$, $u=2$ gives $k=7$, $h=125$ and $m=15$.
+The length $851192$ yields $D=33549$, hence $q_t=16777$ with
+five ones. Its low seven bits encode $9$. In this example the
+quotient has the three fields $128^2+128\cdot3+9$.
+
+\Needspace{9\baselineskip}
+\section{Direct access to terms and symbols}\label{sec:access}
+
+A term index specifies a position in the list of pairs. A symbol
+index counts individual brackets and digits. The first problem uses
+the constant number of terms per block. The second must account for
+the varying lengths of those terms. Both indices start at zero.
+
+\Needspace{6\baselineskip}
+\subsection{A term by its position in the list}
+
+\begin{prop}[Indexed term]\label{prop:term}
+For an infinite base a term of length $L_i$ can be returned, or
+an invalid index rejected, in $O(N+L_i)$ word operations and
+$O(L_i)+N\log^{1/2+o(1)}(2+N)$ tape steps under \eqref{eq:M}.
+Take $L_i=0$ on rejection.
+\end{prop}
+\begin{proof}
+If $b=0$ there is just $(P,1)$. If $b>0$ and $a=0$ there is one
+block of $r$ terms. Otherwise there are $br+1$ terms and index
+$br$ selects $(P,a)$. First check the range. For a nonterminal
+index $l$ in the repeated-block case, the coordinates are
+\[
+ j=b-1-\floor{l/r},\qquad i=1+(l\bmod r).
+\]
+In the single-block case use $j=b-1$ and $i=l+1$. Compute $hj$
+and the scaled coefficient when needed, and emit the one requested
+pair by the routines in Section~\ref{sec:pow}. The occurrence of
+$P$ pays for the prefix scan even when $|P|$ exceeds $N$.
+Only a constant number of products and divisions on $O(N)$ bits is
+required. On tapes one can count terms in linear time by pairwise
+reduction as in Lemma~\ref{lem:cutseries}. Apply Lemma~\ref{lem:word}
+for the word bound. With only \eqref{eq:integer} and classical fast
+division the tape estimate is $O(N\log(2+N)+L_i)$.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection{Inverting the cumulative length}
+
+Given a length routine, binary search for a block among $b$ blocks
+can still make $\Theta(N)$ calls even with a precomputed crossing table. We first locate the
+scale of the block and then solve a linear inequality.
+
+\begin{lem}[Six candidate intervals]\label{lem:six}
+Let $1\le y\le F(M)$ and let $J$ be the unique index with
+$F(J-1)<y\le F(J)$, $1\le J\le M$. Form
+\[
+ A=C+rH,\qquad Z=\ceil{y/A},\qquad
+ v=\ceil{\frac{y}{A+r\ell(Z+1)}} .
+\]
+Then $v\le J<21v$. In particular $t(v)\le t(J)\le t(v)+5$.
+\end{lem}
+\begin{proof}
+Every digit length in the sum is at least $H$ and at most
+$H+\ell(J+1)$. Hence
+\[
+ AJ\le F(J)\le J(A+r\ell(J+1)),\qquad
+ J\le Z\le J(1+\ell(J+1)).
+\]
+The lower bound on $Z$ uses $y>F(J-1)$. The upper bound on $F(J)$
+now gives $v\le J$. For $J=1$ this suffices. Otherwise let
+$l=\ell(J)\ge2$. There are at least $J/3$ blocks from $\ceil{J/2}$
+to $J-1$. In each, $\ell(hj+v_i)\ge H+l-2$. Thus
+\[
+ y>F(J-1)\ge (J/3)(A+r(l-2)).
+\]
+We have $\ell(Z+1)\le2l+2$ from the displayed bound on $Z$ and
+$l+2\le 2^l$ for $l\ge2$. Since $A\ge r$,
+$(A+r(2l+2))/(A+r(l-2))\le7$. This proves the lower bound on $v$.
+Finally $(J+1)/(v+1)<21<2^5$.
+\end{proof}
+
+For each candidate $t$ in increasing order, intersect
+$[q_t,q_{t+1}-1]$ with $[1,M]$. For a nonempty intersection
+$[l,u]$, try
+\[
+ J'=\max\left(l,\ceil{\frac{y+r(2q_t-\pop(q_t))-V_t}{C+r(t+1)}}\right).
+\]
+Return the first $J'\le u$. This is exact by \eqref{eq:aff}.
+Skip candidates beyond $t(M)$. For the interior blocks below,
+$M=b-2$, so $t(M)+1\le H+\ell(b)$.
+
+\begin{thm}[Indexed symbol]\label{thm:access}
+Given an infinite base, an arbitrary exponent and a binary index,
+one can return the indexed bracket or bit of the serialized power,
+or report an out-of-range index, in $O(N)$ word operations or
+$O(N\log^2(2+N))$ tape steps.
+\end{thm}
+\begin{proof}
+Use zero-based indexing from the left. Compute $L$, check the range,
+and handle the two outer brackets. For $b=0$ the body is the single
+term $(P,1)$. For $b>0$ and $a=0$ there is just the top block.
+For $a>0$ and $b>0$, an interior index $i$ has one-based distance
+$y=L-1-i$ measured from the right of the body. Process the following pieces in order. Select a piece if the
+position falls in it. Otherwise subtract its length.
+\begin{enumerate}
+ \item the terminal term $(P,a)$ of length $p+2+\ell(a)$,
+ \item block zero of length $Z_0-\Delta\Ind{b=1}$,
+ \item blocks $1$ through $b-2$ of combined length $F(b-2)$ if $b\ge3$,
+ \item the top block if $b\ge2$.
+\end{enumerate}
+For the third case, after subtracting the first two lengths use
+Lemma~\ref{lem:six}. The forward zero-based index within the selected
+block is $F(J)-y$. In the last case the original index minus one is
+already the forward index. Empty ranges are skipped.
+
+For block $j\ge1$ compute $hj$ once and scan the terms using widths
+$p+K_i+\ell(hj+v_i)$ plus the appropriate coefficient length.
+Cache the complement of $hj$ as in Lemma~\ref{lem:cutseries}.
+For block zero use $p+|e_i|$ instead. Individual widths and the
+within-block position have $O(\log(2+N))$ bits, since a single block
+has polynomial length. This remains true when $b$ is exponential.
+One must switch to these short counters after the large subtractions.
+
+At the selected term, the code consists of an opening bracket, the
+body of $P$, the code of $J_j+e_i$ without its opening bracket, and
+the coefficient. In a terminal term the local exponent is zero.
+To read a character of the body of $P$, use the widths from the
+cut scan for $g+f_\nu$ and materialize just the selected summand.
+All local objects created this way have $O(N)$ symbols. A constant
+number of tape rewinds, table scans and large arithmetic calls fits
+the asserted bounds.
+\end{proof}
+
+\begin{ex}[Locating a coefficient]
+In Example~\ref{ex:108}, the forward index $47$ gives distance
+$108-1-47=60$ from the right of the body. Removing the last term
+and block zero leaves $60-11-30=19$. Thus the selected block is
+$j=1$ and the forward offset there is $F(1)-19=14$.
+The first exponent of that block, $\w+6$, takes $6+|6|=13$ symbols.
+The coefficient $8$ has digits \texttt{1000}, so the requested
+symbol is the second digit, \texttt{0}. The term index of the
+same pair is $2$.
+\end{ex}
+
+\begin{thm}[Worst-case optimality on unpacked input]\label{thm:querylower}
+Computing the length or one indexed symbol requires $\Omega(N)$ deterministic
+word operations in the worst case, even for exponent two and infinite
+successor bases.
+\end{thm}
+\begin{proof}
+Use the alternating integer $c$ from the proof of
+Proposition~\ref{prop:width} and take $\alpha=\w c+3$.
+Flipping an internal zero changes $\ell(3c)$ by one and preserves
+$\ell(c)$. In
+$\alpha^2=\w^2 c+\w(3c)+3$ only that one field changes length.
+A deterministic algorithm on the original input must inspect every
+such zero, or it behaves identically on a changed input. For access,
+ask for the original final bracket. The modified answer at that
+same valid index is the last digit of $3$. There are $\Theta(u)$
+sensitive cells, and even including the index $N=\Theta(u)$.
+\end{proof}
+
+This lower bound uses one input symbol per cell and includes preprocessing.
+Packing many input digits per word, or amortizing a prepared index
+over many online queries, changes the question.
+
+\Needspace{9\baselineskip}
+\section{Tables of product lengths}\label{sec:table}
+
+Suppose there are $n$ left operands $\alpha_i$ and $n$ right operands
+$\beta_j=\lambda_j+b_j$. The objective is to return all $n^2$ integers
+$|\alpha_i\beta_j|$. We start with operands of $\widetilde O(n)$
+symbols each. Reading every input once costs $\widetilde O(n^2)$.
+A separate monotone scan for each pair would cost
+$\widetilde O(n^3)$. We will replace those scans by a fixed number
+of rectangular matrix products and some small local enumerations.
+The same computation will answer the nonlocal part of a power query.
+
+\Needspace{6\baselineskip}
+\subsection{A common table for shifts}
+
+For arbitrary ordinals $X_i$, and with $(f,z)$ ranging over the
+terms of the nonfinite part $\lambda_j$, put
+\begin{equation}
+ P_{ij}=\sum_{(f,z)\in\lambda_j}(|X_i+f|+\ell(z)).
+ \label{eq:shift}
+\end{equation}
+For products use $X_i=\dg\alpha_i$ when $\alpha_i>0$. Writing
+$c_i=\lc\alpha_i$, we have
+\begin{equation}
+ |\alpha_i\beta_j|=2+P_{ij}+
+ \begin{cases}
+ 0,&b_j=0,\\
+ |\alpha_i|-2+\ell(c_i b_j)-\ell(c_i),&b_j>0.
+ \end{cases}
+ \label{eq:prodtab}
+\end{equation}
+For zero $\alpha_i$ simply write $2$ throughout the row. Below we
+also use $X_i=\dg(\dg\alpha_i)$ for infinite-base powers.
+
+Begin with $|\lambda_j|-2$ in every cell. Make one left record for
+each term $(e,x)$ of $X_i$, with color $i$, and one right record for
+each $(f,z)$ of $\lambda_j$, with color $j$ and key data $(g,y)$,
+the leading term of $f$. The condition $f>0$ is essential here.
+To obtain \eqref{eq:shift}, add the following contribution of each
+pair to the cell indexed by its two colors.
+\begin{equation}
+ \begin{cases}
+ |e|+\ell(x),&e>g,\\
+ \ell(x+y)-\ell(y),&e=g,\\
+ 0,&e<g .
+ \end{cases}
+ \label{eq:contrib}
+\end{equation}
+This follows from the cut rule in Section~\ref{sec:add}, including the fact that $f$ already
+contains a copy of $g$ when there is a merge.
+
+\begin{lem}[Carries as comparisons]\label{lem:carry}
+For $x,y>0$, put $p=\ell(x)$, $q=\ell(y)$, $u=2^p-x$ and
+$v=2^q-y$. Then
+\begin{equation}
+ \ell(x+y)-q=(p-q)_+-1+\Ind{u\le y}+\Ind{x\ge v}.
+ \label{eq:carry}
+\end{equation}
+The shift table is the sum of a column constant and a bounded number
+of signed counts of weighted ordered pairs.
+\end{lem}
+\begin{proof}
+For $p\ge q$ the second indicator is always one, and the first is
+the carry beyond position $p$. For $p<q$ the first is always one
+and the second gives the carry beyond $q$.
+
+An ordered pair count has fixed left and right keys $a,b$ in a common
+total order, and weights $l,r$ on the two records. It sums
+$lr\Ind{a\ge b}$ or $lr\Ind{a>b}$ by color pair.
+The strict part of \eqref{eq:contrib} uses weight $|e|+p$ on the left.
+To restrict a further comparison $a\ge b$ to equality of the exponents,
+use
+\[
+ \Ind{(e,a)\ge(g,b)}-\Ind{e>g}
+ =\Ind{e=g}\Ind{a\ge b}
+\]
+in lexicographic order. Use keys $p,q$ twice, with weight $p$ on the
+left and then $q$ on the right subtracted, to get $(p-q)_+$.
+Use keys $-u,-y$ and $x,v$ for the two carries. The constant
+$-1$ on equality is another difference of counts. All weights have
+$O(\log n)$ bits.
+\end{proof}
+
+\head{Ranking long keys.}
+For every binary coefficient string $w$ of length $l$, replace its
+digits by $1^l0w$ and leave brackets unchanged. The resulting code
+is prefix-free for complete subtrees, and lexicographic order with
+$\texttt{]}<\texttt{[}$ and $\texttt{0}<\texttt{1}$ gives the CNF
+order by Lemma~\ref{lem:compare}.
+
+All subtrees used for the left keys are disjoint, and so are the right
+ones. A trie on a fixed alphabet, traversed in order, therefore assigns
+ranks in linear total work. Use the same idea for positive integer
+keys and reverse the ranks for negated keys. The constant number of
+passes, complement calculations and tuple sorts take
+$\widetilde O(n^2)$ work. Subsequent comparisons are between words.
+
+\Needspace{6\baselineskip}
+\subsection{Which matrix exponent applies?}
+
+Ordered pair counts will require products of rectangular matrices
+with short integer entries. We need a bound for the shape used by
+the algorithm and a justification that a formal field algorithm
+can handle these entries at the stated cost.
+
+Write $w(k)$ for the infimum exponent of formal multiplication of an
+$n\times\ceil{n^k}$ matrix by a $\ceil{n^k}\times n$ matrix over
+$\mathbb Q$. The relevant specialization of the rectangular formula is
+\begin{equation}
+ w(k)=
+ \begin{cases}
+ 2,&0\le k\le1/2,\\
+ 1+k+1/(4k),&k\ge1/2.
+ \end{cases}
+ \tag{R}\label{eq:R}
+\end{equation}
+For clarity, the formula in the source declaration for three positive
+weights sorted as $x\ge y\ge z$ is
+\[
+ x+y+\frac{\max(0,(x+y)z-xy)^2}{4xyz}.
+\]
+Insert $1,1,k$, sorting again for $k>1$, to obtain \eqref{eq:R}.
+The upper bound for these shapes is also given by Uzna\'nski \cite{uz}. The matching square result
+$w(1)=9/4$ concerns formal identities over a field \cite{square}.
+It does not lower-bound arbitrary Boolean algorithms on integer data.
+
+\head{Scope of the exponent.}
+The prose introduction of \cite{square} gives $1/2\le\alpha_F\le2/3$
+for the dual exponent. The stronger exact rectangular formula and
+$\alpha_F=1/2$ are in the accompanying Lean development \cite{formal}.
+
+The \texttt{ComparatorChallenges} files specify targets using
+\texttt{sorry}. The corresponding proofs are in the \texttt{OAI}
+tree, including \texttt{rectangular\_exponent} in
+\texttt{ExactExponent.lean}. Our uses of \eqref{eq:R} for upper
+bounds require only the upper direction. The formal lower bound
+will enter Corollary~\ref{cor:formal}.
+
+\begin{lem}[From rational algorithms to small integer matrices]\label{lem:lift}
+Fix $k\ge0$ and $\epsilon>0$. For entries of $O(\log n)$ bits a
+deterministic word algorithm can compute the exact rectangular product
+in $O_{k,\epsilon}(n^{w(k)+\epsilon})$ time. The statement is an existence
+bound for each fixed slack.
+\end{lem}
+\begin{proof}
+Choose a large fixed block side $B$ and a division-free formal algorithm
+over $\mathbb Q$ at shape $B,\ceil{B^k},B$ with the exponent slack
+smaller than $\epsilon/3$. Retain only bidegrees $(0,0),(1,0),(0,1),(1,1)$
+in the two input families. At most two new products of linear forms per
+multiplication gate are needed. This gives a rational bilinear scheme
+with $R\le B^{w(k)+\epsilon/2}$ products by enlarging $B$ to absorb fixed
+constants. For irrational exponents one may first choose a slightly larger
+rational weight using continuity. Pad outer dimensions to $B^d$,
+$d=\ceil{\log_B n}$, and the inner dimension to $\ceil{B^k}^{\,d}$.
+The latter covers $\ceil{n^k}$ and any rounding overhead fits the slack.
+
+Apply the fixed scheme recursively to submatrices. At each level, the
+linear combinations cost at most a constant depending on $B$ times
+the number of entries in the current matrices. Flattening the bilinear
+tensor at each of its three factors gives
+$R\ge\max(B^2,B\ceil{B^k})$ because those slices are linearly independent.
+Thus all levels together cost $O_B((d+1)R^d)$ scalar operations.
+
+For bit sizes, clear all denominators in the fixed three linear maps
+by a fixed common factor $D$. A recursion of depth $d$ now returns
+$D^{3d}$ times the desired answer. Each descending linear combination
+increases magnitudes by a fixed factor, leaf multiplication doubles
+the bit bound, and each ascending combination adds $O_B(1)$ bits.
+All intermediate lengths are $O_{B}(d+\log n)$. Undo the final scaling
+exactly. Even paying polynomial logarithmic overhead for this arithmetic
+fits the remaining exponent slack. The construction uses a fixed finite
+base scheme, so there is no need for an oracle giving a circuit at every
+input size.
+\end{proof}
+
+The fixed block scheme may be impractically large, and it can
+depend on $\epsilon$. All subsequent matrix bounds use this same
+quantifier convention.
+
+\Needspace{6\baselineskip}
+\subsection{Block the sorted records, then multiply}
+
+The decomposition below is in the tradition of algorithms for
+dominance products \cite{GS}. Here there is one ordered list of
+occurrences. A color can occur arbitrarily many times in one block.
+
+\begin{lem}[Ordered pairs by color]\label{lem:pairs}
+Suppose there are $n$ colors on each side and $m=\widetilde O(n^\tau)$
+records in total, with $\tau\ge1$ fixed. For $0\le k\le\tau$ all
+the weighted counts for one order test can be found in
+\[
+ O_\epsilon\left(n^{\max\{w(k),\,2\tau-k\}+\epsilon}\right)
+\]
+word operations with polynomially bounded weights and ranked keys.
+\end{lem}
+\begin{proof}
+Sort increasingly, with right records first at a tie for $\ge$,
+and left records first for $>$. Divide the sorted list into
+$K=\ceil{n^k}$ consecutive blocks of at most $\ceil{m/K}$ records,
+allowing empty blocks. Define
+\begin{align*}
+ A_{iu}&=\text{total weight of left color $i$ in block $u$},\\
+ B_{uj}&=\text{total weight of right color $j$ strictly before block $u$}.
+\end{align*}
+Build the second matrix by running sums. A pair from distinct blocks
+qualifies exactly when the right record is in an earlier block.
+Its contribution occurs exactly once in the ordinary integer product
+$AB$. For each block enumerate all pairs inside it and add the weight
+products when the right member comes first. This costs $O(m+m^2/K)$.
+The input sorts, prefix matrices and output initialization are covered
+since $w(k)\ge\max(2,1+k)$ and $2\tau-k\ge\tau$. Apply
+Lemma~\ref{lem:lift} and absorb polylogarithms in the slack.
+\end{proof}
+
+\noindent\begin{minipage}{\linewidth}
+\alg{Algorithm 5 \quad One weighted order test}
+\begin{lstlisting}
+Sort with the selected tie rule.  Split into $K$ blocks.
+Set $A$, local counts $E$, and right prefix weights $s$ to zero.
+for each block $u$ in order
+    copy $s$ into row $u$ of $B$ and start an empty list $R$
+    for each record in this block, from left to right
+        if right $(j,v)$ then append $(j,v)$ to $R$ and add $v$ to $s_j$
+        if left $(i,l)$ then
+            add $l$ to $A_{iu}$
+            for each $(j,v)$ in $R$ add $lv$ to $E_{ij}$
+return $AB+E$
+\end{lstlisting}
+\end{minipage}\par
+
+\Needspace{6\baselineskip}
+\subsection{The cost of a product of two long coefficients}
+
+Calling a full multiplier for every $c_i b_j$ in \eqref{eq:prodtab}
+could consume the entire saving. The following small preprocessing
+step is useful independently.
+
+\begin{lem}[Length of every cross product]\label{lem:normalize}
+For two lists of $n$ positive integers with a total of $S$ digits
+one can compute all $n^2$ product bit lengths in $O(S+n^2)$ word
+operations for polynomial $S$.
+\end{lem}
+\begin{proof}
+For each $q$-bit number $y$ store the two dyadic fractions
+\[
+ a_y=y/2^q,\qquad b_y=\ceil{2^{2q-1}/y}/2^q .
+\]
+Both have $O(q)$ digits. If $p=\ell(x)\le q$, then $\ell(xy)=p+q$
+exactly when $a_x\ge b_y$. Indeed $a_x$ is a multiple of $2^{-q}$,
+so rounding $2^{q-1}/y$ up to that grid preserves the test.
+Otherwise the answer is $p+q-1$. Exchange the operands when $p>q$.
+Compute the fractions by Lemma~\ref{lem:word}, rank their fractional
+digits after deleting trailing zeros, and rank $1$ separately as
+largest. In the trie a proper prefix precedes its extensions since
+the latter end in a one. Each pair then needs only one comparison
+and a constant number of word operations.
+\end{proof}
+
+\begin{thm}[All product lengths]\label{thm:table}
+For two lists of $n$ ordinals of $\widetilde O(n)$ symbols each,
+all $n^2$ exact product lengths can be computed in
+\[
+ O_\epsilon(n^{\gth+\epsilon}),\qquad
+ \gth=\frac{13-\sqrt7}{4}=2.588562\ldots .
+\]
+The same bound holds for the shift table \eqref{eq:shift}.
+\end{thm}
+\begin{proof}
+Apply Lemmas~\ref{lem:carry} and \ref{lem:pairs} with $\tau=2$.
+The increasing part of $w(k)$ meets $4-k$ at
+\[
+ k_*=\frac{3+\sqrt7}{4}=1.411437\ldots .
+\]
+This minimizes the larger of the two bounds. Lemma~\ref{lem:normalize}
+and \eqref{eq:prodtab} complete the calculation.
+\end{proof}
+
+\head{Other sizes.}
+For input size $\widetilde O(n^\tau)$ in total, choose $k=1/2$ if
+$1\le\tau\le5/4$, giving exponent two. For $\tau>5/4$ use
+\[
+ k=\frac{2\tau-1+\sqrt{(2\tau-1)^2-2}}4,\qquad
+ \gamma(\tau)=2\tau-k .
+\]
+This solves $1+k+1/(4k)=2\tau-k$ on the correct branch. The bound
+also works for highly uneven list members. In the first regime the
+output itself takes $n^2$ cells, so the exponent is optimal.
+
+\head{What the rectangular exponent saves.}
+For comparison, tiling a wide product into square ones at exponent
+$9/4$ gives $k+5/4$ for $k\ge1$. Balancing this with $4-k$ gives
+$21/8=2.625$. The improvement to $\gth$ uses the shape of the
+matrix product. The amount saved over separate length scans is
+$n^{( \sqrt7-1)/4-o(1)}$ at the level of these exponents.
+
+\Needspace{9\baselineskip}
+\section{Power tables and reverse reductions}\label{sec:reverse}
+
+\subsection{All three length tables}
+
+\begin{thm}[Length tables on the word RAM]\label{thm:powerstable}
+Suppose every operand has $\widetilde O(n)$ symbols and there are
+$n$ operands in each list. Write $\mathcal L$ for the sum of the
+binary digit lengths of the $n^2$ reported lengths. The following
+bounds include writing one digit per cell.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textsf{Output} & \textsf{Word operations}\\\midrule
+All sum lengths & $\widetilde O(n^2)$\\
+All product lengths & $O_\epsilon(n^{\gth+\epsilon})$\\
+All power lengths, infinite bases &
+ $O_\epsilon(n^{\gth+\epsilon}+\mathcal L)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The last bound reduces to $O_\epsilon(n^{\gth+\epsilon})$ if all
+$b_j$ have polylogarithmic digit length, or all bases are limits.
+\end{thm}
+\begin{proof}
+For addition rank all top-level exponents and the integer keys used
+in \eqref{eq:carry}. For each left operand store the prefix lengths.
+Each right operand has only one leading exponent to look up in a
+left list. Use binary search and the constant-time ranked carry
+test. Zero right operands just return the left length. Products are
+Theorem~\ref{thm:table}.
+
+For powers let $d_i=\dg\alpha_i$ and $g_i=\dg d_i$. Use $X_i=g_i$
+in \eqref{eq:shift}. The result $P_{ij}$ is exactly the value of
+$p$ for this pair, including $p=0$ for $\lambda_j=0$.
+For each base prepare the constants of \eqref{eq:F} with $p=0$,
+then add $r_iP_{ij}$ to both $C$ and $Z_0$ for each pair.
+Prepare all crossing data once per base with
+$T_i=\ell(h_i)+\max_j\ell(b_j)$, at total cost $\widetilde O(n^2)$.
+Here $h_i$ is the leading coefficient of $d_i$. All these lengths
+and counts fit words. The exponentially large integers enter only
+when evaluating \eqref{eq:aff}.
+
+For $a_i=0$ and $b_j\ge2$ let $B=b_j-1$.
+By Lemma~\ref{lem:normalize} precompute the lengths of all $h_i b_j$
+and $h_i(b_j-1)$ for these columns. Then
+\[
+ t(B)=\ell(h_i b_j)-1,\qquad
+ B=q_{t(B)}\ \Longleftrightarrow\
+ \ell(h_i B)<\ell(h_i b_j).
+\]
+Indeed $h_iB<2^{t(B)}\le h_i(B+1)$ is precisely the boundary
+condition. Thus \eqref{eq:single} requires just a table lookup and
+word arithmetic even if $b_j$ itself is extremely long.
+
+When $a_i>0$ and $b_j>0$, evaluate \eqref{eq:aff} for $B\ge1$.
+The first $\ell(h_i)-1$ quotient digits are zero. Read only the
+remaining $O(1+\ell(b_j))$ digits of the necessary prefix.
+Lemma~\ref{lem:word} bounds the cost per cell by
+$O(\log(2+n)+\ell(b_j))$. That answer contains at least $b_j$
+terms, so the length as a binary integer has at least $\ell(b_j)$
+digits. This pays for the second term. The cases $b_j=0,1$ use
+\eqref{eq:length} directly. The special regimes in the statement
+now follow, since even a single block has polynomial length.
+\end{proof}
+
+The term $\mathcal L$ can genuinely be cubic. For all bases $\w+1$
+and all exponents $2^n-1$ each reported length needs $\Theta(n)$
+bits. This explains why the general statement includes the size
+of the table in digits.
+
+\Needspace{6\baselineskip}
+\subsection{A single carry encodes a dominance test}
+
+For $U\in\{0,\ldots,M-1\}^{n\times k}$ and
+$V\in\{0,\ldots,M-1\}^{k\times n}$ consider the dominance product
+\[
+ D_{ij}=\sum_{l=1}^k\Ind{U_{il}\ge V_{lj}} .
+\]
+Permute the shared coordinate into decreasing order on both sides.
+Assume $M=2^p$, increasing the universe to the next power of two
+if necessary. We use $|l|$ for the CNF length of the finite ordinal
+$l$, as distinct from its digit length $\ell(l)$.
+
+\begin{thm}[Dominance from ordinal lengths]\label{thm:dom}
+One table of product lengths, or one table of powers with nonzero
+limit exponents and limit bases, suffices to recover $D$ for $k\ge1$.
+Each ordinal uses $O(k(\log(2+k)+p))$ symbols. The reduction takes
+linear time in the constructed input plus $O(n^2)$ word operations
+for polynomial parameters.
+\end{thm}
+\begin{proof}
+Use decreasing ordinal sums
+\begin{align*}
+ d_i&=\sum_{l=k}^{1}\w^l (3M+U_{il}),&
+ \alpha_i&=\w^{d_i},\\
+ f_{lj}&=\w^l(5M-V_{lj}),&
+ \beta_j&=\sum_{l=k}^{1}\w^{f_{lj}} .
+\end{align*}
+In $d_i+f_{lj}$ the terms above $l$ survive unchanged and all terms
+below it disappear. Coefficients on the left have $p+2$ digits.
+The new coefficient at $l$ is $8M+U_{il}-V_{lj}$, of length
+$p+3+\Ind{U_{il}\ge V_{lj}}$. Since every outside coefficient is
+one, the exact identity is
+\begin{align}
+ |\alpha_i\beta_j|&=C_{\rm dom}+D_{ij},\nonumber\\
+ C_{\rm dom}&=2+\sum_{l=1}^k\left(
+ \sum_{s=l+1}^k(|s|+p+2)+|l|+p+3+3\right).
+ \label{eq:base}
+\end{align}
+The last three symbols are two brackets around $d_i+f_{lj}$ and a
+unit digit. Compute the inner prefix sums incrementally. For powers
+use $\w^{\alpha_i}$ on the left. Since $\beta_j$ is a limit,
+$(\w^{\alpha_i})^{\beta_j}=\w^{\alpha_i\beta_j}$, increasing the
+length by exactly three.
+\end{proof}
+
+\begin{ex}
+Let $M=4$, and take the shared coordinates in order $2,1$.
+Use $U=(3,1)$ and $V=(2,2)^{\mathsf T}$. The merged coefficients
+are $33$ and $31$. Here $|2|=6$, $|1|=5$ and $C_{\rm dom}=39$.
+The product length is $40$, and the corresponding power length is
+$43$. Subtracting the appropriate constant gives one successful
+comparison.
+\end{ex}
+
+\Needspace{6\baselineskip}
+\subsection{Two distinct forms of matrix hardness}
+
+\head{Aligned lists.}
+Consider the pattern of Theorem~\ref{thm:dom} with fixed ordered
+coordinate exponents, one term on each side at every coordinate,
+and two fixed finite alphabets of allowed coefficients. They need
+not have equal bit lengths. All strict-prefix contributions depend
+only on the left row and the fixed pattern. Each merge contributes
+a value from the constant table of $\ell(x+y)$.
+For each pair of alphabet symbols multiply the indicator matrix of
+the first symbol on the left by that of the second on the right.
+Multiply the resulting counts by the table value and sum. The cost
+for $k=n$ is $O_\epsilon(n^{9/4+\epsilon})$ by \eqref{eq:R}.
+For $k=\ceil{n^\rho}$ replace $9/4$ by $w(\rho)$, assuming an
+economical pattern such as the finite labels above.
+
+Conversely let $A,B$ be Boolean matrices. Put $U=A$, and put
+$V_{lj}=1$ when $B_{lj}=1$ and $2$ otherwise. With $M=4$ the test
+in Theorem~\ref{thm:dom} becomes $A_{il}B_{lj}$. The length table
+therefore encodes the \emph{integer} matrix of witness counts with
+fixed coefficient alphabets. Testing for positivity also gives the
+Boolean product.
+
+\begin{cor}[Formal version]\label{cor:formal}
+On the last two-symbol family, extend each corrected comparison
+function from $\{0,1\}^2$ to its multilinear polynomial over
+$\mathbb Q$, and sum these polynomials by coordinate. The exponent
+for evaluating the resulting table as formal polynomials by
+arithmetic circuits is exactly $w(\rho)$.
+\end{cor}
+\begin{proof}
+The polynomial for one comparison is $ab$, uniquely determined
+by its four values. Thus the corrected polynomials are the matrix
+product polynomials. Adding or subtracting the baseline costs only
+$O(n^2)$ operations. Use \eqref{eq:R}.
+\end{proof}
+This formal corollary specifies the precise lower bound available
+from the algebraic theorem. A program on digit strings can branch,
+compare or perform table lookups. The argument gives no matching
+$9/4$ lower bound for such programs.
+
+\head{Unaligned lists.}
+There is also a reverse reduction for the more general ordered pair
+problem from Lemma~\ref{lem:pairs}. This explains why aligned
+dominance alone does not describe the whole table problem.
+
+\begin{prop}[Equivalence up to logarithmic factors]\label{prop:pairreverse}
+For polynomial input sizes, unweighted ordered pair counts by color
+reduce to product lengths with logarithmic overhead in record size.
+For polynomially bounded integer weights the reduction needs only
+$O(\log^2(2+n))$ tables. The same holds for limit powers.
+\end{prop}
+\begin{proof}
+Sort all occurrences including repetitions, breaking ties with
+right before left for $\ge$. Give them distinct increasing finite
+labels in $[2^s,2^{s+1})$, choosing $2^s$ greater than the total
+number of records. All labels then have the same CNF length $c$.
+Let $d_i$ contain a term $(e,1)$ for each left label of color $i$.
+Let $\beta_j$ contain $(\w^g,1)$ for each right label of color $j$.
+Use decreasing order in both. With $\alpha_i=\w^{d_i}$, no merge
+occurs, and
+\[
+ |\alpha_i\beta_j|=|\beta_j|+(c+1)
+ \#\{(e,g):e\text{ has left color }i,\ g\text{ has right color }j,\ e>g\}.
+\]
+Every retained term accounts for $c+1$ extra symbols. Empty colors
+give zero counts and can be removed. The extra outer power works as
+before. Split signed weights into positive and negative parts, then
+by binary digit. For each pair of digit positions keep the records
+whose corresponding bits are set and multiply the resulting counts
+by the appropriate power of two. Summing with signs proves the claim.
+\end{proof}
+
+Together with Lemmas~\ref{lem:carry} and \ref{lem:normalize}, this
+gives reductions in both directions at the scale of Theorem~\ref{thm:table}.
+It identifies a comparison problem that would also benefit from a
+faster general ordinal length algorithm. It leaves open whether
+$\gth$ can be reduced.
+
+\Needspace{9\baselineskip}
+\section{Ordered ordinal matrix multiplication}\label{sec:ordered}
+
+A different application returns ordinals themselves. Fix $D\ge0$.
+For two $n\times n$ matrices with entries below $\w^{D+1}$ define
+\begin{equation}
+ C_{ij}=A_{i1}B_{1j}+A_{i2}B_{2j}+\cdots+A_{in}B_{nj}
+ \label{eq:ordered}
+\end{equation}
+in exactly this order. We assume $O(\log(2+n))$-bit coefficients.
+Each output has degree at most $2D$ when nonzero. The order in
+\eqref{eq:ordered} is part of the definition. For example
+$(\w+2)+(\w+5)=\w 2+5$, whereas reversing the order gives $\w 2+2$.
+An ordinary matrix circuit cannot simply be run with ordinal gates.
+Even $(1+1)\w=\w$ differs from $1\w+1\w=\w 2$.
+
+\Needspace{6\baselineskip}
+\subsection{Which coefficients survive?}
+
+For $X<\w^{D+1}$ let $X_t$ be its coefficient at degree $t$, zero
+if absent, and set $\dg0=-1$ as a local sentinel. Write $Z=XY$.
+When $X=0$ all its contributions vanish. Otherwise with $d=\dg X$,
+\eqref{eq:product} gives
+\begin{equation}
+ Z_t=\begin{cases}
+ Y_{t-d},& t>d,\\
+ X_dY_0,& t=d,\\
+ X_t\Ind{Y_0>0},&t<d.
+ \end{cases}
+ \label{eq:coeff}
+\end{equation}
+If $X,Y$ are nonzero, $\dg Z=\dg X+\dg Y$. For a list of
+products $Z^{(1)},\ldots,Z^{(n)}$ the coefficient of their ordinal
+sum is
+\begin{equation}
+ \left(\sum_{q=1}^n Z^{(q)}\right)_t
+ =\sum_{q=1}^n Z^{(q)}_t
+ \Ind{\text{no }l>q\text{ has }\dg Z^{(l)}>t}.
+ \label{eq:survive}
+\end{equation}
+This follows by induction on the number of summands. Appending a
+summand of degree $d'$ erases everything below $d'$, adds at $d'$,
+and preserves all higher terms. In \eqref{eq:survive} a summand
+of degree greater than $t$ can contribute its \emph{own} coefficient
+at $t$. This endpoint matters.
+
+\begin{thm}[Ordered matrix multiplication]\label{thm:ordered}
+All entries of \eqref{eq:ordered} can be computed and written on the
+word RAM in $O_{D,\epsilon}(n^{5/2+\epsilon})$ time for every fixed
+$\epsilon>0$. For $D=0$ the bound improves to
+$O_\epsilon(n^{9/4+\epsilon})$.
+\end{thm}
+\begin{proof}
+Partition the shared index into consecutive blocks of width at most
+$\ceil{\sqrt n}$ and process them from right to left. For one such
+block $S$, compute for every $t$ the ordinary, unerased totals
+\[
+ T_{ij,t}(S)=\sum_{q\in S}(A_{iq}B_{qj})_t .
+\]
+These are sums of $O_D(1)$ ordinary rectangular matrix products.
+More explicitly, apply the following transformations entrywise to the
+left columns and the right rows of the block, then multiply over the
+integers. Add the resulting matrix at the indicated degree.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textsf{Indices} & \textsf{Left value on $X$} &
+\textsf{Right value on $Y$} & \textsf{Degree}\\\midrule
+$0\le d\le D$ & $X_d\Ind{\dg X=d}$ & $Y_0$ & $d$\\
+$0\le d\le D$ & $X_d\Ind{\dg X>d}$ & $\Ind{Y_0>0}$ & $d$\\
+$0\le d\le D,\ 1\le f\le D$ & $\Ind{\dg X=d}$ & $Y_f$ & $d+f$\\
+\bottomrule
+\end{tabular}
+\end{center}
+This table is exactly \eqref{eq:coeff}. The greatest $t$ with
+$T_{ij,t}(S)>0$ is the greatest degree occurring in that block for
+this output, taking $-1$ if all totals vanish. Nonnegativity is
+important in recovering the maximum.
+
+Maintain an accumulator and a finished flag for each $(i,j,t)$.
+If unfinished and the block maximum is at most $t$, add the entire
+total. If it is greater, scan this block individually backwards,
+adding the current coefficient and stopping \emph{after} the first
+product of degree greater than $t$. Set the flag. Equation
+\eqref{eq:survive} says exactly that no earlier coefficient can then
+contribute. The extra scan happens at most once per triple.
+
+By $w(1/2)=2$ and Lemma~\ref{lem:lift}, each block costs
+$O_{D,\epsilon}(n^{2+\epsilon})$ for all the totals, plus
+$O_D(n^2)$ to process the flags. All individual rescans together
+take $O_D(n^{5/2})$. Coefficients remain of logarithmic bit length
+because each is bounded by a sum of $n$ polynomially bounded values.
+There are $O(\sqrt n)$ blocks. When $D=0$ only ordinary matrix
+multiplication is required.
+\end{proof}
+
+\head{Why the square root appears.}
+For a block width $n^\rho$, $0\le\rho\le1$, the two exponents of
+this strategy are $1-\rho+w(\rho)$ and $2+\rho$. On the first
+branch of \eqref{eq:R} the former is $3-\rho$. On the second
+branch it is $2+1/(4\rho)$. The minimum of their maximum occurs
+at $1/2$. This optimizes the given strategy. The optimal exponent for arbitrary algorithms remains open here.
+
+\Needspace{6\baselineskip}
+\subsection{Connection with maximum witnesses}
+
+For Boolean $U,V$ a maximum witness for $(i,j)$ is the last $q$
+with $U_{iq}V_{qj}=1$. The block method is related to the classical
+maximum-witness algorithms \cite{CKL}. Here the connection works
+in both directions at the level of the underlying order test.
+Encode $A_{iq}=\w+q$ if $U_{iq}=1$ and $0$ otherwise, with
+$B_{qj}=V_{qj}$ and $q$ numbered from one. If the witness count is
+$c>0$, the ordered answer is
+\[
+ C_{ij}=\w c+\max\{q:U_{iq}V_{qj}=1\}.
+\]
+No witness gives zero. Thus even $D=1$ computes both the witness
+count and the last witness. Conversely the cutoff in
+\eqref{eq:survive} is a maximum witness over a constant union of
+degree tests. One must still compute weighted sums after that cutoff.
+The proof above obtains the sums and cutoffs together.
+
+\Needspace{9\baselineskip}
+\section{Validation and other encodings}\label{sec:representations}
+
+All of the preceding applications charge for a particular kind of
+input and a particular kind of answer. We now examine three changes.
+A caller can require validation, allow substring sharing, or change
+the way finite coefficients are stored.
+
+\Needspace{6\baselineskip}
+\subsection{Removing the valid-input promise}\label{sec:validate}
+
+If CNFs arrive from an untrusted source, brackets and digits alone do
+not guarantee normal form. A certificate of validity must also check the
+strict order of the exponent lists at every depth. Repeating a recursive
+comparison at all levels can revisit the same text. On a word machine
+one can check all levels at once.
+
+\begin{thm}[Recognition and indexing]\label{thm:validate}
+For an input string of $N$ symbols over the alphabet of
+\eqref{eq:encode}, a deterministic word machine can recognize the CNF
+language in $O(N)$ time and $O(N)$ words of working storage. For valid
+input it can also return a rank for each subtree so that any two
+subtrees compare in constant time.
+\end{thm}
+\begin{proof}
+Parse with a stack. Check that a list is a sequence of child lists,
+each followed by a nonempty run of digits starting with one. Reject
+extraneous data, missing brackets and absent coefficients. Record child
+boundaries and the adjacent pairs of children at each node.
+
+Use the order-preserving digit transformation from
+Section~\ref{sec:table}. Its length is at most $3N$. The keys here
+include \emph{nested} occurrences, so copying every key into a trie
+could take quadratic space. Instead record each subtree's starting
+position and length in a single transformed string. The lexical
+order is defined on all parsed trees, including those that fail the
+decreasing-order test.
+
+Construct the suffix array of the auxiliary string and its adjacent
+longest-common-prefix array in linear time \cite{DC3,Kasai}.
+A suffix starts at a subtree precisely when its first symbol is
+\texttt{[}. All such suffixes form one interval of the suffix array.
+Within it the suffixes beginning with any one complete subtree word
+are consecutive. When scanning adjacent entries, assign the same rank
+if their common prefix reaches the end of the shorter subtree, and a
+new increasing rank otherwise. The prefix-free property shows that equality
+of ranks is exactly equality of subtree words. The remaining order is
+unaffected by any text after those words.
+
+Finally check that the ranks of consecutive children strictly decrease
+in each list. Necessity follows from lexicographic comparison of valid
+ordinals. For sufficiency, induction from the leaves proves that the
+already checked child lists are CNFs, whereupon their rank comparisons
+are genuine ordinal comparisons. The stack, string algorithms and final
+scan have the claimed total cost.
+\end{proof}
+
+Two inputs can be indexed together by separating them with an extra
+symbol. This gives $O(N+L)$ time for validated arithmetic on the word
+machine with a one-symbol output stream. With one symbol per input cell,
+the worst-case validation term is necessary. In a long binary coefficient,
+any uninspected interior digit could instead be an opening bracket,
+making the word malformed.
+
+\Needspace{6\baselineskip}
+\subsection{Sharing substrings of the result}
+
+A binary straight-line program (SLP) is an acyclic list of rules, each
+producing one symbol or concatenating two earlier strings. Its size here
+is its number of rules. Indices in a serialized grammar can require
+logarithmically many bits. Unlike ordinary subtree sharing, such a
+grammar can share a prefix of a list across different exponents.
+
+\begin{thm}[Compression by concatenation]\label{thm:slp}
+For inputs of total size $N$, a sum or product has a code with an
+$O(N)$-rule SLP. The same holds for a power with infinite limit base
+or with infinite base and $b=0$. The code of $(\w+1)^b$
+requires $\Theta(b)$ rules as $b\to\infty$.
+\end{thm}
+\begin{proof}
+For products, the strings to share are the bodies of $d+f_\nu$ in
+\eqref{eq:product}. Build all term-boundary prefixes of $d$ by appending
+one term at a time. The unaffected part of each $f_\nu$ can be represented
+literally, with total expense $O(n)$. An equality at a cut may change a
+long coefficient $x$ in $d$ to $x+y$ for many different $y$. For every
+coefficient of $d$ prepare its digit prefixes and their increments.
+This costs a constant number of rules per digit, since appending zero
+then incrementing appends one to the old prefix, and appending one then
+incrementing appends zero to its increment. Treat an initially empty
+prefix as having increment \texttt{1}. If $y$ is shorter than $x$,
+store the low $\ell(y)$ result digits literally, padded to that width.
+Select the remaining high prefix with or without its increment according
+to the carry. If $y$ is at least as long, write the sum literally.
+The extra cost is $O(1+\ell(y))$ per cut, hence linear overall. The
+terminal scaled copy has length $O(N)$. For sums a literal $O(N)$-rule
+construction follows from Theorem~\ref{thm:add}.
+
+For an infinite limit base store $P$ once by the product construction.
+The literal list $J_{b-1}$ has size $O(N)$ for $b>0$.
+Apply the same prefix construction to $J_{b-1}+e_i$ and concatenate
+a reference to the body of $P$ for every term. The case $b=0$ needs
+only $P$ and constant overhead.
+
+For the lower bound use the elementary substring count behind
+grammar-compression bounds such as \cite{KP}. A grammar of $s$ rules
+produces at most $s(l-1)$ distinct substrings of length $l\ge2$.
+In a derivation tree take the smallest node covering an occurrence.
+The occurrence crosses a child boundary, and the rule plus the split position
+determines it.
+
+Let $t=\floor{\log b}$ and use the consecutive $t$-bit integers
+$j,j-1$ with $2^{t-1}<j<2^t$ in \eqref{eq:ladder}. Between their
+digit strings lies the fixed separator \texttt{]1[[]} of length five.
+For every $1\le i<t$ take the last $i$ bits of $j$, the separator
+and the first $t-i$ bits of $j-1$. These length-$(t+5)$ strings determine
+$i$ by the position of the first bracket. To recover $j$, observe that
+the last $i$ bits give $j\bmod 2^i$, and the observed high part of $j-1$
+must be incremented exactly when those low bits are all zero. Thus
+there are $\Omega(tb)$ distinct substrings, forcing $\Omega(b)$ rules.
+For the reverse bound make all binary strings of lengths at most $t+1$
+by appending a bit. This takes $O(b)$ rules and a further $O(b)$
+concatenations assemble the output.
+\end{proof}
+
+For a pointer implementation, the monotone cut scan of
+Lemma~\ref{lem:cutseries} locates all required prefixes. The prefix
+and increment tables use linear structural work in addition to
+the integer operations. The lower bound applies to concatenation
+grammars. Algorithm 3, with its arithmetic loop, describes the family
+\eqref{eq:ladder} in $O(\log b)$ symbols.
+
+\Needspace{6\baselineskip}
+\subsection{What if coefficients are written in unary?}
+
+For comparison, modify \eqref{eq:encode} by writing $c$ copies of a
+single digit for each coefficient. Each exponent subtree is still
+written only once per term. Write $N$ for length in this new convention.
+\begin{prop}[Unary coefficients]
+The optimal total-budget orders become
+\[
+ \Theta(N),\qquad \Theta(N^2),\qquad
+ \Theta\left(\max_{\substack{x,b\ge1\\x+b\le N-8}} x^b\right)
+\]
+for addition, multiplication and exponentiation, respectively.
+The last maximum is over integers. Its logarithm is
+$N\log N-N\log\log N+O(N)$.
+\end{prop}
+
+\begin{proof}
+Addition still uses a single cut and can concatenate unary coefficients.
+The product formula gives $O(N^2)$, attained by multiplying two
+comparable finite numbers. For an infinite base the finite tail now
+satisfies $b\le N$. There are at most $N^2+1$ terms, and the common
+prefix, each $J_j$ and each coefficient have size $O(N^2)$, so the
+cost is polynomial, at most $O(N^4)$ with direct generation.
+For a finite base $x\ge2$ repeatedly copy the current unary value $x$
+times to form the next power. The work sums geometrically to $O(x^b)$
+for $b\ge1$, apart from the input scan and ordinal quotient. The worst
+case is attained by finite inputs since their budgets leave $N-8$
+unary digits. For the logarithm of that maximum maximize
+$(N-8-x)\ln x$ continuously. Its unique interior maximizer satisfies
+$x(1+\ln x)=N-8$, so $x=\Theta(N/\ln N)$.
+Taking an integer within one unit gives the same displayed logarithmic
+estimate.
+\end{proof}
+
+\head{Unary coefficients with an infinite base.}
+The polynomial upper bound in the proof can be sharpened to
+$\Theta(N^4/\log N)$ for this subclass. Distinct exponent codes still
+give $r=O(N/\log N)$, so at most $O(N^2/\log N)$ terms of size
+$O(N^2)$ are needed. To attain the bound, choose $k=\Theta(N/\log N)$
+distinct exponents of size $O(\log N)$ by starting at $1$ and iterating
+$x\mapsto\w^x c$ with $c\in\{1,2\}$ for $\ceil{\log k}$ steps.
+Select $k$ resulting strings and sort by ordinal value. Choose a tower
+$g$ of length $O(\log N)$ above all these exponents, as in
+Lemma~\ref{lem:exact}. Use $d=\w^g h$ as the leading exponent of the
+base, put the $k$ chosen exponents after it with unit coefficients,
+give the leading term coefficient one, and append $1$.
+Take $h$ and the finite power $b$ both of order $N$ with the constants
+small enough to fit. In each of the upper half of the blocks, the
+$k$ lower exponents retain the unary coefficient $hj=\Theta(N^2)$.
+The output itself gives the matching lower bound.
+
+\Needspace{6\baselineskip}
+\subsection{Atomic coefficients}
+If an integer instead costs one atom whatever its value, the number of
+atoms in the input no longer bounds the length of a power at all.
+The family $(\w+1)^b$ has constant input structure and $b+1$ output
+terms. The maximum structural product length is quadratic in this
+atomic convention, since the $k$ exponents $1,\ldots,k$ now cost
+$O(k)$ and an arbitrarily long fixed left prefix can be retained in
+each shifted exponent.
+
+\Needspace{9\baselineskip}
+\section{Reproducibility and open questions}\label{sec:code}
+
+\Needspace{6\baselineskip}
+\subsection{One example through three interfaces}
+
+The accompanying Python code represents a CNF by a tuple of pairs
+in decreasing exponent order. The empty tuple is zero. For valid
+CNFs, lexicographic tuple order agrees with ordinal order by induction.
+The following session reproduces Examples~\ref{ex:block}
+and \ref{ex:108}. The first assertion checks the full expansion.
+The next three ask for its length, a term and a digit.
+\begin{lstlisting}
+from cnf import ONE, OMEGA, nat, mono, add, power, encode
+from cnf import PowerQuery, power_term_at, multiply_via_length
+
+a = mono(nat(3), 2) + mono(ONE, 5) + nat(4)
+b = add(OMEGA, nat(3))
+assert len(encode(power(a, b))) == 108
+q = PowerQuery(a, b)
+assert q.length == 108
+assert power_term_at(a, b, 2) == (add(OMEGA, nat(6)), 8)
+assert q.at(47) == '0'
+
+def oracle(h, m):
+    return PowerQuery(mono(nat(h)) + ONE, nat(1 << m)).length
+
+assert multiply_via_length(37, 53, oracle) == 1961
+\end{lstlisting}
+Here tuple concatenation constructs $a$ since the three exponents
+already decrease. General ordinal sums use \texttt{add}. The last
+assertion runs the integer reduction of Theorem~\ref{thm:recip} with
+the general length routine as its oracle.
+
+\head{Choosing a routine.}
+The module \texttt{cnf.py} contains the codec, ordinal operations and
+queries. Calling \texttt{power} stores every term. The iterator
+\texttt{power\_terms} emits them in decreasing order. For a length
+use \texttt{power\_size}, which dispatches to the logarithm method
+for finite bases and the block formulas for infinite ones.
+For repeated symbol queries on the same infinite-base power,
+\texttt{PowerQuery} retains the crossing data.
+
+The suffix sorter uses doubling for readability. Finite coefficient
+widths use correctly rounded decimal logarithms \cite{decimal}
+enclosed by adjacent representable numbers, followed by exact integer
+comparisons. The reductions in \texttt{batches.py} use a schoolbook
+matrix kernel. The programs check the mathematical formulas. Their
+running times reflect Python's tuple, recursion and big integer
+implementations. In particular the reference parser performs ordinary
+recursive comparisons, and automatic sharing of in-memory objects
+does not change the length of a serialized answer.
+
+\Needspace{6\baselineskip}
+\subsection{Reproducible checks}
+
+Run \texttt{python3 check.py} with assertions enabled. The checks below use fixed seeds and only the Python standard
+library. They passed on the distributed files.
+\begin{itemize}
+ \item Independently enumerate all codes through length $15$. Compare
+ the grouped product maximization with direct maximization for every
+ $79\le N\le4096$, and construct six maximizing pairs.
+ Compare the two candidate power lengths for $32\le N\le255$.
+ The separate command \texttt{python3 counts.py} prints the extremal
+ table and the two rational sign certificates for $\rho$.
+ \item On 5,000 triples compare the algorithms against unit insertion,
+ multiplication by individual summands and exponentiation by successive
+ factors. Check the codec, associativity of both addition and
+ multiplication, left distributivity and $x^{y+z}=x^y x^z$.
+ A further 300 tests use large coefficients inside the leading
+ exponents.
+ \item For $1\le h\le256$, all offsets $0,\ldots,h$ and $1\le j\le80$,
+ compare cumulative lengths with direct sums and invert both endpoints
+ of every block. Another 500 random sets test nontrivial reciprocal
+ windows and large boundary indices.
+ \item Check the reciprocal reduction on all ordered pairs of
+ integers from zero through 63 and on larger random inputs. Test
+ the dyadic comparisons of Lemma~\ref{lem:normalize} against
+ direct products, including ties.
+ \item For 800 small powers, compare every one of the 907,886 symbols
+ and the exact lengths with expanded CNFs. Check both out-of-range
+ boundaries. For 150 larger powers check lengths and sampled positions
+ by direct threshold counting and explicit individual terms. For $(\w+1)^{2^{10000}-1}$ the reference
+ length is $1+10004\cdot2^{10000}$.
+ \item Compare integer logarithm enclosures with explicit powers,
+ including integers one unit from large powers of two. The test
+ for $3^{2^{10000}-1}$ checks the digit length of the resulting
+ length, without computing the coefficient.
+ \item In 120 seeded batches compare the product and power length
+ tables with individual calculations, and check both reverse
+ reductions. In 180 random matrix tests with $0\le D\le4$ compare
+ the ordered product with a direct left-to-right ordinal sum.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+\subsection{Remaining questions}
+
+For full expansion, output size settles the three total-budget
+bounds. For length queries, it is possible to recover a product from
+one short answer. For tables, the main issue is the cost of comparing
+many keys at once. These differences suggest separate questions.
+
+\begin{enumerate}
+ \item Can the crossing counts on tapes be found in
+ $N\log^{1/2+o(1)}N$ time? Theorem~\ref{thm:recip} would make this
+ conditionally optimal in logarithmic exponent for length. The sorting of suffix ranks is currently
+ more expensive than the divisions. The windows come from a single
+ rational number, so a sorting lower bound for arbitrary strings
+ would require a further reduction.
+ \item Can a product with one very short factor exploit the reuse
+ of that factor across many chunks? At $m\asymp\log n$,
+ \eqref{eq:unbalanced} leaves a possible factor of
+ $(\log\log n)^{1/2+o(1)}$ over the cost of writing the answer.
+ \item Is there a faster method for ordered pairs by color than
+ splitting one sorted list into blocks? Proposition~\ref{prop:pairreverse}
+ would transfer a strong lower bound in either direction up to
+ logarithmic factors.
+ \item Can the ordered matrix algorithm be improved even at degree
+ one? The witness construction suggests testing ideas first on
+ last-witness queries with a weighted suffix sum.
+ \item Is there an efficient method to return a prescribed interior
+ digit of $x^b$ for a finite $x$ and exponentially large $b$?
+ A bound for the distance to an integral logarithm addresses the
+ leading length and leaves this question open here.
+ \item How efficiently can a sequence of operations be performed
+ on compressed CNFs? Theorem~\ref{thm:slp} bounds the grammar size
+ for one explicit input pair. To iterate the algorithm one would
+ also need comparison and normalization on the resulting grammars.
+\end{enumerate}
+
+\clearpage
+\phantomsection\label{refslink}\pdfbookmark[0]{References}{refs}
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{MV03}
+P.~Manolios and D.~Vroon.
+\href{https://www.ccs.neu.edu/home/pete/pub/cade-algorithms-ordinal-arithmetic.pdf}{Algorithms for ordinal arithmetic}.
+In \emph{Automated Deduction, CADE-19}, LNCS 2741, 243--257, Springer, 2003.
+
+\bibitem{MV}
+P.~Manolios and D.~Vroon.
+\href{https://doi.org/10.1007/s10817-005-9023-9}{Ordinal arithmetic: algorithms and mechanization}.
+\emph{Journal of Automated Reasoning} 34 (2005), 387--423.
+
+\bibitem{HvH}
+D.~Harvey and J.~van der Hoeven.
+\href{https://doi.org/10.4007/annals.2021.193.2.4}{Integer multiplication in time $O(n\log n)$}.
+\emph{Annals of Mathematics} 193 (2021), 563--617.
+
+\bibitem{tapes}
+OpenAI.
+\gh{preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/build/intro.tex}{The logarithmic exponent of integer multiplication on tapes}.
+Preprint, 24 November 2026, opening theorems and division discussion.
+See also the
+\gh{lean/OAI/Computability/NearSquareRoot/Main.lean}{uniform construction}
+and the
+\gh{lean/OAI/Computability/MultitapeWeakETH/Main.lean}{conditional lower bound}.
+
+\bibitem{ProveIt}
+V.~Reshetnikov, \provelink{}{ProveIt theorem catalog},
+families \gh{lean/docs/107.md}{107}, \gh{lean/docs/109.md}{109} and \gh{lean/docs/379.md}{379}, snapshot \texttt{734ca6d57353}.
+The linked catalog is an index. The paper and declaration links below
+pin the separate \texttt{openai/math} snapshot \texttt{0a7d702ba75d}.
+Source review, 12 December 2026.
+
+\bibitem{formal}
+OpenAI. \gh{lean/docs/379.md}{Scope of the formal results}, with
+\gh{lean/ComparatorChallenges/MatrixExponent.lean}{matrix exponent statements}
+and \gh{lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{exact exponent development}.
+See also the \gh{lean/ComparatorChallenges/NearSquareRootMultiplication.lean}{multiplication interface}
+and \gh{lean/ComparatorChallenges/MultitapeWeakETH.lean}{Weak ETH interface}.
+Repository snapshot as in reference~\cite{ProveIt}.
+
+\bibitem{BZ}
+R.~P.~Brent and P.~Zimmermann.
+\href{https://members.loria.fr/PZimmermann/mca/pub226.html}{\emph{Modern Computer Arithmetic}}.
+Cambridge University Press, 2010, Chapters 1 and 4.
+
+\bibitem{Weiermann}
+A.~Weiermann.
+\href{https://doi.org/10.1017/S0022481200008896}{An application of graphical enumeration to PA}.
+\emph{Journal of Symbolic Logic} 68 (2003), 5--16.
+
+\bibitem{FS}
+P.~Flajolet and R.~Sedgewick.
+\href{https://algo.inria.fr/flajolet/Publications/book.pdf}{\emph{Analytic Combinatorics}}.
+Cambridge University Press, 2009. Chapters IV and VI.
+
+\bibitem{FO}
+P.~Flajolet and A.~Odlyzko.
+\href{https://doi.org/10.1137/0403019}{Singularity analysis of generating functions}.
+\emph{SIAM Journal on Discrete Mathematics} 3 (1990), 216--240.
+
+\bibitem{Mat}
+E.~M.~Matveev.
+\href{https://doi.org/10.1070/IM2000v064n06ABEH000314}{An explicit lower bound for a homogeneous rational linear form in logarithms of algebraic numbers. II}.
+\emph{Izvestiya Mathematics} 64 (2000), 1217--1269.
+
+\bibitem{real}
+M.~Ddamulira.
+\href{https://doi.org/10.1007/s40590-019-00263-1}{On a problem of Pillai with Fibonacci numbers and powers of 3}.
+\emph{Bolet\'in de la Sociedad Matem\'atica Mexicana} 26 (2020),
+263--277, Theorem 2.
+
+\bibitem{Brent}
+R.~P.~Brent.
+\href{https://maths-people.anu.edu.au/~brent/pub/pub034.html}{Fast multiple-precision evaluation of elementary functions}.
+\emph{Journal of the ACM} 23 (1976), 242--251.
+
+\bibitem{DC3}
+J.~K\"arkk\"ainen, P.~Sanders and S.~Burkhardt.
+\href{https://doi.org/10.1145/1217856.1217858}{Linear work suffix array construction}.
+\emph{Journal of the ACM} 53 (2006), 918--936.
+
+\bibitem{uz}
+P.~Uzna\'nski.
+\href{https://arxiv.org/abs/2610.10494}{Rectangular matrix multiplication from polynomial products}.
+Preprint, arXiv:2610.10494, 2026.
+
+\bibitem{square}
+OpenAI.
+\gh{preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/intro.tex}{The matrix multiplication exponent is nine fourths}.
+Preprint, 24 November 2026, introduction and rectangular corollary.
+
+\bibitem{GS}
+O.~Gold and M.~Sharir.
+\href{https://arxiv.org/abs/1605.08107}{Dominance product and high-dimensional closest pair under $L_\infty$}.
+ISAAC 2017, also arXiv:1605.08107.
+
+\bibitem{CKL}
+A.~Czumaj, M.~Kowaluk and A.~Lingas.
+\href{https://www.dcs.warwick.ac.uk/~czumaj/PUBLICATIONS/DRAFTS/LCA-Max-witness.pdf}{Faster algorithms for finding lowest common ancestors in directed acyclic graphs}.
+Author manuscript, Theorem 16 and the maximum-witness construction.
+
+\bibitem{Kasai}
+T.~Kasai, G.~Lee, H.~Arimura, S.~Arikawa and K.~Park.
+\href{https://users.ime.usp.br/~cris/aulas/19_1_6957/KasaiLAAP2001-LCP.pdf}{Linear-time longest-common-prefix computation in suffix arrays and its applications}.
+In \emph{CPM 2001}, LNCS 2089, 181--192, Springer, 2001.
+
+\bibitem{KP}
+D.~Kempa and N.~Prezza.
+\href{https://arxiv.org/abs/1710.10964}{At the roots of dictionary compression: string attractors}.
+In \emph{Proceedings of the 50th Annual ACM SIGACT Symposium on Theory
+of Computing}, 2018. Also available as arXiv:1710.10964.
+
+\bibitem{decimal}
+Python Software Foundation.
+\href{https://docs.python.org/3/library/decimal.html\#decimal.Decimal.ln}{Decimal fixed-point and floating-point arithmetic}.
+Python 3 documentation, methods \texttt{ln}, \texttt{next\_minus},
+\texttt{next\_plus} and \texttt{as\_integer\_ratio}.
+\end{thebibliography}
+\end{document}

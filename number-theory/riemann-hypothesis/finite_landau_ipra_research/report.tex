@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.91in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor,hyperref,listings,seqsplit}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\QG}{\mathbb Q(i)}
+\newcommand{\PRA}{\mathsf{iPRA}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\ip}{\ensuremath{\vdash_{\mathrm{PRAAx}}}}
+\newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\modulus}{18480}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\src}[1]{\code{#1.lean}}
+\newcommand{\commit}{161683ec208cf08df64e35d3e159e0d74dd7407f}
+\setlength{\emergencystretch}{3em}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\allowdisplaybreaks[2]
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!20}}
+\title{\textbf{A noncircular finite Landau continuation}\\[3pt]\large Real-foot normalization, precision-independent truncation, and a conditional strip-grid producer in iPRA}
+\author{Research and implementation report}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We develop a conditional repair of the vertical finite continuation in the RH repository, using only finite rational arithmetic. Three changes are essential. First, the \emph{completed} real-segment margin gives a modulus bound on the untwisted root sum through the logarithmic derivatives of the scheduled tables, independent of the number of roots and of the future vertical margin. Normalization by the positive real anchor at the foot then yields a uniform bound for the actual normalized window. Second, the available inner-disk agreement suffices to truncate the foot window at a fixed argument floor: apply the existing tail estimate to a rescaled quadrature and make the vertical turn smaller. A positive-coefficient degree-down estimate eliminates a hidden upper bound on the real precision. Third, a two-mesh construction separates the external margin induction from the internal chart transport. A quadratic exponential cutoff and a backward clock of slope $512$ can then be paid by a primitive recursive, explicit over-allocation. The resulting construction is conditional on uniform real-foot data, twisted and barrier estimates, and finite source identities; it does not prove RH in iPRA. We give finite proofs, an object-derivation candidate file, an executable arithmetic audit, and the exact final grid interface. We recommend the truncated vertical route first, not a wholesale phased rewrite of the real engine.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Scope, source snapshot, and proof status}
+The analysis is pinned to the repository \href{https://github.com/VladimirReshetnikov/RH/tree/161683ec208cf08df64e35d3e159e0d74dd7407f}{\texttt{VladimirReshetnikov/RH}}, commit \code{161683ec208cf08df64e35d3e159e0d74dd7407f}. We inspected the relevant completion modules, the claim ledger \code{pra/Derivations/GRH-CLAIMS.md}, and the reference Landau argument. The status assertions about existing proofs below are those of the source and ledger, not a fresh build. The Lean 4.35 reference in \code{grh/Lean/grh/src/} is a mathematical blueprint only. The intended implementation target is the separate Lean 4.32 project \code{pra/Derivations/Lean/IPRADerivations/}. No toolchain migration, shared build, or repository mutation was performed.
+
+We distinguish three kinds of claims throughout:
+\begin{itemize}
+\item \textbf{Existing object derivations:} named theorems in the pinned source, which return judgments $\Gamma\ip\varphi$, often with explicit derivational hypotheses.
+\item \textbf{Finite mathematical lemmas:} proofs here over finite lists and Gaussian rationals, with explicit natural-number bounds. These are suitable for translation into quantifier-free induction and bounded schemas, not assertions of a completed Lean proof object.
+\item \textbf{Implementation candidates:} the accompanying \code{LandauOffAxisResearch.lean} expresses three useful algebraic compositions as object-judgment theorems. No Lean executable or repository checkout was available in this execution environment; the new file was not elaborated. Its syntax, imports and tactic calls require validation on the pinned PRA project. It contains no intended new axioms or admitted proofs.
+\end{itemize}
+In particular, we do not assert that the three analytic inputs in the task are derivable in iPRA or that the ordinary Lean code has been independently verified as an unconditional theorem. The target remains the closed judgment \code{[] $\vdash$[PRAAx] RiemannIPRA.RH}. The conclusion here is an implication with a smaller and more explicit list of obligations.
+
+\subsection{Notation}
+Write $q_0=\modulus$, $c_q=\operatorname{count}(q_0)$, $M=\operatorname{charCap}(q_0,J)$, and $N_q=c_q+1$. The product of the $N_q$ scheduled character tables is $P_{k,k'}$; $k$ and $k'$ are the nonprincipal and principal split stages. The notation $P_r$ below means the \emph{real continuation precision}, not the table. The principal stage is $k'=\operatorname{reportSplitStage}(q_0,J,L)$, with $L$ the length parameter of the final consumer. Distinguish $L$ from the head cutoff $L_h$ of a node-source configuration.
+
+The chart coordinate of a complex number $s$ is $z=r_0+s$; it is translated, not a different complex variable for modulus purposes. The pole model is denoted $G$, the positive and negative head halves $H_+,H_-$, the anchor factor $\lambda$, and the positive window $F$. At a centre, write $\Sigma_u,\Sigma_t$ for the untwisted and twisted sums. We use $C$ for the regular part and $k_f$ for the factor (not the split stage). Put
+\begin{equation}\label{eq:model}
+ G\approx C-k_f(\Sigma_u-\Sigma_t),\qquad
+ F\approx\lambda(G-H_++H_-).
+\end{equation}
+These are the forms in \src{VerticalBoundAbstract} and \src{VerticalCentreBound}. A degree-$d$ exponential is $\E_d(z)=\sum_{j=0}^d z^j/j!$; in source conventions using order rather than degree this is $E_{d+1}$. All inequalities with rational constants are shorthand for cleared-denominator bounds, such as \code{bounded}, \code{lower}, \code{distanceBounded}; denominators are positive.
+
+\section{What actually goes wrong in the existing vertical route}
+The reference \src{Landau} uses an ordinary meromorphic identity theorem on a half-plane, then domination of the transform by its real value. The finite construction cannot use this identity theorem as an object-level inference. Its analogue is \code{WideTransformChain.pair\_chain}, with two families of polynomial charts, caps and overlaps. The arithmetic transport is established conditionally; the chart suppliers are the difficult part.
+
+The ledger entry \code{GRH/Completion/VerticalMassCentre} gives the quadratic cutoff
+\[
+ K=16(2R^2+2R+p_v+40),\qquad d=\lfloor P_r/5\rfloor-1.
+\]
+The condition $K\le d$ forces $P_r\ge160R^2+160R+80p_v+3205$. The original window's largest real argument grows at least linearly with the demand. With the turn $v$ and $R\ge |v|\max b_i$, one needs a turn of order $P_r^{-1/2}$ or smaller, and thus a number of stages growing with $\sqrt{P_r}$ for a fixed nonzero height. A clock growing by about $512$ per stage forces an exponential in that stage count into $P_r$. In particular, increasing the real precision arbitrarily with this geometry cannot resolve the constraints. Reducing the addition cutoff to linear growth would help the first relation but would still leave a proof obligation concerning the full window and the relevant constants.
+
+There are two further problems worth isolating.
+\begin{enumerate}
+\item The estimate in \src{FootJoinHalfStart} uses
+\[
+ (d\mathbin{\dot-}K)(1+A_q)2^{p+3}\le 2^{K+1}.
+\]
+Even with the argument bound fixed, this is an \emph{upper} bound on $d$ if $K,p,A_q$ are fixed. A similar guard is used for the head halves in \src{FootJoinModel}. Thus dropping the far nodes is not by itself sufficient for the requested lower-only ordering.
+\item \code{FinitePolePilotTail.tail\_distance} reads a cap at displacement $1$, whereas the actual real continuation concludes agreement on $|\zeta|\le1/8$. Applying that tail theorem directly to the last real window would assume a stronger cap than the continuation supplies. \src{WideTransformCap} can prove a wider cap with additional moment and germ-cap hypotheses, but one cannot silently insert these at the foot.
+\end{enumerate}
+Finally, the cap needed for the margin induction is not the cap needed for chart transport. The former must be fixed before the external mesh is chosen; the latter may depend on the external floor, on the internal chart separation, and on the actual stage $L$. Keeping these constants separate is the main architectural change.
+
+\section{Recovering a real two-sided bound without counting roots}\label{sec:foot}
+\subsection{The real margin is an input, not a consequence of the new argument}
+Suppose the conditional real-segment proof has been supplied, uniformly over the needed split stages. In the notation of \src{RealSegmentCut} and \src{SegmentContinuationJoin}, it gives
+\begin{equation}\label{eq:realmargin}
+ |P_{k,k'}(s)|\ge a/D_r,\qquad D_r=D_0\,2\,4^{G_r+1},\quad a\ge1.
+\end{equation}
+Here $G_r$ is the real one-sided root-sum constant fixed before the real mesh. This is obtained by the real induction, not by assuming a two-sided bound on its own root sum. Its proof still needs, among other things, the real agreement and the real-stage conditions described in the ledger. Once the induction has concluded, however, the margin is available in the entire segment. Neither the denominator of its mesh nor the number of roots enters $D_r$.
+
+Choose the right end of the real segment $s_*=1-1/(N+1)$, with $N$ meeting the start-margin hypotheses and $N+1\ge W_{\rm strip}$, where $W_{\rm strip}=\operatorname{stripWidth}(1,J,J+8)$. Choose $N\ge1$. This covers the right endpoint needed by \src{StripGridFinal}, without attempting to bound the explicit factor on a strip approaching $s=1$ with a mesh-dependent gap. The left end is $1/2$. All constants used here may depend on $N,J$, and the outer cutoff, not on the eventual principal length $L$. A common external mesh can be chosen later as a multiple of $2(N+1)$, or the real margin transferred to its feet with a factor-two loss using \code{RealSegmentApart.between\_margin}. We allow this factor in $D_r$ if transfer is used.
+
+\begin{lemma}[Modulus from a product margin]\label{lem:root}
+Let the tables $P_j$ have modulus cap $M$ on a disk of radius $1/D_c$ about a canonical point $s$. Suppose $|\prod P_j(s)|\ge a/D_r$, $a\ge1$, and the split approximation of each logarithmic derivative by its root sum has error at most $E_e/E_k$. If $N_qE_e\le E_k$, then
+\begin{equation}\label{eq:realroot}
+ |\Sigma_u(s)|\le U_r:=D_c M^{N_q}D_r+1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The derivative of the product has the cap $D_c M^{N_q}$ by the finite coefficient/Cauchy estimate on the translated polynomial. Since $|P|\ge1/D_r$, division gives $|P'/P|\le D_cM^{N_q}D_r$. Each factor is nonzero, because the product has positive modulus; the sum of factor logarithmic derivatives is $P'/P$. Add the $N_q$ root-sum errors using the triangle inequality and concatenate the root lists. The total error is at most $1$. This proof uses no bound for the number of roots in a list and no sign of a real logarithmic derivative.
+\end{proof}
+
+There is an alternative with more immediate per-factor data: let $B_r=D_rM^{c_q}$, use $|P_j|\ge1/B_r$ and $|P_j'|\le D_cM$, and sum the resulting $N_qD_cMB_r$; this loses only a factor $N_q$ relative to the first term of \eqref{eq:realroot}. Both versions are adequate. In either case one may take $D_c=16$ on the fine-position disk; the real-specific version uses $8$.
+
+\textbf{Object-level assembly.} \src{MarginFamilyFactor} derives the factor floors and \code{family\_log\_of\_margin}; \src{MarginStepTaylor} gives \code{table\_slope}; \src{RealSegmentClose} gives \code{character\_close\_schema}, under $B_r\ge D_rM^{c_q}$, $E_k\ge2B_r$, $E_k\ge N_q E_e$, $E_e=2B_r+2D_cMB_r^2$, and $E_k\le2^{k+1},2^{k'+1}$; \src{MarginFamilyStep} gives \code{family\_log\_against\_roots}; \src{RealSegmentRoots} identifies the concatenated list. The successful split tags are supplied by the existing nonprincipal and report-stage results, subject to their stated guards. \code{ScheduleGuardsUnit.cancel\_lower} and the rational norm inequalities give the new last algebraic step. The companion candidate \code{root\_modulus\_of\_log\_margin} isolates it from the table-specific plumbing; that plumbing still has to be assembled and elaborated. The proof is uniform in the object terms, not a collection of certificates for concrete integers.
+
+\subsection{Forward rather than inverse window estimate}
+The real sign argument alone cannot bound $F$: in \eqref{eq:model} take $\lambda=k_f=1$, $C=H_+=H_-=\Sigma_t=0$, and $\Sigma_u=-B$ with $B>0$. Then $F=B\ge0$ and the one-sided upper bound on $\Sigma_u$ holds for arbitrarily large $B$. Thus it is essential to use the \emph{completed} real margin.
+
+\begin{lemma}[Normalized real-foot cap]\label{lem:normal}
+Suppose at a real foot $s$ that $\lambda_f>0$, $F(0)\ge0$, and
+\begin{align*}
+ |F(0)-\lambda_f(G-H_++H_-)|&\le E_1, & E_1/\lambda_f&\le1,\\
+ |G-(C-k_f(\Sigma_u-\Sigma_t))|&\le E_2, & E_2&\le1.
+\end{align*}
+Suppose $|C|\le C_r$, $|k_f|\le K_r$, $|\Sigma_t|\le T_r$, $|H_\pm|\le H_r^\pm$, and \eqref{eq:realroot}. Then the normalized positive window $\widehat F=F/\lambda_f$ has
+\begin{equation}\label{eq:B0}
+ 0\le\widehat F(0)\le B_0:=2+C_r+K_r(U_r+T_r)+H_r^++H_r^-.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Divide the first agreement by $\lambda_f$, then use the second one and the triangle inequality. The two error contributions are bounded by $1$ each.
+\end{proof}
+
+If a fixed absolute bound $\lambda_f\le\Lambda_r$ is already available, then $F(0)\le\Lambda_r B_0$ is a uniform absolute bound as well. We do not require this. Instead set each positive foot weight to $\widehat w_i=w_i/\lambda_f$ and divide the real foot model by $\lambda_f$; its anchor scalar becomes exactly $1$. The head halves are unchanged inside the factor $G-H_++H_-$. The chart family subsequently constructed is the normalized family. This is not an approximation to the quotient and uses no phase or logarithm for normalization. All the weights remain nonnegative. The error is paid against a positive lower bound for $\lambda_f$ (or a direct relative error certificate).
+
+The actual bound needed before the vertical mesh is $B_0$, not a bound for every polynomial coefficient. It can depend on $G_r$ but not on the future vertical margin. A fixed positive lower bound for $\lambda_f$ as $P_r$ varies will still be useful to pay the starting precision. \src{AnchorScalarLower} gives one if its initial lower bound and rate/length guards are uniform; they are not automatically established. A precise relative-error guarantee is an acceptable alternative.
+
+\textbf{Source obligations.} The upper bounds for $H_r^+$ and $H_r^-$ must be uniform \emph{masses}, i.e. sums of nonnegative weights. At their real centres the head evaluations are exactly these masses. \src{HeadCapRows} gives a per-node negative-half bound $C_m K/b$, hence mass $L_h C_mK$, conditional on the head kernel guard, external cutoff, etc. A positive-half counterpart and uniform upper envelopes for $L_h,C_m,K$ are required. The real bound in \src{SegmentContinuationJoin} itself still needs the uniform negative-half estimate. One must not declare these solved merely because they have names. \src{ExplicitPartCentre} and \src{ExplicitPartRegular} supply regular and upper-factor bounds under separate lower distances from $0,1,\beta$ and fixed bounds for $K,\kappa,f$. The real twisted-root bound is also an input. If those data depend on $L$ or on the future mesh, the proposed uniform $B_0$ has not yet been obtained.
+
+\section{An off-axis root bound fixed before the external mesh}\label{sec:G}
+Assume the normalized foot data of Lemma~\ref{lem:normal}. Vertical arguments $a_i=v b_i$ are purely imaginary, where the real arguments $b_i\ge0$ and $v$ is purely imaginary. Write $K_v=\operatorname{anchorDegree}(R,p_v)$ and $\epsilon=2^{-p_v}$. For a retained prefix of the window, define its degree-$K_v$ chart at stage $t$ by
+\begin{equation}\label{eq:vertical}
+ V_t(\zeta)=\sum_{i<m}\widehat w_i\,\E_{K_v}(a_i/2)^t\,\E_{K_v}(a_i\zeta).
+\end{equation}
+Use the same vertical propagation for the two head halves, with their own turned arguments, and for the normalized anchor, with turned rate $\kappa_v$ and starting scalar $1$. The existing theorem \code{VerticalDominationPower.step\_power\_three} gives $|\E_{K_v}(a_i/2)^t|\le3$ whenever $t\le2^{p_v}$ and the prescribed radius guard holds. Consequently \code{VerticalDominationCentre.centre\_domination\_three} yields
+\begin{equation}\label{eq:centreB}
+ |V_t(0)|\le3B_0,\qquad |H_{\pm,t}(0)|\le3H_r^\pm.
+\end{equation}
+The positive prefix mass is at most the full mass; this needs a finite sum monotonicity proof in the tree. These caps are independent of the number of stages (provided the power guard is paid).
+
+\begin{lemma}[Lower bound for an imaginary anchor]\label{lem:anchor}
+If $p_v\ge1$, $\kappa_v$ is purely imaginary, $|\kappa_v|\le R$, and $K_v=\operatorname{anchorDegree}(R,p_v)$, then for $2t\le2^{p_v}$,
+\[
+ \left|\E_{K_v}(\kappa_v/2)^t\right|\ge\tfrac12.
+\]
+\end{lemma}
+\begin{proof}
+The finite exponential addition estimate at $\kappa_v/2$ and $-\kappa_v/2$ gives $|\E_{K_v}(\kappa_v/2)\E_{K_v}(-\kappa_v/2)-1|\le\epsilon$. Conjugation commutes with the finite rational sum, so the product is the squared modulus of the first factor. Thus $|\E_{K_v}(\kappa_v/2)|^2\ge1-\epsilon\ge(1-\epsilon)^2$. Taking the nonnegative comparison (or squaring the rational lower-bound predicate) gives the lower bound $1-\epsilon$. Finite Bernoulli induction gives $(1-\epsilon)^t\ge1-t\epsilon\ge1/2$. No convergence is used.
+\end{proof}
+The addition law is in \src{VerticalWindowExponential} via \code{actual\_scalar\_product\_dyadic}. The conjugation identity, conversion to a lower norm predicate, and Bernoulli lower bound are new object-level obligations; upper power bounds alone do not prove this lemma. This avoids the crude exponentially vanishing lower bound for a vertical anchor.
+
+Assume independent constants $C_v,T_v^{\rm tw},K_v^{\rm inv}$ such that the off-axis regular part and twisted sum are bounded by $C_v,T_v^{\rm tw}$ respectively and $1/|k_f|\le K_v^{\rm inv}$. These are required over the target strip at both signs of the ordinate. Explicit part bounds must use separate fixed distances, not the untwisted root separation inferred from the future margin. In particular $s$ is in $[1/2,s_*]+i[-U,U]$ for $U=J+2$, so $|s|\ge1/2$, $|1-s|\ge1/(N+1)$. If $k_f=1/[f s(1-s)]$ as in the explicit-part factor (the sign convention is irrelevant to modulus), then $K_v^{\rm inv}=f_{\max}(U+2)^2$ is a valid coarse upper bound, using the triangle inequality and the fixed range. This is an off-axis lower modulus proof, not an invocation of the real sign lemma. The distance to the barrier and the twisted roots still needs its own certificate; it cannot follow from the product margin for the untwisted family.
+
+\begin{proposition}[External uniform constant]\label{prop:G}
+If at the final centre the normalized window agrees with the normalized headed model to error $E_{1v}\le1/2$, the polar centre error is $E_{2v}\le1$, and the hypotheses of Lemma~\ref{lem:anchor} and \eqref{eq:centreB} hold, then
+\begin{equation}\label{eq:Gv}
+ |\Sigma_u(s)|\le G_*:=T_v^{\rm tw}+K_v^{\rm inv}\bigl(2+6B_0+3H_r^++3H_r^-+C_v\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Apply \code{VerticalBoundAbstract.window\_two\_sided}, or its chart specialization \code{VerticalCentreBound.centre\_two\_sided}. The inverse anchor factor is at most $2$, so $(|V_t(0)|+E_{1v})/|\lambda_t|\le6B_0+1$. Add the polar error, the two head caps, the regular cap, and the twisted root-sum bound in the order of that theorem.
+\end{proof}
+Fix $G=1+\ceil{\max(G_*,U_r)}$ before the external mesh, or any larger natural envelope computed from the outer data. This fixes the future margin; the chart degrees, individual pole-weight cap $M_w$, common separation $e/F$, and chart caps do \emph{not} enter \eqref{eq:Gv}. They may depend on $L$, on the external margin, or on the individual endpoint, as long as their size is paid at a later step and the centre quantities in \eqref{eq:Gv} remain uniform. In particular a growing count of roots cannot be smuggled back into $G$ by estimating $\Sigma_t$ via its list length without a uniform bound. The assumption of a suitable twisted bound remains explicit.
+
+\section{Truncating the real window using only the available disk}\label{sec:truncate}
+Let the full normalized real foot window of degree $d$ be
+\[
+ F_d(\zeta)=\sum_{i<n_f}\widehat w_i\E_d(b_i\zeta),\quad \widehat w_i,b_i\ge0.
+\]
+For the chart clock we may use a constant $B\ge B_0,1$ which depends on the now-chosen external mesh and model data, but not on the real precision $P_r$. Require
+\begin{equation}\label{eq:innercap}
+ F_d(1/8)\le B\quad\text{for all sufficiently large }P_r.
+\end{equation}
+It is not necessary that $F_d(1)$ be bounded. To get \eqref{eq:innercap}, use the real agreement on the inner disk, divided by $\lambda_f$, and a uniform normalized model cap there. This cap is a \emph{transport} bound, not the centre constant $B_0$.
+
+Here is a sufficient finite way to obtain it. Suppose the real foot chart step $\mu_r$, the root/barrier separation $\delta_r>0$, the total number of poles and their weights have bounds independent of $P_r$ (they may depend on $L$). If $|\mu_r|/(8\delta_r)\le1/2$, the absolute coefficient sum of the pole chart at radius $1/8$ is bounded by twice the sum of the residue moduli divided by $\delta_r$. A head half of mass $H$ and real arguments bounded by $A_h$ has absolute coefficient sum at that radius at most $H3^{\ceil{A_h/8}}$. The normalized anchor, of rate at most $A_a$, has bound $3^{\ceil{A_a/8}}$. These finite majorants bound the absolute coefficient sum of the truncated product of the headed chart and the anchor by their product. Adding a unit relative agreement error gives $B$. No factor of $d$ is required. This construction uses the pole Taylor coefficient identities and positivity of the majorants; it has not yet been assembled in the object calculus. The more direct path is to use \code{PoleSumChart.polar\_chart\_cap} and a finite coefficient majorant for the product. If model parameters are computed anew at each precision, the bounds must hold uniformly for those computations. Freezing only their bounds, rather than the rational values, is sufficient.
+
+\begin{lemma}[Tail with the smaller available disk]\label{lem:tail}
+Let $p\ge1$, $2p\le d+1$ and let $m$ be a prefix index such that $b_i\ge256p$ for all $m\le i<n_f$. Under \eqref{eq:innercap},
+\begin{equation}\label{eq:tail}
+ \left|F_d(\zeta)-\sum_{i<m}\widehat w_i\E_d(b_i\zeta)\right|\le2B2^{-p}
+ \qquad (|\zeta|\le1/128).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply \code{FinitePolePilotTail.tail\_distance} to the rescaled argument program $b_i'=b_i/8$. Its displacement-one cap is precisely $F_d(1/8)\le B$. The tail floor is $b_i'\ge32p$, and the degree guard is unchanged. Its evaluation at $u/16$ now equals the original evaluation at $u/128$. This gives \eqref{eq:tail} with no bound on the largest discarded argument.
+\end{proof}
+
+Take the least prefix index with $b_i\ge256p$, or $n_f$ if none. Harmonic logarithm arguments are nondecreasing along the grid, since they are finite sums of nonnegative quotients; the needed node readback and monotonicity proof must be supplied for \code{footArgument}. Thus the retained arguments satisfy $b_i<256p$ even though $n_f$ and the actual precision of each argument may depend on $P_r$. Bounded search is primitive recursive; it can be implemented by scanning $n_f$ terms. Alternatively a fixed dyadic node cutoff can be selected using the lower-floor and upper harmonic-doubling estimates in \src{ActualScheduleWindow} and \src{NodeArgumentsHarmonic}, with the corresponding horizon guard. The bounded-search version has the simplest parameter order. Empty tails and empty prefixes are allowed. In particular the \emph{mass} format must be used: a cap depending on the retained node count would reintroduce the clock dependency.
+
+\begin{lemma}[Degree-down without an upper bound]\label{lem:down}
+If $0\le K\le d$, and a polynomial $F_d$ has nonnegative real coefficients, then
+\[
+ |F_d(\zeta)-F_K(\zeta)|\le B2^{-(K+1)}\quad (|\zeta|\le1/16)
+\]
+provided $F_d(1/8)\le B$ and $F_K$ is its coefficient prefix. For arbitrary complex coefficients $c_j$, the same bound holds if $\sum_{j\le d}|c_j|8^{-j}\le B$.
+\end{lemma}
+\begin{proof}
+Every omitted monomial has degree $j\ge K+1$ and $|\zeta|^j\le8^{-j}2^{-(K+1)}$. Sum the termwise bounds, using the nonnegative coefficient sum (or absolute coefficient sum). This applies equally to any positive subwindow of the full window. All sums are finite.
+\end{proof}
+
+For a general polynomial with only a cap on the inner disk, the finite Cauchy estimate gives $|c_j|8^{-j}\le B$. The geometric sum then gives the slightly weaker bound $B2^{-K}$, still independent of $d$. Either lemma removes the factor $(d\dot- K)$ in \src{FootJoinHalf}. Use the same idea for the two head halves and for the whole model product, whose coefficients have a fixed majorant as above. For the pole chart and anchor, degree prefixes follow from the geometric and factorial coefficient formulas at fixed underlying parameters; the convolution prefix identity for the product is exact. These identities need object-level readback proofs with the actual coefficient order (highest degree first). Do not equate differently sized lists without taking a prefix in the degree sense.
+
+\begin{proposition}[Lower-only foot join]\label{prop:join}
+Assume $|v|\le1/16$, $d\ge K_v$, $d+1\ge2p_v$, and the fixed radius cap \eqref{eq:innercap}. Assume the normalized real foot model $Q_d$ has an absolute coefficient majorant $B_Q$ at $1/8$ and the degree-$K_v$ model is its coefficient prefix. The real normalized inner agreement has error $\epsilon_r$. Then the truncated and turned window and turned model agree on the vertical inner disk $|\eta|\le1/8$ with error at most
+\begin{equation}\label{eq:join}
+ \epsilon_r+2B2^{-p_v}+(B+B_Q)2^{-(K_v+1)}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $\zeta=v\eta$, $|\zeta|\le1/128$. Replace the full real window by its prefix of nodes at the floor $256p_v$ (Lemma~\ref{lem:tail}); lower the degree of this prefix and of the model (Lemma~\ref{lem:down}); and use the original real agreement. Multiplication of the argument of a polynomial by $v$ multiplies the coefficient of degree $j$ by $v^j$. It commutes with the degree truncation and with convolution truncated to the same degree. Thus the compared polynomials are exactly the degree-$K_v$ starting chart of \eqref{eq:vertical} and the turned normalized model. The source provides the separate turning lemmas for pole and anchor charts and for quadrature arguments; the combined exact product identity, or an error-budgeted replacement, is an implementation obligation.
+\end{proof}
+In contrast to the old guard, every real precision payment in this estimate is a lower bound: the retained arguments are bounded by $256p_v$ before $P_r$ is chosen. The real degree $d$ may increase without spoiling the estimate. If one instead uses approximate turning from \src{FootJoinAgreement}, include an additional dyadic error paid by $K_v$; the order of choices is unchanged provided the caps are independent of $P_r$.
+
+\subsection{Cap the vertical charts by the real moment majorant}
+For $|\eta|\le2$ we have $|v\eta|\le1/8$. The stage power bound and nonnegativity give
+\begin{align}\label{eq:widecap}
+ |V_t(\eta)|&\le3\sum_{i<m}\widehat w_i\E_{K_v}(|v\eta|b_i)
+ \le3\sum_{i<n_f}\widehat w_i\E_d(b_i/8)\le3B.
+\end{align}
+This is stronger than the cap on the disk $3/4$ required in \code{AgreementChain.sideInputs}; it also works with the radius-two format of the headed model. The addition-law error on an overlap is at most $3B_0 2^{-p_v}$ by the mass bound at the current centre and \code{VerticalMassHalf.mass\_half\_overlap}. The latter overlap does not need the crude $3^R$ cap. Its cap and overlap can therefore be separated, retaining the overlap proof while replacing the cap with \eqref{eq:widecap}. This is the key improvement over the \code{massPayBody} guard $M_n3^R\le A_w M_d$: the new window cap $A_w=3B$ is independent of $p_v$, although $R$ grows with it. \src{FinitePolePilotBox}, \src{WideTransformCap}, and the positive radius finite-sum lemmas supply the principal object-level ingredients. The actual dilation, head selection, coefficient-prefix domination and new \code{chartSide} constructor are not in the current tree.
+
+For the head and anchor on the model side, their true argument radii need not grow with the retained window. Use separate bounds $R_h,R_a$, independent of $p_v$, in their caps ($3^{2R_h}$ and $3^{2R_a}$ suffice on radius two). Only the addition-law degree uses the common larger radius $R$. Thus even crude exponential caps on these particular factors are harmless if their arguments, masses and rate are already bounded. Reusing the common $R$ in their cap formulas would hide a new clock dependence; it must be separated in \src{VerticalAgreementModel}.
+
+\section{Two meshes and a lower-only schedule}\label{sec:schedule}
+\subsection{External geometry and margins}
+Take the target height $U=J+2$ and real endpoints as in Section~\ref{sec:foot}. In the notation of \src{FinePositionVertical}, set the vertical output floor
+\begin{equation}\label{eq:Dv}
+ m_*=a,\quad D_v=D_r\,2\,4^{U(G+1)},\qquad S=2t_m(G+1).
+\end{equation}
+The mesh payment can be met by increasing $t_m$ to satisfy
+\[
+ t_m\ge2048\,U M^{N_q}D_r4^{U(G+1)}.
+\]
+Increase it further so that $S\ge40$, the real grid congruences hold, and $320M^{N_q}D_v\le aS$. For the real induction on this same grid impose $S=2t_r(G_r+1)$ and the start relation $S=(N+1)r$, with $r$ even and the real lower bounds on $t_r$. A common multiple of $2(N+1)$, $2(G_r+1)$ and $2(G+1)$ times a sufficiently large natural satisfies all these lower bounds. The floor \eqref{eq:realmargin} and the centre bound \eqref{eq:Gv} were fixed symbolically before this choice. The real derivation can then actually be constructed at the common mesh, before the vertical induction is invoked. Ensure the real agreement supplier also covers the endpoint $1/2$ and the initial point $s_*$: the real margin induction only demands the stage supplier at indices strictly before its last point. A final real agreement at an endpoint is a separate call to the real engine using the now-known real margins, not an automatic output of the margin theorem. If using an already fixed real grid instead, use a finer real grid or the factor-two transfer with its explicit room inequality.
+
+Set $\mathrm{lo}=S/2$, $\mathrm{hi}=S-S/(N+1)$, and $N_j=US$. The right condition of \src{StripGridFinal} follows from $N+1\ge W_{\rm strip}$. The left condition is satisfied at $1/2$ using $16T_{\rm rep}\cdot15\le G_{\rm gap}$ from the final consumer: substituting $\mathrm{lo}=S/2$ leaves a nonnegative slack. The fine position height guard $U^2\le127(J+12)^2$ holds for $U=J+2$. These integer geometry checks require the usual positivity and identity proofs for the actual terms. No margin at $1+i\tau$ is assumed.
+
+Choose the nonprincipal stage $k$ large enough for all the split closeness/apartness payments based on the fixed floors $a/D_r$ and $a/D_v$. For example, use an envelope $B_s=2D_vM^{c_q}$ and choose $E_k\ge\max(2B_s,N_q(2B_s+32MB_s^2))$, then $k\ge550$ and $2^{k+1}\ge E_k$. The principal stage must satisfy $2^{k'+1}\ge E_k$ and the success tag; this is an eventual length requirement, along with any additional needed fixed real inputs. It is not a permission to change $k$ with $L$. Take $L_0$ to be an outer term paying these guards once their monotonicity/PR witnesses have been supplied. The actual $L$ can then be arbitrary above $L_0$ or the single stage chosen by the final theorem. If additional hypotheses must hold uniformly over $L$, this is part of the remaining uniform-source obligation.
+
+\subsection{Internal transport mesh: use only margins already obtained}
+At outer column index $i$, the vertical margin induction at height index $j$ has an antecedent giving margins at all previous points $0\le j'\le j$, including the current one. By the source \code{fine\_mesh\_floor}, those are at least $a/D_v$. We need a path from the foot to the current point, not to the next as-yet-unproved point.
+
+The common untwisted pole separation at external vertices can be taken as
+\[
+ 1/F_0,\qquad F_0=32\cdot16\,M\,D_v M^{c_q}
+\]
+by \code{VerticalSchemaApart.model\_list\_apart}. For a point between two already covered external vertices use the nearer vertex (or the previous vertex, at distance at most $1/S$). \code{FinePositionApart.fine\_between\_margin} gives margin $a/(2D_v)$ if $S\ge32$ and $256M^{N_q}D_v\le aS$; the stronger final room condition suffices. Applying the same apartness theorem there yields $1/(2F_0)$. This proves separation at every internal centre, provided the fine-position and canonical-coordinate guards are supplied. Those follow from the same strip geometry, or from convexity of the squared-norm disk for interpolated points using a finite rational inequality. No new zero exclusion is used here.
+
+Let $e/F$ be a common positive separation no larger than the untwisted separation $1/(2F_0)$ and the independently certified separations of the twisted list, $r_0$ and the barrier. The rational model data, list lengths, bounds of residues and this separation may now depend on the chosen $L$ and foot. These are local \emph{chart} parameters, not $G$. Pick an internal denominator $S_i$ a multiple of $S$, large enough that
+\begin{equation}\label{eq:Sint}
+ S_i\ge8F/e,\quad S_i\ge32/|\mu_r|,
+\end{equation}
+plus any additional radius-reach guards for the polar overlap. The chart step is $\mu_v=\pm2i/S_i$, the centres move by half this step, and $v=\mu_v/\mu_r$ has modulus at most $1/16$. Here $i$ inside $\mu_v$ denotes the imaginary unit. The real chart geometry $\mu_r\ne0$ is selected before $S_i$ and $P_r$. If it is allowed to depend on $L$ or the foot, that poses no problem. It must not shrink as the precision is subsequently raised. The existing real-stage path has its own separation/step requirements; choosing that path with the desired fixed geometry remains an input, rather than an assertion that every real path has this property.
+
+For the index $j=0$, use the real-foot modulus bound directly (enlarge $G$ by $U_r$ if necessary); no nonempty chain is required. This enlargement is performed before the external grid is chosen. For external index $j>0$, the internal number of steps is $T_j=jS_i/S\le T_*=US_i$. There is no requirement that the margin-propagation mesh equal this transport mesh. This differs from the direct \code{verticalSchema} lift, whose path uses the outer mesh literally. Implement the new lift at \code{twoSidedSchema} instead, or use the old lift when no refinement is needed. All selected chart data can be uniform over the bounded column/row indices by primitive recursive maxima if the data are given as programs with their required certificates. No meta-level choice over an unbounded family is used.
+
+\subsection{Fix the caps, then solve the vertical clock}
+Choose $B,B_Q$ from Section~\ref{sec:truncate} and $A_w=3B$. For the polar part, the source formula is $\operatorname{polarCap}/e$ with $\operatorname{polarCap}=3F M_w(N_u+N_t+2)$; choose an integer majorant $A_g$ from the fixed local data. Use the separate head and anchor caps $A_+,A_-,A_h$, described after \eqref{eq:widecap}. Choose $b_*$ so that $2(A_g+A_++A_-+A_h)\le2^{b_*}$, and $A_Q\ge(A_g+A_++A_-)A_h+1$ for the model chart. These caps are independent of $p_v$, $K_v$ and $P_r$ once the local data and real geometry are fixed. They can be much larger than $B_0$; there is no dependency back to \eqref{eq:Dv}.
+
+For the foot cutoff take $p=p_v$, and choose
+\begin{equation}\label{eq:K}
+ R=r_*+256p_v,\qquad K_v=16(2R^2+2R+p_v+40),
+\end{equation}
+where $r_*\ge1$ bounds the turned arguments of the head and the anchor (and any other fixed addition radius). The retained window arguments are bounded because $|v|\le1/16$ and $b_i<256p_v$. The deliberately oversized $R$ makes all argument bounds lower-only. For the anchor and both halves use degree $K_v$ in the addition estimates even though their cap radii are smaller.
+
+Let $\ell=\operatorname{binaryLength}(K_v+1)$, $B_c=\operatorname{binaryLength}(A_w+A_Q)$ (round to positive integers). The source \src{WideTransformPair} has
+\[
+ \operatorname{stepDemand}=512(k+B_c+6)-B_c-5+\ell.
+\]
+Use the PR clock $\mathcal D(k)=512(k+B_c+6)+\ell$, which majorizes it. With terminal precision $k_T=\ell+e_*$, $e_*\ge1$ a fixed exit error budget, the first demand satisfies
+\begin{equation}\label{eq:horizon}
+ k_0\le512^{T_*}\{k_T+2(B_c+6)+\ell\}.
+\end{equation}
+This follows by induction, or by summing the geometric progression of the additive constant. Pay all actual overlap errors at the largest needed demand plus the fixed cap bits and factor-overlap slack (the source uses $k+4+b_*$, $k+5+b_*$, $k+3+b_*$). Choose a natural fixed bit budget $c_*$ large enough to include $B_c,e_*$, $b_*$, $\log_2^+$ of $3B_0,3B, B_Q$, head/anchor masses, caps for all error multipliers (including the pole error numerator), and $\operatorname{binaryLength}(2T_*+1)$, plus say 32 bits of slack. Here $\log_2^+$ can be replaced throughout by binary length of an integer envelope. Increase $c_*$ to include sums of these budgets if several appear in one inequality; using a maximum of unrelated budgets without slack is not enough. This is a fixed term before choosing $p_v$.
+
+\begin{lemma}[Explicit domination of the logarithmic fixed point]\label{lem:clock}
+For any such fixed data and $T_*$ there is a primitive recursive choice of $p_v$ satisfying
+\[
+ p_v\ge k_0+c_*+\ell+16,
+\]
+with $K_v$, $\ell$, and $k_0$ as above. It can be increased through arbitrarily large choices without invalidating this inequality.
+\end{lemma}
+\begin{proof}
+For $p_v\ge1$, (\ref{eq:K}) gives $K_v+1\le128(r_*+257)^2p_v^2$. Let $c_K=\operatorname{binaryLength}(128(r_*+257)^2)+2$ and $b=\operatorname{binaryLength}(p_v)$. Then $\ell\le c_K+2b$. Let $H=512^{T_*+1}$ and $C=c_*+c_K+\operatorname{binaryLength}(T_*+1)+32$ (enlarge $c_*\ge16$). By \eqref{eq:horizon}, the total demand $k_0+c_*+\ell+16$ is at most $H(C+4b)$. We use a lower-only choice, not an equation involving the required precision:
+\begin{equation}\label{eq:qchoice}
+ p_v\ \ge\ A^2,\qquad A=16H(C+1).
+\end{equation}
+For every integer $p_v\ge64$, $b^2\le p_v$: if $m=\lfloor\log_2 p_v\rfloor\ge6$, then $(m+1)^2\le2^m$ by induction (start at $6$, and $(m+2)^2\le2(m+1)^2$ for $m\ge6$). Put $u=\lfloor\sqrt{p_v}\rfloor$; this is a bounded-search natural-number program, used here only in the estimate. Then $b\le u$, $H\le u/16$ and $C\le u/16$ by \eqref{eq:qchoice}. Consequently $H(C+4b)\le H(C+4u)<u^2\le p_v$. In particular choose $p_v=A^2$, or any larger value. All powers, binary lengths and bounded horizons are primitive recursive. The choice is exponential in $T_*$ rather than double exponential; it is still intentionally very conservative.
+\end{proof}
+
+This pays $2T_*\le2^{p_v}$, the mass-overlap guards and the tail payment $2B2^{-p_v}$ in \eqref{eq:join}. The polar and product truncation payments are linear in the demand and logarithmic in the caps and degree. For example $dA2^k\le2^{d+1}$ follows for $d\ge4$ and $\lfloor d/2\rfloor\ge k+\operatorname{binaryLength}(A)+1$, by $d\le2^{\ceil{d/2}}$. At $d=K_v$, the chosen $p_v$ easily pays these since $K_v\ge16p_v$ and the bit budget covers the fixed multipliers. The same reasoning with $d$ varying gives a lower bound only for the real-degree guards. The two precision relations of \code{polar\_overlap} are paid using its fixed numerator and $J_{\rm loc}\ge2$; select the radius parameter $J_{\rm loc}$ to match the reach, rather than confusing it with the outer height parameter $J$. A fully elaborated object-level clock module should establish these particular guard inequalities for the actual \code{germSide} statements, not merely the simplified recurrence. The existing \code{stepDemand} recurrence is used in this proof; the remaining reductions to the concrete stage guards are explicit work.
+
+\subsection{Choose real precision last}
+With all the foregoing fixed, the real precision $P_r$ is free to grow. Sufficient conditions include
+\begin{equation}\label{eq:Pr}
+ P_r\ge5(K_v+1),\qquad P_r\ge5(k_0+c_r+8),
+\end{equation}
+where $c_r$ covers the inverse real anchor lower bound, or use a direct normalized-error payment, and all other fixed real precision budgets. Then $d=\lfloor P_r/5\rfloor-1\ge K_v$ and $P_r-(d+1)\ge4P_r/5$, so the real normalized error can be made at most $2^{-(k_0+3)}$ if the uniform real agreement is available. Together with \eqref{eq:join} and the tail and degree payments this provides the initial inner agreement at demand $k_0$. The actual real schedule has \code{ActualScheduleClock.demand} and \code{degree\_guard}, \code{payment\_guard}, \code{precision\_guard}, \code{demand\_lower}; increase the extra slack and kernel/log/horizon clocks to pay their other lower bounds. \src{NodeJoinGrid} shows that the anchor exponent and source density do not read the demand, whereas the actual kernel and logarithm clocks do. Therefore their rational values need not stay fixed when $P_r$ is raised; only the geometry, uniform caps and source conditions must stay valid. The phases, turned coefficients and prefix index are evaluated after $P_r$ is selected.
+
+\textbf{What is not asserted.} This is a feasible order for the displayed clock/degree/radius inequalities conditional on the uniform suppliers; it does not prove that every guard of \code{HeadGermAgreement.headed\_agreement} or of the real source engine has been discharged. In particular, if the real continuation requires an upper bound on its precision for a fixed source grid, one must regenerate that grid with its clocks raised, using the existing program architecture and proving all readbacks. A fixed horizon cannot be treated as unlimited. If the actual data cannot be obtained with uniform bounds as $P_r$ increases, the new order is not a complete continuation.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}X@{}}
+\toprule
+\textbf{Choose first} & \textbf{May depend on these, never on later choices}\\\midrule
+Outer real constants & Cutoff, $J,N,a,D_0,G_r,D_r$, uniform head, regular, twisted inputs; $U_r,B_0,G$.\\
+External grid & $D_v,S,\mathrm{lo},\mathrm{hi},N_j,k,L_0$; choose actual $L\ge L_0$ later.\\
+Local geometry & Given $L$ and a foot, choose real path and $\mu_r$, independent caps and separations; $S_i,T_*$; transport caps $B,B_Q,A_w,A_Q,b_*$.\\
+Vertical precision & $p_v\ge A^2$, $R,K_v,\ell$, final demand and backward clock; all depend only on previous bounds.\\
+Real precision & $P_r$ above (\ref{eq:Pr}) and remaining lower payments; construct actual real grid clocks, normalized foot, selected prefix, turned model.\\
+Inductive transport & Use antecedent margins through the current outer point, never a later margin; obtain $|\Sigma_u|\le G$ there.\\\bottomrule
+\end{tabularx}
+\end{center}
+The last line is repeated inside an object-level bounded schema. It is not an algorithm that enumerates the standard natural numbers to verify RH.
+
+\section{Horizontal continuation: a viable alternative, not the immediate patch}
+At a fixed ordinate $\tau$ the real stage path can be reused in principle. Its real quadrature weights become $w_{j,t}\omega_j$, where a rational $\omega_j$ approximates the phase for the same node at every stage. The anchored window uses the phase associated to $\log(n/(2^r b))$; the unanchored head uses $\log(n/b)$; the anchor itself uses the compensating phase associated to $r\log2$. These choices must agree with the exact sign convention of the reference transform. A phase derived from the real argument $b_j=\mu\log(\cdots)$ must divide by the real chart scale $\mu$, not use the normalized coordinate as the unscaled ordinate.
+
+The source \code{ActualScheduleWindow.stageFree} supplies the stage-invariant node grid at fixed demand configuration, and \code{ChartDictionaryPhases.exp\_phase\_bounds} supplies exact modulus-at-most-one rational phase weights. This last result alone does not prove closeness of phases to the intended exponential; the phase rounding estimate requires a corresponding finite exponential error. For a fixed phase, if the unphased real recentering error is $w_j2^{-p}$, multiplying by $\omega_j$ preserves this estimate. Domination of all finite sums follows from the positive comparator, not from positivity of the phased weights. The cap and tail inequalities of Section~\ref{sec:truncate} apply equally to these phased sums. The existing real engine uses exact polynomial recentring and a linear degree gap in \src{NodeArgumentsReduction}, so it need not use a vertical addition law.
+
+The serious remaining work is not the phase multiplier itself. One must build a phased variant of the window-side engine, including the signed head halves, the cofinal tail and the source identity at the initial complex centre. The reference agrees far to the right for complex points; the source notes that the far-right identity is stated at complex vertices up to height $J+8$. That fact is a promising supplier, but the actual phased quadrature must be proved to approximate the same identity, at the actual finite kernel/log clocks. A mere nonvanishing or margin certificate on the right boundary cannot establish this agreement. One must also obtain a uniform right-boundary margin for each row, independently of the row induction. A rightmost point below $1$ might be supplied by the far-right machinery or by a separately proved path; it must not be assumed from the real start at ordinate zero. If the path starts to the right of $1$, proximity to the explicit pole at $1$ (including the zero-height row) has to be handled by the model's special cancellations or a fixed-clearance construction. These are genuine new source/geometry obligations.
+
+Once the positive comparator and uniform relative centre bound are certified (the real margin proof in Section~\ref{sec:foot} gives the comparator bound for corresponding data), the row induction uses \code{FinePositionVertical.fine\_unit\_step\_margin\_explicit} for a generic path with real step $1/S$. Let $c(t,x)$ be the chart point of $\mathrm{hi}/S-t/S+i\tau$; the row guard is the same \code{twoSidedSchema} with earlier points of that row, then \code{positivity\_unit\_step}. The endpoint height and row start margin determine its outer constants. Reversing the bounded column index and introducing the other binder by \code{GridCoverSchema.column\_of\_rows} and \code{grid\_of\_columns} assembles the exact output. The mirror sign must have its own phased agreement or a verified conjugation identity for the actual table family; it cannot be inferred from a general appeal to conjugation. This route is attractive mathematically, but it replaces much more of the existing real continuation and needs the complex start certificate.
+
+\section{Exact final interface and named remaining inputs}\label{sec:interface}
+\subsection{Consumer-compatible schema}
+In the column context, use the outer programs and margin programs $\mu,\delta$ generated by the fine margin theorem (not an arbitrary constant substitute for its inductive antecedent). For each sign set $c=\code{vertPoint}\ J\ S\ a_1$ or $\code{mirrorPoint}\ J\ S\ a_1$, where $a_1$ is the column index at the datum. The target local schema is exactly
+\begin{lstlisting}
+Gamma |- twoSidedSchema c mu delta q J k kp G one Nm x
+\end{lstlisting}
+Here \code{|-} denotes \code{[PRAAx]} judgment, and all parameters have the types specified in \src{VerticalSegmentSchema}: $c,\mu,\delta:\code{PTm 2}$; $q,J,k,kp:\code{PTm 1}$; $G,1,N_m,x:\code{PTm n}$. The formula is the bounded universal implication for every $j<N_m$: the antecedent \code{allBelow (tableValue (familyTable ... ) c) mu delta j x} gives \code{twoSidedStage c (q x) (J x) (k x) (kp x) G one j x}. The latter is exactly the norm bound on \code{rootSum (append (untwistedRoots ...) (PrincipalTaylorSplit.roots ...)) ... (inst2 c j x)}. Thus the refinement of the internal path does not alter the schema. Use \code{VerticalSegmentSchema.positivity\_unit\_step} and \code{FinePositionVertical.fine\_vertical\_margin}/\code{fine\_mirror\_margin}, then \code{GridCoverSchema.grid\_of\_columns}/\code{grid\_mirror\_of\_columns}. The conclusion is the two formulas with uniform terms independent of $L$.
+
+For clarity, for each of the two cutoffs $y=n,2n$, with $n=\code{cutoff}$, $J=\code{reportJT one y}$, the preferred eventual interface (written in ASCII except Lean identifiers) is:
+\begin{lstlisting}
+upper : forall L : PTm 1,
+  (unitContext |- le L0 L) ->
+  (unitContext |- gridMargin towerLevel J k
+    (reportSplitStage towerLevel J L) S lo hi
+    ((J+two)*S) a Dv)
+mirror : forall L : PTm 1,
+  (unitContext |- le L0 L) ->
+  (unitContext |- gridMarginMirror towerLevel J k
+    (reportSplitStage towerLevel J L) S lo hi
+    ((J+two)*S) a Dv)
+\end{lstlisting}
+The quantifier over $L$ is a meta-level function taking a term and a derivation of its lower bound; the row/column quantifiers inside each grid formula are object-level. The constants $L_0,k,S,\mathrm{lo},\mathrm{hi},a,D_v$ are outer terms in the single cutoff variable, not functions of the arbitrary length term $L$. \src{StripGridFinal} supplies \code{rh\_of\_strip\_grid\_eventually} at $L=\code{stripLength}\ y\ D_v+L_0$, discharging all length conditions, and \code{rh\_of\_strip\_grid\_at} if only the exact selected stage is supplied. The latter is also a useful weaker milestone; it does not remove the requirement that the grid constants be chosen before that stage.
+
+The remaining consumer side conditions for each cutoff are $40\le S$, $1\le D_v$, the precise \code{hlo} and \code{hhi} inequalities of the pinned theorem (addressed by the endpoint choices in Section~\ref{sec:schedule}), and $320 M^{N_q}D_v\le aS$. No extra premise on $L$ is needed by the final consumer. The full explicit premises, including the formula for \code{hlo}, are transcribed in the companion \code{interface.md}.
+
+\subsection{Obligation registry}
+The following groups specify the remaining hypotheses of the conditional design. Each is to be a term-program construction and an object derivation with the indicated uniformity, not a semantic statement about the standard integers. This list also identifies the parts of the current repository that do not need to be replaced.
+\begin{description}
+\item[R1: Real segment.] Uniform derivations of the existing real-stage premises: source and density/cofinal certificates, \code{srcF}, \code{srcG}, \code{clock}, \code{unitAtNodes}, \code{scalar}, path, overlaps, \code{hA}, \code{hu/hv/hw}, final, room, $hT$, margin, $hc1$, and last-stage caps in \src{HeadGermCentre}; the real-start margin, mesh conditions, split success and closeness guards in \src{RealSegmentCut}; all endpoint hypotheses of \src{SegmentContinuationJoin}, including head and anchor payments, \code{polarBounds}, \code{eRu}, and twisted estimate. These names refer to the actual signatures, not to new axioms. The real proof must be independent of the vertical step and margin.
+\item[R2: Uniform foot supplier.] For every required real foot and allowed $L$, derive $\Sigma_u$ modulus from (R1) by Lemma~\ref{lem:root}; fixed masses $H_r^\pm$, bounds $C_r,K_r,T_r$, normalized errors; positive anchor and precision payment; fixed real geometry, source readbacks and real agreement as $P_r$ grows. Need head cutoff/range/clock guards, in particular the positive-half mass estimate missing from the negative-half-only \src{HeadCapRows}. No uniformity in $P_r$ or $L$ is inferred from the mere existence of a PR term giving a bound at each stage.
+\item[R3: Independent off-axis inputs.] Uniform $C_v,K_v^{\rm inv},T_v^{\rm tw}$ on both signed rectangles, the bounds for the explicit coefficients $K,\kappa,f$ with the fixed separations from $0,1,\beta$, and local positive separation of twisted roots and the other explicit poles. The latter may vary with the chosen $L$ provided the former bounds do not. Root-weight/dictionary identities, list identifications, \code{polarBounds}, and all canonical/denominator hypotheses of \src{VerticalCentreBound} and \src{PoleSumChart} remain required. In particular \code{restApart} does not follow from the untwisted margin.
+\item[R4: Refined path.] Object-level interpolation/refinement of a column, centre geometry and steps, internal apartness from \code{allBelow} via the already-proved outer margin, and the radius guards for both polar disks. The path terminates at the current outer index. The outer fine margin arithmetic, $B,E_k$ bounds and table stage conditions must be paid for both signs and both cutoffs.
+\item[R5: Foot truncation and normalization.] Restage, divide by $\lambda_f$, preserve positivity and the agreement; monotone argument program, bounded prefix search (or certified dyadic cutoff), its mass and floor proofs, dilation by $1/8$, the scaled tail application, degree-prefix and truncated product identities, fixed $B,B_Q$ from finite coefficient majorants, and normalized starting agreement (\ref{eq:join}). All old degree-down guards proportional to $d-K_v$ must be removed, including the head halves.
+\item[R6: Vertical suppliers.] Purely imaginary arguments and bounded rate, fixed head radii and mass caps, lower anchor phase-power proof (Lemma~\ref{lem:anchor}), window cap (\ref{eq:widecap}), mass overlap and modified \code{chartSide} constructors, mass format through \code{vertModelStageBody}, compatibility of anchor scalars, and all polar/head/product overlap and degree guards of \src{VerticalAgreementModel}. Use \code{VerticalMassAgreement.mass\_centre\_agreement} or its generalization; the mass format currently has not been threaded through the full consumer lift.
+\item[R7: Clocks and endpoint.] Object derivations of the conservative clock and budgets of Lemma~\ref{lem:clock}, with the actual horizon and substitution readbacks, $P_r$ lower-only payments and real grid clock rebuilding, plus normalized centre errors $E_{1v}\le1/2$, $E_{2v}\le1$, upper/lower factor bounds, head and twisted bounds, and weakening of \code{twoSidedNum/twoSidedDen} to $G$. The exact truncated-product centre identity in \src{VerticalAgreementCentre} can remove a product truncation loss at zero; it is not a substitute for overlap guards.
+\item[R8: Schema and final assembly.] Derive \code{twoSidedSchema} under the actual fine margin antecedent, with the right quantifier/binder structure and no proof by evaluation at standard numerals; lift both signs into the column and grid schemas, preserve all uniform outer terms across $L$, and prove \code{hSg,hD,hlo,hhi,room} for both cutoffs. The grid-to-RH theorem is already present and is not a new mathematical obligation once its premises are supplied.
+\end{description}
+For the horizontal alternative replace R4--R7 by H1 (a fixed, accurate phase program and complex far-right source agreement), H2 (phased window, head, anchor and overlap engine with positive real comparators), H3 (right start margin, independent regular/twisted bounds on the full row, and row geometry), H4 (row-wise bounded induction and binder interchange). R1--R3 or appropriate independently proved substitutes and R8 remain.
+
+\section{Lean implementation plan and verdict}
+The following split is suggested, with names intentionally different from existing files to avoid claiming already completed modules. All mathematical bounds are finite, but the implementation needs the repository's actual substitution lemmas, coded finite-sum induction and formula compilation, not Lean proofs over semantic $\mathbb N$.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.33\textwidth}X@{}}\toprule
+\textbf{Candidate module} & \textbf{Deliverable / main reuse}\\\midrule
+\code{LandauOffAxisResearch} & Unit-denominator transfer, log-margin modulus, forward window estimate. Candidate Lean source included, unbuilt.\\
+\code{RealFootNormalized} & Lemmas~\ref{lem:root}--\ref{lem:normal}, assemble existing real log and family roots. Explicitly carry mass and relative error.\\
+\code{FootScaledTail} & Lemmas~\ref{lem:tail}--\ref{lem:down}, bounded node prefix, fixed cap and exact turning; replace old degree guards.\\
+\code{VerticalPhaseLower} & Lemma~\ref{lem:anchor} from the finite addition law, conjugation and lower-bound induction.\\
+\code{VerticalDominatedSide} & Window cap independent of common $R$, mass overlaps, separate head/anchor cap radii.\\
+\code{VerticalFixedClock} & Object programs for Lemma~\ref{lem:clock}, each named stage guard; no real precision parameter in backward demand.\\
+\code{VerticalRefinedSchema} & From outer antecedent through internal apartness and transport to \code{twoSidedSchema}.\\
+\code{StripGridLandau} & Both signs, both cutoffs, uniform length quantification; use existing final consumer.\\\bottomrule\end{tabularx}\end{center}
+
+Before attempting a large build, prove two short integration tests in the object calculus: (i) \code{root\_modulus\_of\_log\_margin} specialized to the real floor, and normalized window cap (including actual positive and negative head masses); (ii) scaled tail plus degree-down, with the real degree a free term exceeding a lower threshold. The second test must permit arbitrarily large real degrees. If either test requires a stage- or mesh-dependent external constant, the design has not met its objective. Next test a single refined column step in an arbitrary context, and only then assemble the schemas. The clock inequalities are suitable for the PR bounded-syntax framework; they must not be discharged by a Python computation of particular values. The companion script provides only an exact arithmetic sanity check of the proposed bounds.
+
+\textbf{Verdict.} Build truncated vertical first, with the smaller disk and normalization changes, rather than the literal truncated-window proposal alone. Its strengths are that the real-foot agreement is already the conditional output of the real engine, the two-sided algebra, mass overlap, chart transport and margin consumer are available, and the identified precision loop can be broken without obtaining a linear exponential addition cutoff. Horizontal continuation remains a good architectural alternative, especially if a common complex-start source certificate is developed. It has cleaner real-step recentering but a much larger missing phased engine and an independent right-start problem. Neither option currently supplies the uniform analytic inputs R1--R3. The most important next theorem is the actual uniform normalized-foot supplier: if it cannot be built with the existing real proof, neither the clock arithmetic nor any change of continuation direction establishes the required RH judgment.
+
+\appendix
+\section{Source map and validation record}
+All repository module names below refer to the pinned commit. Main source directory: \href{https://github.com/VladimirReshetnikov/RH/tree/161683ec208cf08df64e35d3e159e0d74dd7407f/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion}{GRH/Completion}. The reference is \href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/grh/Lean/grh/src/Lib/Analytic/Landau.lean}{\code{Lib/Analytic/Landau.lean}}, especially \code{eventuallyEq\_of\_eq\_far\_right} (143--160) and \code{IsPolar.landau} (217--256). The project status and original proposal audit are in \href{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/pra/Derivations/GRH-CLAIMS.md}{\texttt{GRH-CLAIMS.md}}, particularly the row \code{VerticalMassCentre}. The broader plan is at \href{https://github.com/VladimirReshetnikov/RH/tree/161683ec208cf08df64e35d3e159e0d74dd7407f/pra/docs/reports/grh_ipra_proof}{\code{pra/docs/reports/grh\_ipra\_proof}}.
+
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.34\textwidth}X@{}}\toprule
+Source modules inspected & Role and status in this report\\\midrule
+\code{RealSegmentCut}, \code{SegmentContinuationJoin}, \code{SegmentContinuationConstant}, \code{PositivityBoundHeaded} & Conditional real floor and one-sided constant, error payments; not a completed real proof.\\
+\code{MarginFamilyFactor}, \code{MarginStepTaylor}, \code{RealSegmentClose}, \code{MarginFamilyStep}, \code{RealSegmentRoots} & Conditional factor/log and sum estimates, list identity; proposed modulus assembly.\\
+\code{ExplicitPartCentre}, \code{HeadCapRows}, \code{HeadGermNodes}, \code{AnchorScalarLower} & Regular part and real head/anchor data; positive half, uniformity, head clock guards open.\\
+\code{FootJoinHalf}, \code{FootJoinHalfStart}, \code{FootJoinModel}, \code{FootJoinRestage}, \code{FootJoinDirection}, \code{FinitePolePilotTail} & Source of degree and disk issues, restaging, turning, finite far-node estimate.\\
+\code{VerticalDominationPower}, \code{VerticalDominationCentre}, \code{VerticalMassHalf}, \code{VerticalMassFamily}, \code{VerticalMassAgreement}, \code{VerticalAgreementModel} & Upper phase power and mass format, overlap, conditional transport; new lower power, cap and lift needed.\\
+\code{WideTransformPair}, \code{WideTransformChain}, \code{AgreementChainModel}, \code{VerticalAgreementCentre} & Finite identity transport, $512$ clock, endpoint agreement.\\
+\code{FinePositionApart}, \code{VerticalSchemaApart}, \code{VerticalSchemaStage}, \code{VerticalSchemaLift}, \code{FinePositionVertical} & Apartness and existing same-mesh lift; refined-path lift proposed.\\
+\code{NodeJoinGrid}, \code{ActualScheduleClock}, \code{ActualScheduleWindow}, \code{NodeArgumentsHarmonic}, \code{NodeArgumentsReduction}, \code{ChartDictionaryPhases}, \code{WideTransformCap} & Source clocks, node schedule, horizontal phase ingredients.\\
+\code{VerticalBoundAbstract}, \code{VerticalCentreBound}, \code{VerticalSegmentSchema}, \code{GridCoverSchema}, \code{StripGridFinal} & Exact final two-sided and grid interfaces; conditional final RH proof object.\\\bottomrule\end{tabularx}
+\normalsize
+
+\textbf{Reproducibility.} Compile the paper twice with \code{pdflatex report.tex}. Run \code{python3 parameter\_schedule.py} for the symbolic schedule and exact rational regression checks. Copy the candidate Lean module into the pinned iPRA project, then run its existing Lake/Lean environment on that module (see README); examine the \code{\#print axioms} results and verify every theorem's type is an object judgment. The PDF and arithmetic script were generated locally; no new Lean build results are claimed. No standard-model appeal, general analytic identity theorem, measure integral, or unbounded nonconstructive choice is used as an inference in the proposed object-level design.
+\end{document}

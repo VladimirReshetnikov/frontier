@@ -1,0 +1,1179 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.04in,top=1.04in,bottom=1.02in,headheight=23pt,headsep=17pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype}
+\usepackage[scaled=.90]{helvet}
+\usepackage{courier}
+\usepackage{booktabs,array,xcolor,fancyhdr,enumitem,tikz}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D43}
+\definecolor{teal}{HTML}{006761}
+\definecolor{slate}{HTML}{43576C}
+\definecolor{pale}{HTML}{EBF5F3}
+\definecolor{faint}{HTML}{CBDAD9}
+\definecolor{copper}{HTML}{9D461F}
+\hypersetup{pdftitle={Listing the distinct costs of Hamiltonian tours},
+pdfauthor={OpenAI ChatGPT},colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Exact algorithms\quad\textcolor{teal}{/}\quad Asymmetric TSP}
+\fancyhead[R]{\sffamily\small\color{slate}Attainable tour costs}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Research manuscript\quad\textcolor{teal}{/}\quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\fancypagestyle{front}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\color{ink}\large\sffamily\bfseries}{\textcolor{teal}{\thesection}}{.7em}{}
+\titleformat{\subsection}{\color{teal}\normalsize\sffamily\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex}{.6ex}
+\newtheoremstyle{tour}{7pt plus 1pt}{7pt plus 1pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tour}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{External theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\Cyc}{\mathcal H}
+\newcommand{\spec}{\mathcal S}
+\newcommand{\piecesF}{\mathcal F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\F}{F(n)}
+\newcommand{\host}{\mathcal G}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\callout}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\linespread{1.035}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\begin{document}
+\thispagestyle{front}
+\noindent{\color{teal}\sffamily\bfseries\small ALGORITHMS \quad / \quad COMBINATORIAL OPTIMIZATION}
+\par\vspace{11pt}
+\noindent{\fontsize{26}{30}\selectfont\bfseries\color{ink}Listing the distinct costs\\[2pt]of Hamiltonian tours\par}
+\vspace{6pt}
+\noindent{\sffamily\large\color{slate}Subexponential algorithms for asymmetric TSP with sublinear-bit costs\par}
+\vspace{12pt}
+\noindent{\small OpenAI ChatGPT\hfill Research manuscript, December 12, 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1.1pt}}
+\medskip
+
+\noindent\lab{Abstract.}
+How quickly can we list the distinct costs of Hamiltonian tours?
+We give a deterministic algorithm on arbitrary directed graphs with signed binary arc
+costs. If $D$ different totals occur, it outputs each total with a witness tour in
+\[
+     2^{O(n\log\log n/\sqrt{\log n})}\,(D+1)^{O(1)}\,\poly(L)
+\]
+bit operations, where $n$ is the number of vertices and $L$ is the input length.
+The algorithm learns $D$ and certifies completeness. This gives subexponential time up to input factors for $D=2^{o(n)}$, even with arbitrarily long costs. In particular, for $b$-bit costs the time is
+$2^{O(n\log\log n/\sqrt{\log n}+b)}\poly(L)$, which covers all $b=o(n)$. Minimum-cost tours admit this last bound in polynomial space.
+
+The proof uses the Boolean tensor contraction theorem of OpenAI. We also derive the
+time bound independently of that theorem from Anthropic's clique algorithm.
+We extend recent Hamiltonicity sparsification to keep a representative for
+\emph{each} attainable residue. A signed sum over cycle covers then detects the
+residues in each sparse graph. An auxiliary scalar tensor recovers long cost
+coefficients without increasing the precision required of the contraction algorithm.
+Finally, a deterministic prime test converts residue information into the exact output.
+
+\medskip
+\callout{\lab{What the bound measures.}\quad
+A complete digraph can have $(n-1)!$ tours and a single tour cost.
+The dependence here is on the number of different totals. We recover witnesses
+and can test a prescribed total. We do not obtain exact multiplicities on dense graphs.}
+\medskip
+
+\noindent\lab{Proof status.}
+This is a mathematical reduction to explicitly stated recent results.
+The new arguments have finite computational checks and have not been formally
+verified or peer reviewed. The polynomial-space claims use the manuscript version
+of the Boolean contraction theorem. The distinction from the formalized SAT
+statements is explained in Sections~\ref{sec:prior} and~\ref{sec:alt}.
+
+\newpage
+\section{The result}\label{sec:result}
+
+Let $G=(V,E)$ be a simple directed graph, $n=|V|\ge 3$, with a fixed ordering of
+the vertices. Antiparallel arcs are allowed. A tour is a directed Hamiltonian cycle,
+regarded as a successor permutation with one orbit. Rotating a traversal does
+not change the tour. Write $\Cyc(G)$ for the set of tours. For $w:E\to\Z$, set
+\[
+ w(C)=\sum_{e\in C}w(e),\qquad
+ \spec(G,w)=\{w(C):C\in\Cyc(G)\},\qquad D=|\spec(G,w)|.
+\]
+Use the explicit input encoding of length $L$ including the vertex list, and count
+bit operations. Logs are base two. For rounding, put
+\[
+ A=\max(2,\ceil{\log n}),\qquad J=\ceil{\log A},\qquad
+ \F=nJ/\sqrt A,\qquad r_0=\ceil{n/A^{3/2}}.
+\]
+The input and a sequential output stream are excluded from workspace.
+All hidden constants are absolute for fixed implementations of the imported algorithms.
+
+\begin{theorem}[All distinct costs]\label{th:main}
+On any such graph, all members of $\spec(G,w)$, each with one witnessing tour,
+can be listed without repetition in deterministic time
+\[
+               2^{O(\F)}(D+1)^{O(1)}\poly(L)
+\]
+and space $(D+1)^{O(1)}\poly(L)$. The algorithm needs no supplied bound on $D$.
+If $\log(D+1)=O(r_0 J)$, it can use polynomial space in $L$ alone.
+\end{theorem}
+
+\begin{theorem}[Optimization and exact cost]\label{th:tsp}
+Let $|w(e)|<2^b$, with $b\ge 1$. The minimum-cost tour problem and the problem
+of finding a tour of a prescribed cost admit deterministic time
+\[
+                2^{O(\F+b)}\poly(L).
+\]
+Both algorithms report nonexistence when appropriate. For minimization, workspace
+is polynomial in $L$ for all $b$. For a prescribed cost, it is polynomial for
+$b=O(r_0 J)$ and at most $2^{O(b)}\poly(L)$ in general.
+\end{theorem}
+
+For example, a precision of $n^{0.99}$ bits still permits the exponent $O(\F)$
+and polynomial space for both tasks. A precision of $n/\log\log n$ gives $o(n)$
+in the exponent, with the larger stated space guarantee for exact cost.
+For arbitrary $b$, one may use Theorem~\ref{th:main} whenever $D$ is small.
+Both theorems apply to symmetric instances by replacing each edge by two arcs of
+equal cost. Every undirected tour then has two orientations with the same total.
+
+\subsection{What changes when exact costs matter}
+
+A sparsifier for the cheapest tour may discard every tour of the second cheapest
+cost. Our intermediate task assigns arcs labels in $\Z/q\Z$ and asks which sums
+are realized by tours. Its running time is $2^{O(\F)}q^{O(1)}\poly(L)$.
+Here $q$ is the \emph{value} of the modulus. This is a useful intermediate bound
+only if the required moduli can be controlled. Section~\ref{sec:recover} shows
+how to do that even for enormous costs.
+
+\section{Prior results and the new steps}\label{sec:prior}
+
+Two recent routes to Hamiltonicity are especially relevant. Ajaykrishnan E S,
+Lokshtanov, Saurabh and Xue~\cite{ALSX} give a randomized algorithm on general
+digraphs and a deterministic reduction to bounded outdegree that preserves a
+cheapest tour. Their Section~5 describes a deterministic time bound $2^{O(\F)}$
+for unweighted Hamiltonicity using Boolean contraction. Koana, Kumabe and
+Nederlof~\cite{KKN} give a deterministic $2^{O(nJ^2/\sqrt A)}$ algorithm
+for Hamiltonicity. Their remark following the sparsification proof also covers
+minimum costs. Canonical restriction and frequency arguments occur more broadly
+in recent work on set cover~\cite{CMZ}.
+
+Tulsyan~\cite{Tulsyan} develops sparse tour counting, rank encodings and
+weighted extensions. Hajiaghayi and Mittal~\cite{HM} use compressed choices,
+local permutation signs and large costs for Steiner tree. The present proof
+builds on those ideas. In particular, the minimum-cost result should be read
+in light of the minimum-preserving reductions that were already available.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}p{.27\linewidth}p{.655\linewidth}@{}}
+\toprule
+\textbf{Ingredient} & \textbf{Role in the proof}\\
+\midrule
+Canonical connectors & Keep an early basis separately for each partial residue.
+The basis can be computed on prefixes even when listing all routings would be too slow.\\
+Counting on sparse graphs & Compress the marked arcs by endpoint blocks.
+An extra tensor turns an extension-ring calculation into scalar contractions.\\
+Output recovery & A cap on the number of residues seen at several primes certifies
+a bound on the number of distinct integer totals. One of the primes separates them.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The specific contribution proposed here is the joint guarantee for all attainable
+costs, including the dependence on $D$, the residue construction and the stated
+space bounds. We found no such joint theorem in the sources reviewed. We make
+no priority claim for unweighted Hamiltonicity or for the general idea of
+combining weighted sparsification with sparse counting.
+
+\subsection{The computational theorem we use}
+
+The next result is the scalar case $\ell=1$ of OpenAI~\cite[Appendix D,
+Theorem D.1]{OAI}. The precise interface matters. The symbol $\ell$ there
+denotes the length of a truncated polynomial, and the theorem requires
+$\ell=O(s)$. Directly using a polynomial of degree $n2^b$ would breach that
+restriction.
+
+\begin{inputthm}[Boolean contraction, scalar case]\label{th:engine}
+A bipartite multigraph has at most $Cs$ edges, a polynomial number of vertices in
+$s$, and maximum degree at most $\ceil{s^{9/10}}$. Each edge carries one bit.
+Each vertex $v$ has an entry function $T_v$ on its incident bits with values in
+$\Z/2^P\Z$, where $1\le P\le Cs$. Suppose the graph and entry descriptions have
+total length $\mathcal L$ and a uniform procedure computes an entry in
+$(s+\mathcal L)^{O(1)}2^{O(s^{9/10})}$ time and polynomial space in
+$s+\mathcal L$. Then
+\[
+ Z=\sum_{x\in\{0,1\}^{E}}\prod_v T_v(x|_{\delta(v)})
+\]
+can be computed in deterministic time
+$(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and polynomial space in
+$s+\mathcal L$. The bounds hold for fixed constants in the hypotheses.
+\end{inputthm}
+
+We use only polynomial-time local entries. The Lean scope document
+for family 378~\cite{scope} states a fixed-width SAT bound. The displayed contraction
+interface is a separate manuscript result. Section~\ref{sec:alt} gives a
+second route to the time bound.
+
+\section{Keeping every residue in sparse graphs}\label{sec:family}
+
+Give each arc a label $a(e)\in\Z/q\Z$, with $q\ge1$, and also an optional
+integer priority $c(e)$. All comparisons on arc sets with the same tails
+use total priority first, then the lexicographic vector of heads in increasing
+tail order. A smaller priority wins. For each residue $u$ that occurs, let $C_u$
+be the first tour of that residue. This order is consistent under replacement
+of arcs with a common set of tails, since the unchanged coordinates agree.
+For the residue problem one may use $c=0$. For minimization one takes $q=1$
+and $c=w$.
+
+\subsection{Restrictions of a canonical tour}
+
+Fix an integer $1\le r\le n$. For two $r$-subsets $X,Y\subseteq V$ a connector is
+a bijection $\mu:X\to Y$ using available arcs. Use separate tail and head copies
+even if $X\cap Y\ne\varnothing$. A routing is a bijection $\rho:Y\to X$.
+We say that $\mu$ completes $\rho$ when $\rho\mu$ has a single orbit.
+Equivalently the two matchings form a connected multigraph on the $2r$ copies.
+Allowing every routing, including ones that cannot arise in $G$, is harmless.
+
+\begin{lemma}[Restriction]\label{lem:restriction}
+If $M$ consists of any $r$ arcs of $C_u$, then its connector is first among
+the connectors with the same endpoints and the same partial residue that
+complete some fixed routing.
+\end{lemma}
+\begin{proof}
+Delete $M$ from $C_u$. Following the remaining paths from their initial
+vertices in $Y$ to their terminal vertices in $X$ defines $\rho$. A vertex in
+$X\cap Y$ gives a path of length zero. These paths partition $V$. Reconnecting
+them by $\nu:X\to Y$ produces one tour exactly when $\rho\nu$ is cyclic.
+An earlier completing connector of the same partial residue would therefore
+give an earlier tour of residue $u$, a contradiction.
+\end{proof}
+
+\subsection{A rank bound with an explicit witness}
+
+For $k\ge1$ and fixed endpoint sets of size $k$, designate the smallest
+tail copy. Consider all two-colorings of the $2k$ copies with this copy fixed
+to zero. For a matching $M$ let $v_M\in\FF_2^{2^{2k-1}}$ be the indicator
+vector of colorings constant along its edges. Define $v_\rho$ in the same way.
+Then
+\begin{equation}\label{eq:dot}
+ \langle v_M,v_\rho\rangle =
+  2^{\#\mathrm{components}(M\cup\rho)-1}\pmod 2
+  ={\bf1}\{M\text{ completes }\rho\}.
+\end{equation}
+Each component is monochromatic and all except one have a free color. The
+simple bound $2^{2k-1}$ suffices, so no sharp matching connectivity rank theorem
+is needed.
+
+\begin{lemma}[Early basis]\label{lem:basis}
+In a list of distinct connectors of a fixed residue and endpoints, sort by the
+specified order. Retain a connector exactly when its vector increases the span
+over $\FF_2$. For each routing, the first connector in the list that completes
+it is retained whenever such a connector exists.
+\end{lemma}
+\begin{proof}
+Every earlier vector pairs to zero with $v_\rho$. The first completing vector
+pairs to one by~\eqref{eq:dot}, and cannot be in their span.
+\end{proof}
+
+
+\subsection{Generating the family without factorial work}
+
+For each $X,Y$ we want a small family containing the first completing connector
+for every routing and every residue. There are two useful implementations.
+
+\paragraph{Enumeration.}
+Loop over all routings and residues. Enumerate connectors to find the first one
+that qualifies. Emit each distinct answer once, for example by checking that
+the current routing is the first one giving that answer, recomputing earlier
+answers as needed. This takes $2^{O(r\log(r+1))}q^{O(1)}\poly(L)$ time per
+pair $X,Y$ and polynomial working space in the input and $\log(q+1)$.
+Lemma~\ref{lem:basis} bounds the number emitted by $q\,2^{2r-1}$.
+
+\paragraph{Prefix algorithm.}
+The faster version avoids enumerating routings. Fix
+$X=\{x_1<\cdots<x_r\}$ and $Y$. A state $(k,B,v)$ has $B\subseteq Y$,
+$|B|=k$, and residue $v$. It holds a list of actual matchings from the first
+$k$ tails to $B$. The only nonempty list at level zero contains the empty
+matching, for $B=\varnothing$, $v=0$. At subsequent levels proceed as follows.
+\begin{enumerate}
+\item For every retained matching at level $k-1$, try each arc $(x_k,y)$ with
+$y\in Y$ unused. Append the arc, add $y$ to the head set, and increment the
+residue by $a(x_k,y)$ modulo $q$.
+\item Within each new state, sort candidates and retain the early basis of
+Lemma~\ref{lem:basis}. Rank tests use ordinary binary elimination. Carry the
+original matchings alongside the elimination data.
+\item At $k=r$, emit the retained matchings for all residues.
+\end{enumerate}
+
+\begin{lemma}[Prefix invariant]\label{lem:prefix}
+For each nonempty level, state and routing of that state's endpoints, the
+list contains the first completing matching of that state among \emph{all}
+available matchings, if one exists.
+\end{lemma}
+\begin{proof}
+At $k=1$ every possible matching is generated. For the induction step let
+$M$ be the required first matching and remove the edge $(x_k,y)$.
+In the alternating cycle with the given routing $\rho$, shortcut the segment
+\[
+              \rho^{-1}(x_k)\longrightarrow x_k
+                  \longrightarrow y\longrightarrow \rho(y).
+\]
+When $k>1$, the two endpoints of the removed edge cannot already be paired
+by $\rho$, since they would form a separate component. The shortcut defines
+a routing on the smaller endpoint sets. Any earlier completion there with the
+same reduced residue would, after reinsertion, contradict the choice of $M$.
+Thus the prefix occurs by induction. The algorithm generates $M$ and
+Lemma~\ref{lem:basis} retains it.
+\end{proof}
+
+There are at most $q2^r$ states over all levels for fixed endpoints. Each
+retains at most $4^r$ vectors of dimension at most $4^r$, and each retained
+matching has at most $r$ extensions. This gives $2^{O(r)}q^{O(1)}\poly(L)$
+time and space per endpoint pair, including the comparisons of binary priorities.
+
+Let $\piecesF$ be the union of emitted $r$-arc sets, using either algorithm
+consistently. Endpoints can be read off an arc set, so there are no duplicates
+between endpoint pairs. The conclusions are
+\begin{align}
+ \binom{C_u}{r}&\subseteq\piecesF
+       &&\text{for every attained residue }u,\label{eq:shadow}\\
+ |\piecesF|&\le \binom nr^2 q\, 2^{2r-1}
+       \le q\bigl(4e^2(n/r)^2\bigr)^r. \label{eq:size}
+\end{align}
+Here $\binom{C_u}{r}$ denotes the family of $r$-element subsets of the arc
+set. The prefix procedure may retain extra matchings. Inclusion in
+\eqref{eq:shadow} is all we need.
+
+\subsection{From restrictions to low degree}
+
+Choose an integer $d\ge1$ with $d^r\ge |\piecesF|$. An explicit choice, avoiding
+real root computations, is
+\begin{equation}\label{eq:threshold}
+      d=32\ceil{n/r}^{\,2} 2^{\ceil{b_q/r}},
+                \qquad b_q=\ceil{\log(q+1)}.
+\end{equation}
+For every $Z\subseteq M$ with $M\in\piecesF$ and $|Z|<r$, form
+\[
+ \piecesF_Z=\{N\in\piecesF:Z\subseteq N\},\qquad
+ E(H_Z)=\{f\in E:d\,|\piecesF_{Z\cup\{f\}}|\ge|\piecesF_Z|\}.
+\]
+All $H_Z$ are spanning. Empty families produce no graphs.
+
+\begin{lemma}[Simultaneous preservation]\label{lem:host}
+Every $H_Z$ has maximum indegree and outdegree at most $d$. For each attained
+residue $u$, some $H_Z$ contains $C_u$. The graph may depend on $u$.
+\end{lemma}
+\begin{proof}
+Each member of $\piecesF_Z$ uses a given vertex at most once as tail and at most
+once as head. Sum the frequencies of outgoing arcs, or of incoming arcs,
+to obtain the degree bounds. Begin with $Z=\varnothing$. If an arc $f$ of
+$C_u$ is missing from $H_Z$, append it to $Z$. This arc is new since
+$Z\subseteq E(H_Z)$, and the number of surviving members drops by a factor
+strictly greater than $d$ in the sense that the next size is less than
+$|\piecesF_Z|/d$. After $r$ such choices the size would be less than one, contrary
+to~\eqref{eq:shadow}. Thus a graph succeeds earlier.
+\end{proof}
+
+The construction can stream over each emitted $M$ and each proper subset $Z$.
+For each such $Z$ regenerate $\piecesF$ once to obtain the frequencies, using one
+integer per arc. Their bit lengths are polynomial in the input and $\log(q+1)$.
+Repeated graphs need not be removed. In particular, the number of iterations is
+at most $2^r|\piecesF|$. This observation avoids a loop over \emph{all} $r$-subsets
+of the input arcs, which could lose the desired exponent.
+
+\subsection{Uniform parameter choices}\label{sec:choices}
+
+We use the following quantitative consequence. For $b_q>n$, ordinary subset
+dynamic programming with a residue coordinate already takes
+$2^{O(n)}q^{O(1)}\poly(L)=q^{O(1)}\poly(L)$ time and space. It stores, for
+each visited set and last vertex, the possible residues of paths from a fixed
+root, and closes them by a final arc. We therefore take $b_q\le n$ in the
+sparsification for residue queries.
+
+\begin{prop}[Size and workspace of the list]\label{prop:list}
+For $b_q\le n$ we can stream the graphs of Lemma~\ref{lem:host} with both
+degrees at most $A^{O(1)}$ in time $2^{O(\F)}q^{O(1)}\poly(L)$ and space
+$q^{O(1)}\poly(L)$. For $b_q=O(r_0J)$, polynomial space in the input suffices.
+\end{prop}
+\begin{proof}
+Take $r=\max(r_0,\ceil{b_q/J})\le n$. By~\eqref{eq:threshold},
+$\log d=O(J)$, since $n/r\le A^{3/2}$ and $b_q/r\le J$.
+If $b_q\le r_0 J^2$, use enumeration. Here $r\le r_0J$ and
+$r\log n=O(\F)$. Even generating all endpoint pairs and trying every
+routing and connector fits this exponent. The further factor for the
+residues is polynomial in $q$. The time to regenerate the family for
+all frequency scans is at most a fixed power of this bound. Only
+polynomial space is needed for these nested loops.
+
+Otherwise use the prefix algorithm. By~\eqref{eq:size}, including endpoint
+pairs, proper subsets and regenerated scans costs at most
+\[
+ 2^{O(r\log(en/r)+r+b_q)}\poly(L)
+      \le 2^{O(\F+b_q)}\poly(L),
+\]
+since $\log(en/r)=O(J)$ and $rJ=O(r_0J+b_q)$. In this branch
+$r=O(b_q)$, so the two simultaneous generators and all counters use
+$q^{O(1)}\poly(L)$ space. Every family with $b_q=O(r_0J)$ eventually falls
+in the enumeration branch because $J\to\infty$.
+\end{proof}
+
+\section{Counting costs within a sparse graph}\label{sec:sparse}
+
+We now work with a directed graph $H$ on $n$ vertices and $m$ arcs.
+The following bound also applies to sparse graphs supplied directly as
+input. It is convenient to keep the density parameter visible.
+\[
+             s=\ceil{n\log(2+m/n)},\qquad
+             P=1+\ceil{n\log(\max(1,m/n))}.
+\]
+When $m<n$ there is no tour and we return immediately. Otherwise the
+number of tours is bounded by the product of the outdegrees and hence by
+$(m/n)^n<2^P$. All arithmetic on scalar counts can take place in
+$R=\Z/2^P\Z$. Signed intermediate cancellations are exact in this ring.
+
+\begin{theorem}[Sparse cost histogram]\label{th:sparse}
+For integer arc costs $0\le a(e)\le W$, the coefficients of
+\[
+                  Q_H(z)=\sum_{C\in\Cyc(H)} z^{\sum_{e\in C}a(e)}
+\]
+can be streamed in deterministic time
+$2^{O(s/\sqrt{\log s})}(W+1)^{O(1)}\poly(L)$ using polynomial space in
+the binary input length. A single requested coefficient obeys the same bounds.
+\end{theorem}
+
+We prove the theorem in three steps. First we enforce connectivity by
+cancellation. Then we encode the signed sum using few Boolean wires.
+Finally we project a long polynomial onto a chosen coefficient.
+
+\subsection{A signed cycle-cover identity}
+
+Fix a root $v_0$. A cycle cover $\pi$ is a permutation using arcs of $H$.
+Mark a set $S$ of vertices, requiring $\pi(S)=S$ and $v_0\notin S$.
+Give this pair the weight
+\begin{equation}\label{eq:sign}
+      (-1)^{|S|}\sgn(\pi|_S)\prod_x z^{a(x,\pi(x))}.
+\end{equation}
+The sign of the empty permutation is one. The sign factor equals $(-1)^j$
+if $S$ consists of $j$ cycles, since a cycle of length $h$ has sign
+$(-1)^{h-1}$. A cycle cover with $t$ cycles therefore contributes its
+unsigned monomial times $(1-1)^{t-1}$ when summed over the markings.
+Only tours remain, each once. The cancellation holds separately for every total.
+
+\subsection{Blocking the arc choices}\label{sec:blocks}
+
+Partition $V$ into $g=\ceil{n^{1/4}}$ nonempty consecutive blocks $B_i$
+of sizes differing by at most one, with respect to a common vertex order.
+Let $E_{ij}$ be the arcs from $B_i$ to $B_j$ and $m_{ij}=|E_{ij}|$. In this
+section an arc has two tagged versions, marked or unmarked. Enumerate the
+profile
+\[
+       h_{ij}=\#\text{selected arcs in }E_{ij},\qquad
+       k_{ij}=\#\text{marked selected arcs in }E_{ij}.
+\]
+Require $0\le k_{ij}\le h_{ij}\le m_{ij}$ and row and column sums of $h$
+equal to the appropriate block sizes. The number of trials is at most
+$(n+1)^{2g^2}=2^{O(\sqrt n\log n)}$.
+
+In cell $(i,j)$ select an $h_{ij}$-subset of the $2m_{ij}$ tagged possibilities
+by its rank in a fixed order. The code length is
+\[
+       l_{ij}=\ceil{\log\binom{2m_{ij}}{h_{ij}}}.
+\]
+A cell tensor has two copies of this code on its ports. It enforces equality,
+valid rank, the count $k_{ij}$ and no repeated underlying arc. A code of length
+zero means the unique choice. Ordinary subset unranking by counting completions
+after inclusion or exclusion of the next item runs in polynomial bit time.
+One copy of the code goes to the tail block and the other to the head block,
+even for $i=j$. This is bipartite with parallel edges allowed.
+
+Each block vertex decodes its outgoing and incoming lists, checks that every
+vertex there has exactly one selected incoming and one selected outgoing arc,
+and that the marks of these arcs agree. The root must be unmarked. Invalid
+entries are zero. The block pays the monomial of all arcs with tails in it.
+These constraints give a bijection between valid assignments across profiles
+and the marked cycle covers above. To implement the sign, we specify the
+orders used by the two ends of a cell.
+
+
+\subsection{The sign is local once the profile is known}
+
+Give the marked arcs within every cell a fixed common order, for example
+lexicographic order of the endpoints. At block $i$, concatenate its outgoing
+marked cells by increasing head block. Let $\epsilon_i^+$ be the sign of the
+resulting list of tails relative to sorted marked vertices of $B_i$.
+For incoming marked cells concatenate by increasing tail block and define
+$\epsilon_i^-$ from the heads. Put
+\[
+        \tau(k)=\sum_{i<i',\,j>j'} k_{ij}k_{i'j'}.
+\]
+Then
+\begin{equation}\label{eq:local}
+      \sgn(\pi|_S)=(-1)^{\tau(k)}
+                     \prod_i\epsilon_i^+\epsilon_i^-.
+\end{equation}
+Indeed, reorder the sorted marked tails into cell order $(i,j)$, transpose
+the cells to order $(j,i)$ while retaining the within-cell order, and read
+the heads back in sorted order. Only pairs of cells reversed by the transpose
+contribute to its sign. The first and last reorders occur within blocks.
+This proves~\eqref{eq:local}, since the inverse of a permutation has the same
+sign. The remaining common factor $(-1)^{\sum k_{ij}+\tau(k)}$ can be
+applied outside the contraction.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily]
+\foreach \x/\t in {0/1,2.65/2,5.30/3} {
+ \node[draw=teal,rounded corners=2pt,fill=pale,minimum width=1.65cm,minimum height=.66cm] (b\t) at (\x,0) {Block \t};
+}
+\node[fill=ink,text=white,rounded corners=2pt,minimum height=.64cm,minimum width=2.2cm] (h) at (2.65,-1.48) {Scalar tensor};
+\foreach \x/\a/\b in {0/1/2,2.65/1/3,5.3/2/3}{
+ \node[draw=slate,rounded corners=2pt,fill=white,minimum width=1.35cm,minimum height=.6cm] (c\a\b) at (\x,1.72) {Cell $\a\b$};
+ \draw[teal,thick] (c\a\b.south west) -- (b\a.north);
+ \draw[teal,thick] (c\a\b.south east) -- (b\b.north);
+}
+\foreach \t in {1,2,3}{\draw[copper,thick] (b\t.south) -- (h.north);}
+\node[anchor=west,align=left,text=slate,font=\footnotesize\sffamily] at (6.65,1.72) {Two copies of\\a subset rank};
+\node[anchor=west,align=left,text=slate,font=\footnotesize\sffamily] at (6.65,0) {Degrees, marks,\\sign and cost};
+\node[anchor=west,align=left,text=slate,font=\footnotesize\sffamily] at (6.65,-1.48) {One basis index\\from each block};
+\end{tikzpicture}
+\caption{Three illustrative cells. Each line is a bundle of Boolean wires.
+Cell tensors and the lower scalar tensor are on the same side of the bipartition.
+Every ordered cell, including a diagonal cell, is handled by the same rule.}
+\label{fig:network}
+\end{figure}
+
+\subsection{Wire count and local degree}
+
+Using $\sum h_{ij}=n$ and counting the ways to choose $n$ tagged arcs with or
+without the given profile gives
+\begin{equation}\label{eq:wires}
+ \sum l_{ij}\le g^2+\log\prod_{ij}\binom{2m_{ij}}{h_{ij}}
+       \le g^2+\log\binom{2m}n
+       \le g^2+n\log(2em/n)=O(s).
+\end{equation}
+There are two copies per cell. For an individual block the row and column
+lengths together are $O(g+|B_i|\log(2n))$ by $m\le n^2$ and the row and
+column sums. This is $O(n^{3/4}\log n)$. The same bound holds for every
+cell degree. These estimates use no assumption about how the input degrees
+are distributed.
+
+\section{A long cost polynomial from scalar contractions}\label{sec:proj}
+
+Here is the issue addressed by the scalar tensor in Figure~\ref{fig:network}.
+The degree $N=nW$ of the ambient polynomial can exceed $s$ by an exponential
+factor. Representing every coefficient on each wire is unaffordable.
+We instead evaluate at many points in a small extension, one point at a time.
+The only information a block needs to communicate about a ring element
+is a \emph{basis index} in a multilinear expansion.
+
+If $\log(W+1)>2n\ceil{\log n}$, enumerate permutations directly for each
+requested coefficient. Even $n!$ is then polynomial in $W+1$. In the remaining
+case set
+\[
+ d_*=\ceil{\log(N+2)},\qquad M=2^{d_*}-1>N,\qquad
+ R'=(\Z/2^P\Z)[U]/(f).
+\]
+Here $f$ is a monic polynomial of degree $d_*$ with coefficients zero or one
+that is irreducible modulo two. Such polynomials exist in every positive degree
+by the finite field theorem~\cite{finite}. Enumerating candidates and testing
+all monic divisors of degrees $1$ to $\lfloor d_*/2\rfloor$ uses
+$2^{O(d_*)}$ time and polynomial space in $d_*$. We have
+$d_*=O(n\log n)$ and $M=O(N+1)$. Arithmetic in the power basis of $R'$
+takes polynomial time and space in $P,d_*$. A residue nonzero modulo two
+is a unit. Lift its field inverse and invert the resulting $1+2x$ by a
+finite geometric series.
+
+\begin{lemma}[Odd-order evaluation]\label{lem:teich}
+One can stream a set $\Omega\subset R'$ of $M$ units, using polynomial space
+in $d_*,P$ and polynomial time per element after choosing $f$, such that
+for any $Q\in R[z]$ of degree at most $N$ and $0\le t\le N$,
+\begin{equation}\label{eq:recover}
+             [z^t]Q=M^{-1}\sum_{\omega\in\Omega}\omega^{-t}Q(\omega).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $Q_0=2^{d_*}$. Start from the binary-coordinate lift $x$ of each nonzero
+element of $\FF_{Q_0}$, and iterate $x\mapsto x^{Q_0}$ exactly $P$ times.
+The residue is unchanged. Successive iterates first agree modulo two.
+If $x\equiv y\pmod{2^j}$ for $j\ge1$, then $x^2-y^2=(x-y)(x+y)$
+is divisible by $2^{j+1}$. Raising to $Q_0$ thus increases agreement
+by at least one bit, proving that the final lift is a fixed point.
+The same argument proves uniqueness in each residue class.
+
+These lifts form a multiplicative group by uniqueness, and each satisfies
+$\omega^M=1$. For $0<|h|<M$, choose a lift $\eta$ whose residue raised to
+$h$ is not one. Such a residue exists by the degree bound on roots over
+a field, applied to $X^{|h|}-1$. Multiplication by $\eta$ permutes the lifts,
+so $\sum_\omega\omega^h$ is killed by the unit $1-\eta^h$ and is zero.
+At $h=0$ the sum is $M$, an odd unit. Expand the right side of
+\eqref{eq:recover} to finish. Each power can be computed by repeated squaring.
+\end{proof}
+
+\subsection{The auxiliary tensor}
+
+Fix a profile, point $\omega$ and desired coefficient $t$. For an assignment
+of the original incident bits, the $i$th block's value is
+$A_i=\epsilon_i^+\epsilon_i^-\omega^{a_i}$ for valid data, where $a_i$ is
+its outgoing cost, and zero for invalid data. Expand
+$A_i=\sum_{j<d_*}A_{ij}U^j$ over $R$.
+Connect the block by $\ceil{\log d_*}$ new bits to one common vertex,
+using zero bits when $d_*=1$. At index $j_i$, the block returns the scalar
+$A_{i j_i}$, with zero for an invalid index. Let $\pi_0:R'\to R$ select
+the constant power-basis coordinate. The common vertex returns
+\begin{equation}\label{eq:hub}
+        \pi_0\!\left(\omega^{-t} U^{j_1+\cdots+j_g}\right),
+\end{equation}
+with zero on invalid codes. Summation over its wires gives exactly
+$\pi_0(\omega^{-t}\prod_i A_i)$ by $R$-linearity. The coordinate map need
+not preserve multiplication. Applying it before multiplying the factors
+would be incorrect.
+
+The new vertex has degree $O(g\log(2n))$. All entries, including
+\eqref{eq:hub}, are polynomial-time computable from descriptions
+polynomial in the input. By~\eqref{eq:wires} there are $O(s)$ wires and
+$O(g^2)$ vertices. The maximum degree is $O(n^{3/4}\log n)$, hence below
+$\ceil{s^{9/10}}$ for all sufficiently large $n$. Finitely many small
+sizes can be handled by enumeration. We also have $P=O(s)$.
+
+\begin{proof}[Proof of Theorem~\ref{th:sparse}]
+For each $t$ and $\omega$, calculate the scalar contraction for each profile
+using Theorem~\ref{th:engine}. Multiply by its common sign and add the results
+in $R$. Sum over $\Omega$ and divide by $M$ in $R$. By
+\eqref{eq:sign}--\eqref{eq:local} and~\eqref{eq:recover}, this gives the
+constant coordinate of the embedded coefficient, exactly the desired residue.
+The least nonnegative representative is the actual count by the choice of $P$.
+There are $O((N+1)^2)$ point and coefficient pairs. The profile overhead
+$2^{O(\sqrt n\log n)}$ fits into $2^{O(s/\sqrt{\log s})}$. All loops
+stream, including trial division for $f$ and enumeration of the lifts.
+This proves both bounds.
+\end{proof}
+
+\paragraph{Why the extra vertex matters.}
+A single arc cost may be close to $2^{n^{0.99}}$. Powering $\omega$ to that
+cost is polynomial in its bit length. The new wires per block number
+$O(\log\log(nW+2))$, even though the algorithm runs a polynomial number of
+evaluations in the \emph{value} of $nW+1$. No factor of $\log W$ multiplies
+the $n$ in the exponent of the contraction.
+
+\section{From residues to all integer totals}\label{sec:recover}
+
+\begin{prop}[Modular tours]\label{prop:mod}
+For any $q\ge1$, the support of tour sums modulo $q$ and a witness for each
+residue can be obtained in deterministic time $2^{O(\F)}q^{O(1)}\poly(L)$
+and space $q^{O(1)}\poly(L)$. Space is polynomial in the input length if
+$\log(q+1)=O(r_0J)$.
+\end{prop}
+\begin{proof}
+Use subset dynamic programming when $b_q>n$ as in Section~\ref{sec:choices}.
+Otherwise fix the least nonnegative representative of each arc label.
+Stream the graphs of Proposition~\ref{prop:list}. In each graph look for
+nonzero coefficients of the polynomial in Theorem~\ref{th:sparse} at indices
+congruent to the desired residue, using $W=q-1$.
+The maximum outdegree bound gives $m\le nA^{O(1)}$, so
+$s=O(nJ)$ and $s/\sqrt{\log s}=O(\F)$.
+A positive coefficient witnesses feasibility in the original graph.
+Lemma~\ref{lem:host} guarantees success for each attainable residue.
+A target residue can be processed separately, repeating for the $q$ targets
+to avoid a stored table.
+
+To recover a witness, take a successful graph and a successful coefficient
+index. Try deleting each arc in turn, accepting a deletion when that
+coefficient stays positive. A failed deletion can never become possible
+after further deletions. At the end a tour remains, and all remaining arcs
+are necessary, so the graph consists of a single such tour. The same
+principle applies to the dynamic programming case. The number of calls grows
+only by a polynomial factor.
+\end{proof}
+
+\subsection{A certificate that no total is missing}
+
+For arbitrary signed costs, let $U_0=\max(\{0\}\cup\{|w(e)|:e\in E\})$
+and
+\[
+          B=\max(1,\ceil{\log(2nU_0+1)}).
+\]
+Any nonzero difference of two totals has magnitude below $2^B$, so at
+most $B$ distinct primes divide it. For a prime $p$ let $d_p$ be the number
+of distinct tour residues modulo $p$. Always $d_p\le D$.
+The next observation does not require an a priori estimate for $D$.
+
+\begin{lemma}[Cap test]\label{lem:cap}
+Fix $t\ge1$ and take any $1+B\binom{t+1}{2}$ distinct primes. If any
+$d_p>t$ then $D>t$. Otherwise $D\le t$ and
+$\max_p d_p=D$ over this list. Every maximizing prime separates the totals.
+\end{lemma}
+\begin{proof}
+If $D>t$, choose any $t+1$ distinct totals. At most $B\binom{t+1}{2}$
+primes divide a difference within this set. At a remaining prime all $t+1$
+residues are distinct, contradicting the cap. When $D\le t$, the same
+union bound applied to all $D$ totals proves existence of an injective
+reduction. The conclusion also holds for the empty set.
+\end{proof}
+
+\callout{\lab{Enumeration algorithm.}\quad Start with $t=1$. Scan the first
+$1+B\binom{t+1}{2}$ primes. For each prime, count attainable residues by
+Proposition~\ref{prop:mod}. If a count exceeds $t$, double $t$ and restart.
+Otherwise keep a prime with largest count. Rerun the modular algorithm
+at that prime, and for every successful residue output the witness and its
+sum in the original integers.}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+By Lemma~\ref{lem:cap}, the last scan uses an injective prime. Every witness
+therefore gives the only actual total in its residue class. No sorting or
+de-duplication of the output stream is required. In particular, if $D=0$,
+the first scan certifies the empty answer.
+
+The final cap is at most $\max(1,2D)$. The number of primes tested over all
+scans is $O(1+B(D+1)^2)$ by geometric summation. The $i$th prime is
+$O(i\log(2i))$ by the prime number theorem~\cite{primes}. Hence all moduli
+are polynomial in $D+1$ and $L$. Enumeration by trial division has adequate
+time and uses only counters. The bounds of Proposition~\ref{prop:mod}
+now prove the claimed total time and space. For the smaller space bound,
+if $D\le L$ the general space estimate is already polynomial in $L$.
+Otherwise $\log(p+1)=O(\log(D+1))$, as required.
+\end{proof}
+
+
+\subsection{Minimum cost and prescribed cost}
+
+\begin{proof}[Proof of Theorem~\ref{th:tsp}]
+For a prescribed cost, discard a target outside the possible interval and take
+$q=2n\,2^b+1$. Any two integers in $[-n2^b,n2^b]$ congruent modulo $q$
+are equal. Apply Proposition~\ref{prop:mod} to the target residue.
+This proves the time and both space assertions for this problem.
+
+For minimum cost take $q=1$ in the sparsification only, and order connectors
+by $w$ with lexicographic tie breaking. Use the enumeration implementation.
+One of the resulting graphs contains a globally cheapest tour. In each graph
+replace each cost by $w(e)+2^b$ and use Theorem~\ref{th:sparse} to find the
+least index with positive count, if any. The common shift is $n2^b$ per tour.
+Keep the best answer and recover a witness by deletion. This time the
+sparsification has no dependence on the cost range beyond polynomial-time
+comparisons. The sparse histogram procedure always uses polynomial space.
+\end{proof}
+
+A complete graph of polynomially bounded costs needs only a polynomial number
+of cost indices, so the theorem gives deterministic $2^{O(\F)}$ time and
+polynomial space there. There is no metric assumption. For
+$b=\Theta(n)$ the bound in terms of $b$ need not improve on ordinary
+subset dynamic programming. For those costs the distinct-output parameter
+can still matter.
+
+\newpage
+\section{Further consequences}\label{sec:further}
+
+\subsection{Arbitrary precision and several objectives}
+
+A graph may have many distinct large arc costs but few tour costs. For example,
+take arbitrary integers $p_v,t_v$ and a disturbance $r_{uv}\in[-K,K]$ and put
+\[
+ w(u,v)=p_u+t_v+r_{uv}.
+\]
+Every tour pays $\sum_v(p_v+t_v)$ before disturbances. Hence
+$D\le2nK+1$, regardless of the magnitudes of the vertex terms.
+The algorithm needs neither this decomposition nor $K$. More generally,
+if only $h$ arcs have unrestricted costs and all other costs have magnitude
+at most $K$, then $D\le 2^h(2nK+1)$ by fixing the subset of exceptional arcs.
+For $h=o(n)$ and $\log(K+1)=o(n)$ this again gives subexponential time
+up to input factors.
+
+\begin{corollary}[Vectors and rational data]\label{cor:vec}
+Let arc costs be explicit vectors of rational numbers, with the dimension
+included in the input. With $D$ now denoting the number of distinct vector
+totals, the guarantees of Theorem~\ref{th:main} apply. In particular a
+polynomial-time predicate and objective on totals can be used to select a
+best feasible vector and retrieve a tour realizing it.
+\end{corollary}
+\begin{proof}
+Clear denominators separately in each coordinate by the product of its input
+denominators. For coordinate $i$ let $U_i$ bound the resulting absolute
+arc costs. Add $U_i$ to that coordinate on every arc. All total digits now
+lie in $[0,2nU_i]$. Encode an arc vector with mixed radices
+$R_i=\max(2,2nU_i+1)$, multiplying digit $i$ by $\prod_{j<i}R_j$.
+Linearity and the total digit bounds give addition without carries. Bit
+lengths remain polynomial in $L$ and distinct vector totals correspond
+bijectively to distinct encoded totals. Decode and undo the shifts and scalings
+after applying Theorem~\ref{th:main}.
+\end{proof}
+
+For fixed dimension and polynomially bounded integer costs this covers, for
+example, the least-cost tour meeting a fuel budget, and a tour using
+prescribed numbers of arcs of specified types. For $k$ binary attributes
+$D\le(n+1)^k$, giving time $2^{O(\F+k\log n)}\poly(L)$.
+The parameter counts all attainable vectors, including dominated ones.
+
+\subsection{Simple paths with optional vertices}\label{sec:path}
+
+\begin{corollary}[Path totals]\label{cor:path}
+For two distinct vertices $s_0,t_0$ of an arbitrary digraph, the set of
+distinct costs of simple directed $s_0$--$t_0$ paths, with one witness per
+cost, has the bounds of Theorem~\ref{th:main} with $D$ equal to the number
+of path totals. Minimum and prescribed path costs satisfy
+Theorem~\ref{th:tsp}, even for negative costs.
+\end{corollary}
+\begin{proof}
+We give a cost-preserving bijection. Remove arcs entering $s_0$ or leaving
+$t_0$. Replace each original vertex $v$ by three vertices $v^-,v^0,v^+$
+with both orientations of the two edges of this path. Original arcs become
+$u^+\to v^-$ with their original costs. All other arcs have cost zero.
+Add two vertices $a,b$ and arcs
+\[
+       a\to s_0^-,\qquad t_0^+\to b,\qquad b\to a.
+\]
+Order the optional vertices $V\setminus\{s_0,t_0\}$. For each optional $v$
+add $b\to v^+$ and $v^-\to a$. For each pair of optional vertices $u<v$
+add $u^-\to v^+$.
+
+A tour traverses every triple consecutively in one direction. The middle
+vertex must use its two different neighbors, since a two-cycle would be a
+separate component. Starting at $a$, each forward triple exits to a forward
+triple along an original arc until $t_0^+$ exits to $b$. From $b$ only
+backward triples can occur, in increasing order, before returning to $a$.
+Conversely, any simple path fixes the forward triples and the remaining
+ones have a unique backward traversal. This proves the bijection. The new
+order is $3n+2$ and $F(3n+2)=O(\F)$.
+\end{proof}
+
+\subsection{Counts on sparse graphs and limited enumeration}
+
+When the input is itself sparse we can retain multiplicities, even with very
+large integer costs.
+
+\begin{corollary}[Sparse graphs with few totals]\label{cor:small}
+With $s$ as in Section~\ref{sec:sparse}, one can output every distinct signed
+tour cost, its exact multiplicity and a witness in
+$2^{O(s/\sqrt{\log s})}(D+1)^{O(1)}\poly(L)$ time and polynomial space in
+$L$.
+\end{corollary}
+\begin{proof}
+Bypass the dense-graph stage. For each prime in the cap test, apply
+Theorem~\ref{th:sparse} to the original graph with reduced arc costs.
+For a given residue, sum the exact counts at all indices in that residue.
+Compute one residue at a time. At the separating prime each sum counts
+exactly one integer total when positive. Deletion with the same residue
+recovers a witness and thereby the original total. Counters have polynomial
+bit length, since $D\le n!$ and $\log p=O(\log(D+1)+\log(L+2))$.
+\end{proof}
+
+On a dense graph we can still count up to an explicit cap $K\ge1$ for each
+attained cost, at an additional polynomial factor in $K$ and the input size.
+Use the final separating prime of Theorem~\ref{th:main}. For one residue,
+branch on outgoing arcs in tail order, restricting previously fixed tails
+to their selected arcs. Test each child by Proposition~\ref{prop:mod}.
+Each successful prefix extends to a tour of the desired original cost,
+because deletion cannot create a new total. Stop after $K$ leaves or exhaustion.
+At most $O(n(K+1))$ live prefixes and $O(n^2(K+1))$ child tests are needed
+by depth-first traversal. This computes $\min(K,\#\text{tours of this cost})$.
+For exponential multiplicity the uncapped problem remains outside this bound.
+
+\section{A second proof of the time bound}\label{sec:alt}
+
+The algebra above can also use the integer clique contraction algorithm in
+Anthropic~\cite[Theorems A, B and D(b)]{Claude}. We include this route to
+identify exactly how much of the external results the time claim needs.
+The parameter statement below follows the formulation in
+Hajiaghayi and Mittal~\cite[Hypothesis 5.1 and Fact 5.3]{HM}.
+The accompanying proof index in~\cite{index} explains the counted-operation
+convention.
+
+\begin{inputthm}[Integer clique contraction]\label{th:clique}
+There is an increasing, unbounded sequence of integers $K_i\ge3$ with
+$K_{i+1}\le K_i^{O(1)}$, computable from $i$ in $K_i^{O(1)}$ time.
+For $K=K_i$, place a string of $\lambda\ge1$ bits on each unordered pair
+of distinct sites of a $K$-clique. Each site has an integer table of its
+incident strings with entries of absolute value less than $2^{B'}$.
+The sum over all strings of the product of these tables can be evaluated
+deterministically within
+\begin{equation}\label{eq:clique}
+  2^{O(K^2\lambda/\sqrt{\log K})}
+        \bigl(K(\lambda+B')\bigr)^{O(K^2)}
+\end{equation}
+operations with table access. A fixed polynomial overhead in this bound
+and the explicit table lengths is allowed in bit time.
+\end{inputthm}
+
+\begin{prop}[Balancing the scalar network]\label{prop:balance}
+For the networks in Sections~\ref{sec:sparse}--\ref{sec:proj}, the running
+time of Theorem~\ref{th:engine} follows from Theorem~\ref{th:clique}
+without a polynomial-space conclusion.
+\end{prop}
+\begin{proof}
+Write $m'$ for the number of Boolean wires and $\Delta$ for maximum degree.
+Here $m'=O(s)$, $\Delta=O(n^{3/4}\log n)$, and $s\ge n$. Choose the largest
+available $K_i\le n^{1/40}$. For sufficiently large $n$ it exists, and the
+growth bound gives $\log K=\Theta(\log n)$. Even computing the next
+value to test this condition takes polynomial time.
+
+Assign each tensor vertex independently and uniformly to a site.
+Orient the wires arbitrarily for bookkeeping. Let $X_{ij}$ be the
+number of wires assigned to ordered pair $(i,j)$, including $i=j$.
+There are no loops at tensor vertices, even for a diagonal cell. Thus
+\[
+        \mathbb E\sum_{i,j}(X_{ij}-m'/K^2)^2 \le 2m'\Delta .
+\]
+Indeed, expand into ordered pairs of wires. Pairs without common endpoints
+cancel by independence. At most $2m'\Delta$ remaining ordered pairs
+contribute at most one each. Fix the choices one at a time to keep this
+upper bound, computing conditional expectations exactly by enumerating the
+at most four endpoints of each pair. This costs polynomial time. Hence
+every load is at most
+\[
+ m'/K^2+\sqrt{2m'\Delta}=O(s/K^2),
+\]
+since $K^4\Delta=O(n^{17/20}\log n)=o(s)$.
+For each distinct unordered pair concatenate both directions and pad
+to a common positive length $\lambda=O(s/K^2)$, requiring all padding
+bits to be zero. At a site sum internally over the $O(s/K^2)$ wires
+whose two ends were assigned there. Take products and sums in
+$R$ and return the least nonnegative lift to the integers.
+
+An explicit site table has $2^{O(K\lambda)}$ entries, each computable in
+$2^{O(s/K^2)}\poly(L)$ time with the original scalar routines.
+All tables together thus cost at most $2^{O(s/K)}\poly(L)$ to write.
+The clique value reduced modulo $2^P$ is exactly the scalar contraction,
+since reduction is a ring homomorphism. Take $B'=P+1=O(s)$.
+In~\eqref{eq:clique} the first exponent is $O(s/\sqrt{\log s})$, using
+$s=O(n\log n)$. The additional logarithmic cost is $O(K^2\log s)$.
+It and $s/K$ are $o(s/\sqrt{\log s})$. A fixed polynomial simulation
+overhead preserves the asserted order.
+\end{proof}
+
+All subsequent reductions are unchanged. In particular this gives the
+running times of Theorems~\ref{th:main} and~\ref{th:tsp} independently of
+Theorem~\ref{th:engine}. Writing out the clique tables can itself require
+superpolynomial memory. The two derivations therefore have different
+workspace guarantees.
+
+
+\section{A five-vertex example}\label{sec:example}
+
+Take the complete loopless digraph with vertices $0,\ldots,4$ and matrix
+\[
+ W=\begin{pmatrix}
+  -&1&11&9&8\\
+  8&-&9&11&1\\
+  5&10&-&3&10\\
+  5&1&11&-&9\\
+  8&8&9&11&-
+ \end{pmatrix}.
+\]
+Set $q=2$, use zero priorities, and use the enumeration family at $r=4$.
+There are 254 distinct pieces, so $d=4$ works by $4^4=256$. This tighter
+choice uses the measured family size instead of the worst-case bound
+in~\eqref{eq:threshold}. With the latter bound one should expect little
+thinning at such a small size.
+
+The first even tour in successor order is
+$0\to1\to2\to3\to4\to0$, of cost $30$.
+The first odd tour is $0\to1\to3\to4\to2\to0$, of cost $35$.
+Neither needs to be the least cost of its parity.
+For the even tour the threshold argument gives the following sequence.
+The five entries of the last column correspond to its arcs in order.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+$Z$ & $|\piecesF_Z|$ & Threshold & $|E(H_Z)|$ & Frequencies on the tour\\
+\midrule
+$\varnothing$ &254&64&0& $53,50,50,53,51$\\
+$\{0\to1\}$ &53&14&7& $53,11,14,14,11$\\
+$\{0\to1,1\to2\}$ &11&3&8& $11,11,3,4,3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus the first graph is empty, but only two restrictions suffice here.
+Over all $Z$ there are 465 distinct graphs with at most nine arcs each.
+The 24 tours of the original graph give 307 tour occurrences when the
+counts of these graphs are added. This is a direct check of why the operation
+on supports is union. The \emph{minimum} over graphs is also safe,
+since every graph is a subgraph and at least one contains a cheapest tour
+when the priority is chosen accordingly.
+
+\subsection{What the executable checks cover}
+
+The accompanying Python code uses the definitions above with exhaustive
+evaluation on small graphs. The tests are deliberately independent of
+the fast contraction results. They test potential points of failure in the
+reduction, including sign parity, repeated routes and arithmetic modulo a
+power of two.
+
+\begin{itemize}
+\item For each of the 4,096 loopless labelled digraphs of order four, a
+deterministic choice of signed weights and modulus is used to compare the
+canonical residue witnesses to direct tour enumeration. The marked
+cycle-cover identity with block signs is checked coefficient by coefficient
+on 217 of the graphs.
+\item For 260 seeded endpoint problems of orders four through seven, the
+prefix family contains every first connector found by complete routing
+enumeration. Separate tests exercise actual degree reduction and minimum
+priority, and the table above can be reproduced by \texttt{example.py}.
+\item Power-basis computations check 480 orthogonality identities over
+extensions at precisions $1,2,7,13$, and 96 evaluations of the scalar
+tensor. Two full tiny histograms are recovered by the signed expansion
+and inverse transform. The code can sum the power-basis coordinates
+separately before applying the inverse factor, by linearity.
+\item The prime certificate is run with a subgraph-based modular oracle on
+a signed example and with a direct oracle on 25 additional instances.
+The path reduction is checked by traversing the transformed complete
+graphs of orders $3$ to $7$ in the original vertex count, and by restriction
+to all four-vertex digraphs.
+\end{itemize}
+
+The demonstration in \texttt{solve.py} also runs the combined reduction on a
+three-vertex input. In its transform mode it constructs the hosts, calculates
+their histograms by the signed network and inverse transform, recovers witnesses
+by deleting arcs, and applies the prime certificate. An independent exhaustive
+search checks the output.
+
+The programs do not measure the asymptotic algorithms' running time.
+In particular, replacing a fast contraction by exhaustive evaluation is
+useful for testing the identities and would invalidate the time analysis
+if used as the actual asymptotic subroutine.
+
+\clearpage
+\section{Scope and open questions}
+
+The table summarizes the dependence on precision and output size. Each time
+entry omits a factor polynomial in the input length $L$. The space bounds
+use Theorem~\ref{th:engine}.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{@{}p{.34\linewidth}p{.30\linewidth}p{.285\linewidth}@{}}
+\toprule
+\textbf{Task} & \textbf{Time} & \textbf{Workspace}\\
+\midrule
+Minimum with $b$-bit costs & $2^{O(\F+b)}$ & $\poly(L)$\\
+Exact total, $b$-bit arcs & $2^{O(\F+b)}$ & $2^{O(b)}\poly(L)$ in general\\
+All $D$ distinct totals & $2^{O(\F)}(D+1)^{O(1)}$ & $\poly(D+1,L)$\\
+All totals and counts for $m=O(n)$ &
+$2^{O(n/\sqrt A)}(D+1)^{O(1)}$ & $\poly(L)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For prescribed costs the stronger polynomial-space conclusion holds at
+$b=O(r_0J)$, including every $b=O(n^{1-\delta})$ for fixed $\delta>0$.
+For listing it holds at $\log(D+1)=O(r_0J)$.
+
+\paragraph{A necessary output parameter.}
+For $h\ge2$ make a ring of gadgets $(x_i,y_i,z_i)$, with arcs
+$x_i\to y_i$, $x_i\to z_i$, both directions between $y_i,z_i$, and arcs
+from either of them to $x_{i+1}$, indices cyclic. The only entry from the
+preceding gadget is at $x_i$, so a tour visits both other vertices before
+leaving. Give $x_i\to y_i$ cost $2^i$ for $0\le i<h$ and give the other
+arcs zero cost. There are $2^h$ distinct totals on $3h$ vertices even
+with bounded degree. This obstructs unrestricted subexponential
+\emph{listing}. The cheapest tour of this example is easy, so this argument
+places no such restriction on optimization.
+
+\paragraph{Where the savings arise.}
+In a dense digraph a direct rank encoding of a permutation costs order
+$n\log n$ bits. The list construction reduces the number of choices at a
+vertex to a power of $\log n$. Equation~\eqref{eq:wires} then costs
+$O(n\log\log n)$ wires including all routing information. The contraction
+theorem gives the factor $\sqrt{\log n}$ in the exponent's denominator.
+The gain from the prime test is different. It replaces a dependence on the
+numerical span of the answer by a dependence on the cardinality of its
+support.
+
+\paragraph{Open problems.}
+Three extensions appear consequential.
+\begin{enumerate}
+\item Can one find a cheapest tour for unrestricted binary weights in
+$2^{o(n)}\poly(L)$ time even when $D$ is exponential? Our selection of sparse
+graphs already tolerates arbitrary priorities. Extracting the first nonzero
+coefficient at an enormous index without enumerating the range or support
+is the obstacle in this approach.
+\item Can one count Hamiltonian tours in a general digraph in subexponential
+time? Degree reduction here preserves selected witnesses. The example in
+Section~\ref{sec:example} illustrates the missing multiplicity information.
+\item Can one stream representative families in polynomial space with
+$2^{O(r)}q^{O(1)}\poly(L)$ work per endpoint pair? Such a construction would
+extend the polynomial-space exact-cost bound throughout the sublinear
+bit regime.
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt}
+\bibitem{ALSX}
+Ajaykrishnan E S, D.~Lokshtanov, S.~Saurabh and J.~Xue.
+\emph{After ETH: Directed Hamiltonicity in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.06420}{arXiv:2612.06420}, December 2026.
+See Theorem 1.2, Section 3 and the discussion in Section 5.
+
+\bibitem{KKN}
+T.~Koana, S.~Kumabe and J.~Nederlof.
+\emph{Subexponential-Time Algorithms for $k$-Set Cover and Hamiltonicity via Containers}.
+\href{https://arxiv.org/abs/2612.05927v2}{arXiv:2612.05927v2}, December 2026.
+See Section 5 and the weighted remark following the sparsification proof.
+
+\bibitem{CMZ}
+L.~Chen, Y.~Mao and G.~Zhang.
+\emph{Refuting the Set Cover Conjecture via Decision Sparsification}.
+\href{https://arxiv.org/abs/2612.05587}{arXiv:2612.05587}, December 2026.
+
+\bibitem{Tulsyan}
+V.~Tulsyan.
+\emph{Counting Hamiltonian cycles in sparse graphs in subexponential time, assuming the new \#SAT algorithms}.
+\href{https://hexagonmath.org/2610.00672v1}{Hexagon 2610.00672v1},
+October 2026. See also the
+\href{https://github.com/xennygrimmato/eth-hamiltonicity}{proof repository}.
+
+\bibitem{HM}
+M.~T.~Hajiaghayi and D.~Mittal.
+\emph{Weighted Steiner Tree in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.02338}{arXiv:2612.02338}, December 2026.
+See Sections 5 and 7.
+
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis is False}. Revised October 25, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf}{Manuscript},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Boolean contraction statement}
+and
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{proof}.
+Repository revision \texttt{3344da59991e}.
+
+\bibitem{scope}
+OpenAI. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Scope of the Lean formalization of family 378}.
+See also V.~Reshetnikov,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt web theorem catalog}, for the source snapshot guide.
+
+\bibitem{Claude}
+Claude (Anthropic).
+\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Manuscript}, 2026. Appendices A, B and D.
+
+\bibitem{index}
+Anthropic. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{Index of corresponding Lean statements},
+revision \texttt{487d55985d80}. See the entries for Theorem A(b),
+Theorem B and Theorem D(b).
+
+\bibitem{finite}
+R.~Lidl and H.~Niederreiter. \emph{Finite Fields}. Second edition,
+Cambridge University Press, 1997. Chapter 2.
+
+\bibitem{primes}
+J.~B.~Rosser and L.~Schoenfeld. Approximate formulas for some functions
+of prime numbers. \emph{Illinois Journal of Mathematics} 6 (1962), 64--94.
+\href{https://doi.org/10.1215/ijm/1255631807}{doi:10.1215/ijm/1255631807}.
+\end{thebibliography}
+\end{document}

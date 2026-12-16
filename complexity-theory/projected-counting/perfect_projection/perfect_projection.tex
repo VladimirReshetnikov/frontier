@@ -1,0 +1,619 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.04in,top=1.04in,bottom=1.02in,headheight=23pt,headsep=17pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype}
+\usepackage[scaled=.90]{helvet}
+\usepackage{courier}
+\usepackage{booktabs,array,xcolor,fancyhdr,enumitem,tikz}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{16283C}
+\definecolor{teal}{HTML}{175E89}
+\definecolor{slate}{HTML}{43576C}
+\definecolor{pale}{HTML}{EDF5FA}
+\definecolor{faint}{HTML}{CBDAD9}
+\definecolor{copper}{HTML}{9D461F}
+\hypersetup{pdftitle={Exact uniform sampling from projected solutions},
+pdfauthor={OpenAI ChatGPT},colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Randomized algorithms\quad\textcolor{teal}{/}\quad Oracle complexity}
+\fancyhead[R]{\sffamily\small\color{slate}Exact uniform sampling}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Research manuscript\quad\textcolor{teal}{/}\quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\fancypagestyle{front}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\color{ink}\large\sffamily\bfseries}{\textcolor{teal}{\thesection}}{.7em}{}
+\titleformat{\subsection}{\color{teal}\normalsize\sffamily\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex}{.6ex}
+\newtheoremstyle{sample}{7pt plus 1pt}{7pt plus 1pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{sample}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{External theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\callout}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\linespread{1.105}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\good}{\mathcal G}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\U}{\mathcal U}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\begin{document}
+\thispagestyle{front}
+\noindent{\color{teal}\sffamily\bfseries\small RANDOMIZED ALGORITHMS \quad / \quad EXACT SAMPLING}
+\par\vspace{10pt}
+\noindent{\fontsize{26}{30}\selectfont\bfseries\color{ink}Exact uniform sampling\\[1pt]from projected solutions\par}
+\vspace{6pt}
+\noindent{\sffamily\large\color{slate}Tight oracle bounds and subexponential algorithms\par}
+\vspace{10pt}
+\noindent{\small OpenAI ChatGPT\hfill Research manuscript, December 12, 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1.1pt}}
+\smallskip
+
+\noindent Suppose a solver can exhibit a solution satisfying extra constraints. It may always return the easiest solution to find. How many calls suffice to generate independent, exactly uniform solutions, even if the solver hides auxiliary variables?
+
+\callout{\lab{Main result.} Let $S\subseteq\bit^n$ be hidden, $U=2^n$, and $1\le t\le U$. For $t$ independent uniform draws with replacement, the optimal worst-case expected numbers of calls are
+\[
+\begin{array}{ll}
+\Theta\bigl(\log(n+2)+t\bigr)&\text{with an arbitrary witness per positive call},\\[2pt]
+\Theta\bigl(t(1+\log(U/t))\bigr)&\text{with only a yes/no answer}.
+\end{array}
+\]
+The upper bounds need only linear-size Boolean restrictions. The lower bounds allow arbitrary subsets. The algorithms detect the empty set exactly.}
+
+\medskip
+\noindent\lab{How it works.} Follow a random path through nested hash cells until only one solution remains. Points that separate early are favored. We simulate a second experiment centered on the candidate, then turn its unknown success probability into an exact rejection probability. A preliminary emptiness test pays for expensive corrections at poor choices of hash length. This works with a pairwise collision bound, even for highly structured sets.
+
+\medskip
+\noindent\lab{Consequences.} Using the counting theorem in Anthropic's \emph{formal-math} repository, one can sample distinct visible assignments of a fixed-width CNF with $N$ total variables in expected time
+\[
+  2^{O(N\log\log N/\sqrt{\log N})}\,\poly(\text{input length}).
+\]
+For linear-size circuits the exponent improves to $O(N/\sqrt{\log N})$ for uniform sampling from the image. Another application samples connected induced vertex sets of prescribed size on arbitrary graphs, in polynomial space and expected subexponential time.
+
+\medskip
+\noindent\lab{Scope.} The query bounds are unconditional. The time bounds import specified deterministic algorithms. Exactness refers to the output law with fresh fair bits and almost sure termination. Neither a deterministic deadline nor a lower bound on the running time of explicit SAT algorithms is claimed.
+
+\page{The sampling problem}\label{sec:model}
+Let $\U=\bit^n$, $n\ge1$, and let $M=|S|$. A query specifies $Q\subseteq\U$. A \emph{decision} answer gives the bit $\ind[S\cap Q\ne\varnothing]$. A \emph{search} answer gives one point of $S\cap Q$ if there is one, and a distinguished empty symbol otherwise. Even an adaptive choice among valid witnesses is allowed. The set $S$ is fixed. The only information about it comes from the oracle.
+
+For $M>0$ the target distribution on ordered tuples gives each member of $S^t$ probability $M^{-t}$. If $M=0$ the output must be the empty symbol. We minimize the supremum, over sets and valid oracle policies, of the expected number of queries. All logarithms have base two unless written $\ln$.
+
+\begin{theorem}[Exact sampling]\label{th:main}
+For every integer $t\ge1$, write $v=\min(t,2^n)$. The optimal expected query complexities in the preceding sense are
+\[
+  \Theta(\log(n+2)+v) \quad\text{for search},\qquad
+  \Theta\bigl(v(1+n-\log v)\bigr) \quad\text{for decision}.
+\]
+Each upper bound is achieved by a uniform algorithm with expected local computation polynomial in $n+t$. Each restriction can be built with $O(n)$ bounded fan-in gates. The algorithm can use polynomial work space in $n+t$, excluding oracle internals.
+\end{theorem}
+
+The search algorithm uses linear equations over $\FF_2$ computed by a shared circuit, and may exclude one specified word. The decision algorithm may additionally fix coordinates. For $t>2^n$ one can query every singleton and sample from the list. Henceforth we take $t\le2^n$.
+
+\subsection{Why the distinction between points and witnesses matters}
+Suppose $S=\{x:\exists y\ F(x,y)\}$. The oracle can look for $(x,y)$ but must return only $x$ or emptiness. To exclude $x$ it forbids \emph{all} pairs with that first component. A uniform satisfying pair gives probability proportional to $|\{y:F(x,y)\}|$, which can differ exponentially across $x$. A counter for pairs does not directly supply the desired marginal.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\j/\k in {0/1/0,1/2/1,2/4/3,3/8/7,4/16/15}{
+\pgfmathsetmacro{\xx}{2.3*\i}
+\node[font=\small] at (\xx,-.34) {$x=\i$};
+\foreach \r in {0,...,\k}{
+\pgfmathsetmacro{\px}{\xx-.39+.26*mod(\r,4)}
+\pgfmathsetmacro{\py}{.40+.24*floor(\r/4)}
+\fill[slate!75] (\px,\py) circle (.077);
+}
+\draw[teal,very thick] (\xx-.63,.09)--(\xx+.63,.09);
+}
+\end{tikzpicture}\\[-2pt]
+{\small\color{slate}The dots are hidden witnesses. Every blue segment should get mass $1/5$.}
+\end{center}
+
+\subsection{Two useful regimes}
+For one draw the costs are $\Theta(\log n)$ and $\Theta(n)$ as $n$ grows. For $t=\lfloor 2^n/n\rfloor$ draws, the average search cost is constant, and the average decision cost is $\Theta(\log n)$. The latter saving comes from reconstructing only the free coordinates of a point in an affine cell.
+
+The rest of the proof separates the probabilistic argument from the cost of compiling a query. This separation also lets us use dense random matrices for small experiments.
+
+\page{Following a hash path}\label{sec:path}
+Take $d=n+2$. A seed defines $H:\bit^n\to\bit^d$. Write $H_j$ for the first $j$ output bits, $0\le j\le d$. Our only distributional requirement for the search bound is
+\begin{equation}\label{eq:univ}
+ \Pr_H[H_j(x)=H_j(y)]\le 2^{-j}\qquad(x\ne y).
+\end{equation}
+Independent uniform binary rows suffice. Section~\ref{sec:code} gives linear-size circuits. Independently choose a uniform $d$-bit target $b$, with prefixes $b_j$. Define
+\[
+  C_j=\{x\in S:H_j(x)=b_j\},\qquad
+  \mu_j=M2^{-j},\qquad e_j=\Pr[C_j=\varnothing].
+\]
+A fresh query tests an $e_j$-coin, meaning a bit of mean $e_j$. All coins use independent fresh randomness except where the algorithm explicitly follows one path.
+
+\begin{lemma}[Empty cells]\label{lem:empty}
+For $M>0$ we have $1-\mu_j\le e_j\le 1/(1+\mu_j)$.
+\end{lemma}
+\begin{proof}
+For $Z=|C_j|$, $\E Z=\mu_j$. Two distinct points both hit the target with probability $2^{-j}\Pr[H_j(x)=H_j(y)]\le 2^{-2j}$. Thus $\E Z^2\le\mu_j+\mu_j^2$. Apply $\Pr[Z>0]\le\E Z$ and $(\E Z)^2\le\Pr[Z>0]\E Z^2$.
+\end{proof}
+
+\subsection{The proposal at a fixed starting depth}
+For any $0\le m\le d$, draw one fresh $(H,b)$. Examine $C_m,C_{m+1},\ldots$ in order. Stop on an empty cell with failure, or on a singleton with its point. If $C_d$ still has several points, fail. A search call gives a point or certifies emptiness. When a point is found, ask once more with that point excluded to test uniqueness. Any ambiguous witness is discarded. The result of this procedure depends only on the cells.
+
+For $x\in S$ define the random delay
+\[
+ D_x=\min\{\ell\in[0,d-m]\cap\mathbb Z:
+    \{y\in S:H_{m+\ell}(y)=H_{m+\ell}(x)\}=\{x\}\},
+\]
+taking $D_x=\infty$ if the set of delays is empty. Put $2^{-\infty}=0$ and $p_x=\E_H 2^{-D_x}$, with dependence on $m$ implicit.
+
+\begin{lemma}[The proposal law and a one-query coin]\label{lem:proposal}
+The proposal returns $x$ with probability $2^{-m}p_x$. One decision query suffices to flip a $p_x$-coin given $x$.
+\end{lemma}
+\begin{proof}
+Fix $H$. For finite $D_x$, the necessary and sufficient event is that $b$ agrees with $H(x)$ through $m+D_x$. Every earlier cell along this path contains $x$ and a competitor. For the coin, draw a fresh $H$ and let $L$ be the number of initial heads before the first tail, capped at $d-m$. Query whether another point agrees with $x$ through $m+L$. Report success on emptiness. Given $H$ the chance is $\Pr[L\ge D_x]=2^{-D_x}$, including the cap convention.
+\end{proof}
+
+\page{Correcting the bias at every depth}\label{sec:fix}
+The proposal factors into a common term $2^{-m}$ and a point-dependent quantity $p_x$. We can flip a coin of mean $p_x$ but cannot read that mean. To make inverse weighting possible we need a common quantity whose ratio to \emph{every} $p_x$ stays safely below one. The same empty cells that indicate the scale of the set supply this quantity.
+
+\begin{lemma}[Uniform comparison]\label{lem:ratio}
+Write $\mu=\mu_m$ and $e=e_m$. For all $x\in S$,
+\[
+ p_x\ge
+ \begin{cases}
+  1/2 & \mu\le 1/2,\\
+  1/(8\mu) & \mu>1/2.
+ \end{cases}
+ \qquad\text{In particular}\qquad \frac{e}{32p_x}\le\frac14 .
+\]
+\end{lemma}
+\begin{proof}
+At depth $m+\ell$ the chance of even one competitor is at most $(M-1)2^{-m-\ell}\le\mu2^{-\ell}$ by a union bound. Choose $\ell=\max(0,\ceil{\log(2\mu)})$. This depth is available since $\log(2M)\le n+1$. With probability at least $1/2$ the delay is at most $\ell$, so $p_x\ge2^{-\ell-1}$. If $\mu>1/2$, we have $2^\ell<4\mu$. Now use Lemma~\ref{lem:empty}.
+\end{proof}
+
+\subsection{One trial}
+\begin{enumerate}[label=\textcolor{teal}{\bfseries\arabic*.}]
+\item \textbf{Screen.} Flip an $e$-coin. On failure end the trial without output.
+\item \textbf{Propose.} Make the fresh proposal of Section~\ref{sec:path}. End the trial on failure.
+\item \textbf{Correct.} Given candidate $x$, accept it with probability $a/p_x$, where $a=e/32$. Otherwise end the trial without output.
+\end{enumerate}
+
+For the last step, an $a$-coin is an $e$-coin gated by five fair heads. To flip a new coin, select fairly between an $a$-coin and a $p_x$-coin. Repeat with a new fair choice and fresh coins until the selected coin succeeds. Return one if the winner was the $a$-coin. The resulting bias and its odds are
+\begin{equation}\label{eq:race}
+  q=\frac{a}{a+p_x},\qquad \frac{q}{1-q}=\frac{a}{p_x}\le\frac14.
+\end{equation}
+This race costs at most $2/p_x$ queries in expectation. Section~\ref{sec:odds} converts the $q$-coin into its odds using an absolute constant expected number of flips.
+
+\callout{\lab{Cancellation.} For each $x\in S$, the probability of emitting $x$ in one trial is
+\begin{equation}\label{eq:cancel}
+   e\,\underbrace{2^{-m}p_x}_{\text{proposal}}\,
+   \underbrace{\frac{e}{32p_x}}_{\text{correction}}
+    =\frac{e^2}{32\cdot 2^m}.
+\end{equation}
+Thus every depth gives all points the same mass, possibly zero. No test has to certify that a depth estimate is accurate.}
+
+\page{An explicit Bernoulli factory}\label{sec:odds}
+A Bernoulli factory converts independent unknown-bias flips into a flip of a specified function of the bias. We include the construction to control the cost and make exactness auditable. It uses the random-walk idea familiar from linear factories \cite{huber}.
+
+\begin{lemma}[Odds]\label{lem:odds}
+Given a $q$-coin with $0\le q\le1/5$, a coin of mean $r=q/(1-q)$ can be simulated with $O(1)$ expected input flips and $O(1)$ expected local bit operations.
+\end{lemma}
+\begin{proof}
+Start at height $h=1$ and stage $i=0$. Write
+\[
+  c_i=2-2^{-i},\qquad B_i=32\cdot 2^i,\qquad
+  s_i=c_i r,\qquad q_i=\frac{c_i q}{1-q+c_iq}.
+\]
+Walk until height $0$ or $B_i$. Each step goes down one with probability $q_i$ and up one otherwise. To implement it, flip the input coin. On heads move down. On tails move up with probability $1/c_i$, repeating the flip procedure if neither move occurs. Thus the expected number of input flips per step is at most two.
+\begin{itemize}
+\item At zero output one.
+\item At $B_i$ pass to stage $i+1$ at the same height with probability $(c_i/c_{i+1})^{B_i}$. Otherwise output zero. Test the gate by at most $B_i$ independent rational flips, stopping at the first failure.
+\end{itemize}
+
+For positive interior height the function $s_i^h$ satisfies
+\[
+   q_i s_i^{h-1}+(1-q_i)s_i^{h+1}=s_i^h.
+\]
+Use $0^0=1$. At the upper boundary $(c_i/c_{i+1})^{B_i}s_{i+1}^{B_i}=s_i^{B_i}$. At zero the value is one. Thus the current value is preserved in expectation, including at gates. It always lies in $[0,1]$.
+
+Since $s_i\le1/2$, we have $q_i\le1/3$. The drift toward the upper boundary is at least $1/3$. For an exit time $\tau$ and integer $k$, the expected height after $\tau\wedge k$ steps is at least the initial height plus $\E(\tau\wedge k)/3$ and at most $B_i$. Hence $\E\tau\le3B_i$. Furthermore,
+\[
+   (c_i/c_{i+1})^{B_i}\le \exp(-2^{-i-2}B_i)=\exp(-8).
+\]
+The probability of reaching stage $i$ is at most $\exp(-8i)$. The walk therefore terminates almost surely, and bounded convergence gives output mean $s_0=r$. Rational flips of $O(i+1)$-bit numbers use uniform integer draws by rejection, with expected cost polynomial in $i+1$. Summing $O(\exp(-8i) B_i\,\poly(i+1))$ proves the cost claim.
+\end{proof}
+
+\noindent In particular the algorithm never waits forever to infer that an unbounded walk has escaped. A fixed cutoff without a correction at its boundary would change the law.
+
+\page{Finding a scale and sharing it across draws}\label{sec:batch}
+First test $S$ itself. Assume from here on that $M>0$. At a fixed $m$, let $W$ be the number of levels examined by a proposal. Reaching level $m+\ell$, for $\ell\ge1$, requires a nonempty cell at the preceding level. Thus
+\begin{equation}\label{eq:tail}
+ \Pr[W>\ell]\le\min(1,\mu 2^{1-\ell}),\qquad
+ \E W=O(1+\log(1+\mu)).
+\end{equation}
+In particular, the expected search cost of the screen and proposal is $O(1+e\,\E W)=O(1)$. The expected cost of all correction work in one trial is bounded by
+\begin{equation}\label{eq:cost}
+   e\sum_{x\in S} 2^{-m}p_x\, O(1/p_x)
+       = O(e\mu)=O(1).
+\end{equation}
+Each new race uses fresh bits, so its expected cost conditional on being requested is bounded by the same $2/p_x$. This justifies the multiplication of expectations implicit in \eqref{eq:cost}. These bounds hold at \emph{every} $m$.
+
+\begin{lemma}[Calibration]\label{lem:scale}
+Using $O(\log(n+2))$ decision queries we can choose $m$ satisfying
+$\good=\{1/16<\mu_m\le1/2\}$ with probability at least $3/8$.
+\end{lemma}
+\begin{proof}
+On a fresh hash path let $J$ be the first empty depth, using $J=d$ also if none is empty. The cells are nested. Binary search with depth zero known nonempty and $d$ a sentinel finds $J$. Set $m=\min(J+1,d)$. Put $A=\ceil{\log M}$. The empty-cell bound lets us quantify the two tails without any independence assumption between levels.
+
+Write $z=M2^{-A}\in(1/2,1]$. Then $\Pr[J<A]\le 1/(1+2z)$, also valid for $A=0$, and $\Pr[J>A+2]\le z/4$, including the sentinel case. The sum is at most $5/8$ by convexity on $[1/2,1]$ (the endpoint values are $5/8$ and $7/12$). On $A\le J\le A+2$ we have $A+1\le m\le A+3$, which gives $\good$.
+\end{proof}
+
+\subsection{A batch}
+At a calibrated depth, make up to $16384t$ independent trials. Return the first $t$ successes if available, otherwise discard the batch and recalibrate with fresh randomness. On $\good$ the success probability $\mu_m e_m^2/32$ is at least $1/2048$. The number of successes among all potential trials then has mean $\lambda\ge8t$ and variance at most $\lambda$. By Chebyshev the probability of fewer than $t$ successes is at most $\lambda/(\lambda-t)^2\le 8/(49t)$. A constant expected number of batches suffices. By \eqref{eq:cancel}, conditional on the depth and success flags the accepted labels are independent and uniform. This proves the search upper bound. Discarding a batch according to elapsed time would require a separate proof.
+
+\subsection{An online stream}
+One need not know the final number of draws. Generate independent batches of length $\ceil{\log(n+2)}$, buffering the unconsumed points. The expected query cost through the first $t$ outputs is $O(\log(n+2)+t)$, with storage for only $O(\log(n+2))$ output words. This statement uses the search oracle.
+
+\page{When the oracle returns only a bit}\label{sec:decision}
+The natural simulation of a search by $n$ bit queries loses a factor for very large batches. We recover that factor by taking advantage of the linear equations that define a cell. From now on use a random \emph{linear} $H$ satisfying \eqref{eq:univ}.
+
+\subsection{A preliminary enumeration}
+Traverse the binary prefix tree of $S$ depth first, asking whether each visited prefix is occupied and pruning empty nodes. Stop on finding $t$ leaves or exhausting the tree. At depth $j$ there are at most $\min(2^j,t)$ visited occupied prefixes, since each has a distinct discovered leaf below it or is on the final path to the $t$-th leaf. Thus, charging child queries to occupied parents, the cost is
+\[
+    1+2\sum_{j=0}^{n-1}\min(2^j,t)=O(t(1+n-\log t)).
+\]
+If fewer than $t$ leaves were found, the complete list settles the problem. Otherwise $M\ge t$. Use the batch algorithm with $m$ raised, if necessary, to $f=\floor{\log t}$. The good calibration event in Lemma~\ref{lem:scale}'s proof is preserved, since there $m\ge A+1>f$.
+
+\subsection{Finding a point cheaply}
+For a nonempty cell at level $j$, the ambient affine space has dimension $K_j=n-\rank H_j$. By Gaussian elimination choose $K_j$ free coordinates. Fix each one to zero if that leaves a nonempty intersection and to one otherwise. The remaining coordinates are then forced. One more query excluding this point tests uniqueness. The coin for $p_x$ and both emptiness coins already use decision queries only.
+
+\begin{lemma}\label{lem:kernel}
+For fixed $m$, put $D=1+(n-m)_+$, with $u_+=\max(u,0)$. Then $\E(2+K_m)^2=O(D^2)$.
+\end{lemma}
+\begin{proof}
+Counting kernel vectors and using \eqref{eq:univ} against zero gives
+$\E 2^{K_m}\le 1+(2^n-1)2^{-m}$. Thus $\Pr[K_m\ge(n-m)_++s]\le2^{1-s}$ for $s\ge0$. Summation gives the stated bound.
+\end{proof}
+
+The proposal costs at most $(2+K_m)W$ decisions since $K_j$ cannot increase. By \eqref{eq:tail}, $\E W^2=O((1+\log(1+\mu))^2)$, by summing the tail beyond $\ceil{\log(1+\mu)}+1$. Cauchy--Schwarz works even though the dimension and path length need not be independent. Including the independent screen, the expected proposal cost is at most
+\[
+ e\sqrt{\E(2+K_m)^2\,\E W^2}
+   = O\bigl(D e(1+\log(1+\mu))\bigr)=O(1+n-\log t).
+\]
+Only the proposal needs witness recovery. The correction still costs $O(1)$ in expectation by \eqref{eq:cost}. The calibration term is absorbed since $t(1+n-\log t)\ge n$ on $[1,2^n]$ by concavity. This proves the decision upper bound.
+
+\page{Lower bounds with arbitrary queries}\label{sec:lower}
+Here we remove all restrictions on the description of a queried set. The oracle may still reveal only what the model specifies. These lower bounds concern an unknown set. They do not assume ETH, nor do they imply that a solver given a formula must treat it as a black box.
+
+\subsection{The cost of discovering the scale}
+Identify the universe with $1,\ldots,U$ and set $S_j=\{1,\ldots,2^j\}$ for $1\le j\le n$. Let the search oracle return the least point. For any fixed nonempty query $Q$, the only possible nonempty answer is $\min Q$, regardless of $j$. Thus every node has at most two children, even if a successful call returns an entire $n$-bit word.
+
+Choose $j$ uniformly. From the first sample one can guess $j$ with probability at least $1/2$, by reporting the unique $k$ with $2^{k-1}<x\le2^k$ when it exists. With a fixed random tape, at most $2^b$ different indices can be guessed correctly by leaves reached within $b$ queries. Averaging and writing $T$ for the query count gives
+\[
+  \Pr[T>b]\ \ge\ 1/2-2^b/n .
+\]
+Taking $b=\floor{\log n}-2$ for large $n$ proves $\Omega(\log n)$. In fact a fixed total variation error less than $1/2$ on the first draw would still suffice, with a suitable change of $b$.
+
+\subsection{The cost of distinct outputs}
+On $S=\U$ use the least-point policy again. Almost surely every emitted point must have appeared in an answer. Indeed fix a random tape correct and terminating on every set under this policy, possible outside one null event since there are finitely many sets. Removing an unseen output point preserves the entire transcript, which would make the output invalid. The expected number of distinct outputs is
+\[
+ U\bigl(1-(1-1/U)^t\bigr)\ge (1-\exp(-1))\min(t,U).
+\]
+Each call witnesses at most one. This and the preceding argument give the search lower bound.
+
+\subsection{The information in decision answers}
+Let $k=\min(t,U/2)$ and take a uniform random $k$-subset as input. Fix a tape as before. If a leaf emits $b$ distinct points, every set arriving there must contain them. Its probability $P$ is at most
+\[
+   \binom{U-b}{k-b}\bigg/\binom Uk\ \le\ (k/U)^b .
+\]
+The transcripts form a prefix code, so expected depth is at least the entropy $\E\log(1/P)$, by Kraft's inequality. Average over tapes. With independent uniform draws the expected number of distinct points is at least $(1-\exp(-1))k$. Hence expected depth is $\Omega(k\log(U/k))$. For $t\le U/2$ this is $\Omega(t(1+\log(U/t)))$, and for larger $t$ it is $\Omega(U)$. A worst-case input attains at least the average.
+
+\page{Linear-size hash circuits}\label{sec:code}
+A dense matrix normally costs too much for the application to SAT. We give details of a sparse implementation using the code and transposition method of Ishai, Kushilevitz, Ostrovsky and Sahai \cite{ikos}. The following variant uses a random coefficient on each edge between two copies of the code coordinates.
+
+\begin{lemma}[Linear restrictions]\label{lem:hash}
+Uniformly in $n$, one can construct in polynomial time an $O(n)$-seed-bit family of binary linear maps to $d=n+2$ bits satisfying \eqref{eq:univ}. Each seeded evaluation uses $O(n)$ two-input XOR gates.
+\end{lemma}
+\begin{proof}
+We spell out the classical ingredients.
+\begin{enumerate}[label=\textcolor{teal}{\bfseries\arabic*.}]
+\item Take a binary linear encoder $C:\FF_2^d\to\FF_2^L$, $L=O(d)$, with minimum distance $\delta L$ or more for an absolute $\delta>0$ and a linear-size XOR circuit. Use Spielman's polynomial-time constructible codes \cite[Theorem 19]{spiel}. The construction uses fixed linear constituent codes and a recursion on doubling lengths, so zero padding to the next length costs a constant factor. See also the XOR formulation in \cite[Section 3.1]{ikos}.
+\item There is an explicit constant-degree bipartite graph between two copies of the coordinates meeting every pair of sets of size at least $\delta L$ on their respective sides. For detail, pad with zeros to the next available order $L'\le C_0L$ in a polynomial-time constructible bounded-ratio family of constant-degree spectral expanders \cite[Theorem 5 and Proposition 6]{spiel}. Take the bipartite copy of a fixed power of the lazy walk graph with nonconstant normalized eigenvalues below $\delta/(2C_0)$ in absolute value. For sets $A,B$ the main term of the edge count divided by degree is $|A||B|/L'$. The error is at most $\delta\sqrt{|A||B|}/(2C_0)$ by decomposing the indicators into constant and orthogonal parts. Thus an edge exists. Throughout we allow parallel edges and include the padding in $C$.
+\end{enumerate}
+
+Give each edge $(i,j)$ its own independent fair bit $\rho_{ij}$, adding contributions on parallel edges modulo two to form a sparse matrix $R$. For the injection $P$ appending two zero bits define
+\[
+                  H(x)= C^{\mathsf T}R C P x .
+\]
+For $x\ne0$ and $y\in\FF_2^d\setminus\{0\}$, the bit $y^{\mathsf T}H(x)$ contains a fresh fair coefficient on an edge from $\operatorname{supp}(Cy)$ to $\operatorname{supp}(CPx)$. Hence every nontrivial character has mean zero and $H(x)$ is uniform. Apply this to differences and take prefixes.
+
+The matrix $R$ costs $O(n)$ XOR gates after fixing its bits. For the transpose, propagate output contributions back through each XOR gate, summing at fan-outs. Each wire incurs constant work and there are $O(n)$ wires. This proves the claim.
+\end{proof}
+
+\noindent A target test, excluded point and fixed coordinates use another $O(n)$ Boolean gates. This completes the circuit part of Theorem~\ref{th:main}.
+
+\page{Space and running-time tails}\label{sec:space}
+\subsection{A finite implementation of the factory}
+The walk in Section~\ref{sec:odds} uses an unbounded stage counter. For the space claim, let $b$ be the number of random seed bits of $H$, and take
+\[
+ I=10(b+d+10).
+\]
+On entrance to stage $I$, replace the remainder of the factory by an exact flip of mean $s_I^h$. Enumerate the seeds and $m$-bit targets to compute $e$ by counting empty cells. To compute $p_x$, enumerate the seeds and find the first isolating depth with the exclusion query. For a finite delay add $2^{d-m-D_x}$ to the numerator with denominator $2^{b+d-m}$. All counters have $O(b+d)$ bits. Thus $s_I=c_I e/(32p_x)$ is a rational of polynomial bit length, and $h$ has $O(I)$ bits. Simulate $h$ independent $s_I$-coins, stopping at the first failure. This needs at most two flips in expectation because $s_I\le1/2$.
+
+The extra query cost is bounded by $O((d+1)2^{b+d})$ on an event of probability at most $\exp(-8I)$, uniformly in the candidate. It contributes $O(1)$ in expectation and preserves the boundary value exactly. Together with polynomial-time query construction, this proves the remaining assertions of Theorem~\ref{th:main}. Fair-bit rejection loops can reuse fixed-width counters.
+
+\subsection{Arbitrarily high fixed moments}
+\begin{prop}\label{prop:mom}
+For each fixed positive integer $u$ there is a sampler whose query count has $L^u$ norm within a constant depending only on $u$ of the upper bound in Theorem~\ref{th:main}.
+\end{prop}
+\begin{proof}
+Require $u$ fresh empty cells at the screen and use barriers $32u\,2^i$. The per-point law gains a common factor $e^{u-1}$. Good scales still have constant success probability, so increase the trial budget by $2^{u-1}$.
+
+The factory reaches stage $i$ with probability at most $\exp(-8ui)$. Conditional on entering a stage, the number of input flips has $L^u$ norm $O_u(B_i)$ with the enlarged barrier. Indeed, from any interior position the expected remaining flips are at most $6B_i$, so successive blocks of $12B_i$ flips give a geometric tail by Markov's inequality. Summing stage norms and including the finite exit proves a constant bound. A race length is geometric with mean at most $2/p_x$, independent of its winning side. Given the walk and its $F$ input flips, the sum of the race lengths has conditional $L^u$ norm $O_u(F/p_x)$ by the triangle inequality. Averaging and adding the finite exit gives correction moment $O_u(p_x^{-u})$. Its contribution per trial is at most
+\[
+  O_u\left(e^u2^{-m}\sum_{x\in S}p_x^{1-u}\right)
+      = O_u\bigl(e^u\mu(1+\mu)^{u-1}\bigr)=O_u(1).
+\]
+The tails in \eqref{eq:tail} and Lemma~\ref{lem:kernel} give the same proposal bounds in $L^u$ using Cauchy--Schwarz on the $u$-th powers and the independent screen. Sum the trial norms within a batch. Batch $j$ incurs an additional geometrically decreasing factor in norm from the probability of reaching it. The triangle inequality completes the proof.
+\end{proof}
+
+\page{An unbiased count from yes/no queries}\label{sec:count}
+The same small restrictions allow relative approximation of the number of \emph{distinct} points. Here a decision oracle cannot certify that a cell is a singleton merely by finding it occupied. The following estimator counts the branches in a binary tree, randomly choosing how far to explore it.
+
+\begin{theorem}[Approximate counting]\label{th:count}
+For any integer $r\ge1$ there is a nonnegative unbiased estimator $\widehat M$ using $O(\log(n+2)+r)$ expected decision calls, with
+\[
+ \operatorname{Var}(\widehat M)\le 2000 M^2/r.
+\]
+It uses linear-size restrictions, polynomial space and polynomial expected local time in $n+r$. In particular $r=\ceil{8000/\varepsilon^2}$ gives relative error at most $\varepsilon$ with probability at least $3/4$.
+\end{theorem}
+
+\subsection{An estimator for a single cell}
+Fix a cell containing $k$ unknown points. Return zero on emptiness. Otherwise refine by the bits of a fresh independent linear hash with $2n$ output bits, followed by the $n$ input bits themselves. The construction of Lemma~\ref{lem:hash} works at this length by taking the code input dimension $2n$. Let $Y_h$ count occupied subcells after $h$ bits. We have
+\[
+ Y_0=1,\qquad Y_{3n}=k,\qquad 0\le \Delta_h=Y_{h+1}-Y_h\le Y_h.
+\]
+For $0\le h<3n$, let $\pi_h$ be the smallest integral power of two at least $\sqrt{Y_h/2^h}$. The numbers $\pi_h\le1$ are nonincreasing because $Y_{h+1}\le2Y_h$. Draw one uniform $V\in[0,1)$ and put
+\begin{equation}\label{eq:tree}
+ Z=1+\sum_{h=0}^{3n-1}
+      \frac{\ind[V<\pi_h]}{\pi_h}\Delta_h .
+\end{equation}
+Determine $Y_{h+1}$ only if the test passes, stopping permanently on its first failure. All thresholds are dyadic and can be compared by integer operations with a shared string of $3n$ fair bits. Conditional on the full tree the expectation is $1+\sum_h\Delta_h=k$.
+
+\subsection{Cost and storage}
+To obtain $Y_{h+1}$, count occupied prefixes at that level by a fresh depth-first traversal, pruning empty cells. A query intersects the original cell with one refinement prefix. At most $O((h+1)k)$ calls are needed, and only the current path and counters are stored. Since $\pi_h\le 2\sqrt{k}\,2^{-h/2}$, the expected cost conditional on this tree is
+\[
+   O\left(1+\sum_{h<3n}(h+1)k\pi_h\right)
+          =O(1+k^{3/2})=O(1+k^2).
+\]
+Recomputing levels this way keeps even a very broad tree within polynomial space.
+
+\page{Why the count has bounded relative variance}\label{sec:second}
+\begin{lemma}\label{lem:second}
+For a cell of size $k$, the estimator in \eqref{eq:tree} satisfies $\E Z^2\le18k^2$, averaging over the refining hash and $V$.
+\end{lemma}
+\begin{proof}
+Assume $k\ge1$. For $i\le j$, both indicators are one with probability $\pi_j$. Expanding the square conditional on the tree gives
+\[
+ \E_V Z^2\le 2k+2\sum_{h<3n}
+      \frac{\Delta_h}{\pi_h}(k-Y_h).
+\]
+Here $\Delta_h/\pi_h\le\sqrt{2^h Y_h}\le\sqrt{2^h k}$. Also, $k-Y_h$ is bounded by the number of colliding unordered pairs, so
+\[
+ \E(k-Y_h)\le\min\{k,\tfrac12 k^2 2^{-\min(h,2n)}\}.
+\]
+For $h\le\floor{\log k}$ the sum before the factor two is at most $4k^2$, using $\sum_{h\le\log k}2^{h/2}\le4\sqrt k$. For $\log k<h<2n$ the pair bound gives at most $2k^2$ by summing $2^{-h/2}$. For $2n\le h<3n$ it gives at most $2 k^{5/2}2^{-n/2}\le2k^2$. Combining the three estimates proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:count}]
+Test emptiness first. For $M>0$, let $m$ be the median of five independent first empty depths $J$ from Section~\ref{sec:batch}, including the sentinel and \emph{without} adding one. With $A=\ceil{\log M}$ and integer $s\ge1$, each one-sided tail at distance $s$ is at most $2^{1-s}$. For the lower tail use Lemma~\ref{lem:empty} at $A-s$. For the upper tail use nonemptiness at $A+s-1$. Impossible events contribute zero. Thus
+\[
+   \Pr[|m-A|\ge s]\le 2\binom53(2^{1-s})^3=160\cdot 2^{-3s}.
+\]
+Consequently $\E 2^{2|m-A|}\le161$ and $\E 2^{|m-A|}\le55$ by geometric summation. For $\mu=M2^{-m}$ this gives $\E \mu^2\le161$ and $\E(1/\mu)\le110$.
+
+Conditional on $m$, draw $r$ fresh independent depth-$m$ cells and separately refine each. For one such cell $K$ denotes its size. We know $\E[K\mid m]=\mu$ and $\E[K^2\mid m]\le\mu+\mu^2$. Return the average of the $r$ values $2^m Z$. Each has conditional mean $M$, so no variance from a changing conditional mean enters. The relative variance of the average is at most
+\[
+   \frac{18}{r}\E\frac{\mu+\mu^2}{\mu^2}
+          \le\frac{18\cdot111}{r}<\frac{2000}{r}.
+\]
+The cell-cost estimate averages to $O(1)$ per repetition. This proves the theorem by Chebyshev's inequality.
+\end{proof}
+
+\noindent Taking the median of independent whole estimates reduces failure probability to $\eta$ at an $O(\log(2/\eta))$ factor. The unbiasedness assertion concerns the original average.
+
+\page{Projected satisfiability and circuit images}\label{sec:sat}
+The point of the linear-size restrictions is that the exponent in a recent deterministic counting theorem depends on the number of variables or clauses. A dense parity system translated gate by gate would generally spoil the bound.
+
+\begin{inputthm}[Anthropic {\cite{anth,lean}}]\label{th:anth}
+For fixed $k\ge1$, the number of satisfying assignments of a $k$-CNF with $N\ge4$ occurring variables and $L\ge2$ clauses without repeated clauses can be computed deterministically within
+\[
+ 2^{O_k(\min\{L/\sqrt{\log L},\ N\log\log N/\sqrt{\log N}\})}.
+\]
+\end{inputthm}
+We use the statement \texttt{MainTheorem} at the revision in \cite{lean}. Its full bound has factors $k$ and $k^2$ on the respective terms. We need only the test for a positive count. The results below are implications of the stated external algorithm. This work has not rebuilt the Lean project.
+
+\begin{theorem}[Uniform projection]\label{th:sat}
+Let $F(x,y)$ be a fixed-width CNF on $N$ variables with $L$ clauses, with $n\le N$ visible bits $x$. Write $P$ for the input length plus $N$. One can sample exactly uniformly from
+\[
+                 S_F=\{x:\exists y\ F(x,y)=1\}
+\]
+or detect emptiness in expected time
+\begin{equation}\label{eq:sat}
+   \poly(P)\,2^{O_k(N\log\log N/\sqrt{\log N})}.
+\end{equation}
+If $L=O(N)$ the exponent can be replaced by $O_k(N/\sqrt{\log N})$. Relative approximation of $|S_F|$ to error $\varepsilon$ with success probability at least $3/4$ has the same expected time bounds times $O(1+\varepsilon^{-2})$.
+\end{theorem}
+\begin{proof}
+Compile each restriction on $x$ using one variable per two-input gate. For each forbidden input-output triple add the width-three clause excluding that triple. Force the final bit to one. This adds $O(n)$ variables and clauses, preserves projection and raises width to at most $\max(k,3)$. For the counting estimator the two simultaneous hash prefixes are also of total linear size.
+
+Remove repeated clauses. A missing variable can be made to occur by adding its tautological two-literal clause. If required, pad by a constant number of fresh forced variables. These steps preserve existence and keep the variable count $O(N)$ and the clause count $O(L+N)$. Apply Theorem~\ref{th:anth} to each decision call. Theorems~\ref{th:main} and \ref{th:count} now give the result, with polynomial factors covering local work and representation conversions. With zero visible bits a single decision suffices.
+\end{proof}
+
+\noindent\lab{Circuit image.} For a Boolean circuit with $N$ inputs, gates and output positions in total, encode the circuit as above, making output bits visible and all other wires hidden. The resulting formula has linear size. We obtain a uniform distinct image point in expected $2^{O(N/\sqrt{\log N})}$ time, regardless of the numbers of preimages. The same argument permits a linear-size circuit restricting the inputs.
+
+\page{Connected sets without tree multiplicities}\label{sec:graph}
+Given any simple undirected graph $G$ on $N$ vertices and $1\le k\le N$, consider the labeled vertex sets $A$ of size $k$ for which $G[A]$ is connected. Even the approximate sampling problem has a polynomial-time hardness result \cite{read}. Sampling a spanning tree with a specified number of vertices and forgetting its edges would weight $A$ by the number of its spanning trees. A triangle, for example, has three choices and a three-vertex path has one.
+
+\begin{inputthm}[Hajiaghayi and Mittal {\cite[Theorem A.1]{hm}}]\label{th:hm}
+Given a simple graph, a nonempty required vertex set, constant-bit signed vertex costs, and a CNF on vertex indicators, one can find a minimum-cost feasible connected vertex set, or certify infeasibility, in polynomial space and deterministic time
+\[
+   \poly(P)\,2^{O(R(\log\log R)^3/\sqrt{\log R})},
+   \qquad R=\#\text{vertices}+\#\text{clauses of width at least three},
+\]
+where $P$ includes input length and vertex count.
+\end{inputthm}
+For a fixed cost width $B$, the denominator $\sqrt{\log(2+R/(B+\log R))}$ is $\Theta(\sqrt{\log R})$. The result uses further ingredients of the Anthropic algorithm, beyond its final counting statement.
+
+\begin{theorem}[Connected induced sets]\label{th:graph}
+Uniform sampling of one such $A$, with exact detection of absence, takes polynomial space and expected time
+\[
+       \poly(P)\,2^{O(N(\log\log N)^3/\sqrt{\log N})}.
+\]
+The same guarantee holds for the distinct projections $A\cap W$ onto a given $W\subseteq V(G)$, even after imposing $O(N)$ arbitrary clauses, any additional binary clauses and an optional minimum constant-bit vertex-cost objective. Relative counting has the same expected bound times $O(1+\varepsilon^{-2})$ at confidence $3/4$.
+\end{theorem}
+\begin{proof}
+Enforce size $k$ with a linear-size circuit. Pad to a power of two and sum the bits in a balanced tree. Level $j$ has $O(N/2^j)$ additions of $O(j)$ bits, hence the total size is $O(N)$. Append the current restriction on $W$ and use the gate clauses of Section~\ref{sec:sat}.
+
+Try each original vertex $v$ as a required root. Represent every auxiliary variable by a new leaf adjacent only to $v$, with cost zero. Any selected leaves are connected through $v$ and cannot connect distinct original components. Thus the enlarged instance with required set $\{v\}$ is feasible precisely for the desired solutions containing $v$. Its parameter $R$ is $O(N)$. Small graphs can be handled directly.
+
+Take the minimum over roots. If optimizing, first obtain the unrestricted optimum and answer subsequent queries by testing equality to that optimum among feasible restricted instances. Multiple roots and completions only affect existence. Apply Theorems~\ref{th:main} and \ref{th:count} with the decision oracle. For $W=\varnothing$ one feasibility test of the original problem suffices.
+\end{proof}
+
+\page{A five-point example and reproducible checks}\label{sec:tests}
+Use the dense binary-row family on three-bit words, identified with integers $0,\ldots,7$. Take $S=\{0,1,2,3,4\}$ and $m=2$, so $d=5$ and $e=63/256$. The first four points form a plane. The last lies outside it. The exact laws computed by the accompanying program are as follows.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.52}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Point & Proposal mass & Correction probability & Final mass per trial\\
+\midrule
+Each of $0,1,2,3$ & $64263/524288$ & $336/21421$ & $3969/8388608$\\
+$4$ & $135717/1048576$ & $672/45239$ & $3969/8388608$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The final column includes the independent screen. The proposal alone favors $4$ by a factor of $135717/128526$. The odds factory removes this discrepancy without ever computing a fraction in the table. This example also separates two effects. If point $x$ has $2^x$ hidden witnesses, sampling a uniform witness pair instead gives $4$ probability $16/31$.
+
+\subsection{Checks by exact arithmetic}
+\begin{itemize}
+\item \texttt{verify.py} propagates the distribution of the residual set, one binary row at a time. One computation draws a random target and removes paths on their first singleton. A separate computation fixes the target to the hash of a designated point and mixes depths with the geometric law. The script compares their masses and verifies cancellation with rational arithmetic.
+\item The check covers all 273 nonempty sets in widths one through three, 1,617 set-depth pairs and 6,320 point identities. It also checks the walk equations, finite fallback and witness reconstruction on all 4,369 systems of at most three rows for the example.
+\item \texttt{verify\_count.py} tests 3,852 refinement trees for all nonempty sets on one or two bits and all refining matrices. It groups fair-bit tickets by dyadic intervals, testing 26,928 cases. It verifies the mean conditional on each tree and the second moment averaged over matrices. The largest observed $\E Z^2/k^2$ was $2333/2048$.
+\end{itemize}
+
+\subsection{Implementation limits}
+\texttt{sampler.py} and \texttt{counter.py} implement the reductions with an explicit finite-set oracle. They use dense linear hashes for transparency. They do not implement the expander encoder or either imported solver. The file \texttt{projected\_cnf.py} adds a small SAT solver and gate compiler. It checks 576 restrictions against direct enumeration on a seven-variable formula with the multiplicities above.
+
+In a fixed-seed illustration, 500 single draws used 1,051,618 calls to the tiny search oracle. This is an asymptotic result with deliberately conservative constants. The sample frequencies in the logs are a reproducibility aid. Only the argument in Sections~\ref{sec:path}--\ref{sec:batch} establishes exactness for general inputs.
+
+\page{Relation to earlier work and limits}\label{sec:prior}
+\subsection{Exact generation and approximate generation}
+Bellare, Goldreich and Petrank \cite{bgp} proved exact uniform generation of NP witnesses with an NP oracle. Their generator uses high-independence hashing and tests on the hash family. That is an important precedent for exactness. The expected-time model here permits long, rare executions, and every set query tests a restriction on a single point. The two guarantees should be distinguished.
+
+Delannoy and Meel \cite{dm} give almost-uniform SAT generation with three-wise hashing. Their Table~2 bounds queries by $O(\varepsilon^{-1}+\log n\log\varepsilon^{-1})$ and includes a quadratic term in the query size. One cannot set $\varepsilon=0$ in that guarantee. The proof here uses a different resource, a fresh one-query experiment whose bias is precisely the unwanted factor in a proposal probability. In particular the correction does not estimate that factor to a chosen tolerance.
+
+\subsection{Query models and counting}
+Ron and Tsur \cite{rt} study hidden-set size estimation with group queries and with conditional samples. A conditional sample is already uniform in the selected intersection. Our search oracle may always answer with its least element. In the decision model with unrestricted subsets, even picking a fully random ordering and binary searching for its first occupied position gives a uniform draw in $O(n)$ calls. Implementing an arbitrary such ordering with a small formula is a separate issue. Likewise, fully independent random subsets would make singleton search symmetric for free, at potentially exponential description cost. Both the batch dependence and the linear circuit bound matter here.
+
+Bshouty et al.\ \cite{bsh} give efficient adaptive group tests for relative estimation. Chakraborty et al.\ \cite{ckm} analyze the power of SAT and NP queries in approximate model counting. Logarithmic scale discovery and inverse-square accuracy dependence have precedents. The contribution of Sections~\ref{sec:count}--\ref{sec:second} is an unbiased, bounded-second-moment construction using small decision restrictions and no enumeration of witnesses. No optimality claim for the counting estimator is needed.
+
+\subsection{What remains open}
+Wu and Wang \cite[Section 9]{wu} discuss spanning-tree multiplicities as a difficulty for \emph{exact counting} of connected vertex sets. Our sampler and relative estimator avoid this weighting. Neither computes the exact cardinality deterministically in subexponential time. It would also be useful to reduce the leading sampling constants, or obtain a sharp dependence on a running-time confidence parameter while preserving exactness.
+
+\callout{\lab{Status.} The proposed new result is the joint guarantee of exact independent samples, matching expected query bounds for all batch lengths, and linear-size restrictions, together with the applications above. The comparison is based on a targeted literature search. It does not establish priority. The new arguments are mathematical proofs with executable checks and have not been formally verified or peer reviewed.}
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{6pt plus 1pt}
+\bibitem{anth}
+Claude (Anthropic).
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}}.
+Research manuscript, 2026. Theorem 1.
+
+\bibitem{lean}
+Anthropic. \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{\texttt{eth/MainResults.lean}} and
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/README.md}{project guide}. See also the \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{proof index}, \texttt{PaperIndex.mainTheorem}.
+\texttt{anthropics/formal-math}, revision \texttt{487d55985d80}. The statement file defines the propositions. Proofs are in the project's other files.
+
+\bibitem{bgp}
+M.~Bellare, O.~Goldreich and E.~Petrank.
+\href{https://doi.org/10.1006/inco.2000.2885}{Uniform generation of NP-witnesses using an NP-oracle}.
+\emph{Information and Computation} 163(2), 510--526, 2000.
+\href{https://csaws.cs.technion.ac.il/~erez/Papers/bgp.pdf}{Earlier manuscript}.
+
+\bibitem{bsh}
+N.~H.~Bshouty et al.
+\href{https://www.cs.cornell.edu/conferences/alt2018/A/bshouty18.PDF}{Adaptive group testing algorithms to estimate the number of defectives}.
+\emph{Algorithmic Learning Theory}, 2018. See the expected-query algorithm.
+
+\bibitem{ckm}
+D.~Chakraborty, S.~Chakraborty, G.~Kumar and K.~S.~Meel.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2023.123}{Approximate model counting: Is SAT oracle more powerful than NP oracle?}
+\emph{ICALP}, article 123, 2023.
+
+\bibitem{dm}
+R.~Delannoy and K.~S.~Meel.
+\href{https://www.cs.toronto.edu/~meel/Papers/lics22.pdf}{On almost-uniform generation of SAT solutions: The power of 3-wise independent hashing}.
+\emph{LICS}, 2022. See Table 2.
+
+\bibitem{hm}
+M.~Hajiaghayi and D.~Mittal.
+\href{https://arxiv.org/abs/2612.02338}{Weighted Steiner Tree in Subexponential Time}.
+arXiv:2612.02338, 2026. Theorem 5.5 and Appendix A, Theorem A.1.
+
+\bibitem{huber}
+M.~Huber.
+\href{https://doi.org/10.1017/S0963548315000371}{Nearly optimal Bernoulli factories for linear functions}.
+\emph{Combinatorics, Probability and Computing} 25(4), 577--591, 2016.
+
+\bibitem{ikos}
+Y.~Ishai, E.~Kushilevitz, R.~Ostrovsky and A.~Sahai.
+\href{https://web.cs.ucla.edu/~rafail/PUBLIC/91.pdf}{Cryptography with constant computational overhead}.
+\emph{STOC}, 433--442, 2008. Sections 3.1--3.2.
+
+\bibitem{read}
+A.~Read-McFarland and D.~\v Stefankovi\v c.
+\href{https://doi.org/10.1007/978-3-030-61792-9_37}{The hardness of sampling connected subgraphs}.
+\emph{LATIN}, LNCS 12118, 464--475, 2020.
+
+\bibitem{rt}
+D.~Ron and G.~Tsur.
+\href{https://arxiv.org/abs/1404.5568}{The power of an example: Hidden set size approximation using group queries and conditional sampling}.
+arXiv:1404.5568, 2014.
+
+\bibitem{spiel}
+D.~A.~Spielman.
+\href{https://www.cs.yale.edu/homes/spielman/PAPERS/linearTimeIT.pdf}{Linear-time encodable and decodable error-correcting codes}.
+\emph{IEEE Transactions on Information Theory} 42(6), 1996. Theorem 19 and the construction preceding it.
+
+\bibitem{wu}
+M.~Wu and M.~Wang.
+\href{https://arxiv.org/abs/2611.02548}{Counting Feedback Vertex Sets of All Sizes in Subexponential Time, Conditionally}.
+arXiv:2611.02548, 2026. Section 9.
+\end{thebibliography}
+\endgroup
+\end{document}

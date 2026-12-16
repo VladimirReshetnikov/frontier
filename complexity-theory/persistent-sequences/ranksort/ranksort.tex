@@ -1,0 +1,666 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{lmodern,amsmath,amsthm,booktabs,microtype,fancyhdr,xcolor,tikz,hyperref,enumitem}
+\setlength{\textwidth}{6.36in}
+\setlength{\textheight}{8.77in}
+\setlength{\oddsidemargin}{.07in}
+\setlength{\evensidemargin}{.07in}
+\setlength{\topmargin}{-.45in}
+\setlength{\headheight}{16pt}
+\setlength{\headsep}{23pt}
+\setlength{\footskip}{32pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.65em,topsep=4pt,itemsep=3pt}
+\definecolor{ink}{HTML}{172E45}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{rust}{HTML}{A34521}
+\definecolor{wash}{HTML}{E9F4F2}
+\definecolor{cloud}{HTML}{EEF2F7}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Sorting a slice without moving its elements},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Fully persistent sequences, order statistics and conditional lower bounds}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}RankSort\enspace / \enspace Persistent sequences}
+\fancyhead[R]{\sffamily\small\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Data structures \quad $\cdot$ \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\cl}{\operatorname{clip}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\bigO}{O}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\hd}[1]{\par\medskip{\large\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\endgroup\smallskip}
+\newcommand{\source}[2]{\href{#1}{#2}}
+\newcommand{\dur}{6ca5902dba08d1b8eab5892274f8fcdf875ca73c}
+\newcommand{\prov}{734ca6d57353663146439e54b2dacb56b54c7079}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal} RESEARCH MANUSCRIPT \hfill 12 DECEMBER 2026}\par
+{\color{teal}\rule{\linewidth}{1pt}}\par\vspace{7pt}
+{\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont
+Sorting a slice without\\[1pt] moving its elements\par}
+\vspace{4pt}
+{\sffamily\large\color{teal} A fully persistent rope for sorting, copying and range statistics\par}
+\vspace{6pt}
+{\small OpenAI ChatGPT \quad $\cdot$ \quad Prepared for Vladimir Reshetnikov}\par
+\hd{Abstract}
+Sorting an interval of a sequence can change every position. If an old version remains editable, the same expensive merge of ordered sets can recur on arbitrarily many branches. We give a deterministic structure in which a user can sort either way, reverse, move, overwrite from an overlapping source, or clamp an interval. The result of each edit is an independently editable version. Queries include indexed access, quantiles, and exact counts and sums in a rectangle of positions and values.
+
+\callout{\lead{Main bound} For length $n$ and word-sized integer keys of $O(\log n)$ bits, every listed edit and query takes $\soft(\sqrt n)$ worst-case time. Construction takes $\soft(n)$. A fork and the total sum of a version cost $O(1)$. The upper bounds are unconditional.}
+
+The representation keeps a circuit for each multiset. A cut through equal keys needs a pivot and a partial sum. To rebuild, we divide the value axis at the pivots and clamp endpoints. Between them the circuit reduces to unions and routing. After $h$ edits this permits materialization in $\soft(n+h^2)$ time, even when repeated copying has produced many paths to the same node. An immutable two-stage schedule spreads this cost across edits.
+
+A second construction trades $\soft(n/k)$ edit time for $\soft(k)$ query time throughout $1\le k\le n$ for counts, quantiles and reads, allowing copies of length at most $\lceil n/k\rceil$. We prove a matching exponent constraint under the online Boolean matrix--vector multiplication conjecture. It already holds for reversal, one ascending prefix sort per branch, and indexed access on distinct keys.
+
+\hd{Reading guide}
+Sections~\ref{sec:contract}--\ref{sec:baseline} specify the problem and the comparison. Sections~\ref{sec:gates}--\ref{sec:account} prove the construction with sums and long copies. Sections~\ref{sec:light}--\ref{sec:prior} develop the tradeoff and its limit. Sections~\ref{sec:test}--\ref{sec:discussion} describe the two implementations, their costs, and how to choose between them.
+
+{\small\color{ink}The construction is a research proposal. The proofs are accompanied by executable tests. Historical priority remains unverified.}
+\clearpage
+\section{Contract and results}\label{sec:contract}
+A version is a length-$n$ sequence $A$ of integers in $[0,H)$, where $n\ge1$, $H=2^w$, and $1\le w=O(\log(n+2))$. Positions, gaps and ranks start at zero. All intervals are half open, except that the two clipping bounds are inclusive. Each edit reads one version and returns another. Old handles never expire. There is no restriction on the depth of a branch.
+
+\begin{center}\small
+\begin{tabular}{@{}p{1.67in}p{4.4in}@{}}
+\toprule
+Operation & Meaning for $I=[l,r)$ and $m=r-l$\\
+\midrule
+$\mathrm{Sort}(I,\pm)$ & Order the keys in $I$ increasingly or decreasingly, allowing ties.\\
+$\mathrm{Reverse}(I)$ & Reverse position order in $I$.\\
+$\mathrm{Move}(I,p)$ & Cut $I$ out, then put it at gap $p$ of the shortened sequence.\\
+$\mathrm{Copy}(s,d,m)$ & Replace $[d,d+m)$ by the old $[s,s+m)$. Overlap is allowed.\\
+$\mathrm{Clip}(I,a,b)$ & Apply $\min(b,\max(a,x))$ pointwise. Equal bounds give a fill or a point assignment.\\
+$\mathrm{Stats}(I,[a,b))$ & Count and sum the keys in $I$ with $a\le x<b$.\\
+$\mathrm{Select}(I,j)$ & Return the key at ascending rank $j<m$ in $I$.\\
+$\mathrm{SmallSum}(I,t)$ & Sum the smallest $t$ keys in $I$, $0\le t\le m$.\\
+$\mathrm{Get}(i)$ & Return the current key at position $i$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+All coordinates and values are integers in their specified domains. An empty edit is legal. Copies read only the parent. Keys with equal values are indistinguishable. We make no claim for stable sorting of satellite records, cross-version pastes, or arbitrary range addition.
+
+\begin{theorem}[Full interface]\label{th:full}
+For any fixed $1\le k\le n$, the table above admits a fully persistent implementation with $\soft(n)$ initialization time and space, $\soft(k+\lceil n/k\rceil)$ worst-case time and new words per edit, and $\soft(k)$ worst-case time and scratch words per query. Fork, length and total sum take constant time. In particular, $k=\lceil\sqrt n\rceil$ gives simultaneous $\soft(\sqrt n)$ bounds.
+\end{theorem}
+
+\lead{Model} We count RAM operations. A count, key, pointer, or sum up to $nH$ occupies a constant number of words. A history of polynomial size suffices for logarithmic addressing. Equivalently allow words large enough for all allocated addresses. The notation $\soft{}$ hides powers of $\log(n+2)$, including the key width. Allocations are charged, with no synchronous reclamation of arbitrary discarded versions. For $u$ edits the retained words are at most $\soft(n+u(k+\lceil n/k\rceil))$. Queries leave no new persistent data. The second construction has a different space bound.
+
+\hd{Signed scores and fixed-point inputs}
+A signed $w$-bit value can be stored by adding $2^{w-1}$ to it. Apply the same shift to thresholds and clipping endpoints. If a query returns a count $c$ and shifted sum $s$, the original sum is $s-c\,2^{w-1}$. For fixed-point quantities in a common unit, integer arithmetic preserves exactness throughout. No floating-point ordering rule is needed.
+\clearpage
+\section{What is gained by delaying a sort?}\label{sec:baseline}
+\lead{A concrete example} Start with $[9,2,7,2,6,1,8,4]$. Sort $[1,7)$ upwards. The sorted part is now $[1,2,2,6,7,8]$. A copy of $[1,5)$ to $[3,7)$ must use the old source even where the intervals overlap. Clipping $[2,7)$ into $[2,5]$ gives the last row.
+
+\begin{center}
+\begin{tikzpicture}[x=.51in,y=.33in]
+\foreach \r/\name/\vals in {0/Initial/{9,2,7,2,6,1,8,4},1/Sort/{9,1,2,2,6,7,8,4},2/Copy/{9,1,2,1,2,2,6,4},3/Clip/{9,1,2,2,2,2,5,4}}{
+\node[anchor=east,font=\sffamily\small] at (-.12,-\r) {\name};
+\foreach \v [count=\i from 0] in \vals {
+\def\fc{cloud}
+\ifnum\r=1 \ifnum\i>0 \ifnum\i<7 \def\fc{wash}\fi\fi\fi
+\ifnum\r=2 \ifnum\i>2 \ifnum\i<7 \def\fc{wash}\fi\fi\fi
+\ifnum\r=3 \ifnum\i>1 \ifnum\i<7 \def\fc{wash}\fi\fi\fi
+\fill[\fc] (\i,-\r-.42) rectangle ++(.94,.84);
+\node[text=ink] at (\i+.47,-\r) {\v};}}
+\end{tikzpicture}
+\end{center}
+The last row sums to $27$. Its values in $[2,5)$ have count five and sum $12$. A median request or another sort can refer to any row. An implementation that prints a sorted interval would spend at least one operation per printed key. Here the result of a sort is a handle.
+
+\hd{A worst-case separation on the same operations}
+One established method keeps consecutive sorted runs, each represented by a sparse value tree. A sort cuts the boundary runs, merges the intervening trees and retains one run in the requested direction~\cite{maspypy,zhang}. On a single mutable history a merge can charge common nodes to their disappearance. The following comparison is against the ordinary recursive merge with path copying.
+
+\begin{proposition}\label{prop:parity}
+For $n=2^w$, let the two runs be the ascending evens followed by the ascending odds in $[0,n)$. Each ascending sort of $[0,n-d)$ with $0\le d\le n/4$ from that parent costs $\Omega(n)$ for this merge algorithm. Theorem~\ref{th:full} spends $\soft(\sqrt n)$ per such sort, including scheduled work.
+\end{proposition}
+\begin{proof}
+For $n\ge4$, at least $n/4$ adjacent value pairs $[2i,2i+2)$ contain one key from each tree. The ordinary merge descends into each shared prefix. The two trees interleave and neither input can supply the combined subtree. Retaining the parent leaves those input trees intact for the next branch. Varying $d$ gives linearly many different requests. \end{proof}
+This example also forces linear work for an explicit array rewrite on the full sort. It does not rule out specialized shortcuts for parity, a static sorted view of one old array, or memoized joins. The conditional bound in Section~\ref{sec:lower} uses a different family of inputs.
+
+\lead{The missing operation in a static index} Selecting the $j$th key of a single sorted slice is a static order-statistics query. The difficulty begins when a later edit takes part of that slice and combines it with another ordered or unordered piece. Building the new histogram eagerly can cost linear time. Leaving all the history as a list makes the time for subsequent reads depend on branch depth. The next sections control both costs.
+\clearpage
+\section{A circuit for a multiset}\label{sec:gates}
+The ordered rope controls positions. Its auxiliary circuit is a directed acyclic graph (DAG) that answers questions about values. The separation matters because a sorted view retains the multiset but discards the previous order. For a gate $g$ representing a bag $B_g$, store its cardinality $m_g$ and total $s_g$. For each threshold $z$ define the pair
+\[
+ D_g(z)=(C_g(z),S_g(z))=\sum_{x\in B_g,\ x<z}(1,x).
+\]
+Multiplicity is included. The strict inequality fixes every boundary convention below. We write $T_g=(m_g,s_g)$.
+
+\hd{Leaves and addition}
+A static checkpoint $A^*$ supplies one sparse binary value trie $P_i$ per prefix $A^*[0,i)$. Each path-copied insertion touches $w+1$ nodes with subtree count and sum. A persistent array of prefix roots allows a new checkpoint to be built incrementally. A base gate for $[i,j)$ uses $P_j-P_i$ by subtracting visited summaries during descent. This gives $D_g(z)$, selection by rank and indexed access in $O(w+\log(n+2))$ time. No tree difference is materialized. This is the familiar prefix-histogram technique~\cite{prefix}.
+
+A constant gate holds $m$ copies of $v$ and returns $(m,mv)$ for $z>v$, zero otherwise. A union gate $g=p+q$ adds its inputs' pairs, including when $p=q$. The circuit can share both inputs. A shared result is computed once per threshold and used once per incoming reference.
+
+\hd{Selection and the sum of the first ranks}
+Given the gate of a nonempty bag, the key $v$ of rank $j$ is the least integer with $C_g(v+1)>j$. Binary search takes $O(w+1)$ evaluations. Let $F_g(t)$ be the sum of the first $t$ keys of the ascending bag. For $0<t\le m_g$, choose $v$ at rank $t-1$. Then
+\begin{equation}\label{eq:first}
+ F_g(t)=S_g(v)+(t-C_g(v))v,\qquad F_g(0)=0.
+\end{equation}
+All strictly smaller keys contribute, followed by exactly enough copies of $v$. The code can equivalently find the first \emph{excluded} key when $t<m_g$.
+
+\hd{A cut through equal keys}
+Cut the sorted bag at $0<t<m_g$ into low and high gates $L,R$. Record $v$ from~\eqref{eq:first}, $T_L=(t,F_g(t))$ and $T_R=T_g-T_L$. Use
+\begin{equation}\label{eq:cut}
+ (D_L(z),D_R(z))=
+ \begin{cases}
+ (D_g(z),0),&z\le v,\\
+ (T_L,D_g(z)-T_L),&z>v .
+ \end{cases}
+\end{equation}
+For example, cutting $[1,2,2,6,7,8]$ at two gives $v=2$, $T_L=(2,3)$. At $z=3$, the right side contributes $(1,2)$. A cut by the key alone would lose the distinction between the two copies.
+\clearpage
+\section{Clipping and evaluation}\label{sec:clamp}
+For $a\le b$ write $\cl_{a,b}(x)=\min(b,\max(a,x))$. Consider $g=\cl_{a,b}(p)$, applied to every key of $p$. When $a=b$ we may use a constant gate. Otherwise evaluate
+\[
+ (c,s)=D_p(a),\qquad (d,t)=D_p(b+1),\qquad \Delta=ac-s.
+\]
+The cached total of $g$ is $t+\Delta+b(m_p-d)$. Only keys below the floor gain mass. Keys strictly above the ceiling contribute $b$ apiece. Hence
+\begin{equation}\label{eq:clamp}
+ D_g(z)=
+ \begin{cases}
+ (0,0),& z\le a,\\
+ D_p(z)+(0,\Delta),&a<z\le b,\\
+ T_g,&z>b .
+ \end{cases}
+\end{equation}
+In the middle case, a key is below $z$ after clipping exactly when it was below $z$ before. This is why the gate uses its input at the very same $z$.
+
+\begin{lemma}[One threshold, one pass]\label{lem:pass}
+Let $G$ be the number of distinct gates reachable from a set of roots. All their threshold pairs at a common $z$ can be obtained in $\soft(G+1)$ time and scratch space. Constructing a clip or rank cut above one of them, including its constants, costs $\soft(G+1)$ time and $O(1)$ retained gates.
+\end{lemma}
+\begin{proof}
+Visit the directed acyclic graph in dependency order. Memoize each answer in a table keyed by the identity of the gate. A deterministic balanced dictionary suffices. Base and constant leaves obey the definition. Addition is exact. Formula~\eqref{eq:cut} follows because no high key is strictly below $z\le v$, and for $z>v$ all low keys are included. Formula~\eqref{eq:clamp} handles the only remaining gate. This proves correctness inductively. Selection and the two clamp probes require at most $O(w+1)$ passes. All auxiliary tables can be discarded after construction.
+\end{proof}
+
+\hd{Why the evaluation stays small}
+A circuit with $g_{i+1}=g_i+g_i$ can have exponentially many paths as a function of its depth. A count at a single threshold still visits one gate per level. The critical property is that no gate requests two \emph{new} thresholds from its children during evaluation. The probes at special thresholds occur only once when a gate is constructed.
+
+For comparison, a translation $x\mapsto x+d$ asks its child about $z-d$. Two copies reaching the same gate through different translations can request different arguments. Memoizing only by the gate would then be incorrect. This is the reason for omitting translations from the interface. It is a limitation of the construction, not a lower bound for every treatment of addition.
+
+\lead{Other summaries} For fixed $p$ one may store the components $\sum_{x<z}x^j$ for $0\le j\le p$. Replace the contribution of a tie by $v^j$ and the lower correction by $ca^j-\sum_{x<a}x^j$. These use $O(1)$ words per component for fixed $p$. The implementation specializes to $p=1$.
+\clearpage
+\section{The ordered rope}\label{sec:rope}
+Keep an immutable, leaf-oriented AVL tree. An internal vertex has two nonempty children, a logical length, height, bag gate, reversal flag and optional pending clamp. The gate describes the vertex's \emph{current} bag before any pending action from an ancestor. The leaves have three representations.
+
+\begin{itemize}
+\item A \emph{raw leaf} reads an interval of the checkpoint in either direction, with a pending clamp. Its bag starts with the base gate for that interval.
+\item A \emph{uniform leaf} stores a key and length. This suffices for a range fill.
+\item A \emph{sorted leaf} is a gate and a direction. Reading position $i$ uses ascending rank $i$ or $m-1-i$. All clamps local to this leaf have already been incorporated into its gate.
+\end{itemize}
+
+\hd{Maintaining order}
+Joining two subtrees forms a union of their gates. A reversal toggles a flag. A clamp replaces the affected gate by the gate of~\eqref{eq:clamp}. To delay the transformation on the children, observe that for $f=\cl_{a,b}$ and $g=\cl_{c,d}$,
+\[
+ g\circ f=\cl_{g(a),g(b)}.
+\]
+This includes disjoint clipping intervals. Reversal commutes with clipping. When opening a vertex, swap the children and reverse both if required, then act on each child with the stored clamp. Clear the parent tags on reassembly. A clip on a sorted leaf preserves its monotone direction.
+
+A positional split descends by logical lengths. A raw leaf splits into two checkpoint intervals with the appropriate orientation and clamp. A uniform leaf splits by length. Split an increasing sorted leaf at $i$ by~\eqref{eq:cut}. For a decreasing one, cut at $m-i$, then use the high part first and retain decreasing order in both parts. Boundary splits return an empty side directly.
+
+\hd{Implementing the table}
+Isolate $I$ by two splits. Sorting replaces the middle by a \emph{single} sorted leaf pointing to its previous gate. Reversal, clipping and movement follow by tagging or rejoining. Copy isolates source and destination independently in the parent. Join the destination's two exterior pieces around the source. A physical child may now have many parents. The DAG remains acyclic because all new pointers go to already constructed objects.
+
+A statistics query on the isolated gate uses $D_g(b)-D_g(a)$. A quantile or trimmed sum uses~\eqref{eq:first}. All splits made during queries are temporary. An indexed read may instead descend the rope carrying the accumulated direction and clamp. Apply outer clamps only after extracting the local key. This descent does not allocate any permanent data.
+
+\callout{\lead{Invariant} The ordered sequence at every vertex has exactly the bag of its gate. It holds at initialization. Each rule above either preserves the bag, replaces it by the specified image, or constructs its exact union or rank partition.}
+\clearpage
+\section{Size after a short edit history}\label{sec:size}
+The logical tree is obtained by unfolding all shared child references. Its height is still logarithmic because each leaf has positive length and the AVL height invariant holds on every occurrence. Its logical leaf count can greatly exceed its number of distinct stored vertices.
+
+\begin{lemma}[Bounded foreground work]\label{lem:fg}
+Start at one indexed checkpoint. After $h$ arbitrary edits the total number of stored rope vertices and bag gates created on that path, excluding the checkpoint and temporary work, is $O((h+1)L^2)$ for $L=\lceil\log_2(n+2)\rceil$. A further edit or query takes $\soft(h+1)$ time. The estimate does not count repeated logical occurrences separately.
+\end{lemma}
+
+\begin{proof}
+An AVL join descends the inner spine of the taller tree until the heights are compatible, and rebalances by at most a constant number of rotations per visited level~\cite{join}. Each visited vertex requires only a constant number of pushes and new vertices. A split follows one search path and uses at most $O(L)$ joins. The coarse $O(L^2)$ bound suffices. There are at most four splits and a constant number of other joins per command. An interior leaf cut adds at most two rank gates or a constant number of rebuilt leaf gates. A push uses a constant number of new clip gates. The work to \emph{calculate} their constants is scratch work. No cut enumerates a sorted leaf.
+
+This proves the size claim by induction, including the case in which one subtree is used twice in a new join. Even temporary vertices in one further operation add only $O(L^2)$ gates. Lemma~\ref{lem:pass} applies to each of $O(L^2)$ possible constructions or probes. For example, with $w=O(L)$ and balanced lookup tables, $O((h+1)L^6)$ time is a conservative bound when $h=O(n)$. The extra factors account for traversing the gates, evaluating or selecting at each threshold, and repeated pushes. \end{proof}
+
+\hd{A second bound needed for rebuilding}
+For a frozen rope, traverse the \emph{position} DAG once, stopping at leaves. Collect one reference per distinct gate of a sorted leaf in a set $R$. Do not follow the inner gate edges during this step. Then
+\begin{equation}\label{eq:roots}
+ \sum_{g\in R} m_g\le n.
+\end{equation}
+Indeed, choose one logical occurrence of each such leaf. The resulting leaves are disjoint in the unfolding. Two occurrences may be under different pending clamps, but those clamps preserve length. A sorted leaf's own gate already includes all its local actions.
+
+Equation~\eqref{eq:roots} would be false for the set of all \emph{intermediate} gates. A long chain of sums and cuts can contain many bags nearly as large as the final sequence. The distinction between the position DAG and the gate DAG makes the fast rebuild possible.
+\clearpage
+\section{Materializing the sorted leaves}\label{sec:bands}
+A straightforward rebuild by $n$ independent calls to \textsc{Get} could cost $\soft(n(h+1))$. We instead construct all the histograms for $R$ together. Let $G$ count the gates in their common dependency closure. Mark every rank-cut pivot and both endpoints of every clip gate in that closure. Partition $[0,H)$ into each distinct marked key as a singleton and the nonempty gaps between marked keys, including the two outside gaps. Call the parts \emph{bands}. There are at most $4G+1$ bands. We also process any gap of width one as a singleton.
+
+\begin{center}
+\begin{tikzpicture}[x=.34in,y=.30in]
+\foreach \i in {0,...,15}{
+\def\fc{cloud}
+\ifnum\i=3 \def\fc{wash}\fi
+\ifnum\i=8 \def\fc{wash}\fi
+\ifnum\i=12 \def\fc{wash}\fi
+\fill[\fc] (\i,0) rectangle ++(.94,1);
+\node[font=\small] at (\i+.47,.5) {\i};}
+\foreach \i/\label in {3/floor,8/pivot,12/ceiling}{
+\draw[teal,thick] (\i,0) rectangle ++(.94,1);
+\node[font=\sffamily\footnotesize,text=teal] at (\i+.47,1.53) {\label};}
+\foreach \i/\j in {0/3,4/8,9/12,13/16}{
+\draw[ink] (\i,-.20) -- (\i,-.4) -- (\j-.06,-.4) -- (\j-.06,-.20);
+\node[font=\footnotesize] at ({(\i+\j)/2},-.91) {$[\i,\j)$};}
+\end{tikzpicture}
+\end{center}
+{\small\lead{Figure 1} For a clip to $[3,12]$ and a cut at key $8$, two interior gaps pass the clip unchanged. One goes entirely to the low output and the other to the high output. The three outlined keys are counted individually.}
+
+\hd{Singletons}
+For a singleton $v$, evaluate all gates at $v$ and $v+1$. The difference of the counts at each root is the exact multiplicity to insert in its output trie. One insertion with a multiplicity suffices even if every key in the output equals $v$. This handles output created by saturation and tie groups divided by rank cuts.
+
+\hd{Gaps of width at least two}
+For a gap $B=[a,b)$ build, in dependency order, a temporary expression listing the bag of each gate restricted to $B$. The listing need not be sorted. Each expression stores a length.
+
+\begin{itemize}
+\item For a base gate, use ranks $[C_g(a),C_g(b))$ of its sorted checkpoint slice. Store this pair of ranks and a handle to the slice. A constant gate gives a repeated value if it lies in $B$.
+\item For a union, concatenate the two expressions. Return the nonempty one directly if the other is empty. Two empty inputs give the empty expression.
+\item For a cut at $v$, route the input to the low side if $b\le v$, to the high side if $a>v$. The other output is empty. There is no third case.
+\item For a clip to $[l,u]$, forward the expression when $l<a$ and $b\le u$. Otherwise return empty. Any key created at an endpoint belongs to a singleton.
+\end{itemize}
+These rules do not create per-key copies of intermediate bags.
+\clearpage
+\section{An output-sensitive rebuild}\label{sec:rebuild}
+\begin{lemma}[Restricted expressions]\label{lem:unfold}
+For one nonsingleton band, the preceding rules build a DAG in $\soft(G+1)$ time. Its unfolding at a root $g$ lists exactly the occurrences of $B_g$ in that band. For a contiguous interval of $q$ entries across the concatenated root listings, in a fixed order of $R$, one can emit the entries with their root identifiers in $\soft(G+q+1)$ time.
+\end{lemma}
+\begin{proof}
+Correctness follows by induction, because no nonsingleton band contains a pivot or a clamp endpoint. Each nonempty internal expression is a concatenation of two nonempty expressions. Skip disjoint subtrees by their stored lengths. At most two paths are partially visited within the root listings, each of depth at most $G$. Scanning the root directory takes $O(G+1)$ time. All remaining fully visited binary subtrees have fewer internal occurrences than leaves. Every visited terminal contributes at least one item, except for skipped subtrees on boundary paths. A terminal can return any subinterval by direct rank selection or repetition. This proves the bound even if the expression has many paths to a single terminal.
+\end{proof}
+
+\begin{theorem}[Bulk extraction]\label{th:extract}
+After $h$ edits from an indexed array, the current sequence and a fresh prefix index can be built in $\soft(n+(h+1)^2)$ time using $\soft(n+h+1)$ simultaneously live words, if temporary work can be discarded.
+\end{theorem}
+\begin{proof}
+For each singleton insert its multiplicities as above. For other bands emit each root's listing, inserting keys into that root's sparse value trie. The result has exactly the bag at each sorted leaf. There are $O(G+1)$ bands. Starting each one takes $\soft(G+1)$ time and the total number of listed occurrences over all roots and bands is at most $n$ by~\eqref{eq:roots}. The extraction work is therefore $\soft((G+1)^2+n)$.
+
+Read the frozen rope in positional order, for example by $n$ separate descents. In a raw leaf the static checkpoint supplies the key. A uniform leaf supplies its own key. In a sorted leaf use the prepared trie to select by rank in the appropriate direction. Pending ancestral tags are applied at this occurrence. This last step allows the same sorted leaf to be shared under many different clips. Insert the keys in order into the fresh prefix index. This phase takes $\soft(n)$ time. Substitute Lemma~\ref{lem:fg} for $G$.
+
+Only the frozen data, output tries, new checkpoint and one band's temporary tables need be live. Within this blocking extraction, obsolete partial roots may be dropped. Old public version handles are separate from this workspace claim.
+\end{proof}
+
+\lead{Why two passes matter} Materializing the histogram for each sorted leaf separately by traversing its entire private dependency history could repeat work. The common band pass pays once for each distinct gate, then charges just the visits needed to emit the final entries. The positional pass resolves the context of each occurrence.
+\clearpage
+\section{Worst-case time on every branch}\label{sec:schedule}
+Theorem~\ref{th:extract} gives a batch cost. A single operation must never have to pay it. We describe the actual immutable schedule, including the work at a change of checkpoint.
+
+\hd{Dividing the rebuild into units}
+Let $b=\lceil n/k\rceil$. At a freeze point, enumerate the roots, gates and bands in $\soft(k)$ time, assuming for the moment that the foreground is at most $4k$ edits old. Let $s$ be the exact number of bands. Take $s=0$ if there are no sorted leaves.
+\begin{enumerate}
+\item A singleton takes one unit. A nonsingleton takes one unit for every group of at most $b$ output entries, with at least one unit even if empty. Store the band index and a skip count. On resumption, reconstruct its temporary DAG and extract just the next group by Lemma~\ref{lem:unfold}. Keep the partial output tries immutable.
+\item Once all bands finish, perform the final positional pass in groups of $b$ entries. Retain the partially built prefix index, its length and its last value trie.
+\end{enumerate}
+A unit costs $\soft(k+b)$ time and new words. By~\eqref{eq:roots}, nonfinal band visits emit $b$ entries apiece, so there are at most $s+k$ units in the first step and $k$ in the second. Allocate $\lceil(s+2k)/k\rceil$ units to each of the next $k$ edits. This is polylogarithmic by Lemma~\ref{lem:fg}. Even a band containing almost the whole array meets the deadline.
+
+\begin{center}
+\begin{tikzpicture}[x=1.38in,y=.34in]
+\foreach \i/\l in {0/0,1/k,2/2k,3/3k,4/4k}{
+\draw[ink!40] (\i,0)--(\i,2.15);
+\node[below,font=\small] at (\i,0) {$\l$};}
+\foreach \x/\lab/\bg in {0/Warm-up/cloud,1/Build/wash,2/Catch up/cloud,3/Build/wash}{
+\fill[\bg] (\x+.015,.2) rectangle ++(.97,1.05);
+\node[font=\sffamily\small,text=ink] at (\x+.5,.72) {\lab};}
+\draw[teal,thick,->] (1,1.58)--(3,1.58);
+\node[font=\sffamily\footnotesize,above,text=teal] at (2,1.58) {Frozen at $k$, published at $3k$};
+\end{tikzpicture}
+\end{center}
+
+\hd{Catching up to the live version}
+Use the initial checkpoint for the first $k$ edits. At the start of a build phase freeze the current foreground. Continue editing the foreground and log all commands. After $k$ edits the new checkpoint represents the frozen state, with a backlog of $k$ commands. For the next $k$ edits continue appending one command but replay the oldest two on a second rope rooted at the new checkpoint. After $j$ such edits the backlog has length $k-j$. The last pair is always available. At the deadline, replace the foreground by the second rope and begin the next build.
+
+A command uses the same positions in both executions because it depends only on its input sequence. In particular an overlapping copy rereads the appropriate replay parent. There is no external source pointer to translate.
+\clearpage
+\section{Persistence and resource accounting}\label{sec:account}
+\begin{proof}[Proof of Theorem~\ref{th:full}]
+Initially a single raw leaf uses the checkpoint built in $\soft(n)$ time and words. At the first freeze the foreground is $k$ edits old. At every later freeze it is exactly $2k$ edits old, since it represents the last replay from a checkpoint frozen $2k$ commands ago. During a complete two-phase interval the foreground age thus never exceeds $4k$. The second rope has age at most $2k$. This establishes the size assumption used in the schedule.
+
+One externally visible edit performs one foreground command and either the prescribed build units or at most two catch-up commands. Each rope command costs $\soft(k)$ by Lemma~\ref{lem:fg}. The schedule takes $\soft(k+b)$, including any plan creation. A command queue may even be copied in $O(k)$ time. Publication swaps handles. No full-array operation is left to perform at a boundary.
+
+All public state, including work cursors, partial tries, position trees and the replay backlog, is immutable. A child allocates the replacements for the part of its parent's state advanced by its own step. If two children start at exactly the same partially completed band, each may repeat the unit, and each is charged only its own budget. No path assumes that work done by a sibling is accessible. Queries use the foreground alone, so a sequence of queries cannot postpone work needed by a future edit. Length and full sum are cached. This proves all time and allocation claims.
+\end{proof}
+
+\hd{Two useful refinements}
+\lead{Small circuits} If an edit isolates a raw or uniform leaf it may need very little computation. The bound of Lemma~\ref{lem:pass} uses the actual reachable dependency closure. The schedule accounts separately for the simultaneous conversion of a frozen state. Cheap foreground work does not imply a free edit in the middle of a build.
+
+\lead{Direct materialization} A caller requesting all $n$ keys can freeze a copy of the foreground and finish it in $\soft(n+k^2)$ time. With $k=\lceil\sqrt n\rceil$ this is near-linear. Printing all keys by $n$ separate indexed queries has a weaker bound. This provides a useful export operation in addition to the scalar interface.
+
+\hd{An accounting distinction}
+If all ancestors remain live, each may keep intermediate work, including partial output tries, reachable. Charging $\soft(k+b)$ new words per edit covers that case. A single handle uses at most $\soft(n+k)$ reachable words. It references a constant number of checkpoints, a bounded foreground, at most one unfinished conversion or replay, and a short tape. Old intermediate versions are not linked as a parent chain. The allocation bound includes auxiliary state, even when no query ever reads it.
+
+For $k\le\lceil\sqrt n\rceil$, the product of the displayed time bounds is $\soft(n)$. For larger $k$ the circuit construction spends too much on the edit itself to give the full inverse tradeoff. A different implementation gives that tradeoff for a smaller interface.
+\clearpage
+\section{A second structure for faster edits}\label{sec:light}
+\begin{theorem}[Count and selection tradeoff]\label{th:light}
+Choose $1\le k\le n$ and put $b=\lceil n/k\rceil$. Allow arbitrary sorts, moves, reversals, clips, fills, and copies of length at most $b$. Keep reads, threshold and band counts, and quantiles. There is a fully persistent structure with $\soft(n)$ construction, $\soft(b)$ worst-case time and new words per edit, $\soft(k)$ worst-case time and scratch space per query, and $O(1)$ forks. After $u$ edits total retained storage is $\soft(n+ub)$.
+\end{theorem}
+
+The second structure stores a checkpoint and a chronological tape of fewer than $2k$ pending commands at query time. It has no maintained foreground bag circuits. It can append an edit before learning any of the ranks that edit may affect. It answers a query by applying one binary projection of the tape.
+
+\hd{Project at the threshold chosen by the query}
+For an integer $z$ project each key $x$ to $[x<z]$. A projected interval with length $m$ and $c$ ones obeys
+\[
+ \text{ascending sort}\ \longmapsto\ 1^c0^{m-c},
+ \qquad
+ \text{descending sort}\ \longmapsto\ 0^{m-c}1^c .
+\]
+This familiar fixed-threshold trick appears, for example, in the ABC237 G editorial~\cite{abc}. A clip projects to all zero if $z\le a$, all one if $z>b'$, and the identity otherwise, for clip bounds $a,b'$. Copies, reversals and moves commute with projecting positions.
+
+Represent a projected checkpoint by one leaf pointing to the raw array with threshold $z$. A split of that leaf creates two such leaves, each with a count obtained from the prefix index. All new sorted intervals need at most two uniform leaves. Use an AVL rope with lengths and one-counts, reversing and sharing subtrees as before. A command takes polylogarithmic time, including copies. By induction the resulting string is the projection of the live version. Read the requested subrange's count. Two such counts give a value-band count. Binary search on $z$ gives selection, including a point read by using an interval of length one.
+
+\callout{\lead{What changes} A query can choose its threshold after all the edits. Separate queries may choose different thresholds. The second implementation deliberately does not maintain the sum information needed at rank cuts. It also limits the size of a copy for the rebuild proof below.}
+
+A tape in reverse chronological order supports constant-time immutable append. A query can reverse a local copy in $O(k)$ time. What remains is to replace the old checkpoint fast enough. Doing so by reading every position through its threshold oracle would destroy the tradeoff.
+\clearpage
+\section{A resumable merge of sorted runs}\label{sec:runs}
+Freeze a checkpoint and the following $k$ commands. Reconstruct just this one target state by replaying that tape over sorted runs. Each run owns, logically, a sparse binary value trie of depth $w$ with positive subtree counts, a direction, and a deferred clamp. Initially there are $n$ singleton runs. Store them in an AVL rope with subtree lengths. This replay is internal to the builder. Old public versions never depend on an amortized promise about its next step.
+
+\hd{Handling each operation}
+\lead{Split} A position cut through a run first realizes its pending clamp. Two rank splits discard keys outside the allowed interval and insert their masses at the endpoints. A split of a trie by rank follows one path, including the case of splitting multiplicity at a key, creating at most $w+1$ additional logical nodes across the two results. A descending run uses the complementary rank.
+
+\lead{Clip and reverse} Store tags on rope vertices, composing them on demand. Even when a tag reaches a run, defer changing its trie until a cut or merge requires it. Reversal toggles the order of runs and their directions. A move uses splits and joins. A short copy can share its source. In the analysis count all copied runs as independent logical occurrences.
+
+\lead{Sort} Isolate the range and consume its runs one at a time. Realize each clamp and merge the resulting trie into an accumulator. At a prefix occupied by both inputs recursively merge their children and create one combined parent. Empty sides return the other side immediately. Sum counts at a common terminal. Emit one run in the requested order. After replay, read the final runs in order and build a prefix index.
+
+\hd{Where the missing factor goes}
+Let $P$ count nonempty value-trie nodes across the live logical runs, including any accumulated trie. Do not count pending clips as realized. Measure this potential at completed merges. If two input tries have $c$ common occupied prefixes, including any common leaves, their merged trie has exactly $c$ fewer nodes than their total. This identity remains true for identical inputs counted twice. A recursive merge makes $O(c+1)$ calls. Physical path copying can preserve all the inputs while the logical count of the new replay state pays for these calls.
+
+\begin{lemma}\label{lem:work}
+The frozen tape can be converted to a fresh checkpoint in $\soft(n+k)$ total work. More generally the bound is $\soft(n+k+D)$ for total copied length $D$.
+\end{lemma}
+\begin{proof}
+At most $4k$ interior splits create new runs. The number of runs consumed by sorts is at most $R_0=n+4k+D+k$, because each sort emits at most one new run and all other increases are accounted for. An occurrence of length $d$ incurs at most $d(w+1)$ trie nodes when copied. Initial nodes and copies therefore contribute at most $(n+D)(w+1)$ to the potential budget.
+\clearpage
+Clipping never needs more than two new root-to-leaf paths in the resulting trie, as keys that survive contribute only old prefixes. A clipped split thus increases potential by at most $3(w+1)$. Realizing clips as runs enter merges adds at most $2(w+1)$ per consumed run. The total number $C$ of collisions is bounded by
+\begin{equation}\label{eq:budget}
+ C\le (n+D+12k+2R_0)(w+1).
+\end{equation}
+Each cut, run removal, rope manipulation and final key read outside the recursive merges takes polylogarithmic time. This proves the general bound. For the stated copy allowance $D\le k\lceil n/k\rceil\le n+k$, giving the first bound.
+\end{proof}
+\section{Turning the replay into worst-case edits}\label{sec:ledger}
+\begin{proof}[Proof of Theorem~\ref{th:light}]
+Use the initial checkpoint for $k$ edits. Freeze its $k$-command tape. While building the next checkpoint, keep appending new commands to both the public tape and a suffix tape. After $k$ further edits the checkpoint for the frozen state must be ready. Publish that checkpoint and retain the suffix of exactly $k$ commands. Repeat. The tape a query replays therefore has at most $2k$ commands. The binary projection argument gives the query bound.
+
+For a concrete deadline, a builder step advances one command-list cell, constructs one singleton run, starts one command, removes one run, handles one merge frame, finishes one sort, or appends one output key to the index. A call with two nonempty internal inputs creates at most four more frames, two child calls and two continuations. Including the original call for each run, at most $R_0+4C$ frames are processed. Reversing the tape, starting commands and finishing sorts use at most $3k$ steps. Initialization and output use $2n$. Run removal contributes at most $R_0$ more steps. Since $R_0\le2n+6k$,~\eqref{eq:budget} gives
+\[
+ 2n+3k+2R_0+4C\ \le\ 128(w+1)(n+k).
+\]
+Spend at most $\lceil128(w+1)(n+k)/k\rceil$ steps per edit. Every step costs polylogarithmic time and new words. The explicit stack of pending merge calls has depth $O(w+1)$ and can be copied or shared. Run trees, tries and all list spines are persistent. A child can advance the builder from an arbitrary paused call while its sibling uses the original state. The step bound is for one specified frozen input, independent of future edits, so the same deadline applies to every path. This proves the claim.
+\end{proof}
+
+\lead{Copy volume} The proof permits a more flexible promise. Each frozen block of $k$ commands can contain $O(n)$ total copied keys, even if some copies are long. The supplied implementation enforces the simpler per-command limit. A tape of $k$ unconstrained long copies can inject $\Theta(nk)$ into this potential ledger. The band construction avoids this charge.
+\clearpage
+\section{Why the square root appears}\label{sec:lower}
+The conditional obstruction needs just three operations. The keys in the initial array can all be distinct, every posted sort can be ascending, and each branch can contain just one sort. We give the reduction explicitly to separate a bound on \emph{sort} from a bound on a combined edit interface.
+
+\lead{Conjecture used} The online Boolean matrix--vector multiplication conjecture (OMv) of Henzinger, Krinninger, Nanongkai and Saranurak~\cite{omv} says that for no constant $\epsilon>0$ can one take an $m\times m$ Boolean matrix and $m$ successively revealed Boolean vectors and output each Boolean product before seeing the next vector in total time $O(m^{3-\epsilon})$ with bounded error. We will account for preprocessing directly.
+
+\begin{theorem}[Three exponents]\label{th:omv}
+Assume OMv. For a fully persistent sequence supporting $H\ge 2n$ with polynomial initialization, let reversal, ascending prefix sort and indexed read have worst-case times $\soft(n^u),\soft(n^s),\soft(n^q)$ respectively, with nonnegative constant exponents. For deterministic exact structures,
+\[
+                      s\ge 1\qquad\text{or}\qquad u+q\ge 1 .
+\]
+The same implication holds for a uniform amortized bound on the total cost over the branching histories in the proof.
+\end{theorem}
+
+\hd{Encoding a rectangular tile}
+Let $M$ be a Boolean matrix with $r$ rows and $c$ columns. Form $c$ consecutive blocks of $r$ keys each, one block per column. Row $i$ in column $j$ gets
+\begin{equation}\label{eq:key}
+                  x_{ij}=2ci+cM_{ij}+j,\qquad 0\le i<r,\quad 0\le j<c.
+\end{equation}
+Keys are distinct in $[0,2rc)$. A row occupies its own value band, with all ones above its zero keys. Save this version.
+
+For a new column vector start from the saved handle. Process columns in their original order. After considering $j$ columns, let $p$ be the number selected so far. If the next bit is set, reverse $[pr,(j+1)r)$ and increase $p$. The selected columns, possibly internally reversed, now occupy the first $pr$ positions. Indeed the chosen block was still at position $jr$ because previous reversals ended at or before that gap. It moves to the front of the unselected part. The old selected prefix and the unprocessed suffix are untouched.
+
+If $p=0$ the product is zero. Otherwise sort the first $pr$ keys upwards. Row $i$ now occupies $[pi,p(i+1))$. Its largest key is at least $2ci+c$ exactly when at least one selected column contains a one in this row. Thus at most $c$ reversals, one sort and $r$ reads compute the whole Boolean product. No operation has to undo the sort.
+\clearpage
+\section{Tiling and consequences}\label{sec:tiling}
+\begin{proof}[Proof of Theorem~\ref{th:omv}]
+Suppose $s<1$ and $u+q<1$. Choose $u<\alpha<1-q$. Let $t=\lfloor m^\delta\rfloor$ for a small fixed $\delta>0$. Use tiles with $r=\lceil t^\alpha\rceil$ and $c=\lceil t^{1-\alpha}\rceil$, padding with zeros. Each structure has length $\Theta(t)$. One tile on one vector takes
+\[
+ \soft\bigl(t^{1-\alpha+u}+t^s+t^{\alpha+q}\bigr)
+      =\soft(t^{1-\eta})
+\]
+for a fixed $\eta>0$. This includes scanning the input for that tile and combining its row bits by OR. There are $O(m^2/t)$ tiles. Processing all $m$ vectors therefore takes $\soft(m^3/t^\eta)$. All tile outputs for the current vector are assembled before requesting the next one.
+
+If one initialization costs $O(t^d)$ with fixed $d\ge1$, all preprocessing costs $O(m^2 t^{d-1})$. Choose $0<\delta<1$ with $\delta(d-1)<1$. Both costs are truly subcubic, contradicting OMv. Saving and reusing each initial handle is exactly the branching permitted in the statement. \end{proof}
+
+\hd{A worked tile}
+Let the rows of $M$ be $(1,0,1)$ and $(0,1,0)$, and choose columns one and two in zero-based indexing, so $v=(0,1,1)^{\mathsf T}$. With $c=3$ the three column blocks are
+\[
+ [3,6]\quad [1,10]\quad [5,8].
+\]
+The first reversal gathers column one. The second brings column two immediately behind it. Here is the entire trace.
+\[
+\begin{array}{rl}
+ \mathrm{Reverse}([0,4)) & [10,1,6,3,5,8]\\
+ \mathrm{Reverse}([2,6)) & [10,1,8,5,3,6]\\
+ \mathrm{Sort}([0,4),+) & [1,\mathbf{5},8,\mathbf{10},3,6].
+\end{array}
+\]
+ The last keys of the two selected row groups are $5$ and $10$ against thresholds $3$ and $9$. Both output bits are one.
+
+\begin{corollary}[Where the tradeoff is tight]\label{cor:frontier}
+Under OMv, a common worst-case exponent for edits and queries is at least $1/2$. More generally, for a sublinear sort exponent the reversal and indexed-read exponents sum to at least one. Theorem~\ref{th:light} attains every pair $(1-\theta,\theta)$ for $0<\theta\le1$ by $k=\lceil n^\theta\rceil$. Theorem~\ref{th:full} attains the pairs for $0<\theta\le1/2$ with arbitrary copies and sums.
+\end{corollary}
+
+At $\theta=0$ the construction has near-linear edit cost and polylogarithmic queries. The lower bound also implies that a design retaining polylogarithmic reversals \emph{and} indexed reads cannot add a truly sublinear prefix sort under OMv. The lower bound is conditional, is silent on logarithmic factors, and does not force every individual sort to be expensive.
+\clearpage
+\section{Further consequences and prior work}\label{sec:prior}
+\hd{A second reduction without reversals}
+The same obstruction holds if we replace each reversal by a range floor or fill. In the same column layout raise every unselected column to a sentinel $2rc$ above all keys. Sort the \emph{whole} array. The first $pr$ keys now encode exactly the selected columns, with the same tests as before. This proves the analogue of Theorem~\ref{th:omv} for range floors, a full ascending sort, and reads, allowing equal keys. Two adjacent prefix-sum queries recover a key. Thus the same obstruction applies when reads are replaced by interval sums. Both reductions also work for a threshold count on a singleton in place of a read.
+
+There is a related lower bound with no sorting at all if one asks for threshold counts. Gather columns by reversals as before. To test row $i$, count selected-prefix keys in $[2ci+c,2c(i+1))$. The two threshold probes give the required bit. The same tiling gives $u+q\ge1$ for reversal and counts. This explains part of the cost of the second structure independently of its sorting functionality.
+
+\hd{Relation to existing designs}
+\lead{Persistent sequences} Path copying and full persistence are classical~\cite{dsst}. Durable7's range-update sequence is a useful model of an ordered AVL with composable tags~\cite{durable}. Its generic measure action distributes over concatenation. Sorting fails that law already on $[2]$ and $[1]$. A sorted leaf here is a different representation of an isolated interval. The union gate lets a later sort consume its values without revisiting its positions.
+
+\lead{Clipping and structural edits} ClampIndex~\cite{clamp} gives considerably faster global clipped-affine actions and point changes on a fixed array. It keeps ordered histograms for positional subtrees. Recombining arbitrary reordered children would require a new union method. The acted finger trees and related designs in ProveIt~\cite{design} make cuts, reversals and compatible actions inexpensive. The question here is how to let these operations cut through a previous sort while preserving order statistics.
+
+\lead{Two precedents for range sorting} The mergeable-run approach~\cite{maspypy,zhang} gives an efficient aggregate work bound for an ephemeral sequence of commands. We use that accounting inside a frozen job. The binary projection of~\cite{abc} handles a fixed threshold. The second structure replays a bounded tape for the particular threshold chosen by a later query. Neither ingredient on its own supplies the two branching deadlines or the unrestricted-copy extraction proof.
+
+\lead{Scope of the claim} The comparison is with specified algorithms on shared operations. Applications that only report a static range in sorted order, or query a fixed threshold on one history, have weaker requirements. We did not establish historical priority or benchmark every such workload.
+\clearpage
+\section{Reference implementations}\label{sec:test}
+The archive contains two independent foreground algorithms in standard-library Python. Both share the prefix index and basic value trie. All persistent nodes are frozen records. The primary public class in \code{src/ranksort.py} is \code{Version}. The class in \code{src/light.py} is \code{Light}. The latter uses a reverse list of commands, a second AVL implementation for the projected and run trees, and an explicit stack for trie merges.
+
+\hd{Testing the interface and the representation}
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.65in}r@{}}
+\toprule
+Test or check & Recorded count\\
+\midrule
+Length-four ternary sort, overlap copy and clip traces & 8,100\\
+Full version checks against a list, including revisits & 16,983\\
+Independent materializations checked & 8,960\\
+Full-interface range-statistic and selection checks & 51,410\\
+Structural nodes checked for local invariants & 3,975\\
+Random forks and forced forks near phase boundaries & $801+93$\\
+Boolean matrix--vector products checked & 4,864\\
+\midrule
+Second implementation, edits & 3,380\\
+Second implementation, counts, quantiles and reads & $10{,}140+846+228$\\
+Continuations restarted inside a merge & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rows overlap. For example, an exhaustive trace contributes to the version and materialization checks. The counts come from the two JSON validation files. For each ternary array, the exhaustive test chooses any nonempty interval, either sort direction, then copies an old prefix of each possible length to the suffix and applies a fixed clip. Random tests use longer histories, empty intervals, tied keys, nested clips, both copy directions and key widths through 64 bits. They compare with independent list operations and revisit retained versions.
+
+A separate test builds many copies of one sorted leaf, places them under different tags, then materializes the resulting DAG. The light implementation's continuation test resumes five states inside recursive trie merging, each to a complete checkpoint. The reduction test enumerates every Boolean matrix and vector for the shapes $2\times3$, $3\times2$ and $3\times3$. It uses the reversal reduction, with direct Boolean multiplication as the oracle.
+
+\lead{What was verified} Executable assertions check implementations on finite inputs. The asymptotic statements depend on the proofs. In particular the Python code uses ordinary local dictionaries and sets for identity tables. Deterministic worst-case RAM bounds use a balanced table or suitably addressed scratch storage in their place. Interpreter overhead, garbage collection, and integer representation are outside the RAM bounds.
+\clearpage
+\section{Structural work}\label{sec:experiments}
+The script \code{tests/work.py} uses $n=2^w$ with even $w$ and $k=\sqrt n$. It records selected operations, including work done in the background. The raw CSV retains all counters. Two experiments serve different purposes.
+
+\hd{Repeated branches from two interleaved runs}
+Create the parent of Proposition~\ref{prop:parity}. For $d=0,\ldots,15$ sort $[0,n-d)$ independently from that handle. For the recursive merge, the exact number of common internal prefixes is
+\[
+ \sum_{d=0}^{15}\sum_{j=0}^{w-1}
+       \left\lceil\frac{n/2-d}{2^j}\right\rceil .
+\]
+The right run has $n/2-d$ odd keys, occupying precisely that many adjacent-pair prefixes. At each next level the occupied prefixes pair up, and every such prefix also contains an even key. The index constructs zero gates for $d=0$ and three for each nontrivial raw split and rejoin, hence 45 in total. These cold branches incur no scheduled rebuild. The table compares counts of different kinds of work, not a speed ratio.
+
+\begin{center}\small
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+& \multicolumn{2}{c}{Sixteen cold sorts} & \multicolumn{3}{c}{Mixed history, separate peaks}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+$n$ & Prefix collisions & New gates & Closure & New gates & Gate visits\\
+\midrule
+256 & 3,872 & 45 & 359 & 102 & 23,205\\
+1,024 & 16,160 & 45 & 870 & 114 & 59,668\\
+4,096 & 65,312 & 45 & 1,830 & 115 & 181,353\\
+16,384 & 261,920 & 45 & 3,622 & 112 & 403,089\\
+65,536 & 1,048,352 & 45 & 7,574 & 128 & 860,335\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hd{Two complete rebuild cycles}
+Shuffle the integers $[0,n)$ with the seed $20261212+w$. Cycle through sort, copy, reverse, clip and move for $5k$ edits. Endpoints come from opposite quarters. The first $k$ commands warm up the index. The next $4k$ include two full conversions and catch-ups. The closure column is the maximum number of distinct gates reachable from the current root gate. New gates count constructors in an edit. Gate visits count the total input lengths to threshold passes within an edit. Maxima need not occur on the same command.
+
+At $n=65{,}536$ one edit caused $860{,}335$ threshold-gate visits. The hidden logarithmic factors and repeated passes are substantial. A small number of retained gates is compatible with considerable CPU work. The data cannot establish an exponent from five sizes, and a gate visit may itself require a trie descent.
+\clearpage
+\section{Timing the two workloads}\label{sec:timing}
+To separate construction from reuse, the timing script builds the indexed parent and the list parent before starting the clock. Timings are medians of five batch means in microseconds per request on one x86-64 environment using CPython 3.12.16. A garbage collection is requested before each batch. These figures are examples of the behavior of the supplied Python code. The machine was not reserved or frequency locked.
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+ &\multicolumn{2}{c}{Branch, sort and read ($\mu$s)}&
+ \multicolumn{2}{c}{Mixed edits ($\mu$s)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$n$ & RankSort & Python list & RankSort & Python list\\
+\midrule
+256    &31.54& 3.76& 1,683.14 & 8.91\\
+1,024  &31.94&13.27& 5,337.51 &38.44\\
+4,096  &40.15&56.02&14,231.41 &172.42\\
+16,384 &55.94&281.76&\multicolumn{2}{c}{unmeasured}\\
+65,536 &62.84&1,317.99&\multicolumn{2}{c}{unmeasured}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hd{What each number includes}
+In the first workload each of the 16 branches sorts an almost complete prefix of the same two-run parent and reads position $\lfloor n/3\rfloor$. The native baseline concatenates the sorted prefix and the untouched suffix, leaving the parent available. Both return the same list of 16 answers. At $65{,}536$ keys, the indexed operation took about $63$ microseconds versus $1{,}318$ for that list operation. The index benefits from the prebuilt static histogram. A specialized static range-selection index could also answer the one ensuing read cheaply. The advantage here is that a branch \emph{can continue editing} the ordered result.
+
+The second workload times the $5k$ updates described in Section~\ref{sec:experiments} without the diagnostic queries. The list algorithm copies the parent per edit and uses slicing, built-in sorting, and scalar clipping. Both algorithms can release discarded handles. Final materializations are compared outside the timing loop. At $4{,}096$ keys, RankSort used $14.23$ ms per edit compared with $0.172$ ms for the list. The Python circuit evaluator repeatedly traverses dictionaries and immutable records while much of the baseline runs in native code.
+
+\hd{Implications for an implementation}
+In a compiled implementation the first targets for measurement would be batched threshold probes, gate IDs in contiguous arrays, and allocation volume during a rebuild. Store two probes for the same clip in one traversal. Reuse scratch vectors with generation stamps for the distinct gate IDs visited on that query. Keep all mutable scratch private to a caller. These suggestions affect constants and are unmeasured here.
+
+\callout{\lead{Practical reading} The tested code is useful as an executable specification. For mixed workloads of the measured sizes, the straightforward list was the better engineering choice.}
+\clearpage
+\section{Using the index for exact statistics}\label{sec:uses}
+The sorted view is useful when an interval must remain editable after its statistics are inspected. A scenario can rank a batch, duplicate part of the ranked batch to fill another interval, impose limits and compare several descendants. Numeric columns, scores and simulated resource allocations fit this model when the only information carried by a record is its key.
+
+\hd{Robust summaries}
+For a nonempty interval of length $m$ with bag $g$, let $v$ be its lower median and $(c,s)=D_g(v)$. The sum of absolute residuals about the median is
+\[
+       vc-s+(s_g-s)-v(m-c).
+\]
+The two terms group values strictly below $v$ and at least $v$. Ties contribute zero. A trimmed sum after dropping the lowest $a$ and highest $b$ samples is $F_g(m-b)-F_g(a)$ for $a+b\le m$. Neither query reorders the interval. To write back a winsorized interval, find the two desired order statistics and use them as clipping bounds. This costs two selections and one edit, independent of the number of outliers.
+
+\hd{A budget cap with a maximality certificate}
+Given an integer budget $B\ge0$, ask for the largest integer ceiling $t\in[0,H)$ such that the sum after capping the interval is at most $B$. If $(c,s)=D_g(t)$, that sum is
+\[
+                         W(t)=s+(m-c)t.
+\]
+This is nondecreasing, $W(0)=0$, and $W(t+1)-W(t)=m-C_g(t+1)$. Binary search over the key universe finds the optimal $t$ in $\soft(k)$ time for the full index. Report $W(t)$ and, if $t<H-1$, $W(t+1)$. The two inequalities $W(t)\le B<W(t+1)$ are directly checkable from two threshold pairs. Apply the ceiling with a single clip if desired.
+
+For the final row of Section~\ref{sec:baseline}, the budget $B=23$ gives $W(4)=21$ and $W(5)=23$, while $W(6)=24$. The largest feasible ceiling is five. The untouched version still answers questions at other budgets.
+
+\hd{Selecting across multiple windows}
+For $d$ intervals, even on independently retained versions with the same key domain, add their threshold pairs. The result describes the multiset union, counting overlaps once per input occurrence. The same selection and trimming formulas now take $\soft(dk)$ time. No new persistent merge operation is needed. In particular a user can compare a selected branch against a pool of historical intervals without imposing any ancestor relationship between them.
+
+A useful boundary is the difference between this union and counting \emph{distinct} keys. Addition counts repetitions. A query asking how many different values occur in a union would need additional information.
+\clearpage
+\section{Design choices and open questions}\label{sec:discussion}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Interface and setting & Edit & Query & Maximum copy\\
+\midrule
+Full, $k=\lceil n^{1/3}\rceil$ & $\soft(n^{2/3})$ & $\soft(n^{1/3})$ & $n$\\
+Full, $k=\lceil\sqrt n\rceil$ & $\soft(n^{1/2})$ & $\soft(n^{1/2})$ & $n$\\
+Counts, $k=\lceil n^{2/3}\rceil$ & $\soft(n^{1/3})$ & $\soft(n^{2/3})$ & $\lceil n/k\rceil$\\
+Counts, $k=n$ & $\soft(1)$ & $\soft(n)$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All rows permit a sort, move, reversal or clip on the entire sequence or any of its intervals. The query column describes the general scalar bound. In the full implementation the entire sequence's sum is always available in constant time.
+
+\hd{What to choose}
+For many independent scenarios from a large parent, a sorted view backed by the static prefix index can often defer most work. When exact sums or arbitrary overlapping copies are indispensable, use the full construction. When many edits precede a few selection queries, the second representation can move more work to the query. When a workload consists entirely of global calibration and sparse point correction, ClampIndex~\cite{clamp} gives a better bound. For small arrays, compare against direct copies before introducing a complex index.
+
+\hd{Unresolved problems}
+\begin{enumerate}
+\item \textbf{Unrestricted copies on the fast-edit side.} Can one obtain $\soft(n/k)$ edits for $k>\sqrt n$ with arbitrary copies? The obstacle is controlling the aggregate work of duplicated runs or avoiding a quadratic number of gate--band interactions. OMv permits this tradeoff.
+\item \textbf{Fewer retained words.} Can histories with $u$ edits use $\soft(n+u)$ retained words at the balanced point? Sharing immutable background state bounds each operation, but it may still cost $\soft(\sqrt n)$ new words.
+\item \textbf{Stable records.} An equal-key cut needs only one multiplicity for scalar data. Stable payloads require finding which copies of a key lie on each side, even after many pastes and reversals. A compact representation of these tie orders would extend the set of applications.
+\item \textbf{Bounds without OMv.} Proposition~\ref{prop:parity} applies to a particular merge. Proving an unconditional lower bound for general representations is a separate question.
+\end{enumerate}
+
+\hd{Conclusion}
+The key step is to treat a sorted interval as a bag with an order, then to rebuild many such bags together. A pivot carries just enough information to answer a threshold query through a rank cut. The same pivot also marks where the bulk reconstruction must handle ties explicitly. This dual use gives a worst-case bound that survives both long copies and branching.
+\clearpage
+\section{Artifact guide and sources}\label{sec:sources}
+The archive root contains the paper source, its compiled PDF, a README, a Makefile and \code{example.py}. The two implementations are in \code{src/}. Run \code{python3 example.py} from that root for the numerical example and the worked matrix tile. With Python 3.12, \code{make test} reruns both validation suites, \code{make work} reproduces the structural counters and \code{make bench} prints fresh timings. The latter will vary. The tests use no external packages. The TeX source includes its diagrams and references and can be built with Tectonic or a current LaTeX distribution.
+
+\begingroup
+\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4.0pt}
+\bibitem{durable}
+V. Reshetnikov and contributors.
+\source{https://github.com/VladimirReshetnikov/Durable7/blob/\dur/src/Python/docs/range-update-sequence.md}{\emph{Durable7. Python range-update sequence}}.
+Persistent implicit AVL and measure-action contract. Snapshot \code{6ca5902dba08}.
+\bibitem{design}
+V. Reshetnikov, repository maintainer.
+\source{https://github.com/VladimirReshetnikov/ProveIt/tree/\prov/docs/design}{\emph{ProveIt. Data structure designs}}.
+See the catenable-sequences and persistent-collections families. Snapshot \code{734ca6d57353}.
+\bibitem{clamp}
+ProveIt research artifact.
+\source{https://github.com/VladimirReshetnikov/ProveIt/blob/\prov/docs/design/persistent-collections/clampindex_research_2026-12-03/paper/clampindex.tex}{\emph{ClampIndex. Fully persistent arrays with logarithmic global clipping and exact range statistics}}. 3 December 2026. Design manuscript in the preceding snapshot.
+\bibitem{dsst}
+J. R. Driscoll, N. Sarnak, D. D. Sleator and R. E. Tarjan.
+\source{https://doi.org/10.1016/0022-0000(89)90034-2}{Making data structures persistent}.
+\emph{Journal of Computer and System Sciences} 38(1), 86--124, 1989.
+\bibitem{join}
+G. Blelloch, D. Ferizovic and Y. Sun.
+\source{https://arxiv.org/abs/1602.02120}{Parallel ordered sets using join}.
+arXiv:1602.02120, version 4, 2016. See the AVL join construction.
+\bibitem{prefix}
+CP-Algorithms contributors.
+\source{https://cp-algorithms.com/data_structures/segment_tree.html}{Segment tree}.
+See the section on finding the $k$th smallest number in an interval with a persistent segment tree.
+\bibitem{maspypy}
+maspypy.
+\source{https://github.com/yosupo06/library-checker-problems/issues/818}{Point Set Range Sort Range Composite}.
+Library Checker problem proposal 818, 28 July 2022. The solution sketch uses split and merge of a dynamic segment tree per sorted interval.
+\bibitem{zhang}
+mzhang2021.
+\source{https://mzhang2021.github.io/cp-blog/segtree-merging/}{Segment Tree Merging}.
+1 July 2023. See the section on range sort and the recursive merge accounting.
+\bibitem{abc}
+AtCoder Beginner Contest 237.
+\source{https://atcoder.jp/contests/abc237/editorial/3691?lang=en}{G --- Range Sort Query, English editorial}. 2022.
+Binary projection for tracking a distinguished value.
+\bibitem{omv}
+M. Henzinger, S. Krinninger, D. Nanongkai and T. Saranurak.
+\source{https://arxiv.org/abs/1511.06773}{Unifying and strengthening hardness for dynamic problems via the online matrix-vector multiplication conjecture}. STOC 2015. Full version, arXiv:1511.06773.
+\end{thebibliography}
+\endgroup
+\end{document}

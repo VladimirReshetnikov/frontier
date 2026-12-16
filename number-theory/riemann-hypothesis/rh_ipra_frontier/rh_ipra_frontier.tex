@@ -1,0 +1,1143 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.03in,right=1.03in,top=1.02in,bottom=1.02in,headheight=16pt,headsep=16pt,footskip=29pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Liberation Sans}[Scale=0.92]
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem,fancyhdr,xcolor,titlesec,fancyvrb,needspace}
+\usepackage[unicode,bookmarksnumbered=true,colorlinks=true]{hyperref}
+\definecolor{navy}{HTML}{163146}
+\definecolor{teal}{HTML}{006A70}
+\definecolor{slate}{HTML}{425B6A}
+\definecolor{soft}{HTML}{EAF4F3}
+\hypersetup{linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Ordinary RH in iPRA | A construction plan after 934db8956},pdfauthor={OpenAI Codex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}ORDINARY RH IN iPRA\quad / \quad CONSTRUCTION PLAN}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}V. RESHETNIKOV \enspace$\cdot$\enspace RH \enspace$\cdot$\enspace \texttt{6ec4407de}}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}14 December 2026 \quad\textbar\quad Finite reductions and remaining proofs}
+\fancyfoot[R]{\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\color{navy}\sffamily\Large\bfseries}{\thesection}{0.62em}{}
+\titleformat{\subsection}{\color{teal}\sffamily\large\bfseries}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}{\color{navy}\sffamily\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt plus 0.8pt minus 0.6pt}
+\setlist{leftmargin=1.55em,itemsep=2.2pt,parsep=1pt,topsep=2.5pt}
+\renewcommand\arraystretch{1.16}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\st}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\pin}{d0a904f4e8e885ba7edfeacb6e6bfebc7cffd1a8}
+\newcommand{\github}{https://github.com/VladimirReshetnikov/RH}
+\newcommand{\rev}[1]{\href{\github/commit/#1}{\texttt{#1}}}
+\newcommand{\led}[2]{\href{\github/blob/\pin/pra/Derivations/GRH-CLAIMS.md\#L#1-L#2}{ledger, lines #1--#2}}
+\newcommand{\flag}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textsf{\bfseries\color{teal}#1}\enspace #2}}\par\endgroup\smallskip}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\N}{\mathbb N}\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}\newcommand{\J}{\mathcal J}\newcommand{\Oh}{\mathcal O}
+\newcommand{\ip}{\mathsf{iPRA}}\newcommand{\RH}{\mathsf{RH}_{\rm ar}}
+\newcommand{\vord}{\nu_p}\newcommand{\mi}{\mu_p}\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\diag}{\operatorname{diag}}\newcommand{\Img}{\operatorname{im}}
+\newcommand{\cA}{\mathcal A}\newcommand{\tr}{\operatorname{tr}}\newcommand{\Res}{\operatorname{res}}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+\DefineVerbatimEnvironment{lean}{Verbatim}{fontsize=\small,formatcom=\color{navy},xleftmargin=1em,baselinestretch=1.03}
+\setcounter{tocdepth}{1}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\frob}{\mathrm{Fr}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\page}{\clearpage}
+\newcommand{\basis}{\mathcal B}
+\newcommand{\guide}[3]{\href{\github/blob/\pin/grh/docs/guide/chapters/#1.tex\#L#2}{#3}}
+\newcommand{\bp}[3]{\href{\github/blob/\pin/grh/Lean/grh/src/#1.lean\#L#2}{#3}}
+\newcommand{\prior}{\href{\github/blob/934db895657fa905dc64ad4f6b735c264f42b3a8/pra/docs/reports/rh_ipra_last_mile/rh_ipra_last_mile.tex}{the original plan}}
+\newcommand{\cm}{\mathrm{CM}}
+\newcommand{\net}{\mathcal N}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\tagg}[1]{\textsf{\small\bfseries\color{teal}#1}}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.045}
+\renewcommand{\contentsname}{Reading map}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal} RESEARCH NOTE\quad / \quad LEAN AND PROOF THEORY\hfill 14 DECEMBER 2026}
+\par\vspace{18pt}
+{\sffamily\bfseries\color{navy}\fontsize{29}{33}\selectfont Ordinary RH in iPRA\par}
+\vspace{5pt}
+{\sffamily\color{slate}\LARGE What remains after the word and determinant proofs\par}
+\vspace{12pt}
+{\sffamily A follow-up to \prior\ at \rev{934db8956}\quad$\cdot$\quad VladimirReshetnikov/RH}\par
+\noindent{\color{teal}\rule{\linewidth}{1.1pt}}
+\medskip
+
+\textbf{The main decision.} Keep the word decoder and the determinant proof. Change the order of two operations in the proposed local construction. Contract the Fourier rows over their actual coefficient field, then extract scalar coordinates. Extracting coordinates of the individual products first leads to a rank obstruction already in degree four. We give a proof, an explicit stress test, and two ways to feed a corrected construction into the existing selectors.
+
+The review covers the 430 commits from \rev{934db8956} exclusive to \rev{d0a904f4e} inclusive, with a further 23 commits through \rev{6ec4407de}. A large part of item 6 now consists of proved implications. Three arithmetic constructions remain essential. One must realize the CM actions and logarithm, exhibit a single family with enough short independent columns, and prove simultaneous local and archimedean prices for its actual norm. Neither ordinary query has been discharged in the reviewed sources.
+
+\flag{First implementation milestone}{Verify one degree-four, four-site example through a lifted coefficient algebra, the routed sum, the scalar read and a changed-row entry. Separately connect a degree-seven CM map to the translated curve. These tests isolate two different problems that a single large formalization would mix.}
+
+\medskip
+\textbf{Contributions of this note.} A first-visible-coefficient rank test, a power-basis repair, a lossless case of coordinate descent, two polynomial identities for a CM certificate, a one-unit test for the exact budget, and a root-free rank argument. Exact computations accompany the local and rounding arguments. The proposed uniform iPRA constructions are research obligations.
+
+\vfill
+{\sffamily\small\color{slate}Prepared by OpenAI Codex\hfill Source audit, mathematical analysis and Lean implementation plan\par}
+\page
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\smallskip
+\textbf{Conventions.} Teal identifiers link to pinned declarations where available. \emph{In source} means a proof body or definition was located. \emph{Proposed} covers new interfaces, including Lean-style excerpts. Mathematical arguments here operate on explicit finite data. They still require translation into the repository's derivability judgment. The two standalone Lean files use only Std.
+
+\textbf{Scope.} The human-readable \href{\github/tree/\pin/grh/docs/guide}{guide} and ordinary Lean proof specify a mathematical route. The task here is to recover the arithmetic estimates in a much weaker object theory. A proof in Lean's ambient logic does not provide that interpretation. Sections~\ref{sec:global}--\ref{sec:finish} identify where the route may still require new mathematics. The research goal is ordinary RH.
+\page
+\section{What changed in the repository}\label{sec:diff}
+
+\subsection{Method and audit boundary}
+The first-parent distance from \rev{934db8956} to \rev{d0a904f4e} is 430. The latter is stamped 14:43:31 UTC on 14 December. The full comparison reported 430 ahead and zero behind. Its file list stopped at 300. I checked shorter comparisons and the paths and patches of all 430 commits, then compared the new umbrella imports with the source files. The union has 784 paths. The changed Lean sources include 734 newly imported modules.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule Under \id{IPRADerivations} & Modules & Source lines\\\midrule
+\id{Algebra/}\allowbreak{}\id{Finite}\allowbreak{}\id{Series} &354&22,521\\
+\id{Algebra/}\allowbreak{}\id{Divided}\allowbreak{}\id{Powers} &16&1,095\\
+\id{Analytic}\allowbreak{}\id{Number}\allowbreak{}\id{Theory/}\allowbreak{}\id{GRH/}\allowbreak{}\id{Completion}&308&21,582\\
+Other new imports&56&3,136\\\midrule
+Total&734&48,334\\\bottomrule
+\end{tabular}
+\end{center}
+The lexical inventory counts 2,549 declarations in these modules, including 1,938 theorem or lemma headers. No path in the ordinary proof tree changed in this interval. The counts measure source activity only.
+
+\subsection{How to reproduce the review}
+The archive gives chronological commit numbers, full hashes, paths and declaration locations in \id{audit/}. For a local checkout, first verify the ancestry, then inspect the declarations reached by the endpoints. Use the implementation journal in \href{\github/blob/\pin/pra/docs/reports/rh_ipra_last_mile/README.md}{the report directory} to navigate intermediate stages. At the primary pin it ends before the last cubic work.
+
+\begin{lean}
+B=934db895657fa905dc64ad4f6b735c264f42b3a8
+T=d0a904f4e8e885ba7edfeacb6e6bfebc7cffd1a8
+git rev-list --count --first-parent "$B..$T"
+git rev-parse "$T~430"
+git log --reverse --format='%H %s' "$B..$T"
+git diff "$B" "$T" -- pra/Derivations/Lean/IPRADerivations.lean
+\end{lean}
+
+The separate update in Section~\ref{sec:checks} preserves the primary pin and its reproducible counts. Names of test programs in this paper refer to the supplied archive unless qualified.
+
+\page
+\subsection{Disposition of the nine items}
+\begin{tabularx}{\linewidth}{@{}p{.04\linewidth}p{.25\linewidth}X@{}}
+\toprule & Work in the first plan & Present decision and proof still owed\\\midrule
+1 & Word expansion \newline\st{In source} & \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaExponentialRead.lean\#L34}{\id{word_}\allowbreak{}\id{exponential_}\allowbreak{}\id{read}} reconciles the ordered decoder with the exponential. \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean\#L57}{\id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{original_}\allowbreak{}\id{jet}} consumes an uncorrected jet. Retain multiplicities and addresses.\\[3pt]
+2 & Determinant floor \newline\st{In source} & \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean\#L51}{\id{principal_}\allowbreak{}\id{of_}\allowbreak{}\id{stack}}, the Gram calculation and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean\#L40}{\id{valuation}\allowbreak{}\id{Row}} implement the numerical interface. Selecting and pricing useful rows is separate.\\[3pt]
+3 & Common realization \newline\st{Open} & Produce one field, lattice, metric, maps, bases, all conjugate readings and prime specializations. A local Fourier frame supplies only a small part of this family.\\[3pt]
+4 & Scale and price \newline\st{Partial} & The exact row, horizon, mesh, maximum and signed comparison are implemented. The constructed bounds must hold at those arguments.\\[3pt]
+5 & Short columns and rank \newline\st{Open} & Construct the source lattice, its index and a large short basis. Prove finite moment estimates or a direct rank witness. Preserve the chosen columns at every place.\\[3pt]
+6 & Theta realization \newline\st{Partial} & Large reductions to local actions, a logarithmic equation, products and coordinate comparisons. Sections~\ref{sec:obstruction}--\ref{sec:words} give a revised route.\\[3pt]
+7 & Restriction and carry \newline\st{Partial} & \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProductFloor.lean\#L40}{\id{theta_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}} and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean\#L29}{\id{local_}\allowbreak{}\id{stacks_}\allowbreak{}\id{of_}\allowbreak{}\id{replay}} connect estimates to matrices. Prove actual restrictions, tariffs, simultaneous column changes and exceptional bounds.\\[3pt]
+8 & Joint price \newline\st{Open} & Prove a weighted estimate for one rational norm, including the long columns, index, lattice denominators, all exceptional places and the exact period comparison.\\[3pt]
+9 & Two query instances \newline\st{Conditional} & \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L71}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{gram_}\allowbreak{}\id{norms}}, \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean\#L63}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{valuation_}\allowbreak{}\id{norms}}, \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean\#L90}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{maximum_}\allowbreak{}\id{norms}} and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L82}{\id{rh_}\allowbreak{}\id{of_}\allowbreak{}\id{reserved_}\allowbreak{}\id{ceilings}} finish with suitable inputs. The two inputs are the purpose of items 3--8.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\flag{What to count as progress}{An implication is useful when its inputs are cheaper to construct. Each major bridge below comes with a witness to synthesize, an identity to check, and a failure condition. The global realization and its quantitative estimates remain the largest uncertainty.}
+
+\page
+\subsection{Which parts of the history to keep}
+Successive target predicates give different stopping points for an implementation. Reading only the last one hides useful alternatives.
+
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[\rev{6f245b76e} to \rev{1f44c895b}\quad Determinants, words, replay.]
+The global norm now determines its valuation row. The price can be compared to a computed maximum. A local family can supply bounded sums for entries after one common change. An arbitrary original jet can reach the comparison without redoing the ordered expansion.
+\item[\rev{f4475d104} to \rev{1277e71ff}\quad Reduced algebra and routes.]
+The two branches reduce to particular linearized series. Products involving their powers contract using partner labels and a Gram relation. The Fourier frame, orthogonality, computed root, label permutation and copies implement an explicit finite route. They work in the auxiliary field.
+\item[\rev{34d553027} to \rev{19c54eafe}\quad Products and clearing.]
+Network formation, homogeneous clearing, weighted products, scalar normalization and a prefactor criterion reduce the desired identity to tests on shorter series. These steps still require the intended target coefficients and a bridge to the reduced products.
+\item[\rev{deafe9bd5} to \rev{3ad3aec13}\quad Twists.]
+Cyclic twists, computed characters, Euler tests and a one-variable quotient replace a large matrix of tests. \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSeriesTest.lean\#L41}{\id{seriesTest}} distinguishes the scalar ramified seed from the inert extension. Directly prove its quotient test if the CM map is available.
+\item[\rev{f1375d7d9} to \rev{ade996aac}\quad Functional equations.]
+The high-precision correction is determined by slope data. A parameter equation and a logarithmic relation suffice for the local functional route. Dilation, formal changes, selected lifts and orbit averaging reduce the parameter equation to two actions. The last reduction uses a linear retraction.
+\item[\rev{6955c87b9} to \rev{d0a904f4e}\quad Raw derivatives.]
+Binomial convolution supports Leibniz, associativity, squares and cubes. The translated cubic follows from the differentiated equations. Finite iteration recovers the vanishing coordinate. Later commits connect that calculation to the cleared series.
+\end{description}
+The decoder, determinant reductions and selected-coordinate arguments remain useful even if a stronger predicate about individual Fourier products is abandoned.
+
+\page
+\section{A precise endpoint and its quantifiers}\label{sec:end}
+Two equivalences locate the logical gap. 
+\href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryHypothesisDerivability.lean\#L43}{\id{derivable_}\allowbreak{}\id{iff_}\allowbreak{}\id{riemann}\allowbreak{}\id{Hypothesis}} requires both Mathlib RH and validity of the matrix at every nonstandard element of the designated models. 
+\href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantDerivability.lean\#L45}{\id{derivable_}\allowbreak{}\id{iff_}\allowbreak{}\id{dominant_}\allowbreak{}\id{queries}} gives the generated-model formulation. The two guarded norm problems below are sufficient by the more specialized new reductions.
+
+Let \(y\) be either \id{cutoff} or \id{two*cutoff}. Use these bindings literally.
+\begin{lean}
+let a := (ordinary y).actual cutoff y
+let t := a.tailOrder
+let s := a.movingInputs
+let T := movingOrder t
+let z := principalData a t B
+let A := valuationClearing z h
+let R := valuationRow z Q h r
+let extra := succ (denominatorOf Q)
+\end{lean}
+For every \id{PRAModel} \(M\) and generator \(x\), assume \id{Generated M x}, \id{dominates M x} and the cofinal guard of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean\#L34}{\id{valuation}\allowbreak{}\id{Norms}}. Write \(\Omega=\id{theory M x}\). Supply unary terms \(B,Q,h,r,v\) and a signed term \(a_{\rm ht}\). In \(\Omega\) prove
+\begin{enumerate}
+\item \(1\le B\), \(1\le\id{clearing}(z,A)hr\), and \id{nonzero Q},
+\item \(\id{rank}\allowbreak{}\id{Fraction}(s,\id{cutoff}\allowbreak{}\id{Coordinate},T,r,v)\),
+\item \(\id{under}(|\mathrm{num}(Q)|,\mathrm{den}(Q),D_0,h a_{\rm ht})\), with \(D_0=\id{denominator}(s,\id{cutoff}\allowbreak{}\id{Coordinate},T,B)\),
+\item \(\id{principal}\allowbreak{}\id{Net}(s,T,B,\id{field}\allowbreak{}\id{Discriminant}(s),A,h,r,R,\mathrm{extra},v,a_{\rm ht})\).
+\end{enumerate}
+Products and inequalities between represented integers abbreviate the repository operations. The Gram route fixes \(Q=\det(Y^{\mathsf t}H_0Y)\), with square rational matrices of order \(hv\), and proves nonzero determinants separately. The height is signed. Its factor \(h\) must agree with rationalization and the price formula.
+
+\subsection{How to work in a generated model}
+Construct primitive recursive terms for variable-sized lists, parameters, finite fields and matrices. Prove fixed-shape identities in \(\Gamma\vdash_{\rm PRAAx}\phi\). Transfer them using \id{prepend}, \id{item} and \id{close (maximal M x)}. Use \id{all_iff} with generation to convert a pointwise statement for every term into a bounded universal. Use \id{ipra_enter}, \id{ipra_scope}, substitution lemmas and bounded induction on coded lengths for the inner constructions.
+
+A standard finite computation over each external natural number does not cover a nonstandard input. An externally chosen list of its factors, an ordinary existential theorem about an algebraic closure, and search with an unspecified stopping time each leave a logical gap.
+
+\page
+\subsection{Design the common data before the local witnesses}
+Use a record of term programs, plus separate proof predicates. This layout specifies dependency order. Names in italics are suggestions. A block can be a pair-coded sequence with a fixed header giving strides, bounds and precision.
+\begin{enumerate}
+\item \emph{ScaleData} takes the exact query and supplies integer bounds, lattice ranks and a field presentation. Derive positivity, separation and permitted losses from the cofinal guard for this query. Put any demand for a stronger guard in an explicit lemma.
+\item \emph{SpaceData} describes source, good subspace, level and test vectors, adjoints, base integral lattices, actions of a finite group, metric and coordinate maps. Prove each matrix identity after clearing denominators.
+\item \emph{FamilyData} gives short integral columns, selected translates, long completion, lifts and admissible restricted rows. The same data determine \(H_0,Y,h,r,v\) and \(Q\). Record a lower bound on rank, a nonsingular minor, and witnesses for basis completion.
+\item \emph{PlaceData} is read after fixing the family. For \(p<N\) prime it selects a specialization, restrictions, a column transformation, a shift \(k\), and bounds \(e,t,g\). It may use a different valuation basis at each \(p\). It cannot change the norm, selected columns or meaning of a field coordinate.
+\item \emph{CostData} supplies one signed two-input term \(U\), an archimedean exponent and estimates on the actual \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean\#L40}{\id{principal}\allowbreak{}\id{Price}} grid. If \(U\) uses local choices, prove a coded selection bound or give a formula dominating every accepted choice.
+\end{enumerate}
+
+\textbf{Quantifier test.} Fix \(Y,H_0\) before choosing \(p\). Fix the local column transform before choosing a row, twist, target coordinate or embedding. The finite-sum expression for an entry can depend on both indices. Within that expression the theta table may depend on the restriction, but its multipliers have to serve all words of the stated degree.
+
+\textbf{Avoiding cycles.} Specify the geometric scale before the norm. The norm determines the price grid. Bound approximation errors monotonically for any grid above proved thresholds, or compute bounds on that very grid. If a chosen denominator, precision or \(B\) changes \(Q\)'s code, recompute the grid. Equality of decoded rationals alone does not preserve \id{denominator}\allowbreak{}\id{Of}.
+
+\page
+\section{The exact cost test and one unit of rounding}\label{sec:cost}
+\subsection{One row, two ways of estimating it}
+In this section \(S=(z.\mathrm{far})!\), \(H=(z.\mathrm{baseLogDen})^2\), \(m=z.\mathrm{lifts}\), \(A=hH\) and \(P=\id{clearing}(z,A)=SA\) in value. Let \(X_p\) be the principal entry and \(L_p\) the entry of \(z.\mathrm{signed.neg}\). For prime \(p\), put
+\[
+ \lambda_p=m X_p H-L_p,\qquad R_p=hr\lambda_p-HS\,\vord(Q).
+\]
+The signed components of \id{valuation}\allowbreak{}\id{Row} have a primality mask. A bound on negative components alone reverses the direction of comparison. Work with signed \id{zle} throughout.
+
+If \(D_pYV_p\) is integral, \(g\le\vord\det H_0\), \(\vord\det D_p\le t\), and \(\vord\det V_p\le e-hrk\), then the determinant gives
+\[
+ \vord Q\ge g+2(hrk-e-t),\qquad
+ R_p\le hr(\lambda_p-2SHk)+HS\{2(e+t)-g\}=:U^{\rm stack}_p .
+\]
+This is the \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean\#L41}{\id{stackFee}} sign convention. The excess \(U^{\rm stack}_p-R_p\) equals \(HS\) times the slack of the first inequality. For diagnosis split that slack into the metric error, twice each determinant upper error, and \(2\vord\det(D_pYV_p)\). The last summand detects an unsaturated image even when all quoted determinant prices are exact.
+
+\textbf{A subtlety in the interface.} The proposition \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L50}{\id{localStacks}} itself asks for two numerical inequalities per prime. Setting \(k=e=t=0\), \(g=\vord Q\) works with \(U=R\). The identity uses \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean\#L33}{\id{valuationAt}} at a prime and removal of the mask. This explains exactly why proving only the existence of local stacks can fail to advance the construction. Useful witnesses make the \emph{weighted sum} inexpensive to bound. \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L58}{\id{majorant_}\allowbreak{}\id{of_}\allowbreak{}\id{stacks}} and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationPrice.lean\#L60}{\id{principal_}\allowbreak{}\id{residual_}\allowbreak{}\id{le}} then transfer the estimate to the true row.
+
+\textbf{Uniformity.} Write \(N=\id{count}(z)+1+\mathrm{den}(Q)\). Primes beyond the principal support still occur in this range. For a positive numerator valuation the contribution can improve the budget. For a denominator valuation it has the opposite sign. Keep the range literal even if using a sparse support lemma.
+
+\page
+\subsection{Eliminating the auxiliary prices exactly}
+Take the mesh \(M\) and horizon \(L\) of \id{principal}\allowbreak{}\id{Price} at \(R\) with the actual extra range. Set \(F=L!\), \(E=\id{levelPower}(\id{fullCount}(\cdots))\), \(c=\id{total}\allowbreak{}\id{Place}\allowbreak{}\id{Count}(x_0)\), \(x_0=\id{cutoff}\allowbreak{}\id{Coordinate}\). Let \(J\) be the jet at that grid and its \id{periodAt} value. With \(\ell,U_0\) the level and loss used by \id{perCopy}, write
+\begin{align*}
+ \mathcal R&=2r\ell+v(2\ell+7U_0), &
+ W(U)&=\sum_{p<N}\id{column}(M,L)_p\,U_p,\\
+ T_*&=mcJ-E(x_0 z.\mathrm{base})c\,\id{logNum}(M,F,\mathrm{level}_p),&
+ A_*&=\frac{D_0 rT_*}{EF},\qquad B_U=\frac{D_0 W(U)}{PF}.
+\end{align*}
+Here \(\mathrm{level}_p\) means the archimedean cofinal level parameter, constant over the sum. All three denominators \(E,P,F\) are positive by the same proof as \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalMaximum.lean\#L52}{\id{principal_}\allowbreak{}\id{net_}\allowbreak{}\id{iff_}\allowbreak{}\id{maximum}}.
+
+\begin{proposition}\label{prop:split}
+Fix \(U\) and its local witnesses. The three signed auxiliary prices of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean\#L42}{\id{stack}\allowbreak{}\id{Estimates}} exist precisely when
+\[
+ a_{\rm ht}\le\mathcal R+\lfloor A_*\rfloor-\lceil B_U\rceil .
+\]
+In contrast, the single \id{principal}\allowbreak{}\id{Net} at the exact row allows
+\(a_{\rm ht}\le\mathcal R+\lfloor A_*-B_R\rfloor\).
+For \(U=R\) the second ceiling is greater by one exactly when
+\(0<\{B_R\}\le\{A_*\}\), and otherwise they agree.
+\end{proposition}
+\begin{proof}
+The four inequalities require \(a\ge a_{\rm ht}\), \(b\ge B_U\), \(g\ge E(a+b-\mathcal R)\), and \(Fg\le D_0rT_*\). Choose the three successive minima, with \(b=\lceil B_U\rceil\). The second formula is \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMaximum.lean\#L21}{\id{archMaximum}}. Subtract the integer parts of the two fractions and compare their nonnegative remainders over \(EPF\). This also handles negative costs.
+\end{proof}
+
+For example \(A_*=B_R=1/2\) permits \(a_{\rm ht}=\mathcal R\) in the exact test. The split test rejects it. The one-unit assertion holds at equal rows. A loose majorant can lose arbitrarily more. The optional \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L33}{\id{ceiling}\allowbreak{}\id{Norms}} reserve subtracts a unit \emph{after} multiplication by \(h\), a different operation.
+
+\page
+\subsection{A proposed direct bridge for tight budgets}
+\label{sec:unsplit}
+The proposed \id{principal_}\allowbreak{}\id{net_}\allowbreak{}\id{of_}\allowbreak{}\id{unsplit} in \id{outlines/}\allowbreak{}\id{Unsplit}\allowbreak{}\id{Net.}\allowbreak{}\id{lean} works in the determinant namespace. Retain the exact-row mesh. Use \id{principal_}\allowbreak{}\id{residual_}\allowbreak{}\id{le} for any majorant, or \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean\#L69}{\id{valuation_}\allowbreak{}\id{residual_}\allowbreak{}\id{le}} when the input comes from \id{localStacks}. Request one cleared inequality
+\begin{equation}\label{eq:joint}
+ EPF(a_{\rm ht}-\mathcal R)+ED_0 W(U)\ \le\ D_0PrT_* .
+\end{equation}
+The proof is linear in \(W\). In the object proof unfold \id{originalNet} and normalize the difference of the two sides. Multiply \(W(R)\le W(U)\) by \(ED_0\) and add the supplied inequality. Template with implicit arguments suppressed follows.
+\begin{lean}
+-- proposed object proof, signed terms abbreviated
+have hcost := principal_residual_le s t B I A h r R U extra rows
+have hscaled := zle_scale (E * D0) hcost
+-- unfold principalNet and originalNet in the goal
+-- express joint with the same jet, level, P, E, F and mesh
+ipra_zle zsl hscaled + zsl joint
+\end{lean}
+If unfolding introduces nested lets, first prove a separate \id{original_}\allowbreak{}\id{net_}\allowbreak{}\id{mono} with independent scalars and two signed residuals. Then instantiate it by definitional equality. The generated-model wrapper takes \id{prepend} of both hypotheses, closes the object proof and returns the last component of \id{valuation}\allowbreak{}\id{Norms}. Reuse the determinant nonvanishing argument in \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L54}{\id{valuation_}\allowbreak{}\id{of_}\allowbreak{}\id{gram_}\allowbreak{}\id{norms}}.
+
+\textbf{Decision procedure for experiments.} First check \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean\#L33}{\id{maximum}\allowbreak{}\id{Height}} and the unreserved comparison for the actual norm. If it fails, no choice of auxiliary prices for these exact witnesses can help. If it passes, measure the difference between its numerator and the actual log bound. Then replace \(R\) by the proposed \(U\) at the same grid and test \eqref{eq:joint}. Only after that check the split version. This distinguishes a bad family, a bad local price, and a rounding loss.
+
+\textbf{Lean regression.} \id{Frontier.}\allowbreak{}\id{split_}\allowbreak{}\id{gap} proves the signed remainder identity for arbitrary integer parts and positive common denominator. The Python sweep covers 110,889 pairs including negative values, with 27,264 one-unit differences. Use the project floor inequalities and \(\lceil z\rceil=-\lfloor-z\rfloor\) for the embedded version. The direct bridge need not formalize floors.
+
+\page
+\section{A rank obstruction in the local comparison}\label{sec:obstruction}
+
+\subsection{Reading the hypothesis literally}
+The useful new target \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalJet.lean\#L43}{\id{functional}\allowbreak{}\id{Jet}} bundles several inputs. Among them \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalMatrix.lean\#L42}{\id{reduced}\allowbreak{}\id{Matrix}} asks for \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedProducts.lean\#L33}{\id{reduced}\allowbreak{}\id{Products}} for \emph{each} row. On one side multiply in the projected parameter algebra
+\[
+ R_0=\Fp[X]/(X^I).
+\]
+On the other side multiply in the auxiliary field \(K\) of padded degree \(F\), and copy the first \(I\) base-\(p\) coordinates of the result into \(R_0\). See \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldFrame.lean\#L44}{\id{fieldForms}}, \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFourierRoutes.lean\#L51}{\id{fourier}\allowbreak{}\id{Forms}}, \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPairResolution.lean\#L27}{\id{networkForm}} and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean\#L31}{\id{Curve}\allowbreak{}\id{Branch.}\allowbreak{}\id{reduced}\allowbreak{}\id{Series}}. Keeping a prefix is linear. When \(F>1\), there is no unital homomorphism from that field to \(R_0\), since composing with the residue map would embed it in \(\Fp\). The test on selected products alone might still hold. We can decide a substantial class of those tests.
+
+Restrict to one copy of the variables and take an inert prime with \(p+1\le d\). Denote the cyclotomic modulus by \(H_c\), the primitive root by \(w\), the unit labels by \(u,v\), and the Fourier row index by \(j\). The coefficient of \(z_u^p z_v\) in the first nonlinear block on the high side is
+\[
+ M_{uv}=a\,l_u^p l_v\quad\text{in } R_0 ,
+\]
+where \(l_u\) are the coefficients of a single projected linear form, and \(a\) absorbs the first reduced coefficient. Indeed \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInert.lean\#L25}{\id{inertSeries}} raises a linearized parameter to the power \(p+1\). Only its linear term contributes here. On the auxiliary side the matrix is
+\[
+ N_{uv}=\operatorname{prefix}_I\!\left(C\, w^{j(pu+v)}\right).
+\]
+Absorb the denominator, possible sign of the label convention, first parameter coefficient and any nonzero common multiplier into \(C\) and the choice of \(w\).
+
+\textbf{Why the matrix is visible to Lean.} At word length \(L\) the block is \(B_d=(d+1)^L\). The address of this term is \((p+1)B_d+p(d+1)^u+(d+1)^v\), including \(u=v\). Each digit is at most \(d\). The address is within the degree-\(d\) truncation and no carry can identify a different monomial with it. Reorder unit labels by the actual label table before using the formula. Other copies may be set to zero.
+
+\page
+\subsection{A first-visible-coefficient theorem}
+\begin{theorem}\label{thm:obstruct}
+Assume \(H_c\ne p\) is prime, \(j\ne0\bmod H_c\), and \(f=\ord_{H_c}(p)>1\). If at least one entry of \(N\) survives the prefix, then \(M=N\) is impossible. The assertion holds in any ambient field containing the root and for any choice of linear readings in place of the prefix.
+\end{theorem}
+\begin{proof}
+If \(M\ne0\), let \(t\) be the minimum \(X\)-order of the \(l_u\) and \(s\) the order of \(a\). At degree \(s+(p+1)t<I\) the coefficient matrix is the outer product of the degree-\(t\) coefficient vector with itself, times the leading scalar. It is nonzero of rank one. All lower coefficient matrices vanish.
+
+Let \(K_0=\Fp(w)\). The vectors \(w^{ju}\) span \(K_0\). The nontrivial powers include all nonzero exponents modulo \(H_c\), and their sum is \(-1\), so they span all powers. The first nonzero coordinate matrix of \(N\) records a nonzero functional \(b(x)=\ell(Cx)\) on \(K_0\) applied to \(x^p y\). This pairing is nondegenerate in both arguments. Given a nonzero \(x\), multiplication by \(x^p\) is bijective, and Frobenius is bijective for the other argument. Its matrix on spanning families has rank \(f\), since the maps to the field are surjective and the dual maps injective. Equality would give the same first coordinate and two different ranks.
+\end{proof}
+The argument extends to a composite modulus by computing the span and the restricted pairing rank. It also gives a ramified test at odd \(p\) using the polar form of the first quadratic coefficient, with its factor of two accounted for. A degenerate restriction or a vanished first block needs another test.
+
+\textbf{Bounds of the conclusion.} This refutes a general construction of the row hypothesis from the Fourier conditions with a visible coefficient. It does not refute the Lean implication, which assumes the comparison. Nor does it show that every geometric family forces those particular hypotheses. Prove visibility for the actual scalar and basis before using the theorem as an impossibility result for any particular query. A zero prefix used merely to pass a test must still give the prescribed global coefficients.
+
+\page
+\subsection{An explicit stress test and a stronger warning}
+Use \(p=3,H_c=5,I=D=8,d=4\). There are four labels \(1,2,3,4\), \(\ord_5(3)=4\), and padded degree 32. Choose denominator data \(B=c=5,\ k=1\), so \(H_c c=B^2\) and all required denominators are units at 3. For a unit effective scalar \(C=1\), some entries are exactly the identity. In the ordinary power basis its first coordinate survives. These are test parameters for the algebraic comparison. They do not claim a full admissible global query.
+
+In \(\mathbb F_3[w]/(1+w+w^2+w^3+w^4)\) use basis \(1,w,w^2,w^3\). Irreducibility follows from the orbit of length four. For every one of the 80 nonzero linear functionals and each of the four nonzero rows, \id{tests/}\allowbreak{}\id{finite_}\allowbreak{}\id{checks.}\allowbreak{}\id{py} obtains rank four by modular elimination. Restriction from the padded field gives a functional of precisely the type tested, possibly zero for some coordinates.
+
+There is a second obstruction even if we ask only for the sum while keeping a scalar residue on the high side. Over \(\mathbb F_3\), a weighted sum of fourth powers of linear forms has symmetric coefficient matrix at \(z_u^3 z_v\), since \(l^3=l\). On the Fourier side normalized summation gives
+\[
+ \frac15\sum_{j=0}^{4}w^{j(3u+v)}
+ ={\bf1}_{v=-3u\bmod 5},\qquad
+ \begin{pmatrix}0&1&0&0\\0&0&0&1\\1&0&0&0\\0&0&1&0\end{pmatrix}.
+\]
+It is asymmetric at \((1,2)\) and \((2,1)\). The file \id{Frontier.}\allowbreak{}\id{lean} proves the symmetry obstruction to this target for every finite number of scalar rows. Thus merely weakening a rowwise equality to a summed equality can still leave a false goal. The coefficient field matters.
+
+\flag{Test to run before further reduction work}{Decode the actual first nonzero auxiliary scalar, restrict its retained coordinates to the span of the Fourier labels and compute the first nonzero pairing rank. If the rank exceeds one, stop trying to fill that instance of \id{reduced}\allowbreak{}\id{Matrix}. Keep its valid conditional consumers for special cases.}
+
+\page
+\section{Repair by retaining the residue field}\label{sec:tower}
+\subsection{The smallest change of interface}
+In \id{functional}\allowbreak{}\id{Jet} the high algebra has degree \(D\) with the distinguished variable the generator. The earlier \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaOriginalJet.lean\#L42}{\id{originalJet}} allows arbitrary positive degree \(F\) and \emph{any} element \(X\) satisfying \(X^D=pU,\ UV=1\). The scales continue to use \(D\). This separation of dimensions is the main opportunity. Keep the existing proof from \id{originalJet} onward. Construct the witness in a larger ring, with the following finite specification for \(d>0\).
+\[
+ q=p^{2d},\qquad E=(\Z/q)[w]/(f_0(w)),\qquad
+ \cA=E[X]/(X^D-pU),\qquad \bar\cA=k[X]/(X^I).
+\]
+Here \(f_0\bmod p\) is monic irreducible of degree \(f\), \(k=E/pE\), \(I\le D\) and initially \(U\in E^\times\). Choose \(f\) divisible by the degrees needed for the Fourier root, the inert quadratic generator, the specified unramified CM coefficients and their compatible embeddings. The root of order \(H_c\) need not generate the whole field. A common multiple suffices. Lift simple roots one digit at a time by solving the linear residual modulo \(p\). For a root of unity this uses \(p\nmid H_c\).
+
+\begin{proposition}\label{prop:monic}
+For this tower there is an effective single monic presentation of degree \(fD\) modulo \(q\), retaining both elements \(w\) and \(X\) as explicit vectors.
+\end{proposition}
+\begin{proof}
+Take \(\gamma=w+X\). Modulo \(p\) choose \(p^{fs}\ge D\). Then \(\gamma^{p^{fs}}=w\), so \(X\) is generated too. The powers through \(fD-1\) span, since the first dependence in the power sequence stops its growth. The change-of-basis matrix has determinant prime to \(p\), hence is invertible modulo \(q\) by its adjugate and a scalar inverse. Express \(\gamma^{fD}\) in this basis. The resulting monic relation and the two change matrices give the isomorphism by multiplication on basis vectors.
+\end{proof}
+Use matrix columns in a fixed lexicographic order, verify decoding of the monic sign and both inverse products. The computation at \(f=4,D=8\) has rank 32 modulo 3. Do not replace \(X\) by \(\gamma\) in the degree factor.
+
+\page
+\subsection{The ring operations the embedded proof needs}
+\begin{enumerate}
+\item \id{TowerBasis}. Encode coefficient \((i,j)\) at \(i+fj\) for \(0\le i<f,\,0\le j<D\). Prove both decode equations and the product rule. One crossing of \(D\) in \(X\)-degree multiplies by \(pU\). Normalize the \(w\)-product with the monic relation.
+\item \id{Tower}\allowbreak{}\id{Residue}. Reduce \(E\) modulo \(p\) and drop terms of \(X\)-degree at least \(I\). Check multiplication by splitting into the ranges \(<I,[I,D),[D,2D)\). In the last range the factor \(p\) kills the term. This proves the required homomorphism.
+\item \id{TowerKernel}. For a coefficient in the kernel, write the low part as \(pH\) and the upper part as \(X^I T\). Produce the quotient \(T+X^{D-I}VH\), where \(V=U^{-1}\). Prove the multiplication identity. Subtract normalized vectors modulo \(q\) first. Choose zero quotient on vanishing low-degree word slots. This preserves the order-two support.
+\item \id{TowerMap}. Compute the power matrix by bounded iteration, its adjugate and inverse and a monic relation. Verify \(\mathrm{decode}(\mathrm{encode}(v))=v\), preservation of products and the scalar unit. A separate proof of Proposition~\ref{prop:monic} supplies the witnesses for these checks.
+\item \id{MapJets}. Prove naturality of coefficient actions, finite sums, convolution, powers, evaluation at a form, rescaling, integer weights and the cleared exponential. Each follows by induction on the finite program, using a coefficientwise relation. Only use a linear retraction for sums and scalar actions over its base.
+\item \id{Tower}\allowbreak{}\id{Original}. Transport \(X,U,V,W,\Lambda,E_{\rm err}\) to the single presentation. Prove \id{wordLow} by support and the all-coordinate read by transporting equality of vectors. For \(d=0\) the existential branch is vacuous, but the first integrality clause remains.
+\end{enumerate}
+
+\textbf{Boundary of this construction.} A general compositum can contain wild ramification or several connected components. First decompose split places by idempotents and prove the integral basis and reading maps. For a ramified quadratic base use \(\pi^2=-p,\ X^I=-\pi/b_\pi\) with \(b_\pi\) an unramified unit, so \(D=2I,\ U=-b_\pi^{-2}\). For extra ramification use a free module with an explicit kernel proof and the plan in Section~\ref{sec:words}. A power basis must be proved anew in that case.
+
+\page
+\subsection{Perform the Fourier contraction in the correct ring}
+The \guide{jets-and-seesaw}{7}{guide's partner calculation} fixes the sign. In an inert residue field the odd powers of Frobenius conjugate the quadratic generator. At the ramified prime conjugation acts trivially on its residue. On the cyclotomic generator one gets \(w\mapsto w^{p^e}\). Thus the partner of \(u\) is \(-p^e u\), with odd positive \(e\) inert and all positive \(e\), plus the separate quadratic term, ramified.
+
+Let \(L_j=\sum_u w^{ju}z_u/(Bk)\) and \(m_0=ck^2,\ H_c c=B^2\). In \(k[X]/(X^I)\) the coefficients used in these forms are constants from \(k\). For \(e\ge0\)
+\[
+ \sum_{j=0}^{H_c-1} m_0 L_j^{p^e}L_j
+ =\frac{m_0H_c}{(Bk)^{p^e+1}}\sum_u z_u^{p^e}z_{-p^e u}
+ =\sum_u z_u^{p^e}z_{-p^e u}.
+\]
+The denominator lies in the prime field, and Frobenius fixes it and \(m_0\). This gives the same identity after a further \(p^l\)-power. In the ramified degree-two block keep the coefficient \(1/2\) prescribed by the reduced series. Sum over independent copies only after proving a single-copy formula.
+
+\textbf{Proposed proof order.} First use the existing field route in the field itself. Map the resulting polynomial through the inclusion of constants \(k\to\bar\cA\). Multiply by the common edge coefficients in \(\bar\cA\) after the sum. This even allows nilpotent parts in those common factors. If factors depend on the row, prove the weighted resolution identity for each coefficient or group equal factors and give a separate resolution per group. A varying factor cannot be pulled through a sum without a proof.
+
+\textbf{Compatibility with the reference family.} The reference uses integral vectors resolving the identity. The displayed Fourier resolution is a model. To apply it, express the actual vectors in that frame or verify directly the pairing matrix in \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaGramRoute.lean\#L44}{\id{gramRoute}} for each relevant exponent. Check scaling, multiplicity, integral level, all denominators and conjugation. If the data are given only modulo \(\pi\), lift their discrepancy by \id{TowerKernel}. Global rational equalities of coefficients still need their own proof. See \bp{New/Derivatives/FormalGroup/ThetaProducts}{244}{ThetaProducts} and \bp{New/Derivatives/Vacuum/Divisibility}{170}{Divisibility}.
+
+\page
+\section{Replace two analytic inputs by a CM map certificate}\label{sec:cm}
+\subsection{The translated curve and the exact identities}
+Work first over an explicit characteristic-zero number algebra. Keep the original variable \(z\) and write
+\[
+ x'=2y+ax,\quad y'=1+3x^2-ay,\quad
+ (\log\theta)''=-(\beta+x),\qquad (x,y,\theta,\theta')(0)=(0,0,1,0).
+\]
+The split quadratic parameter of the repository is \(h_\theta=-p\beta/2\). For the odd nonsplit primes under consideration, complete the square with \(w=y+ax/2,\ A=a^2/4\). Then
+\[
+ W(t)=t^3+At^2+t,\qquad w^2=W(x),\quad x'=2w,\quad x''=2W'(x).
+\]
+The cubic is now available by finite convolution. The following proposed certificate avoids constructing a complex logarithm or theta quotient in the object language.
+
+Let \(\alpha\ne0\) act on the differential, let \(n\) be its norm, and suppose the odd isogeny preserves the marked point. Request polynomials \(P,V\) with \(P(0)=1,V(0)=0,V'(0)=\alpha^2\), let \(r=V/P^2\), and put \(J=V'P-2VP'\). Verify
+\begin{align}
+ WJ^2&=\alpha^2(V^3+AV^2P^2+VP^4),\label{eq:curve}\\
+ 4W(P''P-P'^2)+2W'P'P
+   &=(nt+c_\alpha)P^2-\alpha^2 V,\qquad c_\alpha=(n-\alpha^2)\beta .
+ \label{eq:theta}
+\end{align}
+For the local construction request integrality of \(P,V,J/\alpha\), with division certified by multiplication. These are identities in a polynomial ring, checked coefficient by coefficient. The derivative in these identities is with respect to \(t\).
+
+\begin{theorem}\label{thm:pull}
+Equations \eqref{eq:curve}--\eqref{eq:theta} imply
+\[
+ x(\alpha z)=r(x(z)),\qquad
+ w(\alpha z)=\frac{J(x(z))w(z)}{\alpha P(x(z))^3},\qquad
+ \theta(\alpha z)=\theta(z)^n P(x(z)).
+\]
+\end{theorem}
+\begin{proof}
+Differentiate \(Wr'^2=\alpha^2 W(r)\) and cancel the series \(r'\), whose constant is nonzero. The result \(2Wr''+W'r'=\alpha^2 W'(r)\) gives the same second order equation and initial data for both \(x\)-series. Differentiate to obtain the formula for \(w\). Equation \eqref{eq:theta} gives the second logarithmic derivative of the last quotient equal to zero. Its constant is one and its first derivative zero.
+\end{proof}
+
+\page
+\subsection{A route to uniform certificates}
+\textbf{Produce \(r\) and \(P\).} Fix a model and the endomorphism \(\tau=\sqrt{-\delta}\) for the admissible discriminant \(-\delta\). First construct the integral isogeny and certify preservation of the marked two-torsion. For an odd map commuting with sign, the rational \(x\)-map is even in the point parameter. Nonzero kernel points pair under sign. The poles on the \(x\)-line away from infinity are double, assuming a separable map with simple kernel. Thus the denominator is \(P^2\) with \(\deg P=(n-1)/2\) and \(P(0)=1\). Store a squarefree test, coprimality, \(\gcd(P,W)=1\) and the degree of \(V\). Verify the normalization of \(r\) at the mark and at infinity.
+
+\textbf{Produce the constant.} For such maps consider
+\[
+ 4W(\log P)''+2W'(\log P)'-nt+\alpha^2r .
+\]
+At a simple zero of \(P\), use a local variable \(s\) with \(\dif t/\dif s=2\sqrt{W(t)}\). The logarithmic part has principal part \(-s^{-2}\). The equation of the curve gives \(r=\alpha^{-2}s^{-2}+O(1)\) by comparing the two leading coefficients. At infinity \(t=s^{-2}+O(1)\). The respective leading coefficients sum to \(2\deg P-n+1=0\). There are no other poles, so the result is a constant, \(2P'(0)\). Implement this by reduction of the numerator modulo \(P^2\), followed by a leading-degree check. Alternatively verify \eqref{eq:theta} directly on the produced tables.
+
+\textbf{A single \(\beta\).} For commuting maps the normalized denominators satisfy
+\[
+ P_\alpha(r_\eta)P_\eta^{n_\alpha}
+   =P_\eta(r_\alpha)P_\alpha^{n_\eta}.
+\]
+Check equality by composition and coprimality with no cancellation, then fix the sign at zero. Comparing linear terms gives
+\((n_\eta-\eta^2)c_\alpha=(n_\alpha-\alpha^2)c_\eta\).
+Calibrate at \(\eta=\tau\), where the factor is \(2\delta\). In particular \(c_p=0\) for an integer multiplication. This argument coordinates a family of maps. It still needs an identification of \(\beta\) with the vacuum normalization.
+
+\textbf{Existence is the hard part.} The identities verify candidates. They do not by themselves prove existence of the CM model, good reduction or local integrality. Each of those must have a bounded construction as described below.
+
+\page
+\subsection{A worked certificate at discriminant minus seven}\label{sec:seven}
+Take \(A=3\sqrt7/4,\ \tau=i\sqrt7\), in \(\Q(\sqrt7,i)\). Write \(V=\alpha^2 t N^2\). The supplied program recovers the following two maps.
+\begin{align*}
+ P_\tau&=1+2\sqrt7\,t+7t^2+\sqrt7\,t^3,&
+ N_\tau&=1+\sqrt7\,t+2t^2+t^3/\sqrt7,\\
+ P_3&=1-6t^2-3\sqrt7\,t^3-3t^4,&
+ N_3&=1+\sqrt7\,t+2t^2-t^4/3 .
+\end{align*}
+One gets \(\beta=2/\sqrt7\). The third map, \(\alpha=2+\tau\), has norm 11 and \(P'_\alpha(0)=2\sqrt7-4i\), giving the same constant by \eqref{eq:theta}. Its residue at 3 has norm \(2\) in \(\mathbb F_9\), hence order eight. This provides a seed for a symmetry at the same prime as the inert example.
+
+\textbf{Recovery algorithm.} Set \(k=(n-1)/2\), \(r_0=0,r_1=\alpha^2\). Through \(j=2k+1\), compute
+\begin{align*}
+ j(2j-1)r_j={}&\alpha^2\left(2A r_{j-1}+3\sum_{i=0}^{j-1}r_i r_{j-1-i}\right)\\
+ &-2A(j-1)^2r_{j-1}-(j-2)(2j-3)r_{j-2}.
+\end{align*}
+This is the differentiated equation in Theorem~\ref{thm:pull}. Take the square root with constant one of \(r/(\alpha^2 t)\), then solve a normalized \((k,k)\) Padé system for \(N/P\). Candidate generation can fail for a wrong model. Acceptance uses the two complete polynomial identities, with no dependence on the success of truncation beyond giving a candidate.
+
+\textbf{Local checks.} With \((\pi,\nu,b_\pi)=(3,9,-1)\) or \((\tau,7,i)\), the program checks in the indicated localized order that
+\[
+ P_\pi\equiv1,\quad V_\pi\equiv b_\pi^2 t^\nu,\quad
+ J_\pi/\pi\equiv b_\pi W^{(\nu-1)/2}\pmod{\pi}.
+\]
+Thus \(w(\pi z)\equiv b_\pi w(z)^\nu\) as a polynomial action in the point variable. The nonintegral entries of \(N\) disappear in \(V\) and \(J/\pi\). At 7, \(b_\pi=i\) need not be a prime-field scalar. Here \(X^6=-\sqrt7,\ X^{12}=7\). At 3 one may take \(X^8=3\). These examples favor a tower or the completed-square coordinate.
+
+\page
+\subsection{Turning existence into separate finite problems}
+The following is a proposed program for the general discriminant. It also states precisely where computation on supplied data stops being a proof.
+\begin{enumerate}
+\item \id{CMMarked}. Enumerate reduced positive binary forms of discriminant \(-\delta\) using \(|b|\le a\le c\), \(a^2\le\delta/3\), and the congruence and boundary conventions. Supply the CM class action, an algebraic model for a chosen orbit, mark, differential, and all maps to the required normalizations. One route is to solve the polynomial identities for \(\tau\) simultaneously with \([\tau]^2=[-\delta]\) on points, excluding degeneracies by inverse variables. Prove a solution exists for each required orbit and bounds on its degree and heights. A bound for polynomial elimination alone cannot establish existence or the desired embedding.
+\item \id{CMGood}. For every relevant place give a smooth integral model, unit discriminant, and an integral comparison to the model used in the Taylor coefficients. Treat 2 separately in the global lattice. For \(\delta\equiv7\bmod8\) it splits and does not enter the odd nonsplit calculation. Completing the square locally avoids adjoining \(a\) when only \(A\) is unramified. Prove a parameter-change lemma if using \(w\) instead of \(y\).
+\item \id{CMMaps}. Starting with addition and \(\tau\), produce the odd maps \([p]\) and \([u+v\tau]\) by bounded addition chains. Track the mark under the whole endomorphism, even when an intermediate point is exceptional. Use projective coordinates with a finite cover of charts, then cancel over characteristic zero and verify the resulting integral certificate. A rational identity after dividing by a nonunit has to be checked again on the integral model.
+\item \id{CMFrob}. Prove the reduction of the degree-\(\nu\) map has purely inseparable degree \(\nu\). At \(\tau\) use its zero tangent and prime degree. At inert \(p\), one route excludes a cyclic geometric étale kernel of order \(p\), since the quadratic residue field cannot act unitally on that cyclic group. This needs the finite kernel dichotomy, specialization of the endomorphism ring and faithful scalar one. Then identify the residual automorphism and its tangent unit. Prove the three congruences of Section~\ref{sec:seven}, or the weaker parameter version, by coefficient checks. Bad reduction and extra automorphisms require separate cases.
+\end{enumerate}
+The reference sources \bp{Lib/CM/Integrality/IsogenyIntegrality}{1}{IsogenyIntegrality} and \bp{New/Derivatives/FormalGroup/FrobeniusCongruence}{1}{FrobeniusCongruence} guide the required arithmetic. The preceding four tasks are open for a variable discriminant.
+
+\page
+\subsection{A shorter construction from the new Euler addition proof}
+\label{sec:euler}
+The update at \rev{6a7760fc6} changes the preferred route. Use \href{\github/blob/6a7760fc6c6750fa1897e746a0ba9c855c60c4cd/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveAddition.lean}{\id{curve_}\allowbreak{}\id{addition}} for coordinates and prove a companion identity for theta. For speeds \(r,s\) put \(x=x(rz),\,u=x(sz),\,w=w(rz),\,v=w(sz)\). Write
+\[
+ D_*=1-xu,\quad N=(1+xu)(x+u)+2Axu,\quad
+ D_*^2 x((r\pm s)z)=N\pm2wv .
+\]
+These are the two Euler numerators in the completed-square chart. Set \(F_r=\theta(rz)\).
+
+\begin{theorem}[Theta addition at two speeds]
+In normalized characteristic-zero series,
+\[
+ F_{r+s}F_{r-s}=F_r^2F_s^2(1-xu).
+\]
+\end{theorem}
+\begin{proof}
+Compute \(D_*'=-2(rwu+svx)\) and
+\(D_*''=-2r^2 W'(x)u-2s^2W'(u)x-8rswv\). Substitution gives
+\begin{align*}
+ D_*D_*''-(D_*')^2
+   &=(2r^2x+2s^2u)D_*^2\\
+   &\quad-(r+s)^2(N+2wv)-(r-s)^2(N-2wv).
+\end{align*}
+Use \(w^2=W(x), v^2=W(u)\). This is the second derivative of the log ratio after clearing \(D_*^2\). The constant \(\beta\) cancels by the parallelogram identity. Both sides are units of constant one with derivative zero, proving equality.
+\end{proof}
+
+\textbf{Implementation.} Add \id{Euler}\allowbreak{}\id{Theta}\allowbreak{}\id{Identity} beside the raw Euler numerator proof. Formalize the last polynomial equality in its table ring. For a log-free verification set \(L=F_{r+s}F_{r-s}\), \(R=F_r^2F_s^2D_*\) and \(B=L'R-LR'\). Equality of second log derivatives gives \((LR)B'=(LR)'B\). With \(B(0)=0,\ (LR)(0)=1\), raw derivative induction gives \(B=0\), then \(L=R\) by the same triangular argument. Use two extra derivatives, restrict, then clear factorials by a separate proof. The equations for raw derivatives alone can lose information about ordinary coefficients modulo \(p\). This order is important even though \(D_*\) itself is a unit.
+
+\page
+\subsection{Only two nontrivial seed quotients are needed}
+Define \(H_\alpha=F_\alpha/F_1^{N(\alpha)}\) for \(\alpha\in\Z[\tau]\), \(N(u+v\tau)=u^2+\delta v^2\), and \(x_\alpha=x(\alpha z)\). The preceding result gives
+\begin{equation}\label{eq:grid}
+ H_{\alpha+\eta}H_{\alpha-\eta}
+   =H_\alpha^2H_\eta^2(1-x_\alpha x_\eta).
+\end{equation}
+Here all \(H\)'s have constant one. Work in the integral point parameter \(t\). Suppose the action for \(\tau\) and the two normalized quotients \(H_\tau,\ H_{1+\tau}\) are integral in \(t\). Then the entire rectangular array required for the symmetry is integral, by the following bounded recursions.
+\begin{enumerate}
+\item Start with \(H_0=H_1=1\). Advance the integer row by \(\eta=1\) using \eqref{eq:grid}. This gives the inert \([p]\) quotient independently of either CM seed.
+\item Start the next row at \(H_\tau,H_{1+\tau}\) and advance again by \(\eta=1\). For fixed \(u\), the rows \(v=0,1\) now give all \(v>1\) by \(\eta=\tau\). Reverse the recurrence for negative indices if necessary.
+\item Compute \(x_\alpha\) and the companion coordinate in parallel by Euler addition using its unit denominator. Evaluate every inverse by the geometric series truncated to degree \(d\). Supply the mark, tangent and norm identities once per seed. For a large Teichmüller lift use composition as in the next section.
+\end{enumerate}
+The mixed seed has even norm. Do not impose the odd-degree square-numerator ansatz on it. Compute \(r_{1+\tau}\) by Euler addition with \(r_\tau\), reduce its denominator, and test for a normalized square \(P_{1+\tau}^2\). A sufficient geometric proof is that every finite pole on the point curve is double and no such pole is a branch point of the \(x\)-map. Verify this condition or handle branch factors separately. An integral denominator with constant one gives integral normalized factors over a valuation ring by the Gauss norm. Check \eqref{eq:theta} including the constant for the mixed map.
+
+For \(\delta=7\), \id{tests/}\allowbreak{}\id{euler_}\allowbreak{}\id{seed.}\allowbreak{}\id{py} proves the displayed derivative identity symbolically and obtains, with \(c=2\sqrt7-2i\),
+\[
+ P_{1+\tau}=1+ct+(17-3\sqrt7 i)t^2/2+ct^3+t^4 .
+\]
+It verifies both polynomial identities and \(P_{2+\tau}P_\tau=P_{1+\tau}^2-t V_{1+\tau}\). This supplies a regression for a whole recurrence step. Uniform seed existence and the Frobenius residue remain open.
+\page
+\subsection{Three smaller proofs for the seed and Frobenius obligations}
+The following refinements remove some separate checks under explicit hypotheses on the arithmetic model.
+
+\textbf{Branch points of the mixed map.} In the group law with \(z=0\) as identity let \(T_\infty\) be the nonidentity two-torsion point at the double pole of \(x\). The involution \(z\mapsto-z\) gives the degree-two \(x\)-map, branched at the two-torsion. In the maximal order \((1+\tau)/2\) is integral. If its action on this model has been proved, \(1+\tau\) kills the full two-torsion. Hence no branch point maps to \(T_\infty\). In characteristic zero every point above \(T_\infty\) has a distinct negative and is a double pole. The rational denominator is a square with degree-\((1+\delta)/2\) square root. For \(\tau\) itself the action on two-torsion is the identity. Only infinity among those four points maps to infinity, giving the odd case. This narrows the required geometric proof to the endomorphism and branch data.
+
+\textbf{The derivative quotient.} Suppose \(W,V,P,A\) are integral in a valuation ring, with \(W\) primitive. The polynomial \(J/\alpha\) defined in the fraction field is integral by \eqref{eq:curve}. Indeed the least coefficient valuation of a product is the sum of the two minima. To prove this choose the least index attaining each minimum. In their summed index the product of the two selected coefficients is the unique summand of minimum valuation. Consequently
+\[
+ 2\min v(J/\alpha)=
+ \min v(V^3+AV^2P^2+VP^4)\ge0
+\]
+when the right side is nonzero, and the zero case is immediate. This supplies the quotient before reduction. To implement it without a valuation-field library, clear one common denominator and use the unit pivot at the two least indices to prove divisibility of every coefficient.
+
+\textbf{The constant denominator at Frobenius.} Suppose reduction is to a field, \(\deg V\le\nu\), \(P(0)=1\), and the reduced map is \(c\,t^\nu\) with \(c\ne0\). Then \(\bar V=c\,t^\nu\bar P^2\) forces \(\bar P=1\) by degrees. The asserted shape of the map follows from pure inseparability of degree \(\nu\) on the line and preservation of zero and infinity. If the coefficient ring modulo \(\pi\) is nonreduced, the degree proof in a residue field yields only radical membership. Prove the stronger congruence modulo \(\pi\) on a smaller good model before extension or verify its full coefficient divisibility directly. This distinction matters for the logarithm divided by \(\pi\).
+
+\page
+\section{From CM maps to the three local tests}\label{sec:tests}
+\subsection{Test one. Two actions and the parameter}
+Let \(\nu=p^2,\ I=D=p^2-1,\ \pi=p\) in the inert case. Take \(\nu=p,\ I=p-1,\ D=2I,\ \pi^2=-p\) in the ramified case. Write \(\rho\) for reduction modulo \(X^I\), where \(X^I=-\pi/b_\pi\). Distinguish the raw parameter \(t(z)\) of tangent one, the cleared \(t(pz)\) of tangent \(p\), and the final divided series \(Y\). Use \(t=y\) if the chart works and \(t=w\) after an explicit change otherwise.
+
+\begin{enumerate}
+\item From the cubic recover \(x=x(t)\) through degree \(d\). For \(t=y\) iterate \(x\gets t^2+axt-x^3\) from zero. For \(t=w\) iterate \(x\gets t^2-Ax^2-x^3\). The difference of successive iterates gains order at least one. Connect the first version to \href{\github/blob/80b2f9466c992e73ad9a41bc354d1b13f8b58f93/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTranslatedCubic.lean}{\id{translated_}\allowbreak{}\id{x_}\allowbreak{}\id{polynomial}}. The second uses the same contraction proof.
+\item Form the action \(f_\alpha(t)\) by Theorem~\ref{thm:pull}. Evaluate \(P^{-1}\) by the finite geometric series in \(1-P\). In the \(y\)-chart subtract \(ar(x)/2\) after evaluating the transformed \(w\). Check the \(y\)-residue in that chart. A nonlinear coordinate change can alter the coefficients above the leading term.
+\item Prove \(t(\pi pz)=f_\pi(t(pz))\), and the symmetry identity \(t(Zpz)=g(t(pz))\) at \(q=p^{2d}\). Prove the action residue through the required range in the \emph{outer variable}. Dividing a composition by its inner tangent \(p\) in the finite ring is invalid.
+\item Use \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveSymmetry.lean\#L43}{\id{curve_}\allowbreak{}\id{symmetry}} or its descent variant. The orbit average of the iterated action with weights \(Z^{-j}/I\) gives the degree-\(1\bmod I\) projection, then normalization gives an outer series of tangent one. When the scalar and shape hypotheses match, use \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetry.lean\#L33}{\id{inert_}\allowbreak{}\id{symmetry_}\allowbreak{}\id{equation}} or \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSymmetry.lean\#L33}{\id{ramified_}\allowbreak{}\id{symmetry_}\allowbreak{}\id{equation}}. For the tower, generalize the signed-action proof to the tested unit \(b_\pi\) and the distinguished vector \(X\).
+\end{enumerate}
+Output \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveResidueEquation.lean\#L38}{\id{curve}\allowbreak{}\id{Dilation}}, with its \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalSource.lean\#L32}{\id{parameter}\allowbreak{}\id{Equation}}. Retain the outer normalized coordinate and inverse for the logarithmic proof. The dilation statement alone does not supply all of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalData.lean\#L63}{\id{functional}\allowbreak{}\id{Data}}.
+
+\page
+\subsection{Construct the generator without a high-degree isogeny}
+At inert \(p\), present the quadratic residue field with \(\tau^2=-\delta\) and choose a generator by a bounded search checking all smaller exponents. The existence proof can count roots of each power polynomial and combine coprime prime-power orders. Lift its residue to \(\alpha_0=u+v\tau\), choosing \(u\) odd, \(v\) even by adding \(p\) if needed. This fixes the two-mark and gives norm prime to \(p\). In the ramified case use an odd integer lifting a primitive residue. Require the action to be defined on the same integral model.
+
+For \(K=2d(d+1)\) use \(\alpha=\alpha_0^{\nu^K}\). Iterating the \(\nu\)-power fixes the residue and gains at least one \(p\)-digit of agreement between successive iterates, by the binomial theorem on the unramified coefficient ring. Consequently the resulting element agrees modulo \(p^K\) with the Teichmüller lift of the chosen seed. Its norm agrees to the same precision with the lift of the residue norm. Prove agreement with the particular \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/CoefficientLift.lean\#L55}{\id{coeffLift}} or \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimeCharacter.lean\#L25}{\id{primeLift}} program by uniqueness of a prime-to-\(p\) root with specified residue. Use the unramified quadratic subring for this argument even inside a ramified extension.
+
+\textbf{Truncated composition.} Represent a map by \((f,n,P)\) in the point variable with \(f(0)=0\), \(P(0)=1\). For the composition \(\alpha\circ\eta\) use
+\[
+ (f_\alpha\circ f_\eta,\ n_\alpha n_\eta,\
+             P_\eta^{n_\alpha}(P_\alpha\circ f_\eta)).
+\]
+Here \(P\) abbreviates \(P(x(t))\). Truncate after every product. Compose by binary powering or iterate a \(\nu\)-fold composition \(K\) times. Reduce exponents on principal units only after proving a period. This avoids solving a Padé system for the enormous final degree. In fact the code needs only the norm modulo \(p^K\) for the twist and the action through degree \(d\).
+
+\textbf{Extension maps.} For an inert seed in a separate ring, implement the base inclusion and coefficient projection as linear maps on an integral free basis beginning with one. Verify the left inverse on normalized vectors and \(\psi(\phi(a)b)=a\psi(b)\). This is the reason the orbit descent works on powers of a base argument. The analogous identity for two arbitrary extension factors is false in general. If the base already contains the seed, use the identity maps and prove the same interface.
+
+\page
+\subsection{Test two. An integral twist from the same certificate}
+Use a new name \(\Theta(z)=\theta(pXz)\) to avoid confusing it with the parameter. Let \(s=\href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistLift.lean\#L24}{\id{twist}\allowbreak{}\id{Exponent}}(p,2d,d,g)\). The seed \(g\) is inverse to the norm modulo \(p\), given by \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PrimeCharacter.lean\#L30}{\id{inverse}\allowbreak{}\id{Weight}} in the scalar branch or the witness of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TwistSeeds.lean\#L37}{\id{inverse}\allowbreak{}\id{Norm}\allowbreak{}\id{Residue}} in the inert branch. The preceding lift gives \(sn_\alpha\equiv1\bmod q^{d+1}\). Check the \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SeedProjection.lean\#L23}{\id{primitive}\allowbreak{}\id{Residue}} separation condition by inverting each nonzero residue difference and lifting the inverse.
+
+\begin{lemma}
+In any commutative ring killed by \(q=p^{2d}\), a series \(1+C\) with \(C(0)=0\) satisfies \((1+C)^{q^{d+1}}=1\) through degree \(d\).
+\end{lemma}
+\begin{proof}
+For \(1\le j\le d\), \(j\binom{q^{d+1}}j=q^{d+1}\binom{q^{d+1}-1}{j-1}\). The valuation removed by \(j\) is at most \(d\). Higher terms vanish by order. For \(d=0\) only the constant matters.
+\end{proof}
+Substituting the symmetry map now gives the exact finite-ring identity
+\[
+ \frac{\Theta(z)}{\Theta(Zz)^s}
+  =\Theta(z)^{1-sn_\alpha}P_\alpha(x(pXz))^{-s}
+  =P_\alpha(x(pXz))^{-s}.
+\]
+The division denotes a truncated unit inverse. Prove that the degree-\(j\) entry on the right belongs to \(p^j\) times the coefficient algebra. The nontrivial input is integrality of \(x(Xz)\). Write the projected parameter as \(T=C(t)\) with \(C(t)=t+O(t^2)\) integral. Its inverse is integral by triangular recursion. The dilation proof gives \(T(pXz)=X\sum p^jY_jz^j\) to the required precision. Substitute this into \(C^{-1}\), then \(x(t)\), then the integral outer series. Every multiplication preserves the ideal \(p^j\) in degree \(j\). This proof works directly on the cleared series, without undoing the dilation at low precision.
+
+\textbf{Deliverable.} Combine the quotient identity, ideal membership and separation to fill \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaIntegralTwist.lean\#L28}{\id{integral}\allowbreak{}\id{Twist}} and hence \id{seriesTest} where its types apply. Translate the same operations over the tower in the general case. Do not claim \(x(z)\) is unconditionally integral as an ordinary Taylor series.
+
+\page
+\subsection{Test three. Derive the logarithmic rows}
+Work before reduction. Write \(m=p+1\) inert and \(m=2\) ramified. Project onto degrees \(m\bmod I\) by brackets \([\cdot]_\flat\). At the relevant primes \(m<I\). Define
+\[
+ h_\pi(t)=\pi^{-1}\log P_\pi(x(t)),\qquad
+ \Xi(z)=pX^{-(p+1)}[\log\theta(Xz)]_\flat .
+\]
+These expressions are abbreviations for truncated rational coefficient calculations. If \(P_\pi=1+\pi R\) with \(R(0)=0\), the \(j\)-th log summand uses \(\pi^{j-1}/j\). This is integral since \(v_p(j)\le(j-1)/(p-1)\le(j-1)v_p(\pi)\). Encode an explicit quotient and the inverse of the prime-to-\(p\) part of \(j\).
+
+For the exact selected coordinate \(T\) of tangent one, write \(t=C^{-1}(T)\). Since \(T\) has degrees \(1\bmod I\), projecting after substitution amounts to retaining outer degrees \(m\bmod I\). Thus the selected part is \(\lambda T^m+T^{m+I}R_1(T)\), with \(R_1\) integral. Write \(T(Xz)=XY(z)\). Taking the logarithmic derivative or the finite logarithm of the \(\pi\)-pullback gives
+\begin{align*}
+ (1-\pi^j/\nu)\Xi_j &= H_j,\qquad
+ H=\eta\,\lambda Y^m+X^I\eta\,Y^{m+I}R_1(XY),\\
+ \eta&=-p\pi X^m/(\nu X^{p+1})
+   =\begin{cases}-1&\text{inert},\\ b_\pi&\text{ramified}.\end{cases}
+\end{align*}
+For \(\pi^2=-p\) the second sign follows from \(X^I=-\pi/b_\pi\). For \(j\ge m\), put \(c_j=jp^{j-1}\) and \(B_j=c_jX^{p+1}\Xi_j\). Then
+\[
+ \boxed{B_j=c_jX^{p+1}H_j+N_jB_j},\qquad
+ N_j=p^{j-2}\ \text{or}\ -\pi^{j-2}.
+\]
+Prove \(B_j=\href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeProgram.lean\#L33}{\id{slopeTarget}}_j\) by \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeTaylor.lean\#L37}{\id{slope_}\allowbreak{}\id{coefficient}}, the core derivative and \(2ph_\theta=-p^2\beta\). Indeed it is the selected coefficient of the Euler derivative of \(\log\theta(pXz)\). In degree two ramified, \(N_2=-1\), hence \(2\Xi_2=H_2\). Inert degree two is outside the filter. The boxed equality is the \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeResult.lean\#L55}{\id{cleared}\allowbreak{}\id{Linear}} required in \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalRemainder.lean\#L54}{\id{functional}\allowbreak{}\id{Rows}}.
+
+\page
+\subsection{A precision plan and the Lean proof sequence}
+A certificate can pass the curve test and still fail the logarithmic one. There are two safe implementations. Work over explicit fractions to derive cleared polynomial identities and reduce only integral quantities. Or track every division with a precision bound. The first option gives a simpler correctness proof.
+
+\begin{enumerate}
+\item \id{PullbackRaw}. Use derivative tables with binomial convolution. Derive the second-order recurrence for \(r(x)\) by the differentiated identity, or verify the differentiated identity independently. Use \(x''=2W'(x)\) and uniqueness by the next raw derivative. Keep the tables two entries longer when differentiating twice. Work with a unit denominator series \(P(x)\). Clear all powers before applying the derivative rule.
+\item \id{Pullback}\allowbreak{}\id{Theta}. Compare the two logarithmic derivatives by the identity \((F'/F)'=(F''F-F'^2)/F^2\). Constants and slopes fix the integration ambiguity. In raw derivative coordinates a derivative shifts the table by one, so equality of derivatives with equal initials is triangular. Use the differentiated product rule for \(\theta^n\), proved by induction on \(n\).
+\item \id{LogIntegral}. With \(P_\pi=1+\pi R\) build the finite sum to degree \(d\), supplying the quotient witnesses above. Certify \(P_\pi(\pi h_\pi)'=P_\pi'\) in the appropriate variable before specialization. Establish the exact outer inverse \(C^{-1}\) or compatibility of its finite approximations.
+\item \id{Dilation}\allowbreak{}\id{Agreement}. If \(Y_j\) is obtained by dividing a cleared coefficient by \(p^j\), its ambiguity at precision \(q\) is a multiple of \(p^{2d-j}\). For any monomial of total degree \(j\) the ambiguity is also a multiple of \(p^{2d-j}\). In \(c_jX^{p+1}H_j\), \(c_j\) supplies \(p^{j-1}\). A further factor \(p\) is not automatic from \(X^{p+1}\). Compute the input through \(p^{2d+1}\) or better, and reduce a coherent divided solution to \(q\). Verify compatibility with any canonical quotient demanded by the consumer.
+\item \id{Functional}\allowbreak{}\id{From}\allowbreak{}\id{Pullback}. Use \id{functional}\allowbreak{}\id{Data} directly with the coherent \(Y,W,T\) witnesses, or its tower version. Use the final equality as written, avoiding cancellation of \(\nu\) in the residue ring. The finite filter and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalRemainder.lean\#L66}{\id{functional_}\allowbreak{}\id{remainders}} handle the two small cases.
+\end{enumerate}
+
+For a generic rational calculation a safe fallback is to propagate a loss label \(l\) with each division by \(p^j\) adding \(j\), products of integral arguments taking the maximum, and nonintegral intermediates first scaled to integral ones. Run a backwards precision pass from each requested output. The trivial bound from exact denominator products can be expensive but is primitive recursive.
+
+\page
+\section{The scalar read, with a complete degree-four test}\label{sec:words}
+\subsection{What has to agree with the actual vacuum}
+Fix one restriction, with \(L\) variables and degree \(d\). The monomial input \(G_\alpha\) must be the coefficient of the original restricted function, in the normalization of the changed row. Record a tuple giving the lattice, level, translated function, rational prefactor, derivative convention, field embedding, basis and linear substitution. Compute the Taylor coefficients by the chosen arithmetic model. The following are separate proofs.
+
+\begin{enumerate}
+\item \id{vacuum_}\allowbreak{}\id{to_}\allowbreak{}\id{product}. Factor the standard kernel as an integral unit or integral prefactor times a weighted product of one-variable factors, allowing a finite sum of such expressions for a general test vector. Prove the integral resolution and its scale for this very factorization. Use the addition, translation and lattice identities of \bp{New/Derivatives/Vacuum/StandardDataProducts}{1}{StandardDataProducts} as the specification. A formal solution of the ODE at the origin does not establish a translated vacuum identity.
+\item \id{product_}\allowbreak{}\id{to_}\allowbreak{}\id{perturbed}. For every factor use the integral twist and logarithmic rows to separate an integral prefactor and the selected exponent. Move weights through the cleared exponential by finite convolution. Compute the sum of selected exponents in the coefficient extension. Section~\ref{sec:tower} gives its reduction. Write the exact sum as \(A+X^I E_{\rm err}\), with \(A\) the lifted routed terms. Supply \id{wordLow} for \(E_{\rm err}\). Do not divide the high table by \(p\) to infer unspecified digits.
+\item \id{perturbed_}\allowbreak{}\id{to_}\allowbreak{}\id{read}. When the input is rational prove, at every degree-\(d\) address,
+\[
+ X^{(D-1)d}V^d\, [\theta_{\rm packed}]_\alpha
+     = \operatorname{res}_q(p^{2d}G_\alpha)\,1,\qquad V=U^{-1}.
+\]
+Indeed the cleared coefficient before this last factor represents \(p^dX^d G_\alpha\). Use the scale identity before reduction to prove integrality and the vector equality. Include vanishing of every nonscalar slot. Prove \(p^{2d}G_\alpha\) integral independently when the preceding argument has already reduced the inputs.
+\end{enumerate}
+This supplies the exact \id{originalJet} clause and allows a single call to \id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{original_}\allowbreak{}\id{jet}. In degree zero use the integral constant term. For vector-valued readings use the next construction.
+
+\page
+\subsection{When a scalar equality is too strong}
+Let \(G_\alpha\in\cA[1/p]\) in an integral characteristic-zero lift of the tower. Assume the preceding vector equality, and scalar integral word polynomials for the ordered terms of the expansion. For a term of length \(i\) put
+\[
+ H_i=(D-1)d+(p+1)i,\quad k_i=\lceil H_i/D\rceil,\quad
+ r_i=H_i+D-1-Dk_i.
+\]
+There are \(2i\le d\) and \(0\le r_i<D\). The \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingRootWeight.lean\#L32}{\id{root_weight}} identity of the first plan gives
+\[
+ X^{H_i+D-1}=p^{k_i}U^{k_i}X^{r_i},\qquad
+ \mathrm{expWeight}_i\,p^{k_i}\equiv p^d\mathrm{naturalWeight}_i\bmod p^{2d}.
+\]
+Multiply by \(X^{D-1}\) before reading one coordinate \(\ell\). For the tag consisting of a prefactor word \(\beta\) and ordered edges \((e_s,j_s)\), store the least residue modulo \(p^d\) of
+\[
+ \left[U^{k_i} X^{r_i}V^d W_\beta
+                \prod_{s=1}^{i}\Lambda_{e_s,j_s}\right]_\ell .
+\]
+Here \(W\) includes the integral exponential of the error. Each multiplier is independent of the target word. Every rejected tag gets zero. After collecting the ordinary word coefficients, obtain \(p^{2d}[X^{D-1}G_\alpha]_\ell\equiv p^d S_{\ell,\alpha}\pmod{p^{2d}}\). Divide ideal membership in the free lattice. This proves integrality and the residue equation of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean\#L36}{\id{finite}\allowbreak{}\id{Source}}. Use \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean\#L35}{\id{finite_}\allowbreak{}\id{selector}} separately on each coordinate.
+
+\begin{proposition}[A lossless read]\label{prop:top}
+If the coefficients \(G_\alpha\) lie in \(E[1/p]\), all their base coordinates are obtained without a valuation loss by taking only the \(X^{D-1}\) slots of \(X^{D-1}G_\alpha\). More generally, if \(G_\alpha\) also have higher \(X\)-slots, the top slot still recovers their constant \(E\)-slot.
+\end{proposition}
+\begin{proof}
+Multiplication by \(X^{D-1}\) sends the \(j=0\) term to the top and each \(1\le j<D\) to \(pU X^{j-1}\) when \(U\in E\). No other term meets the top.
+\end{proof}
+For the full vector the general relation \(XVX^{D-1}=p\) costs at most one valuation unit. Charge that loss explicitly when needed. The top-slot trick requires an actual comparison of the local basis with the global coefficient readings, including denominators of the inverse change.
+
+\page
+\subsection{Degree four from the minus-seven model}
+Return to \(p=3,\ H_c=5,\ d=4,\ D=I=8\), with \(X^8=3\). In the fifth cyclotomic order take
+\[
+ L_j=\tfrac15\sum_{u=1}^4 w^{ju}z_u,\quad F_i=5\sum_{j=0}^4L_j^i,\quad
+ \Pi=\sum_{u=1}^4 z_u^3z_{-3u}.
+\]
+The product is \(\prod_j\theta(L_j)^5\). Since \(x(z)=z^2+O(z^4)\), the log series begins \(-\beta z^2/2-z^4/12\). With \(\beta=2/\sqrt7\) the fourth homogeneous coefficient is exactly
+\[
+ G=F_2^2/14-F_4/12,\qquad W_4=F_2^2/14,\quad
+ \Lambda=-1/4,\quad E_{\rm err}=-(F_4-\Pi)/12 .
+\]
+The error is 3-integral by Fourier contraction. In degree four the selected exponent has no repeated factors and there is no cross term with a degree-two selected exponent. Thus
+\[
+ [\theta_{\rm packed}]_4=X^4\{3^4 W_4+3^3(\Lambda\Pi+3E_{\rm err})\}.
+\]
+After multiplying by \(X^{28}\), the result is \(3^8G\), scalar. This verifies the desired normalization without any rowwise prefix comparison.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule Check for the word \((3,1,0,0)\)&Value\\\midrule
+Address \(4\cdot5^4+3+5\)&2508\\
+\(F_4,\ W_4,\ E_{\rm err}\)& \(4/25,\ 0,\ 7/100\)\\
+\(G\)&\(-1/75\)\\
+Coefficient of \(X^4\) modulo \(3^8\)&1836\\
+Scalar after final multiplication modulo \(3^8\)&4374\\\bottomrule
+\end{tabular}
+\end{center}
+The program \id{tests/}\allowbreak{}\id{four_}\allowbreak{}\id{site.}\allowbreak{}\id{py} expands the individual forms by ordered choices, reduces powers by the fifth cyclotomic polynomial, and checks all 35 words, including the 31 whose normalized residue is zero. It also verifies the shorter congruence after putting the error into the prefactor. It tests the polynomial and cleared coefficient calculation. An actual \id{Family}\allowbreak{}\id{Network}, the changed-row minor and its price still have to be realized.
+
+\page
+\section{From one changed row to the whole matrix}\label{sec:replay}
+\subsection{Three adapters and the trace-height problem}
+For an existing \id{originalJet}, call \id{theta_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}. For a proved comparison use \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSelector.lean\#L35}{\id{theta_}\allowbreak{}\id{selector}} and then \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L57}{\id{selector_}\allowbreak{}\id{product_}\allowbreak{}\id{floor}}. For a finite scalar plan use \id{finite_}\allowbreak{}\id{selector} in the same position. The archive includes two proposed Lean wrappers in \id{outlines/}\allowbreak{}\id{Selector}\allowbreak{}\id{Adapters.}\allowbreak{}\id{lean}, adapted from the current product-floor proof.
+
+\begin{lean}
+have est := finite_selector a g hp D I C hI hs perm lim b hb
+  i V G Z w L columns hi fits num charge hn src
+-- put hp, hs, hc, hn, the adjusted tariff and est in ctx
+exact close (maximal M x) ctx
+  (selector_product_floor A.p A.J D I C d
+    (slotCost A.p A.Q b d) w A.fees c (entry R i) k
+    (item ctx 0) (item ctx 1) (item ctx 2)
+    (item ctx 3) (item ctx 4) (item ctx 5)).andE₂
+\end{lean}
+
+\textbf{A type mismatch to anticipate.} \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFunctionalJet.lean\#L75}{\id{comparison_}\allowbreak{}\id{of_}\allowbreak{}\id{functional_}\allowbreak{}\id{jet}} concludes a comparison at \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean\#L44}{\id{curve}\allowbreak{}\id{Network}} \(s\,a\,H_c\,d\). Its edge count, gaps, number of sites and routes come from that construction. The selector recomputes \(d\) from the data. Reducing the types by declaring the two networks interchangeable would conceal a substantive layout condition.
+
+\textbf{Proposed layout proof.} First fix the cyclotomic labels and copies. Form the restriction table from the selected minor, fillings, grades and column directions. Prove the length, \id{tableBounds}, \id{tupleFits} and exact target digits. Compute \(d_0\) by summing the target heights. Only then form the degree-truncated edges from \(d_0\). Unfold \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean\#L40}{\id{curveEdges}}, \id{curve}\allowbreak{}\id{Network}, \id{fullNetwork}, \id{records}, \id{targets} and \id{trace}\allowbreak{}\id{Height}\allowbreak{}\id{Sum}. Prove that every read used to recompute the heights is unchanged. If a base or stride changes, supply an injective re-encoding plus equality of decoded digits. Should any size depend on the new edges, fix a common upper bound before encoding and prove zero padding on the surplus. Output the literal equality \(d=d_0\) and transport the comparison along it.
+
+Prove \id{permutation}, \id{limited} and the histogram inequality on the final network. The certificate must price its actual edge table and fees, even if its underlying coupling has a simpler presentation.
+
+\page
+\subsection{Synthesize the tariff from the restriction}
+Identify an unscaled restricted summand as \(c\,R_i\), where \(R_i\) is the entry computed by \id{changedRow}. Expand the exterior powers using a fixed ordering of columns, then expand each determinant with its permutation sign. Record all changes of direction, divided-power or ordinary factorial factors, scalar normalizations, coefficients of the test vector and row combinations exactly once. Prove the equality in rational arithmetic by induction on the blocks. Preserve zero summands. The valuation proof for a nonzero product uses \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexedFactors.lean\#L23}{\id{factors}} to obtain both nonzero hypotheses.
+
+With \(\sigma=\id{slotCost}(p,Q_s,b,d)\) and \(Q_s\) the number of sites, the literal price \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L23}{\id{selector}\allowbreak{}\id{Tariff}} is
+\begin{equation}\label{eq:tariff}
+ p^J D(k-\vord c+w+\sigma)+I\,\mathrm{fees}
+ \ \le\ p^J(C\mathbin{\dot-}1)d .
+\end{equation}
+The minor budget requires \(w\) at least the computed total charge. Use \(D=(p-1)C,\ p+1+I=D+C\), with \(C=p+1\) inert and \(C=2\) ramified. For each nonzero summand compute the floor of the allowed \(k\) by one signed division by \(p^JD\). Take a common lower value or group terms by a stronger proved bound. The strict variant \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullJetFloor.lean\#L40}{\id{selector_}\allowbreak{}\id{strict_}\allowbreak{}\id{floor}} can certify \(k\) by a strict test at \(k-1\).
+
+\textbf{The guide's direction changes.} For a source label \(\tau\), partner \(\tau'\), let \(t\) count singleton columns, \(r\) count other columns below the cutoff and \(b\) their boxes. The useful combinatorial target from the \guide{jets-and-seesaw}{147}{direction estimate} is
+\[
+ \min(t_\tau/p^e,t_{\tau'}+r_{\tau'})
+  + r_\tau/p^e+\min(b_\tau/p^e,b_{\tau'}).
+\]
+Represent the two choices by Boolean comparisons after multiplying by \(p^e\). For each linear condition choose a least-valuation nonzero pivot, clear the other entries by integral ratios, and scale the pivot. A zero row costs zero. Use the original opposite directions for all simultaneous conditions. Taking \(p^e\)-th roots on the source side requires a specified extension and descent of the determinant cost. Prove that the computed histograms and \id{Minor}\allowbreak{}\id{Budget.}\allowbreak{}\id{total} respect the resulting bound. Recover the factor \(v_p(\pi)\) and any ramified quadratic correction before applying \eqref{eq:tariff}.
+
+\page
+\subsection{Entry replay is an equality, with one scale}
+Write \(n=hv,\ u=hr\) and \(Y=[Y_s\ Z]\) with \(u\) selected columns. For each prime choose square invertible \(D_p,V_p\). A convenient form is \(V_p=\diag(p^{-k}U_p,I_{n-u})\). The carry matrix \(U_p\) is fixed for all rows. For \(j<u\) prove
+\[
+ (D_pYV_p)_{ij}
+    =p^{-k}\sum_{s<N_{ij}} f_{ij}(s,z_{ij}),\quad
+    f_{ij}(s,z_{ij})=0\quad\text{or}\quad \vord f_{ij}(s,z_{ij})\ge k.
+\]
+These are the exact roles of \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L35}{\id{entryReplay}} and \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeSumFloor.lean\#L24}{\id{atLeast}}. In the first identity the ratio is coded with \(k.\mathrm{neg}\) in the numerator and \(k.\mathrm{pos}\) in the denominator. For \(j\ge u\) supply \id{integral} of the actual transformed cell. There is no local gain required there, but the column must still be accounted for.
+
+\textbf{Implementation sequence.}
+\begin{enumerate}
+\item \id{restricted_}\allowbreak{}\id{cell}. Flatten the projection, translate, lift, restriction, basis and row sums into one bounded list. Decode a tuple by mixed-radix division with explicit zero-range cases. Use a separate term parameter for the row and column data. Prove equality via the repository finite-sum lemmas.
+\item \id{summand_}\allowbreak{}\id{floor}. Split zero, exceptional and ordinary cases. For ordinary summands call a selector adapter with \eqref{eq:tariff}. Reinsert integral coefficients by the product valuation. When the only available bound is for a sum with cancellation, group the cancelling terms into one new summand.
+\item \id{one_}\allowbreak{}\id{column_}\allowbreak{}\id{matrix}. Assemble \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L65}{\id{column}\allowbreak{}\id{Replay}} with the chosen \(D_p,V_p\). Any proof for uncleared rows must still show the row-combination coefficients preserve the floor. For auxiliary columns prove actual integrality after filtering the rows.
+\item \id{local_}\allowbreak{}\id{prices}. Apply \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean\#L72}{\id{replay_}\allowbreak{}\id{matrix}} and \id{local_}\allowbreak{}\id{stacks_}\allowbreak{}\id{of_}\allowbreak{}\id{replay} with upper bounds on both determinant costs, a lower metric valuation and the one signed majorant. The factor \(p^{-k}\) was already included in \(V_p\). Counting it again in the summands makes the budget wrong.
+\end{enumerate}
+Failure of a termwise bound is evidence about this expansion. A direct proof of matrix integrality can still use the Gram interface without replay.
+
+
+\page
+\section{Constructing the common global family}\label{sec:global}
+\subsection{Port the consequences of the guide in three separate steps}
+In the guide, A supplies short inputs and an index uniform in twists, B supplies enough independent translates, and C supplies a lower determinant estimate. The iPRA endpoint uses different normalizations. Prove a conversion lemma for each input to the final inequality. Maintain a table of field degree, squared versus unsquared lengths, which group acts, logarithm denominator, number of lifts and precision at every crossing.
+
+\textbf{First construct the finite spaces.} Present the coefficient field by multiplication tables of a rational basis, a conjugation permutation or matrix, trace and integral lattices. For each level give representative lists, stabilizer orders, coordinates for vector-valued functions fixed by the stabilizers, and double-coset action tables. A list requires a covering proof. One strategy enumerates reduced integral lattices of fixed discriminant with an auxiliary marking for the level. Bound Gram entries using a reduction argument for positive forms, enumerate all matrices below that bound, test integrality, local type and marking, then quotient by a bounded change-of-basis test. For the last test a positive lower eigenvalue bound follows from determinant and trace. Missing bounds on representatives, genera or local equivalence are genuine existence obligations.
+
+\textbf{Then build the metric and good projector.} Verify group multiplication, inverses and transport of stabilizer equations. Construct the weighted direct-sum metric, including the reciprocals of stabilizer sizes. Check positive pivots and the matrix identities for the adjoint. For the good projector produce either character sums with their orthogonality proof or explicit matrices \(e^2=e=e^*\) commuting with the action and a certificate identifying their ranges. Produce the integral numerator \(|G|e\), its eigenconditions and bounds under every embedding.
+
+\textbf{Then identify the lifts.} Build coordinates on each space of the chain, including the auxiliary spaces used by the lower bound. Prove the finite kernel sum equals the intended operator on an integral basis. Require invariance under changes of representatives and the matched local data. Store the projection and restriction maps for each admissible twist. Prove the archimedean and local normalizations of a common algebraic map. Choosing independent models just because their dimensions agree leaves the determinant comparison unproved.
+
+\flag{Stop condition}{Until a single short column has both the required archimedean bound and a local restricted expansion for every relevant prime on the same algebraic basis, further work reducing the abstract RH endpoint has low priority.}
+
+\page
+\subsection{Rationalize a Hermitian calculation exactly}
+Let \(K/\Q\) be the coefficient field of degree \(h\), with basis \(e_i\) and conjugation \(*\). For a \(K\)-matrix \(B\) let \(\mathcal M(B)\) be its block regular representation. For a Hermitian metric \(G\) on \(K^v\) set
+\[
+ (H_0)_{(a,i),(b,j)}=\tr_{K/\Q}(e_i^*G_{ab}e_j),\qquad
+ Y=\mathcal M(B).
+\]
+Then \(Y^{\mathsf t}H_0Y\) is exactly the trace metric of \(B^*GB\). For \(\Delta=\det(\tr(e_i^*e_j))\) we have
+\[
+ \det H_0=\Delta^v N_{K/\Q}(\det G),\qquad
+ \det Y=N_{K/\Q}(\det B).
+\]
+These formulas follow by factoring the trace metric through the identity metric and by block elimination on \(B\). Verify the norm formula on swaps, diagonal scalings and row additions. Handle singular matrices by a kernel vector and nonzero ones by fraction-free elimination. The trace factor can be large. Carry it on both sides or explicitly divide it out and reprice the resulting \(Q\).
+
+\textbf{Archimedean consequence.} At each embedding bound the determinant by the product of diagonal squared norms, using positive Schur complements. For example after pivot \(a>0\), the remaining diagonal entries become \(b_{ii}-|b_{i1}|^2/a\le b_{ii}\). This proves Hadamard with elementary rational inequalities after encoding real algebraic signs. Combine conjugates, then insert \(|\Delta|^v\). Alternatively apply the same calculation directly to the rational Gram matrix. This can lose a basis-conditioning factor. Measure it before choosing the route.
+
+\textbf{Local consequence.} Clear the index of the chosen order in the local maximal order or supply a change matrix and inverse. Where the basis is integral and split into valuation blocks, add residue-degree-weighted determinant valuations with consistent uniformizer units. For \(v_p(p)=1\), a block of ramification \(e_i\) and residue degree \(f_i\) carries weight \(e_if_i\). For integer uniformizer order the weight is \(f_i\). A field matrix over a completion is not itself an allowed rational matrix. Approximate it on the rational lattice to certified precision or use the rational filtration in Section~\ref{sec:mix}. Prove nonvanishing and determinant valuation by precision strictly exceeding the relevant order.
+
+\page
+\subsection{Use the new Hadamard theorem at no local price penalty}
+\label{sec:had}
+The update supplies \href{\github/blob/a7ebc22e5aca1f4a300c5716d524a5b4fbd216f0/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramHadamard.lean}{\id{gram_}\allowbreak{}\id{hadamard}} and \href{\github/blob/7eb0f4a7d7e80a00487980ea84838f04e5296eea/pra/Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGramBound.lean}{\id{gram_}\allowbreak{}\id{bounded}}. They expect natural weights \(w\), a proof that the embedded determinant of the metric equals their product, and upper bounds for the weighted squared lengths of the first block and the auxiliaries. Only the determinant of the metric occurs in the matching hypothesis. A rational trace metric may have a nonintegral determinant. The following exact transformation solves the mismatch.
+
+\begin{proposition}
+Suppose \(H_0=L\diag(a_i/b_i)L^{\mathsf t}\) with \(L\) unit lower triangular and \(a_i,b_i>0\) integers. Set
+\[
+ W=\diag(a_i b_i),\qquad C=\diag(1/b_i)L^{\mathsf t},\qquad Y'=CY .
+\]
+Then \(Y'^{\mathsf t}WY'=Y^{\mathsf t}H_0Y\). For any \(D_p\) take \(D_p'=D_p C^{-1}\), and write \(j_p=\sum_i\vord b_i\). Replace \(t\) by \(t+j_p\) and \(g\) by \(g+2j_p\). All replayed entries and the numerical \id{stackFee} are unchanged.
+\end{proposition}
+\begin{proof}
+Multiplication gives \(C^{\mathsf t}WC=H_0\) and \(D_p'Y'V_p=D_pYV_p\). Since \(\vord\det C=-j_p\), the determinant shifts have the asserted signs, and \(2(e+t+j_p)-(g+2j_p)=2(e+t)-g\).
+\end{proof}
+Use \(W,Y'\) from the start when choosing the actual code for \(Q\). The identity is a rational equality, and the horizon uses the code's denominator. For the factorization choose the first positive pivot, replace the tail by the Schur complement and record all rational multipliers. Prove positivity of the remainder by evaluating the original form on vectors whose first coordinate minimizes the first square. If the metric is semidefinite, first pass to the full-rank subspace with a proved nonsingular Gram restriction.
+
+In \id{gram_}\allowbreak{}\id{bounded} take \(m=hv\), the prefix length \(hr\), and caps \(a/b,c/e\) with positive denominators. The result is a single fraction
+\[
+ U_c/V_c=a^{hr}c^{h(v-r)}\big/\bigl(b^{hr}e^{h(v-r)}\bigr).
+\]
+Instantiate the weight term by the diagonal of \(W\), prove \id{short}\allowbreak{}\id{Columns} and \id{auxiliary}\allowbreak{}\id{Columns}, then use the nonnegative rational representation to read the bound on \(|Q|\). The archive tests the transform on 50 rational examples at five primes each.
+\page
+\subsection{The short source and the index are different outputs}
+The \guide{jets-and-seesaw}{308}{two clauses of Theorem A} specify the quantifiers. In guide units put \(\mathcal E=fa(\log b)^3,\ E_0=\mathcal E\log b\). The following is a construction order.
+\begin{enumerate}
+\item Construct an integral spanning family of the ramified subspace. Realize the ramification constraints as kernels of finite maps on a lattice. Compute local lengths by diagonal reduction. Assemble a global sublattice by intersection, using CRT for coprime congruences. Verify membership, a rank minor and a bound for its relative index.
+\item Produce short vectors with simultaneous embedding bounds. If using a box argument, count points in a fundamental box modulo the constraint lattice, find two in one coset and take their difference. To obtain full rank, show at each stage that one collision leaves the current span, for example by bounding the number of points of every coset in a translate of that span. A bound for one shortest vector alone is insufficient. Use the source symmetry that moves a short vector through a spanning orbit where it is available. Verify the numerical size cap for the resulting basis.
+\item Apply translations and the cleared projector. In the reference normalization, transport each \(g\) separately along every lift. Certify the determinant-one condition on all later blocks and the trivial tame factors. The \guide{jets-and-seesaw}{595}{projector identity} becomes a finite sum over \(t\) of translated evaluations with integral coefficients. The squared group factor can be bounded by \(|G|^4\) before class count. Verify the specific allowance \(x^{99}\) on this scale.
+\item Bound the untwisted squared length of every surviving column under every embedding by a rational enclosure of
+\(\exp(H_{\rm main}-m\mathcal R_{\rm long}+E_0+2G_*)\).
+The guide absorbs the projection and gain slack using \(x^{99}+4\mathcal E+2b\le E_0\). Prove these inequalities after mapping the parameters. Include long completion columns separately in the rational Gram bound.
+\item For any selected set of translates \(J\), construct local clearing matrices with total logarithmic index at most \(|J|a_0\mathcal E\), where \(a_0\) is the ramified rank. Group columns by their source translate and bound the index of the induced lattice on any chosen subfamily by the parent quotient length. This last assertion follows from the injection of the restricted quotient into the full quotient. Each clearing must serve every admissible twist at once.
+\end{enumerate}
+The simultaneous archimedean statement concerns the untwisted lift. Finite integrality ranges over a whole twist family. Their shared input columns are what permit cancellation.
+
+\page
+\section{Rank selection with rational inequalities}\label{sec:rank}
+\subsection{The precise moment inputs to prove}
+Use the \guide{rank}{757}{guide's moment refinement}. Write \(s\) for full source rank, \(a_0\) for ramified rank, \(v>0\) for good target rank, \(Q_0\) for the orthogonal ramified projector, \(\Pi\) for the good projector, and \(P_0\) for the scaled map. The finite group acts unitarily, commuting with \(\Pi\). The target inputs are
+\begin{align}
+ \|P_0^*P_0-I_s\|_{\HS}^2&\le b^{-12}s,\quad
+ \|\Pi P_0Q_0\|_{\HS}^2\ge a_0-5b^{-4}s,\label{eq:mom1}\\
+ v\EE_g\|P_0^*gP_0\|_{\HS}^2&\le (1+9b^{-4})s^2,\quad
+ (1-b^{-8})s\le a_0\le s .\label{eq:mom2}
+\end{align}
+Here \(K=2x_1^2b+1,\ b\ge1000,\ K\le b^2,\ 1+\log K\le(6/5)\log b\). Use the exact finite group size to clear averages. Record the invertible changes and nonzero scalar identifying the ranks of these projected maps with the actual selected images.
+
+\textbf{How to attack the moments.} Form an integer-indexed table for each pair of source frames occurring in the unfolded sum. Partition by orbit invariants and separate the diagonal. Show the diagonal contributes the normalized identity. Bound the tail by shells with stated cardinality and weight bounds, using a finite geometric majorant for the remainder. Prove the ramified energy loss by subtracting the trace of the discarded projector. For the second moment, group pairs by rational frame rank before summing local factors. Match each orbit stabilizer to the weight in the chosen metric. The ordinary sources are \bp{New/Spanning/Unfolding/Moments}{432}{Moments}, \bp{New/Spanning/SecondMoment/SpanningTheorem}{239}{SpanningTheorem} and \bp{New/UpperBound/Size/ShortColumns}{942}{ShortColumns}.
+
+For the hard analytic estimates use a rational interval summation theorem parameterized by finite cutoff, absolute majorant and tail modulus. If the diagonal is known only to error \(\epsilon\), debit it before using \eqref{eq:mom1}--\eqref{eq:mom2}. In particular, an approximation to a Poincaré map cannot by itself certify exact rank or exact compatibility with the arithmetic map. The moment inequalities are open inputs, even though the selection below is elementary.
+
+\page
+\subsection{A root-free greedy lemma}
+\begin{theorem}\label{thm:greedy}
+Given the preceding inputs and \(s>0\), while the missing dimension is \(l>v/K\), one translate increases the span by at least
+\[
+ \frac{199}{200}\frac{l}{v}a_0 .
+\]
+Selecting by maximum exact rank reaches \((K-1)v\le Kr\), with \(r\) the final selected rank, at a cost \(|J|a_0\le (240/199)v\log b\).
+\end{theorem}
+\begin{proof}
+Write \(u=l/v\), \(A=\EE_g\Pi gP_0Q_0P_0^*g^*\Pi\) restricted to the good space and \(B=\EE_g gP_0P_0^*g^*\). Expansion of two group averages gives \(\tr B^2=\EE_g\|P_0^*gP_0\|_{\HS}^2\). Positive compression and \(0\le Q_0\le I\) give \(\tr A^2\le\tr B^2\). Indeed for \(0\le C\le D\) use \(\tr((D-C)(D+C))\ge0\) by sums of squares. Also \(\tr A=\|\Pi P_0 Q_0\|_{\HS}^2\). With \(Z=vA/s-I\) on the good space, expansion gives
+\[
+ \tr Z^2\le v(19b^{-4}+2b^{-8})\le21vb^{-4}.
+\]
+Let \(D_l\) project onto the missing subspace. Expand \(\tr(Z+D_l/200)^2\ge0\) to obtain
+\[
+ \tr(D_l Z)\ge-l/400-100\tr Z^2.
+\]
+Choose a translate with energy at least \(\tr(D_l A)\). If its rank gain is \(k\), project the source onto the orthogonal complement of the kernel within the ramified space, with projector \(C_k\). Contraction gives energy at most \(\tr(C_k P_0^*P_0)\). Expanding \(\tr(P_0^*P_0-I-b^{-6} C_k)^2\ge0\) bounds this by \(k+b^{-6}s\). Consequently
+\[
+ k\ge su(1-1/400-2100b^{-4}/u-b^{-6}/u)
+   \ge(199/200)su .
+\]
+Indeed \(u^{-1}<K\le b^2\) and \(1/400+2100/b^2+b^{-4}<1/200\). Put \(\lambda=199a_0/(200v)\). The first step gives \(\lambda\le1\). Residuals contract by \(1-\lambda\). At most \(\lceil\log K/\lambda\rceil\) steps suffice, giving the cost since \(1+\log K\le(6/5)\log b\). All selected translates before stopping have positive gain.
+\end{proof}
+This refines the guide's \(40/33\) at the same hypotheses. It uses no norm radicals. The upper energy estimate needs the kernel complement. Dropping it can invalidate the rank conclusion.
+
+\page
+\subsection{Replace the last logarithm argument by an integer test}
+Compute exact ranks by row reduction or maximal minors of the original algebraic matrices. At each iteration scan the entire finite group, compare ranks, and choose the first maximizer. Stop when \(Kl\le v\). Use \(v\) iterations with an inactive state after stopping. No real number or spectral maximizer enters this program.
+
+For a sharper verified cost, use \(A=200v,\ B=199a_0\) and the first \(j\) with
+\[
+ K(A-B)^j\le A^j .
+\]
+The rank recurrence is \(A l_{i+1}\le(A-B)l_i\) until stopping. For \(B=A\), one step suffices. For \(0<B<A\), \((A/(A-B))^j\ge1+jB/A\), so scanning through \(AK\) is a sufficient elementary bound. When \(j>0\), minimality yields
+\[
+ (j-1)B/A\le(j-1)\log(A/(A-B))<\log K .
+\]
+One can instead certify the exact integer inequality for a proposed cap and compare that cap with the actual payment, avoiding another analytic lemma. For a rational proof of the display, sum the elementary inequality \(\log x\ge1-1/x\) at the factors and use certified log intervals on the two endpoints. A strict integer separation gives an explicit precision target.
+
+\textbf{Projectors without orthonormalization.} Given a full column matrix \(C\) in metric \(G\), use \(C(C^*GC)^{-1}C^*G\). Record the determinant and adjugate of the restricted Gram matrix. Produce the missing projector by subtracting the selected projector from \(\Pi\), and the source kernel projector by solving the exact kernel equations. Positive trace squares follow from the metric adjoint by a positive diagonal decomposition. This removes the need to adjoin arbitrary square roots.
+
+\textbf{Price in guide units.} With the same \(E_0,G_*\) as above, the guide's final inequality has the form
+\[
+ v(H_{\rm main}-3E_0)+2rG_*
+ \le r(H_{\rm main}-m\mathcal R_{\rm long}+E_0+2G_*)+2\delta .
+\]
+Insert \(\delta\le(240/199)vE_0\), cancel the signed term and use \(0<r\le v,\ H_{\rm main}\ge0\). Then
+\(rm\mathcal R_{\rm long}\le(1276/199)vE_0\).
+With \(K\ge2001\), the coefficient after division by \(r\) is still below \(13/2\). This is a conditional paper calculation. The \guide{rank}{813}{guide} distinguishes its refined estimate from the ordinary source coefficient 11. No savings in the iPRA net should be booked until the normalization to \eqref{eq:joint} is proved.
+
+\page
+\section{Choosing and pricing the local rows}\label{sec:mix}
+\subsection{Give the determinant proof actual matrices}
+Fix one prime. Let \(\Oh=\Z_{(p)}\), and let \(T\) be a full-column-rank stack of allowed rational rows, \(n=hv\) columns. Write \(\mu(T)\) for the least valuation of a nonzero full minor. Let \(Y=[Y_s\ Z]\) be the fixed global basis of Section~\ref{sec:replay} with \(u=hr\) selected columns and \(c=n-u\) auxiliaries. The following construction makes the filtered method in \prior\ an input to the new interface.
+
+\begin{enumerate}
+\item Choose the first full row minor \(D_0'\) achieving \(\mu(T)\). Every row of \(T\) is an integral combination of its rows by Cramer's rule. Let \(\mathcal L\) be this free row lattice.
+\item Compute \(\mathcal S=\Oh^c+\mathcal L Z\) and the filtered lattice \(\mathcal M=\{a\in\mathcal L:aZ\in\Oh^c\}\). A basis \(D_p\) of \(\mathcal M\) has determinant valuation
+\[
+ t=\mu(T)-\mu\begin{pmatrix}I_c\\TZ\end{pmatrix}.
+\]
+Indeed \(\mathcal L/\mathcal M\simeq\mathcal S/\Oh^c\). One can verify this without a quotient-module library by diagonalizing \(D_0' Z\) and multiplying the corresponding rows by the exact denominator powers.
+\item Diagonalize \(D_pY_s\) by integral invertible operations, with invariant valuations \(s_i\). Choose a column change \(U_p\) whose image in diagonal coordinates has individual factors \(p^{\max(0,k-s_i)}\). Then \(p^{-k}D_pY_sU_p\) is integral and
+\(e=\sum_i\max(0,k-s_i)\). Set \(V_p=\diag(p^{-k}U_p,I_c)\). It has \(\vord\det V_p=e-uk\), with integral auxiliary block automatically after \(D_pY\).
+\end{enumerate}
+
+For all diagonalizations clear a common denominator first, select a nonzero least-valuation pivot, interchange rows and columns, and eliminate by integral ratios. Store the two transforms and their inverses. Terminate by decreasing the smaller dimension. Empty blocks have determinant one and cost zero. The mathematical argument produces a valid local matrix. It earns a useful price only when the resulting \(t,e\) can be bounded uniformly. If the direct Smith calculation certifies integrality, use the direct Gram lemma. Replay is useful for a structural bound on the \(s_i\).
+
+\page
+\subsection{What adding rows can and cannot improve}
+Set
+\[
+ J_k(T)=\begin{pmatrix}
+ p^{-k}TY_s&TZ\\ I_u&0\\0&I_c
+ \end{pmatrix}.
+\]
+Projection of its row lattice onto the last block has image \(\mathcal S\) and kernel \(\Oh^u+p^{-k}\mathcal M Y_s\). The latter has determinant valuation \(-e\). Use a block-triangular basis, chosen by lifting a basis of \(\mathcal S\). Therefore
+\[
+ uk+\mu(J_k(T))-\mu(T)=uk-e-t .
+\]
+For a fixed \(k\), adding admissible rows cannot decrease this number. Indeed enlarge \(\mathcal L\) to \(\mathcal L'\). The quotient of the new \(J_k\)-lattice by the old is a quotient of \(\mathcal L'/\mathcal L\) by the defining linear map. Thus the decrease of \(\mu(J_k)\) cannot exceed that of \(\mu(T)\). An arbitrary increase of a row menu can raise \(e\) itself, so optimizing \(t\) alone gives no assurance.
+
+\textbf{A useful upper bound on possible returns.} The quantity equals \(\sum_i\min(k,s_i)-t\). It stabilizes at \(k\ge\max_i s_i\), if \(u>0\). The stabilized ceiling is
+\[
+ \mu\begin{pmatrix}TY_s&TZ\\0&I_c\end{pmatrix}-\mu(T),
+\]
+by the same projection. This gives a rejection test for an entire row menu even before proving tariffs. Compare \(g+2(uk-e-t)\) with the required local contribution. If the stabilized value is insufficient, improving the selector alone cannot solve that menu. With all inputs explicitly rational, computing these minima can be as expensive as the determinant itself. Their value is as a structural comparison.
+
+\textbf{The proof that is still needed.} Construct a menu containing a witness subfamily of controlled cost, or count sufficiently many independent residual rows in its successive layers. For layer \(j\), give the cleared combination vectors and a unit minor modulo \(p\) proving its dimension. Bound the sum of missing dimensions, which is the colength by diagonalization. Neither a list of individually good twists nor many rows on a single layer proves a multilevel colength bound.
+
+\textbf{Sign check.} Buying one extra auxiliary denominator unit raises \(t\) by one and costs \(2HS\) in the prime row. A unit increase of \(g\) saves only \(HS\). Testing a negative \(k\) is legitimate when only denominators can be bounded.
+
+\page
+\subsection{Exceptional primes and simultaneous clearing}
+Use a disjoint partition with explicitly proved priority, for instance bad lattice or level first, then the ramified discriminant, ordinary inert support, and all remaining primes. An overlap must inherit every required debit. On the last class give a direct denominator proof. The metric and field-basis index can contribute even when the theta coefficients are integral.
+
+At exceptional primes the \guide{jets-and-seesaw}{608}{guide's elementary divisor argument} is more precise than a near inverse modulo the target scalar. Suppose \(Q_0\) is a split inclusion of \(R\) origin columns, the enlargement \(B_0\) obeys \(AB_0\equiv aI\bmod u_0\), and \(u_0=a w_0\) with \(w_0\) in the maximal ideal. Let \(S\) be the allowed residue space for an edge slice after division by \(u_0\). Implement the following proof.
+\begin{enumerate}
+\item Project the columns of \(B_0\) off the image of \(Q_0\) using a chosen retraction. Diagonalize the remaining matrix as \(t_j v_j\) within the complementary summand. Keep \(v_j\) whenever \(t_j\mid u_0\).
+\item For each retained vector and each column of \(Q_0\), prove membership of \(u_0v\) in the required edge condition. Their reductions are independent and lie in \(S^X\), where \(X\) indexes the slices. Thus there are at most \(|X|\dim S-R\) extra vectors.
+\item Let \(G\) be generated by \(AQ_0\) and the \(Av_j\) retained. The omitted part is divisible by \(u_0\), so \(aI=GC+u_0D\) for integral matrices. Since \(I-w_0D\) is invertible modulo the maximal ideal, invert it by adjugate and deduce \(aI=GC(I-w_0D)^{-1}\). This finite identity is the exact inclusion needed.
+\end{enumerate}
+With \(w^2=p,\ a=p^{2h_0}\) and \(u_0=w^{5h_0-1}\), strictness follows from \(5h_0-1\ge4h_0+1\) for \(h_0\ge2\). The exponent \(h_0\) here is an edge parameter. The separate precision \(p^j\) charges at most \(j\) units per missing generator. For \(u_0=a\) the zero matrix passes the near-inverse test, demonstrating the need for strictness.
+
+The remaining work is to identify \(A,B_0,Q_0,S,X\) in the finite family and verify all edge conditions and counts. Scalar changes at a different embedding have to be glued back to the same rational lattice.
+
+\page
+\section{The lower determinant and the arithmetic of twists}\label{sec:lower}
+\subsection{A direct comparison first, an exchange proof if needed}
+For each required prime try to certify the filtered lattice bound using the whole menu. The fallback is to show the menu contains a family of sufficiently cheap regular twists and inherit the bound by monotonicity. The \guide{lower}{26}{guide's exchange calculation} explains why multiplying determinants of consecutive rectangular lifts is invalid.
+
+Let \(L\) be a first lift, \(R\) the remaining composite and \(G\) the terminal metric. The required Gram form is \(L^*R^*G R L\). If \(L=CB\) for a basis \(C\) of its image and a square \(B\), the determinant equals \(|\det B|^2\det(C^*R^*GRC)\). For example \(L=(1,0)^{\mathsf t}\), \(R=\diag(2,3)\), \(G=I\) gives 4, whereas the naive product is 36. A singular \(R\) can even be injective on the selected image.
+
+\textbf{Finite exchange program.}
+\begin{enumerate}
+\item Label each space by a consecutive interval of blocks. Supply forward, adjoint and descent matrices with their Gram data, dimension proofs and maps for twists \(\xi^j\). Clear denominators in the adjoint equation \(G_1L^\dagger=L^*G_2\).
+\item Verify every crossing square with the specified scalar. Match the two test functions modulo the full ideal including its exponents. Check split support is nonempty, has at most one member of each conjugate pair, and the first required powers remain ramified. Record quotient characters \(\xi^{j-i}\). Price the scalar and its inverse in the right direction.
+\item Prove the stem identity for each row of the triangle in the valid rank range. Prove positive definiteness or injectivity before cancelling any determinant. Supply the multiplicity comparison transporting the stem action between good spaces. The elementary rank inequality fails on later arrows of the unmodified chain.
+\item Induct on interval length. Move one descent across the subsequent lifts, record each scalar with the dimension of the restricted square block, then use the stem equality. For three blocks check the crossings \((1,2),(1,3),(2,3)\) explicitly. At the end reduce to the determinant of exactly the metric and rows of the upper construction.
+\end{enumerate}
+The finite matrix induction is downstream of the automorphic identities. The latter require a proof that the chosen arithmetic kernel satisfies each square, and a quantitative bound on the stem factors.
+
+\page
+\subsection{What a regular-twist construction has to supply}
+The \bp{New/Congruences/FitTwistsExist}{517}{ordinary regular family theorem} is a guide to quantifier order. For each required place collect the good eigensystems, all main and ramified critical pairs, both signs, and the rank-one auxiliary conditions in a single list. The chosen auxiliary norm must be prime to \(p\). Bound the inverse ratios at all requested powers by the allowed twist error, and the denominator exponents by the clearing bound plus the \(p\)-valuation of the order of the standard rank-one class set. Losing the second family can lose precisely this class-number term.
+
+\textbf{Separate the finite descent.} Following \guide{lower}{950}{the two-precision descent}, for each datum \(i\) build a finite module at precisions \(0,\ldots,e\), with nondecreasing length profile \(f_i\). Compute length by diagonalizing the finite presentation. Define
+\[
+ a(f)=\min\{t:f(t)=f(e)\},\qquad
+ P(f)=(e+1)f(e)+e-a(f).
+\]
+At an active datum choose \(k\ge a(f)\) with the strict drop \(g(k)<f(k)\) and \(g(e)\le f(e)\). A top drop wins by \(e+1\). With equal tops, \(a(g)>k\). Require passive data to have a top drop or weak decrease at all relevant points sufficient to prevent an earlier full precision. The total potential falls, so its initial value bounds the recursion. If at most \(2d_i\min(2,e)\) bad residues arise in the active step, exclude zero as well and prove the required residue field size. For a union across several data count the union, or use a theorem that already accounts for the whole list.
+
+\textbf{Specialization.} The \guide{lower}{375}{positive-radius condition} is indispensable. Store a rational \(r_0>0\), reference points with each coordinate of valuation at least \(r_0\), and finite upper bounds \(\beta_i\) on polynomial values in valuation units. The output is one tuple of roots with all \(1\le j\le m\) tests at \((\zeta_u^j-1)_u\). For the one-variable Newton bound replace harmonic divergence by dyadic blocks. Each full block from \(2^t\) through \(2^{t+1}-1\) contributes at least \(1/2\) to \(\sum(h+1)^{-1}\). Start beyond the first \(h\) with \(1/\varphi(p^h)\le r_0\) and take more than \(2B/\epsilon\) blocks for threshold \(B\). Feed the resulting positive lower radius into the next variable with a divided error budget.
+
+\page
+\subsection{Which existence claims remain beyond descent}
+The descent ranks and the dyadic bound make only part of the reference argument effective. A complete port must handle the following dependencies. They should be isolated as named propositions early, so that they can be bypassed if the row method succeeds.
+
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[\id{Finite}\allowbreak{}\id{Representations} and \id{Local}\allowbreak{}\id{Conditions}]
+Present the finite coefficient quotients, the group action, the local conditions defining the modules, and exact kernels and cokernels used in each length calculation. Prove compatibility under reduction and transport of the chosen basis. Establish the arithmetic inputs for reciprocity or give another proof of the required length bounds.
+\item[\id{PrimeSupply}]
+Construct an auxiliary place or a finite character realizing the allowed residue conditions and Frobenius constraints, avoiding the previous support. If using a search, prove a primitive recursive upper bound from the current field, modulus and exclusions, valid in the generated-model proof. An ineffective existence or density statement over ordinary number fields is insufficient. Avoid calling an RH-dependent prime estimate on this route.
+\item[\id{Specialize}\allowbreak{}\id{Together}]
+Verify each reference value, the positive-radius hypothesis and a uniform bound on the loss at the permitted powers. For multivariable reduction preserve a coefficient witness for each remaining polynomial. Prove compatibility of the chosen roots with a common class character. The root-order bound alone does not create that character.
+\item[\id{Twist}\allowbreak{}\id{To}\allowbreak{}\id{Price}]
+Produce a testable matrix for each chosen lift and each rank-one scalar, and bound the actual cost of its inverse or denominator. Sum over dimensions and places before rounding. Match this calculation to \(e+t\) and \(g\) in \id{stackFee}, including the auxiliary restriction and any trace-basis index. Check all powers against the same clearing matrix.
+\end{description}
+
+\textbf{A useful alternative experiment.} At small level enumerate all certified admissible local characters, compute restricted matrices and compare the best single family with the values of \(\mu(J_k)-\mu(T)\) for the union. Check whether failure modes occur in complementary residue directions. If they do, try to prove a spanning lemma per residue layer by character orthogonality. If they align, the stack offers little, and the regular-twist lower estimate deserves priority.
+
+\flag{Scope of this alternative}{The stack method can bypass a twist-existence argument only if its own row supply and price theorem are proved independently. Monotonicity alone cannot replace the arithmetic of good lifts.}
+
+\page
+\section{Paying the exact price and finishing the queries}\label{sec:finish}
+\subsection{Convert length bounds to the comparison actually used}
+Use the shorter of these two routes on the constructed family. The first can use a height weaker than the computed maximum. The second verifies only the maximum.
+\begin{enumerate}
+\item \textbf{Via a signed height.} Obtain \(0<|Q|\le U_c/V_c\) from Section~\ref{sec:had}, with nonzero \(Q\) proved separately. Bound \(D_0\log(U_c/V_c)\) above by \(h a_{\rm ht}\). Transfer the inequality using monotonicity and \id{under} in the repository's rational-log representation. A single common cap for a highly nonuniform block may be costly. If necessary, retain the product of individual caps by iterating the weighted Gram inequality before replacing each diagonal by a maximum.
+\item \textbf{Via a natural cross product.} Let \(M_*=\id{maximum}\allowbreak{}\id{Height}(a,t,B,Q,h,r,v)\) and \(z_*=hM_*-1\). Prove
+\[
+ U_c\,\id{bottom}(D_0,z_*)\le \id{top}(D_0,z_*)\,V_c.
+\]
+Combine with \(|\mathrm{num}(Q)|V_c\le U_c\mathrm{den}(Q)\) and cancel positive \(V_c\). This gives exactly the reserved \id{ceiling}\allowbreak{}\id{Norms} comparison. Use \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean\#L70}{\id{maximum_}\allowbreak{}\id{of_}\allowbreak{}\id{reserved_}\allowbreak{}\id{ceiling}}. If the reserve fails, recompute at \(hM_*\) for the necessary test. Passing only the latter calls for a direct height proof.
+\end{enumerate}
+
+\textbf{Approximation rule.} For \(c>0\) rational choose a signed integer \(j\) with \(1\le c/2^j<2\). For \(z=(c/2^j-1)/(c/2^j+1)\) the truncation error in \(2\sum_{i<n}z^{2i+1}/(2i+1)\) lies in
+\[
+ \left[0,\frac{2z^{2n+1}}{(2n+1)(1-z^2)}\right],\qquad 0\le z\le1/3 .
+\]
+Compute \(\log2\) by the same formula at \(1/3\) and use the opposite endpoint for a negative \(j\). Prove agreement with the project's log bounds by common refinements or use its own verified enclosures. When the slack is known, give the truncation count as a term. If the slack can vanish, supply an exact equality proof or an independent separating bound. A loop until the intervals separate is insufficient.
+
+\page
+\subsection{A single inequality for the joint estimate}
+An accounting method that makes the cancellation verifiable is to assign a common signed gain \(G\) and two explicitly computed error budgets \(E_A,E_P\) in the cleared units of \eqref{eq:joint}. Choose the normalization of \(G\) once. For instance, with common local gain \(k_p\) at each prime take
+\[
+ G=2ED_0HShr\sum_{p<N}\omega_p k_p,\quad
+ \omega_p=\id{column}(M,L)_p.
+\]
+Here \(H,S\) again have the valuation-row meanings of Section~\ref{sec:cost}. With \(U_p=U_p^{\rm stack}+\epsilon_p\), \(\epsilon_p\ge0\), this gives an identity
+\begin{align*}
+ ED_0W(U)+G
+  &= ED_0\sum_{p<N}\omega_p
+     \bigl(hr\lambda_p+HS(2(e_p+t_p)-g_p)+\epsilon_p\bigr).
+\end{align*}
+Prove \(EPF(a_{\rm ht}-\mathcal R)-G\le E_A\), bound the last display by \(E_P\), and show \(E_A+E_P\le D_0PrT_*\). Add the three inequalities. The cancellation is exact even for negative \(G\).
+
+\textbf{Proof obligations by term.}
+\begin{enumerate}
+\item Map the expected finite gain, floors and losses of the short-vector estimate into \(G\). Bound each change from \(\log p\) to \(\omega_p/F\) using an absolute error times \(|k_p|\), since signs may differ. Count the support and the rounding slack. The guide's \(2G_*\) appears for each selected column.
+\item Supply the carry cost from the rank-selected translates, the price of any mixed row basis or regular twist, and the metric or discriminant correction. Keep the \(h\)-fold dimensions and the factor two from determinant squaring.
+\item Bound the weighted sum over the complementary primes including the denominator tail. Use the actual \(M,L,N\), including off-support zeros. The factorial \(S\) clears the principal row, whereas \(F\) clears the grid weights.
+\item Lower-bound the actual period jet \(J\), upper-bound the subtracted log term with the correct level, and compare the resulting integers. Record all period, area, different and normalization constants on both sides of that conversion. The \guide{jets-and-seesaw}{244}{archimedean normalization} includes a simultaneous period statement. Treat its effective arithmetic version as an independent theorem.
+\end{enumerate}
+
+\page
+\subsection{The smallest useful final wrapper}
+Aim for the following proof structure. \id{family_}\allowbreak{}\id{of_}\allowbreak{}\id{guard}, \id{height_}\allowbreak{}\id{of_}\allowbreak{}\id{family} and \id{net_}\allowbreak{}\id{of_}\allowbreak{}\id{family} are proposed theorem names. Each must return membership in the same generated theory. Project fields independent of the chosen syntax can be passed as ordinary Lean parameters.
+\begin{lean}
+-- proposed field names show how the arguments should depend
+theorem query_of_family (y : PTm 1) (hy : OrdinaryCase y) :
+    valuationNorms y := by
+  intro M x gen dom guard
+  obtain ⟨f, ok⟩ := family_of_guard y hy gen dom guard
+  have height := height_of_family y hy gen dom guard f ok
+  have net := net_of_family y hy gen dom guard f ok
+  exact ⟨f.B, f.Q, f.h, f.r, f.v, f.arch,
+         ok.pos, ok.rep, ok.nonzero, ok.fit, height, net⟩
+
+theorem close_ordinary :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
+  exact rh_of_valuation_norms
+    (query_of_family cutoff .first)
+    (query_of_family (two*cutoff) .second)
+\end{lean}
+Define \id{Ordinary}\allowbreak{}\id{Case} as an indexed type with exactly those two constructors. Do not require a lemma valid for all \(y\) unless the proof actually covers them. An equally valid organization uses the two \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean\#L34}{\id{gramNorms}} proofs if the split inequality has room. With the direct maximum route the two witnesses need no explicit archimedean exponent field.
+
+\textbf{The model issue at the final step.} The generator codes a dominant coordinate and a query coordinate. In \href{\github/blob/\pin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean\#L32}{\id{dominates}}, the former dominates every unary primitive recursive term of the latter. Applying this to a successor gives strict separation. The query coordinate may be standard. A bound that itself uses the dominant coordinate does not follow from this property. Classify each largeness lemma as either a fixed function of the smaller input or a consequence of the actual scale inequalities.
+
+\textbf{Completion test.} Verify the exact displayed empty-context theorem with no residual family, bound, existence, soundness or standard-model assumption. Inspect its transitive axioms and imports in the root project. The ordinary proof is a separate reference. Neither its theorem nor a compiled module from its toolchain is an admissible substitute for a derivation.
+
+\page
+\section{Proposed sequence of Lean changes}\label{sec:stages}
+\subsection{First ten changes with small acceptance tests}
+The proposed files can live beside the consumers in \id{GRH/}\allowbreak{}\id{Completion}, with reusable ring facts under \id{Algebra}. Compile leaf modules independently. Avoid importing the umbrella in a leaf or using the ordinary project as a dependency.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \id{Selector}\allowbreak{}\id{Adapters}. Elaborate the two wrappers in the archive. Check theorem names and inference for the changed-row width. Reject a source whose degree is a free parameter unrelated to the trace height.
+\item \id{NetMajorant}. Prove \id{original_}\allowbreak{}\id{net_}\allowbreak{}\id{mono} and the direct bridge of Section~\ref{sec:unsplit}. With a formal half-unit example, show that the direct lemma accepts a case the split interface rejects.
+\item \id{Rational}\allowbreak{}\id{Gram}\allowbreak{}\id{Weights}. Prove the diagonal conversion, construct the weights and the transformed rows, and use \id{gram_}\allowbreak{}\id{bounded}. Test the equality of the two fees with a denominator divisible by \(p\).
+\item \id{Fourier}\allowbreak{}\id{First}\allowbreak{}\id{Block}. Prove the packed address formula and the first-block coefficient lemma. In the four-site example show an asymmetric aggregate over the extension. This test must distinguish the scalar and extension paths.
+\item \id{TowerKernel}. Prove the projection, multiplication, error split and zero preservation in a two-level array. Test \(I=D\) and \(I<D\), including an error with a nonzero high tail.
+\item \id{TowerMonic}. Implement Proposition~\ref{prop:monic} and the substitution of power-basis codes in \id{originalJet}. Check the distinction between the generator and \(X\) by decoding \(X^D\).
+\item \id{Euler}\allowbreak{}\id{Theta}\allowbreak{}\id{Identity}. Verify the polynomial identity of Section~\ref{sec:euler}. Prove the two raw inductions and transport through \href{\github/blob/4cdfd720f8138cc3a1864356814c7e6479413cf5/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/WeightHom.lean}{\id{weightHom}} with the cleared weights. Perturb the last coefficient to ensure the truncation check is sharp.
+\item \id{CMSeedSeven}. Verify the two nontrivial anchors, their constant, tangent and residue, and one grid step. Compute the integer row through 3 independently.
+\item \id{Curve}\allowbreak{}\id{Actions}. Prove the two actions on the same translated table. Produce the parameter and the twist quotient from one generator. Test a perturbed final digit and record the precision loss.
+\item \id{Tower}\allowbreak{}\id{Read}\allowbreak{}\id{Four}. Reproduce all 35 scalar reads of the degree-four example. Feed a specific computed restriction to the selector. Check its cost separately, even if the price for that example is negative.
+\end{enumerate}
+
+\page
+\subsection{The parallel work needed for a genuine closure}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}XX@{}}
+\toprule Proposed group & Exact deliverable & Reject the result if\\\midrule
+\id{GlobalModel} & Bounded representatives, integral bases, adjoints, metrics, character tables and common maps. & Coverage is asserted by a standard finiteness theorem without a coded bound.\\[3pt]
+\id{CMUniform} & A normalized model for each allowed discriminant, seed maps, good reduction and the common constant. & A finite list of discriminants or an unchecked Padé search supplies the existence argument.\\[3pt]
+\id{VacuumRead} & Proof identifying translated local products with the actual restricted algebraic coefficients at all required places. & The formal curve solution is used to define an unrelated input table.\\[3pt]
+\id{ShortIndex} & Integral spanning columns, simultaneous local clearing and the archimedean cap for all their translates. & The clearing depends on the selected row or twist.\\[3pt]
+\id{Moment}\allowbreak{}\id{Tables} & The four inequalities of Section~\ref{sec:rank} or an exact independent rank proof and translate count. & A numerical approximation is used as a rank certificate without exact error control.\\[3pt]
+\id{Replay}\allowbreak{}\id{Family} & A common restriction expansion and \id{column}\allowbreak{}\id{Replay}, or direct integrality with priced determinant changes. & Auxiliary entries are omitted or the gain is charged twice.\\[3pt]
+\id{LowerFamily} & A filtered-minor or exchange lower bound, with effective witness supply. & It relies on the best outcomes of incompatible local choices.\\[3pt]
+\id{JointPrice} & One upper row and \eqref{eq:joint} at the exact norm price, with all rounding margins. & A new price schedule is evaluated at \(U\) instead of \(R\).\\[3pt]
+\id{Ordinary}\allowbreak{}\id{Finish} & Two guarded instances feeding the closed theorem. & A common-family axiom or any pending query hypothesis remains.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+The first ten changes can test feasibility without the global existence theorems. Start \id{GlobalModel}, \id{Moment}\allowbreak{}\id{Tables} and the row-supply estimate concurrently with them. If only one large investigation can be undertaken, choose a shared family with priced local restrictions. That experiment tests the interface between the mathematical proof and the embedded calculation.
+
+\page
+\section{Update, evidence and reproducibility}\label{sec:checks}
+\subsection{Twenty-three further commits through 6ec4407de}
+The supplemental review ends at \rev{6ec4407de} (15:28:06 UTC), for 453 commits considered in all. These commits matter to the implementation order.
+\begin{description}[style=nextline,leftmargin=0pt]
+\item[\rev{7d642fff2} through \rev{73107b6ef}]
+The derivative cube, \href{\github/blob/80b2f9466c992e73ad9a41bc354d1b13f8b58f93/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaClearedCubic.lean}{\id{cleared_}\allowbreak{}\id{cubic}} and \id{translated_}\allowbreak{}\id{x_}\allowbreak{}\id{polynomial} connect the computed coordinates to the finite cubic iteration. The ordinary cleared variable is \(y(pz)\), with a nonunit tangent. The new proof avoids formal inversion at that tangent.
+\item[\rev{6a38d3f73} through \rev{18672608d}]
+The additions construct the ring of derivative tables modulo derivable equalities, its restriction and slope maps, polynomial evaluation with tangent, and a paired induction for cleared errors. \href{\github/blob/18672608de95050871b2954cc0e11e52f6d431f6/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/EulerAddition.lean}{\id{euler_}\allowbreak{}\id{addition}} is proved at arbitrary term precision.
+\item[\rev{fc1250b67} through \rev{6a7760fc6}]
+The computed point and velocity, rescaling rule and \id{curve_}\allowbreak{}\id{addition} specialize the addition theorem to two arbitrary speeds. The output has the square and cube of the denominator. Section~\ref{sec:euler} uses the square and both signs of the second speed.
+\item[\rev{a7ebc22e5} and \rev{8029035fe}]
+The rational Gram determinant receives a weighted Hadamard inequality. The accompanying journal and tests distinguish raw addition from ordinary-coordinate CM actions.
+\item[\rev{732af153a} through \rev{7eb0f4a7d}]
+Diagonal weighting and \id{weightHom} allow a divided-power identity to pass to ordinary jets when the binomial and Cauchy weights agree. Check \(w_0=1\) and \(\binom{i+j}i w_{i+j}=w_iw_j\) on all retained pairs. The intended \(w_i=p^i/i!\) is integral as a \(p\)-local rational. \id{gram_}\allowbreak{}\id{bounded} packages the two length caps in one natural fraction. This is the best consumer for Section~\ref{sec:had} at this pin.
+\item[\rev{6ec4407de}] \href{\github/blob/6ec4407dec23cddcf28b073bcccbe46b92ba9cf6/pra/Derivations/Lean/IPRADerivations/Algebra/DividedPowers/WeightedAddition.lean}{\id{weighted_}\allowbreak{}\id{addition}} transports both Euler formulas to the ordinary weighted rows given a unit weight at zero and the multiplicativity proof on tables. The concrete weights and the arithmetic actions still need to be supplied.
+\end{description}
+These additions narrow the finite work further. They do not provide uniform CM seeds, a global family or the two ordinary instances. The archive separates the 430-commit inventory from the 23-commit update to make later comparisons reproducible.
+
+\page
+\subsection{What was checked}
+\textbf{Repository evidence.} The primary files in \id{audit/} list commits, touched paths and lexical Lean declarations. \id{update.tsv} lists the later commits and files. The review used the GitHub source and patch records, the report journal, selected ordinary proof files and guide chapters. The comparison was read as a source audit. I did not run an end-to-end Lean build of either mathematical project.
+
+\textbf{Executable evidence.} I ran the 21 Python test scripts from the primary interval and obtained 67 passing tests, then included both new scripts from the update and obtained 73 passing tests in total. The archive contains both transcripts. I ran the additional scripts below independently. They verify the stated finite calculations and identities.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.32\linewidth}X@{}}
+\toprule File & Check\\\midrule
+\id{tests/}\allowbreak{}\id{finite_}\allowbreak{}\id{checks.}\allowbreak{}\id{py} & Fourier ranks, asymmetric aggregate, rank of the power basis, signed prices and slot arithmetic.\\
+\id{tests/}\allowbreak{}\id{cm_}\allowbreak{}\id{pade.}\allowbreak{}\id{py} & Three exact maps, both polynomial identities, the common constant and two reductions.\\
+\id{tests/}\allowbreak{}\id{euler_}\allowbreak{}\id{seed.}\allowbreak{}\id{py} & Symbolic denominator identity, even mixed map and recovery of the norm-11 polynomial.\\
+\id{tests/}\allowbreak{}\id{four_}\allowbreak{}\id{site.}\allowbreak{}\id{py} & All 35 degree-four addresses, integral errors, normalization and congruences.\\
+\id{tests/}\allowbreak{}\id{gram_}\allowbreak{}\id{transform.}\allowbreak{}\id{py} & Congruence, replay and local price invariance for rational matrices.\\
+\id{lean/}\allowbreak{}\id{Frontier.}\allowbreak{}\id{lean} & Standalone Lean 4.32 proofs for scalar symmetry and its obstruction, cube residues, the signed gap, and slot indexing.\\
+\id{lean/}\allowbreak{}\id{Euler.}\allowbreak{}\id{lean} & Standalone Lean 4.32 proofs of the Euler denominator and Wronskian identities, norm parallelogram and price invariance in commutative rings.\\
+\id{outlines/}\allowbreak{}\id{Selector}\allowbreak{}\id{Adapters.}\allowbreak{}\id{lean} & Proposed selector wrappers. The archive also contains \id{Unsplit}\allowbreak{}\id{Net.}\allowbreak{}\id{lean}. Both project files await elaboration.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Rebuild.} Run \id{python3 tests/}\allowbreak{}\id{run_}\allowbreak{}\id{all.}\allowbreak{}\id{py} with SymPy 1.14, \id{lean lean/}\allowbreak{}\id{Frontier.}\allowbreak{}\id{lean} and \id{lean lean/}\allowbreak{}\id{Euler.}\allowbreak{}\id{lean} under Lean 4.32, and \id{tectonic rh_}\allowbreak{}\id{ipra_}\allowbreak{}\id{frontier.}\allowbreak{}\id{tex}. Keep \href{\github/blob/\pin/lean-toolchain}{the root project} and \href{\github/blob/\pin/grh/Lean/grh/lean-toolchain}{the ordinary project} in separate environments. The standalone Lean files have no project imports. Both outlines belong in the root project only.
+
+\flag{Bottom line}{The finite algebra now gives several routes to the same arithmetic target. The rank test selects a viable coefficient architecture, and the two seed maps give a concrete local research program. A proof of ordinary RH in iPRA still depends on the uniform arithmetic realization and the joint estimate for both guarded queries.}
+
+\end{document}

@@ -1,0 +1,1849 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{lmodern}
+\usepackage[margin=1in,top=0.98in,bottom=0.98in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{sea}{HTML}{006C69}
+\definecolor{blue}{HTML}{285B85}
+\definecolor{graytext}{HTML}{465B68}
+\definecolor{pale}{HTML}{EDF5F3}
+\definecolor{red}{HTML}{A44528}
+\hypersetup{colorlinks=true,citecolor=sea,linkcolor=sea,urlcolor=blue,
+pdftitle={Subexponential exact counting for dense structured matrices},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Permanents, Hamiltonian cycles, and graceful labelings}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{graytext}EXACT COUNTING\quad\color{sea} / \quad DENSE STRUCTURED MATRICES}
+\fancyhead[R]{\small\sffamily\color{graytext}\thepage}
+\fancyfoot[L]{\scriptsize\sffamily\color{graytext}Research manuscript\enspace\textbullet\enspace 13 December 2026}
+\fancyfoot[R]{\scriptsize\sffamily\color{graytext}Algorithms and complexity}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{sea}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{1.7em}
+\renewcommand{\arraystretch}{1.14}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Input}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\hcy}{\operatorname{hc}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\lab}[1]{\smallskip\par\noindent\textbf{\color{ink}#1}\enspace}
+\newcommand{\noteBox}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\cost}{2^{O(n/\sqrt{\log n})}}
+\newcommand{\figcap}[1]{\par\smallskip\noindent{\small\color{graytext}#1}\par}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{sea}RESEARCH MANUSCRIPT\hfill 13 DECEMBER 2026}\par
+\vspace{16pt}
+\noindent{\fontsize{25}{29}\selectfont\bfseries\color{ink}
+Subexponential exact counting\\[3pt]for dense structured matrices\par}
+\vspace{7pt}
+\noindent{\large\color{sea}Permanents, Hamiltonian cycles and graceful labelings}\par
+\vspace{8pt}
+\noindent{\color{graytext}OpenAI ChatGPT}\par
+\noindent{\color{sea}\rule{\linewidth}{1.2pt}}\par
+\medskip
+\noindent\textbf{Abstract.}
+A permutation can require $\Theta(n\log n)$ bits. We show how to count
+permutations with their full weights using only $O(n)$ Boolean wires per
+tensor network when the matrix has a suitable factorization. The main
+examples are arbitrary Toeplitz matrices and convolution matrices on
+\emph{every} finite group, including nonabelian groups. Using a quantitative
+contraction theorem from recent work on the Exponential Time Hypothesis,
+we obtain a deterministic bit bound of
+\[
+                \boxed{\quad 2^{O(n/\sqrt{\log n})}\,L^{O(1)}\quad}
+\]
+and polynomial space for their permanents and weighted Hamiltonian cycle
+sums. Here $n$ is the matrix order and $L$ includes the binary input.
+The entries can be signed and the matrix can be dense.
+
+For Toeplitz matrices and abelian groups the algorithm also extracts a
+specified monomial in the independent diagonal or group variables. This
+counts graceful permutations, gracefully labeled trees with prescribed
+degrees, and transversals of abelian group tables. We give a further
+construction for fixed-multiplicity plexes with no repeated cells.
+For signed integer arc costs we recover all tour totals with exact
+multiplicities in time polynomial in the output size times the bound
+above. We also obtain the full permutation distribution of Spearman's
+rank correlation, including ties.
+
+The reduction propagates exponents of ordinary monomials and subsets
+indexing determinants through the same linear maps. At a junction,
+a coordinate can be used many times. Recording its multiplicity preserves
+all weights. A count of selected coordinates between each pair of blocks
+also suffices to correct every nonlocal determinant sign. We prove a
+precision reduction for large integer entries and a uniform factorization
+for group matrices over prime-power rings.
+
+\begin{center}
+\begin{tikzpicture}[x=.87cm,y=.8cm]
+\foreach \x in {0,...,6} {
+\fill[ink] (\x,0) circle (2pt);
+\node[below,ink,font=\small] at (\x,-.03) {\x};}
+\foreach \i/\j/\h/\c in {0/6/1.58/sea,1/6/1.30/blue,1/5/1.04/sea,2/5/.77/blue,2/4/.51/sea,3/4/.25/blue}{
+\draw[\c,line width=1.1pt] (\i,0) .. controls (\i,\h) and (\j,\h) .. (\j,0);}
+\node[align=left,anchor=west,text=ink,font=\small] at (7,.43)
+{The path $0,6,1,5,2,4,3$ uses\\each length from $1$ to $6$ once.};
+\end{tikzpicture}
+\end{center}
+\vfill
+\noindent{\small\color{graytext}\textbf{Status.} A proposed research result with paper proofs and finite checks.
+The two alternative external algorithmic inputs are isolated in Section~\ref{sec:engine}
+and Appendix~\ref{sec:alt}. Only the first gives the stated space bound here.
+The reductions have not been formally verified or peer reviewed.}
+\clearpage
+\section{The counting problems}\label{sec:intro}
+A dense graph may have many tours of the same cost. Keeping one optimum
+preserves a decision answer but can discard almost the entire count.
+This paper studies a different source of savings. We keep every term
+of the relevant polynomial and use the linear structure of its coefficients.
+
+For an $n$ by $n$ matrix $A$ on ordered index set $X$, define
+\[
+  \per A=\sum_{\pi\in\mathfrak S_X}\prod_{i\in X} A_{i,\pi(i)},
+  \qquad
+  \hcy A=\sum_{\substack{\pi\in\mathfrak S_X\\\pi\text{ has one cycle}}}
+                    \prod_{i\in X} A_{i,\pi(i)} .
+\]
+A directed cycle counts once up to rotation. For a symmetric adjacency
+matrix of a simple graph on at least three vertices divide the second
+answer by two to forget direction. A one-cycle on one vertex is a loop.
+
+Throughout, $\log$ is binary, small arguments in running times are raised
+to at least four, $\N$ includes zero, and $L\ge n$ is the explicit input
+length with the order charged in unary. Write $\calT(n)=\cost L^{O(1)}$.
+All theorems giving this time use Input~\ref{in:b}. Unless indicated,
+they use polynomial space. Appendix~\ref{sec:alt} gives an alternative
+time proof. These are bit bounds for uniform algorithms.
+
+\begin{theorem}[Dense matrices]\label{th:main}
+Both $\per A$ and $\hcy A$ are computable in time $\calT(n)$ in each
+of the following cases, with arbitrary binary integer weights.
+\begin{enumerate}
+\item $A_{ij}=a_{i-j}$ for $0\le i,j<n$.
+\item $A_{g,h}=a_{gh^{-1}}$ for a finite group $G$ of order $n$ given
+by its multiplication table.
+\end{enumerate}
+The same bound holds for the hafnian when $A$ is symmetric of even order,
+and for Hamiltonian paths with prescribed endpoints. One may add $O(n)$
+arbitrary entry corrections, independently permute or delete rows and
+columns to form a square matrix, and take a fixed number of compatible
+sums and products, with $n$ bounding the original orders.
+\end{theorem}
+
+\begin{theorem}[Simultaneous multiplicities]\label{th:symbol}
+In case 1 and in case 2 for abelian $G$, replace each weight by a variable
+for its diagonal or group element. The coefficient of any \emph{one}
+specified monomial in either polynomial can be computed in time $\calT(n)$.
+Variables may be identified, scaled by integers, set to constants or
+suppressed. The same construction counts directed forests toward specified
+roots with local restrictions on the numbers of children and on the
+multiplicity of every label.
+\end{theorem}
+
+A case of the first theorem is exact counting on explicitly presented
+Cayley digraphs with arbitrary generator sets. Simultaneously inverting
+the two indices changes $gh^{-1}$ to $g^{-1}h$. A case of the second
+theorem is the extraction of a single coefficient of total degree $n$
+in $n$ variables. Expanding all coefficients can take exponential space.
+
+\clearpage
+\subsection{What the bounds give}
+\begin{corollary}\label{co:examples}
+Each of the following counts takes time $\calT(n)$.
+\begin{enumerate}
+\item Graceful permutations of $0,\ldots,n-1$, optionally with both ends
+fixed. Here the $n-1$ successive absolute differences must all be distinct.
+\item Spanning trees on those numbers using each positive difference once.
+One can prescribe a set of allowed degrees at every vertex, or return
+the joint distribution of the number of leaves and the maximum degree.
+\item Transversals of the addition table of an arbitrary finite abelian
+group of order $n$. More generally, for each fixed $k$ one can count
+sets of cells having exactly $k$ entries in every row, column and symbol.
+\item Orderings of the nonzero elements of such a group whose partial sums,
+including the initial zero, are all distinct.
+\end{enumerate}
+\end{corollary}
+Sections~\ref{sec:toe}--\ref{sec:plex} prove these claims. No restriction
+on the abstract shape of a tree is implicit in item 2. A test for local
+degrees does not generally specify a tree up to isomorphism.
+
+\subsection{Comparison with prior work}
+B.~Li~\cite{Li} gives a $2^{n-\Omega(\sqrt n)}$ bound for counting
+Hamiltonian cycles on arbitrary $n$-vertex digraphs and computing hafnians
+of order $2n$ with polynomial-bit entries. Tulsyan~\cite{Tul} derives
+a subexponential exact count on sparse graphs. Recent work on directed
+Hamiltonicity~\cite{ALSX,KKN} gives subexponential algorithms for detecting
+tours. The supplied manuscript on tour spectra~\cite{notes}
+explicitly raises the dense multiplicity question. Theorems~\ref{th:main}
+and~\ref{th:symbol} address structured instances of it. They leave
+general dense counting open.
+
+For perspective, taking every nonidentity group element as a generator
+gives $(n-1)!$ directed tours. The value follows immediately by symmetry
+in that example. The algorithm still applies when the weights distinguish
+every generator and an arbitrary linear number of entries are changed.
+More general factorizations below allow many more independent parameters.
+
+The classical ideas used here include polynomial substitution, the
+Cauchy--Binet formula, cancellation of directed cycles and finite Fourier
+transforms. The proposed contribution is a reduction that pays for
+occupation vectors across small linear maps, including the signs and
+label counts needed for connectivity. It combines these ideas with the
+entropy coding of the SAT work~\cite{OAI} and with a subgroup construction
+for arbitrary group matrices. The scope of the novelty claim is the
+specific algorithm and bounds. A literature search cannot certify priority.
+
+\lab{Guide.} Section~\ref{sec:engine} deals with large integers.
+Sections~\ref{sec:wires}--\ref{sec:maps} prove the main reduction.
+Section~\ref{sec:toe} gives a direct rational construction.
+Section~\ref{sec:group} treats arbitrary groups. The remaining sections
+develop the symbolic applications, tour spectra with exact multiplicities
+(Section~\ref{sec:costs}), checks and limitations.
+
+\clearpage
+\section{Contraction and exact arithmetic}\label{sec:engine}
+A Boolean tensor network is a multigraph with one bit on each edge and
+a table $T_v$ at each vertex $v$. The ports have a specified order. Its
+value is
+\[
+               Z=\sum_{x\in\{0,1\}^{E}}\prod_v T_v(x|_{\delta(v)}).
+\]
+Boolean refers to the edge alphabet. Entries can be ring elements.
+Tables may be supplied by entry algorithms.
+
+\begin{hypothesis}[Quantitative Boolean contraction]\label{in:b}
+For size parameter $s\ge2$, suppose a bipartite network has $O(s)$ edges,
+$s^{O(1)}$ vertices and maximum degree at most $\ceil{s^{9/10}}$.
+Its entries belong to $\Z/2^P\Z$, $1\le P=O(s)$. For total description
+length $\mathcal L$, assume a uniform entry algorithm costs
+$(s+\mathcal L)^{O(1)}2^{O(s^{9/10})}$ time and
+$(s+\mathcal L)^{O(1)}$ space. The contraction is computable in
+deterministic bit time
+\[
+          (s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}
+\]
+and polynomial space.
+\end{hypothesis}
+This is the scalar case $\ell=1$ of the theorem labeled
+\texttt{thm:tensor-contraction} in OpenAI's quantitative
+reduction~\cite{OAI}. The Lean scope note~\cite{scope} states a distinct
+SAT result. Neither black-box SAT decision nor the qualitative statement
+that ETH is false suffices as a substitute for this input in our proof.
+The two projects and their theorem indices are catalogued in~\cite{catalog}.
+
+\subsection{Why the precision requires attention}
+Even with $O(n)$ bits on wires, a single local coefficient can exceed
+$2^{cn}$ for every fixed $c$. For instance, the permanent of the
+all-ones matrix is $n!$. Increasing the size parameter to the answer
+length would lose the desired bound. The following elementary reduction
+uses the fact that our networks have few vertices with nonbinary values.
+
+\begin{lemma}[Large local integers]\label{lem:bits}
+Under Input~\ref{in:b}, allow integer entries of bit length at most
+$B=\poly(s+\mathcal L)$ and the same local bit costs. Suppose at most
+$v=O(s^{2/3})$ vertices have entries outside $\{0,1\}$. Then the
+\emph{exact integer} contraction has the same asymptotic time and space
+bounds. One may instead request the answer modulo any positive
+polynomial-bit integer.
+\end{lemma}
+\begin{proof}
+Let $M$ be the number of edges. Then $|Z|\le2^{M+vB}$. Put
+$D=M+vB+3$. For each $m=2,\ldots,2D$ reduce each large entry
+to its nonnegative representative modulo $m$. The least common multiple
+of these moduli exceeds $2|Z|$. Indeed every $\binom{2D}j$ divides
+$\operatorname{lcm}(1,\ldots,2D)$ since each power of a prime contributes
+at most one to the valuation in the factorial quotient.
+The largest binomial coefficient is at least $2^{2D}/(2D+1)>2^{D-1}$
+for $D\ge3$. Generalized Chinese remaindering now recovers the signed
+integer. Its running modulus has $O(D\log D)$ bits.
+\par\smallskip
+For a fixed $m$, put $b=\ceil{\log m}$. By multilinearity, its residue is
+\begin{equation}\label{eq:bits}
+       Z\equiv\sum_{0\le j_1,\ldots,j_v<b}
+         2^{j_1+\cdots+j_v}\, Z(j_1,\ldots,j_v)\pmod m ,
+\end{equation}
+where each large table is replaced by its indicated bit, numbered from
+zero. These new contractions are nonnegative integers at most $2^M$.
+Thus root precision $P=M+1$ suffices, even for signed initial tables.
+
+The number of tuples is $b^v$, with $b\le 1+\log(2D)$.
+For $v>0$, $\log(b^v)\le v\log v+O(b)$ by bounding
+$\log(b/v)$ by a constant times $b/v$. The first term is
+$O(s^{2/3}\log s)$ and the second contributes only a polynomial in the
+input size. This last point matters for extremely long weights.
+For $v=0$ there is a single tuple. Iterate sequentially and accumulate
+the residues. For arithmetic modulo an arbitrary integer lift local
+entries to representatives and reduce the resulting integer at the end.
+\end{proof}
+
+\lab{Example.} Suppose two tables on the same bit take values
+$(9,-3)$ and $(7,5)$. The answer is $48$. Modulo $5$ their entries
+become $(4,2)$ and $(2,0)$. Only the pair of digit positions $(2,1)$
+contributes, and its Boolean count is one. This gives $8\bmod5=3$,
+as required. Each modulus sees nonnegative digit counts even when the
+final answer is negative.
+
+\subsection{What will be paid for}
+To use the lemma we shall build several networks with the following
+bounds. Here $n$ is the problem order and $W$ bounds the number of
+coordinates in each intermediate vector. We permit
+$n\le W\le n^{1.01}$ for sufficiently large $n$, absorbing fixed
+multipliers by increasing $W$ within this range when needed. Define
+\[
+             s=\ceil{n\log(2+W/n)} .
+\]
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Upper bound in the construction\\
+\midrule
+Sites carrying nonbinary entries & $O(n^{1/4})$\\
+Number of networks & $2^{O(\sqrt n\log n)}$\\
+Bits on edges of one network & $O(s)$\\
+Maximum degree & $O(n^{5/6}\log n)$\\
+Time for a local entry & $2^{O(n^{5/6}\log n)}\poly(L)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All auxiliary powers of $n$ in the exponents are strictly smaller than
+one. In particular, $n^{5/6}\log n=o(s^{9/10})$. For $W=O(n)$
+the resulting time is $\calT(n)$. More generally the exponent is
+$O(n\log(2+W/n)/\sqrt{\log n})$.
+\clearpage
+\section{Encoding multiplicities and signs}\label{sec:wires}
+\subsection{The linear maps}
+An ordered matrix layer is, up to separate permutations of rows and
+columns, a direct sum of rectangular matrices. Each row and column
+belongs to exactly one block. A zero row or column can have a block
+with an empty opposite side. The local order of each list is part of
+the description.
+
+\begin{definition}\label{def:block}
+A factorization of width $W$ is a product of a constant number of such
+layers, all dimensions at most $W$, with at most $O(n^{5/6})$ row and
+column positions combined per block. Matrices and the lists specifying
+blocks are explicit. Constants throughout are uniform over the input
+class.
+\end{definition}
+Here and below a factorization may be constructed by preprocessing.
+We never assume that a hidden factorization of an arbitrary matrix can
+be found efficiently. The elementary blocks can be dense. Group small
+blocks into sites so that their combined size is $O(n^{5/6})$ per site.
+A greedy pass closing a site once it reaches $n^{5/6}$ uses
+$O(1+W/n^{5/6})=O(n^{1/4})$ sites per layer.
+
+\lab{Two kinds of data.}
+For a vector of length $w\le W$, an ordinary datum is an exponent
+vector $b\in\N^w$ of weight $|b|=\sum_j b_j\le Cn$. A signed datum
+is a subset of its positions, also of size at most $Cn$. A fixed number
+of both kinds is allowed. A coordinate is a scalar position in the
+original factorization. It need not be a single bit in the network.
+
+Between consecutive layers each position joins one site on each side.
+Call the positions joining sites $i,j$ a cell $C_{ij}$. The same
+construction applies to auxiliary vectors between any two collections
+of sites. We allow a fixed number of such interfaces. In each cell
+there is a fixed order of the positions.
+
+\begin{lemma}[Occupation encoding]\label{lem:profile}
+All these data can be summed by enumerating $2^{O(\sqrt n\log n)}$
+profiles. For each profile the two endpoints of every cell can decode
+its data from shared bits. The total number of bits is
+$O(n\log(2+W/n))$ and each site uses $O(n^{5/6}\log n)$ bits.
+\end{lemma}
+\begin{proof}
+For one ordinary datum enumerate $d_{ij}=\sum_{a\in C_{ij}} b_a$
+and for a signed datum enumerate the selected cardinalities.
+Impose the required total bounds. There are $O(\sqrt n)$ cells
+and $O(n)$ possible values per count. For a cell of size $m>0$ and
+ordinary count $d$, use
+\[
+             \ceil{\log\binom{m+d-1}{d}}
+\]
+bits to rank its weak composition. For a subset take
+$\ceil{\log\binom md}$ bits. Empty cells require zero counts.
+A unique choice takes no bits. Decoding ranks uses successive binomial
+counts of completions, for compositions by inserting $m-1$ bars
+among $d$ stars. Reject unused strings by setting the local entry to zero.
+
+For a fixed profile the product of the numbers of ordinary choices
+is at most $\binom{W+Cn}{Cn}$, which counts all exponent vectors of
+length $W$ and weight at most $Cn$ by adding one slack coordinate.
+The same inequality holds for subsets by using binary vectors.
+Taking logarithms and adding the ceiling costs proves the total.
+A cell never needs more than $O(m\log(n+2))$ bits, since each
+coordinate has $O(n+1)$ possible values. Sum over the cells incident
+at the site. All decoding costs are polynomial.
+\end{proof}
+
+\newpage
+\lab{A small instance.}
+For four coordinates with total three there are
+$\binom63=20$ weak compositions. The vector $(0,2,0,1)$ records a
+double use of the second coordinate. Replacing it by the support
+$\{2,4\}$ would lose the difference between this vector and $(0,1,0,2)$.
+The contribution attached to the double use will already include the
+binomial coefficients from expanding powers.
+
+\subsection{The sign for reordered coordinates}
+An ordered list of selected positions defines an exterior monomial.
+Changing its order costs the sign of the change restricted to those
+positions. Computing all pairwise changes by wiring endpoints together
+would be too expensive.
+
+\begin{lemma}[Sign of an interface]\label{lem:sign}
+Order the selected positions first by left site and then in the local
+order there. Reorder by right site and then in its local order.
+The sign is the product of one local sign per endpoint site and the
+following sign determined entirely by the profile of selected counts $e$,
+\[
+                    (-1)^{\sum_{i<i',\,j>j'} e_{ij}e_{i'j'}} .
+\]
+\end{lemma}
+\begin{proof}
+Within each left site stably put the selected positions in order by
+right site and within each cell in its fixed order. The site knows
+this permutation. Now transpose the order of whole cells from
+lexicographic $(i,j)$ to lexicographic $(j,i)$. Exactly the displayed
+pairs cross. Swapping lists of lengths $a,b$ requires $ab$ individual
+swaps. Finally each right site permutes its lists to its own local order.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.72cm,>=Latex]
+\foreach \y/\a/\b in {3/11/11,2/12/21,1/21/12,0/22/22}{
+\node[draw=sea,rounded corners,fill=pale,minimum width=1.45cm,minimum height=.52cm] at (0,\y) {$C_{\a}$};
+\node[draw=sea,rounded corners,fill=pale,minimum width=1.45cm,minimum height=.52cm] at (5,\y) {$C_{\b}$};}
+\draw[->,blue] (.74,3)--(4.26,3);
+\draw[->,blue] (.74,0)--(4.26,0);
+\draw[->,red,thick] (.74,2)--(4.26,1);
+\draw[->,red,thick] (.74,1)--(4.26,2);
+\node[anchor=west,text width=5.9cm,font=\small,text=ink] at (6.1,1.5)
+{Only $C_{12}$ and $C_{21}$ exchange places. If they contain three and one selected positions, the exchange has sign $-1$. Two and one give $+1$.};
+\end{tikzpicture}
+\end{center}
+\figcap{\textbf{Figure 1.} Signs between sites use selected counts. All permutations inside a site are evaluated from the actual decoded subsets.}
+
+\clearpage
+\section{Propagating powers and minors}\label{sec:power}
+Let $F$ have $u$ rows and $w$ columns. For $a\in\N^u$, $b\in\N^w$
+write $x^b=\prod_j x_j^{b_j}$ and define
+\[
+  P_F(a,b)=[x^b]\prod_{i=1}^u\Big(\sum_{j=1}^w F_{ij}x_j\Big)^{a_i},
+  \qquad Q_F(S,T)=\det F[S,T].
+\]
+In $Q$ take the selected row and column lists in their specified orders.
+Use zero for unequal cardinalities and one for the empty minor.
+Also $P_F(a,b)=0$ for $|a|\ne |b|$.
+These are the matrix entries of the symmetric and exterior powers
+in the ordinary monomial and ordered wedge bases, respectively.
+
+\begin{lemma}[Composition]\label{lem:compose}
+For compatible matrices over a commutative ring,
+\begin{align*}
+     P_{FH}(a,c)&=\sum_b P_F(a,b)P_H(b,c),\\
+     Q_{FH}(S,U)&=\sum_T Q_F(S,T)Q_H(T,U).
+\end{align*}
+At an intermediate interface the order chosen for each $T$ must be
+the same in the two factors.
+\end{lemma}
+\begin{proof}
+Expand the first polynomial in variables $y$, then set $y=Hx$.
+For the second identity, expand the determinant multilinearly.
+Repeated intermediate positions cancel by alternation. Sorting each
+remaining distinct list into the chosen order gives the two determinants
+by the permutation formula. This is Cauchy--Binet.
+\end{proof}
+
+\lab{Why no extra factorial appears.}
+With $F=(1,1)^{\mathsf T}$ and $H=(2,3)$ the intermediate exponent
+for $a=c=(1,1)$ must be $(2)$. The two coefficients are $1$ and
+$[x_1x_2](2x_1+3x_2)^2=12$, giving the permanent $12$. Inserting an
+extra $2!$ or its inverse at the middle would give the wrong count.
+For the order-two determinant the single middle coordinate admits
+no two-element subset, as expected for rank one.
+
+\begin{lemma}[Local work]\label{lem:local}
+On a block with at most $O(n^{5/6})$ positions on the two sides
+and $|a|,|b|=O(n)$, both entries can be computed in
+$2^{O(n^{5/6}\log n)}\poly(L)$ bit operations and polynomial space
+for integer data of polynomial bit length or their residues modulo
+a polynomial-bit integer.
+\end{lemma}
+\begin{proof}
+For $D=|a|=|b|$, let $f(x)=(Fx)^a$. The exact formula is
+\begin{equation}\label{eq:local}
+ P_F(a,b)=
+ \frac{1}{\prod_j b_j!}
+   \sum_{0\le t\le b}(-1)^{D-|t|}
+       \left(\prod_j\binom{b_j}{t_j}\right) f(t).
+\end{equation}
+A difference of order $b_j$ annihilates powers of smaller degree and
+takes $x_j^{b_j}$ to $b_j!$. By homogeneity, every monomial of
+degree $D$ other than $x^b$ has some smaller exponent.
+The grid has at most $(D+1)^w$ points.
+All intermediates have polynomial bit length, as follows by bounding
+each linear form by $w(D+1)$ times the maximum absolute entry or one,
+and the sum of the binomial multipliers by $2^D$.
+Compute over integer lifts, divide exactly, then reduce. This avoids
+division by a nonunit. Determinants can be computed by the permutation
+formula within the same bound, with the same lift convention.
+\end{proof}
+
+\subsection{Assembling the local tables}
+For a direct sum, an ordinary entry is the product over blocks of the
+restricted entries. The disjoint variables in different blocks prove
+this assertion. For a minor, each block must have equally many selected
+rows and columns, since otherwise there is no bijection using only
+diagonal blocks. If the sizes match, bring the selected rows and columns
+to block order. The minor is the product of the local determinants times
+the signs of these two reorderings.
+
+At a site use the concatenation of its ordered blocks. Between consecutive
+layers the product of the preceding column sign and the following row
+sign is exactly the sign in Lemma~\ref{lem:sign}. At each external
+boundary put the positions in their original order in consecutive groups
+and treat that boundary as another interface. A site can now evaluate
+all its internal coefficients and local signs with only its incident
+bits and the fixed profile. Multiply the profile signs outside the
+contraction. This construction remains valid if the two ends of a
+product must select the same subset. Use one boundary site per group
+with two ports per position, enforcing equality in original order.
+
+\begin{proposition}[Simultaneous sums]\label{prop:sim}
+Work over the integers or modulo a positive integer, with all entries
+and moduli of polynomial bit length. For a fixed collection of
+factorizations as in Definition~\ref{def:block}, take a fixed number of $P$ and $Q$
+transfers of total weight $O(n)$ per interface. Connect their ends
+by coordinatewise constraints and weights, each depending on a
+fixed number of data at that position. The weights must have polynomial
+bit length and be computable in polynomial time. One can sum the
+resulting products over all internal and boundary data in time
+\[
+       2^{O(n\log(2+W/n)/\sqrt{\log n})} L^{O(1)}
+\]
+and polynomial space. A fixed number of linear total constraints
+on the weights of entire vectors can also be imposed.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:compose} and the local rules above. Group
+coordinatewise constraints into sites with at most $O(n^{5/6})$
+positions. Totals are known from the profiles. For each profile,
+Lemma~\ref{lem:profile} gives a unique valid collection of bit strings
+for each collection of data, and every unused rank gives zero.
+The counts of nonbinary vertices and bits and the local work satisfy
+the bounds of Section~\ref{sec:engine}. To make the network bipartite,
+subdivide each bit edge by a binary equality vertex. There is one
+consistent extension and no additional nonbinary table.
+Apply Lemma~\ref{lem:bits}. Summing profiles and their external
+signs sequentially fits the time bound since
+$\sqrt n\log n=o(n/\sqrt{\log n})$. Integer products and sums
+have polynomial bit lengths by the entry and edge bounds.
+\end{proof}
+
+\clearpage
+\section{Forests, single cycles and label counts}\label{sec:maps}
+Take $U\subseteq X$ and $D\subseteq U$. A function $f:U\to X$
+gives an arc $i\to f(i)$ for every $i\in U$. A loop counts as a cycle.
+For a matrix $A$ and commuting indeterminates $y=(y_j)_{j\in X}$ define
+\[
+  H_{U,D}(A;y)=
+    \sum_{\substack{f:U\to X\\\text{no cycle contained in }D}}
+      \prod_{i\in U} A_{i,f(i)}y_{f(i)} .
+\]
+For arbitrary functions the exponent of $y_j$ is the indegree of $j$.
+This one polynomial will encode the graph problems.
+
+\begin{lemma}[Cycle cancellation]\label{lem:cancel}
+With $d_i=(Ay)_i$ one has
+\begin{equation}\label{eq:maps}
+ H_{U,D}(A;y)=
+   \sum_{S\subseteq D}(-1)^{|S|}\det A[S,S]\,
+          \prod_{j\in S}y_j\prod_{i\in U\setminus S}d_i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+In a determinant term let $\pi$ be its permutation of $S$.
+The sign $(-1)^{|S|}\operatorname{sgn}\pi$ is $(-1)^{c(\pi)}$,
+with $c$ the number of cycles. The linear factors outside $S$ make
+arbitrary independent choices. For fixed $f$ the possible $S$ are
+exactly unions of cycles of $f$ contained in $D$. Each chosen cycle
+changes the sign once, so $r$ available cycles give $(1-1)^r$.
+Every choice for this $f$ has the same weight, including its indegrees.
+\end{proof}
+
+For specified indegrees $b\in\N^X$, the right hand side extracts as
+\begin{equation}\label{eq:boundary}
+ [y^b]H_{U,D}=
+  \sum_{S\subseteq D}(-1)^{|S|}
+  Q_A(S,S)P_A\big(\one_{U\setminus S},\, b-\one_S\big)
+\end{equation}
+with negative exponents giving zero. These boundaries are coordinatewise.
+At $i$ let $\sigma_i$ be a bit forced to zero outside $D$, copy it to
+both signed ends, set the initial ordinary exponent to
+$\one_U(i)-\sigma_i$, and charge $(-1)^{\sigma_i}$.
+At the other end, with ordinary exponent $c_i$, the actual indegree
+is $c_i+\sigma_i$. Instead of specifying $b$, we can attach any
+polynomial-bit locally computable factor $w_i(c_i+\sigma_i)$.
+In particular, testing a list of allowed degrees incurs no extra layers.
+
+\lab{An illustrative cancellation.}
+For $U=X=\{0,1,2,3\}$ and $D=X\setminus\{0\}$ consider the permutation
+$(0\,1)(2\,3)$. Its term with $S=\varnothing$ is canceled by the term
+with $S=\{2,3\}$. A four-cycle can choose only the empty signed subset
+and survives exactly once. The condition $b=\one_X$ is essential
+here, since it excludes trees attached to the cycle through $0$.
+
+\subsection{Graph specializations}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lccX@{}}
+\toprule
+Desired sum & $U$ & $D$ & Indegree test\\
+\midrule
+Permanent & $X$ & $\varnothing$ & One everywhere\\
+Single directed cycle & $X$ & $X\setminus\{r\}$ & One everywhere, fixed $r\in X$\\
+Forest toward roots $R$ & $X\setminus R$ & $U$ & Optional local child counts\\
+Hamiltonian $s$--$t$ path & $X\setminus\{t\}$ & $U$ & Zero at $s$, one elsewhere\\
+\bottomrule
+\end{tabularx}
+\end{center}
+When $D=U$ all trajectories end at roots, so the undirected components
+are trees with one root each. For the path, acyclicity and the specified
+degrees force a single chain from $s$ to $t$ (use $s\ne t$).
+These facts and Proposition~\ref{prop:sim} give the time bound for
+numerical factorizations.
+
+\newpage
+A symmetric matrix of order $2m$ has hafnian equal to the weighted
+sum over partitions into unordered pairs, ignoring the diagonal.
+In the ordinary transfer allow each coordinate to choose the pair
+of endpoint exponents $(1,0)$ or $(0,1)$. Thus every position is
+either the tail or the head of a selected edge. The sum is exactly
+$2^m$ times the hafnian, since every matching has two orientations per
+edge. Divide the integer answer by $2^m$, or invert it in an odd modulus.
+
+\subsection{A middle diagonal of linear forms}\label{sec:marked}
+Suppose that
+\begin{equation}\label{eq:trilinear}
+                  A(z)=F\,\diag(Bz)\,J ,
+\end{equation}
+where $F,B,J$ have factorizations as above. A coordinate of $z$ may
+also be specialized to one. The following step allows a number of
+distinct labels proportional to $n$, even for a dense graph.
+
+\begin{theorem}[Marked coefficients]\label{th:marked}
+In the setting of \eqref{eq:trilinear} the bound in
+Proposition~\ref{prop:sim} holds for the weight sum in
+\eqref{eq:maps} with local indegree factors and any specified
+$z$-exponents. One may use local weights depending on each
+$z$-exponent instead. The same extension applies to the hafnian sum.
+\end{theorem}
+\begin{proof}
+At the middle diagonal let $u$ denote the ordinary exponent vector and
+$T$ the selected determinant positions. The diagonal transmits both
+unchanged. Its entire factor is
+\[
+                  (Bz)^{u+\one_T}.
+\]
+For the coefficient of $z^c$ insert a third transfer
+$P_B(u+\one_T,c)$. Its initial exponent is computed locally and
+has total at most $|U|$. In the matching case $T=\varnothing$.
+The other end tests $c$ or applies its local weights.
+Proposition~\ref{prop:sim} applies. A coordinate fixed to one accepts
+all exponents with weight one.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex,
+ box/.style={draw=blue,rounded corners=2pt,fill=blue!4,minimum height=1.28cm,minimum width=1.52cm,align=center},
+ endpoint/.style={draw=sea,rounded corners=2pt,fill=pale,minimum height=1.28cm,minimum width=1.45cm,align=center}]
+\node[endpoint] (a) at (0,0) {row\\tests};
+\node[box] (f) at (2.65,0) {$P_F$\\$Q_F$};
+\node[endpoint,minimum width=2.2cm] (d) at (5.6,0) {diagonal\\$u,\ T$};
+\node[box] (j) at (8.55,0) {$P_J$\\$Q_J$};
+\node[endpoint] (b) at (11.2,0) {degree\\tests};
+\node[box,minimum height=.75cm] (w) at (5.6,-1.94) {$P_B$};
+\node[endpoint,minimum height=.75cm] (c) at (8.55,-1.94) {label tests};
+\foreach \x/\y in {a/f,f/d,d/j,j/b}{
+\draw[->,blue,thick] ($(\x.east)+(0,.22)$)--($(\y.west)+(0,.22)$);
+\draw[->,red,thick,dashed] ($(\x.east)+(0,-.22)$)--($(\y.west)+(0,-.22)$);}
+\draw[->,blue,thick] (d)--node[right] {$u+\one_T$} (w);
+\draw[->,blue,thick] (w)--node[above] {$c$} (c);
+\draw[red,dashed] (a.north)--++(0,.55)-| (b.north);
+\node[fill=white,text=red] at (5.6,1.2) {same subset $S$ at both ends};
+\end{tikzpicture}
+\end{center}
+\figcap{\textbf{Figure 2.} Ordinary exponents travel on solid links.
+Dashed links transport the determinant subsets. Omitting $\one_T$
+on the lower branch would cancel terms carrying different labels.}
+
+\newpage
+\lab{A concrete evaluation procedure.}
+For clarity, here is the execution order for one numerical or marked sum.
+\begin{enumerate}
+\item Build the layers and order every list of positions. Pair the two
+boundary copies of each vertex. Insert the lower branch of Figure 2 if
+required. Fix all totals that are known.
+\item Form sites and cells. Enumerate cell counts within the bounds,
+checking totals, and compute the nonlocal signs from the signed counts.
+\item For this profile make wires for the ranks and insert equality
+subdivisions. Each local query rejects unused ranks or incompatible
+boundary data. Otherwise it evaluates \eqref{eq:local}, the ordered
+minors, the local signs and any local weights.
+\item For each auxiliary modulus and digit tuple of
+Lemma~\ref{lem:bits} call the Boolean contraction routine. Combine the
+results, apply the profile sign, and add to a running total.
+\item Return the integer, or reduce to the intended ring and decode the
+bounded signed result as described below.
+\end{enumerate}
+The algorithm never loops over all $S$ or all $u$. Those variables
+are internal to a contraction. In particular, the displayed sums in
+\eqref{eq:maps} and \eqref{eq:boundary} are identities rather than
+instructions to enumerate subsets.
+
+\subsection{All lengths and prescribed step sets}\label{sec:optional}
+We can sum over the vertex set of a path \emph{inside} the network.
+For fixed $s\ne t$, let $\rho_i$ indicate use of vertex $i$, with
+$\rho_s=\rho_t=1$. For each choice define
+\[
+   U=D=\{i:\rho_i=1,\ i\ne t\},\qquad
+   b_i=\rho_i-\one_{\{i=s\}} .
+\]
+In \eqref{eq:boundary} choose $\rho_i$ at the joint boundary for $i$,
+allow $\sigma_i$ only for $i\in D$, and require the displayed indegree.
+The test depends only on the two local bits. Unused vertices have no
+incident arcs, and the used ones form a single path by the same degree
+argument as before. Each path fixes all $\rho_i$ uniquely. The sum
+of the ordinary and signed counts on the first interface gives its
+length. Requiring that total to equal $j$ counts exactly the simple
+$s$--$t$ paths of length $j$, for any $j$.
+
+For cycles require a particular $r$ to be used, put
+$U=\{i:\rho_i=1\}$, $D=U\setminus\{r\}$ and $b_i=\rho_i$.
+For length $j\ge1$ sum over $r$ and divide the integer by $j$.
+If a modulus is used, reconstruct the total including this factor
+before division. In the matching calculation also allowing $(0,0)$
+at the ends of a position leaves it unmatched. A fixed total $j$
+on the ordinary interface counts matchings of size $j$ after division
+by $2^j$. Running these calculations for all feasible lengths or
+sizes multiplies the time only by a polynomial.
+
+In particular, specify any subset $E$ of nonzero elements of an
+abelian group and use labels $z_{h-g}$. Set the start vertex to
+zero and require exponent one precisely on $E$, zero elsewhere.
+Summing over $t\ne0$ counts the orderings of $E$ in which the partial
+sums including zero are pairwise distinct. The empty subset gives one
+ordering by convention. For a nonempty zero-sum subset the count is
+zero under this convention. To allow only the terminal return to zero,
+use the cycle calculation with $r=0$ and retain that fixed root.
+Reading the steps from zero fixes the rotation.
+
+\clearpage
+\section{Toeplitz matrices and graceful labelings}\label{sec:toe}
+The first construction needs no group theory or algebraic numbers.
+We obtain an exact marked factorization over the rationals using
+two-digit polynomial multiplication. Splitting the index into digits
+is important, since an unbroken $n$-point transform would exceed the
+local size bound.
+
+\begin{lemma}[Two-digit product]\label{lem:toe}
+The matrix $A_{ij}=z_{i-j}$, $0\le i,j<n$, has a marked
+factorization \eqref{eq:trilinear} of width $O(n)$ over $\Q$,
+with $O(\sqrt n)$ positions per block and polynomial-bit entries.
+It can be constructed in polynomial time.
+\end{lemma}
+\begin{proof}
+Put $b=\ceil{\sqrt n}$, $q=2b-1$ and
+$m_j(X,Y)=X^{j\bmod b}Y^{\lfloor j/b\rfloor}$. Form
+\[
+       f=\sum_{i=0}^{n-1} x_i m_i,\qquad
+       g=\sum_{j=0}^{n-1} y_j m_{n-1-j}.
+\]
+Their product has degree at most $q-1$ in each variable. On its
+coefficient grid put
+\[
+       w_{\ell,h}=
+          \begin{cases}
+            z_{\ell+bh-(n-1)},&0\le\ell+bh\le 2n-2,\\
+            0,&\text{otherwise}.
+          \end{cases}
+\]
+Then
+\[
+    \sum_{\ell,h=0}^{q-1} w_{\ell,h}[X^\ell Y^h]fg
+        =\sum_{i,j}x_i y_j z_{i-j}=x^{\mathsf T} A(z)y .
+\]
+The low digit can be at least $b$. Evaluating $\ell+bh$ takes
+care of the carry. Each value has at most two grid preimages.
+
+Let $E$ be the Vandermonde matrix $(r^a)_{0\le r,a<q}$ with $0^0=1$.
+Let $K=E\otimes E$, $P$ pad a vector onto its two-digit coefficient
+grid and $R$ reverse the $n$ entries. Write $w=Cz$.
+Grid evaluation and interpolation give
+\[
+ x^{\mathsf T} A(z)y=
+       \sum_{\alpha=1}^{q^2}
+       (KPx)_\alpha (KPRy)_\alpha(K^{-\mathsf T}Cz)_\alpha .
+\]
+Thus $F=(KP)^{\mathsf T}$, $J=KPR$ and $B=K^{-\mathsf T}C$.
+Each $K$ acts by one layer of row transforms and one layer of column
+transforms. The inverse transpose has the same structure.
+Padding, reversal and the bounded copies in $C$ are local. The
+dimensions are at most $q^2=O(n)$ and the Vandermonde inverse has
+polynomial-bit entries by the determinant formula for the inverse.
+\end{proof}
+
+\lab{Integer computation.}
+Clear denominators of each layer by multiplying by a positive common
+denominator, for instance the product of its denominators.
+If the accumulated scale in \eqref{eq:trilinear} is $\lambda$, then
+$A$ becomes $\lambda A$. An answer using $m$ arcs is multiplied by
+$\lambda^m$, known in advance. Divide exactly after contraction.
+This works also for numerical factorizations and for sums by first
+putting the summands on a common scale. Polynomially many
+polynomial-bit denominators suffice.
+
+\lab{Identification of labels.}
+Replacing $z_d$ by $z_{|d|}$ for $d\ne0$ is a bounded duplication,
+and we can set $z_0=0$. More general identifications might copy
+one variable $n$ times. A copy with fan-out $r$ is implemented by
+first producing $\ceil{\sqrt r}$ copies, then at most
+$\ceil{\sqrt r}$ outputs per copy. Across all nonempty groups the
+number of positions is $O(n)$. Apply the same trick to transposed
+sums. A dummy coordinate specialized to one supplies constants.
+
+\subsection{A path or a tree with all lengths}
+Put $X=\{0,\ldots,n-1\}$ and let $A_{ij}=z_{|i-j|}$ for $i\ne j$,
+$A_{ii}=0$. Extract the coefficient of $z_1\cdots z_{n-1}$.
+Every surviving function uses each positive length exactly once.
+For a graceful permutation with first element $s$ and last element
+$t$, use the path row of the table in Section~\ref{sec:maps}. For
+$n\ge2$ sum over $s\ne t$ to count ordered permutations. For $n=1$
+there is one.
+
+For a tree choose root $r=0$, set $U=D=X\setminus\{r\}$ and orient
+toward $r$. Each undirected tree has a unique such orientation.
+If the indegree is $b_i$, then
+\[
+                 \deg(i)=b_i+\one_{\{i\ne r\}}.
+\]
+Thus degree lists are local tests. For the leaf distribution attach
+a factor $t$ exactly when this degree equals one. With a maximum
+degree cap $\Delta$, evaluate at $t=0,\ldots,n$ and interpolate the
+polynomial of degree at most $n$. Subtract the cap $\Delta-1$
+distribution to isolate maximum degree $\Delta$. The evaluations,
+coefficient bounds and interpolation use polynomially many bits.
+This proves items 1 and 2 of Corollary~\ref{co:examples}.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.83cm]
+\foreach \offset in {0,6.2}{
+\foreach \j in {0,...,4}{
+\fill[ink] (\j+\offset,0) circle (2.1pt);
+\node[below,font=\small] at (\j+\offset,0) {\j};}}
+\foreach \i/\j/\h in {0/4/1.5,1/4/1.1,1/3/.72,2/3/.38}
+{\draw[sea,thick] (\i,0).. controls (\i,\h) and (\j,\h)..(\j,0);}
+\foreach \i/\j/\h in {0/4/1.5,0/3/1.1,0/2/.72,1/2/.38}
+{\draw[blue,thick] (\i+6.2,0).. controls (\i+6.2,\h) and (\j+6.2,\h)..(\j+6.2,0);}
+\node[font=\small] at (2,-.9){Two leaves};
+\node[font=\small] at (8.2,-.9){Three leaves};
+\end{tikzpicture}
+\end{center}
+\figcap{\textbf{Figure 3.} Both trees use the same four lengths. Local degree factors distinguish them even when the length test treats them identically.}
+
+\lab{Extracting the coefficient by hand.}
+On $X=\{0,1,2,3\}$ every eligible tree contains $\{0,3\}$.
+For length two, choosing $\{0,2\}$ leaves vertex $1$ isolated,
+so the length-one edge must be $\{0,1\}$ or $\{1,2\}$.
+Choosing $\{1,3\}$ leaves vertex $2$ isolated, so we must add
+$\{1,2\}$ or $\{2,3\}$. The two excluded choices would create
+triangles. Orient toward zero and record the head of each arc.
+In the order just listed the four contributions give
+\[
+ [z_1z_2z_3]H_{\{1,2,3\},\{1,2,3\}}(A(z);y)
+   = y_0^3+y_0^2y_2+y_0y_1y_3+y_0y_3^2 .
+\]
+The first and last monomials are stars centered at opposite ends.
+The middle two are paths. In the third monomial the exponent of
+$y_0$ is one, so the root itself is a leaf. The exponent of $y_1$
+is also one, but $1$ has a parent and hence degree two. Applying
+the degree rule gives the leaf polynomial $2t^2+2t^3$. Each of the
+two paths has two orientations, giving four graceful permutations.
+\clearpage
+\subsection{Other matrix classes and perturbations}\label{sec:closure}
+The following closure facts prove the remaining operations used in
+Theorem~\ref{th:main}. They also quantify what happens when a dense
+structured input has exceptional entries.
+
+\begin{proposition}\label{prop:closure}
+The numerical class in Definition~\ref{def:block} is closed up to
+constant factors in width under transposition, coordinate restrictions,
+permutations, and bounded numbers of products and sums.
+A correction with $m$ nonzeros uses $O(n+m)$ additional width when
+$m\le n^{1.01}$, with the width bound understood up to fixed constants.
+For the marked class one can add factorizations, multiply on the left
+or right by numerical factorizations and apply structured linear
+substitutions to the labels.
+\end{proposition}
+\begin{proof}
+Reverse and transpose layers for transposition. Restriction and
+permutation take one layer. Concatenate for products. For addition,
+duplicate the input into parallel branches, pad with identities to
+equal depth and sum corresponding outputs. For a sparse correction,
+make a copy of the input coordinate for each occurrence, scale separately
+and sum to the output coordinates. Both the copy and the sum have
+two-stage implementations as above, since row and column degrees
+are at most $n$. To add marked matrices, concatenate $F$ horizontally
+and stack $J,B$ vertically in \eqref{eq:trilinear}, using the same
+parallel construction. Multiplying the outer matrices or composing
+$B$ with a substitution is immediate.
+\end{proof}
+The width estimate gives subexponential time even after
+$m=n\,2^{o(\sqrt{\log n})}$ exceptions. For $m=n(\log n)^c$ the exponent
+is $O_c(n\log\log n/\sqrt{\log n})$. For numerical inputs having
+constant-width-factor structure the original exponent survives any
+linear number of changes. This also permits exact prefix counts for
+self-reduction. To force an arc from row $i$ in a permutation problem,
+zero the entire row by a diagonal mask, then add the chosen entry.
+A collection of forces is one mask and at most $n$ additions.
+For marked data the added entries must carry their original labels,
+which uses bounded-depth duplication. With nonnegative weights we may
+recover a witness or sample an unweighted solution uniformly using
+successive exact conditional counts and unbiased random bits. The
+sampling time bound is in expectation.
+
+\lab{Displacement rank.}
+Let $S$ be the lower shift on $n$ coordinates, $S^n=0$.
+If $A-SAS^{\mathsf T}=\sum_{\nu=1}^r u_\nu v_\nu^{\mathsf T}$, then
+\[
+       A=\sum_{\nu=1}^r L(u_\nu)L(v_\nu)^{\mathsf T},
+       \qquad L(u)=(u,Su,\ldots,S^{n-1}u).
+\]
+Indeed the sum of the shifted displacements telescopes. Each $L(u)$
+is lower triangular Toeplitz. For fixed $r$ this gives the same bound.
+A rational rank factorization can be found by elimination.
+
+\lab{A class with many independent entries.}
+Let $n=b^2$. On $b$ groups of $b$ coordinates apply independently
+chosen dense $b$ by $b$ matrices. Permute the positions as a grid
+transpose and apply another set of $b$ dense matrices.
+The product can have no zero entries and the first stage alone
+allows $n^{3/2}$ independent parameters when the second is fixed
+invertible. This illustrates the distinction between the cost of
+describing the local matrices and the number of transmitted coordinates.
+
+\clearpage
+\section{Convolution on every finite group}\label{sec:group}
+Let $G$ have order $n$. Its multiplication table and the function
+$a:G\to\Z$ are given. We want a factorization of
+\[
+                       A_{g,h}=a_{gh^{-1}} .
+\]
+For numerical weights it is enough to block-diagonalize every element
+of a \emph{subgroup} algebra on its regular representation. We do
+not have to construct a full Fourier transform of $G$ or assume that
+its irreducible degrees are small.
+
+\subsection{Arithmetic and the subgroup}
+For $n\ge2$ choose a prime $p\equiv1\pmod{2n}$. For the later
+fixed-$k$ application one can use $2(k+1)n$ in place of $2n$.
+Linnik's theorem~\cite{Linnik} ensures that the least such prime
+is polynomial in $n$ for fixed $k$. Deterministically try candidates
+with trial division. This uses the theorem only for a time bound.
+Choose $K$ so that $p^K$ exceeds twice an explicit bound on the
+absolute answer and work in $R=\Z/p^K\Z$.
+For example, with at most $n$ arcs, weights of magnitude at most
+$M\ge1$ and local factors of magnitude at most $B\ge1$ at $v$ positions,
+$n^n M^n B^v$ bounds a functional sum. For sums and products first
+bound the resulting entries by the triangle inequality. Polynomial-bit
+bounds of this sort suffice. Arithmetic to that precision costs
+polynomial time per ring operation. Lemma~\ref{lem:bits} handles the
+ring even when $K$ is large.
+
+\begin{lemma}[Choice of subgroup]\label{lem:lev}
+In time $2^{O((\log n)^2)}$ and polynomial space one can find a
+subgroup $H$ of order $h$ such that either
+\[
+                n^{3/8}< h\le n^{3/4}
+     \quad\text{or}\quad h>n^{3/4}\text{ is prime}.
+\]
+\end{lemma}
+\begin{proof}
+By Lev's large subgroup theorem~\cite{Lev,Umans} a finite group of
+composite order $m$ has a proper subgroup of order at least $\sqrt m$.
+Starting at $G$, as long as the current order exceeds $n^{3/4}$ and
+is composite, descend to such a subgroup. A first descent through
+the threshold ends above $n^{3/8}$. Otherwise the process stops at a
+prime. Any subgroup has a generating list of at most $\lfloor\log n\rfloor$
+elements, since adding an element outside the generated subgroup at least
+doubles its size. Enumerate such lists, take closure from the table
+and retain a suitable choice at each step. There are at most
+$\log n$ descents.
+\end{proof}
+
+Choose representatives $r_1,\ldots,r_t$ for the left cosets $r_iH$,
+$t=n/h$. In this order the $(i,j)$ block is
+\begin{equation}\label{eq:coset}
+ A_{r_i u,r_j v}=a_{r_i u v^{-1}r_j^{-1}}
+      =\sum_{w\in H} a_{r_i w r_j^{-1}}\, (L_w)_{u,v},
+       \qquad L_w e_v=e_{wv}.
+\end{equation}
+The coefficients vary across blocks but the left regular permutations
+$L_w$ are the same. No normality condition occurs in this identity.
+
+\subsection{An intermediate subgroup}
+Assume first $n^{3/8}< h\le n^{3/4}$. We give the details of constructing
+one basis over $R$ that works for all the blocks in \eqref{eq:coset}.
+
+\begin{lemma}[Small simultaneous blocks]\label{lem:lift}
+Over $R$ the left regular matrices of $H$ have a common basis
+in which they are block diagonal with blocks of size at most $\sqrt h$.
+The basis and inverse can be found deterministically in
+$p^h\poly(n,K)$ time and polynomial space.
+\end{lemma}
+\begin{proof}
+First work over $\F_p$. Since $p>n$ and $h\mid p-1$, the field
+contains all $h$th roots of unity. The regular module is a direct
+sum of simple modules of dimensions at most $\sqrt h$ by split
+semisimplicity~\cite{Asch,ET}.
+
+Here is a justification of the dimension assertion in this particular
+setting. Over an algebraic closure Maschke's theorem and the matrix
+algebra decomposition give simple dimensions $d_\rho$ with
+$\sum_\rho d_\rho^2=h$. The primitive central idempotent for $\rho$ is
+\[
+          \frac{d_\rho}{h}\sum_{g\in H}
+                    \operatorname{tr}(\rho(g^{-1}))g .
+\]
+This formula follows by averaging matrix entries (Schur orthogonality).
+All eigenvalues of $\rho(g)$ are $h$th roots of unity, so all these
+idempotents are defined over $\F_p$. Each summand over $\F_p$ therefore
+becomes a single full matrix algebra over the closure. Its center is
+$\F_p$ by scalar extension, and it is simple since a proper nonzero ideal
+would extend to such an ideal. By Artin--Wedderburn and the finite
+division ring theorem it is a full matrix algebra over $\F_p$ itself.
+Thus the simple dimensions are the same over the ground field.
+
+To construct a decomposition, in the current invariant space enumerate
+nonzero vectors and minimize the dimension of the span of their $H$-orbits.
+This gives a simple invariant subspace $V$. A proper nonzero submodule
+would supply a smaller orbit span. Take any projection onto $V$ in
+the current space. Average its conjugates by $H$ to obtain an
+equivariant projection, still with image $V$ and identity on $V$.
+Its kernel is an invariant complement. Repeat on the complement.
+There are at most $h$ steps, each enumerating at most $p^h$ vectors.
+Store a basis for each summand and the corresponding projections
+$E_i$ along the other summands.
+
+\lab{Lifting without choosing characters.}
+Lift the entries of $E_i$ arbitrarily to $R$ and average by
+$h^{-1}\sum_w L_w(\cdot)L_w^{-1}$.
+The result $X$ commutes with every $L_w$ and reduces to $E_i$.
+Replace $X$ repeatedly by $f(X)=3X^2-2X^3$.
+The identity
+\[
+              f(x)^2-f(x)=(x^2-x)^2(4x^2-4x-3)
+\]
+shows that the precision of idempotence doubles each time. After
+$\ceil{\log K}$ iterations we have a commuting idempotent $\widehat E_i$
+reducing to $E_i$. No compatibility of different lifts was assumed.
+
+For each summand lift its residue-field basis vectors arbitrarily
+and apply $\widehat E_i$ to them. The combined columns form an
+invertible matrix $C$ over $R$, since the reduction is a basis and
+the determinant is a unit. The columns for $i$ span the whole image
+of $\widehat E_i$. Indeed reduce any vector in that image modulo $p$,
+subtract a combination of these columns with the same reduction, and
+write the difference as $p y$. Since it is fixed by $\widehat E_i$,
+it equals $p\widehat E_i y$. Repeat $K$ times. This proves the claim
+even if the separately lifted projectors are not pairwise orthogonal.
+Each image is invariant, so $C$ is the required simultaneous basis.
+Inversion uses unit pivots or the adjugate.
+\end{proof}
+
+Apply $C$ in parallel on the $t$ cosets. Between this basis change
+and its inverse the matrix is a direct sum over the chosen summands.
+For a summand of dimension $d_i$, its full block has size
+\[
+                      t d_i\le n/\sqrt h<n^{13/16}.
+\]
+The outside transformations have block size $h\le n^{3/4}$.
+Thus three layers of width $n$ suffice, with every block inside
+Definition~\ref{def:block}. The basis-search exponent is
+$O(n^{3/4}\log n)$, negligible compared with $n/\sqrt{\log n}$.
+The prime is independent of the bit lengths of the weights.
+This separation prevents the basis search from putting the input
+length to an exponent growing with $n$.
+
+\subsection{The large cyclic case and a short Fourier construction}
+If $h>n^{3/4}$ is prime, $H$ is cyclic. For later use we give the
+Fourier construction for \emph{any} $h\mid n$.
+Find an element of order $2h$ in $\F_p^\times$ by testing powers,
+and lift it to $\eta\in R$ with $\eta^{2h}=1$. Given a lift modulo
+$p^j$, adding $c p^j$ for the unique $c\bmod p$ solving the next
+linear equation works because the derivative $2h\eta^{2h-1}$ is a
+unit. Set $\omega=\eta^2$. Differences $\omega^i-\omega^j$ are units
+for distinct residues modulo $h$.
+The transform $(\omega^{ij})_{0\le i,j<h}$ has inverse
+$h^{-1}(\omega^{-ij})$, by summing geometric series.
+\begin{equation}\label{eq:chirp}
+                 \omega^{ij}=\eta^{i^2}\eta^{-(i-j)^2}\eta^{j^2}.
+\end{equation}
+The middle matrix is Toeplitz. Lemma~\ref{lem:toe} works directly
+over $R$ since the interpolation points are distinct modulo $p$
+($2\ceil{\sqrt h}-1\le 2n$). Equation~\eqref{eq:chirp} is the
+chirp transform~\cite{Blu}. Hence parallel transforms and their
+inverses on all cosets use width $O(n)$ and blocks of order
+$O(\sqrt h)$.
+
+All $L_w$ become diagonal. Sorting by frequency puts the middle map
+into $h$ blocks of order $t=n/h<n^{1/4}$. Once again this is a
+bounded number of layers of width $O(n)$. This completes the construction
+in the second case. Together with Section~\ref{sec:maps} and
+Lemma~\ref{lem:toe}, it proves Theorem~\ref{th:main}.
+For a bounded list of different group orders one may choose $p$
+congruent to one modulo twice their product, still polynomial in the
+order bound. Denominators for any two-digit interpolation at other
+sizes are units if $p>2n$, which can be ensured by including $n$ in
+that product.
+
+\lab{Why the numerical argument stops here.}
+If every $a_g$ is a different indeterminate, the transformed blocks in
+\eqref{eq:coset} can refer to many of the same variables.
+A small numerical block need not be a local coefficient computation
+in these variables. The next section gives an additional factorization
+for abelian groups. We do not infer arbitrary nonabelian label counts
+from the preceding basis change.
+
+\clearpage
+\section{Prescribed differences and group transversals}\label{sec:abel}
+\subsection{The abelian transform}
+For $G$ abelian, use additive notation and the ring $R$ above.
+Let $T$ have entries $T_{\chi,g}=\chi(g)$, with rows indexed by the
+characters from a cyclic decomposition using the lifted roots of unity.
+Then $T^{-1}_{g,\chi}=n^{-1}\chi(-g)$. With
+$A_{g,h}=z_{g-h}$, direct substitution gives
+\begin{equation}\label{eq:fourier}
+                       A=T^{-1}\diag(Tz)T.
+\end{equation}
+Indeed $(TA)_{\chi,h}=\chi(h)\sum_u\chi(u)z_u$.
+Orthogonality is a product of the geometric series of
+Section~\ref{sec:group}. This is a polynomial identity in the formal
+variables over $R$.
+
+The cyclic decomposition can be found by enumerating tuples of at
+most $\log n$ elements. Test that the product of their orders is $n$
+and all coordinate sums are distinct. The structure theorem for finite
+abelian groups guarantees success. The search costs
+$2^{O((\log n)^2)}$ time and polynomial space.
+
+To bound the number of layers, combine cyclic factors of order at most
+$\sqrt n$ greedily into packets. Close a packet as soon as its order
+reaches $n^{1/4}$. Its order is at most $n^{3/4}$, and at most four
+closed packets and one remainder occur. Apply the full transform of
+each packet in parallel over the other coordinates. There is at most
+one cyclic factor above $\sqrt n$, handled by \eqref{eq:chirp}.
+This gives constant depth and width $O(n)$, as required for both $T$
+and its inverse. Applying Theorem~\ref{th:marked} proves the group
+part of Theorem~\ref{th:symbol}.
+
+\lab{Two readings of the same variables.}
+In an addition table the entries are $z_{g+h}$, obtained by permuting
+columns. The coefficient of $\prod_{u\in G}z_u$ in its permanent
+counts transversals, since rows, columns and symbols are then each
+used exactly once. Alternatively use $z_{h-g}$ on an arc $g\to h$.
+A path starting at zero that uses each nonzero difference once is
+specified by the order of its successive differences. It visits all
+vertices exactly when the partial sums, including zero, are distinct.
+Sum the prescribed-endpoint counts over the last vertex. This proves
+the sequencing assertion of Corollary~\ref{co:examples}. The convention
+agrees with prepending the identity in~\cite{Keedwell}.
+For the one-element group count the empty ordering once.
+
+\lab{Restrictions.} The tests also allow repeated differences with
+prescribed multiplicities, omission of vertices and separate restrictions
+on the first and last vertices. For example, on $G\setminus\{0\}$ a
+single cycle using every nonzero difference once is a directed
+rotational terrace, counted here up to rotation. The identity vertex
+can be deleted by numerical restriction before applying the transfer.
+
+\newpage
+\subsection{A nonabelian extension for symbolic weights}
+\begin{theorem}\label{th:normal}
+Let $G$ have an abelian normal subgroup $H$ of index $t$.
+If every orbit $\mathcal O$ on the characters of $H$ under conjugation
+satisfies $t|\mathcal O|=O(n^{5/6})$, the group conclusions of
+Theorem~\ref{th:symbol} hold. In particular $t=O(n^{5/12})$ suffices.
+The same tuple enumeration can minimize $t\max_{\mathcal O}|\mathcal O|$
+over abelian normal subgroups by testing normality, commutativity
+and orbit sizes.
+\end{theorem}
+\begin{proof}
+Use multiplicative notation and take the transform just on $H$
+in each coset of \eqref{eq:coset}. Its construction above has width
+$O(n)$ after parallel replication. Define
+$Z_{k,\psi}=\sum_{u\in H}\psi(u)z_{r_k u}$.
+For $r_i r_j^{-1}=r_k b$ with $b\in H$ put
+$\alpha_j(w)=r_jwr_j^{-1}$. Then the entry in frequency $\chi$ is
+\[
+ \sum_{w\in H}\chi(w)z_{r_i w r_j^{-1}}
+   =\psi(b)^{-1} Z_{k,\psi},
+ \qquad \psi=\chi\circ\alpha_j^{-1}.
+\]
+There are no interactions between distinct frequencies in the
+transformed numerical matrix. Group frequencies by orbit in order
+to keep every use of each formal $Z_{k,\psi}$ at one site.
+A block for $\mathcal O$ has $t|\mathcal O|$ rows, as many columns,
+and that many available variables, disjoint from all other blocks.
+Conjugation by $H$ is trivial on $H$, so $|\mathcal O|\le t$.
+
+Replace the diagonal step of Figure 2 by these blocks. For a local
+matrix $M(Z)$ with fixed ordinary data $a,b'$ and signed data $I,J'$
+at its ends, the site now returns
+\[
+            [Z^c]\ P_{M(Z)}(a,b')\, Q_{M(Z)}(I,J').
+\]
+For compatible data the product is homogeneous of degree $|a|+|I|$
+in $Z$. If $|c|$ is different return zero. Otherwise apply the
+same finite differences as in \eqref{eq:local} in the $Z$ variables
+to the product, evaluating the two factors by Lemma~\ref{lem:local}.
+All divisions can be done on integer lifts of the coefficients.
+The nested grids have a combined number of coordinates $O(n^{5/6})$.
+The total emitted degree is at most $n$.
+Finally propagate $c$ through the cosetwise transforms $z\mapsto Z$
+as in Theorem~\ref{th:marked}. This proves the claim.
+\end{proof}
+This result applies, for example, to dihedral groups by taking the
+rotation subgroup. A group table $z_{gh}$ is obtained by column
+inversion. To count sequences using $g^{-1}h$ on an arc, invert both
+indices. In these applications no change in order of noncommuting
+factors is needed.
+
+\lab{Room in the exponent.}
+Every fixed $\beta$ with $5/6<\beta<9/10$ can replace $5/6$ in
+the block-size condition and in Theorem~\ref{th:normal}. Indeed the
+greedy grouping then gives at most $O(1+W/n^\beta)$ sites per layer,
+so the profile bound is unchanged. The maximum degree and the logarithm
+of the enumeration cost at a site are $O(n^\beta\log n)=o(n^{9/10})$.
+Thus any fixed index exponent below $9/20$ works, with constants
+depending on its distance from $9/20$.
+
+\clearpage
+\section{Distinct cells and fixed-multiplicity plexes}\label{sec:plex}
+A $k$-plex in a Latin square is a \emph{set} of cells using each row,
+column and symbol exactly $k$ times. A repeated use of a single cell
+is forbidden. Davis, Jedwab, Wanless and Wiebe~\cite{DJWW} use
+$2$-plexes of quotient tables in a method for counting transversals.
+Here the fixed-$k$ result uses a short logarithmic expansion to remove
+all repetitions.
+
+\begin{theorem}\label{th:plex}
+For every fixed positive integer $k$, one can count $k$-plexes in the
+multiplication table of any group covered by Theorem~\ref{th:normal},
+including every abelian group, in deterministic time
+$2^{O_k(n/\sqrt{\log n})}L^{O_k(1)}$ and polynomial space.
+The same bound applies to prescribed separate row, column and
+symbol totals at most $k$.
+\end{theorem}
+\begin{proof}
+Choose $p$ as before with $p>kn$. Use $p^K>2^{n^2+1}$ so that even
+the count of arbitrary cell sets is uniquely recovered. Let
+\[
+      H(x,y,z)=\sum_{g,h\in G} x_g y_h z_{gh},\qquad
+      \mathcal P=\prod_{g,h\in G}(1+x_g y_h z_{gh}).
+\]
+We want a coefficient of $\mathcal P$ with all exponents at most $k$.
+If the three totals disagree, the answer is zero. Work modulo
+all individual $(k+1)$st powers of the variables.
+By the formal logarithm and exponential,
+\begin{equation}\label{eq:log}
+       \mathcal P=
+       \prod_{\ell=1}^{k}
+       \exp\left(\frac{(-1)^{\ell-1}}{\ell}
+                   H(x^\ell,y^\ell,z^\ell)\right),
+\end{equation}
+with vector powers coordinatewise. To justify \eqref{eq:log} one
+can first work over $\Q$, discard terms of individual degree above
+$k$ and total $x$-degree above $kn$, then reduce the surviving
+coefficients. Logarithm terms with $\ell>k$ vanish, and factorials
+through $kn$ are units. For $k=2$ the factor with $\ell=2$ subtracts
+the $1/2$ coefficient of a twice-used cell from the first exponential.
+
+The preceding factorizations give a representation
+\begin{equation}\label{eq:tri}
+         H=\sum_b H_b\big((Mx)_b,(Ny)_b,(Bz)_b\big)
+\end{equation}
+by trilinear forms on disjoint groups of transformed coordinates.
+For \eqref{eq:trilinear} these are the products of one scalar from
+each of $F^{\mathsf T}x,Jy,Bz$. For Theorem~\ref{th:normal} use
+the orbit blocks and evaluate the trilinear form by multiplying
+the local matrix of linear forms on the two sides. Absorb column
+inversion into $N$. Each group has $O(n^{5/6})$ positions and all
+three linear maps have the required factorizations.
+
+Combine small groups into sites by adding their forms on disjoint
+coordinates. For each $\ell$ and site $b$ use the expansion of its
+exponential. Let $a,b',c$ be the three outgoing ordinary exponent
+vectors, with equal total $r$ (otherwise return zero). The entry is
+\[
+       \frac{((-1)^{\ell-1}/\ell)^r}{r!}
+          [u^a v^{b'} w^c]\,H_b(u,v,w)^r .
+\]
+The trilinear degree implies that only this one power can contribute.
+The coefficient is computed by \eqref{eq:local} in the combined
+variables, with homogeneous degree $3r$. Use exact integer lifts for
+the finite differences before applying the displayed unit factors.
+The time and space budgets of Lemma~\ref{lem:local} still hold.
+
+\newpage
+Send the three vectors through ordinary transfers for $M,N,B$.
+At coordinate $i$ the arriving exponents $d_i^{(\ell)}$ give the
+original power $\sum_{\ell=1}^k\ell d_i^{(\ell)}$.
+Test the required power at each position, separately on all three
+sides. Each interface has total at most $kn$ and there are only
+$O_k(1)$ interfaces. By Lemma~\ref{lem:profile} and
+Proposition~\ref{prop:sim} this computes the desired coefficient
+within the bound. Its integer representative is the required count.
+\end{proof}
+
+\lab{A check on the interpretation.}
+In the order-three cyclic table there are three transversals.
+The complement of each is a $2$-plex and every $2$-plex arises
+that way. Expanding just the first exponential would also admit
+twice each of the three cells of a transversal. Equation~\eqref{eq:log}
+removes those repeated-cell terms and their factorial weights.
+
+\lab{A further consequence for additive triples.}
+For three lists of residues in an abelian group of order $n$, each
+of length $m=O(n)$, count partitions of the labeled items into triples,
+one from each list, with $a+b=c$. Repetitions inside lists are allowed.
+Let $r_a,s_b,t_c$ be their frequencies. Then the answer is
+\[
+   \frac{\prod_a r_a!\prod_b s_b!\prod_c t_c!}{m!}
+        [x^r y^s z^t]\,H(x,y,z)^m .
+\]
+Indeed the expansion orders the triples of values, the factorials assign
+the distinct items to their positions, and every partition has $m!$
+orders. Use only the $\ell=1$ exponential above and multiply by the
+frequency factorials. Choose $p>m$ with the required roots and enough
+precision for $(m!)^2$. This costs $\calT(n)$ with the constant depending
+on the linear cap. For integer labels in $[0,B]$, use a cyclic group
+of order $2B+1$ to avoid wraparound. Padding that order to at least
+$m$ if needed gives parameter $O(B+m)$. This does not cover an
+arbitrarily large numerical range in time subexponential in $m$.
+
+\clearpage
+\section{Cost distributions and rank statistics}\label{sec:costs}
+\subsection{Recovering all tour costs with multiplicity}
+The supplied tour-spectra paper~\cite{notes} gives witnesses at
+distinct costs on general digraphs. Its sparse subgraphs can omit
+tours of a given cost. The numerical theorem here lets us keep
+multiplicities on structured dense graphs with no limit on the bit
+size of a cost beyond charging it to the input.
+
+\begin{theorem}[Output-sensitive tour counts]\label{th:costs}
+Suppose the cost of an arc $i\to j$ depends on $i-j$ in a Toeplitz
+instance, or on $ij^{-1}$ in an arbitrary finite group. A cost can
+be any signed binary integer or a prohibition. Allow $O(n)$ individual
+exceptions. If $D$ distinct tour costs occur, we can list every total,
+its exact multiplicity and a representative directed Hamiltonian cycle
+in deterministic bit time
+\[
+                  \cost (L+D+1)^{O(1)}
+\]
+and space polynomial in $L$, excluding the sequential output.
+No bound on $D$ is needed as input. For a given cap $d\ge0$ we can
+instead list the results if $D\le d$ and report overflow otherwise
+in the same bound with $d$ replacing $D$.
+\end{theorem}
+
+\begin{proof}
+For $m=1,2,\ldots$ and $0\le r<m$ compute three integers, with $C$
+running over tours of total cost $w(C)$ in residue $r$ modulo $m$,
+\[
+          A_r=\sum_C 1,\qquad B_r=\sum_C w(C),\qquad
+          E_r=\sum_C w(C)^2.
+\]
+The following identity holds in the integers, even for negative costs,
+\begin{equation}\label{eq:var}
+         A_r E_r-B_r^2=\sum_{\{C,C'\}}(w(C)-w(C'))^2 ,
+\end{equation}
+where the sum is over unordered pairs of distinct tours in the class.
+It follows by expansion. Thus zero certifies that a nonempty class has
+just one distinct cost. If every class passes, make a second pass and
+emit $(B_r/A_r,A_r)$ for each nonempty class. This includes the case
+of zero tours, with no output. We describe the witnesses below.
+
+\lab{How soon does a modulus pass?}
+Let $B\ge1$ bound the absolute value of any total, for example $n$
+times the largest absolute arc cost, increased to one if necessary.
+A failing $m$ divides the product of all positive pairwise differences
+among the $D$ distinct totals. This product is at most
+$(2B)^{\binom D2}$. If all $m\le J$ fail then their least common multiple
+divides that product. The binomial argument of Lemma~\ref{lem:bits}
+gives $\operatorname{lcm}(1,\ldots,J)\ge2^{J/2-1}$ for even $J\ge6$.
+Consequently the first success occurs by
+$O(1+D^2\log(2B))$. For the capped version, report overflow immediately
+upon seeing more than $d$ nonempty classes. If $D>d$, apply the very same product argument
+to any $d+1$ distinct totals. Some modulus by
+$O(1+(d+1)^2\log(2B))$ already separates them.
+
+\newpage
+\lab{Computing one class in small space.}
+Set $b=2n+1$ and $N=bm$. For each allowed arc of cost $c$ use the weight
+\[
+                X^{b(c\bmod m)}(2+2c X+c^2 X^2),
+\]
+taking $c\bmod m$ in $[0,m-1]$, and give a forbidden arc weight zero.
+Work modulo $X^N-1$. After multiplying the quadratic factors for a
+tour of cost $w$, its first three coefficients are
+$2^n,2^nw,2^{n-1}w^2$. The cross terms in the square come from two
+linear selections. The quadratic factors have combined degree at most
+$2n<b$. Thus the coefficients of the tour sum at positions $br,br+1,br+2$
+are exactly
+\begin{equation}\label{eq:three}
+                    2^n A_r,\qquad 2^n B_r,\qquad 2^{n-1} E_r .
+\end{equation}
+
+Choose a prime $p\equiv1\bmod N$ by trial division and take
+$p^K>2^{n+1} n! B^2$. As in Section~\ref{sec:group}, a suitable prime
+is polynomial in $N$ and we can lift a primitive $N$th root $\omega$
+from the residue field. If $Z(X)$ denotes the tour sum, a desired
+coefficient at position $j$ is
+\[
+        N^{-1}\sum_{a=0}^{N-1} \omega^{-aj} Z(\omega^a)
+                       \pmod {p^K}.
+\]
+The geometric sum proof works because all nontrivial root differences
+from one are units. Take signed representatives of the three answers
+and divide as in \eqref{eq:three}. The modulus ensures uniqueness.
+
+For each evaluation, supply ordinary integer representatives of the
+arc weights to Theorem~\ref{th:main} and reduce its exact output.
+Evaluating a function of the cost preserves the Toeplitz or group
+pattern and the exceptions. The prime used here is external to that
+theorem. In particular, it does not enlarge the field in the basis
+search in Lemma~\ref{lem:lift}. Since $D\le n!$, the successful $m$,
+the trial prime and the ring elements have polynomially many bits in
+$L$. Stream the evaluations one class at a time. The number of calls
+and all additional bit work outside the calls are polynomial in
+$L+D+1$.
+
+\lab{Recovering a tour.}
+The successful modulus stays collision-free on every subfamily.
+Force one successor at a time, retaining a trial if its class count
+is positive. To force several rows at once use the row mask and
+individual entries from Section~\ref{sec:closure}. This requires
+$O(n^2)$ class queries per witness and only one prefix in memory.
+\end{proof}
+
+\lab{Example.}
+On $\Z/4\Z$ give steps $+1,+2,+3$ the costs $1,2,-2$.
+There are six directed tours up to rotation. At $m=2$ the even class
+has $(A_0,B_0,E_0)=(2,-4,80)$, so the test gives $144$.
+The costs $4$ and $-8$ collide again at $m=3,4$. At $m=5$ the
+occupied residues $2,3,4$ yield respectively $(-8,1),(3,4),(4,1)$.
+The test separates distinct costs while retaining all four tours at
+cost three.
+
+\clearpage
+\subsection{An application to exact permutation tests}\label{sec:ranks}
+The connection to permanents also gives an algorithm for a classical
+statistical problem. Van de Wiel and Di Bucchianico~\cite{rank}
+use symmetries of a monomial permanent to compute the permutation
+distribution of Spearman's rank correlation, including ties.
+Here the essential property is that squared differences depend on a
+single diagonal of a matrix of linear order.
+
+\begin{corollary}[Rank statistics]\label{co:rank}
+For two nonconstant samples of size $n$ given by their ranks, the
+full exact null distribution of Spearman's $\rho$ under uniform
+permutation, with midranks for ties, takes time $\calT(n)$ and
+polynomial space. We may simultaneously tabulate the sum and
+maximum of absolute rank differences. The same bounds hold for the
+unnormalized counts with $O(n)$ forbidden pairs of observations.
+\end{corollary}
+\begin{proof}
+Let $u_i,v_j$ be twice the midranks, integers in $[2,2n]$. Permute
+the labeled observations of the second sample. For $\pi$ put
+\[
+   S=\sum_i(u_i-v_{\pi(i)})^2,\quad F=\sum_i |u_i-v_{\pi(i)}|,
+   \quad M=\max_i |u_i-v_{\pi(i)}|.
+\]
+Both means are $\mu=n+1$. With $U=\sum_i(u_i-\mu)^2$ and
+$V=\sum_i(v_i-\mu)^2$, expansion gives
+$\rho=(U+V-S)/(2\sqrt{UV})$. Thus a histogram indexed by $S$
+and the two fixed integers $U,V$ represent the distribution exactly.
+
+For a cap $b$, take the Toeplitz matrix indexed by $2,\ldots,2n$
+with diagonal entries specified by
+\[
+    a_d=\one_{\{|d|\le b\}} X^{d^2}Y^{|d|}.
+\]
+Select row $u_i$ and column $v_j$ for each observation, including
+repeats. Both selection matrices are sparse with $n$ ones and admit
+the copy or sum construction of Section~\ref{sec:closure}.
+Zero any forbidden pairs by individual corrections.
+The permanent now has coefficient $[X^sY^f]$ equal to the number
+with $S=s,F=f,M\le b$. Its separate degrees are bounded by
+$4n^3$ and $2n^2$. Evaluate on integer grids from zero through
+these bounds and interpolate in each variable. Entries, permanents
+and interpolation coefficients have polynomial bit length by
+the degree bounds and the Vandermonde inverse formula.
+Difference successive caps for $M$. Unrestricted counts sum to $n!$,
+so division by $n!$ gives probabilities. All loops and storage outside
+the numerical evaluations have polynomial cost.
+\end{proof}
+
+\lab{Example with ties.}
+Suppose $u=(3,3,6,8)$ and $v=(2,5,5,8)$. Then $U=V=18$ and the
+polynomial for $S$ alone is
+\[
+            4X^6+4X^{18}+2X^{24}+4X^{36}+2X^{48}+4X^{54}+4X^{66}.
+\]
+The coefficients sum to $24$. Interchanging the two observations
+of midrank $5/2$ leaves their values unchanged but counts as a
+different permutation. The repeated columns implement exactly this
+convention.
+
+\clearpage
+\section{Finite checks and enumerations}\label{sec:checks}
+The accompanying programs exercise the reductions by direct finite
+sums. They do not implement either external fast contraction algorithm.
+Consequently the numerical checks address identities, coefficients,
+encoding and orientation. They are not empirical evidence of the
+asymptotic running time.
+
+\subsection{A refined table for graceful trees}
+Adamaszek~\cite{Adam} studies enumeration of graceful permutations.
+S.~Li~\cite{SL} obtains estimates for the logarithm of the number of
+gracefully labeled trees and studies a related count allowing cycles.
+Our application concerns the exact integer and its refinements.
+We use vertices $0,\ldots,n-1$ so the order of the tree is one greater
+than its number of edges.
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+$n$ & Trees & Ordered paths & 3 leaves & 4 leaves & 5 leaves\\
+\midrule
+  5&12&8&6&2&0\\
+  6&40&24&14&12&2\\
+  7&164&32&68&56&22\\
+  8&752&40&236&324&134\\
+  9&4,020&120&670&1,628&1,260\\
+ 10&23,576&296&1,966&7,676&9,102\\
+ 11&155,632&648&6,344&33,808&60,462\\
+ 12&1,112,032&1,328&21,812&148,138&368,860\\
+ 13&8,733,628&3,200&71,832&654,628&2,180,804\\
+ 14&73,547,332&9,912&237,484&2,898,638&12,729,378\\
+ 15&670,789,524&25,592&824,308&12,880,748&72,824,120\\
+\bottomrule
+\end{tabular}
+\end{center}
+\figcap{\textbf{Table 1.} Independent exact enumeration. The two-leaf count is half the ordered path count for $n\ge2$. The last three columns count trees, without orientations.}
+
+The full joint table is in \texttt{trees.csv}. For instance, at $n=15$
+there are $221{,}161{,}900$ trees with seven leaves.
+Of these, $133{,}076{,}890$ have maximum degree four.
+The program \texttt{trees.cpp} processes lengths from $n-1$ down to
+one. For length $d$ it tries each pair $(i,i+d)$, skipping endpoints
+already connected by the preceding choices. At the bottom an acyclic
+set of $n-1$ edges is a tree. Every valid tree occurs exactly once
+because the lengths order its edges uniquely. A disjoint-set forest
+with rollback implements the test. The totals through 15 agree with
+A033472 and A006967~\cite{OEIS}.
+
+There is an independent check of the entire leaf distribution through
+$n=8$. For $n\ge3$, choose a proper subset $B$ of vertices and root
+outside $B$. Forbid arcs entering $B$. Those vertices must now be
+leaves. For a subset $S$ of lengths form the directed out-Laplacian
+of the remaining allowed arcs with lengths in $S$. By
+\eqref{eq:maps} its root-deleted determinant counts the trees, using
+the expansion of $\det(\diag(d)-A)$ by principal minors.
+Apply inclusion--exclusion on $S$ to require every length. Summing
+over $|B|=j$ yields $\sum_\ell\binom\ell j N_\ell$ for leaf counts
+$N_\ell$. The unmarked root may itself be a leaf. All $n$ vertices
+cannot be leaves for $n\ge3$, so these moments determine the distribution.
+
+\newpage
+\subsection{Checks of the main reduction}
+\begin{itemize}
+\item \texttt{transfer.py} implements ordinary powers, ordered minors,
+profile signs, the marked transfer, and the two-digit and cyclic
+factorizations. It retains a slow expansion assigning a destination to
+each individual occurrence for comparison.
+\item \texttt{verify.py} compares 800 local power coefficients and
+2,016 direct-sum minor identities. In 8,192 interface trials it
+compares the product of local and cell signs with the sign from the
+full selected lists. The test includes nonsorted orders within blocks.
+\item A $3$ by $5$ layer feeding a $5$ by $3$ layer exercises all eight
+boundary subsets. The checker traverses 231 profiles and 438 binary
+assignments, of which 18 are invalid ranks. For each subset the
+combined result is checked against the corresponding coefficient
+times the principal minor of the matrix product.
+\item The two-digit construction is checked on all 120 diagonal basis
+vectors across orders 2 through 11. For orders 2 through 4 the
+symbolic calculation includes every ordered pair of distinct path
+endpoints. There are 36 cyclic comparisons of the marked formula
+with direct function enumeration, including zero counts.
+\item \texttt{group\_check.py} uses $S_3$ inside $S_3\times C_2$.
+The residue-field summands have dimensions $1,1,2,2$. In this example
+all four initial averages require correction modulo $7^5$. After lifting,
+the program checks the inverse basis, all six regular permutations
+and all four coset blocks. Only the subgroup needs to split here.
+\item \texttt{labels.py} checks 1,240 entries from basis tests on
+$S_3$, the quaternion group and the dihedral group of order eight.
+The quaternion case uses nontrivial coset multiplication factors.
+The program also expands the truncated exponentials for cyclic tables
+of orders 2, 3 and 4 with respective caps 2, 2 and 1, comparing all
+retained margins with direct enumeration of cell subsets modulo the
+test prime.
+\item \texttt{spectra.py} checks all three recovered moments in each
+class, up to and including the first separating modulus, on six
+instances. It uses prime-power roots and calculates each evaluated
+tour sum by \eqref{eq:boundary}. The independent comparison enumerates
+permutations with first vertex zero. Cases include the four-vertex
+example, a graph with no tour, costs of magnitude up to $2^{92}$ and
+a matrix with two exceptional entries. The same file checks the
+rank distributions with and without ties by evaluating the selected
+Toeplitz permanent at an integer base larger than $n!$ and decoding
+all coefficients, then comparing with direct permutations.
+\end{itemize}
+The code uses small examples so each comparison can run without a tensor
+library. The transcript \texttt{checks.txt} and the build instructions
+are included in the archive.
+
+\newpage
+\section{Limits and questions}\label{sec:limits}
+It is tempting to expect the same method to represent every dense
+matrix. Even allowing arbitrary coefficients in the local layers,
+a simple parameter count excludes this for the factorization used here.
+
+\begin{proposition}[A limitation of the representation]\label{prop:limit}
+Over a fixed finite field of order $q$, fix the depth and the constant
+in the block-size bound. For $W\le O(n^{1.01})$, the fraction of
+$n$ by $n$ matrices admitting a factorization of
+Definition~\ref{def:block} is at most $q^{-n^2+o(n^2)}$.
+\end{proposition}
+\begin{proof}
+Each layer has at most $O(Wn^{5/6})$ scalar parameters, since every
+row has at most $O(n^{5/6})$ entries within its block. A pair of
+permutations, dimensions and cuts into blocks costs
+$O(W\log(W+2))$ bits. Empty blocks on both sides may be discarded.
+Thus the total number of descriptions is at most
+$q^{O(Wn^{5/6})}2^{O(W\log(W+2))}=q^{o(n^2)}$.
+Divide by the number $q^{n^2}$ of matrices.
+\end{proof}
+This counting argument concerns a fixed field and a particular
+representation. It gives no general lower bound for permanent
+algorithms. Even for the present reduction it does not rule out
+instance-dependent lifts to larger rings, linear combinations of many
+networks or the use of identities outside matrix factorization.
+
+\lab{Which structured matrices come next?}
+The Toeplitz construction used a grid with two independent digit
+directions. A general Vandermonde matrix on unrelated points does
+not have the same grid. A bounded number of layers of nearly linear
+width for such evaluations would give a concrete new application.
+More generally, width $n\,2^{o(\sqrt{\log n})}$ suffices here.
+
+\lab{Can the nonabelian restriction on labels be removed?}
+The numerical argument keeps only one group-algebra element fixed.
+The symbolic problem couples all its coefficients. In the normal
+subgroup proof the bottleneck is a whole conjugation orbit. Can one
+factor such a block further while transmitting only a linear number
+of coordinates? This would bring additional group tables into the
+transversal and sequencing results.
+
+\lab{Can the fixed-$k$ restriction be weakened?}
+The direct logarithmic expansion uses one set of transfers for each
+power through $k$. An algorithm that shares the lower-degree transfers
+might yield better bounds for growing cell multiplicities. For general
+graphs, a separate issue is how to preserve all tour multiplicities
+without the structured input or a separate sparse representation.
+
+\clearpage
+\appendix
+\section{Alternative route through integer cliques}\label{sec:alt}
+This appendix replaces only Input~\ref{in:b}. It proves the same time
+bound and makes no polynomial-space claim. We give the conversion
+to specify how the cost of retrieving an entry affects the result.
+
+\begin{hypothesis}[Integer clique evaluation]\label{in:clique}
+There is an increasing unbounded sequence of orders $q_i\ge3$ with
+$q_{i+1}\le q_i^{O(1)}$, computable from $i$ in time polynomial in
+$q_i$. At order $q=q_i$ assign a shared $\lambda$-bit string to each
+unordered pair of distinct sites. For one integer table per site
+on its incident strings, with absolute entries below $2^B$, sum
+the product over all strings in
+\[
+               2^{O(q^2\lambda/\sqrt{\log q})}
+                      (q(\lambda+B))^{O(q^2)}
+\]
+counted operations with query access. Allow a polynomial simulation
+overhead in the operation bound and the materialized table length.
+\end{hypothesis}
+See Claude's Theorems A(b), B and D(b)~\cite{Claude} and the explicit
+parameters in Hajiaghayi and Mittal~\cite[Hypothesis 5.1 and Fact 5.3]{HM}.
+The index for A(b) explains why a counted operation need not be a
+single Turing-machine step. The balance argument follows the method
+in the supplied manuscripts~\cite{notes}.
+
+\begin{proof}[Reduction]
+Use the digit expansion \eqref{eq:bits} first. The small tables now have
+entries zero or one even if $L$ is very large. The network has
+$N=O(s)$ edges and maximum degree $\Delta\le\ceil{s^{9/10}}$ for large
+$s$. Take the largest allowed $q\le s^{1/60}$. Then
+$\log q=\Theta(\log s)$, and even finding the next order is polynomial
+in $s$. Bounded exceptional sizes can be enumerated.
+
+Independently assign all vertices to uniform sites. Orient every edge
+from left to right. For ordered sites $i,j$, including $i=j$, let
+$X_{ij}$ count assigned edges. Then
+\[
+        \mathbb E\sum_{i,j}(X_{ij}-N/q^2)^2\le 2N\Delta .
+\]
+In the covariance expansion, disjoint edges contribute zero.
+There are at most $2N\Delta$ ordered pairs sharing an endpoint,
+including an edge paired with itself. For any such pair the sum
+of joint probabilities of coinciding in one cell is at most one.
+Fix vertices by conditional expectations. Enumerating the assignments
+of at most four remaining endpoints per pair computes the conditional
+potential in polynomial time. Thus each cell has size at most
+$N/q^2+\sqrt{2N\Delta}=O(s/q^2)$ since $q^4\Delta=o(s)$.
+
+Bundle both directions of an off-diagonal pair, pad with forced zeros
+to a common $\lambda=O(s/q^2)$ of at least one, and sum the diagonal
+bits locally. The resulting site table entries have $O(s+1)$ bits.
+For all sites together materialization costs
+$2^{O(s/q+s^{9/10})}\poly(L)$ by enumerating their incident and
+internal bits. The logarithm of the remaining operation bound is
+$O(s/\sqrt{\log s}+q^2\log s)=O(s/\sqrt{\log s})$.
+The allowed polynomial simulation overhead, profile enumeration,
+and digit expansion preserve the result.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{.8pt plus 1pt}
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis Is False}.
+Manuscript, 25 October 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Quantitative reduction and Boolean tensor contraction statement}.
+\bibitem{scope}
+OpenAI. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Scope of the Lean formalization for problem 378}, 2026.
+\bibitem{Claude}
+Claude (Anthropic). \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Manuscript} and
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{Lean paper index}, 2026.
+See the entry for \texttt{cliquesOfAllLevelsInCountedOperations}.
+\bibitem{catalog}
+V. Reshetnikov. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt web theorem catalog}, especially
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{A3, statements on counting and ETH}. Consulted 13 December 2026.
+\bibitem{HM}
+M. Hajiaghayi and D. Mittal.
+\emph{Weighted Steiner Tree in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.02338}{arXiv:2612.02338}, 2026.
+\bibitem{Li}
+B. Li. \emph{Counting Perfect Matchings and Hamiltonian Cycles Faster}.
+ICALP 2026, 138:1--138:16.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.138}{doi:10.4230/LIPIcs.ICALP.2026.138}.
+\bibitem{Tul}
+V. Tulsyan. \emph{Counting Hamiltonian cycles in sparse graphs in
+subexponential time, assuming the new \#SAT algorithms}.
+\href{https://hexagonmath.org/2610.00672v1}{Hexagon 2610.00672v1}, 2026.
+\bibitem{ALSX}
+Ajaykrishnan E S, D. Lokshtanov, S. Saurabh and J. Xue.
+\emph{After ETH: Directed Hamiltonicity in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.06420}{arXiv:2612.06420}, 2026.
+\bibitem{KKN}
+T. Koana, S. Kumabe and J. Nederlof.
+\emph{Subexponential-Time Algorithms for $k$-Set Cover and Hamiltonicity via Containers}.
+\href{https://arxiv.org/abs/2612.05927}{arXiv:2612.05927}, 2026.
+\bibitem{notes}
+Supplied research manuscripts, December 2026.
+\emph{Listing the distinct costs of Hamiltonian tours},
+\emph{Counting feedback vertex sets in subexponential parameterized time},
+\emph{Deterministic subexponential algorithms for long paths, cycles and detours},
+and \emph{Hitting Set at the SAT rate and the low end of the Max-SAT distribution}.
+The supplied complexity catalog and projected sampling manuscript provide
+additional context. No theorem of these drafts is required as a black box.
+\bibitem{Lev}
+A. Lev. \emph{On large subgroups of finite groups}.
+Journal of Algebra 152(2), 434--438, 1992.
+\bibitem{Umans}
+C. Umans. \emph{Fast Generalized DFTs for All Finite Groups}.
+SIAM Journal on Computing.
+\href{https://doi.org/10.1137/20M1316342}{doi:10.1137/20M1316342}.
+See the discussion of Lev's theorem and subgroup transforms.
+\bibitem{Linnik}
+U. V. Linnik. \emph{On the least prime in an arithmetic progression},
+I and II. Mat. Sbornik N.S. 15(57), 139--178 and 347--368, 1944.
+\bibitem{Asch}
+M. Aschbacher. \emph{Finite Group Theory}, second edition,
+Cambridge University Press, 2000.
+\href{https://doi.org/10.1017/CBO9781139175319.010}{Chapter 9, change of field}.
+\bibitem{ET}
+P. Etingof et al. \emph{Introduction to Representation Theory}.
+American Mathematical Society, 2011.
+\href{https://math.mit.edu/~etingof/representationtheorybook.pdf}{Author's text}, Chapters 3 and 4.
+\bibitem{Blu}
+L. I. Bluestein. \emph{A linear filtering approach to the computation of discrete Fourier transform}.
+IEEE Transactions on Audio and Electroacoustics 18, 451--455, 1970.
+\href{https://doi.org/10.1109/TAU.1970.1162132}{doi:10.1109/TAU.1970.1162132}.
+\bibitem{rank}
+M. A. van de Wiel and A. Di Bucchianico.
+\emph{Fast computation of the exact null distribution of Spearman's
+$\rho$ and Page's $L$ statistic for samples with and without ties}.
+J. Statist. Plann. Inference 92, 133--145, 2001.
+\href{https://doi.org/10.1016/S0378-3758(00)00166-X}{doi:10.1016/S0378-3758(00)00166-X}.
+\bibitem{Adam}
+M. Adamaszek. \emph{Efficient enumeration of graceful permutations}.
+\href{https://arxiv.org/abs/math/0608513}{arXiv:math/0608513}.
+\bibitem{SL}
+S. Li. \emph{Rainbow maps and the number of graceful labelings of trees}.
+\href{https://arxiv.org/abs/2610.34877}{arXiv:2610.34877}, 2026.
+\bibitem{OEIS}
+OEIS Foundation. \href{https://oeis.org/A006967}{A006967}, graceful permutations,
+and \href{https://oeis.org/A033472}{A033472}, gracefully labeled trees.
+Used for the aggregate checks in Section~\ref{sec:checks}.
+\bibitem{DJWW}
+J. A. Davis, J. Jedwab, I. M. Wanless and A. Wiebe.
+\emph{Counting transversals in Latin squares over groups of even order}.
+\href{https://arxiv.org/abs/2610.35611}{arXiv:2610.35611}, 2026.
+\bibitem{Keedwell}
+A. D. Keedwell. \emph{Sequenceable groups: a survey}.
+In \emph{Finite Geometries and Designs}, 205--215, 1981.
+\href{https://doi.org/10.1017/CBO9781107325579.023}{doi:10.1017/CBO9781107325579.023}.
+\end{thebibliography}
+\end{document}

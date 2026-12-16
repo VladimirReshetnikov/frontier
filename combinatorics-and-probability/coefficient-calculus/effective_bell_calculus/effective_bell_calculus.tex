@@ -1,0 +1,2506 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\definecolor{ink}{HTML}{17364D}
+\definecolor{accent}{HTML}{166E73}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,
+ pdftitle={Effective Bell Coefficient Calculus},
+ pdfauthor={Research continuation prepared for Vladimir Reshetnikov},
+ pdfsubject={Bell polynomials, effective Poisson approximation, reciprocity, saddle expansions}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Effective Bell Coefficient Calculus}}
+\fancyhead[R]{\small December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=4pt,itemsep=3pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Pois}{Pois}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\newcommand{\rise}[2]{(#1)^{\overline{#2}}}
+\newcommand{\sourceurl}{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Analysis/FabiusFunction/docs/semi-formalized-research-frontiers/drafts/combinatorial-coefficient-calculus/Combinatorial_Coefficient_Calculus}
+
+\title{\color{ink}\LARGE\bfseries Effective Bell Coefficient Calculus\\[4mm]
+\large Finite Poisson certificates, reciprocal diagonals,\\
+and uniform shifted asymptotics}
+\author{Research continuation prepared for Vladimir Reshetnikov}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We continue the near-diagonal, inversion, and asymptotic parts of
+\emph{Combinatorial Coefficient Calculus}.  The main quantitative result is
+a finite, explicit certificate for any partial Bell coefficient with
+nonnegative weights, positive pair weight, and deficit $r\le n/2$.
+After dividing by the contribution of singletons and pairs, the coefficient
+is an independent Poisson partition function multiplied by an exact
+acceptance probability.  A pair kernel, obtained from disjoint subsets and
+an Ewens permutation, controls the entire correction:
+$\max\{0,\Lambda-\delta\}\le\log R\le\Lambda$ and
+$d_{\rm TV}(P,Q)\le1-e^{-\delta}$.  The quadratic correction is sharp under
+small activity scaling.  The proof uses an insertion inequality and
+integration over activities; it gives explicit truncation, sensitivity,
+moment, and entropy bounds without any convergence assumption on the
+underlying formal series.
+
+We develop the resulting growing-deficit asymptotics, including a cubic
+correction and the effect of missing small block weights.  Exact rational
+certificates narrow two large Stirling-number intervals used in the
+literature.  On the algebraic side, a finite diagonal numerator turns
+classical inverse-array reciprocity into coefficient reversal and unifies
+the second-order Eulerian and Narayana examples.  Finally, we replace the
+monograph's withdrawn refined shifted-Bell expansion by a completely
+specified all-orders Hermite expansion, globally uniform in absolute
+error and uniform in relative error on the central shift scale.
+Classical antecedents are distinguished from the explicit bounds,
+reformulations, and completions established here.  The accompanying code
+reproduces the rational certificates and algebraic checks.
+\end{abstract}
+\vspace{2mm}
+\noindent\textbf{Keywords.} Partial Bell polynomials; Stirling numbers; low-rank
+assemblies; Poisson approximation; Lagrange inversion; diagonal reciprocity;
+Ewens permutations; Hermite expansion; certified computation.
+\clearpage
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Introduction and relation to the monograph}
+\label{sec:introduction}
+
+The source monograph \cite{CCC} organizes a large collection of coefficient
+identities around two principles: use a basis adapted to the operation, and
+use labelled components to explain exponential generating functions.
+Those principles are especially effective near the diagonal of a Bell
+matrix.  If a partition of $n$ labels has $n-r$ blocks, its total excess
+$\sum_B(|B|-1)$ is $r$.  Most labels are singletons when $r$ is small;
+the essential information lies in a finite collection of nonsingleton
+blocks.  The same finite collection can be read algebraically, as a
+coefficient of a power series, or probabilistically, as a small system of
+interacting exceptional components.
+
+This paper develops that observation into a quantitative calculus.
+The fundamental coefficient is
+\begin{equation}\label{eq:intro-A}
+ A_r^f(n)=\frac{n!}{(n-r)!}[z^n]f(z)^{n-r},\qquad
+ f(z)=z+\sum_{j\ge1}u_jz^{j+1}.
+\end{equation}
+The coefficient $u_j$ is an ordinary series coefficient.  In the usual
+exponential Bell notation, the block weights are
+$w_1=1$ and $w_{j+1}=(j+1)!u_j$.  Thus
+$A_r^f(n)=B_{n,n-r}(w_1,w_2,\ldots)$.
+
+The normalization is useful in three distinct ways.  For fixed $r$,
+$A_r^f(n)$ is a polynomial in $n$, and an ordinary generating function
+compresses it into a numerator of degree at most $r-1$.  For nonnegative
+weights and $n\ge2r$, the all-pair contribution is explicit and positive,
+so one can estimate the remaining factor by a probability experiment.
+For full Bell sums, the exponential formula gives a compound Poisson law
+whose standardized cumulants have an exact grading; this grading produces
+the Hermite expansion at every order.
+
+\subsection{What is improved}
+
+The review is focused on the monograph's diagonal, reciprocity,
+probabilistic, and saddle-point mechanisms.  It is not a claim to have
+rechecked every proof or every Lean declaration in the entire monograph.
+The source was retrieved on December 14, 2026.  Its exact Git blob is
+\nolinkurl{a2ea75ba57d2fc7c2e83eedc81d0c03e8ab37890}; a reproducibility
+record in the archive pins the source and its SHA-256 digest.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+Source theme & Existing scope & Development in this paper\\
+\midrule
+\endhead
+Near-diagonal Bell reduction & A finite expansion by nonsingleton support &
+A common Newton basis, a numerator of degree $r-1$, and an exact
+probability model for the positive correction.\\[3pt]
+Stirling diagonal asymptotics & Fixed-deficit equivalence; a saddle estimate
+with $n/k$ bounded away from $1$ & Explicit finite logarithmic bounds;
+growing-deficit and cubic expansions; quantitative sparse-weight regimes.\\[3pt]
+Stirling and second-order Eulerian numerators & Separate descriptions of
+the two Stirling families & Universal numerator reversal under inversion,
+and a real-rooted interpolation through the Lah/Narayana case.\\[3pt]
+Refined shifted Bell expansion & The source expressly withdraws an
+insufficiently specified refinement & A finite Hermite coefficient rule,
+a specified shift scale, and proved central and complementary-arc bounds.\\[3pt]
+Computational verification & Exact coefficient operations and certificate
+principles & Executed rational enclosures for very large coefficients,
+plus reproducible symbolic and numerical checks.\\
+\bottomrule
+\end{longtable}
+
+\subsection{The main finite estimate}
+
+Suppose $u_1=a>0$, $u_j\ge0$, and $n\ge2r$.  Put
+\[
+ D=\frac{(n)_{\underline{2r}}a^r}{r!},\qquad
+ N=n-2r+1,\qquad b_j=u_j/a^j,
+ \qquad R=A_r^f(n)/D.
+\]
+The baseline $D$ counts partitions with $r$ pairs and all remaining
+blocks singletons.  An exceptional block has size $j+1\ge3$ and exact
+activity
+\[
+ \lambda_j=b_j\frac{(r)_{\underline j}}{(N)^{\overline{j-1}}}.
+\]
+Its activity is the coefficient ratio for inserting just that one
+exceptional block.  Let $\Lambda=\sum\lambda_j$ and let
+$\delta=\frac12\sum_{j,k}\lambda_j\lambda_kK_{jk}$, where $K_{jk}$ is
+the explicit pair-failure probability in \eqref{eq:pair-kernel}.
+The main theorem proves
+\begin{equation}\label{eq:intro-main-bound}
+ \boxed{\quad \max\{0,\Lambda-\delta\}\le\log R\le\Lambda.\quad}
+\end{equation}
+The same $\delta$ bounds the total variation distance between all
+exceptional block counts and independent Poisson variables, by
+$1-e^{-\delta}$.
+
+This is a finite theorem.  There is no unspecified constant, no implicit
+saddle equation, and no assumption that an error parameter is already
+small.  Its simplest computable bound is
+\[
+ \delta\le
+ \frac{(\sum j\lambda_j)^2}{2r}
+ +\frac{(\sum(j-1)\lambda_j)^2}{2(N+1)}.
+\]
+The first term measures competition for the available pair excess; the
+second measures the additional singleton factorial.  The exact kernel
+usually improves this simple bound.  Moreover,
+$\log R(t\boldsymbol\lambda)=t\Lambda-t^2\delta+O(t^3)$,
+so the displayed quadratic coefficient cannot be reduced in a universal
+bound.
+
+The proof is elementary but depends on using the right conditional
+experiment.  Estimating the full collection by a union bound gives only
+$R\ge e^\Lambda(1-\delta)$.  We instead bound the insertion of one new
+block, obtain a bound for the logarithmic derivative, and integrate.
+That step produces \eqref{eq:intro-main-bound}, which remains positive
+when the direct linear estimate is useless.
+
+\subsection{Literature and the scope of the contribution}
+
+Partial Bell polynomials, labelled assemblies, Lagrange inversion, and
+Stirling reciprocity are classical.  Schreiber's general reciprocity
+theory \cite{Schreiber2020} already includes the reflection law used
+below.  The generalized Stirling and Eulerian frameworks of
+\cite{MansourSchorkShattuck2011,Maier2023} contain the two-parameter
+family whose diagonal numerators we analyze.  Our contribution there is
+the compact common normalization, the finite-numerator interpretation,
+and a complete chain of elementary proofs, not a priority claim for
+these families.
+
+Likewise, Poisson limits for components in low-rank assemblies predate
+this work.  Arratia and DeSalvo give effective Stirling bounds
+\cite{ArratiaDeSalvo2017}, triple-component limits
+\cite{ArratiaDeSalvo2021}, and a general theory of low-rank assemblies
+\cite{ArratiaDeSalvo2016}.  The contribution developed here is the exact
+activity and interaction representation, the explicit logarithmic and
+distributional certificates, their sharp quadratic term, and the
+resulting truncation and stability statements for arbitrary nonnegative
+Bell weights.  The paper proves these statements independently.  It does
+not claim that all equivalent inequalities are absent from the wider
+literature on repulsive models.
+
+The final analytic section is a specific repair of the monograph.
+Moser and Wyman's higher Bell asymptotics are classical
+\cite{MoserWyman1955}.  Chern--Diaconis--Kane--Rhoades give explicit
+shifted expansions in a fixed-shift setting \cite{ChernEtAl2014}.
+Here the relative expansion holds for
+$|h|\le H\sqrt{n(1+W(n/\lambda))}$, with a single saddle and positive
+block weight $\lambda$ in a fixed compact interval.  A global absolute
+version is also proved.  The purpose is to make the coefficients,
+grading, normalization, and uniform remainder simultaneously explicit.
+
+\subsection{Notation and conventions}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$(x)_{\underline k}$, $(x)^{\overline k}$ & Falling and rising factorials;
+empty products equal $1$.\\
+$S(n,k)$, $c(n,k)$ & Stirling numbers of the second kind and unsigned
+first kind.\\
+$B_{n,k}(w)$, $B_n$ & Partial exponential Bell polynomial and Bell number.\\
+$r=n-k$ & Deficit or excess in the diagonal sections.\\
+$A_r^f(x)$, $H_r^f(z)$ & Diagonal polynomial and its finite ordinary
+generating-function numerator.\\
+$D,R,N$ & All-pair coefficient, its correction ratio, and $n-2r+1$.\\
+$\lambda_j,\Lambda,K_{jk},\delta$ & Exceptional activity, total activity,
+pair kernel, and logarithmic error certificate.\\
+$\mathcal B_m(\lambda)$ & Weighted complete Bell number
+$\sum_k S(m,k)\lambda^k$.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The notation in the shifted-Bell section is local: there $r=W(n/\lambda)$
+is the saddle, rather than a deficit.  This agrees with the source
+monograph and is explicitly reset at the start of that section.
+Formal algebraic statements need only a commutative $\mathbb Q$-algebra.
+Probability statements use real nonnegative weights.  Bounds involving
+$O_f$ have constants depending on the fixed series $f$ and on the
+specified order, never on a growing index unless stated.
+
+
+
+% Standalone section fragment.  Uses only standard amsmath/amsthm notation.
+% Bibliography keys: Schreiber2020, Maier2023, MansourSchorkShattuck2011.
+% The general reciprocity is classical; the point here is its finite-numerator
+% formulation and a complete extension of the monograph's separate examples.
+\section{Finite diagonal numerators and reciprocal inversion}
+\label{sec:diagonal-numerators}
+
+The monograph gives a positive expansion of a partial Bell polynomial near
+the diagonal and treats the two Stirling diagonals using second-order
+Eulerian polynomials.  A single finite polynomial contains both constructions.
+Throughout this section, the coefficients lie in a commutative
+$\mathbb Q$-algebra and
+\[
+ f(t)=t\bigl(1+U(t)\bigr),\qquad
+ U(t)=\sum_{j\geq1}u_jt^j.
+\]
+For $r\geq0$ put
+\begin{equation}
+ A_r^f(x)=(x)_{\underline r}\,[t^r](1+U(t))^{x-r}.
+ \label{eq:diagonal-polynomial}
+\end{equation}
+The power with polynomial exponent is interpreted through its formal
+binomial expansion; only its first $r+1$ terms affect the coefficient.
+For an integer $n\geq r$, this is exactly the Bell-matrix entry
+$n!/(n-r)!\,[t^n]f(t)^{n-r}$.  Formula
+\eqref{eq:diagonal-polynomial} also defines its polynomial continuation
+at all other arguments.
+
+\begin{proposition}[Finite core expansion]
+\label{prop:finite-diagonal-core}
+For $r\geq1$ define
+\[
+ c_{r,j}^f=\frac{(r+j)!}{j!}[t^r]U(t)^j,
+ \qquad 1\leq j\leq r.
+\]
+Then
+\begin{align}
+ A_r^f(x)&=\sum_{j=1}^r c_{r,j}^f\binom{x}{r+j},
+ \label{eq:finite-core-newton}\\
+ \sum_{n\geq0}A_r^f(n)z^n
+ &=\frac{z^{r+1}H_r^f(z)}{(1-z)^{2r+1}},
+ \label{eq:finite-diagonal-numerator}\\
+ H_r^f(z)&=\sum_{j=1}^r c_{r,j}^f
+                 z^{j-1}(1-z)^{r-j}.
+ \label{eq:numerator-core-transform}
+\end{align}
+In particular, $\deg A_r^f\leq2r$, $\deg H_r^f\leq r-1$, and
+$A_r^f(0)=\cdots=A_r^f(r)=0$.  The coefficient of $x^{2r}$ in
+$A_r^f(x)$ is $u_1^r/r!$.
+\end{proposition}
+
+\begin{proof}
+Expand $(1+U)^{x-r}$ in powers of $U$ and use
+$(x)_{\underline r}\binom{x-r}{j}=(x)_{\underline{r+j}}/j!$.
+The term $j=0$ has zero coefficient when $r\geq1$, and terms $j>r$
+do not contribute.  This proves \eqref{eq:finite-core-newton}, including
+its degree and vanishing assertions.  The coefficient of $x^{2r}$
+comes only from $j=r$, for which $[t^r]U^r=u_1^r$.
+Finally,
+$\sum_{n\geq0}\binom{n}{m}z^n=z^m/(1-z)^{m+1}$.
+Substitution into \eqref{eq:finite-core-newton} and use of a common
+denominator prove the other two identities.
+\end{proof}
+
+The number $j$ records the nonsingleton components of a partition having
+total excess $r$.  Thus \eqref{eq:finite-core-newton} is the monograph's
+near-diagonal reduction in a compact Newton basis.  The transformation
+\eqref{eq:numerator-core-transform} replaces its $r$ core coefficients
+by a polynomial of degree at most $r-1$.  No positivity is claimed for
+the coefficients of this numerator in general: already
+\[
+ H_2^f(z)=6u_2+(12u_1^2-6u_2)z
+\]
+can have a negative coefficient even when all $u_j$ are nonnegative.
+
+\begin{theorem}[Reciprocity as numerator reversal]
+\label{thm:diagonal-numerator-reciprocity}
+Let $g=f^{\langle-1\rangle}$ be the compositional inverse.  Then
+\begin{align}
+ A_r^g(x)&=(-1)^rA_r^f(r-x), && r\geq0,
+ \label{eq:diagonal-reciprocity}\\
+ H_r^g(z)&=(-1)^rz^{r-1}H_r^f(z^{-1}), && r\geq1.
+ \label{eq:numerator-reversal}
+\end{align}
+The second expression is a polynomial.  In particular,
+\begin{equation}
+ H_r^f(0)=(r+1)![t^{r+1}]f(t),\qquad
+ [z^{r-1}]H_r^f(z)=(-1)^r(r+1)![t^{r+1}]g(t).
+ \label{eq:numerator-endpoints}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For an integer $n>r$, Lagrange inversion gives
+\[
+ \frac{n!}{(n-r)!}[z^n]g(z)^{n-r}
+ =(n-1)_{\underline r}[t^r](1+U(t))^{-n}.
+\]
+On the other hand,
+$(-1)^r(r-n)_{\underline r}=(n-1)_{\underline r}$.
+These two equalities prove \eqref{eq:diagonal-reciprocity} at every
+integer $n>r$.  Both sides are polynomials of degree at most $2r$;
+polynomial interpolation over a $\mathbb Q$-algebra proves the identity.
+The case $r=0$ is immediate.
+
+For any polynomial $P$ with $P(0)=0$, its rational generating function
+$F_P(z)=\sum_{n\geq0}P(n)z^n$ satisfies
+\[
+ \sum_{n\geq0}P(-n)z^n=-F_P(z^{-1}).
+\]
+This is checked on the basis $\binom{x}{m}$, $m\geq1$, using
+$\binom{-n}{m}=(-1)^m\binom{n+m-1}{m}$.
+Since $A_r^f$ vanishes at $0,1,\ldots,r$, shifting the index now yields
+\[
+ F_{A_r^g}(z)=(-1)^{r+1}z^r F_{A_r^f}(z^{-1}).
+\]
+Insert \eqref{eq:finite-diagonal-numerator} and simplify
+$(1-z^{-1})^{2r+1}=-z^{-2r-1}(1-z)^{2r+1}$.
+This proves \eqref{eq:numerator-reversal}.  Its constant and highest
+coefficients give \eqref{eq:numerator-endpoints}.
+\end{proof}
+
+The polynomial reflection \eqref{eq:diagonal-reciprocity} is an instance
+of the general reciprocity laws for inverse partial Bell arrays studied
+by Schreiber~\cite{Schreiber2020}; it is not a new historical claim.
+The finite-numerator form shows precisely why the second-order Eulerian
+polynomials in the monograph occur in reversed order for the two
+Stirling families.  The same explanation applies to every monic
+substitution series, with no special properties of the exponential or
+logarithm required.
+
+\begin{remark}[Finite dependence of the asymptotic coefficients]
+For a fixed integer $q\geq0$, the coefficient of $x^{2r-q}$ in
+$A_r^f(x)$ depends only on $u_1,\ldots,u_{q+1}$.  Indeed,
+\eqref{eq:finite-core-newton} shows that only $j\geq r-q$ can contribute,
+and $[t^r]U^j$ then uses no $u_i$ with $i>r-j+1\leq q+1$.
+For example, for $r\geq2$ and $u_1$ invertible,
+\[
+ A_r^f(x)=\frac{u_1^r}{r!}
+ \left\{x^{2r}+
+ \left(r(r-1)\frac{u_2}{u_1^2}-r(2r-1)\right)x^{2r-1}
+ +O(x^{2r-2})\right\}.
+\]
+Here $O(x^{2r-2})$ means a polynomial of degree at most $2r-2$.
+The same displayed coefficient is valid for $r=1$ after the first
+summand in its parentheses is set to zero.
+\end{remark}
+
+\section{A real-rooted bridge from Stirling to Lah diagonals}
+\label{sec:stirling-lah-bridge}
+
+The numerator viewpoint gives a short unified treatment of the two
+Stirling families and the Lah family.  The generalized Stirling
+triangle used below is classical; see
+Mansour--Schork--Shattuck~\cite{MansourSchorkShattuck2011} and the wider
+framework of triangular recurrences in Maier~\cite{Maier2023}.
+Our purpose is to put its diagonal numerators, reciprocal symmetry,
+real zeros, and coefficient distribution in one normalization with
+complete elementary proofs.
+
+Let $a,b\geq0$ and $a+b>0$.  Define $f_{a,b}$ by
+\begin{equation}
+ (1-at)f_{a,b}'(t)=1+b f_{a,b}(t),\qquad f_{a,b}(0)=0.
+ \label{eq:two-param-series-ode}
+\end{equation}
+Its exponential coefficients are
+\[
+ j![t^j]f_{a,b}(t)=\prod_{i=1}^{j-1}(ai+b),\qquad j\geq1.
+\]
+Equivalently,
+\begin{equation}
+ f_{a,b}(t)=
+ \begin{cases}
+ \bigl((1-at)^{-b/a}-1\bigr)/b,&a,b>0,\\
+ (e^{bt}-1)/b,&a=0,\ b>0,\\
+ -\log(1-at)/a,&a>0,\ b=0.
+ \end{cases}
+ \label{eq:two-param-series}
+\end{equation}
+Set
+$S_{a,b}(n,k)=n!/k!\,[t^n]f_{a,b}(t)^k$.
+Differentiating $f_{a,b}^k/k!$ in
+\eqref{eq:two-param-series-ode} proves
+\begin{equation}
+ S_{a,b}(n+1,k)=S_{a,b}(n,k-1)+(an+bk)S_{a,b}(n,k),
+ \label{eq:two-param-stirling}
+\end{equation}
+with $S_{a,b}(0,0)=1$ and the usual zero boundary values.
+The cases $(a,b)=(0,1),(1,0),(1,1)$ are respectively the second-kind
+Stirling numbers, unsigned first-kind Stirling numbers, and unsigned
+Lah numbers.
+
+Write $H_r^{a,b}=H_r^{f_{a,b}}$ for the diagonal numerator.
+
+\begin{theorem}[A two-parameter diagonal numerator]
+\label{thm:two-param-diagonal-numerator}
+One has $H_1^{a,b}=a+b$, and for $r\geq2$,
+\begin{equation}
+ H_r^{a,b}(z)=
+ \bigl(ar+b+(a+2b)(r-1)z\bigr)H_{r-1}^{a,b}(z)
+ +(a+b)z(1-z)\frac{d}{dz}H_{r-1}^{a,b}(z).
+ \label{eq:two-param-numerator-recurrence}
+\end{equation}
+These polynomials have positive coefficients, degree exactly $r-1$,
+and satisfy
+\begin{align}
+ H_r^{b,a}(z)&=z^{r-1}H_r^{a,b}(z^{-1}),
+ \label{eq:two-param-reversal}\\
+ H_r^{a,b}(0)&=\prod_{j=1}^r(ja+b),\qquad
+ [z^{r-1}]H_r^{a,b}(z)=\prod_{j=1}^r(a+jb),
+ \label{eq:two-param-endpoints}\\
+ H_r^{a,b}(1)&=(a+b)^r(2r-1)!!.
+ \label{eq:two-param-mass}
+\end{align}
+For every $r\geq2$, the $r-1$ zeros are simple and strictly negative.
+The zeros of successive polynomials strictly interlace.
+\end{theorem}
+
+\begin{proof}
+Let $D_r(z)=\sum_{n\geq0}S_{a,b}(n,n-r)z^n$, using zero values
+when the lower index is negative.  Recurrence
+\eqref{eq:two-param-stirling} gives
+\[
+ (1-z)D_r(z)=z\bigl((a+b)zD_{r-1}'(z)-b(r-1)D_{r-1}(z)\bigr),
+ \qquad D_0(z)=(1-z)^{-1}.
+\]
+The case $r=1$ gives $H_1^{a,b}=a+b$; substituting
+$D_r=z^{r+1}H_r^{a,b}/(1-z)^{2r+1}$ gives
+\eqref{eq:two-param-numerator-recurrence}.
+If $h_{r,k}=[z^k]H_r^{a,b}(z)$, this recurrence reads
+\begin{align*}
+ h_{r,k}={}&\bigl(ar+b+(a+b)k\bigr)h_{r-1,k}\\
+ &+\bigl((a+2b)(r-1)-(a+b)(k-1)\bigr)h_{r-1,k-1}.
+\end{align*}
+Every contributing multiplier is positive for $0\leq k\leq r-1$.
+The constant and highest coefficients consequently multiply at each
+step by $ar+b$ and $a+br$, respectively.  Evaluation at $z=1$ multiplies
+the total by $(a+b)(2r-1)$.  These observations prove positivity,
+the degree, and \eqref{eq:two-param-endpoints}--\eqref{eq:two-param-mass}.
+
+Solving \eqref{eq:two-param-series} for its argument gives
+$f_{a,b}^{\langle-1\rangle}(t)=-f_{b,a}(-t)$, including the two
+boundary cases.  Replacing $f(t)$ by $-f(-t)$ multiplies its $r$-th
+diagonal by $(-1)^r$.  The numerator-reversal theorem therefore gives
+\eqref{eq:two-param-reversal}.
+
+It remains to prove the zero assertion.  The polynomial $H_2^{a,b}$
+has positive constant and linear coefficients, so its only zero is
+negative.  Suppose $H_{r-1}^{a,b}$ has simple zeros
+$\xi_1<\cdots<\xi_{r-2}<0$.  At such a zero,
+\[
+ H_r^{a,b}(\xi_i)=(a+b)\xi_i(1-\xi_i)
+                   (H_{r-1}^{a,b})'(\xi_i).
+\]
+The multiplier before the derivative is strictly negative.  Consecutive
+values in this display have opposite signs.  The last has negative
+sign, whereas $H_r^{a,b}(0)>0$.  The first has sign opposite to the
+sign of $H_r^{a,b}(z)$ for sufficiently large negative $z$, since the
+leading coefficient is positive and its degree is $r-1$.
+There is therefore a zero in every interval
+$(-\infty,\xi_1),(\xi_1,\xi_2),\ldots,(\xi_{r-2},0)$.
+These $r-1$ disjoint intervals exhaust the degree and prove both
+simplicity and strict interlacing.
+\end{proof}
+
+The midpoint of this family is particularly familiar.  Define the
+Narayana polynomial by
+\[
+ N_r(z)=\sum_{k=0}^{r-1}\frac1r\binom{r}{k}\binom{r}{k+1}z^k.
+\]
+Then
+\begin{equation}
+ H_r^{a,a}(z)=a^r(r+1)!N_r(z),\qquad a>0.
+ \label{eq:lah-narayana-numerator}
+\end{equation}
+For completeness, direct cancellation of factorials in the displayed
+Narayana coefficients proves
+\[
+ (r+1)N_{r,k}=(r+1+2k)N_{r-1,k}
+                    +(3r-1-2k)N_{r-1,k-1}.
+\]
+This is precisely \eqref{eq:two-param-numerator-recurrence} at $a=b$
+after dividing by $a^r r!$, and the initial polynomial is $N_1=1$.
+Thus the Stirling endpoint numerators and the Narayana midpoint are
+members of the same real-rooted interpolation.
+
+\begin{proposition}[Exact coefficient laws and a monotone parameter]
+\label{prop:two-param-coefficient-law}
+Put $\lambda=a/(a+b)\in[0,1]$ and let $K_r^{\lambda}$ have probability
+generating function $H_r^{a,b}(z)/H_r^{a,b}(1)$.  Then
+\begin{align}
+ \mathbb E K_r^{\lambda}&=\frac{(r-1)(2-\lambda)}3,
+ \label{eq:two-param-mean}\\
+ \operatorname{Var}K_r^{\lambda}
+ &=\frac{(2-\lambda)(1+\lambda)(r^2-1)}{9(2r-1)}.
+ \label{eq:two-param-variance}
+\end{align}
+The family can be coupled so that $K_r^{\lambda}$ is nonincreasing in
+$\lambda$.  It also satisfies the reflection in distribution
+$K_r^{1-\lambda}\overset{d}=r-1-K_r^{\lambda}$.
+For each fixed $r$, it is a sum of $r-1$ independent Bernoulli variables.
+\end{proposition}
+
+\begin{proof}
+The coefficient recurrence in the preceding proof gives the following
+Markov construction, starting from $K_1^{\lambda}=0$:
+\[
+ K_r^{\lambda}=K_{r-1}^{\lambda}+I_r,
+ \qquad
+ \mathbb P(I_r=1\mid K_{r-1}^{\lambda}=k)
+ =\frac{(r-1)(2-\lambda)-k}{2r-1}.
+\]
+For $0\leq k\leq r-2$ this lies between zero and one.  Induction gives
+the mean in \eqref{eq:two-param-mean} and shows that the unconditional
+success probability of every $I_r$ is $p=(2-\lambda)/3$.
+If $v_r=\operatorname{Var}K_r^{\lambda}$, then
+\[
+ \operatorname{Cov}(K_{r-1}^{\lambda},I_r)
+ =-\frac{v_{r-1}}{2r-1},\qquad
+ v_r=\frac{2r-3}{2r-1}v_{r-1}+p(1-p).
+\]
+Starting with $v_1=0$, the solution is
+$v_r=p(1-p)(r^2-1)/(2r-1)$, giving
+\eqref{eq:two-param-variance}.
+
+For the monotone coupling use the same uniform random variable to
+choose $I_r$ for every parameter.  When two current counts are equal,
+the increment threshold decreases with $\lambda$.  When they differ
+by at least one, increments of size zero or one cannot reverse their
+order.  Induction proves the claimed coupling.
+The reflected law follows from \eqref{eq:two-param-reversal}.
+Finally, write the zeros of $H_r^{a,b}$ as $-\rho_i$, where $\rho_i>0$.
+The factorization
+\[
+ \frac{H_r^{a,b}(z)}{H_r^{a,b}(1)}
+ =\prod_{i=1}^{r-1}\frac{z+\rho_i}{1+\rho_i}
+\]
+is the probability generating function of independent Bernoulli
+variables with parameters $1/(1+\rho_i)$.  This independent-sum
+representation describes the marginal law; the Markov increments
+$I_r$ themselves were not asserted to be independent.
+\end{proof}
+
+
+% Section fragment, written independently from the source monograph.
+% Uses standard theorem/proposition/lemma/corollary environments and amsmath.
+% No historical-priority claim is intended for Poisson approximations to assemblies.
+\section{Exact activities and finite Poisson certificates}
+\label{sec:activities}
+
+The finite diagonal expansion has an additional structure when its weights
+are nonnegative.  The term consisting entirely of pairs is an explicit
+reference coefficient.  Every larger block is then an exceptional event,
+with a computable activity.  The following construction gives an exact
+probability model for the correction, and turns its pair interactions into
+a multiplicative error certificate.
+
+Throughout this section let
+\[
+ f(z)=z+\sum_{j\geq1}u_jz^{j+1},\qquad
+ a=u_1>0,\qquad u_j\geq0,
+\]
+and fix integers $n\geq2r$ and $r\geq2$.  Only $u_1,\ldots,u_r$ are
+used, so convergence of $f$ is unnecessary.  Put
+\begin{equation}\label{eq:activity-baseline}
+ N=n-2r+1,\qquad b_j=\frac{u_j}{a^j},\qquad
+ D=\frac{(n)_{\underline{2r}}a^r}{r!},\qquad
+ R=\frac{A_r^f(n)}{D}.
+\end{equation}
+Here $A_r^f(n)=n!/(n-r)!\,[z^n]f(z)^{n-r}$, as in
+\eqref{eq:diagonal-polynomial}.  The cases $r=0,1$ have no exceptional
+blocks and are exact: $A_0^f(n)=1$ and $A_1^f(n)=(n)_{\underline2}a$.
+Falling factorials are denoted by $(x)_{\underline k}$, rising factorials
+by $(x)^{\overline k}$, and empty products by $1$.
+
+\subsection{The exact reweighting identity}
+
+For $2\leq j\leq r$ define
+\begin{equation}\label{eq:exceptional-activities}
+ \lambda_j=b_j\frac{(r)_{\underline j}}{(N)^{\overline{j-1}}},
+ \qquad \Lambda=\sum_{j=2}^r\lambda_j.
+\end{equation}
+If $\boldsymbol m=(m_2,\ldots,m_r)$ is a vector of exceptional block
+counts, set
+\[
+ d(\boldsymbol m)=\sum_{j=2}^rjm_j,\qquad
+ \ell(\boldsymbol m)=\sum_{j=2}^r(j-1)m_j.
+\]
+The integers $d$ and $\ell$ measure, respectively, the consumed pair
+excess and the resulting number of additional singletons.  Define
+\begin{equation}\label{eq:activity-interaction}
+ G(\boldsymbol m)=
+ \frac{(r)_{\underline d}}
+      {\prod_{j=2}^r((r)_{\underline j})^{m_j}}
+ \frac{\prod_{j=2}^r((N)^{\overline{j-1}})^{m_j}}
+      {(N)^{\overline\ell}}
+ \quad(d\leq r),
+ \qquad G(\boldsymbol m)=0\quad(d>r).
+\end{equation}
+In particular $G(\boldsymbol0)=G(\boldsymbol e_j)=1$.
+
+\begin{proposition}[Exact exceptional-block identity]
+\label{prop:activity-identity}
+One has
+\begin{align}
+ R&=\sum_{\substack{\boldsymbol m\geq0\\d(\boldsymbol m)\leq r}}
+ \frac{(r)_{\underline d}}{(N)^{\overline\ell}}
+       \prod_{j=2}^r\frac{b_j^{m_j}}{m_j!}
+   =\sum_{\boldsymbol m\geq0}
+       G(\boldsymbol m)\prod_{j=2}^r\frac{\lambda_j^{m_j}}{m_j!},
+ \label{eq:exact-activity-sum}\\
+ e^{-\Lambda}R&=\mathbb E_QG(\boldsymbol Z),
+ \qquad Z_j\ \hbox{independent with law }\operatorname{Pois}(\lambda_j).
+ \label{eq:poisson-reweighting}
+\end{align}
+Moreover $0\leq G\leq1$.  Under the weighted partition law corresponding
+to $A_r^f(n)$, the exceptional counts have distribution
+\begin{equation}\label{eq:weighted-count-law}
+ P(\boldsymbol m)=
+ \frac{G(\boldsymbol m)}{\mathbb E_QG}\,Q(\boldsymbol m).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+An exceptional block of size $j+1$ has excess $j$.  A profile
+$\boldsymbol m$ therefore has $r-d$ pairs and $n-2r+\ell$ singletons.
+Its contribution to $A_r^f(n)$ is
+\[
+ \frac{n!\,a^{r-d}\prod_{j=2}^ru_j^{m_j}}
+ {(r-d)!(n-2r+\ell)!\prod_{j=2}^rm_j!}.
+\]
+Division by $D$ gives the first sum.  Substitution of
+\eqref{eq:exceptional-activities} gives the second, hence the Poisson
+identity and the normalized law.
+
+For clarity, both factors in $G$ have exact probabilistic meanings.
+Create one group of size $j$ for every exceptional block of index $j$.
+Choose these subsets independently and uniformly from an $r$-element
+set.  The probability that they are pairwise disjoint is
+$(r)_{\underline d}/\prod_j((r)_{\underline j})^{m_j}$, with probability
+zero if $d>r$.
+
+Independently, create a second labelled group of size $j-1$ for each
+block.  On the resulting $\ell$ labels choose a permutation $\sigma$
+with probability proportional to $N^{c(\sigma)}$, where $c(\sigma)$ is
+its number of cycles.  Its total weight is $(N)^{\overline\ell}$:
+inserting a new label either starts a cycle of weight $N$ or inserts it
+after one of the existing labels.  The permutations whose every cycle
+stays within one group have total weight
+$\prod_j((N)^{\overline{j-1}})^{m_j}$.  Thus the second factor is their
+probability.  This is the Ewens permutation law with parameter $N$.
+The two experiments are independent, proving $0\leq G\leq1$.
+\end{proof}
+
+\subsection{The exact pair kernel}
+
+The Ewens law is consistent under deleting labels from their cycles.
+Indeed, a fixed permutation on $h$ labels has extensions of total weight
+$(N+h)$ times its own weight when one further label is inserted.  Dividing
+by $(N)^{\overline{h+1}}$ gives its original probability; iteration and
+permutation symmetry give consistency for any selected set of labels.
+In particular, two distinct labels lie in the same cycle with probability
+$1/(N+1)$, by restricting to these two labels.
+
+Define the symmetric kernel
+\begin{equation}\label{eq:pair-kernel}
+ K_{jk}=1-
+ \frac{(r-j)_{\underline k}}{(r)_{\underline k}}
+ \frac{(N)^{\overline{j-1}}(N)^{\overline{k-1}}}
+      {(N)^{\overline{j+k-2}}},\qquad 2\leq j,k\leq r,
+\end{equation}
+where $(r-j)_{\underline k}=0$ if $j+k>r$.  Its two factors are the
+probabilities of subset disjointness and cycle separation for just these
+two blocks.  Consequently $K_{jk}$ is their combined failure probability.
+It satisfies
+\begin{equation}\label{eq:pair-kernel-bound}
+ 0\leq K_{jk}\leq
+ \min\!\left\{1,\frac{jk}{r}+
+                         \frac{(j-1)(k-1)}{N+1}\right\}.
+\end{equation}
+For the subset experiment, sum the $jk$ possible matches, each of
+probability $1/r$.  For the permutation experiment, sum the
+$(j-1)(k-1)$ cross-group pairs, each of probability $1/(N+1)$.
+The union bound gives \eqref{eq:pair-kernel-bound}.
+
+Write
+\begin{equation}\label{eq:pair-certificate}
+ \delta=\frac12\sum_{j,k=2}^r\lambda_j\lambda_kK_{jk},\qquad
+ U=\sum_{j=2}^rj\lambda_j,\qquad
+ V=\sum_{j=2}^r(j-1)\lambda_j,\qquad
+ \varepsilon=\frac{U^2}{2r}+\frac{V^2}{2(N+1)}.
+\end{equation}
+Thus $\delta\leq\min\{\Lambda^2/2,\varepsilon\}$.  The diagonal
+terms in the double sum are essential: they count two distinct blocks of
+the same size, using the Poisson factorial moment
+$\mathbb E(Z_j)_{\underline2}=\lambda_j^2$.
+
+\begin{lemma}[Insertion and suppression]
+\label{lem:activity-insertion}
+View $R=R(\boldsymbol\lambda)$ as the polynomial in
+\eqref{eq:exact-activity-sum}, with $r,N$ fixed.  Then
+\begin{align}
+ \partial_{\lambda_j}\log R
+ &=\mathbb E_P h_j(d,\ell),
+ \label{eq:activity-log-derivative}\\
+ h_j(d,\ell)
+ &=\frac{(r-d)_{\underline j}}{(r)_{\underline j}}
+   \frac{(N)^{\overline{j-1}}}{(N+\ell)^{\overline{j-1}}},
+ \label{eq:activity-insertion-probability}\\
+ 0\leq1-\partial_{\lambda_j}\log R
+ &\leq\sum_{k=2}^rK_{jk}\lambda_k.
+ \label{eq:activity-derivative-deficit}
+\end{align}
+The first factor of $h_j$ is zero when $d+j>r$.
+\end{lemma}
+
+\begin{proof}
+Whenever $G(\boldsymbol m)>0$, direct division gives
+$G(\boldsymbol m+\boldsymbol e_j)/G(\boldsymbol m)=h_j(d,\ell)$.
+Termwise differentiation proves \eqref{eq:activity-log-derivative}.
+Since $0\leq h_j\leq1$, it also proves
+\begin{equation}\label{eq:activity-mean-domination}
+ \mathbb E_P M_j
+ =\lambda_j\partial_{\lambda_j}\log R\leq\lambda_j.
+\end{equation}
+
+We need a bound that retains the exact pair kernel.  Fix a profile in the
+support of $P$.  Place its first groups as \emph{disjoint} subsets of
+the $r$-element set; this is possible because $d\leq r$.  Choose a new
+uniform $j$-subset.  Independently choose an unconditioned Ewens$(N)$
+permutation on all old second-group labels together with $j-1$ new
+labels.  Require only that the new cycle labels be separated from the
+old labels; cycles may mix different old groups.  The probability of
+both new-versus-old requirements is exactly $h_j(d,\ell)$.
+
+Failure is the union, over old blocks, of a subset collision or a cycle
+joining the new group to that old group.  A block of index $k$ has
+failure probability $K_{jk}$, by symmetry and deletion consistency.
+Therefore
+\[
+ 1-h_j(d,\ell)\leq\sum_{k=2}^rm_kK_{jk}.
+\]
+Take expectations and use \eqref{eq:activity-mean-domination} to obtain
+\eqref{eq:activity-derivative-deficit}.  Boundary activities equal to zero
+cause no problem: $R\geq1$, and its logarithmic derivatives extend
+continuously there.
+\end{proof}
+
+\begin{theorem}[Finite logarithmic and distributional certificate]
+\label{thm:activity-certificate}
+For every nonnegative weight sequence and every $n\geq2r\geq4$,
+\begin{align}
+ \max\{0,\Lambda-\delta\}\leq\log R\leq\Lambda,
+ \qquad
+ D\exp\!\bigl(\max\{0,\Lambda-\delta\}\bigr)
+       \leq A_r^f(n)\leq De^\Lambda,
+ \label{eq:activity-log-certificate}\\
+ d_{\rm TV}(P,Q)\leq1-e^{-\delta}\leq\delta\leq\varepsilon.
+ \label{eq:activity-tv-certificate}
+\end{align}
+Here $d_{\rm TV}$ is one half of the $\ell^1$ distance.  No smallness
+condition on $\delta$ or $\varepsilon$ is required.  In particular,
+the estimate remains a genuine multiplicative bound when a linear
+lower bound $1-\delta$ would be nonpositive.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:activity-insertion} along the activity ray
+$t\boldsymbol\lambda$, $0\leq t\leq1$.  It gives
+\[
+ \Lambda-2t\delta
+ \leq\frac{d}{dt}\log R(t\boldsymbol\lambda)
+ \leq\Lambda.
+\]
+ Since $R(\boldsymbol0)=1$, integration gives
+$\log R\geq\Lambda-\delta$.  The zero profile contributes $1$ to
+$R$, so $\log R\geq0$ as well.  This proves
+\eqref{eq:activity-log-certificate}.
+
+Put $z=\mathbb E_QG=e^{-\Lambda}R$.  A rejection experiment that
+samples $Q$ and accepts with probability $G$ has acceptance probability
+$z$ and accepted law $P$.  Equivalently, for $z<1$,
+$Q=zP+(1-z)Q_{\rm rejected}$.  Hence
+$d_{\rm TV}(P,Q)\leq1-z\leq1-e^{-\delta}$.
+For $z=1$ the two laws agree.  Finally $1-e^{-\delta}\leq\delta$,
+and \eqref{eq:pair-kernel-bound} gives $\delta\leq\varepsilon$.
+\end{proof}
+
+For comparison, taking a union bound directly in the two experiments
+for $G$ gives only $\mathbb E_QG\geq1-\delta$.
+The insertion argument is the step that replaces this additive estimate
+by the everywhere positive bound $\mathbb E_QG\geq e^{-\delta}$.
+The argument estimates one new block against the existing configuration,
+then integrates over the activities; it does not assume pairwise
+independence of collision events.
+
+\begin{proposition}[Sharp quadratic correction]
+\label{prop:activity-quadratic-sharpness}
+For every fixed activity vector, as $t\downarrow0$,
+\begin{align}
+ R(t\boldsymbol\lambda)
+ &=1+t\Lambda+\frac{t^2}{2}
+           \sum_{j,k}\lambda_j\lambda_k(1-K_{jk})+O(t^3),
+ \label{eq:activity-quadratic-series}\\
+ \log R(t\boldsymbol\lambda)
+ &=t\Lambda-t^2\delta+O(t^3).
+ \label{eq:activity-quadratic-log}
+\end{align}
+Consequently the coefficient $1$ multiplying $\delta$ in the uniform
+lower bound cannot be replaced by any constant $c<1$.  The corresponding
+distributional bound is also sharp to second order:
+\begin{equation}\label{eq:activity-tv-sharpness}
+ d_{\rm TV}(P_{t\boldsymbol\lambda},Q_{t\boldsymbol\lambda})
+ =t^2\delta+O(t^3).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The profiles with zero or one block have $G=1$.  With two blocks of
+indices $j,k$, \eqref{eq:activity-interaction} gives
+$G(\boldsymbol e_j+\boldsymbol e_k)=1-K_{jk}$, including $j=k$.
+Collecting the first three powers of $t$ proves
+\eqref{eq:activity-quadratic-series}; expanding the logarithm proves
+\eqref{eq:activity-quadratic-log}.  Choose any vector with $\delta>0$.
+For sufficiently small positive $t$, a putative lower bound
+$\log R(t\boldsymbol\lambda)\geq t\Lambda-c t^2\delta$ would
+contradict \eqref{eq:activity-quadratic-log}.
+For the last assertion, the zero-count event has probability $1/R(t\boldsymbol\lambda)$
+under $P$ and $e^{-t\Lambda}$ under $Q$.  Their difference is
+$t^2\delta+O(t^3)$, which is a lower bound on total variation.  Theorem~\ref{thm:activity-certificate}
+gives the matching upper bound $1-e^{-t^2\delta}=t^2\delta+O(t^4)$.
+\end{proof}
+
+\begin{corollary}[Means, exponential moments, and relative entropy]
+\label{cor:activity-moments}
+The weighted counts satisfy
+\begin{align}
+ 0&\leq\lambda_j-\mathbb E_PM_j
+ \leq\lambda_j\sum_{k=2}^rK_{jk}\lambda_k,
+ \label{eq:activity-mean-error}\\
+ \sum_{j=2}^r(\lambda_j-\mathbb E_PM_j)&\leq2\delta,
+ \label{eq:activity-total-mean-error}\\
+ \mathbb E_P\exp\!\left(\sum_{j=2}^rt_jM_j\right)
+ &\leq\exp\!\left(\sum_{j=2}^r\lambda_j(e^{t_j}-1)\right)
+ \quad(t_j\geq0),
+ \label{eq:activity-exponential-moment}\\
+ D_{\rm KL}(P\Vert Q)&\leq\delta.
+ \label{eq:activity-relative-entropy}
+\end{align}
+\end{corollary}
+
+\begin{proof}
+Multiply \eqref{eq:activity-derivative-deficit} by $\lambda_j$ and
+sum to obtain the first two assertions.  For the third, the moment
+generating function is $R((e^{t_j}\lambda_j)_j)/R(\boldsymbol\lambda)$.
+Integrating $\partial_{\lambda_j}\log R\leq1$ between these two
+coordinatewise ordered vectors proves the bound.
+Finally \eqref{eq:weighted-count-law} gives
+$D_{\rm KL}(P\Vert Q)=\mathbb E_P\log G-\log z\leq-\log z\leq\delta$.
+Only the support of $P$, where $G>0$, enters this expectation.
+\end{proof}
+
+
+
+% Companion section to activity_section.tex.
+\section{Truncation, stability, and sparse exceptional blocks}
+\label{sec:activity-extensions}
+
+\subsection{Certificates from finitely many block sizes}
+
+For $1\leq J\leq r$, retain only activities of indices $2\leq j\leq J$.
+Write $R_J$, $\Lambda_J$, and $\delta_J$ for the resulting quantities,
+and put $T_J=\sum_{j>J}\lambda_j$.  In particular
+$R_1=1$ and $\Lambda_1=\delta_1=0$.
+
+\begin{corollary}[Truncation certificate]
+\label{cor:activity-truncation}
+One has
+\begin{align}
+ R_J\leq R\leq R_Je^{T_J},
+ \label{eq:activity-exact-truncation}\\
+ De^{\Lambda_J-\delta_J}
+ \leq A_r^f(n)\leq De^{\Lambda_J+T_J}.
+ \label{eq:activity-truncated-certificate}
+\end{align}
+The logarithmic width of the second certified interval is
+$\delta_J+T_J$.  If the truncated coefficient is computed exactly,
+the first interval instead has logarithmic width $T_J$.
+\end{corollary}
+
+\begin{proof}
+Positivity gives $R\geq R_J$.  Add the omitted activities one at a time
+and integrate $0\leq\partial_{\lambda_j}\log R\leq1$ to obtain
+$\log R-\log R_J\leq T_J$.  Apply
+Theorem~\ref{thm:activity-certificate} to the retained vector.
+\end{proof}
+
+This certificate has a direct stopping rule: increase $J$ until a proven
+tail bound and the retained pair correction sum to the desired logarithmic
+error.  It does not require constructing the omitted block-count profiles.
+
+\begin{corollary}[Geometric tail]
+\label{cor:activity-geometric-tail}
+Suppose $b_j\leq C^j$ for $j\geq2$, where $C>0$, and let
+$q=Cr/N<1$.  Then
+\begin{equation}\label{eq:activity-geometric-tail}
+ \lambda_j\leq Nq^j,
+ \qquad T_J\leq\frac{Nq^{J+1}}{1-q}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Use $(r)_{\underline j}\leq r^j$ and
+$(N)^{\overline{j-1}}\geq N^{j-1}$, then sum the geometric series.
+For $J\geq r$ the actual tail is zero.
+\end{proof}
+
+\subsection{Exact stability with respect to the weights}
+
+The same insertion inequality compares two different weighted families.
+Keep $r,N$ fixed and let $\boldsymbol\lambda,\boldsymbol\mu$ be two
+nonnegative activity vectors.  Define
+\[
+ \Delta_j=\lambda_j-\mu_j,
+ \quad E_1=\sum_j|\Delta_j|,
+ \quad
+ E_K=\frac12\sum_{j,k}|\Delta_j|K_{jk}(\lambda_k+\mu_k).
+\]
+
+\begin{theorem}[Activity stability]
+\label{thm:activity-stability}
+For the partition function in \eqref{eq:exact-activity-sum},
+\begin{align}
+ |\log R(\boldsymbol\lambda)-\log R(\boldsymbol\mu)|
+ &\leq E_1,
+ \label{eq:activity-lipschitz}\\
+ \left|\log\frac{R(\boldsymbol\lambda)}{R(\boldsymbol\mu)}
+       -\sum_j\Delta_j\right|
+ &\leq E_K.
+ \label{eq:activity-corrected-stability}
+\end{align}
+If $\boldsymbol\mu\leq\boldsymbol\lambda$ coordinatewise, then
+\begin{equation}\label{eq:activity-ordered-stability}
+ \sum_j\Delta_j-
+       \bigl(\delta(\boldsymbol\lambda)-\delta(\boldsymbol\mu)\bigr)
+ \leq\log\frac{R(\boldsymbol\lambda)}{R(\boldsymbol\mu)}
+ \leq\sum_j\Delta_j,
+\end{equation}
+and the logarithm is also nonnegative.  For arbitrary vectors the
+corresponding count laws satisfy
+\begin{equation}\label{eq:activity-law-stability}
+ d_{\rm TV}(P_{\boldsymbol\lambda},P_{\boldsymbol\mu})
+ \leq1-e^{-\max\{E_+,E_-\}},\qquad
+ E_+=\sum_j(\Delta_j)_+,
+ \quad E_-=\sum_j(-\Delta_j)_+.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Integrate the gradient bound $0\leq\partial_j\log R\leq1$ along the
+line segment from $\boldsymbol\mu$ to $\boldsymbol\lambda$ to get
+\eqref{eq:activity-lipschitz}.  Subtract the linear term and apply
+\eqref{eq:activity-derivative-deficit} on the same segment:
+\[
+ \left|\int_0^1\sum_j\Delta_j
+  \bigl(\partial_j\log R(\boldsymbol\mu+t\boldsymbol\Delta)-1\bigr)dt\right|
+ \leq\sum_{j,k}|\Delta_j|K_{jk}
+          \int_0^1(\mu_k+t\Delta_k)dt.
+\]
+This is \eqref{eq:activity-corrected-stability}.  When $\Delta_j\geq0$,
+the error has a fixed sign, and kernel symmetry gives
+$E_K=\delta(\boldsymbol\lambda)-\delta(\boldsymbol\mu)$.
+
+For the law comparison put $\kappa_j=\min\{\lambda_j,\mu_j\}$.
+Coefficient positivity shows that $P_{\boldsymbol\lambda}$ contains
+the measure $P_{\boldsymbol\kappa}$ with mixture weight
+$R(\boldsymbol\kappa)/R(\boldsymbol\lambda)$; the same holds for
+$\boldsymbol\mu$.  Both mixture weights are at least
+$e^{-\max\{E_+,E_-\}}$ by \eqref{eq:activity-lipschitz} in the ordered
+case.  The common mixture bounds total variation as stated.
+\end{proof}
+
+Thus two families with identical weights through index $J$ have
+$|\log R_f-\log R_g|$ at most the total difference of their omitted
+activities.  This assertion is valid even when the Poisson error itself
+is large.  If their pair weights $a$ differ, the raw coefficients acquire
+the separate elementary factor $(a_f/a_g)^r$ from their baselines.
+
+Taking $\boldsymbol\mu$ to be the truncation of
+$\boldsymbol\lambda$ also gives the useful refinement
+\begin{equation}\label{eq:activity-tail-correction}
+ T_J-(\delta-\delta_J)
+ \leq\log(R/R_J)\leq T_J.
+\end{equation}
+The omitted contribution is therefore approximated by its total activity,
+with a certificate involving only interactions touching an omitted size.
+
+\subsection{Missing small weights and an extended Poisson range}
+
+Suppose, for some fixed integer $s\geq2$, that
+\begin{equation}\label{eq:activity-sparse-assumption}
+ b_2=\cdots=b_{s-1}=0,
+ \qquad b_j\leq C^j\quad(j\geq s).
+\end{equation}
+For $s=2$ the vanishing condition is empty.  If $r<s$, there are no
+exceptional activities and $R=1$ exactly.
+
+\begin{proposition}[Explicit sparse-weight bound]
+\label{prop:activity-sparse-bound}
+Assume $r\geq s$ and $q=Cr/N<1$.  Then
+\begin{align}
+ U&\leq Nq^s\left(\frac{s}{1-q}+\frac{q}{(1-q)^2}\right)
+       =:M_s,\qquad V\leq U,
+ \label{eq:activity-sparse-U}\\
+ \delta&\leq\varepsilon
+ \leq\frac{M_s^2}{2}
+          \left(\frac1r+\frac1{N+1}\right).
+ \label{eq:activity-sparse-error}
+\end{align}
+In particular, with a fixed weight sequence and $n\to\infty$,
+\begin{equation}\label{eq:activity-sparse-range}
+ r=o\!\left(n^{(2s-2)/(2s-1)}\right)
+ \quad\Longrightarrow\quad
+ R=e^{\Lambda}(1+o(1)),\qquad d_{\rm TV}(P,Q)=o(1).
+\end{equation}
+This includes bounded positive $r$; when $r<s$ the conclusion is exact.
+\end{proposition}
+
+\begin{proof}
+The geometric bound gives
+$U\leq N\sum_{j=s}^{\infty}jq^j$; differentiating a geometric sum
+gives \eqref{eq:activity-sparse-U}.  Since $V\leq U$, the finite error
+bound follows.  In the asymptotic range, $r=o(n)$, so $N\sim n$ and
+$q=o(1)$.  Consequently
+\[
+ \varepsilon=O\!\left(\frac{r^{2s-1}}{n^{2s-2}}
+                       +\frac{r^{2s}}{n^{2s-1}}\right)=o(1).
+\]
+Apply Theorem~\ref{thm:activity-certificate}.  For bounded $r\geq s$
+the same estimates tend to zero, and for $r<s$ no estimate is needed.
+\end{proof}
+
+The phenomenon of asymptotically Poisson exceptional components is
+classical.  The point of \eqref{eq:activity-sparse-range} is its explicit
+finite certificate for arbitrary nonnegative weights, together with the
+visible dependence on the first permitted exceptional size.  The first
+three validity exponents are $2/3$, $4/5$, and $6/7$ for
+$s=2,3,4$, respectively.
+
+\begin{corollary}[The first exceptional block at its critical scale]
+\label{cor:activity-critical-scale}
+Assume \eqref{eq:activity-sparse-assumption} with $b_s>0$, and let
+$r\sim t n^{(s-1)/s}$ for a fixed $t>0$.  Then
+\begin{equation}\label{eq:activity-critical-limit}
+ \lambda_s\longrightarrow b_st^s,
+ \qquad\sum_{j>s}\lambda_j\longrightarrow0,
+ \qquad
+ A_r^f(n)\sim D\exp(b_st^s).
+\end{equation}
+The number of blocks of size $s+1$ converges in total variation to
+$\operatorname{Pois}(b_st^s)$, and with probability tending to one no
+block of size greater than $s+1$ occurs.
+\end{corollary}
+
+\begin{proof}
+Here $r\to\infty$, $N\sim n$, and
+$\lambda_s=b_s(r)_{\underline s}/(N)^{\overline{s-1}}
+\to b_st^s$.  Also $q=O(n^{-1/s})$, so
+$\sum_{j>s}\lambda_j\leq Nq^{s+1}/(1-q)=O(n^{-1/s})$.
+The sparse error tends to zero because
+$r^{2s-1}/n^{2s-2}=O(n^{-(s-1)/s})$.
+Under $Q$, the probability that any higher count is positive is at most
+its total mean; its $s$th coordinate is Poisson with convergent mean.
+The total variation estimate transfers both assertions to $P$.
+Finally $\Lambda\to b_st^s$ and \eqref{eq:activity-log-certificate}
+give the coefficient asymptotic.
+\end{proof}
+
+
+
+% Compact companion fragment: sharpness of the sparse coefficient range.
+\subsection{Sharpness at the sparse interaction scale}
+\label{sec:sparse-boundary}
+
+The sufficient exponent in \eqref{eq:activity-sparse-range} is sharp
+for the uncorrected coefficient approximation $A_r^f(n)\sim De^\Lambda$.
+It need not be the boundary of validity of the Poisson approximation to
+the \emph{count law}.  A one-size example makes the distinction precise.
+
+\begin{proposition}[A sharp sparse boundary]
+\label{prop:sparse-boundary}
+Fix $s\geq2$ and $a,b,t>0$, and take
+\[
+ f(z)=z+az^2+ba^s z^{s+1},\qquad
+ r\sim t n^{(2s-2)/(2s-1)}.
+\]
+There is a single exceptional activity
+$\lambda=\lambda_s=b(r)_{\underline s}/(N)^{\overline{s-1}}$.
+With
+\[
+ \kappa=bt^{s-1/2},\qquad c=\frac{s^2\kappa^2}{2}
+       =\frac{s^2b^2t^{2s-1}}2,
+\]
+one has
+\begin{equation}\label{eq:sparse-boundary-limits}
+ \frac\lambda{\sqrt r}\longrightarrow\kappa,\qquad
+ \delta\longrightarrow c,\qquad
+ \frac{A_r^f(n)}{De^\lambda}\longrightarrow e^{-c},\qquad
+ \frac{A_r^f(n)}{De^{\lambda-\delta}}\longrightarrow1.
+\end{equation}
+Nevertheless, the exceptional-count law satisfies
+\begin{equation}\label{eq:sparse-boundary-TV}
+ d_{\rm TV}\bigl(P,\operatorname{Pois}(\lambda)\bigr)
+ \longrightarrow0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Here $N\sim n$, so the first limit follows from
+$\lambda\sim br^s/n^{s-1}$.  If $M\sim\operatorname{Pois}(\lambda)$,
+then $M/\sqrt r\to\kappa$ in probability, because its mean converges
+to $\kappa$ and its variance $\lambda/r$ tends to zero.
+
+For a profile with $m$ blocks, the interaction is
+\[
+ G(m)=\frac{(r)_{\underline{sm}}}{((r)_{\underline s})^m}
+       \frac{((N)^{\overline{s-1}})^m}
+            {(N)^{\overline{(s-1)m}}},
+\]
+with $G(m)=0$ if $sm>r$.  For every fixed $C$, uniformly for
+$0\leq m\leq C\sqrt r$, expansion of $\log(1-x)$ gives
+\begin{equation}\label{eq:sparse-boundary-logG}
+ \log G(m)=-\frac{s^2m(m-1)}{2r}
+       +O_{s,C}\!\left(\frac{m^3+m}{r^2}+\frac{m^2}{N}\right).
+\end{equation}
+Indeed,
+$\log(r)_{\underline k}=k\log r-k(k-1)/(2r)+O(k^3/r^2)$
+uniformly for $k=O(\sqrt r)$; subtracting $m$ copies of the
+$k=s$ formula gives the displayed main term.  For the rising-factorial
+ratio, successive grouping and $\log(1+x)\leq x$ bound the absolute
+logarithm by $(s-1)^2m(m-1)/(2N)$.
+
+Since $r/N\to0$, \eqref{eq:sparse-boundary-logG} and Poisson
+concentration imply $G(M)\to e^{-c}$ in probability.  Because
+$0\leq G\leq1$, the convergence also holds in $L^1$.  Thus
+$e^{-\lambda}R=\mathbb E G(M)\to e^{-c}$.
+For fixed $s$, the pair kernel has
+\[
+ K_{ss}=\frac{s^2}{r}
+           +O_s\!\left(\frac1{r^2}+\frac1N\right).
+\]
+It follows that $\delta=\lambda^2K_{ss}/2\to c$, proving the
+remaining coefficient limits.
+
+Finally, put $z=\mathbb E G(M)$.  The exact change of measure gives
+\[
+ d_{\rm TV}(P,Q)=\frac12\mathbb E_Q
+       \left|\frac{G(M)}z-1\right|\longrightarrow0,
+\]
+since $G(M)\to e^{-c}$ in $L^1$ and $z\to e^{-c}>0$.
+\end{proof}
+
+Thus a nonvanishing correction to the normalizing coefficient can coexist
+with asymptotically independent Poisson counts.  The acceptance weight
+$G$ becomes almost constant on the typical Poisson profiles, but its
+constant limit need not equal $1$.  The finite bound
+$d_{\rm TV}\leq1-e^{-\delta}$ is useful without an asymptotic analysis;
+this example also records its limitation when $\delta$ stays positive.
+
+\subsection{The Lah family as an exact boundary benchmark}
+\label{sec:lah-boundary}
+
+For $f(z)=z/(1-z)$ all $u_j=a=b_j=1$, and the diagonal is an unsigned
+Lah number.  Direct coefficient extraction gives
+\begin{equation}\label{eq:lah-ratio-exact}
+ A_r^f(n)=\frac{n!}{(n-r)!}\binom{n-1}{r},\qquad
+ R=\frac{(n-1)_{\underline r}}{(n-r)_{\underline r}}.
+\end{equation}
+If $r\sim t n^{2/3}$ with $t>0$, then
+\begin{equation}\label{eq:lah-boundary-sharpness}
+ \Lambda-\log R\longrightarrow2t^3,\qquad
+ \delta\longrightarrow2t^3,\qquad
+ R\,e^{-\Lambda+\delta}\longrightarrow1.
+\end{equation}
+This verifies asymptotic sharpness of the lower certificate in a
+classical family with \emph{all} exceptional sizes present.
+
+To check the constants, expand the exact product and the first two
+activities.  Uniformly for $r=O(n^{2/3})$ and $r\geq2$,
+\begin{align}
+ \log R&=\frac{r(r-1)}n+\frac{r^2(r-1)}{n^2}
+                  +O\!\left(\frac{r^4}{n^3}\right),
+ \label{eq:lah-log-expansion}\\
+ \Lambda&=\frac{r(r-1)}n+\frac{3r(r-1)^2}{n^2}
+                  +O\!\left(\frac{r^4}{n^3}\right).
+ \label{eq:lah-activity-expansion}
+\end{align}
+The terms $j\geq4$ in the latter expansion are bounded by a geometric
+tail of order $r^4/n^3$.  Their difference tends to $2t^3$.
+Also $\lambda_2\sim r^2/n$, $K_{22}=4/r+O(r^{-2}+N^{-1})$,
+and $\sum_{j\geq3}j\lambda_j=O(r^3/n^2)$, so every contribution to
+$\delta$ except $\lambda_2^2K_{22}/2$ tends to zero.  This proves
+\eqref{eq:lah-boundary-sharpness}.
+
+
+
+% Self-contained fragment; duplicate notation can be merged with the main text.
+% All asymptotic statements here concern a fixed weight series.
+\section{The first collision correction at the critical scale}
+\label{sec:critical-collision}
+
+Assume in this section that
+\[
+ f(t)=t+\sum_{j\geq1}u_jt^{j+1},\qquad
+ u_1>0,\quad u_j\geq0,
+ \qquad b_j=\frac{u_j}{u_1^j}.
+\]
+In addition, suppose that $b_j\leq C^j$ for some fixed $C>0$ and
+all $j\geq2$.  This is an analytic growth condition; the exact
+finite coefficient identities do not require it.
+Write
+\begin{equation}
+ T_{n,r}=\frac{n!}{(n-r)!}[t^n]f(t)^{n-r},\qquad
+ D_{n,r}=\frac{(n)_{\underline{2r}}u_1^r}{r!},\qquad
+ R_{n,r}=\frac{T_{n,r}}{D_{n,r}}.
+ \label{eq:critical-normalization}
+\end{equation}
+For integers $n\geq2r\geq2$ put $N=n-2r+1$ and
+\begin{equation}
+ \lambda_j=b_j\frac{(r)_{\underline j}}{(N)^{\overline{j-1}}},
+ \qquad 2\leq j\leq r.
+ \label{eq:critical-activities}
+\end{equation}
+The preceding collision bound shows that
+$R_{n,r}/\exp(\sum_j\lambda_j)\to1$ when $r=o(n^{2/3})$.
+At the boundary of this regime, the first collision has a nonzero
+limiting effect.
+
+\begin{theorem}[Critical collision correction]
+\label{thm:critical-collision}
+If $r/n^{2/3}\to\tau\in(0,\infty)$, then
+\begin{equation}
+ \frac{R_{n,r}}{\exp(\lambda_2)}
+ \longrightarrow
+ \exp\bigl((b_3-2b_2^2)\tau^3\bigr).
+ \label{eq:critical-ratio-limit}
+\end{equation}
+Here $b_2=0$ is allowed.  Equivalently,
+\begin{equation}
+ \log R_{n,r}
+ =\frac{b_2r(r-1)}{n-2r+1}
+ +(b_3-2b_2^2)\frac{r^3}{n^2}+o(1).
+ \label{eq:critical-log-ratio}
+\end{equation}
+The same expansion holds whenever $r=O(n^{2/3})$; its remainder tends
+to zero uniformly for $1\leq r\leq K n^{2/3}$ with any fixed $K$.
+\end{theorem}
+
+\begin{proof}
+We use the exact independent-Poisson representation, rather than
+discarding its collision factor.  Let the $M_j$ be independent Poisson
+variables with means $\lambda_j$, and put
+\[
+ d=\sum_{j=2}^rjM_j,\qquad
+ \ell=\sum_{j=2}^r(j-1)M_j.
+\]
+Then
+\begin{equation}
+ R_{n,r}=\exp\Bigl(\sum_{j=2}^r\lambda_j\Bigr)\mathbb E G,
+ \qquad
+ G=
+ \frac{(r)_{\underline d}}{\prod_j(r)_{\underline j}^{M_j}}
+ \frac{\prod_j\bigl((N)^{\overline{j-1}}\bigr)^{M_j}}
+      {(N)^{\overline\ell}},
+ \label{eq:critical-poisson-representation}
+\end{equation}
+where $G=0$ if $d>r$.  As before, $0\leq G\leq1$.
+
+For sufficiently large $n$, $Cr/N<1$.  The bound
+\[
+ \lambda_j\leq C^j\frac{r^j}{N^{j-1}}
+\]
+therefore gives
+\[
+ \sum_{j\geq4}\lambda_j
+ \leq\frac{C^4r^4/N^3}{1-Cr/N}=O(n^{-1/3}),
+ \qquad
+ \lambda_3\longrightarrow b_3\tau^3,
+ \qquad
+ \frac{\lambda_2}{n^{1/3}}\longrightarrow b_2\tau^2.
+\]
+Consequently, with probability tending to one, $M_j=0$ for every
+$j\geq4$.  Moreover, $M_3$ is bounded in probability and
+\[
+ \frac{M_2}{n^{1/3}}\longrightarrow b_2\tau^2
+ \quad\hbox{in probability}.
+\]
+The last assertion follows directly from the mean and variance of a
+Poisson variable.  If $b_2=0$, it is even simpler: $M_2=0$ identically.
+
+On this event, $d=2M_2+3M_3=O_{\mathbb P}(n^{1/3})$, so $d\leq r/2$
+with probability tending to one.  For an integer $q\leq r/2$,
+Taylor's formula gives the uniform estimate
+\[
+ \log(r)_{\underline q}
+ =q\log r-\frac{q(q-1)}{2r}+O\left(\frac{q^3}{r^2}\right).
+\]
+Applying it to the first factor of $G$ in
+\eqref{eq:critical-poisson-representation} yields
+\begin{align*}
+ \log\frac{(r)_{\underline d}}
+               {(r)_{\underline2}^{M_2}(r)_{\underline3}^{M_3}}
+ ={}&-\frac{2M_2(M_2-1)}r\\
+ &+O\left(\frac{M_2M_3+M_3^2+M_3}{r}
+          +\frac{d^3+M_2+M_3}{r^2}\right)\\
+ ={}&-\frac{2M_2(M_2-1)}r+o_{\mathbb P}(1)\\
+ \longrightarrow{}&-2b_2^2\tau^3.
+\end{align*}
+The second factor of $G$ has logarithm between
+$-\ell^2/(2N)$ and zero.  This follows from
+\[
+ 0\leq\log\frac{(N)^{\overline{s+t}}}
+                    {(N)^{\overline s}(N)^{\overline t}}
+ \leq\frac{st}{N}
+\]
+by adding one factor at a time.
+Since $\ell=M_2+2M_3=O_{\mathbb P}(n^{1/3})$, this logarithm
+tends to zero in probability.  We conclude that
+\[
+ G\longrightarrow e^{-2b_2^2\tau^3}\quad\hbox{in probability}.
+\]
+The bound $0\leq G\leq1$ implies convergence of its expectations.
+Combining this with
+$\sum_{j\geq3}\lambda_j\to b_3\tau^3$ proves
+\eqref{eq:critical-ratio-limit} and \eqref{eq:critical-log-ratio}.
+
+For completeness, if $r=o(n^{2/3})$, the earlier explicit collision
+bound and the same geometric-series estimates give
+$\log R_{n,r}-\lambda_2\to0$, while $r^3/n^2\to0$.
+Thus \eqref{eq:critical-log-ratio} holds also along sequences with
+$r/n^{2/3}\to0$.  Any sequence with $r\leq K n^{2/3}$ has a subsequence
+on which $r/n^{2/3}$ converges.  Applying the two cases just proved to
+such subsequences establishes the stated uniform conclusion.
+\end{proof}
+
+The correction separates two effects.  A component of excess three
+contributes $+b_3\tau^3$.  Collisions between two components of excess
+two contribute $-2b_2^2\tau^3$.  Both arise directly from the same
+finite profile formula.
+
+\section{A uniform cubic expansion through \texorpdfstring{$r=o(n^{3/4})$}{r=o(n to the 3/4)}}
+\label{sec:uniform-cubic}
+
+The critical-scale calculation has an independent extension to a
+larger range.  The proof below uses a small positive saddle and supplies
+the required local estimate directly.  It makes no appeal to a
+saddle theorem whose parameter range excludes a saddle tending to zero.
+
+\begin{theorem}[Uniform cubic logarithmic expansion]
+\label{thm:uniform-cubic}
+Under the hypotheses of the preceding section, define
+\[
+ c_2=b_2-2,\qquad
+ c_3=b_3-2b_2^2+2b_2-\frac43.
+\]
+There are constants $0<\delta_f<1/2$, $r_f$, and $K_f$ such that, for
+$r_f\leq r\leq\delta_f n$,
+\begin{equation}
+ \log\left(\frac{T_{n,r}}{n^{2r}u_1^r/r!}\right)
+ =c_2\frac{r^2}{n}+c_3\frac{r^3}{n^2}+E_{n,r},
+ \qquad
+ |E_{n,r}|\leq K_f
+ \left(r^{-1/2}+\frac rn+\frac{r^4}{n^3}\right).
+ \label{eq:uniform-cubic-log}
+\end{equation}
+In particular, if $r\to\infty$ and $r=o(n^{3/4})$, then
+\begin{equation}
+ T_{n,r}=\frac{n^{2r}u_1^r}{r!}
+ \exp\left(c_2\frac{r^2}{n}+c_3\frac{r^3}{n^2}+o(1)\right).
+ \label{eq:uniform-cubic-asymptotic}
+\end{equation}
+The relative asymptotic \eqref{eq:uniform-cubic-asymptotic} is also
+valid for bounded $r$, by the exact diagonal polynomial formula.
+\end{theorem}
+
+\begin{proof}
+Normalize the small variable so that its linear coefficient is one:
+\[
+ F(s)=1+s+\sum_{j\geq2}b_js^j,\qquad
+ \psi(s)=\log F(s)
+       =s+\beta s^2+\gamma s^3+O(s^4),
+\]
+where
+\[
+ \beta=b_2-\frac12,\qquad
+ \gamma=b_3-b_2+\frac13.
+\]
+The growth hypothesis makes $F$ analytic near zero.  Fix a sufficiently
+small positive radius such that $F$ has no zero in the corresponding
+closed disk and its logarithm there is the branch vanishing at zero.
+Put $m=n-r$ and $\varepsilon=r/m$.
+Since $s\psi'(s)=s+O(s^2)$, for sufficiently small positive
+$\varepsilon$ there is a unique small positive $s$ satisfying
+\begin{equation}
+ s\psi'(s)=\varepsilon.
+ \label{eq:cubic-saddle-equation}
+\end{equation}
+In particular, $s\asymp\varepsilon$.
+
+We first justify the local coefficient estimate uniformly in this
+small parameter.  Let $X_1,\ldots,X_m$ be independent variables with
+\[
+ \mathbb P(X_i=j)=\frac{[z^j]F(z)\,s^j}{F(s)},\qquad j\geq0.
+\]
+The saddle equation makes $\mathbb E\sum_iX_i=r$ exactly.
+Write
+\[
+ v=s\psi'(s)+s^2\psi''(s)=s+O(s^2),\qquad
+ \sigma^2=mv\asymp r.
+\]
+If $\phi_s(t)=F(se^{it})/F(s)$ is the characteristic function of
+$X_i$, its probabilities $p_0=1/F(s)$ and $p_1=s/F(s)$ satisfy
+\[
+ |\phi_s(t)|^2
+ =1-2\sum_{j<k}p_jp_k\bigl(1-\cos((k-j)t)\bigr)
+ \leq1-4p_0p_1\sin^2(t/2).
+\]
+Consequently there is a constant $c>0$, independent of small $s$, such
+that
+\begin{equation}
+ |\phi_s(t)|^m\leq\exp\bigl(-cr\sin^2(t/2)\bigr),
+ \qquad -\pi\leq t\leq\pi.
+ \label{eq:cubic-global-fourier-bound}
+\end{equation}
+This is also the aperiodicity estimate: the two adjacent masses at
+zero and one are always positive, regardless of whether $b_2$ vanishes.
+
+Let $\chi_s(t)=e^{-i\varepsilon t}\phi_s(t)$.
+Analyticity of $\log F$ gives, for a fixed sufficiently small $\eta>0$,
+\[
+ m\log\chi_s(t)=-\frac{\sigma^2t^2}{2}
+                   +O(r|t|^3),\qquad |t|\leq\eta.
+\]
+The constants are uniform because the third derivative with respect
+to $t$ of $\log F(se^{it})$ is $O(s)$ on this interval.
+Decreasing $\eta$ if necessary, the remainder is bounded in modulus
+by $\sigma^2t^2/4$.  Hence
+\[
+ \left|\chi_s(t)^m-e^{-\sigma^2t^2/2}\right|
+ \leq C_1 r|t|^3e^{-c_1rt^2},\qquad |t|\leq\eta.
+\]
+The integral of this bound is $O(r^{-1})$.  Outside this interval,
+\eqref{eq:cubic-global-fourier-bound} bounds the integral by
+$O(e^{-c_2r})$; the Gaussian tail has the same type of bound.
+Fourier inversion therefore proves
+\begin{equation}
+ \mathbb P\left(\sum_iX_i=r\right)
+ =\frac1{\sqrt{2\pi\sigma^2}}\left(1+O(r^{-1/2})\right).
+ \label{eq:cubic-local-probability}
+\end{equation}
+Every estimate is uniform for $0<r/m$ in a sufficiently small fixed
+interval and for sufficiently large $r$.
+
+The tilt is exact, so
+\begin{equation}
+ [z^r]F(z)^m=F(s)^m s^{-r}
+             \mathbb P\left(\sum_iX_i=r\right).
+ \label{eq:cubic-exact-tilt}
+\end{equation}
+Reversion of the saddle equation gives
+\[
+ s=\varepsilon-2\beta\varepsilon^2
+       +(8\beta^2-3\gamma)\varepsilon^3+O(\varepsilon^4).
+\]
+Substitution, including the logarithm of this expression, yields
+\[
+ \psi(s)-\varepsilon\log s
+ =\varepsilon-\varepsilon\log\varepsilon
+       +\beta\varepsilon^2
+       +(\gamma-2\beta^2)\varepsilon^3
+       +O(\varepsilon^4).
+\]
+Also $\sigma^2/r=1+O(\varepsilon)$.  Taking logarithms in
+\eqref{eq:cubic-exact-tilt}, using
+\eqref{eq:cubic-local-probability} and Stirling's formula for $r!$,
+now gives
+\begin{equation}
+ \log\bigl([z^r]F(z)^m\bigr)
+ =r\log m-\log r!
+       +\beta\frac{r^2}{m}
+       +(\gamma-2\beta^2)\frac{r^3}{m^2}
+       +O\left(r^{-1/2}+\frac rm+\frac{r^4}{m^3}\right).
+ \label{eq:cubic-coefficient-log}
+\end{equation}
+
+Finally,
+$T_{n,r}=(n)_{\underline r}u_1^r[z^r]F(z)^{n-r}$.
+The elementary expansions, valid for sufficiently small $r/n$, are
+\begin{align*}
+ \log\frac{(n)_{\underline r}}{n^r}
+ &=-\frac{r^2}{2n}-\frac{r^3}{6n^2}
+            +O\left(\frac rn+\frac{r^4}{n^3}\right),\\
+ r\log\frac{n-r}{n}
+ &=-\frac{r^2}{n}-\frac{r^3}{2n^2}
+            +O\left(\frac{r^4}{n^3}\right),\\
+ \frac{r^2}{n-r}&=\frac{r^2}{n}+\frac{r^3}{n^2}
+            +O\left(\frac{r^4}{n^3}\right),\qquad
+ \frac{r^3}{(n-r)^2}=\frac{r^3}{n^2}
+            +O\left(\frac{r^4}{n^3}\right).
+\end{align*}
+Combining them with \eqref{eq:cubic-coefficient-log} gives a quadratic
+coefficient $\beta-3/2=b_2-2$ and a cubic coefficient
+\[
+ -\frac23+\beta+\gamma-2\beta^2
+ =b_3-2b_2^2+2b_2-\frac43.
+\]
+This proves the claimed error estimate and the growing-$r$ asymptotic.
+For each fixed $r$, the exact diagonal polynomial has leading term
+$n^{2r}u_1^r/r!$, while both displayed exponential corrections tend
+to zero.  This proves the remaining assertion.
+\end{proof}
+
+The two derivations agree at the critical scale.  Indeed,
+\[
+ \log\frac{D_{n,r}}{n^{2r}u_1^r/r!}
+ =-2\frac{r^2}{n}-\frac43\frac{r^3}{n^2}+o(1),\qquad
+ \lambda_2=b_2\frac{r^2}{n}+2b_2\frac{r^3}{n^2}+o(1)
+\]
+when $r=O(n^{2/3})$.  Inserting these into
+\eqref{eq:critical-log-ratio} produces exactly the same $c_2$ and $c_3$.
+
+\begin{corollary}[Three classical diagonal families]
+\label{cor:three-cubic-diagonals}
+For $r\to\infty$ with $r=o(n^{3/4})$,
+\begin{align}
+ S(n,n-r)
+ &=\frac{n^{2r}}{2^rr!}
+   \exp\left(-\frac{4r^2}{3n}-\frac{5r^3}{9n^2}+o(1)\right),
+ \label{eq:second-stirling-cubic}\\
+ c(n,n-r)
+ &=\frac{n^{2r}}{2^rr!}
+   \exp\left(-\frac{2r^2}{3n}-\frac{2r^3}{9n^2}+o(1)\right),
+ \label{eq:first-stirling-cubic}\\
+ L(n,n-r)
+ &=\frac{n^{2r}}{r!}
+   \exp\left(-\frac{r^2}{n}-\frac{r^3}{3n^2}+o(1)\right).
+ \label{eq:lah-cubic}
+\end{align}
+In particular,
+\begin{equation}
+ \frac{c(n,n-r)}{S(n,n-r)}
+ =\exp\left(\frac{2r^2}{3n}+\frac{r^3}{3n^2}+o(1)\right).
+ \label{eq:stirling-cubic-ratio}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The substitutions in the general theorem are recorded explicitly below.
+Subtracting the first two logarithmic expansions gives the ratio.
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c}
+Family & $f(t)$ & $u_1$ & $b_2$ & $b_3$ & $(c_2,c_3)$\\ \hline
+Set partitions & $e^t-1$ & $1/2$ & $2/3$ & $1/3$
+  & $(-4/3,-5/9)$\\
+Permutations by cycles & $-\log(1-t)$ & $1/2$ & $4/3$ & $2$
+  & $(-2/3,-2/9)$\\
+Ordered blocks & $t/(1-t)$ & $1$ & $1$ & $1$
+  & $(-1,-1/3)$
+\end{tabular}
+\end{center}
+The Lah case also provides an independent exact check:
+$L(n,n-r)=(n)_{\underline r}(n-1)_{\underline r}/r!$,
+whose logarithm gives the same two coefficients directly.
+\end{proof}
+
+\begin{corollary}[Dependence on the first four coefficients]
+\label{cor:cubic-finite-jet}
+Suppose two series $f$ and $\widetilde f$ satisfy the hypotheses above
+and $f(t)-\widetilde f(t)=O(t^5)$.  Then
+\[
+ \frac{T_{n,r}^{f}}{T_{n,r}^{\widetilde f}}\longrightarrow1
+ \qquad\text{if }r\to\infty,\quad r=o(n^{3/4}).
+\]
+\end{corollary}
+\begin{proof}
+The condition identifies $u_1,u_2,u_3$, hence also $b_2,b_3$ and both
+logarithmic corrections.  Subtract \eqref{eq:uniform-cubic-log} for
+the two fixed series.  The difference of the remainders tends to zero.
+\end{proof}
+
+
+% Standalone section. Requires amsmath, amssymb, amsthm and theorem/lemma/corollary environments.
+% Bibliography keys used: MoserWyman1955, ChernEtAl2014.
+\section{A uniform Hermite calculus for shifted Bell numbers}
+\label{sec:bell-shift}
+
+The monograph retains the leading Bell saddle estimate but expressly withdraws
+its proposed refined expansion for shifted Bell numbers: the coefficients, the
+grading, the admissible shift range, and the uniform remainder had not been
+specified.  This section supplies all four.  Higher Bell asymptotic expansions
+are classical \cite{MoserWyman1955}, and explicit shifted expansions also occur
+in \cite{ChernEtAl2014}.  The contribution here is a self-contained completion
+of the monograph, with one finite coefficient rule, a global absolute remainder,
+and its uniform relative specialization.  No claim of historical priority for
+Bell asymptotics is intended.
+
+\subsection{The exact probability law and the appropriate scale}
+
+It costs essentially nothing to include positive block weights.  Define
+\[
+ \mathcal B_m(\lambda)=\sum_{k=0}^{m}S(m,k)\lambda^k,
+ \qquad
+ \sum_{m\ge0}\mathcal B_m(\lambda)\frac{z^m}{m!}
+ =\exp\!\bigl(\lambda(e^z-1)\bigr),\qquad \lambda>0.
+\]
+Thus $\mathcal B_m(1)=B_m$.  Fix a compact interval
+$K=[\lambda_-,\lambda_+]\subset(0,\infty)$.  For an integer $n\ge1$ and
+$\lambda\in K$, use the following notation throughout this section:
+\begin{equation}\label{eq:bell-shift-normalization}
+ r=W(n/\lambda),\qquad
+ \mu=\lambda e^r=\frac nr,\qquad
+ A=n(1+r)=\mu r(1+r),\qquad
+ \varepsilon=\mu^{-1/2}=\sqrt{\frac rn}.
+\end{equation}
+In particular, $\lambda r e^r=n$.  Uniformly for $\lambda\in K$, one has
+$r\to\infty$, $r=O_K(\log\mu)$, and $\varepsilon\to0$ as $n\to\infty$.
+
+For $m\ge0$, set
+\begin{equation}\label{eq:bell-boltzmann-law}
+ p_r(m)=\frac{\mathcal B_m(\lambda)r^m}
+ {m!\exp(\lambda(e^r-1))}.
+\end{equation}
+These numbers are nonnegative and sum to one.  More concretely, let
+$Z_j$, $j\ge1$, be independent Poisson random variables of means
+$\lambda r^j/j!$.  Since $\sum_j\mathbb E Z_j=\lambda(e^r-1)<\infty$,
+only finitely many $Z_j$ are nonzero almost surely, and
+\[
+ X_r=\sum_{j\ge1}jZ_j
+ \quad\hbox{satisfies}\quad
+ \mathbb P(X_r=m)=p_r(m).
+\]
+The variable $Z_j$ counts blocks of size $j$.  Its probability generating
+function is
+\[
+ \mathbb E u^{X_r}
+ =\exp\!\bigl(\lambda(e^{ru}-e^r)\bigr).
+\]
+Let
+\[
+ T_j(r)=\sum_{a=0}^{j}S(j,a)r^a
+ \qquad (j\ge0)
+\]
+be the Touchard polynomials.  The cumulants of $X_r$ are
+\begin{equation}\label{eq:bell-size-cumulants}
+ \kappa_j=\mu T_j(r),\qquad \kappa_1=n,\qquad \kappa_2=A.
+\end{equation}
+Indeed, apply $(r\,d/dr)^j$ to $e^r$, or differentiate the logarithm of the
+moment generating function at zero.  Define the bounded normalized factors
+\begin{equation}\label{eq:bell-cj}
+ c_j(r)=\frac{T_j(r)}{[r(1+r)]^{j/2}}\qquad(j\ge3).
+\end{equation}
+For each fixed $j$, $c_j$ is bounded on $[1,\infty)$ and tends to $1$.
+Consequently
+\begin{equation}\label{eq:bell-cumulant-scale}
+ \frac{\kappa_j}{A^{j/2}}=\varepsilon^{j-2}c_j(r).
+\end{equation}
+This identity, rather than an informal notion of total order, determines the
+grading of every correction term.
+
+\subsection{Finite correction polynomials}
+
+Write
+\[
+ \varphi(x)=(2\pi)^{-1/2}e^{-x^2/2},\qquad
+ \operatorname{He}_d(x)=(-1)^d e^{x^2/2}
+ \frac{d^d}{dx^d}e^{-x^2/2}
+\]
+for the standard Gaussian density and the probabilists' Hermite polynomials.
+Put $C_0(r,x)=1$.  For $\ell\ge1$, define
+\begin{equation}\label{eq:bell-finite-correction}
+ C_\ell(r,x)=
+ \sum_{\substack{m_3,\ldots,m_{\ell+2}\ge0\\
+                  \sum_{j=3}^{\ell+2}(j-2)m_j=\ell}}
+ \operatorname{He}_{\sum_{j=3}^{\ell+2}jm_j}(x)
+ \prod_{j=3}^{\ell+2}
+ \frac{1}{m_j!}\left(\frac{c_j(r)}{j!}\right)^{m_j}.
+\end{equation}
+This is a finite sum indexed by partitions of $\ell$.  It is a polynomial in
+$x$ of degree at most $3\ell$, with parity $\ell$:
+\begin{equation}\label{eq:bell-correction-parity}
+ C_\ell(r,-x)=(-1)^\ell C_\ell(r,x).
+\end{equation}
+The degree and parity follow from
+$\sum jm_j=\ell+2\sum m_j$ and $\sum m_j\le\ell$.
+The first terms are
+\begin{align}
+ C_1&=\frac{c_3}{6}\operatorname{He}_3,
+ \label{eq:bell-C1}\\
+ C_2&=\frac{c_4}{24}\operatorname{He}_4
+       +\frac{c_3^2}{72}\operatorname{He}_6,
+ \label{eq:bell-C2}\\
+ C_3&=\frac{c_5}{120}\operatorname{He}_5
+       +\frac{c_3c_4}{144}\operatorname{He}_7
+       +\frac{c_3^3}{1296}\operatorname{He}_9.
+ \label{eq:bell-C3}
+\end{align}
+For reference, the fourth correction is
+\begin{align}
+ C_4={}&\frac{c_6}{720}\operatorname{He}_6
+ +\left(\frac{c_3c_5}{720}+\frac{c_4^2}{1152}\right)
+       \operatorname{He}_8\notag\\
+ &+\frac{c_3^2c_4}{1728}\operatorname{He}_{10}
+ +\frac{c_3^4}{31104}\operatorname{He}_{12}.
+ \label{eq:bell-C4}
+\end{align}
+Here and below $c_j=c_j(r)$ and the Hermite arguments are $x$ when omitted.
+
+There is also a short differential recurrence.  Set
+$L=x-d/dx$, so that $L\operatorname{He}_d=\operatorname{He}_{d+1}$.
+Then
+\begin{equation}\label{eq:bell-C-recurrence}
+ \ell C_\ell(r,x)=
+ \sum_{s=1}^{\ell}\frac{s\,c_{s+2}(r)}{(s+2)!}
+ L^{s+2}C_{\ell-s}(r,x).
+\end{equation}
+To verify it, form the formal operator series
+\[
+ \sum_{\ell\ge0}C_\ell(r,x)t^\ell
+ =\exp\!\left(\sum_{s\ge1}
+       \frac{c_{s+2}(r)}{(s+2)!}t^sL^{s+2}\right)1
+\]
+and differentiate with respect to $t$.  Powers of $L$ commute.  Each
+coefficient is finite, so no convergence of the displayed operator series is
+being asserted.  This is the Bell-polynomial exponential formula followed by
+the substitution $u^d\mapsto\operatorname{He}_d(x)$.
+
+\subsection{The uniform expansion}
+
+\begin{theorem}[Global absolute expansion and central relative expansion]
+\label{thm:bell-uniform-hermite}
+Fix $K\subset(0,\infty)$ as above and an integer $M\ge0$.  With
+\eqref{eq:bell-shift-normalization}, uniformly for $\lambda\in K$ and
+all integers $m\ge0$, set $x=(m-n)/\sqrt A$.  Then
+\begin{equation}\label{eq:bell-global-edgeworth}
+ \sqrt A\,p_r(m)
+ =\varphi(x)\sum_{\ell=0}^{M}\varepsilon^\ell C_\ell(r,x)
+   +O_{K,M}(\varepsilon^{M+1}).
+\end{equation}
+Equivalently, the supremum of the absolute difference between the two
+displayed sides without the error term is at most
+$C_{K,M}\varepsilon^{M+1}$ for all sufficiently large $n$.
+
+For every fixed $H>0$, this gives, uniformly for integers $h$ with
+$|h|\le H\sqrt A$,
+\begin{align}
+ \frac{\mathcal B_{n+h}(\lambda)}{(n+h)!}
+ ={}&\frac{\exp(\lambda(e^r-1))}{r^{n+h}\sqrt{2\pi A}}
+       e^{-h^2/(2A)}                                      \notag\\
+ &\times\left\{
+   \sum_{\ell=0}^{M}\varepsilon^\ell
+       C_\ell\!\left(r,\frac h{\sqrt A}\right)
+   +O_{K,M,H}(\varepsilon^{M+1})\right\}.
+ \label{eq:bell-relative-edgeworth}
+\end{align}
+All coefficients and error constants refer to the single saddle $r=W(n/\lambda)$;
+the saddle is not recomputed at $n+h$.
+\end{theorem}
+
+\begin{proof}
+Fourier inversion of the exact generating function gives
+\begin{equation}\label{eq:bell-fourier-inversion}
+ p_r(n+h)=\frac1{2\pi}\int_{-\pi}^{\pi}
+ \exp\!\left(\lambda(e^{r e^{i\theta}}-e^r)
+             -i(n+h)\theta\right)\,d\theta.
+\end{equation}
+We establish the complementary-arc estimate first; it is independent of $h$.
+The loss in the real part of the exponent is
+\[
+ D_r(\theta)
+ =\mu\left[1-e^{-r(1-\cos\theta)}\cos(r\sin\theta)\right].
+\]
+There are absolute constants $a,b>0$ such that, for $r\ge1$,
+\begin{equation}\label{eq:bell-offarc}
+ D_r(\theta)\ge
+ \begin{cases}
+  aA\theta^2,& |\theta|\le1/r,\\
+  b\mu/r,& 1/r\le|\theta|\le\pi.
+ \end{cases}
+\end{equation}
+For the first inequality, $r(1-\cos\theta)\le1/2$ and
+$|r\sin\theta|\le1$.  Therefore
+\[
+ 1-e^{-r(1-\cos\theta)}\cos(r\sin\theta)
+ \ge e^{-1/2}\bigl(1-\cos(r\sin\theta)\bigr)
+ \ge c r^2\theta^2,
+\]
+using elementary quadratic bounds for sine and cosine.  Since
+$A=\mu r(r+1)\le2\mu r^2$, this is the required bound.
+For the second inequality, discard the cosine factor and use
+$1-\cos\theta\ge2\theta^2/\pi^2$ on $[-\pi,\pi]$:
+\[
+ D_r(\theta)\ge
+ \mu\left(1-e^{-2/(\pi^2r)}\right)\ge b\mu/r.
+\]
+This split at $1/r$ avoids any unsupported fixed-neighborhood Gaussian
+estimate; the oscillation $\cos(r\sin\theta)$ need not have such an estimate
+on a fixed interval as $r$ grows.
+
+Put $u=\sqrt A\,\theta$ and
+\[
+ U=\varepsilon^{-1/[2(M+3)]}.
+\]
+For large $n$, $U/\sqrt A<1/r$.  The first bound in
+\eqref{eq:bell-offarc} shows that the integral over
+$U/\sqrt A\le|\theta|\le1/r$, after multiplication by $\sqrt A$, is bounded
+by a Gaussian tail $O(\int_U^\infty e^{-au^2}\,du)$.
+The remaining arc contributes at most
+$2\pi\sqrt A\exp(-b\mu/r)$.
+Because $r=O_K(\log\mu)$, both bounds are smaller than every fixed power
+of $\varepsilon$, uniformly in $\lambda\in K$.
+
+On $|u|\le U$, Taylor-expand the exponent in
+\eqref{eq:bell-fourier-inversion}.  Equations
+\eqref{eq:bell-size-cumulants} and \eqref{eq:bell-cumulant-scale} give
+\begin{equation}\label{eq:bell-central-phase}
+ \lambda(e^{r e^{i\theta}}-e^r)-i(n+h)\theta
+ =-\frac{u^2}{2}-ixu
+   +\sum_{j=3}^{M+2}\varepsilon^{j-2}c_j(r)\frac{(iu)^j}{j!}
+   +R_M(u),
+\end{equation}
+where an empty sum is zero and
+\begin{equation}\label{eq:bell-taylor-remainder}
+ |R_M(u)|\le C_M\varepsilon^{M+1}|u|^{M+3}.
+\end{equation}
+For completeness, the $q$th derivative with respect to $\theta$ of
+$\lambda e^{r e^{i\theta}}$ is
+$i^q\lambda e^{r e^{i\theta}}T_q(r e^{i\theta})$.
+Its modulus is at most $\mu T_q(r)$, because the coefficients of $T_q$
+are nonnegative.  Taylor's integral remainder and the boundedness of
+$c_{M+3}(r)$ now prove \eqref{eq:bell-taylor-remainder}.
+
+Let $P_M$ denote the finite sum in \eqref{eq:bell-central-phase}.
+On the chosen interval, both $P_M$ and $R_M$ tend uniformly to zero:
+the largest first-order bound is $O_M(\varepsilon U^3)=o(1)$, while
+$R_M=O_M(\varepsilon^{M+1}U^{M+3})=o(1)$.
+Expand $e^{P_M}$ and retain precisely the monomials of weight at most $M$,
+where a factor of index $j$ has weight $j-2$.  Denoting the retained
+polynomial at weight $\ell$ by $Q_\ell(r,u)$ gives
+\[
+ e^{P_M+R_M}
+ =\sum_{\ell=0}^{M}\varepsilon^\ell Q_\ell(r,u)
+   +O_M\!\bigl(\varepsilon^{M+1}P^*_M(|u|)\bigr),
+\]
+for some fixed polynomial $P^*_M$ with nonnegative coefficients.  One
+explicit justification is to truncate the exponential in the number of
+factors at $M$, bound its tail by $|P_M|^{M+1}e^{|P_M|}/(M+1)!$, and then
+discard the finitely many retained monomials whose weight exceeds $M$.
+Every discarded term contains $\varepsilon^{M+1}$; the perturbation by
+$R_M$ satisfies the same bound by \eqref{eq:bell-taylor-remainder}.
+
+Multiplication by $e^{-u^2/2-ixu}$ makes this remainder integrable with
+integral $O_M(\varepsilon^{M+1})$, uniformly for every real $x$, because
+$|e^{-ixu}|=1$.  Extending each retained Gaussian polynomial integral to
+the full real line changes it by less than every fixed power of
+$\varepsilon$.  Finally,
+\begin{equation}\label{eq:bell-gaussian-hermite-integral}
+ \frac1{2\pi}\int_{\mathbb R}e^{-u^2/2-ixu}(iu)^d\,du
+ =\varphi(x)\operatorname{He}_d(x).
+\end{equation}
+This follows by differentiating the Gaussian Fourier transform $d$ times.
+Applying it to $Q_\ell$ yields exactly the finite sum
+\eqref{eq:bell-finite-correction}.  This proves the global absolute
+expansion.  On $|x|\le H$, the Gaussian density is bounded below by a
+positive constant depending only on $H$; division by it and substitution
+of \eqref{eq:bell-boltzmann-law} give the relative version.
+\end{proof}
+
+\subsection{Explicit refinements and ratio formulas}
+
+The odd corrections vanish at the center by
+\eqref{eq:bell-correction-parity}.  Applying the theorem with $M=2L+1$
+therefore yields an expansion in integer powers of $r/n$ at $h=0$, with
+remainder $O_{K,L}((r/n)^{L+1})$.  The first term takes a particularly
+simple form.
+
+\begin{corollary}[First explicit Bell correction]
+\label{cor:bell-first-correction}
+Uniformly for $\lambda\in K$,
+\begin{align}
+ \mathcal B_n(\lambda)
+ ={}&\frac{n!\exp(\lambda(e^r-1))}
+          {r^n\sqrt{2\pi n(1+r)}}                         \notag\\
+ &\times\left\{1-
+ \frac{2r^4+9r^3+16r^2+6r+2}{24n(r+1)^3}
+ +O_K\!\left(\frac{r^2}{n^2}\right)\right\}.
+ \label{eq:bell-first-factorial}
+\end{align}
+After expanding $n!$, the equivalent form is
+\begin{align}
+ \mathcal B_n(\lambda)
+ ={}&\frac{1}{\sqrt{r+1}}\left(\frac nr\right)^n
+       \exp\!\left(\frac nr-n-\lambda\right)                \notag\\
+ &\times\left\{1-
+ \frac{r^2(2r^2+7r+10)}{24n(r+1)^3}
+ +O_K\!\left(\frac{r^2}{n^2}\right)\right\}.
+ \label{eq:bell-first-no-factorial}
+\end{align}
+\end{corollary}
+
+\begin{proof}
+The values $\operatorname{He}_4(0)=3$ and
+$\operatorname{He}_6(0)=-15$ give the first correction
+\[
+ \frac{\kappa_4}{8A^2}-\frac{5\kappa_3^2}{24A^3}.
+\]
+Use
+$\kappa_3=n(r^2+3r+1)$ and
+$\kappa_4=n(r^3+6r^2+7r+1)$ and simplify.  The remainder follows by
+taking $M=3$; the first and third corrections vanish.  Stirling's formula
+$n!=\sqrt{2\pi n}(n/e)^n(1+1/(12n)+O(n^{-2}))$ gives the second expression.
+\end{proof}
+
+For a shift on the central scale, division by the unshifted expansion gives
+a useful ratio without any new saddle calculation.
+
+\begin{corollary}[Uniform central shift ratios]
+\label{cor:bell-central-ratio}
+For fixed $H>0$, uniformly for $\lambda\in K$ and integers
+$|h|\le H\sqrt A$, put $x=h/\sqrt A$.  Then
+\begin{align}
+ \frac{\mathcal B_{n+h}(\lambda)}{\mathcal B_n(\lambda)}
+ ={}&\frac{(n+h)!}{n!\,r^h}e^{-x^2/2}                 \notag\\
+ &\times\bigl\{1+\varepsilon C_1(r,x)
+ +\varepsilon^2\bigl(C_2(r,x)-C_2(r,0)\bigr)
+ +O_{K,H}(\varepsilon^3)\bigr\}.
+ \label{eq:bell-ratio}
+\end{align}
+Arbitrary higher orders follow by finite formal division of the two
+correction series.
+\end{corollary}
+
+\begin{proof}
+The numerator is \eqref{eq:bell-relative-edgeworth} with $M=2$.
+The denominator has correction $1+\varepsilon^2C_2(r,0)+O_K(\varepsilon^4)$
+by the preceding parity argument.  It stays bounded away from zero.
+Multiplication by its reciprocal gives the stated formula.
+\end{proof}
+
+The theorem also makes the distinction between an absolute and a relative
+remainder explicit.  The absolute statement is uniform over every $m\ge0$;
+the displayed relative form uses a bounded central window.  On growing
+windows one may still divide the absolute error by $\varphi(x)$, but the
+factor $e^{x^2/2}$ must then be retained.  No unproved tail-relative claim is
+implicit in the formulation.
+
+
+\section{Worked examples and rigorous numerical certificates}
+\label{sec:numerics}
+
+\subsection{A six-label example}
+
+For ordinary set partitions, $f(z)=e^z-1$, so
+$a=1/2$ and $b_j=2^j/(j+1)!$.  Take $n=6$ and $r=2$.
+The contribution of two pairs is
+\[
+ D=\frac{(6)_{\underline4}}{2^2\,2!}=45.
+\]
+The only exceptional possibility is one triple, whose contribution is
+$\binom63=20$.  Thus
+\[
+ S(6,4)=65,\qquad R=\frac{13}{9},\qquad
+ \lambda_2=\frac49,\qquad K_{22}=1,\qquad \delta=\frac8{81}.
+\]
+The finite logarithmic theorem reads
+\[
+ \frac{28}{81}\le\log\frac{13}{9}\le\frac49.
+\]
+Here the true exceptional-count distribution is a Bernoulli law:
+the triple occurs with probability $20/65=4/13$.  The approximating
+Poisson law has mean $4/9$.  The general total variation bound is
+$1-e^{-8/81}$, and the mean bound controls the suppression from $4/9$
+to $4/13$.  This small example exhibits every ingredient of the theorem
+without an asymptotic limit.
+
+\subsection{The size of the logarithmic correction}
+
+Figure~\ref{fig:finite-bounds} compares the actual logarithmic gap with
+the elementary certificate $\varepsilon$ from
+\eqref{eq:pair-certificate}.  The full activity sums are used.  The
+critical-scale expression is an asymptotic comparison, whereas the
+horizontal line represents an inequality valid at every plotted input.
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{defect_bounds.pdf}
+ \caption{The finite logarithmic certificate at $n=10{,}000$, for
+ $r=5,10,\ldots,400$.  Blue: $(\Lambda-\log R)/\varepsilon$, calculated
+ from exact Stirling counts.  Gray: the upper certificate
+ $\varepsilon/\varepsilon=1$.  Orange:
+ $2b_2^2r^3/(n^2\varepsilon)$, the critical-scale approximation.
+ Logarithms are evaluated numerically at $60$ decimal digits.  This
+ illustration accompanies the proved bound; it is not an interval
+ certificate.}
+ \label{fig:finite-bounds}
+\end{figure}
+
+\subsection{A published large-number benchmark}
+
+Arratia and DeSalvo \cite{ArratiaDeSalvo2017} display the following
+effective intervals for $n=10^{12}$ and $r=2\times10^6$:
+\begin{align}
+ \frac{S(n,n-r)}{10^{35664463}}&\in[1.30121,1.306975],
+ \label{eq:old-set-certificate}\\
+ \frac{c(n,n-r)}{10^{35664464}}&\in[1.87669,1.876982].
+ \label{eq:old-cycle-certificate}
+\end{align}
+We use exactly these inputs as a reproducible comparison, not as a claim
+that these are the narrowest intervals obtainable by every method.
+
+Both families have $a=1/2$, and their normalized weights are
+\[
+ b_j^{\rm set}=\frac{2^j}{(j+1)!},\qquad
+ b_j^{\rm cycle}=\frac{2^j}{j+1}.
+\]
+In particular $b_j\le2^j$.  Retain only $j=2,3,4$ and set
+\[
+ q=\frac{2r}{N},\qquad
+ T_4\le\frac{Nq^5}{1-q},\qquad N=n-2r+1.
+\]
+All activities, all nine entries of the retained pair calculation, and
+this tail bound are rational numbers.  Theorem~\ref{thm:activity-certificate}
+and Corollary~\ref{cor:activity-truncation} give
+\begin{equation}\label{eq:large-benchmark-log}
+ \log D+\Lambda_4-\delta_4
+ \le\log A_r^f(n)
+ \le\log D+\Lambda_4+\frac{Nq^5}{1-q}.
+\end{equation}
+No sum over two million exceptional indices is required.
+
+\begin{theorem}[Certified numerical refinement]
+\label{thm:large-certificates}
+For $n=10^{12}$ and $r=2\times10^6$, the following outward-rounded
+enclosures hold:
+\begin{align}
+ \frac{S(n,n-r)}{10^{35664463}}
+ &\in[1.304087557520,\ 1.304096831161],
+ \label{eq:new-set-certificate}\\
+ \frac{c(n,n-r)}{10^{35664464}}
+ &\in[1.876834372890,\ 1.876887760028].
+ \label{eq:new-cycle-certificate}
+\end{align}
+The interval widths are smaller than those in
+\eqref{eq:old-set-certificate}--\eqref{eq:old-cycle-certificate}
+by factors greater than $621$ and $5.4$, respectively.
+\end{theorem}
+
+\begin{proof}
+Apply \eqref{eq:large-benchmark-log} with the preceding rational weights.
+The retained quantities have the following outward enclosures; the
+displayed upper error bounds are rounded upwards:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Set partitions & Permutations by cycles\\
+\midrule
+$\Lambda_4$ (lower) & $2.666678666720800237$ & $5.333368000224534588$\\
+$\Lambda_4$ (upper) & $2.666678666720800238$ & $5.333368000224534589$\\
+$\delta_4$ (upper) & $0.000007111184000547$ & $0.000028444906672101$\\
+$T_4$ (upper) & $1.0240205\times10^{-15}$ & $1.0240205\times10^{-15}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The script \texttt{verify\_certificates.py} computes the exact fractions
+before any decimal conversion.  It encloses $\log D$, the decimal
+scaling factor, and the final exponentials using the rational procedures
+proved in Appendix~\ref{sec:rational-arithmetic}.  The endpoints are then
+rounded outwards to twelve decimal places, giving the two displayed
+intervals.  Subtracting their rational decimal endpoints proves the
+width comparisons.  The complete machine-readable receipt is
+\texttt{certificate\_results.json}.
+\end{proof}
+
+The use of an explicit inequality is essential here.  Substituting this
+large $n$ into an asymptotic $1+O(r^3/n^2)$ formula, without a numerical
+constant, would not certify any displayed interval.  In contrast,
+\eqref{eq:large-benchmark-log} specifies every part of the error.
+
+\subsection{Executed checks and their meaning}
+
+The archive includes three logically different forms of evidence.
+The rational certificate program uses only the Python standard library.
+It checks $84$ exact coefficient identities against an independent
+ordinary-polynomial product, $285$ kernel symmetry and inequality
+instances, and $28$ logarithmic enclosures using rational exponential
+bounds.  It also produces the two large-number certificates above.
+
+The diagonal symbolic program checks $71$ exact identities, including
+coefficient reversal, independently computed matrix entries, the
+two-parameter numerator recurrence, and the Narayana specialization.
+The separate Hermite program checks the coefficient recurrence.  The Bell-expansion program checks $21$ symbolic
+identities plus an independent initial Bell-number vector.  Its
+high-precision numerical examples evaluate $15$ parameter pairs at five
+truncation orders, giving $75$ residuals.  These numerical residuals are
+illustrations of the analytic theorem, not interval proofs.
+
+The distinction matters: the finite coefficient identities have algebraic
+proofs, the uniform remainders have analytic proofs, and the benchmark
+decimal intervals have an exact rational certificate.  No Lean or Rocq
+formalization of the new statements is claimed.
+
+
+
+\section{Consequences and further research}
+\label{sec:future}
+
+The results provide three different levels of information about the same
+coefficient problem.  The finite numerator is an exact algebraic object.
+The activity representation preserves positivity and provides a finite
+certificate.  The small-saddle and Hermite calculations organize the
+asymptotic corrections.  Each method has a distinct useful range; none
+needs to be stretched beyond its hypotheses.
+
+\subsection{What the new normalization makes possible}
+
+For a fixed deficit, the diagonal polynomial requires only finitely many
+series coefficients.  The numerator reversal then calculates the entire
+inverse diagonal from the original numerator, rather than finding a
+compositional inverse afresh for every entry.  In the two-parameter
+Stirling family, this same operation is parameter exchange, and its
+midpoint is the Lah/Narayana case.
+
+For a growing deficit, the exact activities separate the one-block
+contributions from their interactions.  This is the reason that a few
+activities suffice in the large-number benchmark.  The omitted sizes
+have a controlled total activity, while the retained interactions have
+an explicit quadratic bound.  Two series agreeing to low order can be
+compared directly through the stability theorem; there is no need to
+repeat an enumeration or a saddle computation for each family.
+
+The critical and sparse examples also distinguish a coefficient from a
+probability law.  A nearly constant acceptance factor changes a
+normalizing coefficient but largely cancels when a distribution is
+normalized.  The distinction explains why the coefficient approximation
+can fail at a scale where the Poisson count approximation remains good.
+
+\subsection{A variance criterion beyond the finite total variation bound}
+
+There is a useful rigorous starting point for extending the distributional
+range.  From the exact density $dP/dQ=G/z$, where $z=\mathbb E_QG$, one
+gets
+\begin{equation}\label{eq:variance-TV}
+ \chi^2(P\Vert Q)=\frac{\operatorname{Var}_QG}{(\mathbb E_QG)^2},
+ \qquad
+ d_{\rm TV}(P,Q)\le
+ \frac{\sqrt{\operatorname{Var}_QG}}{2\mathbb E_QG}.
+\end{equation}
+The equality follows by expanding
+$\mathbb E_Q(G/z-1)^2$; Cauchy--Schwarz gives the inequality.
+In particular, relative concentration of $G$ suffices for Poisson
+approximation even if $z$ does not approach $1$.  Proposition
+\ref{prop:sparse-boundary} is an instance of exactly this mechanism.
+
+An attractive next problem is to bound the right side of
+\eqref{eq:variance-TV} explicitly in terms of the activities and the
+same pair kernel.  Such a bound could remain small when $\delta$ is
+of constant order, or even larger.  A proof would need to control the
+fluctuations of the acceptance factor, rather than only its mean.
+The present paper does not assert a general extended range without that
+additional argument.
+
+\subsection{Higher interactions and higher coefficient orders}
+
+The coefficient of $t^2$ in $\log R(t\boldsymbol\lambda)$ is exactly
+$-\delta$.  Coefficients of higher powers can likewise be obtained from
+the finite polynomial $R$, but turning them into a useful uniform error
+bound requires estimates for configurations of three or more exceptional
+blocks.  A worthwhile target is a third-order logarithmic interval with
+an explicit remainder, strong enough to improve the large-number
+certificate without adding many retained block sizes.  Merely writing
+a formal logarithmic expansion does not establish such an interval.
+
+On the saddle side, the proof of Theorem~\ref{thm:uniform-cubic} can be
+continued to higher powers of $r/n$ by reverting $s\psi'(s)$ and
+expanding $\psi(s)-\varepsilon\log s$.  To reach successively larger
+relative-asymptotic ranges, the local probability estimate must be
+refined at the same time.  The present cubic theorem supplies all
+details at its stated order; an all-orders version should specify a
+finite coefficient rule and a remainder with the same precision as the
+shifted-Bell theorem.
+
+\subsection{Positivity, normalization, and formalization boundaries}
+
+The algebraic numerator identities remain valid over any commutative
+$\mathbb Q$-algebra and admit signed or complex coefficients.  The
+Poisson certificates use positivity at every essential step.  For
+signed weights the factor $G$ no longer defines the density of the
+desired coefficient law, and cancellations can make a relative bound
+impossible.  Extending the algebraic identities by substitution is
+valid; extending the probability inequalities in the same way is not.
+
+A nonunit singleton weight is harmless when it is positive.  If
+$F(z)=w_1z+\sum_{j\ge1}v_jz^{j+1}$ with $w_1>0$, set $f=F/w_1$.
+Then
+\[
+ \frac{n!}{(n-r)!}[z^n]F(z)^{n-r}
+ =w_1^{n-r}A_r^f(n).
+\]
+The theorems therefore apply after this explicit normalization.  A zero
+pair weight requires a different reference family; the baseline $D$
+used here would vanish.  That case is a natural separate problem, not
+an implicit special case of the present division by $D$.
+
+For a future formalization in the source repository, the finite layers
+give a practical order of work.  First formalize the diagonal Newton
+expansion and the coefficient formulas for $H_r^f$.  Next formalize the
+finite profile identity, falling/rising factorial ratios, and the pair
+kernel.  These parts are finite algebra over $\mathbb Q$.  The subset
+and weighted-permutation interpretations then supply the insertion
+inequality; its real-variable integration is a separate analytic layer.
+The uniform saddle expansions should be formalized only after their
+Fourier and remainder estimates have their own reusable lemmas.
+Exact rational checks are useful companions to that work, but do not
+replace a proof in a theorem prover.
+
+\appendix
+\section{Rational arithmetic behind the numerical certificates}
+\label{sec:rational-arithmetic}
+
+This appendix specifies the complete error model of
+\texttt{verify\_certificates.py}.  Every stored number used in the two
+large enclosures is a Python \texttt{Fraction}.  Floating-point
+logarithms, gamma functions, and exponentials are not used by that
+program.
+
+\subsection{Logarithms}
+
+For $1\le y\le2$, put $t=(y-1)/(y+1)\in[0,1/3]$.  The identity
+\[
+ \log y=2\operatorname{arctanh}t
+ =2\sum_{j\ge0}\frac{t^{2j+1}}{2j+1}
+\]
+gives, after $M$ terms, the rational interval
+\begin{equation}\label{eq:rational-log}
+ 2\sum_{j=0}^{M-1}\frac{t^{2j+1}}{2j+1}
+ \le\log y\le
+ 2\sum_{j=0}^{M-1}\frac{t^{2j+1}}{2j+1}
+ +\frac{2t^{2M+1}}{(2M+1)(1-t^2)}.
+\end{equation}
+The tail bound follows by replacing every tail denominator by $2M+1$
+and summing a geometric series.  For any positive rational $x$, find
+an integer $k$ with $x=2^ky$, $1\le y<2$, and combine the interval
+for $\log y$ with $k\log2$.  Negative multipliers reverse interval
+endpoints.  The script uses $M=100$ and rounds intervals outwards to
+a fixed rational decimal grid; that rounding can only enlarge them.
+
+\subsection{The constant in Stirling's formula}
+
+Machin's identity is
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239).
+\]
+It follows from the tangent addition formula and the location of the
+angles in their principal intervals.  For $0<q<1$, the alternating
+series
+$\arctan q=\sum_{j\ge0}(-1)^j q^{2j+1}/(2j+1)$ has a remainder
+of the sign of its first omitted term and magnitude at most that term.
+The program takes $120$ terms in each arctangent, combines the rational
+intervals, rounds outwards, and uses \eqref{eq:rational-log} to enclose
+$\log(2\pi)$.
+
+For every integer $m\ge1$, the real positive Stirling remainder gives
+\begin{align}
+ \log(m!)={}&\left(m+\frac12\right)\log m-m
+ +\frac12\log(2\pi)+\frac1{12m}-\frac1{360m^3}+\mathcal E_m,
+ \label{eq:certified-factorial}\\
+ &0<\mathcal E_m<\frac1{1260m^5}.
+ \nonumber
+\end{align}
+This is the standard alternating-remainder form of the logarithmic
+gamma expansion; see \cite[\S5.11(ii)]{DLMF}.  One direct justification
+starts from Binet's integral and uses
+\[
+ \arctan x=x-\frac{x^3}{3}
+       +\int_0^x\frac{t^4}{1+t^2}\,dt,
+ \qquad 0<\int_0^x\frac{t^4}{1+t^2}\,dt<\frac{x^5}{5}.
+\]
+Integration against the positive Binet kernel gives the two stated
+terms and the bound by the next one.  Formula
+\eqref{eq:certified-factorial}, together with the logarithm intervals,
+encloses
+\[
+ \log D=\log(n!)-\log((n-2r)!)-\log(r!)+r\log a.
+\]
+In the benchmark, the smallest factorial argument is $2\times10^6$,
+so this elementary remainder is already far below the displayed
+precision.  The program treats $0!=1$ separately.
+
+\subsection{Exponentials and endpoint rounding}
+
+For $x\ge0$ and $M+2>x$, let $S_M=\sum_{j=0}^M x^j/j!$.  Since the
+ratio of each subsequent Taylor term to its predecessor is at most
+$x/(M+2)$ after the first omitted term,
+\begin{equation}\label{eq:rational-exp}
+ S_M\le e^x\le
+ S_M+\frac{x^{M+1}}{(M+1)!}\frac1{1-x/(M+2)}.
+\end{equation}
+For $x<0$, apply the positive formula to $-x$ and take reciprocal
+intervals.  The benchmark first subtracts the appropriate multiple
+of $\log10$, so only a bounded mantissa exponent is evaluated.
+It uses $M=110$.
+
+All interval arithmetic uses rational endpoint addition, subtraction,
+positive multiplication, and reciprocal with the correct endpoint
+order.  A lower decimal endpoint is obtained by integer flooring and
+an upper endpoint by integer ceiling.  The JSON field
+\texttt{analytic\_log\_width\_upper} bounds the logarithmic interval
+before the final twelve-decimal mantissa rounding; the printed brackets
+are slightly wider because they too are rounded outwards.
+
+\section{Reproducibility and source record}
+\label{sec:reproducibility}
+
+The archive contains the complete \LaTeX{} source, compiled PDF,
+verification scripts, certificate receipt, numerical illustration data,
+and a source manifest.  The \LaTeX{} file is self-contained apart from
+the supplied figure.  The main mathematical arguments do not require
+running any program.
+
+The rational certificate script requires only Python 3.  The symbolic
+diagonal and Hermite checks use SymPy; the illustrative numerical Bell
+residuals use mpmath.  The executed versions were SymPy 1.14.0 and
+mpmath 1.3.0.  The figure-generation script records its numerical
+precision and the independent recurrence used for its exact integer
+counts.  These details, together with the commands in the README,
+are sufficient to reproduce the numerical artifacts.
+
+The reviewed monograph source has $608637$ bytes and Git blob
+\nolinkurl{a2ea75ba57d2fc7c2e83eedc81d0c03e8ab37890}.
+Its SHA-256 digest is
+\begin{center}\small
+\nolinkurl{000936eff3d48836a0e37e57b065dbc4eff2ee80145070ae546d3120ee48a4b0}.
+\end{center}
+The latest directory commit returned when it was retrieved was
+\nolinkurl{8369ae3c05e8c5f5cf6e3123f57bcff94264211f}.
+The exact source blob, rather than a mutable branch name or an older
+PDF, determines the statements compared in this paper.  The source
+monograph is cited rather than duplicated in this archive.
+
+\begin{thebibliography}{99}
+
+\bibitem{CCC}
+V. Reshetnikov, repository maintainer,
+\emph{Combinatorial Coefficient Calculus: Stirling, Bell, Eulerian,
+and Bernoulli--Euler Families; Bell-Polynomial and Fa\`a di Bruno
+Calculus; Lagrange--B\"urmann and Multivariate Good Inversion},
+canonical synthesis in the ProveIt repository, September 2026.
+Source retrieved December 14, 2026; Git blob recorded in
+Appendix~\ref{sec:reproducibility}.
+\href{\sourceurl}{Repository directory}.
+
+\bibitem{Schreiber2020}
+A. Schreiber,
+``Inverse relations and reciprocity laws involving partial Bell
+polynomials and related extensions,''
+\emph{Enumerative Combinatorics and Applications} \textbf{1}:1
+(2021), Article S2R3.
+\href{https://doi.org/10.54550/ECA2021V1S1R3}{doi:10.54550/ECA2021V1S1R3};
+\href{https://arxiv.org/abs/2009.09201}{arXiv:2009.09201}.
+
+\bibitem{MansourSchorkShattuck2011}
+T. Mansour, M. Schork, and M. Shattuck,
+``On a new family of generalized Stirling and Bell numbers,''
+\emph{Electronic Journal of Combinatorics} \textbf{18}(1)
+(2011), Paper P77.
+\url{https://emis.de/ft/6033}.
+
+\bibitem{Maier2023}
+R. S. Maier,
+``Triangular recurrences, generalized Eulerian numbers, and related
+number triangles,'' \emph{Advances in Applied Mathematics}
+\textbf{146} (2023), Article 102485.
+\href{https://doi.org/10.1016/j.aam.2023.102485}{doi:10.1016/j.aam.2023.102485};
+\href{https://arxiv.org/abs/2207.10224}{arXiv:2207.10224}.
+
+\bibitem{ArratiaDeSalvo2017}
+R. Arratia and S. DeSalvo,
+``Completely effective error bounds for Stirling numbers of the first
+and second kinds via Poisson approximation,''
+\emph{Annals of Combinatorics} \textbf{21} (2017), 1--24.
+The numerical benchmark is also in the abstract of the version used here,
+\href{https://arxiv.org/abs/1404.3007v4}{arXiv:1404.3007v4}.
+
+\bibitem{ArratiaDeSalvo2021}
+R. Arratia and S. DeSalvo,
+``Attacks and alignments: rooks, set partitions, and permutations,''
+\emph{Australasian Journal of Combinatorics} \textbf{81}(1)
+(2021), 25--45.
+\href{https://arxiv.org/abs/1807.03926}{arXiv:1807.03926}.
+
+\bibitem{ArratiaDeSalvo2016}
+R. Arratia and S. DeSalvo,
+``Poisson and independent process approximation for random combinatorial
+structures with a given number of components, and near-universal behavior
+for low rank assemblies,'' preprint (2016),
+\href{https://arxiv.org/abs/1606.04642v2}{arXiv:1606.04642v2}.
+
+\bibitem{MoserWyman1955}
+L. Moser and M. Wyman,
+``An asymptotic formula for the Bell numbers,''
+\emph{Transactions of the Royal Society of Canada}, Series III,
+Section III, \textbf{49} (1955), 49--54.
+
+\bibitem{ChernEtAl2014}
+B. Chern, P. Diaconis, D. M. Kane, and R. C. Rhoades,
+``Closed expressions for averages of set partition statistics,''
+\emph{Research in the Mathematical Sciences} \textbf{1}
+(2014), Article 2.
+\href{https://doi.org/10.1186/2197-9847-1-2}{doi:10.1186/2197-9847-1-2}.
+
+\bibitem{DLMF}
+F. W. J. Olver et al., editors,
+\emph{NIST Digital Library of Mathematical Functions},
+\S5.11, ``Asymptotic expansions,'' especially part (ii),
+``Error bounds and exponential improvement.''
+\url{https://dlmf.nist.gov/5.11}.
+
+\end{thebibliography}
+\end{document}

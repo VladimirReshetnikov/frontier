@@ -1,0 +1,1381 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,longtable,array,xcolor,fancyhdr,enumitem,xurl}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{16364C}
+\definecolor{accent}{HTML}{08756E}
+\definecolor{muted}{HTML}{536779}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Sparse multipliers and block complexity of pi},pdfauthor={OpenAI ChatGPT}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{2.5ex plus .5ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .3ex}{.7ex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Sparse multipliers and block complexity of $\pi$}
+\fancyhead[R]{\small\sffamily\color{muted}Research manuscript}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlist{nosep,leftmargin=1.55em}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]\raggedbottom
+\newtheoremstyle{research}{8pt}{8pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{research}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{inputtheorem}{Imported input}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\normfrac}[1]{\left\|#1\right\|_{\R/\Z}}
+\newcommand{\norminf}[1]{\left\|#1\right\|_\infty}
+\newcommand{\ephase}{\mathrm e}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\heading}[1]{\par\smallskip\noindent\textbf{\color{accent}#1}\enspace}
+\newcommand{\sourcecommit}{\texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}}
+\newcommand{\Sdigit}{\mathcal S}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent} DIOPHANTINE APPROXIMATION \quad / \quad DIGITS AND ENTROPY}
+\hfill{\small\sffamily 13 December 2026}\par
+\vspace{7pt}\hrule height .6pt\vspace{12pt}
+\noindent{\huge\bfseries\color{ink}Sparse multipliers and\\[3pt]block complexity of $\boldsymbol\pi$\par}
+\vspace{10pt}
+\noindent{\large Consequences of the curve-period Subspace Theorem,\\
+and a quantitative BBP collision criterion\par}
+\vspace{8pt}
+\noindent{\small\color{muted}OpenAI ChatGPT\quad$\cdot$\quad Research manuscript for Vladimir Reshetnikov\par}
+\vspace{10pt}
+\begin{abstract}
+\noindent
+We obtain a substantial weakening of normality from a recent arithmetic
+input: the Subspace Theorem with curve-period coefficients supplied in
+OpenAI's December 2026 release. Taking its exact integer-vector statement
+as an explicitly identified imported theorem, we prove that, for every
+fixed integer base $b\ge2$, the factor complexity of $\pi$ satisfies
+$p_{\pi,b}(n)/n\to\infty$. More strongly, the first second-start position
+of a repeated length-$n$ factor, divided by $n$, tends to infinity.
+Thus no two blocks of length proportional to a prefix can coincide
+inside that prefix once it is sufficiently long.
+
+The arithmetic statement behind these conclusions concerns bounded
+signed-digit complexity. If $q$ is a sum of a fixed number of bounded
+integer multiples of powers of $b$, then
+$\normfrac{q\pi}>|q|^{-\eps}$ for every fixed $\eps>0$ and all
+sufficiently large $|q|$. A vector version gives joint early-block
+separation for the expansions of $\pi,\pi^2,\ldots,\pi^D$, for each
+fixed $D$.
+
+Independently of that imported theorem, we give a finite inequality
+converting close-pair counts for the exact BBP recurrence into bounds
+on all fixed block frequencies. A single growing-resolution pair-count
+estimate would imply binary and hexadecimal normality, but that estimate
+is not proved here. Explicit counterexamples explain why block
+complexity, absence of long early repetitions, and even the complete
+asymptotic expansion of the BBP forcing do not by themselves imply
+normality. The new digital deductions are proved in full; the upstream
+formalization is identified and inspected, not independently rebuilt.
+\end{abstract}
+\tableofcontents
+
+\section{Results, scope, and the change from the attached paper}\label{sec:overview}
+
+Write the fractional part of a real number $x$ in an integer base $b\ge2$ as
+\[
+ \{x\}=\sum_{m=1}^{\infty}d_m(x,b)b^{-m},\qquad
+ d_m(x,b)\in\{0,\ldots,b-1\}.
+\]
+Use the expansion ending in zeros if there is a choice. A length-$n$
+\emph{factor} means a consecutive block of $n$ digits; overlapping
+occurrences count. The factor complexity $p_{x,b}(n)$ is the total
+number of distinct such blocks in the entire infinite expansion.
+Normality in base $b$ requires that every fixed length-$n$ word occur
+with limiting frequency $b^{-n}$. In particular, normality implies
+$p_{x,b}(n)=b^n$, a much stronger complexity statement than the one below.
+
+The supplied manuscript \cite{Prior} studies digit changes, prediction
+errors, and averages over sums of shifts. Its principal quantitative
+scale is
+\[
+ G(N)=\frac{(\log N)^{3/2}}{\log\log N}.
+\]
+This paper pursues a different consequence of the newest upstream
+material: a full Subspace Theorem whose real coefficient field contains
+$\pi$. The proof does not depend on the attached manuscript's geometric
+interpolation argument. It also does not improve its explicit $G(N)$ rate.
+
+\begin{theorem}[Digital conclusions from the imported theorem]\label{thm:overview}
+Assume Imported input~\ref{input:ST}. Fix $b\ge2$. Let
+\[
+ R_{\pi,b}(n)=\min\{j\ge1:\ \exists\,0\le i<j,
+ (d_{i+1},\ldots,d_{i+n})=(d_{j+1},\ldots,d_{j+n})\}.
+\]
+Then
+\begin{equation}\label{eq:mainlimits}
+ \lim_{n\to\infty}\frac{R_{\pi,b}(n)}n=\infty,
+ \qquad
+ \lim_{n\to\infty}\frac{p_{\pi,b}(n)}n=\infty.
+\end{equation}
+Equivalently for the first assertion, for every fixed $C>0$, all
+length-$n$ words beginning at distinct offsets in $[0,Cn]$ are pairwise
+different for all sufficiently large $n$.
+For every fixed $D$, the same pairwise distinction holds jointly among
+the expansions of $\pi,\pi^2,\ldots,\pi^D$, apart from comparing the
+same expansion at the same offset.
+\end{theorem}
+
+The quantifiers matter: $b,C,D$ are fixed before the threshold is
+chosen. No effective threshold or explicit divergent lower bound for
+$p_{\pi,b}(n)/n$ is supplied. The complexity conclusion is a genuine
+weakening of normality. The stronger assertion about early repetitions
+is a separate structural property; we do not assert that normality
+alone implies it.
+
+\heading{A concrete formulation.}
+For every fixed $C$ and every sufficiently large $t$, any fifteen
+consecutive $t$-digit blocks beginning at an offset at most $Ct$ in
+$\pi$'s expansion are all different. The fifteen can be replaced by
+any fixed number. This strengthens the ``at least three'' conclusion
+in Yu's recent finite-prime theorem \cite{YuRidout}, using a stronger
+arithmetic input.
+
+\heading{What has and has not been verified.}
+The new proofs in Sections~\ref{sec:sparse}--\ref{sec:barriers} are
+deductions from one exact imported theorem, stated in
+Section~\ref{sec:input}. We read its statement, its actual proof wrapper,
+selected dependencies, and the field-membership lemma for $\pi$.
+We have not independently compiled or kernel-checked the complete
+upstream development, and the present digital proofs are not Lean
+formalizations. Accordingly, the dependence on the imported theorem
+is explicit throughout. The BBP identities, finite entropy inequality,
+and counterexamples later in the paper do not require that theorem.
+No proof of simple normality or full normality of $\pi$ is claimed.
+
+\heading{Attribution.}
+The method belongs to the classical Subspace-Theorem approach to digit
+complexity developed by Adamczewski, Bugeaud, and collaborators
+\cite{AB,ABind}. The new input permits its use for $\pi$, whose
+transcendence prevents a direct application of the algebraic-number
+theorems. Krisman's very recent paper \cite{Krisman} uses the same
+period input and related exponent grouping, and already notes the
+exclusion of irrational automatic numbers from this field. We claim
+neither a new Subspace Theorem nor priority for that corollary. The
+contribution of this manuscript is a complete, compact arithmetic
+reduction and its explicit consequences for this research question.
+
+\section{The exact arithmetic input}\label{sec:input}
+
+Let $\F\subset\C$ be the field generated over $\overline\Q$ by
+iterated integrals of algebraic one-forms along piecewise $C^1$ paths
+with algebraic endpoints on smooth affine curves over $\overline\Q$.
+Only ordinary one-fold integrals are needed to place $\pi$ in $\F$.
+We use a field, and do not identify it with the ring of ordinary
+Kontsevich--Zagier periods or assume inverse closure of that ring.
+
+For a prime $p$, normalize $|p|_p=p^{-1}$. For an integer vector $z$,
+write $\norminf z=\max_i|z_i|$.
+
+\begin{inputtheorem}[Coordinate finite-place specialization]\label{input:ST}
+Fix $m\ge2$, a finite set of primes $S$, and $m$ linearly independent
+complex linear forms $L_1,\ldots,L_m$ in $m$ variables, all with
+coefficients in $\F$. For every $\eta>0$, the nonzero integer vectors
+$z\in\Z^m$ satisfying
+\begin{equation}\label{eq:ST}
+ \prod_{i=1}^m|L_i(z)|
+ \prod_{p\in S}\prod_{i=1}^m|z_i|_p
+ \ \le\ \norminf z^{-\eta}
+\end{equation}
+lie in a finite union of proper rational linear subspaces of $\Q^m$.
+\end{inputtheorem}
+
+This is a specialization of the theorem named
+\texttt{integer\_subspace} in
+\path{OAI.NumberTheory.Transcendence.CurvePeriods}, at OpenAI commit
+\sourcecommit\ \cite{OAI382,OAI-ST}. The source permits independent
+algebraic-coefficient forms at each finite place; we use the coordinate
+forms. It applies directly to all nonzero integer vectors, without
+a primitivity hypothesis.
+
+\subsection{The source distinction that matters}
+
+The file \texttt{ComparatorChallenges/CurvePeriodSubspace.lean} contains
+the independent target statements and intentional \texttt{sorry}
+placeholders. It is not the proof. Its mapping file points to the
+actual solution module
+\begin{center}\small
+\path{OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}.
+\end{center}
+There the proof identifies the two definitions of the curve-period
+field and invokes \path{curve_period_subspace_theorem_int}.
+The dependency chain passes through the projective and integer forms
+of the period Subspace Theorem. This is stronger evidence than a
+catalog summary, but reading this chain is not a substitute for
+rebuilding all dependencies. The companion \texttt{UPSTREAM.md} records
+the exact provenance and limits of verification.
+
+The ProveIt web catalog we inspected records a December 1 snapshot
+with 375 OpenAI families \cite{Catalog}. Its current upstream repository
+contains family 382 and the later statement used here. Following the
+external repository therefore changes the available arithmetic input.
+Neither Schanuel's inequality by itself nor the single assertion
+$\mu(\pi)=2$ is being silently strengthened into~\eqref{eq:ST}.
+
+\begin{lemma}\label{lem:membership}
+The number $\pi$ belongs to $\F$. Hence $\Q(\pi)\subset\F$.
+For every $D\ge1$, the numbers $1,\pi,\pi^2,\ldots,\pi^D$ are
+linearly independent over $\Q$.
+\end{lemma}
+\begin{proof}
+On the smooth affine curve $\mathbb A^1\setminus\{i,-i\}$, the
+differential $dt/(1+t^2)$ is regular and the endpoints $0,1$ are
+algebraic. Thus
+\[
+ \pi=4\int_0^1\frac{dt}{1+t^2}\in\F.
+\]
+The field property gives $\Q(\pi)\subset\F$. A rational linear
+dependence among the displayed powers would be a nonzero rational
+polynomial vanishing at $\pi$, contrary to its classical transcendence.
+\end{proof}
+
+The upstream lemma \texttt{pi\_mem\_periodField} uses the equivalent
+logarithmic argument, integrating $dz/z$ and dividing $\pi i$ by
+the algebraic number $i$ \cite{OAI-Pi}. No new algebraic independence
+conjecture is needed for the powers of $\pi$.
+
+\section{Integers with bounded signed-digit complexity}\label{sec:sparse}
+
+\begin{definition}
+For fixed integers $b\ge2$ and $K,A\ge1$, let $\Sdigit_{b,K,A}$ be
+the set of integers that admit a representation
+\[
+ q=\sum_{j=1}^k a_jb^{n_j},\qquad
+ 0\le k\le K,\quad a_j\in\Z,\quad |a_j|\le A,\quad n_j\ge0.
+\]
+Repeated exponents, negative coefficients, and the empty sum are allowed.
+No uniqueness of the representation is required.
+\end{definition}
+
+This class includes integers with at most $K$ nonzero ordinary base-$b$
+digits when $A=b-1$, and differences $b^j-b^i$ when $K=2,A=1$.
+The latter integers can have arbitrarily many nonzero ordinary digits,
+so signed representations are essential.
+
+\begin{theorem}[Sparse linear combinations of periods]\label{thm:sparse}
+Assume Imported input~\ref{input:ST}. Let
+$\alpha_1,\ldots,\alpha_d\in\F\cap\R$, with
+$1,\alpha_1,\ldots,\alpha_d$ linearly independent over $\Q$.
+Fix $b,K,A$ and $\eps>0$. There is $H_0$ such that, whenever
+$q_1,\ldots,q_d\in\Sdigit_{b,K,A}$ and
+$H=\max_\ell|q_\ell|\ge H_0$, one has
+\begin{equation}\label{eq:sparse}
+ \normfrac{\sum_{\ell=1}^d\alpha_\ell q_\ell}>H^{-\eps}.
+\end{equation}
+All parameters, including the number of summands and the coefficient
+bound, are fixed before $H_0$ is chosen.
+\end{theorem}
+
+The theorem does not apply to an arbitrary integer of height $H$:
+its signed-digit complexity is bounded independently of $H$.
+Nor does it assert the displayed bound with a computable threshold.
+
+\subsection{Grouping exponents without losing exact cancellations}
+
+\begin{lemma}[Separated groups]\label{lem:groups}
+Suppose $q^{(v)}\in\Z^d$ is a sequence of vectors whose coordinates
+belong to $\Sdigit_{b,K,A}$ and whose norms tend to infinity. There
+is a subsequence and fixed vectors $C_1,\ldots,C_t\in\Z^d\setminus\{0\}$
+such that
+\begin{equation}\label{eq:groups}
+ q^{(v)}=\sum_{j=1}^t C_jb^{m_j(v)},\qquad
+ m_{j+1}(v)-m_j(v)\longrightarrow\infty,
+\end{equation}
+and
+\begin{equation}\label{eq:leading}
+ b^{-m_t(v)}q^{(v)}\longrightarrow C_t,
+ \qquad b^{-m_t(v)}\norminf{q^{(v)}}\longrightarrow\norminf{C_t}>0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose one permitted representation for each coordinate. Gather all
+terms with the same exponent, writing the whole vector as a sum of
+at most $dK$ distinct powers of $b$. Each coefficient vector belongs
+to a finite set: its coordinates have absolute value at most $KA$.
+Discard zero vectors. Pass to a subsequence with a fixed number of
+terms and a fixed ordered list of nonzero coefficient vectors.
+
+There are finitely many adjacent exponent gaps. Successively pass
+to a subsequence on which each gap is either constant or tends to
+infinity. This is possible because an integer sequence either has a
+value occurring infinitely often or has a subsequence tending to
+infinity. Group each maximal string of constant gaps. Factoring out
+its lowest power produces one fixed integer coefficient vector.
+If this vector is zero, discard the entire group. At least one group
+remains, since the vector norms tend to infinity. The gaps between
+remaining groups tend to infinity, even when zero groups have been
+removed. Division by the last power proves~\eqref{eq:leading}.
+In particular, that last exponent tends to infinity. This order of
+operations is necessary: enormous cancelling powers in a redundant
+representation must not be used as the height of the vector.
+\end{proof}
+
+\subsection{Proof of the sparse approximation theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+If the theorem fails, choose counterexamples $q^{(v)}$ with
+$H_v\to\infty$, and an integer $p_v$ nearest to
+$\sum_\ell\alpha_\ell q_\ell^{(v)}$. Thus
+\begin{equation}\label{eq:counterassumption}
+ \left|\sum_\ell\alpha_\ell q_\ell^{(v)}-p_v\right|
+ \le H_v^{-\eps}.
+\end{equation}
+Apply Lemma~\ref{lem:groups}. Put
+\[
+ \beta_j=\sum_{\ell=1}^d(C_j)_\ell\alpha_\ell\in\F\cap\R.
+\]
+Every $\beta_j$ is irrational: a rational value would give a
+nontrivial rational relation among $1,\alpha_1,\ldots,\alpha_d$.
+In particular, $\beta_t\ne0$, and~\eqref{eq:counterassumption} gives
+\[
+ \frac{p_v}{b^{m_t(v)}}\longrightarrow\beta_t.
+\]
+Set
+\[
+ z_v=(b^{m_1(v)},\ldots,b^{m_t(v)},p_v)\in\Z^{t+1}.
+\]
+Its norm is comparable to $H_v$, with constants depending on this
+fixed subsequence. At infinity take the $t+1$ forms
+\[
+ X_1,\ldots,X_t,\qquad \beta_1X_1+\cdots+\beta_tX_t-Y.
+\]
+They are independent: their coefficient determinant is $-1$.
+Let $S$ be the finite set of prime divisors of $b$ and use all
+coordinate forms at these primes. For each nonnegative integer $m$,
+\[
+ b^m\prod_{p\mid b}|b^m|_p=1,
+ \qquad \prod_{p\mid b}|p_v|_p\le1.
+\]
+It follows that the left side of~\eqref{eq:ST} at $z_v$ is at most
+the error in~\eqref{eq:counterassumption}. Since
+$\norminf{z_v}\asymp H_v$, for all sufficiently large $v$ it is at
+most $\norminf{z_v}^{-\eps/2}$.
+
+Imported input~\ref{input:ST} puts infinitely many of these vectors
+in one fixed proper rational subspace. A nonzero rational linear
+functional annihilates that subspace, so on an infinite subsequence
+\begin{equation}\label{eq:relation}
+ \sum_{j=1}^t D_jb^{m_j(v)}+E p_v=0,
+ \qquad (D_1,\ldots,D_t,E)\in\Q^{t+1}\setminus\{0\}.
+\end{equation}
+If $E\ne0$, divide by $b^{m_t(v)}$ and pass to the limit. All lower
+power ratios vanish, leaving $D_t+E\beta_t=0$, contrary to the
+irrationality of $\beta_t$. If $E=0$, choose the largest $j$ with
+$D_j\ne0$. Division by $b^{m_j(v)}$ instead gives $D_j=0$ in the
+limit, again a contradiction. This proves~\eqref{eq:sparse}.
+\end{proof}
+
+The grouping step is a subsequence argument, not a claim that all
+representations have large gaps. Bounded gaps are precisely what
+the fixed coefficient vectors absorb. Also, no lower bound for
+arbitrary polynomial values at $\pi$ is being used: only the stated
+linear-form theorem is required.
+
+\begin{corollary}[Sparse denominators for $\pi$]\label{cor:sparsepi}
+Under Imported input~\ref{input:ST}, for each fixed $b,K,A,\eps$
+and every sufficiently large positive $q\in\Sdigit_{b,K,A}$,
+\[
+ \normfrac{q\pi}>q^{-\eps},
+ \qquad
+ \left|\pi-\frac pq\right|>q^{-1-\eps}\quad\text{for every }p\in\Z.
+\]
+\end{corollary}
+
+For the full vector theorem one can take
+$\alpha_\ell=\pi^\ell$, $1\le\ell\le D$. It then bounds the
+distance to an integer of polynomials in $\pi$ whose nonconstant
+coefficients have bounded signed-digit complexity. The unrestricted
+constant term is the approximating integer $p_v$.
+
+\section{Consequences for repeated blocks and factor complexity}\label{sec:digits}
+
+Let
+\[
+ W_{x,b}(i,n)=(d_{i+1}(x,b),\ldots,d_{i+n}(x,b)),\qquad i\ge0.
+\]
+The first-repeat function $R_{x,b}(n)$ uses the \emph{second starting
+offset}, not the endpoint of the second block. It is finite by the
+pigeonhole principle and satisfies
+\begin{equation}\label{eq:Rp}
+ R_{x,b}(n)\le p_{x,b}(n)\le b^n.
+\end{equation}
+Indeed the factors beginning at $0,\ldots,R_{x,b}(n)-1$ are distinct.
+
+\begin{lemma}[An equal block gives a small linear form]\label{lem:equal}
+If $W_{x,b}(i,n)=W_{y,b}(j,n)$, then
+\begin{equation}\label{eq:equaltails}
+ \normfrac{b^i x-b^j y}<b^{-n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two fractional parts $\{b^i x\}$ and $\{b^j y\}$ lie in the
+same half-open base-$b$ cylinder of length $b^{-n}$. Their absolute
+difference is less than $b^{-n}$, and subtracting their integer parts
+does not change distance to the nearest integer.
+\end{proof}
+
+\begin{theorem}[Initial factors are eventually distinct]\label{thm:repeat}
+Assume Imported input~\ref{input:ST}. For every irrational
+$x\in\F\cap\R$, every fixed $b\ge2$ and every fixed $C>0$,
+the words $W_{x,b}(i,n)$ with $0\le i\le\lfloor Cn\rfloor$ are
+pairwise distinct for all sufficiently large $n$. Consequently,
+\[
+ \frac{R_{x,b}(n)}n\longrightarrow\infty,
+ \qquad \frac{p_{x,b}(n)}n\longrightarrow\infty.
+\]
+\end{theorem}
+\begin{proof}
+Otherwise choose $n\to\infty$ and equal words at $i<j\le Cn$.
+The positive integer $q=b^j-b^i$ belongs to $\Sdigit_{b,2,1}$,
+and Lemma~\ref{lem:equal} gives
+\[
+ \normfrac{qx}<b^{-n},\qquad q<b^{Cn}.
+\]
+We may suppose $q\to\infty$: for any fixed positive bound on $q$
+there are only finitely many such pairs, and each nonzero $q$ has
+$\normfrac{qx}>0$. The scalar case of Theorem~\ref{thm:sparse},
+with exponent $1/C$, now contradicts
+$\normfrac{qx}<b^{-n}<q^{-1/C}$. Finally use~\eqref{eq:Rp}.
+\end{proof}
+
+\subsection{A finite-prefix version and error tolerance}
+
+Let $L_{x,b}(N)$ be the length of the longest repeated substring
+entirely contained in the first $N$ fractional digits, allowing
+overlapping occurrences and putting $L=0$ if there is no repeated
+nonempty substring. Theorem~\ref{thm:repeat} is equivalent to
+\begin{equation}\label{eq:longest}
+ L_{x,b}(N)=o(N).
+\end{equation}
+For example, a repeated block of length $\ell\ge\delta N$ would
+have both starts at most $N\le\ell/\delta$, contradicting the
+theorem. Conversely, a length-$n$ repeat at starts at most $Cn$
+would be contained in a prefix of length at most $(C+1)n$.
+
+\begin{corollary}[Consecutive blocks and bounded errors]\label{cor:blocks}
+Under the same hypotheses, fix $J\ge2$, $C>0$, and $M\ge0$.
+For sufficiently large $n$, any $J$ consecutive length-$n$ blocks
+beginning at an offset at most $Cn$ have pairwise Hamming distance
+greater than $M$.
+\end{corollary}
+\begin{proof}
+If two such blocks differ at at most $M$ positions, their matching
+positions have at most $M+1$ consecutive runs. One run has length
+at least $(n-M)/(M+1)$. Its two starts are at most $(C+J)n$.
+For large $n$, this produces an equal block of length a fixed positive
+proportion of $n$, in an initial interval of a fixed multiple of that
+length, contradicting Theorem~\ref{thm:repeat}.
+\end{proof}
+
+The allowed error count $M$ is fixed. This corollary gives no positive
+proportion lower bound on Hamming distance and no normal-frequency law.
+
+\subsection{Automatic sequences and uniform substitutions}
+
+\begin{corollary}\label{cor:automatic}
+Under Imported input~\ref{input:ST}, the base-$b$ fractional digit
+sequence of any irrational real $x\in\F$ is not $k$-automatic,
+for any integers $b,k\ge2$.
+\end{corollary}
+\begin{proof}
+A $k$-automatic sequence is a letter-to-letter coding of a fixed point
+of a $k$-uniform substitution on a finite alphabet; this standard
+description is also used in \cite{AB}. Suppose that alphabet has
+$s$ letters. Choose $e$ so that $k^{e-1}<n\le k^e$.
+Each factor of length $n$ lies inside two successive substitution
+blocks of length $k^e$. There are at most $s^2$ ordered block pairs
+and $k^e<kn$ possible starting offsets in the first block. Hence
+\[
+ p(n)\le s^2 k^e<ks^2 n.
+\]
+Coding cannot increase this bound. It contradicts
+Theorem~\ref{thm:repeat}.
+\end{proof}
+
+This is a statement about finite automata receiving the base-$k$
+representation of a position, not about arbitrary algorithms computing
+$\pi$. It leaves the familiar efficient algorithms for $\pi$ untouched.
+It does not exclude every general morphic sequence. As noted above,
+the curve-period automaticity consequence already appears in
+\cite{Krisman}; it is included for context and completeness.
+
+\subsection{Continued-fraction denominators}
+
+\begin{corollary}\label{cor:convergents}
+Under Imported input~\ref{input:ST}, fix $b,A$ and an irrational
+$x\in\F\cap\R$. If $p_v/q_v$ are its continued-fraction convergents,
+the least number of terms needed to represent $q_v$ as a sum of
+integer multiples $a b^m$ with $|a|\le A$ tends to infinity.
+In particular, the number of nonzero ordinary base-$b$ digits of
+$q_v$ tends to infinity.
+\end{corollary}
+\begin{proof}
+The convergents satisfy $q_v\to\infty$ and
+$\normfrac{q_vx}<1/q_v$. A subsequence with a bounded number $K$
+of permitted terms contradicts Theorem~\ref{thm:sparse}, for example
+with $\eps=1/2$. Use $A=b-1$ for ordinary digits.
+\end{proof}
+
+\section{Joint separation in the powers of \texorpdfstring{$\pi$}{pi}}\label{sec:joint}
+
+\begin{theorem}\label{thm:joint}
+Assume Imported input~\ref{input:ST}. Fix $b\ge2$, $D\ge1$, and
+$C>0$. For all sufficiently large $n$, the words
+\[
+ W_{\pi^a,b}(i,n),\qquad
+ 1\le a\le D,\quad 0\le i\le\lfloor Cn\rfloor,
+\]
+are pairwise distinct as $(a,i)$ varies.
+\end{theorem}
+\begin{proof}
+Comparisons in one expansion are covered by Theorem~\ref{thm:repeat}.
+For two different exponents $a\ne c$, equality of two words at
+offsets $r,s\le Cn$ gives
+\[
+ \normfrac{b^r\pi^a-b^s\pi^c}<b^{-n}.
+\]
+Use Theorem~\ref{thm:sparse} with
+$(\alpha_1,\ldots,\alpha_D)=(\pi,\ldots,\pi^D)$,
+$q_a=b^r$, $q_c=-b^s$, and all other coordinates zero.
+Here $H=b^{\max(r,s)}\le b^{Cn}$.
+The independence required in that theorem is Lemma~\ref{lem:membership}.
+
+If such matches existed for unbounded $n$, their heights would be
+unbounded: otherwise a fixed pair $r,s$ would give
+$b^r\pi^a-b^s\pi^c\in\Z$ in the limit, a polynomial relation
+contradicting transcendence. Pass to a subsequence with $H\to\infty$.
+The sparse theorem with $\eps=1/(2C)$ contradicts
+$b^{-n}\le H^{-1/C}<H^{-1/(2C)}$.
+There are only finitely many pairs $a,c$, so one threshold works
+for all of them.
+\end{proof}
+
+For instance, the longest common substring of the first $N$ digits
+of $\pi$ and $\pi^2$ is $o(N)$ in every fixed integer base. This
+controls copies of long words across the two expansions. It does
+not prove their statistical independence, joint normality, or even
+normality of either expansion. The classical analogue for algebraic
+numbers is discussed in \cite{ABind}.
+
+\section{What the arithmetic and combinatorial conclusions do not imply}\label{sec:barriers}
+
+\subsection{Comparison with irrationality and finite-prime estimates}
+
+The assertion $\mu(\pi)=2$ supplied in family 017 \cite{OAI017}
+gives, for every fixed $\eps>0$, an eventual bound
+\[
+ \normfrac{q\pi}\ge q^{-1-\eps}
+\]
+for unrestricted integer $q$. Applying it to $q=b^j-b^i$ only
+rules out a repeat much longer than its starting scale. In contrast,
+Corollary~\ref{cor:sparsepi} replaces $1+\eps$ by arbitrarily small
+$\eps$ on this sparse class, which rules out any fixed positive
+length-to-position ratio.
+
+Yu's theorem \cite{YuRidout} incorporates prescribed finite sets of
+prime factors in numerator and denominator. For a denominator
+$b^i(b^{j-i}-1)$, the second factor can acquire new primes as $j-i$
+varies. The present proof does not require control of those primes:
+it keeps $b^j$ and $b^i$ as separate coordinates, and the finite-place
+product cancels their powers of $b$ exactly. The use of a genuinely
+multidimensional theorem is the decisive additional information.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Input or method & Relevant conclusion & Limitation here\\
+\midrule
+Family 017: $\mu(\pi)=2$ & Optimal unrestricted rational approximation exponent & Does not give bounded-complexity sparse exponent one by itself.\\[3pt]
+Yu's finite-prime theorem & $\limsup R_b(n)/n\ge2$ and a three-value block result & Does not make the first-repeat ratio diverge.\\[3pt]
+Attached scale-count argument & Explicit $G(N)$ digit-change and prediction bounds & Does not establish superlinear factor complexity.\\[3pt]
+Curve-period Subspace Theorem & Sparse separation; $R_b(n)/n,p_b(n)/n\to\infty$ & No effective rate or digit frequencies.\\[3pt]
+BBP collision inequality below & Explicit finite frequency bound & Requires an unproved close-pair estimate for the exact recurrence.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rows compare the conclusions available from the cited arguments,
+not a claim that every conceivable consequence of one input is known.
+In particular, this paper does not infer new quantitative bounds by
+discarding the dependence on the approximation exponent.
+
+\subsection{Early nonrepetition can coexist with a missing word}
+
+\begin{proposition}\label{prop:missing}
+There are uncountably many transcendental real numbers whose binary
+expansions have $R(n)/n\to\infty$ and $p(n)/n\to\infty$, but never
+contain $11$ and have limiting frequency $1/4$ of the digit $1$.
+\end{proposition}
+\begin{proof}
+Let $X_1,X_2,\ldots$ be independent fair binary digits, and define
+\[
+ a_{2j-1}=0,\qquad a_{2j}=X_j.
+\]
+The word $11$ is impossible, and the strong law gives frequency
+$1/4$ of the symbol $1$.
+
+For two prescribed starts, the probability of equality of their
+length-$n$ words is at most $2^{-\lfloor n/2\rfloor}$. If the starts
+have opposite parity, the random coordinates in either one word
+must all match fixed zeros in the other word, forcing at least
+$\lfloor n/2\rfloor$ distinct independent bits. If their parity
+agrees, equality identifies two strings of at least
+$\lfloor n/2\rfloor$ consecutive random bits at a nonzero separation.
+Even when they overlap, these equations form disjoint chains on the
+indices, with one independent equality constraint for each bit of
+the earlier string. Their probability is $2^{-m}$ for $m$ such
+constraints.
+
+For fixed $C$, a union bound over the pairs of starts in $[0,Cn]$
+is at most $(Cn+1)^2 2^{-\lfloor n/2\rfloor}$, a summable sequence.
+Borel--Cantelli excludes all sufficiently long such repetitions
+almost surely. Intersecting over positive integer $C$ gives
+$R(n)/n\to\infty$; then $p(n)\ge R(n)$ gives the complexity claim.
+The probability distribution is nonatomic, so removing the countable
+set of algebraic reals leaves an uncountable set.
+\end{proof}
+
+This proposition concerns the digital conclusions, not the full
+curve-period arithmetic input. It proves that these digital
+conclusions alone do not even force every word to occur.
+
+For a second distinction, independent digits with any strictly
+positive but biased probabilities almost surely contain every finite
+word, so $p(n)=b^n$, while their frequencies are biased. For each
+word, independent trials on disjoint blocks prove its occurrence;
+take a countable intersection over words. Even maximal factor
+complexity therefore leaves normality unsettled.
+
+% BBP sections, included inline for a standalone source.
+\section{BBP dynamics and a finite collision criterion}\label{sec:bbp-collision}
+
+The Bailey--Borwein--Plouffe formula gives an exact arithmetic
+description of the hexadecimal orbit of $\pi$.  The formula does not,
+by itself, supply the distribution estimate required for normality.
+We make that remaining estimate explicit, first through the classical
+Weyl criterion and then through a single collision statistic at a growing
+resolution.  The second formulation has a quantitative conclusion for
+finite word frequencies.  Its entropy mechanism belongs to the
+established connection between normality and block entropy
+\cite{BHV}; the statement below is an explicit specialization to BBP
+phases, with all boundary errors retained.
+
+\subsection{Exact forcing and its tail}
+
+The BBP identity \cite{BBP} is
+\begin{equation}\label{eq:bbp-identity-new}
+ \pi=\sum_{j=0}^{\infty}16^{-j}R(j),\qquad
+ R(t)=\frac4{8t+1}-\frac2{8t+4}
+               -\frac1{8t+5}-\frac1{8t+6}.
+\end{equation}
+Define the rational phases and the positive tails by
+\begin{equation}\label{eq:bbp-phases-new}
+ x_n=\left\{\sum_{j=0}^n16^{n-j}R(j)\right\},\qquad
+ T_n=\sum_{j=1}^{\infty}16^{-j}R(n+j),\qquad
+ y_n=\{16^n\pi\}.
+\end{equation}
+Thus
+\begin{equation}\label{eq:bbp-recurrence-new}
+ y_n=\{x_n+T_n\},\qquad
+ x_0=\frac2{15},\qquad
+ x_{n+1}=\{16x_n+R(n+1)\}.
+\end{equation}
+The rationality of every $x_n$ is compatible with uniform distribution
+of the sequence; the denominator changes with $n$.
+
+\begin{lemma}[Positive BBP tail]\label{lem:bbp-tail-new}
+For every integer $n\ge0$,
+\begin{equation}\label{eq:bbp-tail-bound-new}
+ \frac4{(16n+23)^2}<T_n<\frac1{64(n+1)^2},\qquad
+ \normfrac{y_n-x_n}<\frac1{64(n+1)^2}.
+\end{equation}
+Moreover, as $n\to\infty$,
+\begin{equation}\label{eq:bbp-tail-asymptotic-new}
+ T_n=\frac1{64n^2}-\frac{23}{512n^3}
+                  +\frac{415}{4096n^4}+O(n^{-5}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Combining the four fractions gives the exact identity
+\[
+ R(t)=\frac{120t^2+151t+47}
+ {(2t+1)(4t+3)(8t+1)(8t+5)}.
+\]
+This is positive for $t\ge0$.  For $t>0$ a second exact identity is
+\[
+ \frac{15}{64t^2}-R(t)
+ =\frac{5696t^3+7672t^2+2910t+225}
+ {64t^2(2t+1)(4t+3)(8t+1)(8t+5)}>0.
+\]
+Consequently,
+\[
+ 0<T_n<\frac{15}{64(n+1)^2}
+               \sum_{j\ge1}16^{-j}
+       =\frac1{64(n+1)^2}.
+\]
+Equation~\eqref{eq:bbp-recurrence-new} gives the circle-distance bound.
+For the lower bound, write
+$D(t)=(2t+1)(4t+3)(8t+1)(8t+5)$ and $a=89/240$.
+The identity
+\[
+ 64(t+a)^2(120t^2+151t+47)-15D(t)
+ =\frac{496440t^2+584911t+169787}{900}>0
+\]
+shows $R(t)>15/[64(t+a)^2]$ for $t\ge0$.
+Let $J$ have probabilities $\mathbb P(J=j)=15\cdot16^{-j}$,
+$j\ge1$.  Its mean is $16/15$.  Convexity gives
+\[
+ T_n>\frac1{64}\mathbb E\frac1{(n+J+a)^2}
+ \ge\frac1{64(n+16/15+a)^2}
+ =\frac4{(16n+23)^2}.
+\]
+This lower bound has the same first two asymptotic coefficients as
+the exact tail.
+For the expansion, use
+\[
+ R(t)=\frac{15}{64t^2}-\frac{89}{512t^3}
+                       +\frac{465}{4096t^4}+O(t^{-5})
+\]
+and the geometric moments
+\[
+ \sum_{j\ge1}16^{-j}=\frac1{15},\qquad
+ \sum_{j\ge1}j16^{-j}=\frac{16}{225},\qquad
+ \sum_{j\ge1}j^2 16^{-j}=\frac{272}{3375}.
+\]
+Expand in $j/n$ for $j\le n/2$.  The remainder is bounded by
+$C(j+1)^3n^{-5}$ and is summable against $16^{-j}$.  The range
+$j>n/2$ is exponentially small.  Summing the first three coefficients
+gives~\eqref{eq:bbp-tail-asymptotic-new}.
+\end{proof}
+
+The classical BBP dynamical approach relates the two orbits in
+\eqref{eq:bbp-recurrence-new}; see Bailey--Crandall and Lagarias
+\cite{BC,Lagarias}.  Here the summable tail gives, for every integer
+$h\ne0$ and every $M\ge1$,
+\begin{equation}\label{eq:bbp-weyl-transfer-new}
+ \left|\sum_{n=0}^{M-1}\exp(2\pi i h x_n)
+       -\sum_{n=0}^{M-1}\exp(2\pi i h16^n\pi)\right|
+ \le 2\pi|h|\sum_{n\ge0}T_n
+ <\frac{\pi^3|h|}{192}.
+\end{equation}
+The first inequality uses the Lipschitz bound for a character on the
+circle.  Therefore hexadecimal normality is equivalent to
+\begin{equation}\label{eq:bbp-weyl-target-new}
+ \sum_{n=0}^{M-1}\exp(2\pi i h x_n)=o_h(M)
+ \quad\hbox{for every fixed integer }h\ne0.
+\end{equation}
+Indeed base-$16$ words specify half-open radix intervals, and the
+usual uniform-distribution and Weyl criteria apply.  Equivalence with
+binary normality is the classical power-base theorem \cite{BC}.
+In the direction needed below, it is especially direct: if the
+$16$-orbit is uniform, so are its images under multiplication by
+$1,2,4,8$, and interlacing these four orbits gives the binary orbit.
+
+\subsection{Ordered collisions control finite word frequencies}
+
+Write the hexadecimal expansion as
+$\{\pi\}=\sum_{j\ge1}d_j16^{-j}$.  For $N\ge2$, let $P_{N,r}$ be
+the empirical distribution of the overlapping words
+\[
+ (d_{n+1},\ldots,d_{n+r}),\qquad N\le n<2N.
+\]
+All $N$ starts are used, so the final $r-1$ words extend beyond
+position $2N$.  Let $U_r$ denote the uniform distribution on the
+$16^r$ words.  Total variation is one half of the $\ell^1$ distance.
+All entropies and relative entropies in this section use natural
+logarithms.
+
+For integers $1\le k<N$, define the ordered pair count
+\begin{equation}\label{eq:bbp-paircount-new}
+ B_N(k)=\#\left\{(n,m)\in\mathbb Z^2:
+ \begin{array}{l}
+ N\le n,m<2N,\\[-2pt]
+ \normfrac{x_n-x_m}<16^{-k}+\dfrac1{32(N+1)^2}
+ \end{array}\right\}.
+\end{equation}
+The diagonal pairs are included.  This is a deterministic statistic of
+the rational BBP phases.
+
+\begin{theorem}[A finite BBP frequency bound]\label{thm:bbp-collision-new}
+For every $N\ge2$ and $1\le r\le k<N$,
+\begin{align}\label{eq:bbp-finite-bound-new}
+ \operatorname{TV}(P_{N,r},U_r)
+ &\le\frac{r-1}{N}\\[-2pt]
+ &\quad+
+ \left(
+ \frac{\displaystyle
+  \log\left[16^k\left(\frac{B_N(k)}{N^2}
+                         +\frac{2(k-1)}{N}\right)\right]}
+ {2\lfloor k/r\rfloor}
+ \right)^{1/2}.\notag
+\end{align}
+The argument of the logarithm is at least one.  The bound applies
+simultaneously to every length-$r$ word.
+\end{theorem}
+
+\begin{proof}
+Cyclically close the finite word $d_{N+1}\cdots d_{2N}$, and let
+$Q_s$ be the law of its length-$s$ word at a uniformly chosen cyclic
+start.  For $s<N$, only the last $s-1$ starts can change, giving
+\begin{equation}\label{eq:bbp-cyclic-boundary-new}
+ \operatorname{TV}(P_{N,s},Q_s)\le\frac{s-1}{N}.
+\end{equation}
+
+If two original $k$-words agree, their phases $y_n,y_m$ belong to the
+same half-open interval of length $16^{-k}$.  Thus
+$\normfrac{y_n-y_m}<16^{-k}$.  Applying
+Lemma~\ref{lem:bbp-tail-new} to both phases yields the strict inequality
+in~\eqref{eq:bbp-paircount-new}.  Hence the original word collision
+probability satisfies
+\[
+ \sum_wP_{N,k}(w)^2\le\frac{B_N(k)}{N^2}.
+\]
+To compare cyclic collisions, couple each cyclic word with the original
+word at the same start.  The equality event for an ordered pair can
+change only if at least one of its starts is among the $k-1$ altered
+starts.  Consequently
+\begin{equation}\label{eq:bbp-collision-upper-new}
+ C_k:=\sum_wQ_k(w)^2
+ \le\frac{B_N(k)}{N^2}+\frac{2(k-1)}{N}=:A_{N,k}.
+\end{equation}
+The factor two comes from this union bound on the two starts.
+Cauchy--Schwarz gives $C_k\ge16^{-k}$, so $16^kA_{N,k}\ge1$.
+
+Let
+\[
+ H_s=-\sum_wQ_s(w)\log Q_s(w),\qquad
+ \Delta_s=s\log16-H_s,
+\]
+with zero summands omitted.  Jensen's inequality gives
+$H_k\ge-\log C_k$.  By~\eqref{eq:bbp-collision-upper-new},
+\begin{equation}\label{eq:bbp-entropy-upper-new}
+ \Delta_k\le\log(16^kA_{N,k}).
+\end{equation}
+Write $k=qr+s$, where $q=\lfloor k/r\rfloor$ and $0\le s<r$.
+Partition a cyclic $k$-word into $q$ consecutive $r$-blocks and a
+remainder.  Uniform cyclic starts are invariant under each offset,
+so every one of those $r$-blocks has law $Q_r$.  Entropy subadditivity
+therefore gives
+\[
+ H_k\le qH_r+s\log16,\qquad \Delta_k\ge q\Delta_r.
+\]
+The relative entropy of $Q_r$ with respect to $U_r$ is exactly
+$\Delta_r$.  Pinsker's inequality in natural logarithms now gives
+\[
+ \operatorname{TV}(Q_r,U_r)
+ \le\sqrt{\Delta_r/2}
+ \le\sqrt{\frac{\log(16^kA_{N,k})}{2\lfloor k/r\rfloor}}.
+\]
+Combine this with~\eqref{eq:bbp-cyclic-boundary-new}.
+\end{proof}
+
+The proof imposes no independence assumption on digit contents or on
+overlapping words.  Two independent uniform choices of a starting
+index merely express the exact ordered-pair count as a probability.
+The cyclic word is an auxiliary device that makes the entropy
+subadditivity step exact; its effect on the original words is recorded
+explicitly.
+
+\subsection{A sufficient estimate at one growing resolution}
+
+\begin{corollary}[An explicit remaining BBP target]\label{cor:bbpnormal}
+Fix $0<c\le1$ and set
+\[
+ k_N=\left\lfloor\frac{c\log N}{\log16}\right\rfloor.
+\]
+If
+\begin{equation}\label{eq:bbp-target-pairs-new}
+ B_N(k_N)\le N^{2-c+o(1)}\qquad(N\to\infty),
+\end{equation}
+then $\pi$ is normal in base $16$, and hence in every integer
+power-of-two base.  It suffices that
+\eqref{eq:bbp-target-pairs-new} hold for $N=2^j$ as $j\to\infty$.
+\end{corollary}
+
+\begin{proof}
+Since $16^{k_N}\le N^c$ and $k_N\asymp\log N$, the logarithm in
+\eqref{eq:bbp-finite-bound-new} is bounded above by
+\[
+ \log\left[N^{o(1)}+O((\log N)N^{c-1})\right]=o(\log N).
+\]
+For $c<1$ the second summand tends to zero; for $c=1$ it is
+$O(\log N)$, whose logarithm is still $o(\log N)$.
+The argument is at least one.  For every fixed $r$,
+$\lfloor k_N/r\rfloor\asymp_r\log N$, so
+$\operatorname{TV}(P_{N,r},U_r)\to0$ along the scales in the
+hypothesis.  The diagonal count is $N$, consistent with the
+hypothesis throughout $0<c\le1$.
+
+We give the passage from dyadic windows to all prefixes, which also
+covers the all-$N$ hypothesis.  Fix a word $w$ of length $r$ and
+write $F_w(M)$ for its number of occurrences starting at
+$n=0,\ldots,M-1$.  Uniform frequencies in the dyadic windows give
+\[
+ F_w(2^{j+1})-F_w(2^j)=16^{-r}2^j+o(2^j).
+\]
+Summation shows $F_w(2^j)/2^j\to16^{-r}$: for any prescribed error,
+the finitely many initial windows are negligible and all subsequent
+ones have that error times their lengths.
+
+For arbitrary $2^j\le M<2^{j+1}$, monotonicity of word counts gives,
+for every fixed length $L$ and every word $v$ of that length,
+\[
+ \limsup_{M\to\infty}\frac{F_v(M)}M\le2\,16^{-L}.
+\]
+There are finitely many words at each fixed length, so the estimate is
+uniform over them.  Cyclically closing the first $M$ digits changes
+these frequencies by at most $(L-1)/M$.  Its cyclic $L$-word law
+therefore has maximal atom at most $2\,16^{-L}+o(1)$, and entropy
+at least $L\log16-\log2-o(1)$.
+
+Let $\Delta_s^{(M)}$ be the corresponding cyclic entropy deficit.
+The subadditivity argument used above gives, for every fixed $L\ge r$,
+\[
+ \limsup_{M\to\infty}\Delta_r^{(M)}
+ \le\frac{\log2}{\lfloor L/r\rfloor}.
+\]
+Let $L\to\infty$.  The deficit tends to zero, and Pinsker's
+inequality, followed by the cyclic boundary estimate, proves uniform
+$r$-word frequencies at every prefix length $M$.  As $r$ was arbitrary,
+this is normality.  The power-base conclusion follows from the
+classical theorem noted above.
+\end{proof}
+
+The last part is an elementary version of the hot-spot principle
+\cite{BM}: a uniformly bounded factor in all cylinder probabilities
+can be removed using the dynamics.  It also explains why mere
+uniformity at an arbitrarily sparse sequence of prefixes would not
+justify the same conclusion.
+
+Condition~\eqref{eq:bbp-target-pairs-new} permits a subpower factor;
+it asks for no precise limiting collision constant.  Nevertheless,
+it is a substantial distribution estimate.  We have not proved it
+for $\pi$.  Nor is it asserted to be necessary: ordinary normality
+controls each fixed word length, whereas this condition controls a
+length proportional to $\log N$.  Finite experiments with the
+rational phases can examine this statistic, but cannot establish its
+asymptotic bound.  The corollary isolates one concrete additional
+estimate that would complete this BBP route.
+
+The endpoint $c=1$ deserves emphasis.  At a resolution comparable
+to $1/N$, it asks for only $N^{1+o(1)}$ close ordered pairs among
+$N$ phases.  The average number of close neighbors may therefore
+grow by a subpower factor.  The artificial collisions introduced by
+cyclic closure contribute $O(\log N)$ to the normalized quantity
+inside the logarithm.  Their entropy cost is only $O(\log\log N)$,
+which disappears after division by $k_N\asymp\log N$.
+For $c>1$, however, the proposed exponent $2-c$ is less than one;
+the diagonal pairs alone make the same hypothesis impossible.
+
+One can also read the theorem quantitatively without taking an
+asymptotic limit.  If the normalized collision expression
+$16^kA_{N,k}$ is at most a constant $C$, then each fixed short-word
+law has total-variation error at most
+\[
+ \frac{r-1}{N}+\sqrt{\frac{\log C}{2\lfloor k/r\rfloor}}.
+\]
+A constant entropy deficit for the long words thus forces a small
+deficit for every short block.  This is why a collision bound with
+the right exponential scale suffices even when it does not have the
+optimal leading constant.  It is also why support size by itself
+would be inadequate: a distribution may occupy many words while
+placing most of its mass on a few of them.  The pair count controls
+that concentration through its squared frequencies.
+
+\subsection{An exact rational formulation of the finite statistic}
+
+The definition of $B_N(k)$ contains no unknown digits of $\pi$ once
+the BBP formula has been established.  It can be expressed entirely
+in terms of integer residues.  Put
+\[
+ (c_1,c_4,c_5,c_6)=(4,-2,-1,-1).
+\]
+Reducing each numerator modulo its own denominator gives
+\begin{equation}\label{eq:bbp-modular-new}
+ x_n=\left\{
+  \sum_{a\in\{1,4,5,6\}}c_a
+  \sum_{j=0}^n
+   \frac{16^{n-j}\bmod(8j+a)}{8j+a}
+ \right\}.
+\end{equation}
+The operation is ordinary modular exponentiation; it does not require
+$16$ to be invertible modulo $8j+a$.  Thus the even denominators cause
+no difficulty.  Formula~\eqref{eq:bbp-modular-new} follows because
+the discarded terms are integers before the final fractional part
+is taken.
+
+For a whole finite window there is an alternative exact construction.
+Take
+\[
+ L_N=\operatorname{lcm}(1,2,\ldots,16N).
+\]
+Every denominator $8j+a$ occurring for $0\le j<2N$ divides $L_N$.
+Starting with the least nonnegative residue
+$A_0\equiv L_NR(0)\pmod{L_N}$, iterate
+\[
+ A_{n+1}\equiv16A_n+L_NR(n+1)\pmod{L_N},
+ \qquad 0\le A_{n+1}<L_N.
+\]
+All increments are integers and $x_n=A_n/L_N$ for $0\le n<2N$.
+Consequently each comparison in~\eqref{eq:bbp-paircount-new} is
+the strict rational inequality
+\[
+ \min\{|A_n-A_m|,L_N-|A_n-A_m|\}
+ <L_N\left(16^{-k}+\frac1{32(N+1)^2}\right).
+\]
+Cross multiplication by positive integer denominators decides it
+exactly, including the case of equality at the threshold.  Repeated
+residues retain their multiplicities, and diagonal pairs remain in
+the count.  Sorting the residues on the circle permits interval
+counting in place of testing every pair individually.
+
+This is a finite certificate procedure, not a claim that exact
+computation is inexpensive for very large $N$.  The elementary bound
+$L_N\le(16N)!$ already gives $O(N\log N)$ bits for its representation;
+arithmetic on these growing integers must be charged.  It also
+separates numerical validation from the mathematical problem: an
+exact finite evaluation certifies the frequency bound at that $N$,
+whereas the unproved assertion in
+Corollary~\ref{cor:bbpnormal} concerns all sufficiently large scales.
+
+\section{Why the asymptotics of BBP forcing are insufficient}
+\label{sec:bbp-forcing-barrier}
+
+The small tail in Lemma~\ref{lem:bbp-tail-new} transfers distribution
+between two orbits.  It does not create distribution in either one.
+The following construction shows that even the complete asymptotic
+expansion of the forcing cannot resolve this issue.  The essential
+extra restriction in Bailey--Crandall's Hypothesis A is that the
+forcing comes from one exact rational function of the index
+\cite{BC,Lagarias}.
+
+\begin{proposition}[Preserving all asymptotic coefficients]
+\label{prop:bbp-forcing-barrier-new}
+Let $\alpha\in\mathbb R$ and let $M\ge0$ be an integer.  There are
+rational numbers $r_0,r_1,\ldots$ such that
+\begin{align}
+ r_n&=R(n) &&(0\le n\le M),\label{eq:bbp-preserve-prefix-new}\\
+ \alpha&=\sum_{n\ge0}r_n16^{-n},\label{eq:bbp-arbitrary-value-new}\\
+ r_n&=R(n)+O\bigl(16e^{-(n-1)^2}\bigr)
+                  &&(n\ge M+2).\label{eq:bbp-preserve-asymptotic-new}
+\end{align}
+In particular the forcing is eventually positive and has the same
+complete expansion in inverse powers of $n$ as $R(n)$.  The recurrence
+\[
+ z_0=\{R(0)\},\qquad z_n=\{16z_{n-1}+r_n\}
+\]
+is uniformly distributed if and only if $\alpha$ is normal in
+base $16$.
+\end{proposition}
+
+\begin{proof}
+For $0\le n\le M$, set
+\[
+ u_n=\sum_{j=0}^n16^{n-j}R(j).
+\]
+For each $n>M$, choose a rational $u_n$ with
+\[
+ u_n=16^n\alpha-T_n+\eta_n,\qquad
+ |\eta_n|\le e^{-n^2}.
+\]
+Such rational approximations exist with arbitrarily fine prescribed
+accuracy.  Define $r_0=u_0$ and $r_n=u_n-16u_{n-1}$ for $n\ge1$.
+These are rational and satisfy~\eqref{eq:bbp-preserve-prefix-new}.
+The identity $16T_{n-1}-T_n=R(n)$ gives, for $n\ge M+2$,
+\[
+ r_n=R(n)+\eta_n-16\eta_{n-1},
+\]
+which proves~\eqref{eq:bbp-preserve-asymptotic-new}.  Since
+$R(n)\sim15/(64n^2)$, eventual positivity follows.  The series
+converges absolutely, and telescoping gives
+\[
+ \sum_{n=0}^K r_n16^{-n}=16^{-K}u_K
+ =\alpha-16^{-K}T_K+16^{-K}\eta_K\longrightarrow\alpha.
+\]
+The recurrence has $z_n=\{u_n\}$.  Hence, for $n>M$,
+\[
+ \normfrac{z_n-16^n\alpha}\le T_n+e^{-n^2}\longrightarrow0.
+\]
+Vanishing circle perturbations preserve uniform distribution in both
+directions, by uniform continuity of continuous test functions.
+The usual digit criterion completes the proof.
+\end{proof}
+
+Thus any prescribed finite initial segment of the forcing can be
+preserved.  The index $M+1$ is allowed to be exceptional; this has no
+effect on the asserted asymptotics.  If one also wants every altered
+coefficient to be arbitrarily close to its original value, a local
+version is available.  Prescribe any positive tolerances
+$\delta_n$ for $n>M$.  Choose a nonnormal $\alpha$ sufficiently close
+to $\pi$ that
+\[
+ 16^M|\pi-\alpha|<\frac{\delta_{M+1}}{4\cdot16}.
+\]
+Nonnormal numbers are dense: any finite radix prefix can be continued
+with zeros except at increasingly sparse positions.  Keep the same
+$u_n$ through $M$, and for $n>M$ choose the rational approximations
+so that
+\[
+ |\eta_n|<\min\left\{e^{-n^2},\frac{\delta_n}{4},
+                              \frac{\delta_{n+1}}{4\cdot16}\right\}.
+\]
+At the joining index use
+$\eta_M=16^M(\pi-\alpha)$.  The formula
+$r_n-R(n)=\eta_n-16\eta_{n-1}$ then shows
+$|r_n-R(n)|<\delta_n$ for every $n>M$.
+Taking $\delta_n\le R(n)/2$ makes all the coefficients positive.
+The resulting value is still the chosen nonnormal $\alpha$.
+
+This does not contradict Hypothesis A.  The constructed rational
+sequence generally is not the sequence of values of a single rational
+function.  It shows exactly what an asymptotic argument discards:
+rationality term by term, positivity, every finite collection of
+initial terms, and all inverse-power coefficients can coexist with
+nonnormality.  A proof for the exact BBP forcing must use arithmetic
+information beyond those properties.
+
+
+\section{Applicability of other recent results}\label{sec:applicability}
+
+The theorem search has a positive answer in the period Subspace
+Theorem, but the distinctions below prevent two tempting transfers.
+
+\subsection{Schanuel and period relations}
+
+The new Schanuel and period results concern transcendence degrees,
+algebraic relations, and arithmetic comparison \cite{OAI382}. Exact
+algebraic independence can show that certain finite expressions do
+not vanish. A normality proof needs cancellation estimates uniform
+as the number of terms grows. For example, the Weyl sums
+\[
+ \sum_{j<N}\exp(2\pi i h b^j\pi)
+\]
+must be $o(N)$ for every fixed nonzero integer $h$. Knowing that
+such a sum is nonzero, or even transcendental, gives no upper bound
+for its modulus. The Subspace Theorem is useful here because it
+already has an approximation inequality with an explicit height
+exponent and a finite exceptional-subspace conclusion.
+
+\subsection{Effective complexity theorems for algebraic numbers}
+
+The recent effective algebraic-number complexity manuscript
+\cite{Goel} uses a quantitative theorem with algebraic coefficients.
+Its effective bounds cannot simply be reused with the transcendental
+coefficient $\pi$. Imported input~\ref{input:ST} gives finiteness of
+exceptional subspaces, but no numerical count, heights of those
+subspaces, or starting threshold. Such additional data would be
+needed for an explicit growth rate here. We therefore retain the
+qualitative limits in~\eqref{eq:mainlimits}.
+
+\subsection{Lambert-series digit laws and the BBP past}
+
+Ringer's recent Lambert-series paper \cite{Ringer} reports normality
+and nonnormality results for several other constants. The relevant
+local-tail reduction starts from integer-valued coefficients $u(m)$:
+\[
+ \alpha=\sum_{m\ge0}u(m)B^{-m}
+ \quad\Longrightarrow\quad
+ B^n\alpha\equiv\sum_{j\ge1}u(n+j)B^{-j}\pmod1.
+\]
+All past summands disappear because they are integers. In the BBP
+series for $\pi$, the coefficients $R(m)$ are rational, and the past
+does not disappear. It is exactly the modular sum $x_n$ whose
+distribution remains unknown. The small future tail only locates
+the true orbit near that past sum. Thus the integer-coefficient
+hypothesis is a concrete obstacle to applying that theorem directly.
+
+The claimed Lambert-series counterexample to Bailey--Crandall's
+Conjecture 5.3 is also distinct from their rational-function
+Hypothesis A \cite{BC}. Neither that recent result nor our forcing
+counterexample proves or refutes Hypothesis A for $\pi$.
+
+\section{Finite verification and reproducible illustrations}\label{sec:computations}
+
+The arithmetic and entropy proofs do not rely on a finite digit
+sample. The accompanying script \texttt{verify.py} provides a
+separate exact check of identities and an illustration of the two
+longest-block statistics.
+
+It obtains rational intervals for $\pi$ from Machin's formula
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239),\qquad
+ \arctan(1/a)=\sum_{j\ge0}\frac{(-1)^j}{(2j+1)a^{2j+1}}.
+\]
+Every fixed-point rounding is enclosed, and the alternating-series
+remainder is bounded. Integer squaring encloses $\pi^2$. A prefix
+is accepted only when both interval endpoints give the same
+scaled integer. Thus the finite digits used in the tables are
+certified without trusting floating-point digit extraction.
+
+A suffix-array calculation gives $L_{\pi,b}(N)$ and the length
+$L_{\pi,\pi^2,b}(N)$ of the longest common substring of the two
+prefixes. Both occurrences must fit inside the relevant first $N$
+digits; overlaps are allowed for the single-string statistic.
+The suffix algorithm is checked against a direct calculation on
+small strings. The exact BBP rational identity is checked separately.
+
+\begin{center}
+% Generated by verify.py; exact finite data, not asymptotic evidence.
+\begin{tabular}{llrr}
+\toprule
+Base & Prefix length $N$ & $L_{\pi}(N)$ & $L_{\pi,\pi^2}(N)$ \\
+\midrule
+2 & $1\,024$ & 18 & 19 \\
+2 & $4\,096$ & 23 & 27 \\
+2 & $16\,384$ & 30 & 32 \\
+2 & $65\,536$ & 30 & 33 \\
+16 & $256$ & 3 & 4 \\
+16 & $1\,024$ & 5 & 6 \\
+16 & $4\,096$ & 6 & 6 \\
+16 & $16\,384$ & 6 & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These finite maxima neither verify the upstream Subspace Theorem
+nor supply a rate for the $o(N)$ result. They also do not test the
+asymptotic close-pair estimate required for normality. The raw
+certified digit strings, results, and reproducible computation are
+included so that the finite examples can be checked independently.
+
+\section{The remaining mathematical task}\label{sec:remaining}
+
+The concrete weaker-normality conclusion proved here is
+$p_{\pi,b}(n)/n\to\infty$, with the explicit dependence on
+Imported input~\ref{input:ST}. Its proof uses boundedly many
+base-power coordinates. This restriction explains both its strength
+against long early repetitions and its inability to determine
+ordinary digit frequencies.
+
+At a logarithmic word length $k\asymp\log N$, the BBP collision
+criterion concerns roughly $N^2$ pairs of starts. The arithmetic
+argument above excludes repetitions of length proportional to
+$N$, not logarithmic in $N$. No uniformity in the Subspace Theorem
+has been supplied that bridges this gap. In particular, one may
+not substitute a shrinking exponent depending on $N$ into an
+eventual bound and assume its threshold is already below $N$.
+
+A further proof could proceed by establishing the close-pair bound
+of Corollary~\ref{cor:bbpnormal}, or by directly proving Weyl-sum
+cancellation for the exact rational-function recurrence. Either
+would have to use arithmetic information that survives averaging
+over the specific orbit. The present results identify that missing
+estimate while giving complete proofs of the structural progress
+available from the newly supplied period theorem.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Catalog} V. Reshetnikov, \emph{ProveIt theorem catalog},
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}{research packages}
+and \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web catalog}.
+Consulted 13 December 2026; the web index records its December 1 snapshot.
+
+\bibitem{Prior} OpenAI ChatGPT, \emph{Digit changes and prediction in the
+expansions of $\pi$: A quantitative logarithmic interpolation argument},
+12 December 2026. User-supplied manuscript in the attached archive
+\texttt{pi\_digit\_changes(1).zip}. Manuscript-level input for comparison;
+its quantitative theorem is not used in our proofs.
+
+\bibitem{OAI382} OpenAI, \emph{Arithmetic tensor geometry, periods and
+transcendence: formalization scope, family 382},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md}{pinned scope document},
+December 2026.
+
+\bibitem{OAI-ST} OpenAI, \emph{The Subspace Theorem with curve-period
+coefficients}, declaration \texttt{integer\_subspace},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}{actual proof module};
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/CurvePeriodSubspace.lean}{independent target statement}.
+Commit \sourcecommit, dated 12 December 2026.
+
+\bibitem{OAI-Pi} OpenAI, \emph{Basic curve periods},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Curves/PeriodBasic.lean}{\texttt{pi\_mem\_periodField} and related lemmas},
+same pinned commit.
+
+\bibitem{OAI017} OpenAI, \emph{The irrationality exponent of $\pi$ is 2},
+24 September 2026,
+\href{https://github.com/openai/math/tree/main/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026}{manuscript and source};
+\href{https://github.com/openai/math/blob/main/lean/docs/017.md}{formalization scope}.
+
+\bibitem{YuRidout} Y.-K. Yu, \emph{Ridout's theorem for $\pi$},
+\href{https://arxiv.org/abs/2612.11441v1}{arXiv:2612.11441v1},
+7 December 2026, especially Theorems 1.3 and 1.4.
+
+\bibitem{AB} B. Adamczewski and Y. Bugeaud,
+\emph{On the complexity of algebraic numbers I. Expansions in integer bases},
+Ann. of Math. (2) \textbf{165} (2007), 547--565,
+\href{https://doi.org/10.4007/annals.2007.165.547}{doi:10.4007/annals.2007.165.547};
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n2-p04.pdf}{publisher PDF}.
+
+\bibitem{ABind} B. Adamczewski and Y. Bugeaud,
+\emph{On the independence of expansions of algebraic numbers in an integer base},
+Bull. Lond. Math. Soc. \textbf{39} (2007), 283--289,
+\href{https://academic.oup.com/blms/article-abstract/39/2/283/341434}{publisher record}.
+
+\bibitem{Krisman} S. Krisman, \emph{Lacunary series are transcendental
+over the field of curve periods},
+\href{https://hexagonmath.org/2612.01588v1}{Hexagon 2612.01588v1},
+13 December 2026. Uses the same imported Subspace Theorem;
+not independently certified here.
+
+\bibitem{Goel} D. Goel, \emph{The Block Complexity of Algebraic Numbers
+Is Effectively Superlinear},
+\href{https://hexagonmath.org/2612.01123}{Hexagon 2612.01123},
+December 2026;
+\href{https://github.com/david44hello/paper_block-complexity-algebraic-numbers-effective/tree/v1.04}{source repository}.
+
+\bibitem{BBP} D. H. Bailey, P. B. Borwein and S. Plouffe,
+\emph{On the rapid computation of various polylogarithmic constants},
+Math. Comp. \textbf{66} (1997), 903--913,
+\href{https://doi.org/10.1090/S0025-5718-97-00856-9}{doi:10.1090/S0025-5718-97-00856-9};
+\href{https://www.davidhbailey.com/dhbpapers/digits.pdf}{author PDF}.
+
+\bibitem{BC} D. H. Bailey and R. E. Crandall,
+\emph{On the random character of fundamental constant expansions},
+Exp. Math. \textbf{10} (2001), 175--190,
+\href{https://www.davidhbailey.com/dhbpapers/baicran.pdf}{author preprint}.
+
+\bibitem{Lagarias} J. C. Lagarias,
+\emph{On the normality of arithmetical constants},
+Exp. Math. \textbf{10} (2001), 355--368,
+\href{https://arxiv.org/abs/math/0101055}{arXiv:math/0101055}.
+
+\bibitem{BHV} C. Bourke, J. M. Hitchcock and N. V. Vinodchandran,
+\emph{Entropy rates and finite-state dimension},
+Theoret. Comput. Sci. \textbf{349} (2005), 392--406,
+\href{https://www.eecs.uwyo.edu/~jhitchco/papers/erfsd.pdf}{author PDF}.
+
+\bibitem{BM} D. H. Bailey and M. Misiurewicz,
+\emph{A strong hot spot theorem},
+Proc. Amer. Math. Soc. \textbf{134} (2006), 2495--2501,
+\href{https://www.davidhbailey.com/dhbpapers/dhb-mm-hotspot.pdf}{author PDF}.
+
+\bibitem{Ringer} S. Ringer,
+\emph{The Erd\H{o}s--Borwein constant and the digits of Lambert series},
+\href{https://hexagonmath.org/2612.01141v1}{Hexagon 2612.01141v1},
+10 December 2026, especially the integer-coefficient setup in Section 2.
+The reported new results are cited for scope; their full proofs and
+formalization were not independently verified here.
+\end{thebibliography}
+\end{document}

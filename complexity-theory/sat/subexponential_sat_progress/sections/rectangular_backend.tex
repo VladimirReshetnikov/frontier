@@ -1,0 +1,416 @@
+% Requires amsmath, amssymb, amsthm and hyperref.
+% Bibliography keys supplied by the parent: rectangle2026, rectscope,
+% rectproof, oldrect.
+\section{A rational interpolation backend for rectangular multiplication}
+\label{sec:rectangular-backend}
+
+The previous packet bounded rectangular multiplication using a square
+exponent of $9/4$ and a dual exponent exceeding $0.465$
+\cite{oldrect}. The current OpenAI formal library supplies a substantially
+more precise upper-bound input. For nonnegative real weights
+$w=(x,y,z)$, let $a\ge b\ge c$ be their decreasing rearrangement and put
+\begin{equation}\label{eq:rect-import}
+ \Omega_\star(w)=
+ \begin{cases}
+ a+b+\displaystyle\frac{\bigl((a+b)c-ab\bigr)_+^2}{4abc},
+       &c>0,\\[6pt]
+ a+b,&c=0.
+ \end{cases}
+\end{equation}
+Here $t_+=\max\{t,0\}$. Over every field, the current formal development
+identifies the rectangular arithmetic exponent with
+$\Omega_\star$; in particular the square exponent is $9/4$ and the
+dual exponent is $1/2$ \cite{rectscope,rectproof}.
+Only the upper bound over $\mathbb Q$ is used below.
+
+The source distinction matters. The printed matrix-multiplication paper
+establishes the square equality and states the weaker rectangular
+consequence $1/2\le\alpha\le2/3$ \cite{rectangle2026}.
+The exact rectangular formula in \eqref{eq:rect-import} is taken from
+the current scope document and its linked completed Lean theorem
+\cite{rectscope,rectproof}. We neither infer that formula from the printed
+corollary nor use its lower-bound direction. The formal arithmetic model
+counts additions, subtractions and multiplications in division-free
+programs and requires formal polynomial identities, also over finite
+fields. These are arithmetic-operation statements; the exact bit
+implementation needed by the SAT contractor is supplied below.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.85\textwidth]{figures/rectangular_backend.pdf}
+\caption{The equal-outer-dimension slice of the imported upper curve and
+its certified rational envelope. The preceding affine envelope is also
+shown. These are arithmetic exponent bounds, not measured running times.}
+\label{fig:rectangular-curve}
+\end{figure}
+
+\subsection{The fixed rational certificate}
+
+Use the integer simplex
+\[
+ \mathcal G_{20}=
+ \{(i,j,k)\in\mathbb Z_{\ge0}^3:i+j+k=20\},
+ \qquad |\mathcal G_{20}|=231,
+\]
+and evaluate \eqref{eq:rect-import} at every one of its points using
+rational arithmetic.
+
+The file
+\path{data/rectangular_hull.json} records these points and values,
+121 projected triangles, their 115 distinct supporting planes, and
+115 retained integer support triples.
+
+For each recorded triangle
+$\tau=\{v_1,v_2,v_3\}$, its plane $c_\tau\in\mathbb Q^3$ is defined by
+\begin{equation}\label{eq:rect-plane}
+ c_\tau\cdot v_i=\Omega_\star(v_i),\qquad i=1,2,3.
+\end{equation}
+The determinant of the matrix with rows $v_1,v_2,v_3$ is nonzero,
+so Cramer's rule computes this plane exactly.
+
+Let $\mathcal C$ be the set of the 115 distinct plane triples and
+define the homogeneous function
+\[
+ G(w)=\max_{c\in\mathcal C}c\cdot w.
+\]
+Set $H=10^6$. Round each coefficient upward to denominator $H$,
+include all coordinate permutations, and delete triples dominated
+coordinatewise by another triple. Denote the resulting set of integer
+triples by $\mathcal R$; it is exactly the set stored under
+\texttt{supports} in the data file. Every coefficient of every exact
+plane in this certificate lies in $[0,1]$, although nonnegativity
+could also be enforced by replacing a negative rounded coefficient
+by zero.
+
+The supports used for the \emph{arithmetic algorithm} have one further
+unit added in every coordinate:
+\begin{equation}\label{eq:rect-effective-envelope}
+ \mathcal R^+=\{r+(1,1,1):r\in\mathcal R\},\qquad
+ E(w)=\frac1H\max_{r\in\mathcal R^+}r\cdot w.
+\end{equation}
+Thus the JSON file stores the unshifted rounding data; all portfolio
+certificates use the shifted supports $\mathcal R^+$.
+This distinction gives a fixed, explicitly paid accuracy margin.
+For every $w\ge0$,
+\begin{equation}\label{eq:rect-slack}
+ E(w)\ge G(w)+\frac{x+y+z}{H}.
+\end{equation}
+Indeed each exact plane is dominated by some retained rounded
+triple divided by $H$, and the additional unit contributes
+$(x+y+z)/H$. Dominance deletion cannot invalidate this argument.
+The set $\mathcal R$ contains the permutations of $(0,H,H)$, so
+\[
+ E(w)\ge\max\{x+y,y+z,z+x\}.
+\]
+Consequently the envelope pays for the input and output tables as
+well as for their algebraic contraction.
+
+\begin{lemma}[Exact coverage certificate]\label{lem:rect-coverage}
+The recorded triangles cover the complete simplex
+\[
+ \Delta_{20}=\{w\in\mathbb R_{\ge0}^3:x+y+z=20\}.
+\]
+For a point in a recorded triangle, its barycentric interpolation of
+the three recorded values is exactly $G$ at that point.
+These assertions are certified using integer and rational arithmetic.
+\end{lemma}
+
+\begin{proof}
+For every recorded plane, the checker verifies
+\begin{equation}\label{eq:rect-supporting}
+ c_\tau\cdot v\le\Omega_\star(v)
+       \qquad(v\in\mathcal G_{20}).
+\end{equation}
+Each projected triangle is nondegenerate and lies in $\Delta_{20}$.
+Projection to the first two coordinates identifies that simplex
+with the triangle of vertices $(0,0),(20,0),(0,20)$, whose doubled
+area is $400$. A triangle with rows $v_1,v_2,v_3$ has doubled
+projected area
+\[
+ \frac{|\det(v_1,v_2,v_3)|}{20}.
+\]
+The exact sum over the 121 triangles is $400$.
+
+It remains to justify that the area computation has not hidden an
+overlap and a compensating hole. Triangles belonging to different
+supporting planes cannot overlap in their interiors. If $u$ were an
+interior point of triangles with planes $c$ and $d$, positive
+barycentric averaging of \eqref{eq:rect-supporting} would give both
+$d\cdot u\le c\cdot u$ and $c\cdot u\le d\cdot u$. Equality at an
+interior point forces equality at all three vertices of either
+triangle, so the two planes are identical. For triangles with the
+same plane, the checker verifies interior disjointness by the exact
+separating-axis test in the projected plane. There are nine such
+pairs. Therefore all interiors are disjoint.
+
+The finite union of the closed triangles lies in the simplex and has
+its full area. If a point of the simplex were omitted, the complement
+of this closed union would contain a relatively open neighborhood
+with positive area. This is impossible. The triangles consequently
+cover the entire simplex.
+
+Finally, on a triangle with plane $c$, every other recorded plane
+is bounded above by $c$ at its vertices, and hence throughout that
+triangle by barycentric averaging. Thus $G=c\cdot w$ there,
+which is precisely the interpolant in \eqref{eq:rect-plane}.
+\end{proof}
+
+The script \path{code/verify_rectangular_hull.py} independently
+recomputes the rational values and planes, verifies the coverage
+argument, regenerates the upward rounding and dominance deletion,
+and checks \eqref{eq:rect-slack}. It uses only Python's standard
+library. Its output is \path{results/hull_check.json}.
+Floating-point convex-hull software was used to propose the finite
+triangulation, but none of its answers is trusted by this checker.
+The checker certifies a finite consequence of the imported arithmetic
+theorem; it is not a replacement for that theorem's proof.
+
+\subsection{Interpolation uses upper bounds only}
+
+\begin{lemma}[Tensor interpolation at fixed accuracy]
+\label{lem:rect-interpolation}
+For every fixed $\delta>0$, there is a uniform exact rational
+matrix-multiplication algorithm such that matrices of dimensions
+$A\times B$ and $B\times C$, with
+\[
+ w=(\log_2 A,\log_2 B,\log_2 C),
+\]
+are multiplied using
+\begin{equation}\label{eq:rect-arithmetic-cost}
+ (1+\log N)^{O(1)}
+ 2^{G(w)+\delta(x+y+z)}
+\end{equation}
+arithmetic operations, where $N=\max\{A,B,C,2\}$.
+All finite schemes and constants are fixed before the input.
+\end{lemma}
+
+\begin{proof}
+We first explain the finite schemes used at grid vertices.
+For a vertex $v\in\mathcal G_{20}$, the arithmetic upper bound
+\eqref{eq:rect-import} provides arbitrarily large fixed base sizes
+$q$ with rational, formally correct programs for dimensions
+\[
+ (q^{v_1},q^{v_2},q^{v_3})
+\]
+at every exponent strictly above $\Omega_\star(v)$.
+Extracting the part of degree one in each input matrix bilinearizes
+such a program: a multiplication gate introduces at most two new
+products of a left linear form and a right linear form. Thus its
+exact bilinear rank is at most twice the number of arithmetic gates.
+By choosing $q$ large enough, this constant factor and the constant
+in the arithmetic upper bound are absorbed into a prescribed
+positive accuracy. In particular, we may fix an exact bilinear
+scheme of rank
+\[
+ R_v<q_v^{\,\Omega_\star(v)+10\delta}
+\]
+at each of the finitely many grid vertices. The factor $10\delta$
+leaves half of the final accuracy allowance unused.
+
+These finite rational schemes can be found effectively, without
+a complexity claim for the search. Enumerate base sizes, rank
+budgets and rational coefficients for the three lists of linear
+forms. Verify the tensor identity coefficient by coefficient over
+$\mathbb Q$. The rank inequality is decidable by integer powers
+after clearing the denominator of its rational exponent; choose a
+rational accuracy smaller than the given $\delta$ if necessary.
+A scheme exists by the preceding argument, so this exhaustive
+preprocessing eventually terminates. No search depending on the
+SAT instance is introduced.
+
+If $x+y+z=0$, the multiplication is scalar. Otherwise set
+\[
+ S=x+y+z,\qquad p=\frac{20}{S}w\in\Delta_{20}.
+\]
+By Lemma~\ref{lem:rect-coverage}, $p$ belongs to a recorded triangle
+with vertices $v_1,v_2,v_3$. Write
+$p=\lambda_1v_1+\lambda_2v_2+\lambda_3v_3$, where
+$\lambda_j\ge0$ and $\sum_j\lambda_j=1$, and put
+$t_j=\lambda_jS/20$. Then
+\[
+ w=\sum_j t_jv_j,\qquad
+ G(w)=\sum_j t_j\Omega_\star(v_j).
+\]
+
+Tensor the three selected vertex schemes to depths
+\[
+ h_j=\left\lceil \frac{t_j}{\log_2 q_{v_j}}\right\rceil.
+\]
+Their product has each matrix dimension at least the required
+dimension. The excess in the logarithm of any dimension is bounded
+by a constant depending only on the fixed schemes, so zero padding
+costs only a fixed factor. The rank of the composed scheme satisfies
+\[
+ \log_2\prod_j R_{v_j}^{h_j}
+ \le G(w)+\frac{\delta}{2}S+O(1).
+\]
+Recursive evaluation of a fixed bilinear scheme requires only a
+polynomial factor in the total recursion depth beyond this rank
+budget. To see this, the three flattening ranks of a matrix
+multiplication tensor are its two input sizes and its output size;
+each is bounded by the scheme's rank. Therefore the linear
+combinations performed at any level have total size bounded by the
+corresponding rank product. Summing over the
+$O(1+\log N)$ levels introduces only a polynomial factor.
+This proves \eqref{eq:rect-arithmetic-cost}.
+
+This description does not require an exact-real logarithm oracle.
+The finite triangle list and schemes are fixed. Enumerate, for
+each triangle, all triples of depths between zero and a sufficiently
+large fixed multiple of the bit length of $N$. Compare their integer
+dimension products with $A,B,C$, and choose a feasible triple with
+smallest integer rank product. There are polynomially many triples
+in $\log N$, and the construction above proves that a suitable one
+is present. All comparisons are exact integer comparisons.
+
+The argument used only upper exponents at the grid vertices.
+Tensor products and padding prove the interpolated upper bound
+directly. Convexity or the lower-bound direction of
+\eqref{eq:rect-import} is not needed.
+\end{proof}
+
+Take a fixed $\delta<1/H$, for example $\delta=1/(4H)$.
+Equations \eqref{eq:rect-arithmetic-cost} and
+\eqref{eq:rect-slack} then give the arithmetic bound
+\[
+ (1+\log N)^{O(1)}2^{E(w)}.
+\]
+The one-unit shift in \eqref{eq:rect-effective-envelope} is therefore
+a paid algorithmic accuracy, not a numerical rounding convention
+that silently assumes an infimum exponent is attained.
+
+\subsection{Exact bit operations and the contractor's coefficient rings}
+
+The following bridge adapts the earlier algebraic-scheme argument
+\cite{oldrect}. The new field-uniform upper bound lets us work over
+$\mathbb Q$ throughout, so no number-field extension is needed.
+
+\begin{lemma}[Height bound for the fixed recursions]
+\label{lem:rect-heights}
+Fix the finite rational bilinear schemes used in
+Lemma~\ref{lem:rect-interpolation}. For integer inputs with at most
+$B$ bits per entry, their recursive tensor compositions and constant
+padding can be evaluated exactly with intermediate rational
+numerators and denominators of
+\[
+ O(B+\log N+1)
+\]
+bits. Each arithmetic operation consequently costs
+$(B+\log N+1)^{O(1)}$ bit operations.
+\end{lemma}
+
+\begin{proof}
+Choose one integer $D\ge2$ clearing the denominators of all fixed
+scheme coefficients. Also fix a constant bounding their absolute
+values, the number of summands in every fixed linear form, and the
+finitely many scheme dimensions. On a downward recursion path of
+length $h$, the left and right operands remain linear combinations
+of their respective original inputs. Their denominators divide
+$D^{O(h)}$ and their magnitudes are at most $2^B K^{O(h)}$ for a
+fixed $K$. At a leaf, a left linear form is multiplied by a right
+linear form, adding their denominator exponents and bit lengths.
+On the upward path, only fixed linear combinations of these
+bilinear values are taken. Hence all common denominators and
+numerators have $O(B+h+1)$ bits. The selected recursion has
+$h=O(1+\log N)$.
+
+The argument depends on bilinearity. There is no chain of arbitrary
+repeated squarings that would double a degree at every level.
+Elementary exact integer and rational arithmetic on these bit
+lengths is polynomial time. One may keep the common powers of $D$
+as denominators and perform the final exact division at the output;
+reducing fractions after every operation is unnecessary.
+\end{proof}
+
+For integer inputs, formal correctness implies that the rational
+output of the complete recursion equals the ordinary integer
+matrix product. The final divisions are exact. In particular $D$
+may be even: it will never be inverted modulo a power of two.
+
+\begin{theorem}[Certified exact rectangular backend]
+\label{thm:certified-rectangular-backend}
+Let $s\ge2$ be a size parameter and let $p,t,\ell\ge1$ be integers.
+Suppose that these integers, the coefficient bit lengths of a monic polynomial $f\in\mathbb Z[U]$
+of degree $t$, and the logarithms of the matrix dimensions are
+bounded by fixed polynomials in $s$. Put
+\[
+ R_s=(\mathbb Z/2^p\mathbb Z)[U,V]/(f(U),V^\ell).
+\]
+For matrices over $R_s$ of dimensions $A\times B$ and $B\times C$,
+with $w=(\log_2A,\log_2B,\log_2C)$, exact multiplication takes
+\begin{equation}\label{eq:rect-bit-bound}
+ s^{O(1)}2^{E(w)}
+\end{equation}
+bit operations. Its bit space is at most a fixed polynomial in $s$
+times the largest input/output table size, and in particular is
+bounded by \eqref{eq:rect-bit-bound}. The schemes, polynomial
+exponents and all hidden constants are independent of $s$, the
+instance and the recursion depth.
+\end{theorem}
+
+\begin{proof}
+Represent each input entry by its canonical polynomial lift
+\[
+ \sum_{\substack{0\le i<t\\0\le j<\ell}}c_{ij}U^iV^j,
+ \qquad 0\le c_{ij}<2^p.
+\]
+For each pair of coordinates, multiply the corresponding integer
+matrices using Lemmas~\ref{lem:rect-interpolation} and
+\ref{lem:rect-heights}, with the fixed accuracy chosen above.
+There are at most $(t\ell)^2$ such products, a polynomial in $s$.
+Collect equal monomials, discard powers of $V$ at least $\ell$,
+reduce the $U$-degree by the monic polynomial $f$, and finally
+reduce coefficients modulo $2^p$.
+
+All these operations are exact over the integers. Before reduction,
+the relevant degrees are less than $2t$ and $2\ell$, and integer
+matrix-product entries have $O(p+\log N+1)$ bits. Monic reduction
+of degree $O(t)$ increases bit length by at most a polynomial in
+$t$ and the coefficient bit length of $f$. Thus all scalar
+operations in this coordinate calculation have polynomial bit
+cost in $s$. The polynomial number of coordinate products and
+array additions gives \eqref{eq:rect-bit-bound}.
+
+This bound also accounts for data access on a fixed multitape
+machine. Serialize each array as records consisting of its binary
+index and its value. A fixed base scheme expands each block into
+only a fixed number of records; its linear combinations are formed
+by grouping records with the same destination index. Block
+transpositions, tensor-coordinate permutations and these groupings
+are implemented by sequential scans and merge sorting. Their cost
+is the record volume times a polynomial in $b_{\mathrm{val}}+\log N+1$,
+where $b_{\mathrm{val}}$ is the current entry bit bound. Summed over the recursion, the
+record volume is bounded by the same rank-product estimate used
+in Lemma~\ref{lem:rect-interpolation}, with a polynomial factor in
+the depth. Coordinate collection and ring reduction use the same
+layouts. Sequential merge sorting requires only a constant number
+of additional tapes and linear record space. Thus the algorithm
+uses no unit-cost random access to an exponentially large table;
+all its scans and index permutations preserve the exponent in
+\eqref{eq:rect-bit-bound}.
+
+Canonical lifting need not preserve sums or products. We only lift
+the \emph{given operands}, multiply those integer polynomials
+exactly, and apply the quotient homomorphism
+$\mathbb Z[U,V]\to R_s$ afterwards. This computes the required
+product and respects the contractor's immutable creation-precision
+convention. No denominator is inverted in $R_s$, and no Chinese
+remainder reconstruction is required.
+
+For space, evaluate each recursive child product sequentially,
+add it into its parent output, and release it. A fixed scheme
+retains a fixed number of input/output-sized arrays per active
+level. There are $O(1+\log N)$ levels and only polynomially many
+coefficient coordinates. Every array is bounded by a fixed factor
+times the largest padded input/output table, so the total space
+is that table size times a polynomial in $s$. The padding factors
+depend only on the fixed schemes. Finally the input/output
+support branch in \eqref{eq:rect-effective-envelope} bounds this
+table size by $2^{E(w)}$.
+\end{proof}
+
+The finite support set \eqref{eq:rect-effective-envelope} is the
+interface used by the following portfolio certificates. Thus each
+local matrix cost, its bit arithmetic and its materialized boundary
+tables are all covered by the same rational supports.
+

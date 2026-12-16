@@ -1,0 +1,337 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,xcolor,booktabs,longtable,array,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{microtype,fancyhdr}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{url}
+\urlstyle{tt}
+\definecolor{ink}{HTML}{17324D}
+\definecolor{accent}{HTML}{156A7A}
+\definecolor{pale}{HTML}{F0F5F8}
+\hypersetup{pdftitle={Finite off-axis Landau continuation in iPRA},pdfauthor={Research report prepared for Vladimir Reshetnikov}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Finite off-axis Landau continuation in iPRA}
+\fancyhead[R]{\small Source audit and construction}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{obligation}[theorem]{Obligation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PRA}{\mathsf{PRAAx}}
+\newcommand{\der}[2]{#1\vdash_{\PRA}#2}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\len}[1]{\ell(#1)}
+\newcommand{\Germ}{\mathcal G}
+\newcommand{\Gstar}{G_*}
+\newcommand{\headp}{H_+}
+\newcommand{\headm}{H_-}
+\newcommand{\repobase}{https://github.com/VladimirReshetnikov/RH/blob/161683ec208cf08df64e35d3e159e0d74dd7407f/}
+\newcommand{\compbase}{\repobase pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/}
+\newcommand{\src}[2]{\href{\compbase#1.lean}{\nolinkurl{#1.#2}}}
+\newcommand{\filecite}[1]{\href{\compbase#1.lean}{\nolinkurl{#1.lean}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1}}
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\color{ink}
+\vspace*{12mm}
+{\large RESEARCH REPORT\par}
+\vspace{8mm}
+{\Huge\bfseries Finite off-axis Landau\par continuation in iPRA\par}
+\vspace{7mm}
+{\Large A normalized positive envelope, repaired vertical truncation,\par and a precise parameter audit\par}
+\vspace{12mm}
+{\large Prepared for Vladimir Reshetnikov\par}
+{\large December 10, 2026\par}
+\vspace{9mm}
+\begin{minipage}{0.93\textwidth}
+\color{black}
+\textbf{Source snapshot.} \href{https://github.com/VladimirReshetnikov/RH/commit/161683ec208cf08df64e35d3e159e0d74dd7407f}{\texttt{161683ec208cf08df64e35d3e159e0d74dd7407f}}.\par
+The iPRA project is kept on Lean 4.32.0. The separate Lean 4.35 ordinary-mathematics development is used only as a source-level blueprint.\par
+\vspace{5mm}
+\textbf{Main result.} A conditional construction has an explicit parameter order with no upper bound on the final real precision. Its two main improvements are a bound for the normalized positive pool \(W/\lambda+H_+\), obtained from a completed real margin, and a finite auxiliary-polynomial method for removing source degree from local germ caps. The actual uniform-cap and late-stage source suppliers remain open. The truncated-vertical route needs several repairs beyond discarding far nodes; horizontal continuation introduces a substantial complex-disk start obligation.\par
+\vspace{5mm}
+\textbf{Scope.} This report supplies finite mathematical proofs, new object-language iPRA lemmas with a separate compilation record, an exact contract for \code{gridMargin} and \code{gridMarginMirror}, and an explicit list of open suppliers. It does not claim a derivation of the grid margins or of \code{RiemannIPRA.RH}.\par
+\end{minipage}
+\vfill
+{\small Companion archive: Lean sources, targeted build script and logs, exact rational regression checks, source hashes, and parameter dependency data.}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Outcome and evidence levels}
+
+\textbf{Recommendation: build the repaired truncated-vertical construction next, after implementing the shared real-envelope layer.} Retain horizontal continuation as the preferred larger redesign. This recommendation is about the next complete integration into the current tree: the vertical margin and schema consumers already exist, and the new vertical mathematics can be reduced to finite positivity, truncation, conjugation, and clock estimates. Horizontal continuation has the cleaner eventual architecture, but its initial agreement is not supplied by the existing far-right point theorem.
+
+The report makes five main advances.
+\begin{enumerate}
+\item It identifies precisely where the two-sided bound can come from. First complete an auxiliary real margin, independently of the later off-axis mesh. Use that margin and a derivative cap to bound the real root sums. Then combine the positive window with the positive head into \(X=W/\lambda+H_+\). This gives a fixed mass ceiling without assuming a separate uniform cap of the positive head.
+\item It repairs two parameter failures hidden in the truncated-foot interfaces: the existing degree-lowering guard still gives an upper bound on the real precision, and the tail lemma is stated on a larger disk than the cap available at the foot. A positive-coefficient tail bound removes the upper-degree factor; rescaling the tail lemma gives the correct radius and turn bound.
+\item It supplies an explicit primitive-recursive over-allocation for the remaining degree-length coupling. Its role is carefully delimited: it pays a stated clock majorant after the chart caps have been made independent of the retained argument bound. It is not a proof that the old count-form stage schema satisfies that majorant.
+\item It identifies a second loop through the source approximation stages. The literal far-right schedules can make source degrees exponential in demanded accuracy, so their raw root-count caps cannot be fed back into the continuation clock. A long auxiliary polar polynomial, finite Cauchy coefficient bounds, and exact low-prefix identities offer a concrete repair that preserves the existing short model germs.
+\item It gives the actual eventual grid contract consumed by \src{StripGridFinal}{rh_of_strip_grid_eventually}, with fixed outer grid terms and an explicit final choice of principal length.
+\end{enumerate}
+
+\subsection{What ``proved'' means in this report}
+
+There are three separate kinds of evidence.
+\begin{description}[style=nextline,leftmargin=1.5em]
+\item[New checked object-language derivations.]
+The companion Lean files have conclusions of the form \(\der{\Gamma}{\varphi}\), with \(\varphi\) over \code{PTm}. The final compilation record identifies precisely which files were checked under Lean 4.32.0. These proofs do not use a standard-model soundness argument to manufacture the requested judgment.
+\item[Finite mathematical proofs.]
+The positive-polynomial truncation lemma, the repaired foot estimate, the joint positive-envelope argument, and the explicit large-parameter allocation are proved in the text. Their unimplemented translations into the full repository interfaces remain listed as obligations. A finite rational proof is not silently relabelled as a compiled PRA proof object.
+\item[Existing repository derivations and source audit.]
+The claims ledger reports many existing modules as checked conditionally. The audit reads their statements and proofs at the pinned revision. Only the import closures needed by the new checked companions are rebuilt here; the entire GRH completion tree is not recompiled.
+\end{description}
+
+Exact rational regression checks supplement the proofs. They verify selected instances and counterexamples, and the dependency script checks the declared abstract graphs. Neither is a universal proof or a verification that every Lean definition obeys the proposed graph.
+
+\subsection{The mathematical frontier remains explicit}
+
+No unconditional theorem in this report constructs all of the real continuation inputs, the twist choice, or the initial source/model agreement. Nor does the report prove that those inputs admit PRA derivations. The key new conditional statement is:
+
+\begin{quote}
+If the real margins and the source/model suppliers satisfy the uniform cap, compatibility, and cofinality contracts in Sections~\ref{sec:contracts} and~\ref{sec:stageuniform}, then the proposed finite continuations can choose their mesh before their final real precision, and can deliver the precise eventual grid schemas required by the existing endpoint theorem.
+\end{quote}
+
+This is stronger than a generic ``take all parameters sufficiently large'' prescription: the bounds, the forbidden feedback paths, and the remaining quantitative suppliers are stated separately. It is weaker than a completed off-axis Landau theorem for the actual source programs.
+
+\section{The source contract and the target}
+\label{sec:source}
+
+The target is the closed object-language judgment
+\[
+\der{[]}{\code{Riemann.RiemannIPRA.RH}}.
+\]
+The formula is defined in the Riemann hypotheses module of the iPRA project. The final consumer relevant here is \filecite{StripGridFinal}. Its inputs concern the product of character tables modulo \(18480\) at a two-dimensional rational grid. They are not ordinary Lean propositions asserting RH in the standard model.
+
+For each cutoff \(y\in\{n,2n\}\), write
+\[
+J=\code{reportJT}\,1\,y,\qquad
+M=\code{charCap}\,18480\,J,\qquad c=\code{count}\,18480.
+\]
+The nonprincipal stage is a fixed term \(\kappa\); the principal stage is
+\[
+k_p(L)=\code{reportSplitStage}\,18480\,J\,L.
+\]
+The grid denominator, column endpoints, and margin terms must be independent of \(L\). This uniformity is an essential part of the interface, not a cosmetic quantifier arrangement.
+
+\subsection{What the ordinary-mathematics blueprint contributes}
+
+The reference \href{\repobase grh/Lean/grh/src/Lib/Analytic/Landau.lean}{\nolinkurl{Lib/Analytic/Landau.lean}} first identifies a meromorphic function with a positive-measure transform by agreement far to the right and a connected-half-plane identity theorem. Its \code{eventuallyEq_of_eq_far_right} does not prescribe a continuation path. Its \code{IsPolar.landau} then uses positivity and the real residue sign to exclude poles to the right of the barrier.
+
+The finite development must replace the identity-theorem step by bounded, coded, quantitative agreement. An abstract analytic identity does not supply a PRA proof of such an agreement schema. Conversely, the absence of a path in the reference leaves freedom to use either horizontal transport or a truncated vertical construction.
+
+\subsection{Notation and coding convention}
+
+All elementary finite lemmas below can be read over Gaussian rationals. The expression \(|z|\le A/B\) abbreviates a cleared squared-norm inequality with a positive coded denominator; it does not require adjoining a square root. Finite sums, powers, factorials, cutoffs, and schedules are primitive-recursive objects.
+
+We use
+\[
+E_{d+1}(z)=\sum_{j=0}^{d}\frac{z^j}{j!}.
+\]
+Thus a buffer of degree \(d\) uses an exponential \emph{prefix of order} \(d+1\). This convention matches \src{FinitePolePilotTail}{buffer_as_nodes}. A degree tail after degree \(K\) starts at \(K+1\). We reserve \(J\) for the report height and write \(J_{\rm geom}\) for the separate geometric decay ratio in pole-chart estimates.
+
+\section{A fixed two-sided envelope before the mesh}
+\label{sec:envelope}
+
+\subsection{The one-sided statement that is actually available}
+
+The real argument uses
+\begin{align}
+W&\approx\lambda(\Germ-H_++H_-),\label{eq:realagree}\\
+\Germ&\approx C-k(\Sigma_u-\Sigma_t),\qquad k>0,\quad\lambda>0.\label{eq:polemodel}
+\end{align}
+From \(W\ge0\) and \(H_+\ge0\), \src{PositivityBoundAbstract}{positivity_upper} gives an upper bound of \(\operatorname{Re}\Sigma_u\). The centre and continuation wrappers preserve that direction. It is not, by itself, an upper bound of \(W\).
+
+For every rational \(A>0\), the choices
+\[
+W=A,\quad\Sigma_u=-A,\quad C=\Sigma_t=H_+=H_-=0,\quad\lambda=k=1
+\]
+satisfy both identities exactly and \(\operatorname{Re}\Sigma_u\le0\), while \(W\) is arbitrarily large. The root sum \(-A\) can even be realized at a real point \(s\) by the single root \(s+1/A\). For the monic linear table realizing that root, the value at \(s\) has modulus \(1/A\); no fixed positive table margin survives as \(A\) grows.
+
+If one already has an upper bound of \(\operatorname{Re}W\), together with the fact that \(W\) is a nonnegative real, then it \emph{does} give \(|W|\). The existing \code{GaussianPositiveAxisBound.bounded_iff_scalar_le} formalizes this elementary conversion. The new companion \code{PositiveWindowCap.lean} packages the scalar-upper-bound and domination forms. The missing ingredient in the real engine is the appropriate ceiling, not a general inability to turn a positive real bound into a modulus bound.
+
+\subsection{Freeze an auxiliary real margin first}
+
+The existing explicit real margin has the form
+\[
+\mu_r=\frac{a}{D_r},\qquad
+D_r=D_0\,2\,4^{G_r+1},
+\]
+where \(G_r\) is the real one-sided root-sum ceiling. The denominator of the conclusion does not grow when the real mesh is refined; see \src{RealSegmentCut}{real_segment_margin_explicit}.
+
+Choose an auxiliary real mesh \(S_r\) sufficiently fine to pay the interpolation guard. In the standard unit-step instance, the relevant form of \src{RealSegmentApart}{between_margin} is paid by
+\[
+128\,M^{c+1}D_r\le aS_r.
+\]
+An arbitrary real foot within one auxiliary mesh step then has product margin at least \(a/(2D_r)\). The final off-axis mesh has not yet been selected. The nearest-real-point bookkeeping and the uniformity in later table stages must be supplied as a bounded schema; one cannot replace that schema by a statement about finitely many externally enumerated standard points.
+
+It is harmless for all subsequent caps to depend on this \emph{completed real margin}. It is not harmless for the off-axis root-sum ceiling to depend on the off-axis margin currently being proved.
+
+\subsection{Avoid a bound proportional to the number of roots}
+
+Suppose a scheduled table \(A\) and its root list \(R\) satisfy
+\[
+|A(s)|\ge 1/B,\qquad |A'(s)|\le M_1,
+\qquad
+\left|\frac{A'(s)}{A(s)}-\sum_{\rho\in R}\frac1{s-\rho}\right|\le\eta.
+\]
+Then
+\begin{equation}
+\left|\sum_{\rho\in R}\frac1{s-\rho}\right|\le M_1B+\eta.
+\label{eq:logcap}
+\end{equation}
+This is precisely \src{PositivityBoundTwisted}{root_sum_bounded}, whose statement is generic in the table and root list. The scheduled comparison modules provide the approximation errors once their table and split hypotheses hold.
+
+A conservative factor-margin reciprocal is
+\[
+B_r=2D_rM^c
+\]
+after weakening the positive numerator \(a\) to one. If the derivative caps are uniform and every split error is at most one, a uniform total untwisted bound is, conservatively,
+\begin{equation}
+B_{u,r}=(c+1)(M_1B_r+1).
+\label{eq:realrootcap}
+\end{equation}
+The extra unit in \(c+1\) avoids dependence on a particular convention for separating the principal block. The actual factor-to-product identifications and the principal counterpart of the logarithmic-derivative approximation remain required.
+
+This estimate is independent of the number of roots in a later, higher-stage approximation. By contrast, the raw \code{polarRadius} and \code{polarCap} contain root-list lengths. They cannot be substituted for a stage-uniform endpoint ceiling or fed into a clock whose accuracy later forces larger source stages. Section~\ref{sec:stageuniform} confines those raw quantities to an auxiliary proof polynomial chosen after the source stages; its degree does not enter the continuation clock.
+
+Let the real regular part, model factor, twisted root sum, and model error have bounds
+\[
+|C_r|\le B_{c,r},\quad |k_r|\le K_r,\quad
+|\Sigma_{t,r}|\le B_{t,r},\quad\eta_r\le1.
+\]
+Then \eqref{eq:polemodel} gives the real-germ ceiling
+\begin{equation}
+C_r^*=B_{c,r}+K_r(B_{u,r}+B_{t,r})+1.
+\label{eq:realgermcap}
+\end{equation}
+The fixed gaps from the barrier and the reference points, and the required factor bounds, must be included in this step. For example, \filecite{ReferenceModelReal} gives explicit bounds inside a strict subinterval of \((\beta,1)\). Fine-position geometry at \(\operatorname{Re}s=1/2\) does not itself establish the analytic assumptions there.
+
+\subsection{The positive-pool lemma}
+
+\begin{lemma}[The normalized positive pool]
+\label{lem:pool}
+Let \(W,H_+,H_-,\lambda\) be nonnegative rational reals with \(\lambda>0\), and let \(\Germ\) be Gaussian rational. Assume
+\[
+|W-\lambda(\Germ-H_++H_-)|\le\varepsilon,
+\quad |\Germ|\le C_r^*,\quad H_-\le B_-,\quad
+\varepsilon/\lambda\le e_r.
+\]
+Put \(X=W/\lambda+H_+\). Then
+\begin{equation}
+0\le X\le B_+:=C_r^*+B_-+e_r.
+\label{eq:pool}
+\end{equation}
+In particular, \(W\le\lambda B_+\) and \(H_+\le B_+\). If \(\lambda\le\Lambda\), then \(|W|\le\Lambda B_+\).
+\end{lemma}
+\begin{proof}
+Divide the agreement inequality by the positive \(\lambda\). Rearranging gives
+\[
+|X-(\Germ+H_-)|\le e_r.
+\]
+Since \(X\) is a nonnegative real,
+\(X\le\operatorname{Re}\Germ+H_-+e_r\le C_r^*+B_-+e_r\).
+Each of the two nonnegative summands of \(X\) is bounded by \(X\).
+\end{proof}
+
+The positive head is not simply discarded and later bounded by its node count. It is included in a positive pool whose \emph{total} is bounded. The negative-head ceiling \(B_-\) remains an input. The source audit of \filecite{HeadGermNodes} explicitly leaves the relevant fractional-positive-density bound open; the pool lemma does not prove it.
+
+\begin{lemma}[Finite off-axis pool domination]
+\label{lem:phasepool}
+Suppose the two positive parts at a real point have nonnegative node weights \(u_i,v_j\), with
+\(\sum_i u_i+\sum_j v_j\le B_+\). If the corresponding normalized off-axis weights satisfy
+\[
+|\widetilde u_i|\le C_+u_i,\qquad
+|\widetilde v_j|\le C_+v_j,
+\]
+then \(|V|\le C_+B_+\), where \(V=\sum_i\widetilde u_i+\sum_j\widetilde v_j\).
+If the negative head has an analogous bound \(|H_{-,\tau}|\le C_-B_-\), and
+\[
+|\Germ_\tau-(V-H_{-,\tau})|\le e_o,
+\]
+then
+\begin{equation}
+|\Germ_\tau|\le C_+B_++C_-B_-+e_o.
+\label{eq:complexgermcap}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply the finite triangle inequality and sum the nonnegative row majorants. Then apply the triangle inequality once more to the agreement with \(V-H_{-,\tau}\).
+\end{proof}
+
+For contracted horizontal phases and a factor-two relative anchor calibration, one may take \(C_+=2,C_-=1\). For the existing vertical upper multiplier bound three and a new anchor lower ratio one-half, the safe constants are \(C_+=6,C_-=3\). These constants are fixed before the mesh. Their precision payments are made afterwards. No assumption that a truncated exponential is exactly unimodular is used.
+
+\subsection{From the pool to the required root-sum bound}
+
+\begin{theorem}[Finite normalized root bound]
+\label{thm:rootbound}
+Assume the hypotheses of Lemma~\ref{lem:phasepool}, together with
+\[
+\left|\Germ_\tau-\{C_\tau-k_\tau(\Sigma_u-\Sigma_t)\}\right|\le e_2,
+\quad |C_\tau|\le B_c,\quad|\Sigma_t|\le B_t,\quad|k_\tau|\ge k_0>0.
+\]
+Then
+\begin{equation}
+|\Sigma_u|\le
+B_t+\frac{B_c+C_+B_++C_-B_-+e_o+e_2}{k_0}.
+\label{eq:finalG}
+\end{equation}
+The ceiling \(\Gstar\) may be any natural-number upper bound of the right side. If all displayed caps are fixed from completed real data and fixed twist/regular-part inputs, \(\Gstar\) is fixed before the off-axis mesh.
+\end{theorem}
+\begin{proof}
+The two agreement inequalities imply
+\[
+|k_\tau(\Sigma_u-\Sigma_t)|
+\le B_c+|\Germ_\tau|+e_2.
+\]
+Divide by the lower bound of \(|k_\tau|\), add the twisted bound, and use \eqref{eq:complexgermcap}.
+\end{proof}
+
+The companion \code{NormalizedRootBound.normalized_two_sided} formalizes this last algebraic step in the object-language judgment, with integer upper caps and a rational lower factor \(k_l/k_v\). Its exact conclusion is
+\[
+\der{\Gamma}{\code{bounded}\;\Sigma_u\;
+\bigl(B_tk_l+(e_2+(B_v+B_m+e_o)+B_c)k_v\bigr)\;k_l}.
+\]
+Here \(B_v\) is the supplied cap of the normalized off-axis pool, and \(B_m\) caps the off-axis negative head: take \(B_m\ge C_-B_-\). The theorem proves the algebra from those caps; it does not synthesize the phase-compatible pool or the original source identities. The companion's \code{real_transform_bound} also proves the normalized real cap \(C_r+B_-+e_r\) from the rearranged real agreement.
+
+\subsection{Absolute window caps, normalization, and neighborhoods}
+
+For the literal requirement of a window bound before the mesh, combine Lemma~\ref{lem:pool} with a physical anchor ceiling. At a fixed source skeleton the anchor exponent \(r\) and normalization exponent \(\nu\) can be fixed before demand refinement; \filecite{NodeJoinGrid} explicitly separates \code{nodeExp} from \(T,P\). The intended physical anchor is \(2^{r\sigma-\nu}\). On \(1/2\le\sigma\le4\), a conservative rounded ceiling is \(\Lambda=2^{4r+1}\). Its realization by the free \code{lam} program is an explicit calibration obligation, not a consequence of \code{PoleSumAnchor.anchorFamily}'s definition.
+
+The raw off-axis window then has cap \(C_w\Lambda B_+\), where \(C_w=1\) for contracted horizontal phases and \(C_w=3\) for the vertical multipliers. The normalized estimate \eqref{eq:finalG} avoids carrying the potentially large ratio of an absolute anchor ceiling and floor into \(\Gstar\).
+
+A centre cap does not bound positive moments: a fixed positive mass at an arbitrarily large argument has bounded value at zero and unbounded derivatives. The vertical chart estimate needs a cap at a positive real displacement, or an equivalent disk cap. Such a cap can be obtained from real margins on a small neighborhood, or from a real model cap and real agreement on that neighborhood. The radius is chosen from the \emph{completed} real margin and uniform derivative bounds. If a foot is an endpoint of the real segment, use the local margin disk; do not silently assume the real segment extends farther to the left. The assembly of this neighborhood supplier remains open.
+
+\input{vertical_design}
+\input{horizontal_design}
+\input{schema_and_status}
+\end{document}

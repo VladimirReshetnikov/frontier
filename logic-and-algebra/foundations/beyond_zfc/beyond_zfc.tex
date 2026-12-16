@@ -1,0 +1,1517 @@
+% Standalone source. Run pdflatex twice, or latexmk -pdf beyond_zfc.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.12in,top=1.05in,bottom=1.03in,headheight=15pt,headsep=18pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor,fancyhdr,titlesec,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172D46}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{slate}{HTML}{485D70}
+\definecolor{pale}{HTML}{EDF5F3}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Beyond ZFC by way of the reals},pdfsubject={Model correctness, localization and forcing recovery},
+ pdfauthor={OpenAI ChatGPT},bookmarksnumbered=true}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{.16em}
+\renewcommand{\baselinestretch}{1.045}
+\setlength{\emergencystretch}{1.5em}
+\setlist{leftmargin=1.8em,itemsep=.18em,topsep=.35em,parsep=.09em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{teal}\thesection}{.68em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{.64em}{}
+\titlespacing*{\section}{0pt}{1.2em plus .3em}{.5em}
+\titlespacing*{\subsection}{0pt}{.85em plus .25em}{.32em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}BEYOND ZFC BY WAY OF THE REALS}
+\fancyhead[R]{\sffamily\footnotesize\color{teal}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{.35pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Set theory \enspace / \enspace Research paper}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newtheoremstyle{result}{.64em}{.40em}{\itshape}{}{\sffamily\bfseries\color{teal}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheoremstyle{plainresult}{.6em}{.4em}{}{}{\sffamily\bfseries\color{teal}}{.}{.5em}{}
+\theoremstyle{plainresult}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\boxtext}[1]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\noindent
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par\medskip}
+\newcommand{\Z}{\mathsf{ZFC}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Ord}{\mathrm{Ord}}
+\newcommand{\tc}{\operatorname{tc}}
+\newcommand{\Loc}{\mathsf{Loc}}
+\newcommand{\TM}{\mathsf{TM}}
+\newcommand{\CC}{\mathsf C}
+\newcommand{\U}{\mathsf U}
+\newcommand{\E}{\mathsf E}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\I}{\mathsf I}
+\newcommand{\R}{\mathbb R}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\F}{\mathbb P}
+\newcommand{\Coll}{\operatorname{Coll}}
+\newcommand{\Add}{\operatorname{Add}}
+\newcommand{\spec}{\mathcal S}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\ch}{\mathsf{CH}}
+\newcommand{\rc}{\mathsf{Rec}}
+\newcommand{\sigt}[1]{\boldsymbol{\Sigma}^{1}_{#1}}
+\newcommand{\pit}[1]{\boldsymbol{\Pi}^{1}_{#1}}
+\newcommand{\ltc}{<_{\mathrm{con}}}
+\newcommand{\eqc}{\equiv_{\mathrm{con}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\,#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\noindent{\sffamily\small\bfseries\color{teal}MATHEMATICAL LOGIC\hfill 12 DECEMBER 2026}\par
+\vspace{.38em}
+{\color{teal}\hrule height 1.15pt}
+\vspace{1.5em}
+\noindent{\fontsize{28}{32}\selectfont\bfseries\color{ink}Beyond ZFC by way of the reals\par}
+\vspace{.4em}
+\noindent{\Large\color{slate}Model correctness, localization and the recovery\\[2pt]of perfect sets by forcing\par}
+\vspace{1.25em}
+\noindent{\sffamily\bfseries\color{teal}Abstract}\par
+\noindent
+How much set theory should be available for an arbitrary real parameter?
+We propose three answers. The first requires a countable model of ZFC whose
+answers about reals agree with the universe up to a prescribed complexity.
+Each extra quantifier level yields a consistency proof for the preceding
+theory. The second requires a transitive model even when an uncountable
+object has been recoded as a real. A bound on forcing size determines
+exactly which sets must already belong to transitive models in the
+ground universe. Both approaches yield hierarchies below the consistency
+strength of one inaccessible cardinal.
+
+The third answer asks to recover the perfect set property for
+$\sigt2$ sets after forcing. We characterize all possible values of
+$\omega_1$ at recovery, compute the minimum forcing size for each, and
+classify the joint finite patterns of the second and third tests.
+Combining present regularity with unrestricted localization gives a theory
+strictly between one and two inaccessibles in consistency strength.
+Recovery after arbitrary forcing has the strength of a proper class of
+inaccessibles, yet admits a relative consistency construction with no
+weakly inaccessible cardinals in the ambient universe.
+
+\boxtext{\textbf{A proposed default.} Require that in every set-forcing
+extension, each real belongs to a countable transitive model of ZFC.
+This has an elementary formulation in the ground universe. Every set
+belongs to some transitive set model of ZFC. The equivalence helps
+explain why one might adopt this familiar localization principle.}
+
+\noindent{\sffamily\bfseries\color{ink}Reading guide}\par
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}Y r@{}}
+Motivation and the comparison with inaccessible cardinals & \pageref{sec:mot}\\
+How much correctness can one require of countable models? & \pageref{sec:correct}\\
+Transitive models and the size of a forcing & \pageref{sec:local}\\
+Perfect sets and the possible values of $\omega_1$ & \pageref{sec:perfect}\\
+Which combinations of the two forcing tests can occur? & \pageref{sec:joint}\\
+A proposal between one and two inaccessibles & \pageref{sec:middle}\\
+Unlimited recovery and the choice of an axiom & \pageref{sec:class}
+\end{tabularx}
+
+\clearpage
+\section{What should an extension of ZFC provide?}\label{sec:mot}
+
+Consider an analyst who has a real coding a tree on $\omega$. A model
+claims that the tree has no infinite branch. How much confidence does
+that answer deserve? An $\omega$-model sees the correct finite nodes,
+but it might miss a branch. A transitive model of ZFC can supply an
+ordinal ranking of the tree, which rules out an external branch as well.
+A much larger universe $V_\kappa$ closed under power sets can do this,
+too. The ranking already explains why the transitive model suffices for
+this question.
+
+This example suggests three demands of increasing scope. We can ask for
+accurate answers on a specified part of mathematics. We can ask that
+any given object have a well-founded setting in which to carry out all
+of ZFC. Or we can legislate about the behavior of a concrete theorem of
+analysis under changes of universe. The distinctions matter. It is
+possible to satisfy the first two demands in a universe with a definable
+well-order of the reals, while the third can require an uncountable
+definable set of reals to contain a perfect subset.
+
+\subsection{The benchmark}
+
+An inaccessible cardinal here is an uncountable regular strong limit.
+Write $\I_r$ for the assertion that at least $r$ such cardinals exist,
+$\I_0$ for the tautology, and $\I_{\mathrm{pc}}$ for their unboundedness
+in the ordinals. A \emph{weakly} inaccessible cardinal is an uncountable
+regular limit cardinal. In $L$ the two notions agree by GCH.
+
+If $\kappa$ is inaccessible, $|V_\alpha|<\kappa$ for all $\alpha<\kappa$.
+Regularity bounds the ranks of the images of a set under a definable
+function in $V_\kappa$. This gives Replacement, and the other axioms
+yield readily to the rank construction. Consequently
+\[
+   \Z+\I_{r+1}\ \vdash\ \Con(\Z+\I_r)
+   \qquad(r<\omega).
+\]
+Indeed, take $V_\kappa$ at the $(r+1)$st inaccessible. This construction
+has an important advantage. Every subset in $V$ of every member of
+$V_\kappa$ lies there too. A general transitive set model need not have
+this property. It may see only a countable fraction of the ambient reals.
+
+There are two distinct senses of avoiding inaccessibles. A principle may
+have a model with none in its universe. It may also have consistency
+strength strictly below that of one inaccessible. The second achievement
+is substantial even when there is little new mathematics about the
+continuum. The first can coexist with considerable strength in an inner
+model. The recovery principle illustrates this distinction particularly
+well.
+
+\subsection{Conventions for reading the results}
+
+All axioms below are added to full first-order $\Z$. A transitive model
+means a transitive \emph{set} satisfying all of $\Z$ with actual membership.
+For any recursive theory, satisfaction of the entire axiom list by a set
+structure is a single first-order condition. We use $\R=2^\omega$ and
+move between reals, subsets of $\omega$, and codes for countable objects
+by fixed effective codings.
+
+We write $A\eqc B$ for equiconsistency of $\Z+A$ and $\Z+B$.
+We use $A\ltc B$ when $\Z+B$ proves $\Con(\Z+A)$, with
+strictness understood under the indicated consistency assumption.
+Whenever the theories form an increasing chain by
+implication, the stronger theory cannot have its consistency proved by
+the weaker one if the stronger is consistent, by G\"odel's second
+incompleteness theorem. We separately indicate cases where a reduction
+uses $L$ or forcing. No assertion of absolute consistency is made.
+
+We use standard forcing notation. $\Diamond\varphi$ means that some
+set forcing can make $\varphi$ true, and $\Box\varphi$ means that
+all set forcings force it. The trivial forcing is allowed. A favorable
+condition suffices for $\Diamond$, by restricting the poset below that
+condition. These are abbreviations using the forcing relation for the
+specified formula. References to extensions abbreviate ordinary relative
+consistency arguments and require no assumption of a countable transitive
+model of the starting theory. The last construction uses class forcing
+explicitly.
+
+\lead{What is being proposed}
+The backgrounds include $\beta_n$-models of analysis \cite{MS},
+localization \cite{Tz}, countable transitive model potentialism
+\cite{HL,Friedman}, and the classical perfect set theorem
+\cite{Kh,Mansfield,Solovay}. Forcing maximality and resurrection
+provide other ways of reasoning about changes of universe \cite{Ham,HJ}.
+We propose specific correctness requirements on the real parts of
+models of \emph{set theory}, a size-sensitive way to test localization,
+and rules for repeated recovery of one regularity property. The main
+synthesis is the joint classification in Theorem~\ref{thm:pattern}.
+We give proofs of the comparisons. We make no claim of priority for the
+individual lemmas or for the formulations as a whole.
+
+\section{How correct must a model be?}\label{sec:correct}
+
+Let $\RR=(\omega,\mathcal P(\omega),+,\times,<,\in)$ be the two-sorted
+structure of full second-order arithmetic. For a countable $\omega$-model
+$M=(D,E)$ of $\Z$, identify its natural numbers with the actual ones.
+Its reals become a family $R_M\subseteq\mathcal P(\omega)$ by taking
+external traces. Let $\RR_M$ use $R_M$ in place of $\mathcal P(\omega)$.
+Extensionality and standardness of $\omega$ make this identification
+faithful. Higher in the model, $E$ may be externally ill-founded.
+
+\begin{defn}[Correctness at a specified level]\label{def:correct}
+For $n<\omega$ let $\E_n$ assert
+\[
+ \forall x\in\R\ \exists M\ \bigl[M\text{ is a countable }\omega
+ \text{-model of }\Z,\quad x\in R_M,\quad
+ \RR_M\prec_{\Sigma^1_n}\RR\bigr].
+\]
+The formulas may use all parameters of $\RR_M$. Level zero requires
+arithmetical correctness, automatic here. At level $n\ge1$ we allow $n$
+alternating blocks of real quantifiers starting existentially, with
+arithmetical matrix. Write $\E_{<\omega}$ for $\forall n\,\E_n$, and
+$\E_\infty$ for the version requiring $\RR_M\prec\RR$ for the same $M$.
+\end{defn}
+
+At level one, every tree on $\omega$ coded in the model that has a branch
+in $V$ has one in the model. Equivalently its real part is a $\beta$-model
+of analysis, by the tree representation of analytic predicates.
+At level two, for example, the model can correctly decide whether there
+exists a real coding a well-order with a specified arithmetical property.
+This includes a universal quantifier over putative descending sequences.
+At every level the accuracy requirement applies also to reals produced
+in the course of mathematics inside $M$.
+
+\begin{thm}[One more block]\label{thm:block}
+Over $\Z$, $\E_0$ implies $\Con(\Z)$. For each $n<\omega$,
+\[
+ \E_{n+1}\ \Longrightarrow\
+ \E_n\ \land\ \Con(\Z+\E_n).
+\]
+Moreover $\E_\infty$ implies both $\E_{<\omega}$ and
+$\Con(\Z+\E_{<\omega})$.
+\end{thm}
+
+\begin{proof}
+Let $W_n(x)$ say that there is a witness to $\E_n$ at $x$. The key fact
+is that $W_n(x)$ has a $\Sigma^1_{n+1}$ definition, provably in $\Z$.
+
+Use a real to code a structure on $\omega$, a satisfaction relation for
+it, the isomorphism with its natural numbers, and an index for $x$.
+Verifying the local satisfaction clauses, every axiom, and the trace
+of $x$ is arithmetical in this information. This handles $n=0$.
+For $n\ge1$, include a truth table for the countable structure $\RR_M$
+in the code. Agreement of this table with $\RR$ on $\Sigma^1_n$ formulas
+requires two tests. A positive entry needs the corresponding
+$\Sigma^1_n$ assertion to be true. A negative entry needs its
+$\Pi^1_n$ negation to be true. Each test is uniform in the formula
+number and the parameter indices. To see uniformity even for arithmetical
+matrices of unbounded complexity, code their arithmetic satisfaction
+tables in the last real block. An existential block guesses the correct
+table, and a universal block tests every table satisfying the recursion.
+Existence and uniqueness justify both versions. Countably many positive
+requirements can be combined by coding the initial witnesses in a
+sequence. The two tests, following the existential quantifier for the
+model code, thus fit in $\Sigma^1_{n+1}$.
+
+Take any model $M$ supplied by $\E_{n+1}$. For every $x\in R_M$ the
+ambient universe satisfies $W_n(x)$, since the higher requirement
+implies the lower one. Correctness transfers this statement to $\RR_M$.
+Its interpretation there agrees with the interpretation in $M$ of the
+set-theoretic assertion about a coded model. Thus $M\models\E_n$. This
+is an actual set model of $\Z+\E_n$, which proves the consistency claim.
+For $\E_0$ mere existence of the model suffices.
+
+Finally take $M$ witnessing $\E_\infty$. The same reasoning works for
+every finite $n$. Since $M$ is $\omega$-standard, it satisfies the single
+sentence $\forall n\,\E_n$. All the satisfaction relations used here have
+set domains.
+\end{proof}
+
+\lead{A consequence for proofs}
+Fix an arithmetical formula $\psi(x,y)$. If ZFC proves
+$\forall x\in\R\,\exists y\in\R\,\psi(x,y)$, then $\E_0$ lets us choose
+an $\omega$-model containing any given $x$ and use its witness $y$.
+Arithmetic correctness transfers the conclusion. More generally,
+$\E_n$ justifies this argument for a $\Pi^1_n$ matrix. This is a
+reflection argument with an explicit reason to trust the exported
+witness. At $n=0$ the axiom itself is $\Pi^1_2$ and hence invariant
+under set forcing by Shoenfield absoluteness \cite[Theorem 20.2]{Miller}.
+The situation changes when we demand externally well-founded models.
+
+\begin{prop}[Upper bounds]\label{prop:upperE}
+Any transitive model of $\Z$ satisfies $\E_0$ internally. If there is
+a transitive model of $\Z$ containing $\R$ as an element, then $\E_\infty$
+holds in $V$ and that model.
+\end{prop}
+\begin{proof}
+Let $N$ be transitive and $x\in R_N$. Externally, a countable elementary
+substructure of $N$ containing $x$ proves $W_0(x)$. This analytic
+statement is absolute down to $N$. Indeed a tree for it belongs to $N$,
+and a ranking in $N$ witnessing well-foundedness would rule out the
+external branch. This proves the first assertion.
+
+For the second assertion, $N$ has exactly the ambient reals. For any
+$x$, take a countable $X\prec N$ containing $x$ and $\R$.
+Relativizing two-sorted formulas to the natural numbers and reals of $N$
+gives $\RR_X\prec\RR$. This proves $\E_\infty$ in $V$. A real coding
+$X$ belongs to $N$, which has the identical two-sorted structure and can
+verify the same facts about the code. Hence $N\models\E_\infty$.
+\end{proof}
+
+\section{Localization measured by forcing size}\label{sec:local}
+
+Let $\U$ assert that every real belongs to a countable transitive model
+of ZFC. This assumption occurs in work on the hyperuniverse and
+potentialism \cite{Friedman,HL}. Our question is how expensive it is
+to retain it as new reals are introduced. For an infinite ordinal
+$\theta$, put
+\[
+ \CC(\theta)\ \equiv\
+ \forall a\,\bigl(|\tc(\{a\})|\le|\theta|
+        \ \longrightarrow\ \exists M\,(a\in M\land M\text{ transitive}
+                         \land M\models\Z)\bigr).
+\]
+Here $\tc$ is transitive closure. For a cardinal $\lambda$ the inputs
+are precisely the members of $H_{\lambda^+}$. The ordinal argument lets
+us follow an object through forcing that changes its cardinality.
+
+\begin{lem}[Coding]\label{lem:coding}
+$\U$ is equivalent to $\CC(\omega)$. At any infinite cardinal
+$\lambda$, a witness to $\CC(\lambda)$ for a particular input can be
+chosen of size at most $\lambda$.
+\end{lem}
+\begin{proof}
+An object with countable transitive closure can be coded by a real
+describing a well-founded extensional relation with a distinguished point.
+A transitive model containing the code sees well-foundedness and performs
+the correct Mostowski collapse. For the size bound, take an elementary
+substructure of any witnessing model containing every member of
+$\tc(\{a\})$, of size at most $\lambda$. Its collapse fixes $a$ by
+induction on membership. This also proves the converse at $\omega$.
+\end{proof}
+
+Write $D_\lambda=\Coll(\omega,\lambda)$ for finite partial maps from
+$\omega$ to $\lambda$, ordered by extension. The generic union is a
+surjection. We may replace $D_\omega$ by trivial forcing whenever it
+is used to test the two properties below.
+
+\begin{thm}[The collapse test]\label{thm:collapse}
+For every infinite cardinal $\lambda$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\CC(\lambda)$.
+\item Every forcing of size at most $\lambda$ forces $\U$.
+\item $D_\lambda$ forces $\U$.
+\item Some set-forcing extension makes $\lambda$ countable and satisfies $\U$.
+\end{enumerate}
+In fact, for any infinite ordinal $\theta$ and any forcing of ground
+size at most $|\theta|$,
+\[
+             V\models\CC(\theta)
+         \quad\Longleftrightarrow\quad
+             V[G]\models\CC(\theta).
+\]
+The implication from right to left holds for arbitrary set forcing.
+\end{thm}
+
+\begin{proof}
+\emph{Going up.} Put $\lambda=|\theta|^V$ and present the forcing on a
+subset of $\lambda$. In the extension a proposed input has a code
+consisting of a domain $d\subseteq\lambda$, a relation on it, and a
+distinguished point. Indeed $\lambda$ and $\theta$ remain equipotent.
+Choose names for the domain and relation using antichains deciding
+membership at each possible coordinate, and record the actual index of
+the distinguished point. The resulting names, the ordinal $\lambda$,
+the presentation of the order and the index together have hereditary
+size at most $\lambda$ in $V$. This argument works also at singular
+$\lambda$.
+
+By $\CC(\lambda)$ they belong together to a transitive model $M$.
+The filter $G$ is generic over $M$, since every dense set in $M$ is
+dense in the actual poset. Thus $M[G]$ is a transitive model of ZFC
+containing the interpreted code. The code really is well-founded, so
+the collapse in $M[G]$ recovers the desired input.
+
+\emph{Coming down.} Fix a ground input $a$. In the ground universe
+encode its pointed membership relation by a bounded set of ordinals $A$
+and an ordinal $\eta$ with $A\subseteq\eta$ and $|\eta|\le\lambda$.
+For example, reserve separate ordinal intervals for the domain, the
+pairs in the relation, and the point, using ordinal multiplication.
+Include the lengths needed for decoding in the data. In the extension
+apply $\CC(\theta)$ to the tuple of these data. If $N$ is a witnessing
+transitive model and $\delta=\Ord\cap N$, its relativized constructible
+universe is
+\[
+                    L[A]^N=L_\delta[A].
+\]
+This is a transitive model of ZFC by the inner model theorem for a set
+of ordinals \cite[Ch.~13]{Jech}. It contains $A$ since the bound belongs
+to $N$. The other ordinal parameters also belong to it. The hierarchy
+up to $\delta$ is absolute by induction on its construction. Since $A$
+and the ordinal $\delta$ are in the ground, the very same set model
+exists there. Satisfaction for this set structure is absolute, and
+decoding gives $a\in L_\delta[A]$. The original $N$ need not descend.
+
+This proves the preservation assertions. Monotonicity and
+Lemma~\ref{lem:coding} give (i) to (ii), and the next two implications
+are immediate. In (iv), $\U$ is $\CC(\lambda)$ because $\lambda$ is
+countable there. Apply descent.
+\end{proof}
+
+\begin{cor}[The unrestricted principle]\label{cor:loc}
+Let $\Loc$ be Tzouvaras's $\Loc(\Z)$ over the full base $\Z$,
+the assertion that every set belongs to a transitive model of $\Z$.
+Then
+\[
+ \boxed{\quad\Box\U\ \longleftrightarrow\ \Loc\
+        \longleftrightarrow\ \Box\Loc\
+        \longleftrightarrow\ \Diamond\Loc .\quad}
+\]
+\end{cor}
+\begin{proof}
+Quantify the collapse test over all infinite cardinals. For the
+preservation of $\Loc$, bound both a given ordinal and the forcing size
+by a single ground cardinal and apply the upward assertion. For descent
+use the last assertion of Theorem~\ref{thm:collapse} for each ordinal.
+\end{proof}
+
+\subsection{The separation below one inaccessible}
+
+Write $\TM$ for the existence of a transitive model of ZFC. The following
+calculation in $L$ is useful both for separating the axioms and for
+constructing examples.
+
+\begin{lem}[Constructible heights]\label{lem:L}
+If $\CC(\theta)$ holds, then $L\models\CC(\theta)$. In $V=L$, for each
+infinite cardinal $\lambda$,
+\[
+ \CC(\lambda)\quad\Longleftrightarrow\quad
+ \{\alpha<\lambda^+:L_\alpha\models\Z\}
+              \text{ is unbounded in }\lambda^+ .                 \tag{1}
+\]
+In $L$, $\Loc$ is equivalent to the existence of arbitrarily high
+$L_\alpha$ satisfying $\Z$.
+\end{lem}
+\begin{proof}
+In $L$ we have $H_{\lambda^+}=L_{\lambda^+}$ by condensation. Indeed,
+collapse a hull of size $\lambda$ of a sufficiently large constructible
+level that contains the transitive closure of the input pointwise.
+The collapse fixes the input and has height below $\lambda^+$. The
+reverse inclusion follows by counting the levels.
+
+For descent, set $\lambda=|\theta|^L$. Any input of $L$ lies in some
+$L_\gamma$ with $\gamma<(\lambda^+)^L$. In $V$ the ordinal $\gamma$
+has size at most $|\theta|^V$. Obtain a transitive model containing
+$\gamma$ and pass to its $L$, which is a set $L_\alpha$ of height
+$\alpha>\gamma$. This witness belongs to $L$. The bound on $\gamma$
+is important because a transitive model containing the input alone
+might regard it as nonconstructible.
+
+Inside $L$, given $\gamma<\lambda^+$, the same argument with
+Lemma~\ref{lem:coding} bounds the witness height by $\lambda^+$ strictly.
+Conversely unbounded heights cover $H_{\lambda^+}$ by condensation.
+Taking all cardinals gives the final assertion.
+\end{proof}
+
+\begin{thm}[Two hierarchies below one inaccessible]\label{thm:low}
+The following strict comparisons hold, with each displayed finite
+successor step witnessed by a consistency proof.
+\begin{align*}
+ \I_0&\ltc \E_0\ltc \E_1\ltc\cdots
+          \ltc \E_{<\omega}\ltc \E_\infty\ltc\Loc\ltc\I_1,\\
+ \I_0&\ltc \E_0\ltc \TM\ltc\U=\CC(\aleph_0)
+          \ltc\CC(\aleph_1)\ltc\cdots\ltc\Loc\ltc\I_1 .
+\end{align*}
+Here $\U$ implies $\E_1$. There is no intended comparison of all pairs
+on different lines.
+\end{thm}
+\begin{proof}
+The correctness comparisons follow from Theorem~\ref{thm:block} and
+Proposition~\ref{prop:upperE}. In particular $\Loc$ supplies a transitive
+model containing $\R$, and every transitive ZFC model is correct about
+branches through its trees on $\omega$. The latter follows by ranking
+any tree it regards as well-founded. This gives $\U\Rightarrow\E_1$.
+Given $\U$, first obtain a countable transitive model and then apply
+$\CC(\omega)$ to that model as a set. The second witness sees $\TM$.
+
+For the next step work in $L$ using Lemma~\ref{lem:L}.
+If $\CC(\aleph_{i+1})$ holds in $V$, it holds at $\aleph_{i+1}^L$ in
+$L$ by monotonicity. Put $\lambda=\aleph_i^L$. Choose a ZFC level
+$L_\alpha$ above $(\lambda^+)^L$ by (1). It computes the relevant
+cardinals correctly, since all constructible witnesses to collapses of
+ordinals below $\lambda^+$ occur before $\lambda^+$. It contains all
+the smaller ZFC levels witnessing (1) for $\lambda$, and hence satisfies
+$\CC(\aleph_i)$. The same argument applies to each fixed finite index
+under $\Loc$.
+
+Finally, at an inaccessible $\kappa$, there is a club of $\alpha<\kappa$
+with $V_\alpha\prec V_\kappa$. To see this, choose Skolem functions for
+the set structure $V_\kappa$. For each $\beta<\kappa$, the images of
+finite tuples from $V_\beta$ under these countably many functions have
+bounded rank by the strong limit property and regularity. Limit closure
+points of the resulting bound give the club. Thus $V_\kappa\models
+\Z+\Loc$. Also $\I_1$ itself implies each fixed finite $\CC(\aleph_i)$,
+since $H_\kappa=V_\kappa$.
+\end{proof}
+
+The comparison $\Loc\ltc\I_1$ uses only a rank model. Conversely $\Z+\Loc$ cannot prove $\Con(\Z+\I_1)$ if
+$\Z+\I_1$ is consistent. A proof would transfer to $V_\kappa$, which
+agrees about arithmetic, contradicting second incompleteness.
+One can also see directly that if $\Z+\Loc$ is consistent it is
+consistent with $V=L$ and no weak inaccessibles. Pass to $L$ and, if
+necessary, cut at its first inaccessible, using the club argument there.
+
+\subsection{A simultaneous use of the axiom}
+
+A countable transitive model can serve as the common starting point of
+many independent calculations. The next version of $\U$ illustrates
+how far this can go. It uses the perfect-set method of Mycielski
+\cite{Mycielski} and the usual product argument for generic extensions
+\cite{Blockchains}.
+
+\begin{prop}[Finite families and a countable obstruction]\label{prop:perfect}
+$\U$ is equivalent to the following statement. For each real $z$ and
+each nonempty perfect $P\subseteq2^\omega$ there are a perfect
+$Q\subseteq P$ and countable transitive models $M_a$ of ZFC, indexed by
+finite $a\subset Q$, of one common ordinal height, such that
+\[
+ z\in M_\varnothing,\qquad M_a\cap Q=a,\qquad
+ M_a\cap M_b=M_{a\cap b}.
+\]
+For no perfect $Q$ and fixed countable height can every injective
+$\omega$-sequence from $Q$ belong, as a sequence, to some transitive
+ZFC model of that height.
+\end{prop}
+
+\begin{proof}
+Take a countable transitive $M$ containing $z$ and a code for a
+continuous injection $h:2^\omega\to P$ with continuous inverse on its
+range. A splitting tree supplies such a code. There is a perfect set $B$
+of reals whose distinct finite tuples are mutually Cohen generic over
+$M$. For each arity, genericity is a countable intersection of dense open
+sets. At a stage of a binary splitting construction refine the finitely
+many distinct cylinders to meet the first finitely many open requirements
+on all ordered tuples of distinct cylinders, then split again. Every
+tuple of distinct branches is eventually separated, which proves the
+claim.
+
+Put $Q=h[B]$ and $M_a=M[h^{-1}[a]]$, adjoining the finite tuple in
+lexicographic order. The tree code recovers the inverse in the extension.
+An omitted coordinate is Cohen generic over the finite extension, so
+its image is missing as well. Over the common coordinates, disjoint
+remaining tuples are mutually generic, and their extensions intersect
+in the base. For this last fact, a name on either side for the same
+subset of a ground set has each membership decision fixed below a
+product condition forcing equality. Otherwise the other coordinate
+could be held fixed while the decision changes. Induction on rank
+reduces a common set to this case, since its members are common and
+hence in the base. This proves both equalities. The reverse implication
+uses $M_\varnothing$.
+
+For a proposed countable height $\delta$, fix a real coding a well-order
+of type $\delta$. Choose disjoint pairs of points of $Q$ and order each
+pair lexicographically or in reverse according to the corresponding
+bit. A model containing the resulting sequence can recover the code
+and its order type, so would contain its own height, a contradiction.
+\end{proof}
+
+The last obstruction concerns the sequence as a single object. Having
+each of its entries separately available is a different requirement.
+This distinction explains why closure under all countable choices would
+be too much to ask at one fixed countable height.
+
+\section{Restoring perfect sets}\label{sec:perfect}
+
+Write $\PP$ for the assertion that every uncountable $\sigt2$ set of
+reals contains a nonempty perfect subset. The boldface pointclass
+allows arbitrary real parameters. A perfect subset of Cantor space is
+closed and has no isolated points. A nonempty one contains a copy of
+Cantor space, so the conclusion gives the exact cardinality of the
+uncountable set even when $\ch$ fails.
+
+The classical perfect set characterization
+\cite[Theorem 1.3.13]{Kh} gives
+\[
+ \PP\quad\longleftrightarrow\quad
+ \text{the perfect set property for }\pit1
+ \quad\longleftrightarrow\quad
+       (\forall x\in\R)\ \omega_1^{L[x]}<\omega_1 .                 \tag{2}
+\]
+For intuition about the direction toward $\PP$, the relativized
+Mansfield--Solovay theorem puts a $\Sigma^1_2(x)$ set with no perfect
+subset inside $L[x]$ \cite{Mansfield,Solovay,Miller}. Since $L[x]$
+satisfies CH, its reals are countable in the ambient universe under the
+last clause of (2). We use the full equivalence as a cited theorem.
+
+\begin{lem}\label{lem:realinacc}
+If $\PP$ holds, $\omega_1$ is inaccessible in $L[x]$ for every real $x$.
+\end{lem}
+\begin{proof}
+Fix $x$ and set $\kappa=\omega_1$. It is an uncountable regular cardinal
+in $L[x]$. If there it were $\gamma^+$, choose a real $y$ coding the
+countable ordinal $\gamma$. In $L[x,y]$ every ordinal below $\kappa$ is
+countable, since the old injections into $\gamma$ are still available.
+This contradicts (2) applied to the join of $x$ and $y$. Thus $\kappa$
+is a limit cardinal in $L[x]$, which satisfies GCH.
+\end{proof}
+
+\subsection{A spectrum of possible values}
+
+We ask for the return of this one theorem about sets of reals. The
+full resurrection axioms \cite{HJ} ask for elementarity between
+structures such as the old and new $H_{\mathfrak c}$. Our demand
+concerns one sentence and keeps track of an ordinal.
+
+\begin{defn}[Recovery spectrum]
+Define the class of possible values of the first uncountable ordinal
+when $\PP$ holds by
+\[
+    \spec=\{\kappa:\Diamond(\check\kappa=\omega_1\ \land\ \PP)\}.
+\]
+The check indicates that we track the original ordinal. For an
+uncountable regular cardinal $\kappa$, let $B(\kappa)$ abbreviate
+\[
+   (\forall\eta<\kappa)(\forall A\subseteq\eta)\
+                 \bigl(\kappa\text{ is inaccessible in }L[A]\bigr).
+\]
+\end{defn}
+
+\begin{thm}[Recovery at a specified ordinal]\label{thm:spec}
+For an ordinal $\kappa$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\kappa\in\spec$.
+\item $\kappa$ is an uncountable regular cardinal and $B(\kappa)$ holds.
+\item $\kappa$ is an uncountable regular cardinal and
+$\Coll(\omega,{<}\kappa)$ forces $\kappa=\omega_1$ and $\PP$.
+\end{enumerate}
+In particular $\PP$ holds now exactly when $\omega_1\in\spec$.
+\end{thm}
+
+\begin{proof}
+Suppose an extension $W$ realizes (i). A ground bijection with a smaller
+ordinal or a short cofinal sequence would persist, so $\kappa$ was an
+uncountable regular cardinal. Every ground $A\subseteq\eta<\kappa$
+can be coded in $W$ by a real $x$ using a well-order of type $\eta$
+and a unary predicate. Hence $L[A]\subseteq L[x]$ there. The class
+$L[A]$ has not changed. By Lemma~\ref{lem:realinacc}, $\kappa$ is
+inaccessible in $L[x]$, and inaccessibility passes down to $L[A]$.
+This proves (ii).
+
+For (ii) to (iii), use the finite-support product of the collapses
+$D_\xi$ for $\omega\le\xi<\kappa$, using the same finite-map definition
+for noncardinal ordinals. Its size is $\kappa$ and it has the
+$\kappa$-chain condition. Thin a putative antichain of size $\kappa$ to
+a $\Delta$-system of finite domains and then fix the values on its finite
+root, where there are fewer than $\kappa$ possibilities. This uses
+regularity and works even at successor cardinals. Thus $\kappa$ becomes
+$\omega_1$.
+
+Every real $x$ in the extension is the value of a nice name supported
+below some $\beta<\kappa$. There are countably many antichains, each
+of size less than $\kappa$. Code the restricted forcing, the name and
+the decoding information by a single bounded set $A\subset\kappa$,
+using a presentation on an ordinal below $\kappa$. In $L[A]$ this poset
+has size less than the inaccessible $\kappa$. The restricted generic
+$g$ is generic over $L[A]$. Small forcing preserves inaccessibility, so
+$\kappa$ is inaccessible in $L[A][g]$. This class contains $x$ and
+therefore $L[x]$. It follows that $\omega_1^{L[x]}<\kappa$. Apply (2).
+
+The implication (iii) to (i) is immediate. For the last assertion, the
+forward direction uses trivial forcing. Conversely $B(\omega_1)$ applies
+in particular to every real, giving (2) already in the ground.
+\end{proof}
+
+\begin{prop}[Preservation and loss]\label{prop:tail}
+For any set forcing $\F$ of size $\mu$ and any generic $G$,
+\[
+ \spec^{V[G]}\subseteq\spec^V,\qquad
+ \{\kappa\in\spec^{V[G]}:\kappa>\mu\}
+      =\{\kappa\in\spec^V:\kappa>\mu\}.                         \tag{3}
+\]
+Adding any set of Cohen reals preserves the entire spectrum.
+\end{prop}
+\begin{proof}
+Possibility in a further extension gives possibility in the ground
+by two-step iteration, proving inclusion. If $\kappa\in\spec^V$ and
+$\mu<\kappa$, regularity of $\kappa$ is preserved. Any new bounded
+$A\subseteq\eta<\kappa$ has a nice name whose presentation together
+with the poset can be coded by a bounded $D\subset\kappa$ in $V$.
+In $L[D]$ the cardinal $\kappa$ is inaccessible and the forcing has
+size below $\kappa$. As in the preceding proof, $L[A]$ lies inside
+the small extension of $L[D]$, so $\kappa$ is inaccessible in $L[A]$.
+This proves (3).
+
+For $\Add(\omega,J)$ with finite conditions, the countable chain
+condition preserves regularity. Each new bounded subset of $\kappa$
+uses fewer than $\kappa$ Cohen coordinates by the nice-name argument
+and regularity. Its intermediate extension is by a forcing of size less
+than $\kappa$. Apply (3) there to check the required $L[A]$.
+\end{proof}
+
+\begin{cor}[Minimum forcing size]\label{cor:cost}
+For $\kappa\in\spec$ the minimum size of a forcing realizing
+$\kappa=\omega_1$ together with $\PP$ is
+\[
+ \cost(\kappa)=
+ \begin{cases}
+  1 & \kappa=\omega_1,\\
+  \lambda & \kappa=\lambda^+>\omega_1,\\
+  \kappa & \kappa\text{ is a limit cardinal}.
+ \end{cases}
+\]
+For every infinite cardinal $\lambda$,
+\[
+ D_\lambda\Vdash\PP\quad\Longleftrightarrow\quad\lambda^+\in\spec,
+ \qquad
+ \spec^{V^{D_\lambda}}=\{\kappa\in\spec^V:\kappa>\lambda\}.
+                                                               \tag{4}
+\]
+\end{cor}
+\begin{proof}
+$D_\lambda$ makes $\lambda$ countable and preserves $\lambda^+$, which
+becomes $\omega_1$. Use (3) and Theorem~\ref{thm:spec} to get (4).
+For a lower bound, a name for a surjection from $\omega$ onto an
+uncountable ground cardinal $\nu$ needs at least $\nu$ conditions.
+The union over the inputs of all possible values has size at most
+$\max(\aleph_0,|\F|)$. Apply this to the predecessor or to every
+uncountable cardinal below a limit target. Theorem~\ref{thm:spec}
+gives the remaining upper bound.
+\end{proof}
+
+Once a value has been realized, one can have either answer to CH while
+retaining that value and $\PP$. Add sufficiently many Cohen reals to
+violate CH. To obtain CH, collapse the size of the continuum to
+$\omega_1$ with countable partial functions from $\omega_1$ into the old
+continuum. This countably closed forcing adds no reals and preserves
+$\omega_1$, so (2) is unchanged.
+
+\subsection{Successive returns}
+
+For a positive integer $r$, let $\rc_r$ ask for a sequence of $r$
+successive forcing extensions in which $\PP$ holds at every selected
+stage and each selected $\omega_1$ is countable by the next selected
+stage. The first step can be trivial. This is a finite nested forcing
+assertion, passing the current ordinal as a parameter to the next step.
+We count distinct values of $\omega_1$. We do not require $\PP$ to
+be false between them.
+
+\begin{thm}[Finite recovery]\label{thm:finite}
+For each $r\ge1$,
+\[
+ \rc_r\quad\longleftrightarrow\quad |\spec|\ge r,
+ \qquad
+ \rc_r\eqc\I_r.
+\]
+More precisely every increasing finite list from $\spec$ can be realized
+in its given order.
+\end{thm}
+\begin{proof}
+Every selected ordinal was possible at the start by iteration. They
+increase strictly by the countability requirement. Conversely realize
+the first target $\kappa$ using a forcing of size at most $\kappa$.
+By (3) every larger listed target remains available. Continue, observing
+that an earlier target below the new $\omega_1$ is now countable.
+For the lower consistency bound use $A=\varnothing$ in
+Theorem~\ref{thm:spec} and pass to $L$. For the upper bound every
+actual inaccessible belongs to $\spec$, by downward absoluteness.
+\end{proof}
+
+Each individual target also has a consequence in the present universe.
+If $\kappa\in\spec$ and $\lambda<\kappa$ is an infinite cardinal, then
+$\CC(\lambda)$ holds. Code the input by a bounded $A\subset\kappa$.
+The transitive model $V_\kappa^{L[A]}$ contains the code and the decoded
+input. In fact this model satisfies $\Loc$ by the club argument inside
+$L[A]$. In particular $\PP\Rightarrow\U$. A positive recovery test thus
+imposes a definite lower bound on localization, which we now show is
+sharp.
+
+\section{A joint classification}\label{sec:joint}
+
+For $i=1,2,\ldots$ carry out two thought experiments with the
+\emph{same} forcing $D_{\aleph_{i-1}}$. Each experiment starts in the
+original universe. Record a yes or no in each row according to
+\[
+ \begin{array}{rclcl}
+ U_i&\equiv&D_{\aleph_{i-1}}\Vdash\U
+                &\longleftrightarrow&\CC(\aleph_{i-1}),\\
+ P_i&\equiv&D_{\aleph_{i-1}}\Vdash\PP
+                &\longleftrightarrow&\aleph_i\in\spec .
+ \end{array}                                                   \tag{5}
+\]
+The equivalences follow from Theorem~\ref{thm:collapse} and (4).
+The $U$ row must be an initial segment of yes answers. A yes in the
+$P$ row requires a yes in the $U$ row above it.
+
+\begin{ex}\label{ex:six}
+The following pattern has two perfect set successes and six
+localization successes. All later entries are negative.
+\end{ex}
+\begin{center}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+Stage $i$ & 1 & 2 & 3 & 4 & 5 & 6 & $\ge7$\\
+\midrule
+$U_i$ \quad Transitive models & Yes & Yes & Yes & Yes & Yes & Yes & No\\
+$P_i$ \quad Perfect sets      & No & Yes & No & Yes & No & No & No\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The gap at stage three is possible. The first test survives smaller
+forcing sizes automatically. The second depends on the particular
+ordinal that becomes $\omega_1$. Below we compute the strength of this
+example, including the two additional yes answers after stage four.
+
+\subsection{The comparison theories}
+
+Fix $m<\omega$ and a set $F\subseteq\{1,\ldots,m\}$. Write $r=|F|$
+and $b=\max(F\cup\{0\})$. Let $J(m,F)$ be the joint assertion
+\[
+ \boxed{\ \begin{aligned}
+ &\CC(\lambda)\ \longleftrightarrow\ \lambda<\aleph_m
+                         &&\text{for all infinite cardinals }\lambda,\\
+ &\spec=\{\aleph_i:i\in F\},\\
+ &\text{there are no weakly inaccessible cardinals.}
+ \end{aligned}\ }                                              \tag{6}
+\]
+It is useful to require the entire spectrum in (6) since (5) alone
+inspects only finitely indexed successors.
+
+In a universe with at least $r$ inaccessible cardinals let $\kappa_r$
+be the $r$th one, counting from one. Set $\kappa_0=\omega$. For an
+infinite cardinal $\kappa$, use $\kappa^{+d}$ for its $d$-fold cardinal
+successor, starting with $\kappa^{+0}=\kappa$. Define additional axioms
+\[
+ T_{r,-1}=\I_r,\qquad
+ T_{r,d}=\I_r\ \land\ \CC(\kappa_r^{+d})\qquad(d\ge0).
+\]
+They can be read in $L$ without increasing consistency strength.
+Indeed, the first $r$ inaccessibles of $L$ occur no later than those
+of $V$, and a successor cardinal computed in $L$ is at most the
+corresponding successor in $V$. Use Lemma~\ref{lem:L} and monotonicity.
+
+\begin{thm}[Exact finite patterns]\label{thm:pattern}
+For every $m,F$ as above, with $d=m-b-1$,
+\[
+                 J(m,F)\ \eqc\ T_{r,d}.                          \tag{7}
+\]
+The same consistency strength suffices and is necessary if only the
+two rows in (5) are prescribed, with yes exactly through $m$ in the
+first row and exactly on $F$ in the second. Thus the restrictions
+preceding Example~\ref{ex:six} are the only ones for finite sets of
+positive entries.
+\end{thm}
+
+\begin{proof}[Proof of the lower bound]
+Assume only the prescribed rows. Every positive $P_i$ gives a different
+inaccessible in $L$ by Theorem~\ref{thm:spec}. Thus $L\models\I_r$,
+and its $r$th inaccessible is at most $\aleph_b^V$ with our convention
+for $r=0$. If $m=b$ we have the required bound. If $m>b$, use $U_m$
+and descent to $L$ to obtain $\CC(\aleph_{m-1}^V)$ there. Since
+\[
+             (\kappa_r^{+d})^L\ \le\ \aleph_{b+d}^V
+                    \ =\ \aleph_{m-1}^V,
+\]
+monotonicity gives $L\models T_{r,d}$. This argument only used the
+positive entries.
+\end{proof}
+
+Two lemmas give the matching construction. The first cuts the
+constructible universe at a height that prevents extra positive answers.
+The second moves each selected inaccessible to its intended position.
+
+\begin{lem}[A constructible starting model]\label{lem:cut}
+From $\Z+T_{r,d}$ one can pass to a model $W$ of $\Z+V=L+T_{r,d}$
+with exactly $r$ inaccessibles and
+\[
+                      W\models\neg\CC(\kappa_r^{+(d+1)}).        \tag{8}
+\]
+\end{lem}
+\begin{proof}
+Pass first to $L$. If there is a set level $L_\tau$ satisfying
+$\Z+T_{r,d}$, take the least such level. Otherwise use $L$ itself.
+The resulting $W$ has no smaller constructible level satisfying that
+theory. The rest of the argument takes place in $W$.
+
+An additional inaccessible $\eta$ would give such a smaller level
+$L_\eta=V_\eta^W$. It has the previous $r$ inaccessibles and, for
+$d\ge0$, covers all inputs of size $\kappa_r^{+d}$ by its own
+localization principle. Hence there are exactly $r$.
+
+If $d=-1$, $\CC(\kappa_r)$ yields a ZFC level above $\kappa_r$ by
+(1). The $r$ actual inaccessibles remain inaccessible there, since
+the level is transitive and contains them. For $r=0$ we need only a
+ZFC level. Either case is a contradiction.
+
+If $d\ge0$, put $\lambda=\kappa_r^{+d}$. Assuming $\CC(\lambda^+)$,
+choose $L_\alpha\models\Z$ above $\lambda^+$ by (1). This level
+computes cardinals through $\lambda^+$ correctly and agrees about
+inaccessibility through $\lambda$. All subsets and maps needed below
+that bound are in $H_{\lambda^+}^W=L_{\lambda^+}^W$. In particular,
+failure of regularity or of the strong limit condition below or at
+$\lambda$ has a witness there, using an injection from the cardinal
+into a smaller power set in the latter case. The unbounded collection
+of witnessing heights below $\lambda^+$ for $\CC(\lambda)$ is still
+unbounded in $L_\alpha$ by absoluteness of set satisfaction. Thus
+$L_\alpha$ satisfies $\Z+T_{r,d}$, again a contradiction.
+\end{proof}
+
+\begin{lem}[Moving an inaccessible to a successor]\label{lem:move}
+Suppose $\rho<\kappa$, where $\rho$ is infinite regular and $\kappa$
+is inaccessible. Forcing with $\Coll(\rho,{<}\kappa)$ makes
+$\kappa=\rho^+$ and $\kappa\in\spec$. It has size $\kappa$ and adds
+no sequences of ordinals of length less than $\rho$.
+\end{lem}
+\begin{proof}
+Use partial functions of size less than $\rho$ on coordinates
+$(\xi,\nu)$, where $\rho\le\xi<\kappa$ and $\nu<\rho$, with values
+below $\xi$. Genericity supplies surjections from $\rho$ onto each
+$\xi$. Unions give closure under descending sequences of length less
+than $\rho$, and inaccessibility gives size $\kappa$.
+The generalized $\Delta$-system lemma applies to $\kappa$ many domains
+because $\mu^{<\rho}<\kappa$ for every infinite $\mu<\kappa$.
+After fixing the values on the common root we get compatibility. Thus
+the forcing is $\kappa$-cc and preserves regularity of $\kappa$.
+These are the usual L\'evy collapse facts \cite[Chs.~15--16]{Jech}.
+
+For any new $A\subseteq\eta<\kappa$, a nice name uses fewer than
+$\kappa$ conditions, so it is supported on coordinates bounded below
+$\kappa$. Restriction to those initial coordinates is a complete
+projection, and the restricted forcing has size less than $\kappa$.
+Thus $A$ already belongs to a small extension in which $\kappa$ is
+inaccessible. Inaccessibility passes down to $L[A]$, which is unchanged
+by the remaining forcing. Apply Theorem~\ref{thm:spec}.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:pattern}]
+Start in $W$ from Lemma~\ref{lem:cut}. List $F$ as
+$i_1<\cdots<i_r$. At step $j$, in the current extension, force with
+\[
+                   \Coll(\aleph_{i_j-1},{<}\kappa_j).            \tag{9}
+\]
+Every $\kappa_j$ is still inaccessible when its turn comes, since the
+preceding finite iteration has a dense presentation of size below
+$\kappa_j$. To check sizes inductively, name a surjection from
+$\kappa_j$ onto the next iterand. A dense family of two-step conditions
+uses named values indexed by ground ordinals below $\kappa_j$ in
+the second coordinate, after strengthening the first coordinate to
+decide the index. This bounds the new density by $\kappa_j$.
+The lower cardinal in (9) is regular and below $\kappa_j$, since its
+index is finite.
+
+By Lemma~\ref{lem:move}, $\kappa_j$ becomes $\aleph_{i_j}$ and enters
+$\spec$. Later steps are closed under descending sequences of length
+less than $\kappa_j$. Thus they preserve its regularity,
+its position, and all its bounded subsets, so it remains in $\spec$.
+Every possible target must be inaccessible in the unchanged $L=W$.
+There are exactly $r$ of those, and we used all of them. Furthermore
+any weakly inaccessible cardinal in the extension would be inaccessible
+in $L$, since limit cardinality and regularity pass down and $L$
+satisfies GCH. All the candidates are now successors.
+
+It remains to locate the end of the $U$ row. For $r>0$ the whole
+iteration has a dense presentation of size at most $\kappa_r$ and
+$\kappa_r=\aleph_b$ in the extension. For $r=0$ use the trivial forcing
+and $\kappa_0=\aleph_0$. Cardinals above $\kappa_r$ are preserved.
+Theorem~\ref{thm:collapse} therefore transfers both truth and failure
+of every $\CC(\theta)$ at ordinals $\theta\ge\kappa_r$.
+The failure in (8) now occurs at $\aleph_m$. If $m>b$ the success at
+$\kappa_r^{+d}$ now occurs at $\aleph_{m-1}$. If $m=b>0$, use
+$\kappa_r\in\spec$ for all smaller inputs. If $m=b=0$ no success is
+required. Monotonicity finishes (6) in all cases.
+\end{proof}
+
+\begin{cor}[Between successive benchmarks]\label{cor:between}
+For each $r\ge0$ there is a strictly increasing sequence in consistency
+strength
+\[
+   \I_r\ltc T_{r,0}\ltc T_{r,1}\ltc T_{r,2}\ltc\cdots\ltc\I_{r+1}.
+\]
+Each $T_{r,d}$ has an equiconsistent presentation by the two tests on reals alone.
+\end{cor}
+\begin{proof}
+The contradictions to minimality in Lemma~\ref{lem:cut} give the
+positive consistency proofs without taking a minimal model. In $L$,
+$\CC(\kappa_r)$ supplies a ZFC level above $\kappa_r$ witnessing
+$\I_r$, and $\CC(\lambda^+)$ supplies the larger level witnessing the
+preceding requirement at $\lambda$. An additional inaccessible supplies
+a rank model for every fixed finite index. For the presentations, take
+$F=\{1,\ldots,r\}$ and $m=r+d+1$, including $d=-1$, in (7).
+\end{proof}
+
+\lead{Reading the example}
+Example~\ref{ex:six} has $r=2$, $b=4$, $m=6$ and $d=1$.
+Its exact comparison theory asserts the existence of two inaccessibles
+and $\CC(\kappa_2^+)$. In the construction the first collapse starts at
+$\aleph_1$ and the second at the then current $\aleph_3$. Placing the
+two successes further apart without changing $m-b$ leaves the
+consistency strength unchanged. Adding an extra localization success
+after the last perfect set success strictly raises it. This separates
+two effects that simply counting yes answers would conflate.
+
+\begin{cor}[The continuum remains free]\label{cor:ch}
+Both $J(m,F)+\ch$ and $J(m,F)+\neg\ch$ have the strength in (7).
+\end{cor}
+\begin{proof}
+The construction starts in $L$. If the first nontrivial collapse
+starts above $\omega$ it and all later steps add no reals and preserve
+$\omega_1$. If it starts at $\omega$, the first inaccessible becomes
+$\omega_1$ and there are at most that many nice names for reals by
+inaccessibility and the chain condition. Again CH holds.
+
+Now add $\aleph_2$ Cohen reals. This preserves cardinals, cofinalities
+and $\spec$ by Proposition~\ref{prop:tail}. It also preserves all the
+$\CC(\lambda)$. Failure persists by descent. For success, each new
+pointed relation on a subset of $\lambda$ uses at most $\lambda$
+coordinates, since each membership decision requires only a countable
+antichain. In that intermediate extension use Theorem~\ref{thm:collapse}
+for the small forcing. The transitive model obtained there remains a
+witness in the full extension. Thus both rows are unchanged.
+\end{proof}
+
+\subsection{A middle option with no cutoff}\label{sec:middle}
+
+The negative requirements in $J(m,F)$ help to separate theories. It
+would be harder to justify adopting a negative requirement as an axiom.
+There is a natural positive alternative. Keep the perfect set theorem
+in the present, and insist on the availability of transitive models
+however large the forcing. The resulting proposal is
+\[
+                          \boxed{\PP\ \land\ \Box\U.}             \tag{10}
+\]
+The two clauses give different assurances. The first answers the
+question about definable sets of reals here. The second lets us move
+to a new universe without losing access to transitive models there.
+
+\begin{thm}[Regularity with unlimited localization]\label{thm:middle}
+For $r\ge1$ put $A_r=\PP\land\rc_r\land\Box\U$. Then
+\[
+ A_r\eqc(\I_r\land\Loc),\qquad
+ T_{r,d}\ltc(\I_r\land\Loc)\ltc\I_{r+1}\qquad(d\ge -1).
+\]
+The first equivalence continues to hold if $A_r$ is required to have
+exactly $r$ possible targets and no weak inaccessibles. In particular,
+(10) is strictly between $\I_1$ and $\I_2$ in consistency strength.
+\end{thm}
+\begin{proof}
+From $A_r$ pass to $L$. There are at least $r$ inaccessibles there,
+and localization descends by Lemma~\ref{lem:L}. Conversely assume
+$\I_r\land\Loc$ and pass to $L$. If there is an $(r+1)$st inaccessible,
+cut there. The resulting model has $\Loc$ by the club argument and
+exactly $r$ inaccessibles. Apply the finite construction (9) at positions
+$1,\ldots,r$. It keeps $\Loc$ by Corollary~\ref{cor:loc}, gives $\PP$
+at the first position, and uses all possible targets.
+
+For the strict comparisons, in the constructible universe of
+$\Z+\I_r+\Loc$ choose a ZFC level above $(\kappa_r^{+d})^+$ for
+$d\ge0$. The argument of Lemma~\ref{lem:cut} shows it satisfies
+$T_{r,d}$. This covers $d=-1$ as well by weakening. Conversely the
+rank model at the $(r+1)$st inaccessible satisfies $\I_r+\Loc$.
+Both model constructions are transitive, so arithmetic consistency
+statements proved in the smaller theory transfer back. Second
+incompleteness gives strictness. Finally $\PP$ already implies $\rc_1$.
+In particular, $\Z+A_1$ proves $\Con(\Z+\I_1)$ using a ZFC level
+above the first inaccessible of $L$. From $\I_2$ one gets a transitive set model for
+$A_1$ by taking the constructible rank model at the second constructible
+inaccessible, collapsing a countable elementary substructure and
+performing the first forcing there. Thus the strict comparison applies
+to (10) directly.
+\end{proof}
+
+For $r=1$ neither clause implies the other. The model
+of $J(1,\{1\})$ satisfies $\PP$ but fails $\CC(\aleph_1)$, hence fails
+$\Box\U$. A constructible model of $\Loc$ satisfies $\Box\U$ but fails
+$\PP$. These separations are relative to the consistency bounds already
+given. They explain the gain from adopting both clauses.
+
+\subsection{What happens at the first singular limit?}
+
+A version of the construction works for infinitely many positive
+entries. Write $\I_\omega$ for the single assertion that there are
+infinitely many inaccessibles. In its presence put
+$\mu=\sup_{1\le j<\omega}\kappa_j$ and
+$T_{\omega,d}=\I_\omega\land\CC(\mu^{+d})$ for $d=0,1$.
+
+\begin{prop}[The first limit]\label{prop:limit}
+Let $F$ be given by a recursive enumeration that $\Z$ proves is total,
+strictly increasing and positive. The assertion
+\[
+ \spec=\{\aleph_i:i\in F\},\quad
+ \text{no weak inaccessibles},\quad
+ \neg\CC(\aleph_\omega)                                        \tag{11}
+\]
+is equiconsistent with $\I_\omega$. It implies $\CC(\aleph_n)$ for
+every finite $n$. If the last clause is changed to $\CC(\aleph_\omega)$,
+a lower consistency bound is $T_{\omega,0}$ and an upper one is
+$T_{\omega,1}$.
+\end{prop}
+\begin{proof}
+For either lower bound use $L$. Its first $\omega$ inaccessibles have
+supremum at most the ambient $\aleph_\omega$, so the additional positive
+clause descends by Lemma~\ref{lem:L}. The cofinal positive entries imply
+all finite localization requirements by Theorem~\ref{thm:spec} and
+the observation after Theorem~\ref{thm:finite}.
+
+For (11), start in $L$ with $\I_\omega$ and take the least set level
+satisfying $\Z+\I_\omega$ if there is one, as in Lemma~\ref{lem:cut}.
+There are exactly $\omega$ inaccessibles there, since any further
+one would give a smaller rank model. Also $\CC(\mu)$ fails, since
+a constructible ZFC level above $\mu$ would see infinitely many
+inaccessibles. Each $\kappa_j$ remains inaccessible there and the
+level has the same natural numbers as the ground.
+
+Use the full-support iteration of length $\omega$ given at finite stages
+by (9), with $i_j$ the increasing enumeration of $F$. After step $j$
+the remaining iteration is $<\kappa_j$-closed in the intermediate
+extension. For any descending sequence of length below $\kappa_j$,
+choose names for lower bounds recursively at successive coordinates.
+Full support permits their union at the limit. Hence all previous
+target positions and bounded subsets of each target are preserved.
+The supremum $\mu$ becomes $\aleph_\omega$, and the unchanged $L$
+excludes any other target or weak inaccessible. Failure of $\CC(\mu)$
+persists by the unrestricted descent in Theorem~\ref{thm:collapse}.
+
+For the positive version start in $L$ with $T_{\omega,1}$, cutting at
+any first extra inaccessible as above. The iteration can be presented
+with size at most $\mu^+$. At each finite step the next factor can be
+presented on $\kappa_j$, so names for a coordinate may be represented
+by antichains labelled with ordinals below $\kappa_j$. Recursively
+there are fewer than $\mu$ choices per coordinate, by the strong
+limit property of $\mu$. The full limit therefore has at most
+$\mu^\omega\le 2^\mu=\mu^+$ conditions in this presentation. By
+Theorem~\ref{thm:collapse}, $\CC((\mu^+)^{L})$ persists at the ground
+ordinal, yielding $\CC(\mu)$ by monotonicity. We do not need
+preservation of the successor of $\mu$ for this bound.
+\end{proof}
+
+\clearpage
+\section{Recovery after arbitrary forcing}\label{sec:class}
+
+Here is a stronger proposal for someone who wants a regularity axiom
+to hold in the present universe as well as to be recoverable.
+\boxtext{\textbf{Persistent availability of perfect sets.}
+Adopt $\PP\land\Box\Diamond\PP$. Every uncountable $\sigt2$ set has a
+perfect subset. After any change of the universe by set forcing, a further
+set forcing can make this general assertion true again, including for
+parameters introduced by either forcing.}
+
+The recovery clause allows the further forcing to make an old
+uncountable set countable. It also allows the interpretation of a
+defining formula to change. These freedoms are essential to the
+argument. No claim is made about preserving particular perfect subsets
+or the truth of all projective sentences.
+
+\begin{thm}[Unlimited recovery]\label{thm:pc}
+Over $\Z$,
+\[
+ \Box\Diamond\PP\quad\longleftrightarrow\quad
+            \spec\text{ is unbounded in }\Ord.
+\]
+Either condition implies $\Loc$. Each of $\Box\Diamond\PP$ and
+$\PP\land\Box\Diamond\PP$ is equiconsistent with $\I_{\mathrm{pc}}$.
+\end{thm}
+\begin{proof}
+For any infinite cardinal $\lambda$ first force with $D_\lambda$, then
+recover $\PP$. The new $\omega_1$ exceeds $\lambda$ and was possible
+from the start. Conversely any forcing of size $\mu$ leaves every
+target above $\mu$ available by (3). Unboundedness supplies
+$\CC(\lambda)$ for every $\lambda$ by the observation following
+Theorem~\ref{thm:finite}.
+
+Each target is inaccessible in $L$. Conversely a proper class of
+inaccessibles gives unboundedly many targets. Realizing one by set
+forcing leaves unboundedly many others by (3) and ensures $\PP$ in
+the resulting universe.
+\end{proof}
+
+The extra demand that $\PP$ hold now is substantive. In $L$ with a
+proper class of inaccessibles we have $\Box\Diamond\PP$ and
+$\neg\PP$ by (2). In particular, even unboundedly many actual
+inaccessibles need not give the proposed theorem about reals in $V$.
+
+\subsection{Removing every weakly inaccessible cardinal}
+
+At the proper class level one needs more care. Set forcing of any fixed
+size leaves sufficiently large inaccessibles inaccessible. We use a class
+product with increasing closure. The external class-forcing result we
+use is the preservation theorem for progressively closed products
+\cite[Appendix A, Definition 96, Lemma 97 and Theorem 98]{Reitz}.
+
+\begin{thm}[No ambient weak inaccessibles]\label{thm:noinacc}
+The following theory is equiconsistent with $\Z+\I_{\mathrm{pc}}$.
+\[
+ \Z+\PP+\Box\Diamond\PP+
+   \text{the nonexistence of weakly inaccessible cardinals}.
+\]
+In the construction the spectrum consists of precisely the inaccessible
+cardinals of $L$, each of which becomes a successor in the extension.
+\end{thm}
+
+\begin{proof}
+The lower bound follows from Theorem~\ref{thm:pc}. For the upper
+bound, start in $L$ with a proper class of inaccessibles. If some
+inaccessible is a limit of inaccessibles, cut at the first such
+cardinal. In either case we obtain a constructible ground $W$ with
+a proper class of inaccessibles and no inaccessible limit of them.
+The cut is legitimate since an inaccessible gives a rank model, and
+the inaccessibles below the cut are unbounded in it. Work with definable
+classes of $W$ and its definable global well-order, so we may use the
+usual G\"odel--Bernays presentation of class forcing.
+
+\emph{The product.} Enumerate all inaccessibles of $W$ increasingly as
+$\langle \gamma_\xi:\xi\in\Ord\rangle$. For each $\xi$ set
+$s_\xi=\sup_{\zeta<\xi}\gamma_\zeta$. We have $s_\xi<\gamma_\xi$ and
+$\xi<\gamma_\xi$. Define a product of ground-model posets recursively.
+The first factor is $Q_0=\Coll(\omega,{<}\gamma_0)$. For $\xi>0$ let
+$P_{<\xi}$ be the full product of earlier factors and set, in $W$,
+\[
+ \begin{split}
+ \delta_\xi&=\bigl(\max\{\aleph_0,\, |s_\xi|,\, |P_{<\xi}|\}\bigr)^+,\\
+ \rho_\xi&=\delta_\xi^+,\qquad
+ Q_\xi=\Coll(\rho_\xi,{<}\gamma_\xi).
+ \end{split}                                                    \tag{12}
+\]
+All these definitions use set recursion on each initial segment.
+The earlier product has size below $\gamma_\xi$, since it has fewer
+than $\gamma_\xi$ factors of sizes bounded below this inaccessible.
+In particular $\rho_\xi<\gamma_\xi$. Take the product with set support
+over all ordinals, the union of the full initial products under the
+embeddings that put top conditions on unused coordinates.
+
+\emph{Preservation.} At the cut before $\xi>0$, the initial set
+forcing has size less than $\delta_\xi$ and therefore the
+$\delta_\xi^+$-chain condition. The tail is closed in $W$ under
+descending sequences of length at most $\delta_\xi$. Take lower bounds
+coordinatewise, using that the union of a set of supports is a set
+and all subsequent closure bounds are at least $\rho_\xi$. Initial
+products and initial tail products are complete suborders of longer
+ones. The regular $\delta_\xi$ are unbounded. These are exactly the
+factorizations for a progressively closed product. The cited theorem
+gives ZFC in $W[G]$. Its short-sequence lemma gives, at each such cut,
+that sequences of ordinals of length at most $\delta_\xi$ in $W[G]$
+are already in $W[G_{<\xi}]$. This last conclusion also follows for
+set names by bounding the support of the name and applying Easton's
+lemma to the remaining set product. Closure was checked in the ground,
+since closure after adding the earlier generics would be a stronger
+requirement.
+
+\emph{Which ordinals survive.} Fix $\xi$ and look first at the set
+product through $\xi$. By commuting product factors we may force with
+$Q_\xi$ first. By Lemma~\ref{lem:move}, $\gamma_\xi$ becomes a successor
+and belongs to $\spec$. For $\xi>0$ the old preceding product now has
+size below $\rho_\xi$, so preserves $\rho_\xi$, its successor and
+membership of $\gamma_\xi$ in $\spec$ by (3). At $\xi=0$ there is no
+preceding factor. Use the cut before $\xi+1$ to see that no bounded
+subsets of $\gamma_\xi$ or short cofinal maps into it are added later.
+Indeed $\delta_{\xi+1}>\gamma_\xi$. Its successor status and the
+criterion $B(\gamma_\xi)$ therefore persist to the final universe.
+
+Thus $\gamma_0=\omega_1$ is a target, giving $\PP$, and the targets
+are unbounded. The constructible universe of the extension is still
+$W$. Any further target or any weakly inaccessible cardinal would
+have to be inaccessible in $W$. We have exhausted that list and made
+each entry a successor.
+\end{proof}
+
+The use of a class product in this proof is a relative consistency
+construction. The axiom it realizes quantifies only over set forcing
+and is a single first-order statement of set theory.
+
+\clearpage
+\section{Choosing an axiom}\label{sec:choice}
+
+The three proposals answer different objections to ZFC. If the concern
+is the reliability of a proof about real parameters, a correctness
+requirement directly names the conclusions one wants to trust. If it
+is the ability to conduct set theory around an arbitrary object,
+localization removes the dependence on a particular coding. If it is
+the behavior of definable sets of reals, the perfect set proposal gives
+a concrete mathematical answer. The consistency comparisons help
+separate these motivations.
+
+\begin{center}
+\begingroup\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}L{.215\linewidth}YY@{}}
+\toprule
+\textbf{Added axiom} & \textbf{What it supplies} & \textbf{Comparison or limitation}\\
+\midrule
+$\E_n$, $\E_\infty$ & Correct answers at a specified projective
+level or at every level for one model per input. &
+Strict consistency increases below $\Loc$. Higher membership may be
+ill-founded.\\
+\addlinespace
+$\CC(\lambda)$ & Transitive models for all inputs of hereditary
+size at most $\lambda$. &
+Equivalent to $\U$ surviving all forcing of size at most $\lambda$.\\
+\addlinespace
+$\Box\U$ & A transitive model for every set, stable under set
+forcing. & Strictly below one inaccessible in consistency strength.
+Compatible with $V=L$.\\
+\addlinespace
+$\PP$ & A perfect subset of each uncountable $\sigt2$ set. &
+Equiconsistent with $\I_1$. It rules out $V=L$ and leaves CH open.\\
+\addlinespace
+$\rc_r$ & $r$ successive realizations of $\PP$ at strictly increasing
+values of $\omega_1$. &
+Equiconsistent with $\I_r$. Need not supply $\PP$ now.\\
+\addlinespace
+$\PP\land\Box\U$ & Current regularity and localization after all
+set forcing. & Strictly between one and two inaccessibles in consistency strength.\\
+\addlinespace
+$\PP\land\Box\Diamond\PP$ & Current regularity, recovery after
+set forcing, and $\Loc$. &
+Equiconsistent with $\I_{\mathrm{pc}}$. Compatible with no weak
+inaccessibles.\\
+\addlinespace
+$\I_{\mathrm{pc}}$ & Arbitrarily large rank segments closed under
+ambient power sets. & Gives $\Box\Diamond\PP$ and $\Loc$. Compatible
+with $V=L$ and failure of $\PP$.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{center}
+
+\lead{The case for localization}
+A proposed axiom should explain what goes wrong in a universe that
+fails it. Here a failure has a specific consequence. Some object $a$
+has no transitive ZFC setting, and after collapsing its hereditary size
+one can present that failure by a real. No transitive ZFC model can
+contain that code, even if the forcing was chosen to make the problem
+look countable. Conversely the absence of such a counterexample after
+all collapses already ensures localization for every set. Thus an
+objection formulated entirely in terms of countable mathematics singles
+out the principle $\Loc$.
+
+There is a second advantage. Given a set of proposed witnesses, one
+can take a further transitive model containing the entire family and its
+parameters. In particular, for any set $a$, use Choice and Collection to
+choose witnesses for all its members and then localize the resulting
+function together with $a$. The outer model recognizes the witnesses
+as transitive ZFC models by absoluteness of set satisfaction. This gives
+a way to organize local arguments involving many sets. It does not imply
+that every local model sees the same power sets, or that every theorem
+true there is true in $V$.
+
+\lead{Where the traditional axiom wins}
+If a construction needs a universe containing \emph{all} functions
+between any two of its sets, transitivity provides no such guarantee.
+The inaccessible rank model does. A practical choice is to ask which
+closure properties a proof actually uses. For the tree problem in
+Section~1, a local ordinal ranking suffices. For a
+theorem about the totality of subsets of highly variable ranks, the
+rank model may be the more natural axiom. When an actual regularity
+conclusion is desired, even a proper class of those rank models is
+compatible with the failure of (2).
+
+\subsection{An application to classifying countable orders}
+
+Here is a specific consequence of adding $\PP$ to the recommended
+base. A real can code a binary relation on $\omega$. A tempting way
+to classify the well-orders so coded is to retain just one canonical
+representative of each isomorphism type. Choice permits that operation.
+How simple can the set of retained codes be?
+
+\begin{prop}\label{prop:orders}
+Assume $\PP$. Every uncountable $\sigt2$ family of codes for well-orders
+of $\omega$ contains a perfect subset of pairwise isomorphic orders.
+In particular, no $\sigt2$ set selects one code for every countably
+infinite ordinal.
+\end{prop}
+\begin{proof}
+Let $K$ be a nonempty perfect subset of the family. It is compact in
+Cantor space. Make a tree of finite sequences of natural numbers which
+are strictly descending in at least one order coded in $K$. If the tree
+had a branch, the nested closed subsets of $K$ witnessing the successive
+finite descents would have nonempty intersection. A code in the
+intersection would fail to be a well-order. Thus this countable tree
+has countable rank. It bounds all the order types in $K$, since for
+each order its own tree of finite descents is a subtree, with root rank
+equal to its order type.
+
+Only countably many types occur in $K$, so some type has uncountably
+many representatives there. Fix a code for it. The part of $K$
+isomorphic to that code is analytic by quantifying over the isomorphism,
+and hence has a perfect subset by $\PP$. A selector would have
+uncountably many elements and no two isomorphic, which is impossible.
+\end{proof}
+
+The first use of the perfect set property is the essential one. The
+last use, on an analytic set, already follows in ZFC. The application
+shows what is gained in moving from a universe of local models to a
+regularity requirement on the ambient reals.
+
+\subsection{Questions left by the comparisons}
+
+The following questions specify further directions for these proposals.
+They are questions left by this analysis, without a claim that each is
+open in the literature.
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Correctness versus well-foundedness.}
+What is the sharp comparison between $\E_\infty$ and $\U$?
+The first asks for agreement on every formula about reals while
+permitting ill-founded ordinals. The second supplies real well-founded
+ordinals but gives only the level-one agreement proved here. A useful
+test is whether $\U$ suffices to prove $\E_2$.
+
+\item \textbf{A restriction on the repair.}
+Replace the second forcing in $\Box\Diamond\PP$ by one preserving
+the current $\omega_1$. Since further forcing cannot introduce a new
+target ordinal into $\spec$, this version is exactly $\Box\PP$.
+Which restrictions on the \emph{first} forcing give intermediate
+strength? The calculation for Cohen reals in Proposition~\ref{prop:tail}
+provides a starting case.
+
+\item \textbf{The first singular boundary.}
+Can the upper bound for the positive version of
+Proposition~\ref{prop:limit} be lowered to $T_{\omega,0}$? The full
+iteration can require $\mu^+$ conditions. A proof using only
+$\CC(\mu)$ would need a better way to place its new subsets of $\mu$
+in transitive models, or a different construction.
+\end{enumerate}
+
+\lead{Conclusion}
+We recommend $\Box\U$ as a modest extension for general use. For a
+strengthening with a concrete consequence in analysis, our preferred
+proposal is $\PP\land\Box\U$. It combines two independently motivated
+demands and admits a precise comparison with the traditional hierarchy.
+Replacing the second clause by $\Box\Diamond\PP$ makes a much stronger
+commitment. That single change takes us from below two inaccessibles
+to the consistency strength of a proper class of them.
+
+\begingroup
+\small
+\setlength{\parskip}{.08em}
+\begin{thebibliography}{99}
+\markboth{References}{References}
+\setlength{\itemsep}{.42em}\raggedright
+\bibitem{Friedman} S.-D. Friedman.
+\href{https://www.logic.univie.ac.at/~dsyfriedman/papers/muenster.2012.pdf}{\emph{The Hyperuniverse}}.
+M\"unster tutorial slides, 2012. See the initial assumption on transitive models.
+
+\bibitem{Blockchains} M. E. Habi\v{c}, J. D. Hamkins, L. D. Klausner,
+J. Verner and K. J. Williams. Set-theoretic blockchains.
+\emph{Archive for Mathematical Logic} 58 (2019), 965--997.
+\doi{10.1007/s00153-019-00672-z}.
+
+\bibitem{Ham} J. D. Hamkins. A simple maximality principle.
+\emph{Journal of Symbolic Logic} 68 (2003), 527--550.
+\doi{10.2178/jsl/1052669062}.
+
+\bibitem{HJ} J. D. Hamkins and T. A. Johnstone.
+Resurrection axioms and uplifting cardinals. \arx{1307.3602}.
+
+\bibitem{HL} J. D. Hamkins and {\O}. Linnebo.
+The modal logic of set-theoretic potentialism and the potentialist
+maximality principles. \emph{Review of Symbolic Logic} 15 (2022), 1--35.
+\doi{10.1017/S1755020318000242}.
+
+\bibitem{Jech} T. Jech. \emph{Set Theory}. Third Millennium Edition,
+revised and expanded. Springer, 2003. \doi{10.1007/3-540-44761-X}.
+
+\bibitem{Kh} Y. Khomskii.
+\href{https://www.math.uni-hamburg.de/home/loewe/pdf/khomskii.yurii.pdf}{\emph{Regularity Properties and Definability in the Real Number Continuum}}.
+PhD thesis, University of Amsterdam, ILLC DS-2012-04, 2012.
+Theorems 1.3.13--1.3.14 and Fact 1.3.15.
+
+\bibitem{Mansfield} R. Mansfield.
+\href{https://msp.org/pjm/1970/35-2/pjm-v35-n2-p22-p.pdf}{Perfect subsets of definable sets of real numbers}.
+\emph{Pacific Journal of Mathematics} 35 (1970), 451--457.
+
+\bibitem{Miller} A. W. Miller.
+\href{https://people.math.wisc.edu/~awmille1/res/dstfor.pdf}{\emph{Descriptive Set Theory and Forcing}}.
+Lecture notes, University of Wisconsin--Madison, Sections 20--21.
+
+\bibitem{MS} C. Mummert and S. G. Simpson.
+An incompleteness theorem for $\beta_n$-models.
+\emph{Journal of Symbolic Logic} 69 (2004), 612--616.
+\doi{10.2178/jsl/1082418545}.
+
+\bibitem{Mycielski} J. Mycielski. Independent sets in topological algebras.
+\emph{Fundamenta Mathematicae} 55 (1964), 139--147.
+\doi{10.4064/fm-55-2-139-147}.
+
+\bibitem{Reitz} J. Reitz.
+\href{https://openlab.citytech.cuny.edu/jonasreitz/files/2018/12/Reitz-Dissertation.pdf}{\emph{The Ground Axiom}}.
+PhD dissertation, City University of New York, 2006.
+Appendix A, especially pp.~143--146.
+
+\bibitem{Solovay} R. M. Solovay. A model of set-theory in which every set of reals
+is Lebesgue measurable. \emph{Annals of Mathematics} 92 (1970), 1--56.
+\doi{10.2307/1970696}.
+
+\bibitem{Tz} A. Tzouvaras. Localizing the axioms.
+\emph{Archive for Mathematical Logic} 49 (2010), 571--601.
+\arx{2303.15264}. See also the erratum in volume 50 (2011).
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,790 @@
+\documentclass[11pt,letterpaper]{article}
+\ifdefined\directlua\else
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{28,38,84}
+\definecolor{accent}{RGB}{15,110,130}
+\definecolor{muted}{RGB}{88,98,118}
+\definecolor{softbg}{RGB}{240,244,250}
+\definecolor{warnbg}{RGB}{252,244,234}
+\definecolor{warnink}{RGB}{150,68,20}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Fixed-Alphabet Two-Way Automaton Succinctness, Probabilistic Coin-Clock Separation, and Deterministic Logspace Spectral and Noncommutative Identity Testing},
+  pdfauthor={Algorithmic and Structural Complexity Research Package}
+}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Two-Way Automaton Succinctness, Logspace Laplacians, and Modular Noncommutative PIT}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{imported}[theorem]{Imported Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\OWL}{\mathsf{OWL}}
+\newcommand{\Enc}{\operatorname{Enc}}
+\newcommand{\enc}{\operatorname{enc}}
+\newcommand{\lcm}{\operatorname{lcm}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\vspace{-8mm}\textbf{\LARGE\color{primary}
+Fixed-Alphabet Two-Way Automaton Succinctness,\\[3pt]
+Probabilistic Coin-Clock Separation, and Deterministic Logspace\\[3pt]
+Spectral and Noncommutative Identity Testing}}
+\author{\textbf{Algorithmic \& Structural Complexity Research Package}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Three recent Lean-formalized advances in space-bounded computation, automata theory, and algebraic complexity have reshaped the foundations of small-memory computation: the exact derandomization of logarithmic space ($\mathsf{L} = \mathsf{RL} = \mathsf{BPL}$), explicit rational matrix hitting points for noncommutative formulas, and exponential state lower bounds for complementing and determinizing two-way nondeterministic finite automata ($2\mathsf{NFA}$) over growing alphabets $|\Sigma_h| = 2^{h^2}$. Nevertheless, four central complexity questions remained open: (i)~whether the 1978 Sakoda--Sipser determinization conjecture and polynomial $2\mathsf{NFA}$ complementation fail over a \emph{fixed binary alphabet} $\Sigma = \{0,1\}$ (and in total transition-table bit-length); (ii)~how bounded-error two-way probabilistic finite automata ($2\mathsf{PFA}$) compare in state succinctness against $2\mathsf{DFA}$ and $2\mathsf{NFA}$ across time, reversal, and multi-head regimes; (iii)~whether the $\log\log N$ space overhead and undirected symmetry restriction in Murtagh--Reingold--Sidford--Vadhan space-bounded Laplacian solvers can be eliminated; and (iv)~whether the $\Theta(ns^2\log n)$-bit rational entry growth of characteristic-zero noncommutative hitting points and the $O(n^3 s^6)$ dimension of positive-characteristic hitting points can be simultaneously avoided.
+
+We resolve all four problems. First, we construct an exact $(2h^2 + 12h + 2)$-state two-pass binary $2\mathsf{NFA}$ (and a $(3h^3 + h^2 + 2)$-state one-way binary $1\mathsf{NFA}$) over $\Sigma = \{0,1\}$, paired with a \emph{Block-Boundary Automaton Contraction Lemma} mapping any $s$-state binary $2\mathsf{DFA}$ or $2\mathsf{NFA}$ into a $(2s+2)$-state automaton over $\mathcal{R}_{[h]}$. Over the fixed binary alphabet $\{0,1\}$, both $2\mathsf{DFA}$ determinization and $2\mathsf{NFA}$ complementation require $2^{\Omega(\sqrt{m})}$ states ($2^{\Omega(m_1^{1/3})}$ from $1\mathsf{NFA}$ and $2^{\Omega(T_{\mathrm{bits}}^{1/4})}$ in complete transition-table bit-size), establishing an exact alphabet-size phase transition at $|\Sigma| = 2$ against the $O(m^8)$ unary ($|\Sigma|=1$) bound of Geffert, Mereghetti, and Pighizzini. Second, we design an \emph{Endmarker-Synchronized Coin-Clock $2\mathsf{PFA}$} that halts with probability~$1$ and recognizes $\OWL_h$ with one-sided error $(0, 1-\varepsilon)$ in $h+5$ rational-coin states ($O(h^2 + \log(1/\varepsilon))$ fair-coin states over $\{0,1\}$), exponentially separating $2\mathsf{PFA}$ simultaneously from $2\mathsf{DFA}$ and $2\mathsf{NFA}$ on regular languages, while proving an unconditional $2^{\Omega(h/r)}$ state lower bound for $r$-sweep $2\mathsf{PFA}$s and an effective multi-head collapse $\bigcup_{k\ge 1} 2\mathsf{PFA}_{\mathrm{poly}}(k) = \bigcup_{k\ge 1} 2\mathsf{DFA}(k) = \mathsf{L}$ (linking polynomial-time single-head $2\mathsf{PFA}$ succinctness directly to $\mathsf{NL} = \mathsf{L}$). Third, we achieve true deterministic $O(\log N)$-space, $\poly(N)$-time solvers for both undirected and \emph{asymmetric strongly connected Eulerian directed} Laplacian systems, effective resistances, electrical flows, and width-$w$ Read-Once Oblivious ABP ($O(w\log N)$-space) equivalence and witness search. Fourth, we prove a \emph{Telescoping Factorial-LCM Denominator Law} $\Lambda_{n,d} = (d-1)!\,\lcm(1,\dots,n)^{d-1}$ for iterated-integral hitting matrices, yielding logspace-constructible $O(\log(n+s+B))$-bit small-prime hitting lists at dimension $d = 2ns^2$ that compress streaming and black-box vector-action workspace by $\Theta(n^2 s^4)$.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Understanding the computational power of restricted memory---from finite-state two-way heads without work tapes to logarithmic-space Turing machines and low-space algebraic evaluators---is one of the oldest programs in theoretical computer science~\cite{RS59,She59,SS78,AKLLR79,Nis91,Nis92}. In late 2026, three Lean-formalized results in the \texttt{openai/math} repository~\cite{OAILog,OAINC,OAI2Way} settled three long-standing conjectures across this spectrum:
+\begin{enumerate}
+  \item \textbf{Exact Derandomization of Logarithmic Space (\texttt{OpenAI 103}~\cite{OAILog}):} Every polynomial-time randomized logarithmic-space decision or promise computation admits a deterministic logarithmic-space simulation, establishing $\mathsf{L} = \mathsf{RL} = \mathsf{BPL}$ and $\mathsf{PromiseBPL} = \mathsf{PromiseL}$ alongside inverse-polynomial acceptance-probability approximation (\texttt{thm:fixed-precision}) and certified witness search (\texttt{cor:certified-search}).
+  \item \textbf{Exponential State Lower Bounds for Growing-Alphabet Two-Way Automata (\texttt{OpenAI 129}~\cite{OAI2Way}):} On Sakoda and Sipser's one-way relation-liveness language $\OWL_h \subseteq (\mathcal{R}_{[h]})^*$ ($|\mathcal{R}_{[h]}| = 2^{h^2}$), recognized by a one-way nondeterministic automaton ($1\mathsf{NFA}$) with $h+3$ states, every equivalent deterministic two-way automaton ($2\mathsf{DFA}$) requires $s = 2^{\Omega(h)}$ states ($4(s+2)^2 \ge 2^{\lfloor(h-2)/31\rfloor}$), and every $2\mathsf{NFA}$ recognizing the complement $(\mathcal{R}_{[h]})^* \setminus \OWL_h$ requires $\frac{1}{2} 2^{\lfloor(h-2)/127\rfloor} - 1$ states.
+  \item \textbf{Universal Matrix Hitting Points for Noncommutative Formulas (\texttt{OpenAI 116}~\cite{OAINC}):} One explicit strictly lower-triangular rational matrix tuple $\mathbf{T}_{n,s} \in \Mat_d(\Q)^n$ of dimension $d = 2ns^2$ detects every nonzero size-$s$ noncommutative formula over every characteristic-zero field, while a separate shift-operator construction over $\F_p$ achieves dimension $d = O(n^3 s^6)$ in characteristic $p > 0$.
+\end{enumerate}
+
+\paragraph{Four unresolved frontiers.}
+Inspecting the exact scope boundaries documented in~\cite{OAILog,OAINC,OAI2Way} reveals four sharp open problems at their intersection:
+\begin{itemize}
+  \item \emph{Fixed-alphabet Sakoda--Sipser determinization and $2\mathsf{NFA}$ complementation:} Both manuscripts of \texttt{OpenAI 129}~\cite{OAI2Way} explicitly restrict their conclusions to \emph{growing alphabets} $|\Sigma_h| = 2^{h^2}$ and state counts rather than transition-table bit-lengths, noting that neither theorem asserts a lower bound over a fixed alphabet such as $\Sigma = \{0,1\}$ or in total description size. Over a unary alphabet ($|\Sigma| = 1$), Geffert, Mereghetti, and Pighizzini~\cite{GMP07} proved that every $m$-state $2\mathsf{NFA}$ admits an $O(m^8)$-state complementing $2\mathsf{NFA}$. Does polynomial $2\mathsf{NFA}$ complementation (or polynomial $1\mathsf{NFA} \to 2\mathsf{DFA}$ determinization) survive at $|\Sigma| = 2$, or does a phase transition already occur on binary strings?
+  \item \emph{Probabilistic two-way succinctness ($2\mathsf{PFA}$) across time, reversal, and multi-head regimes:} Once $2\mathsf{DFA}$s and complementing $2\mathsf{NFA}$s suffer exponential blowup on $\OWL_h$, can a single-head bounded-error probabilistic two-way automaton ($2\mathsf{PFA}$)~\cite{Fre81,DS90,Kap14} recognize both $\OWL_h$ and $\overline{\OWL_h}$ in $\poly(h)$ states, and precisely where---in running time, reversal count, or head count---does randomness lose its exponential state advantage?
+  \item \emph{True $O(\log N)$ deterministic space for symmetric and asymmetric Eulerian Laplacians:} Murtagh, Reingold, Sidford, and Vadhan~\cite{MRSV17} achieved deterministic $O(\log N \cdot \log\log(N/\varepsilon))$ space for undirected multigraph Laplacian systems $L_G x = b$, while directed Eulerian Laplacian solvers~\cite{CKPPSV17,AKMPSV20} required $O(\log^{3/2} N)$ or nearly-logarithmic space. Can the $\log\log N$ factor be removed to reach true $O(\log N)$ deterministic space simultaneously for weighted undirected and \emph{asymmetric Eulerian directed} Laplacians, and can bounded-width Read-Once Oblivious Algebraic Branching Program (ROABP) equivalence be solved with witness extraction in $O(w \log N)$ deterministic space?
+  \item \emph{Eliminating rational bit-blowup and $O(n^3 s^6)$ dimension blowup in noncommutative PIT:} In \texttt{OpenAI 116.2}, the entries $(T_i)_{r,q} = (-1)^{r-q-1}/(r\,i^{r-q})$ carry denominators of bit-length $\Theta(ns^2\log n)$, causing depth-$s$ rational evaluations to swell to $\Theta(ns^3\log n)$-bit fractions (and $\Theta(n^3 s^7\log n)$ workspace bits), whereas switching to \texttt{OpenAI 116.1} over $\F_p$ inflates the matrix dimension from $2ns^2$ to $O(n^3 s^6)$. Can one achieve $O(\log(n+s+B))$-bit finite-field arithmetic \emph{while keeping the sharp characteristic-zero dimension $d = 2ns^2$}?
+\end{itemize}
+
+\subsection{Statement of Main Theorems}
+
+We answer all four questions affirmatively. Imported Theorems~\ref{imp:twoway} (\texttt{OpenAI 129}), \ref{imp:logspace} (\texttt{OpenAI 103}), and \ref{imp:ncpit} (\texttt{OpenAI 116}) are stated with exact formalization scopes in Section~\ref{sec:prelim}.
+
+\begin{theorem}[Fixed-Binary-Alphabet Sakoda--Sipser, $2\mathsf{NFA}$ Complementation, and the $|\Sigma|=2$ Phase Transition]\label{thm:main-binary}
+Assume Imported Theorem~\ref{imp:twoway}. Fix the two-letter binary alphabet $\Sigma = \{0, 1\}$. For every integer $h \ge 2$:
+\begin{enumerate}
+  \item \textbf{Quadratic-State Two-Way and Cubic-State One-Way Binary Encodings:} There exist explicit regular languages $\widetilde{L}_h^{\mathrm{bin}}, L_h^{\mathrm{bin}} \subseteq \{0, 1\}^*$ recognized respectively by:
+  \begin{enumerate}
+    \item[\textup{(i)}] a two-way nondeterministic automaton $M_h^{\mathrm{bin}}$ over $\{0, 1\}$ with \emph{exact} state count $m = 2h^2 + 12h + 2$ and complete binary transition-table bit-length $T_{\mathrm{bits}} = O(h^4)$ (making only one deterministic syntax-verification sweep followed by one nondeterministic pass); and
+    \item[\textup{(ii)}] a one-way nondeterministic automaton $N_h^{\mathrm{bin}}$ over $\{0, 1\}$ (using zero left moves) with \emph{exact} state count $m_1 = 3h^3 + h^2 + 2$.
+  \end{enumerate}
+  \item \textbf{Superpolynomial / Subexponential Fixed-Alphabet Determinization and Complementation Lower Bounds:}
+  \begin{enumerate}
+    \item[\textup{(i)}] Every two-way deterministic automaton ($2\mathsf{DFA}$) over $\{0, 1\}$ recognizing $\widetilde{L}_h^{\mathrm{bin}}$ (or $L_h^{\mathrm{bin}}$)---allowing stay moves, partial transitions, and nonaccepting infinite loops---has $s$ states satisfying
+    \begin{gather*}
+      16(s + 2)^2 \;\ge\; 2^{\lfloor(h - 2)/31\rfloor}, \\
+      s \;=\; 2^{\Omega(\sqrt{m})} \quad (\text{from } 2\mathsf{NFA}) \qquad \text{and} \qquad s \;=\; 2^{\Omega(m_1^{1/3})} \quad (\text{from } 1\mathsf{NFA}).
+    \end{gather*}
+    \item[\textup{(ii)}] Every two-way nondeterministic automaton ($2\mathsf{NFA}$) over $\{0, 1\}$ recognizing the complement $\{0, 1\}^* \setminus \widetilde{L}_h^{\mathrm{bin}}$ (or $\{0, 1\}^* \setminus L_h^{\mathrm{bin}}$) has $s$ states satisfying
+    \begin{gather*}
+      2s + 2 \;\ge\; \frac{1}{2}\,2^{\lfloor(h - 2)/127\rfloor} - 1, \\
+      s \;=\; 2^{\Omega(\sqrt{m})} \quad (\text{from } 2\mathsf{NFA}) \qquad \text{and} \qquad s \;=\; 2^{\Omega(m_1^{1/3})} \quad (\text{from } 1\mathsf{NFA}).
+    \end{gather*}
+    \item[\textup{(iii)}] Measured in complete binary transition-table description length $T_{\mathrm{bits}}$, both determinization and $2\mathsf{NFA}$ complementation over $\{0,1\}$ require $2^{\Omega(T_{\mathrm{bits}}^{1/4})}$ states and bits. Moreover, every fixed-length binary transfer $\psi : \mathcal{R}_{[h]} \to \{0,1\}^{L_B}$ of $\OWL_h$ requires codeword length $L_B \ge h^2$, one-way source count $m_1 \ge h^2$, $r$-crossing two-way count $m = \Omega(h^{2/r})$ (matching $m = \Theta(h^2)$ for constant-pass syntax sweeps), and unrestricted two-way count $m \ge h/2 - 2$.
+  \end{enumerate}
+  \item \textbf{Exact Alphabet-Cardinality Phase Transition at $|\Sigma| = 2$:} Combined with the $O(m^8)$ unary complementation theorem of Geffert, Mereghetti, and Pighizzini~\cite{GMP07}, worst-case $2\mathsf{NFA}$ complementation transitions sharply from polynomial $m^{O(1)}$ at $|\Sigma| = 1$ to subexponential/superpolynomial $\ge 2^{\Omega(\sqrt{m})}$ at $|\Sigma| = 2$ (and $2^{\Omega(m)}$ over unbounded alphabets).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[The Probabilistic Two-Way State-Succinctness Landscape]\label{thm:main-2pfa}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Unconditional Exponential Succinctness of Unrestricted-Time $2\mathsf{PFA}$ Over Both $2\mathsf{DFA}$ and $2\mathsf{NFA}$:} Assume Imported Theorem~\ref{imp:twoway}. For every integer $h \ge 2$:
+  \begin{enumerate}
+    \item[\textup{(i)}] Over $\Sigma_h = \mathcal{R}_{[h]}$, there is an explicit rational-coin $2\mathsf{PFA}$ with \emph{at most $h + 5$ states} (and, for any $\varepsilon \in (0, 1/2)$, an explicit strictly fair-coin $\{0, 1/2, 1\}$-transition $2\mathsf{PFA}$ with $h^2 + h + \lceil\log_2(8h/\varepsilon)\rceil + 5$ states) that halts with probability~$1$ on every word, accepts every $w \notin \OWL_h$ with probability~$0$, and accepts every $w \in \OWL_h$ with probability $> 4/5$ (resp.\ $\ge 1 - \varepsilon$). Swapping its accepting and rejecting sinks recognizes $\overline{\OWL_h} = (\Sigma_h)^* \setminus \OWL_h$ in $h + 5$ states with one-sided error $(< 1/5, 1)$, exponentially beating \emph{both} $2\mathsf{DFA}$s and $2\mathsf{NFA}$s ($2^{\Omega(h)}$ states).
+    \item[\textup{(ii)}] Over the fixed binary alphabet $\Sigma = \{0, 1\}$, an explicit almost-surely halting fair-coin $\{0, 1/2, 1\}$ $2\mathsf{PFA}$ with $3h^2 + O(h + \log(1/\varepsilon))$ states recognizes $\widetilde{L}_h^{\mathrm{bin}}$ with error $(0, 1-\varepsilon)$ and $\{0, 1\}^* \setminus \widetilde{L}_h^{\mathrm{bin}}$ with error $(\varepsilon, 1)$ (versus $2^{\Omega(h)}$ for every binary $2\mathsf{DFA}$ and $2\mathsf{NFA}$).
+  \end{enumerate}
+  \item \textbf{Unconditional Exponential Lower Bound for Bounded-Reversal ($r$-Sweep) $2\mathsf{PFA}$s:} For every $\delta \in (0, 1/2]$ and integer $r \ge 1$, every two-sided bounded-error $2\mathsf{PFA}$ (with acceptance gap $\frac{1}{2} \pm \delta$, arbitrary real transition probabilities, and unrestricted internal stay-move loops) making at most $r$ head reversals on inputs of length $2$ (over $\mathcal{R}_{[h]}$) or length $4h^2 + 4h + 4$ (over $\{0, 1\}$) requires $s \ge 2^{\Omega_\delta(h / r)}$ states.
+  \item \textbf{Multi-Head Deterministic Collapse and the $\mathsf{NL} = \mathsf{L}$ Barrier for Polynomial-Time $2\mathsf{PFA}_{\mathrm{poly}}$:} Assume Imported Theorem~\ref{imp:logspace}. Every $k$-head polynomial-time bounded-error two-way probabilistic finite automaton compiles effectively to an equivalent deterministic $K$-head two-way finite automaton:
+  \[
+    \bigcup_{k \ge 1} 2\mathsf{PFA}_{\mathrm{poly}}(k) \;=\; \bigcup_{k \ge 1} 2\mathsf{DFA}(k) \;=\; \mathsf{L}.
+  \]
+  Consequently, if there exists a logspace-uniform family of $\poly(h)$-state fair-coin $2\mathsf{PFA}$s recognizing $\OWL_h$ or $\widetilde{L}_h^{\mathrm{bin}}$ in worst-case (or high-probability) time $(n + h)^{O(1)}$, then $\mathsf{NL} = \mathsf{L}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[True Deterministic $O(\log N)$-Space Eulerian Laplacian Solvers and Width-$w$ ROABP Equivalence]\label{thm:main-logspace}
+Assume Imported Theorem~\ref{imp:logspace}.
+\begin{enumerate}
+  \item \textbf{Undirected and Asymmetric Eulerian Directed Laplacian Systems in True $O(\log N)$ Space:} Fix a weight exponent $\nu \ge 1$ and an accuracy exponent $d \ge 1$. Given a strongly connected directed (or connected undirected) multigraph $G = (V, E, w)$ on $n$ vertices satisfying the Eulerian balance condition $\sum_{v} w_{uv} = \sum_{v} w_{vu} =: d_u$ for all $u \in V$ with integer weights $1 \le w_e \le n^\nu$, together with a demand vector $b \in \Q^n$ satisfying $\mathbf{1}^\top b = 0$ (total binary input length $N$), a uniform deterministic transducer running in \emph{$O(\log N)$ work space} and $\poly(N)$ time outputs $\tilde{x} \in \Q^n$ satisfying
+  \[
+    \bigl\|\tilde{x} - L_G^+ b\bigr\|_2 \;\le\; (N + 2)^{-d}\,\bigl\|L_G^+ b\bigr\|_2, \qquad
+    \bigl\|L_G \tilde{x} - b\bigr\|_2 \;\le\; (N + 2)^{-d}\,\|b\|_2
+  \]
+  (where $L_G = D - A$ is the exact, possibly non-symmetric directed Laplacian and $L_G^+ b$ is the unique solution with $\mathbf{1}^\top x = 0$). In particular, pairwise effective resistances $R_{\mathrm{eff}}(s,t)$, electrical edge currents, commute times, and discrete Dirichlet boundary-value potentials on undirected and Eulerian directed networks are computable to $(N+2)^{-d}$ accuracy in true deterministic logarithmic space $O(\log N)$, eliminating the $\log\log N$ space factor of~\cite{MRSV17}.
+  \item \textbf{Deterministic $O(w \log N)$-Space Equivalence and Witness Extraction for Width-$w$ ROABPs:} Given two Read-Once Oblivious Algebraic Branching Programs $B_1, B_2$ over $\Z[x_1, \dots, x_L]$ in a shared variable order with widths $w_1 + w_2 = w$, individual degree $\le \delta$, and coefficient bit-length $\le \beta$ ($N = \Theta(L w^2 \delta \beta)$), a uniform deterministic algorithm decides whether $B_1 \equiv B_2$---and whenever $B_1 \not\equiv B_2$, outputs an explicit integer witness tuple $a^* \in \{0, 1, \dots, 2L\delta\}^L$ with $B_1(a^*) \neq B_2(a^*)$---using \emph{$O(w \log N)$ work space} and $N^{O(w)}$ bit operations (hence deterministic $\mathsf{L}$ for every fixed width $w$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Telescoping Denominator Law and Logarithmic-Bit Small-Prime Hitting Lists for Noncommutative PIT]\label{thm:main-ncpit}
+Assume Imported Theorem~\ref{imp:ncpit}. For integers $n, s \ge 1$ with $ns \ge 2$, set $d := 2ns^2$ (or $d := (n-1)\binom{m}{2} + m$ for $m$-vertex acyclic noncommutative ABPs), and let $\mathbf{T}_{n,s} = (T_1, \dots, T_n) \in \Mat_d(\Q)^n$ be the strictly lower-triangular iterated-integral tuple defined by $(T_i)_{r,q} = (-1)^{r-q-1}/(r\,i^{r-q})$ for $0 \le q < r < d$ and $0$ otherwise, with $e_0 = (1, 0, \dots, 0)^\top \in \Q^d$.
+\begin{enumerate}
+  \item \textbf{Exact Telescoping Factorial-LCM Denominator Law:} Define the universal integer
+  \begin{equation}\label{eq:lambda-nd}
+    \Lambda_{n, d} \;:=\; (d - 1)! \cdot \lcm(1, 2, \dots, n)^{d - 1}.
+  \end{equation}
+  For \emph{every} integer-coefficient noncommutative polynomial $f \in \Z\langle x_1, \dots, x_n \rangle$ (of \emph{arbitrary} syntactic degree), the vector $\Lambda_{n, d}\, f(\mathbf{T}_{n,s})\, e_0$ lies in $\Z^d$, and $\log_2 \Lambda_{n,d} \le (d-1)\log_2(d-1) + \frac{1.5}{\ln 2}\,n(d-1) = O(n^2 s^2 + n s^2 \log(ns))$.
+  \item \textbf{Logspace-Constructible $O(\log(n+s+B))$-Bit Prime-Field Hitting Lists:} Let $f \in \Z\langle x_1, \dots, x_n \rangle$ be any nonzero polynomial computed by a noncommutative formula of size $\le s$ (or $m$-vertex acyclic ABP with $s$ replaced by $m$) whose integer leaf constants have binary bit-length at most $B \ge 1$. Let $\mathcal{P}_{n,s,B}$ consist of the first $K := 2\bigl\lceil \log_2 \Lambda_{n,d} + d + s(B + \log_2(2s)) \bigr\rceil + 2 = O(n^2 s^2 + n s^2\log(ns) + s B)$ primes $p > \max(n, d - 1)$. Then:
+  \begin{enumerate}
+    \item[\textup{(i)}] every prime $p \in \mathcal{P}_{n,s,B}$ satisfies $\log_2 p = O(\log(n + s + B))$ and is coprime to every denominator of $\mathbf{T}_{n,s}$, so $\mathbf{T}_{n,s} \bmod p \in \Mat_d(\F_p)^n$ is well-defined and each entry is computable on the fly in $O(\log(n + s + B))$ deterministic work space; and
+    \item[\textup{(ii)}] \emph{strictly more than half} of the primes $p \in \mathcal{P}_{n,s,B}$ satisfy $\bigl(f(\mathbf{T}_{n,s} \bmod p)\, e_0\bigr) \not\equiv 0 \pmod p$.
+  \end{enumerate}
+  \item \textbf{Dimension and Streaming Workspace Compression:} Relative to characteristic-$p$ shift hitting points ($d = O(n^3 s^6)$ in~\cite{OAINC}), $\mathbf{T}_{n,s} \bmod p$ reduces matrix dimension over $\F_p$ by $\Theta(n^2 s^4)$ (to $d = 2ns^2$); relative to rational evaluation at $\mathbf{T}_{n,s} \in \Mat_d(\Q)^n$, single-column right-to-left vector-action evaluation over $\mathcal{P}_{n,s,B}$ compresses black-box/streaming workspace from $\Theta(n^3 s^7 \log n)$ bits to $O(n s^2 \log(n + s + B))$ bits (depth-stack $O(\operatorname{depth}(\Phi)\, n s^2 \log(n+s+B))$ for formulas, and $O(n m^2 \log(n+m+B))$ workspace in $\widetilde{O}((n^2 m^2 + mB)\, n^2 m^5)$ deterministic bit time for white-box $m$-vertex acyclic ABPs).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new asymptotic complexity bounds in Theorems~\ref{thm:main-binary}--\ref{thm:main-ncpit} (\texttt{OAI-129} = Imported Theorem~\ref{imp:twoway}, \texttt{OAI-103} = Imported Theorem~\ref{imp:logspace}, \texttt{OAI-116} = Imported Theorem~\ref{imp:ncpit}).}
+\label{tab:summary}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.35cm} Y >{\raggedright\arraybackslash}p{2.65cm}@{}}
+\toprule
+\textbf{Problem / Model} & \textbf{Prior State of Art} & \textbf{New Result (This Paper)} & \textbf{Imported Input} \\
+\midrule
+Fixed binary $\{0,1\}$ $2\mathsf{NFA} \to 2\mathsf{DFA}$ & Open ($|\Sigma|=2^{h^2}$ only) & $s \ge 2^{\Omega(\sqrt{m})}$ states, $2^{\Omega(T_{\mathrm{bits}}^{1/4})}$ table bits & \texttt{OAI-129} (Thm.~\ref{thm:main-binary}) \\
+Fixed binary $\{0,1\}$ $1\mathsf{NFA} \to 2\mathsf{DFA}$ & Open (quad.\ unary) & $s \ge 2^{\Omega(m_1^{1/3})}$ states over $\{0,1\}$ & \texttt{OAI-129} (Thm.~\ref{thm:main-binary}) \\
+Fixed binary $\{0,1\}$ $2\mathsf{NFA}$ complement & $O(m^8)$ unary; bin.\ open & $s \ge 2^{\Omega(\sqrt{m})}$ (exact phase jump at $|\Sigma|=2$) & \texttt{OAI-129} + \cite{GMP07} \\
+$2\mathsf{PFA}$ vs.\ $2\mathsf{DFA}$ \& $2\mathsf{NFA}$ ($\OWL_h, \overline{\OWL_h}$) & Non-regular separations & $h+5$ states ($O(h^2)$ on $\{0,1\}$) vs.\ $2^{\Omega(h)}$ & \texttt{OAI-129} (Thm.~\ref{thm:main-2pfa}a) \\
+$r$-sweep bounded-error $2\mathsf{PFA}$ on $\OWL_h$ & Det./NFA sweeping~\cite{Sip80,Kap14} & $s \ge 2^{\Omega(h/r)}$ states (arbitrary real coins) & Unconditional (Thm.~\ref{thm:main-2pfa}b) \\
+Multi-head poly-time $2\mathsf{PFA}_{\mathrm{poly}}(k)$ & $O\bigl(\frac{\log^{3/2} n}{\sqrt{\log\log n}}\bigr)$~\cite{SZ99} & $\bigcup_k 2\mathsf{PFA}_{\mathrm{poly}}(k) = \bigcup_k 2\mathsf{DFA}(k) = \mathsf{L}$ & \texttt{OAI-103} (Thm.~\ref{thm:main-2pfa}c) \\
+Undirected \& Eulerian Directed Laplacians & $O(\log N\allowbreak\cdot\allowbreak\log\log N)$~\cite{MRSV17} & True deterministic $O(\log N)$ space, $\poly(N)$ time & \texttt{OAI-103} (Thm.~\ref{thm:main-logspace}a) \\
+Width-$w$ ROABP equivalence + witness & $O(\log^2 N)$ space~\cite{FS13} & Deterministic $O(w \log N)$ space, $N^{O(w)}$ time & \texttt{OAI-103} (Thm.~\ref{thm:main-logspace}b) \\
+Modular noncommutative PIT over $\Z$ & $\Theta(ns^2\log n)$-bit $\Q$ / $n^3 s^6$ $\F_p$ & $d = 2ns^2$ over $\F_p$, $\log p = O(\log(nsB))$, $O(d)$ vec. & \texttt{OAI-116} (Thm.~\ref{thm:main-ncpit}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Unifying structural insight}{Across finite automata, logarithmic-space transducers, and noncommutative matrix evaluations, memory bottlenecks are governed by \emph{interface rank across sequential cuts}. A single deterministic or nondeterministic head crossing a binary codeword boundary carries only $2s$ finite-control interface ports (preserving exponential Brauer/path-diagram obstructions down to $\Sigma = \{0,1\}$), whereas an unbounded-time probabilistic head encodes $h^{-n}$-scale path survival ratios against an endmarker-synchronized coin clock, and prime-field projection collapses $\Theta(ns^3\log n)$-bit iterated-integral towers into $O(\log(nsB))$-bit streaming vectors.}
+
+\section{Models, Automaton Conventions, and Imported Foundations}\label{sec:prelim}
+
+\subsection{Two-Way Finite Automata and Space-Bounded Transducers}
+Let $\Sigma$ be a finite alphabet and let $\vdash, \dashv \notin \Sigma$ be left and right endmarkers. An input word $w = \sigma_1 \cdots \sigma_\ell \in \Sigma^*$ ($\ell \ge 0$) is presented on a read-only tape of $\ell + 2$ cells indexed $0, 1, \dots, \ell + 1$ holding $(\sigma_0, \sigma_1, \dots, \sigma_\ell, \sigma_{\ell+1}) = (\vdash, \sigma_1, \dots, \sigma_\ell, \dashv)$.
+
+A \emph{two-way nondeterministic finite automaton ($2\mathsf{NFA}$)} is a tuple $A = (Q, \Sigma, \delta, q_0, F)$ where $Q$ is a finite state set ($|Q|$ counts all states including $q_0$ and $F \subseteq Q$), and $\delta : Q \times (\Sigma \cup \{\vdash, \dashv\}) \to 2^{Q \times \{-1, 0, +1\}}$ forbids moving left from $\vdash$ or right from $\dashv$. Starting at configuration $(q_0, 0)$, $A$ \emph{accepts} $w$ if there exists a finite sequence of valid transitions reaching some configuration $(q, j)$ with $q \in F$ (under the \emph{positive-transition} convention, after at least one step; under \emph{initial-configuration} acceptance, immediately if $q_0 \in F$; our bounds hold under both conventions). Missing transitions ($\delta(q, \sigma) = \emptyset$) and infinite nonaccepting paths reject along that branch. A $2\mathsf{NFA}$ is a \emph{one-way NFA ($1\mathsf{NFA}$)} if all moves lie in $\{0, +1\}$, and a \emph{two-way deterministic finite automaton ($2\mathsf{DFA}$)} if $|\delta(q, \sigma)| \le 1$ for all $(q, \sigma)$.
+
+A \emph{two-way probabilistic finite automaton ($2\mathsf{PFA}$)}~\cite{Fre81,DS90} specifies for each $(q, \sigma)$ a probability distribution over $Q \times \{-1, 0, +1\}$, with disjoint absorbing halting subsets $F_{\mathrm{acc}}, F_{\mathrm{rej}} \subseteq Q$. It is a \emph{rational-coin} $2\mathsf{PFA}$ if transition probabilities are rational numbers, and a \emph{strictly fair-coin} $2\mathsf{PFA}$ if every transition probability belongs to $\{0, 1/2, 1\}$. For $k \ge 1$, a $k$-head automaton $2\mathsf{DFA}(k)$ (resp.\ $2\mathsf{PFA}_{\mathrm{poly}}(k)$) maintains $k$ read-only heads confined to $\{0, \dots, \ell+1\}$ and transitions on the $k$-tuple of scanned symbols (halting within $(n+2)^a$ steps on every coin tape for $2\mathsf{PFA}_{\mathrm{poly}}(k)$).
+
+Space-bounded Turing machines and transducers follow the exact counted-cell convention of~\cite{OAILog}: input is read-only between endmarkers, output is one-way write-only (unreadable after emission), and work space counts all traversed writable bits across work tapes.
+
+\subsection{Imported Theorems and Machine-Verification Scope}
+
+\begin{imported}[Growing-Alphabet Two-Way Automaton State Lower Bounds; OpenAI Family~129~\cite{OAI2Way}]\label{imp:twoway}
+For $H = [h]$ ($h \ge 2$), let $\mathcal{R}_{[h]}$ be the monoid of binary relations $R \subseteq [h] \times [h]$ under path composition $(x,z) \in AB \iff \exists y \in [h] : (x,y) \in A \wedge (y,z) \in B$ (identity $I_{[h]}$, empty relation $0$), and define one-way liveness $\OWL_h := \{R_1 \cdots R_\ell \in (\mathcal{R}_{[h]})^* : R_1 \cdots R_\ell \neq 0\}$ (with $\varepsilon \in \OWL_h$).
+\begin{enumerate}
+  \item \textbf{Deterministic Simulation Lower Bound (\texttt{129.2}, Theorem~1.1):} $\OWL_h$ is recognized by an $(h+3)$-state $1\mathsf{NFA}$, whereas every $s$-state $2\mathsf{DFA}$ over $\mathcal{R}_{[h]}$ recognizing $\OWL_h$ satisfies $4(s + 2)^2 \ge 2^{\lfloor(h - 2)/31\rfloor}$ (and $4(s + 1)^2 \ge 2^{\lfloor(h - 2)/31\rfloor}$ under initial-configuration acceptance).
+  \item \textbf{Nondeterministic Complementation Lower Bound (\texttt{129.1}, Theorem~1.1):} $\OWL_h$ is recognized by an $(h+2)$-state $2\mathsf{NFA}$ under initial-configuration acceptance, whereas every $s$-state $2\mathsf{NFA}$ over $\mathcal{R}_{[h]}$ recognizing $(\mathcal{R}_{[h]})^* \setminus \OWL_h$ satisfies $s \ge \frac{1}{2}\,2^{\lfloor(h - 2)/127\rfloor} - 1$.
+\end{enumerate}
+\emph{(Formalization scope: both theorems and same-family determinization formalized in Lean~4 in \textup{\texttt{OAI.\allowbreak OneWayLiveness.\allowbreak main\_\allowbreak theorem}} and \textup{\texttt{OAI.\allowbreak TwoWayComplementation.\allowbreak complementation\_\allowbreak lower\_\allowbreak bound\_\allowbreak finite}}.)}
+\end{imported}
+
+\begin{imported}[Exact Derandomization of Logarithmic Space; OpenAI Family~103~\cite{OAILog}]\label{imp:logspace}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Class and Promise Collapse (\texttt{thm:main}, \texttt{cor:promise-bpl}):} $\mathsf{L} = \mathsf{RL} = \mathsf{BPL}$ and $\mathsf{PromiseBPL} = \mathsf{PromiseL}$.
+  \item \textbf{Fixed Inverse-Polynomial Probability Approximation (\texttt{thm:fixed-precision}):} For every randomized Turing machine $\mathcal{M}$ halting within polynomial worst-case time in $O(\log(n+2))$ work space and every fixed integer $d \ge 1$, a uniform deterministic transducer running in $O(\log(n+2))$ work space and $(n+2)^{O(1)}$ time outputs on input $x$ ($|x|=n$) a dyadic rational $z_x \in [0,1]$ satisfying $|z_x - p_{\mathcal{M}}(x)| \le (n+2)^{-d}$.
+  \item \textbf{Certified Witness Construction (\normalfont\texttt{cor:certified-search}\bfseries) and Effective Compiler (\normalfont\texttt{thm:\allowbreak effective-\allowbreak simulation}\bfseries):} For fixed $c \ge 0$, whenever $p_{\mathcal{M}}(x) \ge (n+2)^{-c}$, a uniform deterministic $O(\log(n+2))$-space, $(n+2)^{O(1)}$-time transducer outputs an accepting computation (or emitted witness) of $\mathcal{M}(x)$, returning a failure symbol if none is found. Moreover, a terminating compiler maps any source description $(M, a, b)$ to an explicit deterministic $O(\log(n+2))$-space decider $D_M$ with explicit constants $(K, H, c)$.
+\end{enumerate}
+\emph{(Formalization scope: $\mathsf{L} = \mathsf{RL} = \mathsf{BPL}$ formalized in Lean~4 in \textup{\texttt{OAI.\allowbreak ExactDerandomization.\allowbreak exact\_\allowbreak logarithmic\_\allowbreak space\_\allowbreak derandomization}}; quantitative probability transducer and compiler bounds are manuscript proofs.)}
+\end{imported}
+
+\begin{imported}[Universal Rational Matrix Hitting Point for Noncommutative Formulas and Acyclic ABPs; OpenAI Family~116.2~\cite{OAINC}]\label{imp:ncpit}
+For integers $n, s \ge 1$ with $ns \ge 2$, set $d = 2ns^2$, and define $\mathbf{T}_{n,s} = (T_1, \dots, T_n) \in \Mat_d(\Q)^n$ by
+\begin{equation}\label{eq:ti-def}
+  (T_i)_{r, q} \;=\;
+  \begin{cases}
+    \dfrac{(-1)^{r - q - 1}}{r\, i^{\,r - q}}, & 0 \le q < r < d, \\[6pt]
+    0, & 0 \le r \le q < d,
+  \end{cases}
+  \qquad (1 \le i \le n).
+\end{equation}
+For every field $F$ of characteristic zero and every nonzero $f \in F\langle x_1, \dots, x_n \rangle$ computed by a division-free noncommutative formula of size at most $s$ (or by an $m$-vertex acyclic noncommutative algebraic branching program, using $d = (n-1)\binom{m}{2} + m$), the first column satisfies $f(\mathbf{T}_{n,s}) e_0 \neq 0$ over $F$.
+\emph{(Formalization scope: universal hitting property formalized in Lean~4 in \textup{\texttt{OAI.\allowbreak NCHitting.\allowbreak universal\_\allowbreak hitting}}.)}
+\end{imported}
+
+\section{Fixed-Alphabet Two-Way Succinctness and the \texorpdfstring{$|\Sigma|=2$}{|Sigma|=2} Phase Transition}\label{sec:binary}
+
+We now prove Theorem~\ref{thm:main-binary}. The key challenge in transferring Imported Theorem~\ref{imp:twoway} from the $2^{h^2}$-letter relation alphabet $\mathcal{R}_{[h]}$ to the fixed binary alphabet $\Sigma = \{0,1\}$ without blowing up the source automaton or leaking head-position memory is twofold: (a)~the binary source automaton must enforce exact syntactic block alignment on \emph{all} strings in $\{0,1\}^*$ (not merely promised codewords) using $O(h^2)$ states in two-way mode and $O(h^3)$ states in one-way mode; and (b)~any target binary $2\mathsf{DFA}$ or complementing $2\mathsf{NFA}$ must contract across $O(h^2)$-bit codewords into $O(s)$ states independent of $h$.
+
+\subsection{Quadratic-State Binary \texorpdfstring{$2\mathsf{NFA}$}{2NFA} and Cubic-State Binary \texorpdfstring{$1\mathsf{NFA}$}{1NFA} Encodings}
+
+Fix $h \ge 2$ and index rows and columns of $R \in \mathcal{R}_{[h]}$ by $\{0, \dots, h-1\}$. We define two self-delimiting fixed-length binary block encodings into $\{0, 1\}^*$:
+\begin{itemize}
+  \item \emph{Row-delimited code} $\widetilde{\enc}_h : \mathcal{R}_{[h]} \to \{0, 1\}^{2h^2 + 2h + 2}$ (using aligned 2-bit symbols $\mathtt{B} = \mathtt{11}$, $\mathtt{R} = \mathtt{10}$, $\mathtt{0} = \mathtt{00}$, $\mathtt{1} = \mathtt{01}$):
+  \[
+    \widetilde{\enc}_h(R) \;:=\; \mathtt{11} \cdot \prod_{i=0}^{h-1}\!\left(\Bigl(\prod_{j=0}^{h-1} \mathtt{0}\,R_{i,j}\Bigr) \cdot \mathtt{10}\right).
+  \]
+  \item \emph{Flat code} $\enc_h : \mathcal{R}_{[h]} \to \{0, 1\}^{2h^2 + 2}$: $\enc_h(R) := \mathtt{10} \cdot \prod_{i=0}^{h-1}\prod_{j=0}^{h-1} (\mathtt{0}\,R_{i,j})$.
+\end{itemize}
+Extend both homomorphically to $(\mathcal{R}_{[h]})^*$ via $\widetilde{\Enc}_h(R_1 \cdots R_\ell) = \widetilde{\enc}_h(R_1)\cdots \widetilde{\enc}_h(R_\ell)$ ($\widetilde{\Enc}_h(\varepsilon) = \varepsilon$) and $\Enc_h(R_1 \cdots R_\ell) = \enc_h(R_1)\cdots \enc_h(R_\ell)$, and define the binary languages
+\[
+  \widetilde{L}_h^{\mathrm{bin}} \;:=\; \bigl\{\widetilde{\Enc}_h(w) : w \in \OWL_h\bigr\} \subseteq \{0, 1\}^*,
+  \qquad
+  L_h^{\mathrm{bin}} \;:=\; \bigl\{\Enc_h(w) : w \in \OWL_h\bigr\} \subseteq \{0, 1\}^*.
+\]
+
+\begin{lemma}[Exact State Counts for Binary Source Automata]\label{lem:binary-sources}
+For every integer $h \ge 2$:
+\begin{enumerate}
+  \item $\widetilde{L}_h^{\mathrm{bin}} \subseteq \{0, 1\}^*$ is recognized by an explicit $2\mathsf{NFA}$ $M_h^{\mathrm{bin}}$ over $\{0, 1\}$ with \emph{exactly} $m = 2h^2 + 12h + 2$ states.
+  \item $L_h^{\mathrm{bin}} \subseteq \{0, 1\}^*$ is recognized by an explicit $1\mathsf{NFA}$ $N_h^{\mathrm{bin}}$ over $\{0, 1\}$ (using zero left moves) with \emph{exactly} $m_1 = 3h^3 + h^2 + 2$ states.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), $M_h^{\mathrm{bin}}$ executes two passes:
+\begin{itemize}
+  \item \emph{Pass~1 (Deterministic syntax verification, $2h^2 + 2h + 4$ states):} Starting in $\mathsf{P1\_Start}$ on $\vdash$, move right to $\mathsf{P1\_Blk0}$. On $\dashv$, $\mathsf{P1\_Blk0}$ moves left into $\mathsf{P1\_Rewind}$; on $\mathtt{1}$, it advances through $\mathsf{P1\_Blk1}$ (requiring a second $\mathtt{1}$ for $\mathtt{B} = \mathtt{11}$) into an $h \times h$ grid of data states $\mathsf{P1\_Data0}_{r,c}, \mathsf{P1\_Data1}_{r,c}$ ($0 \le r,c < h$, $2h^2$ states) enforcing $\mathtt{0} b_{r,c}$, terminating each row $r$ via $\mathsf{P1\_RowEnd0}_r, \mathsf{P1\_RowEnd1}_r$ ($2h$ states) enforcing $\mathtt{R} = \mathtt{10}$, and returning after row $h-1$ to $\mathsf{P1\_Blk0}$. All violations have empty transitions and reject. Thus $\mathsf{P1\_Rewind}$ is entered if and only if the input string belongs to $\widetilde{\Enc}_h((\mathcal{R}_{[h]})^*)$, after which $\mathsf{P1\_Rewind}$ sweeps left across $\{0,1\}$ to $\vdash$.
+  \item \emph{Pass~2 (Linear-state nondeterministic relation traversal, $10h - 2$ states):} Because Pass~1 already certified exact block/row lengths, Pass~2 never needs simultaneous row and column counters. From $\vdash$, $\mathsf{P1\_Rewind}$ branches nondeterministically to $\mathsf{P2\_Boundary}_p$ ($0 \le p < h$) moving right. At $\dashv$, $\mathsf{P2\_Boundary}_p$ enters $q_{\mathrm{acc}}$; at $\mathtt{1}$, it consumes $\mathtt{11}$ via $\mathsf{P2\_AfterB1}_p$ ($2h$ states total) and skips $p$ row-end markers $\mathtt{10}$ using $\mathsf{P2\_SkipEven}_{\mathrm{rem}}, \mathsf{P2\_SkipData1}_{\mathrm{rem}}, \mathsf{P2\_SkipRow1}_{\mathrm{rem}}$ ($1 \le \mathrm{rem} \le h-1$, $3h - 3$ states). Having reached row $p$, it forgets $p$ and scans columns $c = 0, \dots, h-1$ via $\mathsf{P2\_InRow0}_c, \mathsf{P2\_InRow1}_c$ ($2h$ states); upon reading bit $R_{p,c} = \mathtt{1}$, it may nondeterministically select $q = c$ and enter $\mathsf{P2\_SeekBlkEven}_q$ (paired with $\mathsf{P2\_SeekOdd0}_q, \mathsf{P2\_SeekOdd1}_q$, $3h$ states), which skips remaining data pairs $\mathtt{0}b$ and row markers $\mathtt{10}$ until either hitting $\dashv$ (entering $q_{\mathrm{acc}}$) or detecting the next block header $\mathtt{11}$ (entering row-skip for $q$).
+\end{itemize}
+Summing $(2h^2 + 2h + 4) + (10h - 2)$ gives $2h^2 + 12h + 2$ states, and clearly $M_h^{\mathrm{bin}}$ accepts $w \in \{0,1\}^*$ if and only if $w = \widetilde{\Enc}_h(R_1\cdots R_\ell)$ with $R_1\cdots R_\ell \in \OWL_h$.
+
+For~(2), a one-way $1\mathsf{NFA}$ cannot run a preliminary syntax sweep, so inside each block $\enc_h(R)$ starting in $\mathsf{Bnd}_p$ ($h$ states, plus $\mathsf{Hdr0}_p$, $h$ states, verifying $\mathtt{10}$), $N_h^{\mathrm{bin}}$ skips rows $0 \le r < p$ using $\mathsf{Pre0}_{p,r,c}, \mathsf{Pre1}_{p,r,c}$ ($2 \cdot \frac{h(h-1)}{2} \cdot h = h^3 - h^2$ states) \emph{before} guessing $q$; then scans row $p$ via $\mathsf{In0}_{p,c}, \mathsf{In1}_{p,c}$ ($2h^2$ states), where on reading $R_{p,c} = \mathtt{1}$ it may nondeterministically commit to $q = c$, compute the exact remaining pair count $\mathrm{rem} = (h - 1 - p)h + (h - 1 - c) \in \{0, \dots, h^2 - 1\}$, forget $p$, and verify the remaining $\mathrm{rem}$ pairs $\mathtt{0}b$ via $\mathsf{Post0}_{q,\mathrm{rem}}, \mathsf{Post1}_{q,\mathrm{rem}}$ ($2h(h^2 - 1) = 2h^3 - 2h$ states) before landing in $\mathsf{Bnd}_q$. Including $q_{\mathrm{in}}$ and $q_{\mathrm{acc}}$ yields $(h^3 - h^2) + 2h^2 + 2h + (2h^3 - 2h) + 2 = 3h^3 + h^2 + 2$ states with zero left moves.
+\end{proof}
+
+\subsection{Block-Boundary Automaton Contraction and the \texorpdfstring{$|\Sigma|=2$}{|Sigma|=2} Phase Jump}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw=primary, fill=softbg, rounded corners=2pt, minimum height=1.05cm, inner sep=4pt, align=center},
+  port/.style={circle, draw=accent, fill=white, thick, inner sep=1.2pt, font=\scriptsize\bfseries},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=primary}
+]
+  % Left: Block-boundary contraction schematic
+  \begin{scope}[shift={(-3.9, 0)}]
+    \node[font=\footnotesize\bfseries, text=primary] at (0, 1.55) {Intra-Block Excursion Contraction on $u_t = \widetilde{\enc}_h(R_t)$};
+    \draw[draw=primary, fill=softbg, thick, rounded corners=3pt] (-3.5, -0.75) rectangle (3.5, 0.95);
+    \node[font=\scriptsize, text=muted] at (0, 0.65) {Fixed codeword $u_t \in \{0,1\}^{L_B}$ ($L_B = 2h^2 + 2h + 2$)};
+
+    \node[port] (inL) at (-3.5, 0.25) {$\mathsf{L}$};
+    \node[port] (outL) at (-3.5, -0.35) {$\mathsf{R}$};
+    \node[port] (outR) at (3.5, 0.25) {$\mathsf{L}$};
+    \node[port] (inR) at (3.5, -0.35) {$\mathsf{R}$};
+
+    \draw[arr, draw=accent] (-4.4, 0.25) -- node[above, font=\scriptsize]{$q$} (inL);
+    \draw[arr, draw=accent] (inL) .. controls (-1.4, 0.45) and (-0.4, -0.55) .. (-1.8, -0.2) .. controls (-2.6, 0.0) and (-0.8, 0.35) .. (outR);
+    \draw[arr, draw=accent] (outR) -- node[above, font=\scriptsize]{$q'$} (4.4, 0.25);
+
+    \draw[arr, draw=warnink] (inL) .. controls (-2.0, -0.1) and (-2.3, -0.35) .. (outL);
+    \draw[arr, draw=warnink] (outL) -- node[below, font=\scriptsize]{$q''$} (-4.4, -0.35);
+
+    \node[align=center, font=\scriptsize, text=primary] at (0, -1.25) {Only $2s + 2$ interface states $(\{\mathsf{L},\mathsf{R}\}\times Q_{\mathrm{bin}}) \sqcup \{q_{\mathrm{acc}}, q_{\mathrm{rej}}\}$\\cross codeword boundaries (Lemma~\ref{lem:block-contract})};
+  \end{scope}
+
+  % Right: Alphabet phase transition
+  \begin{scope}[shift={(4.7, -0.1)}]
+    \node[font=\footnotesize\bfseries, text=primary] at (0, 1.65) {$2\mathsf{NFA}$ Complementation vs.\ Alphabet Size $|\Sigma|$};
+    \node[draw=accent, fill=softbg, rounded corners=3pt, text width=6.0cm, inner sep=5pt, align=left] at (0, 0.0) {
+      $\bullet$ \textbf{$|\Sigma| = 1$ (Unary):} $O(m^8)$ polynomial~\cite{GMP07}\\[4pt]
+      $\bullet$ \textbf{$|\Sigma| = 2$ (Binary, Thm.~\ref{thm:main-binary}):}\\
+      \hspace*{0.8em}$s \ge \frac{1}{4}2^{\lfloor(h-2)/127\rfloor} - \frac{3}{2} = 2^{\Omega(\sqrt{m})}$\\[4pt]
+      $\bullet$ \textbf{$|\Sigma| = 2^{h^2}$ (Growing, Imp.~\ref{imp:twoway}):}\\
+      \hspace*{0.8em}$s \ge \frac{1}{2}2^{\lfloor(m-4)/127\rfloor} - 1 = 2^{\Omega(m)}$
+    };
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: Any $s$-state binary $2\mathsf{DFA}$ or $2\mathsf{NFA}$ enters codeword $u_t$ exclusively at bit~$0$ ($\mathsf{L}$) or bit~$L_B - 1$ ($\mathsf{R}$), contracting to $2s+2$ states over $\mathcal{R}_{[h]}$. Right: Resulting alphabet-size phase transition at $|\Sigma|=2$.}
+\label{fig:block-contraction}
+\end{figure}
+
+\begin{lemma}[Block-Boundary Automaton Contraction]\label{lem:block-contract}
+Let $\psi : \Gamma \to \Sigma^{L_B}$ ($L_B \ge 1$) be any fixed-length block map extended homomorphically to $\Psi : \Gamma^* \to \Sigma^*$. Given any $s$-state $2\mathsf{NFA}$ $A = (Q, \Sigma, \delta, q_0, F)$ over $\Sigma$, there exists a $(2s + 2)$-state $2\mathsf{NFA}$ $\widehat{A} = (\widehat{Q}, \Gamma, \widehat{\delta}, (\mathsf{L}, q_0), \widehat{F})$ over $\Gamma$ such that:
+\begin{enumerate}
+  \item for every word $w = \gamma_1 \cdots \gamma_\ell \in \Gamma^*$ ($\ell \ge 0$), $\widehat{A}$ accepts $w$ if and only if $A$ accepts $\Psi(w)$; and
+  \item if $A$ is deterministic ($2\mathsf{DFA}$), then $\widehat{A}$ is also deterministic ($2\mathsf{DFA}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\widehat{Q} := (\{\mathsf{L}, \mathsf{R}\} \times Q) \sqcup \{q_{\mathrm{acc}}, q_{\mathrm{rej}}\}$ ($|\widehat{Q}| = 2s + 2$) and $\widehat{F} := (\{\mathsf{L}, \mathsf{R}\} \times F) \cup \{q_{\mathrm{acc}}\}$. Because single-step head movements lie in $\{-1, 0, +1\}$, any run of $A$ on $\vdash \Psi(\gamma_1 \cdots \gamma_\ell) \dashv$ can enter the $t$-th block $u_t = \psi(\gamma_t) \in \Sigma^{L_B}$ only at bit index $j_{\mathsf{L}} = 0$ (via a $+1$ move from the left, represented in $\widehat{A}$ by arriving at cell $t$ in state $(\mathsf{L}, q)$) or at bit index $j_{\mathsf{R}} = L_B - 1$ (via a $-1$ move from the right, represented by $(\mathsf{R}, q)$).
+
+On $\vdash$ (resp.\ $\dashv$), for $d \in \{\mathsf{L}, \mathsf{R}\}$ and $q \in Q \setminus F$, $\widehat{\delta}((d,q), \vdash)$ mirrors $\delta(q, \vdash)$ into states $(\mathsf{L}, q')$ with the same move in $\{0, +1\}$ (resp.\ $\widehat{\delta}((d,q), \dashv)$ mirrors $\delta(q, \dashv)$ into $(\mathsf{R}, q')$ with move in $\{-1, 0\}$). For each letter $\gamma \in \Gamma$ with codeword $u = \psi(\gamma) \in \Sigma^{L_B}$, build the finite intra-block directed graph $G(u)$ on $(Q \times \{0, \dots, L_B - 1\}) \sqcup (\{\mathsf{OutL}, \mathsf{OutR}\} \times Q) \sqcup \{\mathsf{HitF}\}$, where from $(p, j)$ with $p \notin F$ each $(p', \mu) \in \delta(p, u_j)$ adds an edge to $\mathsf{HitF}$ if $p' \in F$, else to $(\mathsf{OutL}, p')$ if $j + \mu = -1$, to $(\mathsf{OutR}, p')$ if $j + \mu = L_B$, and to $(p', j + \mu)$ otherwise. For $d \in \{\mathsf{L}, \mathsf{R}\}$ and $q \in Q \setminus F$:
+\begin{itemize}
+  \item if $A$ is deterministic, trace the unique path in $G(u)$ from $(q, j_d)$: set $\widehat{\delta}((d,q), \gamma)$ to $\{(q_{\mathrm{acc}}, 0)\}$ if $\mathsf{HitF}$ is reached, $\{ ((\mathsf{R}, q'), -1) \}$ if $(\mathsf{OutL}, q')$ is reached, $\{ ((\mathsf{L}, q'), +1) \}$ if $(\mathsf{OutR}, q')$ is reached, and $\{ (q_{\mathrm{rej}}, 0) \}$ if the path halts or cycles inside $Q \times \{0,\dots,L_B-1\}$ (Figure~\ref{fig:block-contraction});
+  \item if $A$ is nondeterministic, include $(q_{\mathrm{acc}}, 0)$ in $\widehat{\delta}((d,q), \gamma)$ if $\mathsf{HitF}$ is reachable from $(q, j_d)$ in $G(u)$, together with $((\mathsf{R}, q'), -1)$ for all reachable $(\mathsf{OutL}, q')$ and $((\mathsf{L}, q'), +1)$ for all reachable $(\mathsf{OutR}, q')$.
+\end{itemize}
+Decomposing any finite accepting run of $A$ on $\vdash \Psi(w) \dashv$ at block-boundary crossings up to its first visit to $F$ yields a valid accepting run of $\widehat{A}$ on $\vdash w \dashv$, and expanding each transition of $\widehat{A}$ via a shortest finite witness path in $G(\psi(\gamma_t))$ yields a finite accepting run of $A$ on $\vdash \Psi(w) \dashv$ (also for $\ell = 0$, where $\vdash$ steps directly to $\dashv$).
+\end{proof}
+
+\begin{lemma}[Codeword-Length and Crossing-Sequence Optimality for Block-Homomorphic Transfers]\label{lem:block-opt}
+Let $\psi : \mathcal{R}_{[h]} \to \{0, 1\}^{L_B}$ ($L_B \ge 1$) be any fixed-length encoding and $M$ any $m$-state $2\mathsf{NFA}$ over $\{0, 1\}$ recognizing $L(M) = \{\Psi(w) : w \in \OWL_h\}$. Then:
+\begin{enumerate}
+  \item $L_B \ge h^2$;
+  \item if $M$ is a one-way $1\mathsf{NFA}$, then $m \ge L_B \ge h^2$; more generally, if $M$ admits an accepting run on $\psi(I_{[h]})$ crossing each inter-cell boundary at most $r \ge 1$ times, then $\sum_{j=1}^r m^j \ge L_B - 1 \ge h^2 - 1$ (so $m = \Omega(h^{2/r})$); and
+  \item for every unrestricted $2\mathsf{NFA}$, $4(m + 2)^2 \ge h^2$, hence $m \ge h/2 - 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), if $R \neq R' \in \mathcal{R}_{[h]}$ differ at $(i, j)$, surrounding by singleton filters gives $I_{\{i\}} R I_{\{j\}} \in \OWL_h \iff (i,j) \in R$, so $\Psi(I_{\{i\}})\psi(R)\Psi(I_{\{j\}})$ and $\Psi(I_{\{i\}})\psi(R')\Psi(I_{\{j\}})$ have opposite membership in $L(M)$. Hence $\psi$ is injective on $\mathcal{R}_{[h]}$, forcing $2^{L_B} \ge |\mathcal{R}_{[h]}| = 2^{h^2}$ and $L_B \ge h^2$.
+
+For~(2), since $I_{[h]} \in \OWL_h$, the codeword $u^* = \psi(I_{[h]}) \in L(M)$ has length $L_B$, while every nonempty word in $L(M)$ has length $\ge L_B$. Fix a shortest accepting run of $M$ on $u^*$ crossing each of the $L_B - 1$ interior cell boundaries $1, \dots, L_B - 1$ at most $r$ times (so $r = 1$ for a $1\mathsf{NFA}$, and any stay-move repeat at a cell already shortens away). Each interior boundary carries a nonempty crossing sequence of states of length in $\{1, \dots, r\}$; there are $\sum_{j=1}^r m^j$ such sequences (and $m$ singletons when $r = 1$, where boundary $0$ also carries an entry state distinct from interior boundaries unless excising $[1, b]$ yields a length-$(L_B - b)$ accepted word). If $L_B - 1 > \sum_{j=1}^r m^j$ (or $L_B > m$ when $r = 1$), two boundaries $a < b$ share identical crossing sequences, and excising cells $(a, b]$ stitches a valid accepting run of $M$ on a word of length $L_B - (b - a) \in \{1, \dots, L_B - 1\} \notin L(M)$, a contradiction.
+
+For~(3), an $m$-state $2\mathsf{NFA}$ induces at most $2^{4(m+2)^2}$ distinct Martin--Mazorchuk path diagrams~\cite{OAI2Way} across $\psi(R)$; since $I_{\{i\}} R I_{\{j\}} \in \OWL_h \iff (i,j) \in R$ across all $(i,j) \in [h]^2$, distinct subsets $R \subseteq [h]^2$ require distinct path diagrams, giving $2^{4(m+2)^2} \ge 2^{h^2}$ and $4(m + 2)^2 \ge h^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-binary}]
+Part~(1) is Lemma~\ref{lem:binary-sources} (note that $M_h^{\mathrm{bin}}$ has $m = \Theta(h^2)$ states over $|\Sigma| = 2$, so its complete transition relation over $\Sigma \cup \{\vdash, \dashv\}$ specifies a subset of $\widehat{Q} \times \{-1,0,+1\}$ for each of $4m$ pairs, taking $T_{\mathrm{bits}} = O(m^2) = O(h^4)$ bits).
+
+For Part~(2)(i), let $D_{\mathrm{bin}}$ be any $s$-state $2\mathsf{DFA}$ over $\{0, 1\}$ recognizing $\widetilde{L}_h^{\mathrm{bin}}$ (resp.\ $L_h^{\mathrm{bin}}$). Applying Lemma~\ref{lem:block-contract} with $\psi = \widetilde{\enc}_h$ (resp.\ $\enc_h$) produces a $(2s + 2)$-state $2\mathsf{DFA}$ $\widehat{D}$ over $\mathcal{R}_{[h]}$ recognizing $\OWL_h$. Invoking Imported Theorem~\ref{imp:twoway}(1) yields $4((2s+2) + 2)^2 = 16(s + 2)^2 \ge 2^{\lfloor(h - 2)/31\rfloor}$. Since $h = \Theta(\sqrt{m})$ for $M_h^{\mathrm{bin}}$ and $h = \Theta(m_1^{1/3})$ for $N_h^{\mathrm{bin}}$, we obtain $s = 2^{\Omega(\sqrt{m})}$ and $s = 2^{\Omega(m_1^{1/3})}$.
+
+For Part~(2)(ii), let $C_{\mathrm{bin}}$ be any $s$-state $2\mathsf{NFA}$ over $\{0, 1\}$ recognizing $\{0, 1\}^* \setminus \widetilde{L}_h^{\mathrm{bin}}$ (resp.\ $\{0, 1\}^* \setminus L_h^{\mathrm{bin}}$). Because $\widetilde{\Enc}_h(w) \in \{0, 1\}^* \setminus \widetilde{L}_h^{\mathrm{bin}} \iff w \in (\mathcal{R}_{[h]})^* \setminus \OWL_h$ for all $w \in (\mathcal{R}_{[h]})^*$, Lemma~\ref{lem:block-contract} yields a $(2s + 2)$-state $2\mathsf{NFA}$ $\widehat{C}$ over $\mathcal{R}_{[h]}$ recognizing $(\mathcal{R}_{[h]})^* \setminus \OWL_h$. By Imported Theorem~\ref{imp:twoway}(2), $2s + 2 \ge \frac{1}{2} 2^{\lfloor(h - 2)/127\rfloor} - 1$, giving $s = 2^{\Omega(\sqrt{m})}$ from $2\mathsf{NFA}$, $s = 2^{\Omega(m_1^{1/3})}$ from $1\mathsf{NFA}$, and $2^{\Omega(T_{\mathrm{bits}}^{1/4})}$ in complete transition-table bit-length. Part~(3) follows immediately by comparing $|\Sigma| = 2$ with Geffert, Mereghetti, and Pighizzini's $O(m^8)$ complementation bound at $|\Sigma| = 1$~\cite{GMP07}.
+\end{proof}
+
+\section{The Probabilistic Two-Way State-Succinctness Landscape}\label{sec:2pfa}
+
+We next prove Theorem~\ref{thm:main-2pfa}, showing how unbounded-time two-way randomness overcomes both the Brauer matching-diagram barrier of $2\mathsf{DFA}$s and the Martin--Mazorchuk path-diagram barrier of $2\mathsf{NFA}$s, while bounded reversals and polynomial-time multi-head execution restore exponential or $\mathsf{L}$-collapsed behavior.
+
+\subsection{The Endmarker-Synchronized Coin-Clock \texorpdfstring{$2\mathsf{PFA}$}{2PFA}}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  st/.style={draw=primary, fill=softbg, rounded corners=3pt, minimum width=2.2cm, minimum height=0.8cm, inner sep=4pt, align=center},
+  sinkgood/.style={draw=accent, fill=softbg, line width=0.9pt, rounded corners=3pt, inner sep=4pt, align=center},
+  sinkbad/.style={draw=warnink, fill=warnbg, line width=0.8pt, rounded corners=3pt, inner sep=4pt, align=center},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=primary}
+]
+  \node[st] (res) at (-5.0, 0) {\textbf{$q_{\mathrm{reset}}$}\\on $\vdash$: $\mathrm{Unif}([h]),\,+1$\\on $R$: $-1$};
+  \node[st] (path) at (-1.1, 0.95) {\textbf{Path $p_0 \dots p_{h-1}$}\\$N_R(p)\neq\emptyset$: step $+1$\\$N_R(p)=\emptyset$: $q_{\mathrm{to\_right}}$};
+  \node[sinkgood] (acc) at (3.6, 0.95) {\textbf{$q_{\mathrm{acc}}$}\\(on $\dashv$, prob~$1$)};
+  \node[st] (tor) at (3.6, -0.85) {\textbf{$q_{\mathrm{to\_right}}$}\\sweep $+1$ to $\dashv$};
+  \node[st] (abt) at (-1.1, -0.95) {\textbf{$q_{\mathrm{abort}}$} ($\dashv \to \vdash$)\\prob $\frac{1}{4h}$: keep, $-1$\\prob $1\!-\!\frac{1}{4h}$: $q_{\mathrm{reset}}, -1$};
+  \node[sinkbad] (rej) at (-5.0, -1.7) {\textbf{$q_{\mathrm{rej}}$}\\(if $q_{\mathrm{abort}}$ hits $\vdash$)};
+
+  \draw[arr] (res.north east) -- node[above left, font=\scriptsize]{$\frac{1}{h}$ each} (path.west);
+  \draw[arr, draw=accent] (path.east) -- node[above, font=\scriptsize]{reaches $\dashv$} (acc.west);
+  \draw[arr, draw=warnink] (path.south east) -- node[above right, font=\scriptsize]{dead end} (tor.north west);
+  \draw[arr] (tor.west) -- node[below, font=\scriptsize]{at $\dashv$ ($\ell+1$ cells left)} (abt.east);
+  \draw[arr] (abt.north west) -- node[below left, font=\scriptsize]{$1 - (4h)^{-(\ell+1)}$} (res.south east);
+  \draw[arr, draw=warnink] (abt.south west) -- node[below right, font=\scriptsize]{$(4h)^{-(\ell+1)}$} (rej.east);
+\end{tikzpicture}
+\caption{State architecture of the $(h+5)$-state Endmarker-Synchronized Coin-Clock $2\mathsf{PFA}$ (Proposition~\ref{prop:coin-clock}). Forwarding every dead-end failure to $\dashv$ via $q_{\mathrm{to\_right}}$ ensures that every abort sweep traverses all $\ell+1$ positions before $\vdash$, locking $p_{\mathrm{abort}} = (4h)^{-(\ell+1)} \le \frac{1}{4} h^{-\ell} \le \frac{1}{4} p_{\mathrm{succ}}$.}
+\label{fig:coin-clock}
+\end{figure}
+
+\begin{proposition}[Exponential State Separation of $2\mathsf{PFA}$ From Both $2\mathsf{DFA}$ and $2\mathsf{NFA}$]\label{prop:coin-clock}
+Assume Imported Theorem~\ref{imp:twoway}. All assertions of Theorem~\ref{thm:main-2pfa}(1) hold.
+\end{proposition}
+
+\begin{proof}
+Fix $h \ge 2$. We first construct the $(h + 5)$-state rational-coin $2\mathsf{PFA}$ $P_h$ over $\Sigma_h = \mathcal{R}_{[h]}$ with state set $Q = \{q_{\mathrm{reset}}, p_0, \dots, p_{h-1}, q_{\mathrm{to\_right}}, q_{\mathrm{abort}}, q_{\mathrm{acc}}, q_{\mathrm{rej}}\}$ ($|Q| = h + 5$, initial state $q_{\mathrm{reset}}$ on $\vdash$; Figure~\ref{fig:coin-clock}):
+\begin{enumerate}
+  \item In $q_{\mathrm{reset}}$: on $\vdash$, transition with probability $1/h$ to each $p_i$ ($0 \le i < h$) and move $+1$; on any $R \in \Sigma_h$ or $\dashv$, move $-1$ in $q_{\mathrm{reset}}$.
+  \item In $p_i$ ($0 \le i < h$): on $\dashv$, enter $q_{\mathrm{acc}}$ (halt and accept); on $R \in \Sigma_h$, let $N_R(i) = \{j \in [0,h-1] : (i,j) \in R\}$. If $N_R(i) \neq \emptyset$, move $+1$ into $p_j$ chosen uniformly from $N_R(i)$ (probability $1/|N_R(i)| \ge 1/h$); if $N_R(i) = \emptyset$, move $+1$ deterministically into $q_{\mathrm{to\_right}}$.
+  \item In $q_{\mathrm{to\_right}}$: on any $R \in \Sigma_h$, move $+1$ in $q_{\mathrm{to\_right}}$; on $\dashv$, stay (move $0$) into $q_{\mathrm{abort}}$.
+  \item In $q_{\mathrm{abort}}$: on $\dashv$ or any $R \in \Sigma_h$, with probability $\alpha := \frac{1}{4h}$ remain in $q_{\mathrm{abort}}$ and move $-1$, and with probability $1 - \alpha$ switch to $q_{\mathrm{reset}}$ and move $-1$; on $\vdash$, enter $q_{\mathrm{rej}}$ (halt and reject).
+\end{enumerate}
+
+Let $w = R_1 \cdots R_\ell \in (\Sigma_h)^\ell$ ($\ell \ge 0$). Every trial begins at $(q_{\mathrm{reset}}, 0)$. Within at most $3(\ell + 2)$ steps, the trial either reaches $(q_{\mathrm{acc}}, \ell + 1)$ (probability $p_{\mathrm{succ}}(w)$), reaches $(q_{\mathrm{rej}}, 0)$ (probability $(1 - p_{\mathrm{succ}}(w)) p_{\mathrm{abort}}(w)$), or returns precisely to $(q_{\mathrm{reset}}, 0)$ to start an independent, identically distributed trial. Crucially, because every failed forward attempt first sweeps to $(q_{\mathrm{to\_right}}, \ell + 1) \to (q_{\mathrm{abort}}, \ell + 1)$, $q_{\mathrm{abort}}$ must survive \emph{all $\ell + 1$ cells} $\{\ell + 1, \ell, \dots, 1\}$ to hit $\vdash$, so
+\[
+  p_{\mathrm{abort}}(w) \;=\; \alpha^{\ell + 1} \;=\; (4h)^{-(\ell + 1)} \;>\; 0.
+\]
+\begin{itemize}
+  \item If $w \notin \OWL_h$, no valid path exists, so $p_{\mathrm{succ}}(w) = 0$. Since $p_{\mathrm{abort}}(w) > 0$, $P_h$ halts within geometrically many trials (expected steps $O((\ell+1)(4h)^{\ell+1})$) with $\Pr[P_h \text{ accepts } w] = 0$.
+  \item If $w \in \OWL_h$, at least one sequence $(i_0, i_1, \dots, i_\ell)$ satisfies $(i_{t-1}, i_t) \in R_t$ for all $1 \le t \le \ell$ (for $\ell = 0$, any $i_0$ immediately scans $\dashv$ and gives $p_{\mathrm{succ}}(\varepsilon) = 1$). Along this single valid path, $P_h$ chooses $i_0$ with probability $1/h$ and each $i_t$ with probability $\ge 1/h$, so $p_{\mathrm{succ}}(w) \ge h^{-(\ell + 1)} = 4^{\ell + 1} p_{\mathrm{abort}}(w) \ge 4 p_{\mathrm{abort}}(w)$ for all $\ell \ge 0$. Hence $P_h$ halts with probability~$1$ and accepts with probability
+  \[
+    \Pr[P_h \text{ accepts } w] \;=\; \frac{p_{\mathrm{succ}}(w)}{p_{\mathrm{succ}}(w) + (1 - p_{\mathrm{succ}}(w)) p_{\mathrm{abort}}(w)} \;>\; \frac{p_{\mathrm{succ}}(w)}{p_{\mathrm{succ}}(w) + \frac{1}{4} p_{\mathrm{succ}}(w)} \;=\; \frac{4}{5}.
+  \]
+\end{itemize}
+
+To use strictly fair $\{0, 1/2, 1\}$ coin flips with arbitrary one-sided accuracy $1 - \varepsilon$: set $k_1 = \lceil \log_2 h \rceil$ ($2^{-k_1} \ge \frac{1}{2h}$) and $k_2 = \lceil \log_2(8h/\varepsilon) \rceil$ ($2^{-k_2} \le \frac{\varepsilon}{8h}$). Replace each $h$-way choice from $p_i$ by a depth-$k_1$ stay-move binary coin tree of $h - 1$ internal nodes (sending unused leaves $\ge h$ or invalid pairs $(i,j) \notin R$ to $q_{\mathrm{to\_right}}$; $h(h-1) + (h-1) = h^2 - 1$ tree states total) and replace each $\alpha$-coin in $q_{\mathrm{abort}}$ by a shared $k_2$-state binary coin chain, using $h^2 + h + k_2 + 5$ states in total and achieving $p_{\mathrm{succ}}(w) \ge (2h)^{-(\ell+1)} \ge \frac{4^{\ell}}{\varepsilon^{\ell+1}} p_{\mathrm{abort}}(w)$, so $\Pr[\text{accept}] \ge \frac{1}{1 + \varepsilon/4} > 1 - \varepsilon$.
+
+Over $\Sigma = \{0, 1\}$ on $\widetilde{L}_h^{\mathrm{bin}}$: first run the deterministic Pass~1 syntax sweep of Lemma~\ref{lem:binary-sources}(1) ($2h^2 + 2h + 4$ states), rejecting malformed strings with probability~$1$ (and accepting $\varepsilon$ immediately). On nonempty well-formed strings $\widetilde{\Enc}_h(R_1 \cdots R_\ell)$ ($\ell \ge 1$, length $\ell L_B$ with $L_B = 2h^2 + 2h + 2 \ge 14$), Pass~2 skips $p$ rows ($3h - 3$ states), uses a \emph{single} shared $(h-1)$-state fair-coin tree at the start of row $p$ to pick $q \in [0, h-1]$ with probability $2^{-k_1} \ge \frac{1}{2h}$, advances $q$ columns using an $h^2$-state $(q, \mathrm{countdown})$ grid to verify $R_{p,q} = \mathtt{1}$, and on failure sweeps to $\dashv$ (tossing $\lceil \log_2(1/\varepsilon)\rceil$ fair coins on $\dashv$ plus $1$ fair coin per tape bit during $\dashv \to \vdash$, giving $p_{\mathrm{abort}} = 2^{-\lceil\log_2(1/\varepsilon)\rceil - \ell L_B} \le \varepsilon (2h)^{-(\ell+1)}$ since $L_B = 2h^2 + 2h + 2 \ge 2\lceil\log_2(2h)\rceil$ for all $h \ge 2$), totaling $3h^2 + O(h + \log(1/\varepsilon))$ states. Swapping $q_{\mathrm{acc}} \leftrightarrow q_{\mathrm{rej}}$ gives bounded-error recognizers for $\overline{\OWL_h}$ and $\{0, 1\}^* \setminus \widetilde{L}_h^{\mathrm{bin}}$, whereas Imported Theorem~\ref{imp:twoway} and Theorem~\ref{thm:main-binary} force $2^{\Omega(h)}$ states on every $2\mathsf{DFA}$ and $2\mathsf{NFA}$.
+\end{proof}
+
+\subsection{Bounded-Reversal Lower Bounds and Multi-Head Deterministic Collapse}
+
+\begin{proposition}[Bounded-Reversal $2\mathsf{PFA}$ Lower Bound and Multi-Head $\mathsf{L}$ Collapse]\label{prop:sweeps-multihead}
+Theorem~\ref{thm:main-2pfa}(2) and Theorem~\ref{thm:main-2pfa}(3) hold.
+\end{proposition}
+
+\begin{proof}
+For Theorem~\ref{thm:main-2pfa}(2), embed $h$-bit Set-Disjointness $\mathrm{DISJ}_h : \{0,1\}^h \times \{0,1\}^h \to \{0,1\}$ ($\mathrm{DISJ}_h(S, T) = 1 \iff S \cap T = \emptyset$) into length-$2$ words of $\OWL_h$: Alice maps $S \subseteq [0, h-1]$ to the single letter $R_S := \{(0, x) : x \in S\} \in \mathcal{R}_{[h]}$, and Bob maps $T \subseteq [0, h-1]$ to $R_T := \{(y, 0) : y \in T\} \in \mathcal{R}_{[h]}$. Then $R_S R_T = \{(0, 0)\}$ if $S \cap T \neq \emptyset$ and $R_S R_T = 0$ if $S \cap T = \emptyset$; hence $R_S R_T \in \OWL_h \iff \mathrm{DISJ}_h(S, T) = 0$ (and $\widetilde{\enc}_h(R_S)\widetilde{\enc}_h(R_T) \in \widetilde{L}_h^{\mathrm{bin}} \iff \mathrm{DISJ}_h(S, T) = 0$). Suppose an $s$-state $2\mathsf{PFA}$ $M$ recognizes $\OWL_h$ (or $\widetilde{L}_h^{\mathrm{bin}}$) with two-sided error $\frac{1}{2} - \delta$ while making at most $r$ head reversals. Partition the tape between Alice's half ($\vdash, R_S$) and Bob's half ($R_T, \dashv$): every crossing between the two halves requires a head reversal after the initial $+1$ crossing, so at most $r + 1$ boundary crossings occur. Simulating $M$'s internal random transitions privately on each side and transmitting the crossing state $q \in Q$ ($\lceil \log_2(s+1)\rceil$ bits) yields a private-coin two-party randomized communication protocol for $\mathrm{DISJ}_h$ of error $\frac{1}{2} - \delta$ communicating at most $(r + 1)\lceil \log_2(s+1)\rceil$ bits. By the Kalyanasundaram--Schnitger / Razborov randomized communication lower bound $R_{1/2-\delta}(\mathrm{DISJ}_h) = \Omega_\delta(h)$~\cite{KS92,Raz92}, $(r + 1)\log_2(s + 1) \ge c_\delta h$, proving $s \ge 2^{\Omega_\delta(h / r)}$.
+
+For Theorem~\ref{thm:main-2pfa}(3), a $k$-head polynomial-time bounded-error automaton $M \in 2\mathsf{PFA}_{\mathrm{poly}}(k)$ with $s_0$ states on input length $n$ is simulated in exact binary by a randomized Turing machine recording the finite state ($\lceil\log_2 s_0\rceil = O(1)$ bits) and $k$ head indices ($k\lceil\log_2(n+2)\rceil$ work bits) in $(n+2)^a$ steps. Applying the effective compiler of Imported Theorem~\ref{imp:logspace}(3) emits an explicit deterministic $O(\log(n+2))$-space decider, which by Hartmanis's multi-head equivalence $\mathsf{L} = \bigcup_{K \ge 1} 2\mathsf{DFA}(K)$~\cite{Har72} converts effectively to a deterministic $K$-head two-way automaton. Finally, if a logspace-uniform family of $h^c$-state fair-coin $2\mathsf{PFA}$s recognizes $\widetilde{L}_h^{\mathrm{bin}}$ within $(n + h)^a$ steps, then any $n$-vertex directed $s$-$t$ reachability instance $(G, s, t)$ ($\mathsf{NL}$-complete) maps virtually in $O(\log n)$ space to the $(n+1)$-block binary word $\widetilde{\Enc}_n(I_{\{s\}} (I_{[n]} \cup E_G)^{n-1} I_{\{t\}})$ of bit-length $N_{\mathrm{virt}} = O(n^3)$; simulating $M_n$ on this virtual tape uses $O(\log(n^c) + \log N_{\mathrm{virt}}) = O(\log n)$ work bits and $\poly(n)$ randomized time, placing $\mathsf{NL} \subseteq \mathsf{BPL} = \mathsf{L}$ by Imported Theorem~\ref{imp:logspace}(1).
+\end{proof}
+
+\section{True Deterministic \texorpdfstring{$O(\log N)$}{O(log N)}-Space Eulerian Laplacian and ROABP Algorithms}\label{sec:logspace}
+
+We now prove Theorem~\ref{thm:main-logspace}.
+
+\subsection{Asymmetric Eulerian Green's Identity and Eliminating \texorpdfstring{$\log\log N$}{log log N} Space Overhead}
+
+Let $G = (V, E, w)$ be a strongly connected directed multigraph on $n$ vertices with positive integer edge weights $1 \le w_e \le n^\nu$ satisfying Eulerian degree balance $d_u := \sum_v A_{uv} = \sum_v A_{vu} \ge 1$ for every $u \in V$, where $A_{uv}$ is the total weight of directed edges $u \to v$, $D = \operatorname{diag}(d_1, \dots, d_n)$, $W_{\mathrm{tot}} := \sum_{u=1}^n d_u \le n^3 n^\nu$, and $L_G := D - A$. Note that $L_G \mathbf{1} = 0$ and $\mathbf{1}^\top L_G = 0$, while $L_G$ need not be symmetric ($A \neq A^\top$).
+
+\begin{lemma}[Eulerian Lazy-Walk Green's Identity and Quantitative Tail Bound]\label{lem:eulerian-green}
+Let $M := \frac{1}{2}I + \frac{1}{2} D^{-1} A$ be the lazy random-walk transition matrix on a strongly connected Eulerian digraph $G$ as above, with stationary row distribution $\pi^\top := \frac{1}{W_{\mathrm{tot}}}(d_1, \dots, d_n)$.
+\begin{enumerate}
+  \item For every $t \ge 0$, $\bigl\|D^{1/2}(M^t - \mathbf{1}\pi^\top)D^{-1/2}\bigr\|_2 \le (1 - \gamma_G)^{t/2}$, where $\gamma_G := \frac{1}{2 n^2 W_{\mathrm{tot}}} \ge \frac{1}{2 n^{\nu + 5}}$.
+  \item The Green's series $H := \sum_{t=0}^\infty (M^t - \mathbf{1}\pi^\top)$ converges absolutely, and for \emph{every} demand vector $b \in \R^n$ with $\mathbf{1}^\top b = 0$, the vector $x_\pi^* := \frac{1}{2} H D^{-1} b$ satisfies $L_G x_\pi^* = b$, while $x^* := L_G^+ b = \bigl(I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\bigr) x_\pi^*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $\mathbf{1}^\top A = d^\top = \mathbf{1}^\top D$, we have $\pi^\top M = \frac{1}{2}\pi^\top + \frac{1}{2 W_{\mathrm{tot}}} d^\top D^{-1} A = \frac{1}{2}\pi^\top + \frac{1}{2 W_{\mathrm{tot}}} \mathbf{1}^\top A = \pi^\top$. Under the similarity $S := D^{1/2} M D^{-1/2} = \frac{1}{2}I + \frac{1}{2} B$ with $B := D^{-1/2} A D^{-1/2}$, the rank-$1$ projector $P_\pi := D^{1/2}\mathbf{1}\pi^\top D^{-1/2} = \frac{1}{W_{\mathrm{tot}}} d^{1/2}(d^{1/2})^\top$ is orthogonal and satisfies $S P_\pi = P_\pi S = P_\pi$. By Cauchy--Schwarz and Eulerian balance ($\sum_v A_{uv} = d_u$, $\sum_u A_{uv} = d_v$), every $y \in \R^n$ satisfies $(B y)_u^2 = d_u^{-1}\bigl(\sum_v A_{uv} d_v^{-1/2} y_v\bigr)^2 \le \sum_v A_{uv} d_v^{-1} y_v^2$, and summing over $u$ yields $\|B y\|_2^2 \le \|y\|_2^2$. Applying Mihail--Fill symmetrization~\cite{Fill91}:
+\[
+  \|S y\|_2^2 \;=\; \frac{1}{4}\|y\|_2^2 + \frac{1}{2} y^\top B y + \frac{1}{4}\|B y\|_2^2 \;\le\; \frac{1}{2}\|y\|_2^2 + \frac{1}{2} y^\top \Bigl(\frac{B + B^\top}{2}\Bigr) y \;=\; y^\top \overline{S}\, y,
+\]
+where $\overline{S} = I - \frac{1}{2} D^{-1/2} L_{\overline{G}} D^{-1/2}$ is the symmetric lazy operator of the connected undirected multigraph $\overline{G}$ with edge weights $\bar{w}_{uv} = \frac{1}{2}(A_{uv} + A_{vu}) \ge \frac{1}{2}$ on every adjacent pair $\{u,v\}$. For any unit vector $y \perp d^{1/2}$ ($n \ge 2$), put $z := D^{-1/2} y$, so $\sum_u d_u z_u = 0$ and $\sum_u d_u z_u^2 = 1$; thus $z_{\min} \le 0 \le z_{\max}$ and $(z_{\max} - z_{\min})^2 \ge \max(z_{\max}^2, z_{\min}^2) \ge 1/W_{\mathrm{tot}}$. Along a shortest simple path $p_0, \dots, p_k$ ($k \le n - 1$) in $\overline{G}$ from $\arg\max z$ to $\arg\min z$, Cauchy--Schwarz gives
+\[
+  y^\top D^{-1/2} L_{\overline{G}} D^{-1/2} y \;=\; \sum_{\{u,v\} \in E(\overline{G})} \bar{w}_{uv}(z_u - z_v)^2 \;\ge\; \frac{1}{2}\sum_{j=1}^k (z_{p_{j-1}} - z_{p_j})^2 \;\ge\; \frac{1}{2(n - 1) W_{\mathrm{tot}}} \;>\; \frac{1}{n^2 W_{\mathrm{tot}}}.
+\]
+Hence $\|S y\|_2^2 \le 1 - \frac{1}{2 n^2 W_{\mathrm{tot}}} = 1 - \gamma_G$, giving $\|S^t(I - P_\pi)\|_2 \le \|S(I - P_\pi)\|_2^t \le (1 - \gamma_G)^{t/2}$ and proving~(1).
+
+For~(2), $(I - M) H = I - \mathbf{1}\pi^\top$ holds by absolute convergence. Because $L_G = D - A = 2D(I - M)$ and $(\pi^\top D^{-1})_v = \frac{d_v}{W_{\mathrm{tot}}} \cdot \frac{1}{d_v} = \frac{1}{W_{\mathrm{tot}}}$ is \emph{independent of $v$}, any $b$ with $\mathbf{1}^\top b = 0$ satisfies $\pi^\top D^{-1} b = \frac{1}{W_{\mathrm{tot}}}(\mathbf{1}^\top b) = 0$. Therefore
+\[
+  L_G x_\pi^* \;=\; 2D(I - M) \cdot \frac{1}{2} H D^{-1} b \;=\; D(I - \mathbf{1}\pi^\top) D^{-1} b \;=\; b - d(\pi^\top D^{-1} b) \;=\; b.
+\]
+Since $\ker(L_G) = \operatorname{span}(\mathbf{1})$ by strong connectivity, projecting $(I - \frac{1}{n}\mathbf{1}\mathbf{1}^\top) x_\pi^*$ yields the unique zero-mean solution $L_G^+ b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-logspace}]
+For Part~(1), notice that $\|L_G^+ b\|_2 \ge \|L_G\|_\mathrm{op}^{-1} \|b\|_2 \ge (2 W_{\mathrm{tot}})^{-1} \|b\|_2 \ge N^{-(\nu + 4)} \|b\|_2$. Choose horizon $T := \lceil 4 \gamma_G^{-1} (d + 3\nu + 20) \ln(N + 2) \rceil = \poly(N)$ so that by Lemma~\ref{lem:eulerian-green}(1), the truncated operator $H_T := \sum_{t=0}^{T-1}(M^t - \mathbf{1}\pi^\top)$ approximates $H$ entrywise within $(N+2)^{-(d + 2\nu + 12)}$. Fix the universal randomized $O(\log N)$-space, $\poly(N)$-time machine $\mathcal{M}_{\mathrm{walk}}$ which, on input $(G, u, v)$, computes $T$ deterministically in $O(\log N)$ space, samples $t \sim \mathrm{Unif}\{0, \dots, T-1\}$ via rejection sampling on $\lceil\log_2 T\rceil$ coin bits, simulates $t$ steps of the lazy directed walk $M$ from $u$ (at each step flipping $1$ coin to stay with probability $1/2$, else sampling an outgoing weight slot in $\{1, \dots, d_u\}$), and accepts if and only if $X_t = v$. Then $p_{\mathcal{M}_{\mathrm{walk}}}(G, u, v) = \frac{1}{T}\sum_{t=0}^{T-1}(M^t)_{u,v}$.
+
+Invoking Imported Theorem~\ref{imp:logspace}(2) at fixed exponent $d' = d + 3\nu + 25$ supplies a deterministic $O(\log N)$-space, $\poly(N)$-time subroutine returning dyadic approximations $|\widehat{p}_{u,v} - p_{\mathcal{M}_{\mathrm{walk}}}(G,u,v)| \le (N+2)^{-d'}$. An outer $O(\log N)$-space loop computes $\tilde{x}_\pi(u) = \frac{T}{2}\sum_{v=1}^n \frac{b_v}{d_v}(\widehat{p}_{u,v} - \frac{d_v}{W_{\mathrm{tot}}})$ and $\bar{x} = \frac{1}{n}\sum_{w=1}^n \tilde{x}_\pi(w)$ (recomputing $\tilde{x}_\pi(w)$ in $O(\log N)$ space without storing the $n$-vector), emitting $\tilde{x}_u = \tilde{x}_\pi(u) - \bar{x}$ coordinatewise within the stated relative $L^2$ and residual tolerances. Effective resistances $R_{\mathrm{eff}}(s,t) = (e_s - e_t)^\top L_G^+(e_s - e_t)$, electrical flows $w_{uv}(\tilde{x}_u - \tilde{x}_v)$, and Dirichlet boundary systems (eliminating boundary vertices $B$ into $b = -L_{V\setminus B, B}\phi_B$ and adding an Eulerian return sink for $B$) follow immediately in $O(\log N)$ space.
+
+For Part~(2), form the direct-sum difference ROABP $B(x) = B_1(x) - B_2(x) = u^\top M_1(x_1)\cdots M_L(x_L)\, v$ of width $w = w_1 + w_2$, total syntactic degree $\le L\delta$, and maximum integer coefficient magnitude $\le (w(\delta+1) 2^\beta)^L = 2^{O(L(\beta + \log(w\delta)))}$. Over $S := \{0, 1, \dots, 2L\delta\}$, if $B \not\equiv 0$, Schwartz--Zippel guarantees that a uniformly random $(a_1, \dots, a_L) \in S^L$ satisfies $B(a_1, \dots, a_L) \neq 0$ with probability $\ge (1 - \frac{\delta}{2L\delta})^L \ge 1/2$, and by prime number density at least half of the primes $p \in [4,\; C_1 L^2(\beta + \log(w\delta))]$ ($\log_2 p = O(\log N)$) satisfy $B(a) \not\equiv 0 \pmod p$. Consider the randomized machine $\mathcal{M}_{\mathrm{ROABP}}$ on a virtually $N^w$-padded input (so logarithmic space in the padded length equals $O(w \log N)$) that samples a random prime $p$ in that range, maintains a single row vector $y \in \F_p^w$ ($O(w \log N)$ work bits), and for $t = 1, \dots, L$ samples $a_t \in S$ on the fly, updates $y^\top \gets y^\top M_t(a_t) \bmod p$, emits $a_t$ to its write-only witness tape, and accepts at layer $L$ if $y^\top v \not\equiv 0 \pmod p$. When $B \equiv 0$, $p_{\mathcal{M}_{\mathrm{ROABP}}} = 0$; when $B \not\equiv 0$, $p_{\mathcal{M}_{\mathrm{ROABP}}} \ge \Omega(1/\log N)$. Applying Imported Theorem~\ref{imp:logspace}(3) (\texttt{cor:certified-search}) on the padded length-$N^w$ virtual input decides $B_1 \equiv B_2$ and outputs an explicit integer witness $a^* \in S^L$ in deterministic space $O(\log(N^w)) = O(w \log N)$ and time $(N^w)^{O(1)} = N^{O(w)}$.
+\end{proof}
+
+\section{Small-Prime Modular Hitting Lists for Noncommutative Identity Testing}\label{sec:ncpit}
+
+We finally prove Theorem~\ref{thm:main-ncpit}, eliminating the $\Theta(ns^2\log n)$-bit rational denominators of Imported Theorem~\ref{imp:ncpit} while retaining its quadratic dimension $d = 2ns^2$ (Figure~\ref{fig:nc-modular}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  card/.style={draw=primary, rounded corners=3pt, fill=white, inner sep=5pt, align=center},
+  bestcard/.style={draw=accent, rounded corners=3pt, fill=softbg, line width=0.9pt, inner sep=5pt, align=center},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=primary}
+]
+  \node[card, text width=4.8cm] (c1) at (-5.6, 0) {
+    \textbf{\color{primary}\texttt{OpenAI 116.1} ($\F_p$ Shift)}\\[3pt]
+    Entry size: $O(\log p)$ bits\\
+    Matrix dim: $d = O(n^3 s^6)$\\
+    Vector space: $O(n^3 s^6 \log p)$
+  };
+  \node[card, text width=4.8cm] (c2) at (0, 0) {
+    \textbf{\color{primary}\texttt{OpenAI 116.2} ($\Q$ Jet)}\\[3pt]
+    Matrix dim: $d = 2ns^2$\\
+    Entry size: $\Theta(n s^2 \log n)$ bits\\
+    Eval growth: $\Theta(n s^3 \log n)$ bits
+  };
+  \node[bestcard, text width=5.4cm] (c3) at (5.6, 0) {
+    \textbf{\color{accent}Theorem~\ref{thm:main-ncpit} ($\mathbf{T}_{n,s} \bmod p$)}\\[3pt]
+    Matrix dim: $d = 2ns^2$ ($\Theta(n^2 s^4)\times$ smaller)\\
+    Prime bits: $\log p = O(\log(n\!+\!s\!+\!B))$\\
+    Vector space: $O(n s^2 \log(n\!+\!s\!+\!B))$
+  };
+  \draw[arr, draw=accent] (c2.east) -- node[above, font=\scriptsize\bfseries]{$\Lambda_{n,d}$ CRT} (c3.west);
+\end{tikzpicture}
+\caption{Comparison of black-box noncommutative hitting-matrix regimes for integer-coefficient formulas of size $s$ in $n$ variables. Exact telescoping denominator clearing bridges \texttt{OpenAI 116.2}'s $2ns^2$ dimension to $O(\log(n+s+B))$-bit prime fields.}
+\label{fig:nc-modular}
+\end{figure}
+
+\begin{lemma}[Telescoping Factorial-LCM Denominator Law]\label{lem:telescoping}
+Let $n \ge 1$, $d \ge 2$, and $\mathbf{T}_{n,s} = (T_1, \dots, T_n) \in \Mat_d(\Q)^n$ be defined by \eqref{eq:ti-def}, and put $L_n := \lcm(1, 2, \dots, n)$ and $\Lambda_{n,d} := (d - 1)!\, L_n^{d - 1}$. Then for every word $w = i_1 i_2 \cdots i_\ell \in [n]^\ell$ ($\ell \ge 0$) and every coordinate $r \in \{0, 1, \dots, d - 1\}$:
+\begin{enumerate}
+  \item $(T_{i_1} T_{i_2} \cdots T_{i_\ell} e_0)_r = 0$ whenever $\ell > r$ (in particular whenever $\ell \ge d$); and
+  \item $\Lambda_{n,d} \cdot (T_{i_1} T_{i_2} \cdots T_{i_\ell} e_0)_r \in \Z$, with absolute value bounded by $\Lambda_{n,d} \cdot 2^{d - 1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $\ell = 0$, $e_0 = (1, 0, \dots, 0)^\top \in \Z^d$ satisfies both claims trivially. For $\ell \ge 1$, because every $T_i$ is strictly lower-triangular ($(T_i)_{a,b} = 0$ for $a \le b$), expanding the matrix product from right to left yields
+\begin{equation}\label{eq:path-expansion}
+  \bigl(T_{i_1} T_{i_2} \cdots T_{i_\ell} e_0\bigr)_r
+  \;=\; \sum_{0 = r_\ell < r_{\ell - 1} < \dots < r_1 < r_0 = r}
+  \prod_{t = 1}^{\ell} \frac{(-1)^{r_{t-1} - r_t - 1}}{r_{t-1} \cdot i_t^{\,r_{t-1} - r_t}}.
+\end{equation}
+If $\ell > r$, no strictly increasing chain of $\ell + 1$ integers exists inside $\{0, \dots, r\}$, so the sum is empty and equals $0$. Otherwise $1 \le \ell \le r \le d - 1$, and in every summand of \eqref{eq:path-expansion}:
+\begin{itemize}
+  \item the $\ell$ factors $r_{\ell-1} < r_{\ell-2} < \dots < r_0 = r$ are \emph{pairwise distinct} positive integers in $\{1, 2, \dots, d - 1\}$, so their product $\prod_{t=1}^\ell r_{t-1}$ divides $(d - 1)!$ in $\Z$; and
+  \item for each $1 \le t \le \ell$, $i_t \in \{1, \dots, n\}$ divides $L_n$, so $i_t^{r_{t-1} - r_t}$ divides $L_n^{r_{t-1} - r_t}$; multiplying across $t = 1, \dots, \ell$ telescopes the exponent sum $\sum_{t=1}^\ell (r_{t-1} - r_t) = r_0 - r_\ell = r \le d - 1$, proving $\prod_{t=1}^\ell i_t^{r_{t-1} - r_t} \mid L_n^{d - 1}$ in $\Z$.
+\end{itemize}
+Thus every summand of \eqref{eq:path-expansion}, multiplied by $\Lambda_{n,d} = (d-1)!\,L_n^{d-1}$, is an integer of magnitude at most $\Lambda_{n,d}$. Since there are $\binom{r-1}{\ell-1} \le 2^{d-2}$ chains $0 = r_\ell < \dots < r_0 = r$, summing gives $|\Lambda_{n,d}(T_{i_1}\cdots T_{i_\ell} e_0)_r| \le \Lambda_{n,d}\, 2^{d-1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-ncpit}]
+By Chebyshev's prime-power estimate $\psi(n) = \ln L_n \le 1.03884\, n < 1.5\, n$~\cite{RS62}, $\log_2 \Lambda_{n,d} = \log_2((d-1)!) + (d-1)\log_2 L_n \le (d-1)\log_2(d-1) + \frac{1.5}{\ln 2} n(d-1) = O(n^2 s^2 + n s^2\log(ns))$, and linearity extends Lemma~\ref{lem:telescoping} to every $f = \sum_w f_w x_w \in \Z\langle x_1, \dots, x_n\rangle$ regardless of degree (since all words of length $\ge d$ annihilate $e_0$), proving~(1).
+
+For~(2), let $f \in \Z\langle x_1, \dots, x_n \rangle$ be nonzero and computed by a noncommutative formula of size $\le s$ (or $m$-vertex acyclic ABP) with $B$-bit integer constants ($|c| \le 2^B$). Expanding $f$ produces $\sum_w |f_w| \le (2s \cdot 2^B)^s = 2^{s(B + \log_2(2s))}$. By Imported Theorem~\ref{imp:ncpit}, $f(\mathbf{T}_{n,s}) e_0 \neq 0$ in $\Q^d$, so some coordinate $r^* \in \{0, \dots, d-1\}$ is nonzero. By Lemma~\ref{lem:telescoping}, $Z_{r^*} := \Lambda_{n,d}\,(f(\mathbf{T}_{n,s}) e_0)_{r^*}$ is a \emph{nonzero integer} satisfying
+\[
+  1 \;\le\; |Z_{r^*}| \;\le\; \Lambda_{n,d}\, 2^{d - 1} \sum_w |f_w| \;\le\; 2^{\log_2 \Lambda_{n,d} + d + s(B + \log_2(2s))} \;=:\; 2^H.
+\]
+Every prime $p > \max(n, d - 1)$ satisfies $\gcd(p, (d-1)!) = 1$ and $\gcd(p, L_n) = 1$, hence $\gcd(p, \Lambda_{n,d}) = 1$. Therefore every denominator $r\,i^{r-q}$ in \eqref{eq:ti-def} is invertible modulo $p$ (computable on the fly in $O(\log p)$ work bits via binary modular exponentiation), and modulo $p$:
+\[
+  \Lambda_{n,d} \cdot \bigl(f(\mathbf{T}_{n,s} \bmod p)\, e_0\bigr)_{r^*} \;\equiv\; Z_{r^*} \pmod p.
+\]
+Because $1 \le |Z_{r^*}| \le 2^H$, $Z_{r^*}$ has fewer than $H$ prime divisors exceeding $2$. Among the $K = 2\lceil H \rceil + 2$ distinct primes in $\mathcal{P}_{n,s,B}$, fewer than $H < K/2$ divide $Z_{r^*}$; on every remaining prime $p \in \mathcal{P}_{n,s,B}$, $\gcd(p, \Lambda_{n,d}) = 1$ and $p \nmid Z_{r^*}$ force $(f(\mathbf{T}_{n,s} \bmod p) e_0)_{r^*} \not\equiv 0 \pmod p$. By the Prime Number Theorem, the $K$-th prime above $\max(n, d)$ satisfies $p_K = O(K \log K) = \poly(n, s, B)$, so $\log_2 p = O(\log(n + s + B))$, and trial division enumerates $\mathcal{P}_{n,s,B}$ in $O(\log(n + s + B))$ deterministic work space.
+
+For~(3), evaluating a black-box vector-action or reverse-polish noncommutative word/formula on $e_0$ applies $(f \cdot g)(\mathbf{T}_{n,s} \bmod p)\,v = f(\mathbf{T}_{n,s} \bmod p)\bigl(g(\mathbf{T}_{n,s} \bmod p)\,v\bigr)$, storing only $d$-dimensional column vectors in $\F_p^d$ ($O(d \log p) = O(n s^2 \log(n+s+B))$ bits per vector, never forming $d \times d$ matrix-matrix products). For a white-box $m$-vertex acyclic ABP in topological order $v_m \to \dots \to v_1$ ($d = (n-1)\binom{m}{2} + m = O(nm^2)$), storing one vector $u^{(j)} \in \F_p^d$ per vertex ($O(n m^3 \log p)$ bits, or $O(n m^2 \log p)$ on width-$O(1)$ layered slices) evaluates each prime in $O(|E_{\mathrm{ABP}}| n d^2) = O(n m^2 d^2)$ $\F_p$-operations, totaling $\widetilde{O}((n^2 m^2 + m B)\, n^3 m^6)$ (and $\widetilde{O}((n^2 m^2 + m B)\, n^2 m^5)$ when edge labels are sparse univariate terms) deterministic bit operations.
+\end{proof}
+
+\section{Computational Verification and Reproducibility Artifact Suite}\label{sec:verif}
+
+Sections~\ref{sec:binary}--\ref{sec:ncpit} establish complete analytical proofs of Theorems~\ref{thm:main-binary}--\ref{thm:main-ncpit}. To independently audit every finite automaton state formula, block-boundary contraction rule, Markov absorption inequality, asymmetric Eulerian Green's cancellation, ROABP witness extractor, and telescoping denominator bound, the accompanying Python~3 verification suite (\texttt{src/*.py}, \texttt{tests/\allowbreak run\_all\_verifications.py}, and \texttt{results/\allowbreak verification\_report.json}) executes exhaustive and adversarial checks across all four theorems.
+
+\begin{table}[!htbp]
+\centering
+\caption{Finite verification summary for two-way automaton theorems (Theorems~\ref{thm:main-binary} and~\ref{thm:main-2pfa}, recorded from \texttt{results/verification\_report.json}).}
+\label{tab:verif-automata}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} Y >{\raggedright\arraybackslash}p{3.5cm} >{\raggedleft\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{Automaton / Compiler} & \textbf{Verified Language \& Adversarial Stress Suite} & \textbf{Exact State Counts} & \textbf{Outcome} \\
+\midrule
+Binary $2\mathsf{NFA}$ $M_h^{\mathrm{bin}}$ (Lem.~\ref{lem:binary-sources}a) & $h \in \{2,3,4\}$ row-delimited $\widetilde{L}_h^{\mathrm{bin}} \subseteq \{0,1\}^*$: $259$ valid words + $288$ malformed bitstrings (truncated, bad headers, off-by-1) & $h=2,3,4$: $34, 56, 82$ ($2h^2 + 12h + 2$) & $100\%$ exact \\
+Binary $1\mathsf{NFA}$ $N_h^{\mathrm{bin}}$ (Lem.~\ref{lem:binary-sources}b) & $h \in \{2,3,4\}$ flat $L_h^{\mathrm{bin}} \subseteq \{0,1\}^*$ ($0$ left moves): $259$ valid words + $288$ malformed bitstrings & $h=2,3,4$: $30, 92, 210$ ($3h^3 + h^2 + 2$) & $100\%$ exact \\
+Contraction compiler (Lem.~\ref{lem:block-contract}) & Determinization ($2\mathsf{DFA} \to 2\mathsf{DFA}$) \& complementation ($\text{co-}2\mathsf{NFA} \to \text{co-}2\mathsf{NFA}$) on all $273$ relation words of length $\le 2$ ($h=2$) & $291$ binary states $\to 584 = 2s + 2$ states & $546/546$ exact \\
+Coin-Clock $2\mathsf{PFA}$ (Prop.~\ref{prop:coin-clock}) & Exact rational Markov absorption $(I - Q)u = r_{\mathrm{acc}}$ over $\Q$ on dead-end comb lures \& random words ($h \in \{2,3,4\}$) & $h=2,3,4$: $7, 8, 9$ ($h + 5$ states) & NO $= 0$ exact; YES $\ge 0.9942$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Finite verification summary for deterministic logspace spectral/ROABP and small-prime noncommutative PIT theorems (Theorems~\ref{thm:main-logspace} and~\ref{thm:main-ncpit}, recorded from \texttt{results/verification\_report.json}).}
+\label{tab:verif-alg}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} Y >{\raggedright\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{2.8cm}@{}}
+\toprule
+\textbf{Algorithm / Identity} & \textbf{Test Family \& Algebraic Invariant} & \textbf{Scale / Primes} & \textbf{Certified Residual} \\
+\midrule
+Undirected Green's Laplacian (Thm.~\ref{thm:main-logspace}a) & $10$ random weighted connected multigraphs ($n=8$, $b \perp \mathbf{1}$) vs.\ Moore--Penrose $L_G^+ b$ & Horizon $T = 350$ lazy steps & Rel.\ $L^2 \le 1.38\times 10^{-14}$ \\
+Asymmetric Eulerian Digraphs (Lem.~\ref{lem:eulerian-green}) & $10$ non-symmetric strongly connected Eulerian digraphs ($n=7, A \neq A^\top$, $\pi^\top D^{-1} b = 0$) & Horizon $T = 350$ lazy steps & Rel.\ $L^2 \le 1.28\times 10^{-14}$ \\
+Width-$w$ ROABP search (Thm.~\ref{thm:main-logspace}b) & $20$ degree-$10$, $5$-layer width-$3$ ROABPs disguised by $\mathrm{GL}_3(\F_{101})$ gauge transforms ($10$ equal, $10$ perturbed) & $p = 101$, $O(w \log p)$ vector acc. & $10/10$ eq., $10/10$ witnesses \\
+Telescoping $\Lambda_{n,d}$ law (Lem.~\ref{lem:telescoping}) & Exhaustive rational sweep of all $120$ noncommutative words of lengths $1\dots 4$ ($n=3, d=8$) & $\Lambda_{3,8} = 7!\cdot 6^7$ ($31$ bits) & $0$ unreduced denoms \\
+Small-prime NC-PIT (Thm.~\ref{thm:main-ncpit}b) & Amitsur--Levitzki standard polynomial $S_4(x_1,\dots,x_4)$ vs.\ Jacobi commutator identity ($n=4, d=12$) & $10$ primes $p \in [13, 47]$ & $10/10$ hit $S_4$; $10/10$ Jacobi $=0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Highlights From the Verification Suite}
+\begin{enumerate}
+  \item \textbf{Exact Rational Markov Absorption Against Comb-Trap Dead Ends:} Naive left-to-right probabilistic path guessing fails exponentially on ``comb-trap'' relation sequences where at every layer $h - 1$ branches lead to immediate dead ends and only one hidden spine survives to $\dashv$. Solving the exact rational transient linear system $(I - Q) u = r_{\mathrm{acc}}$ over $\Q$ (\texttt{Fraction} Gaussian elimination in \texttt{src/two\_way\_automata.py}) confirms that the $(h+5)$-state Coin-Clock $2\mathsf{PFA}$ accepts every dead-end NO word with exact probability~$0$ and every comb-trap YES word with probability $\ge 0.994175 > 4/5$.
+  \item \textbf{Asymmetric Eulerian Directed Laplacians:} Constructing directed $7$-vertex Eulerian multigraphs from asymmetric $2{:}1$ opposing Hamiltonian cycles overlaid with random directed $3$-cycles ($A \neq A^\top$, $D_{\mathrm{in}} = D_{\mathrm{out}}$), \texttt{src/logspace\_laplacian\_roabp.py} verifies exact stationary cancellation $\pi^\top D^{-1} b = 0$ and $1.28 \times 10^{-14}$ relative $L^2$ convergence to $L_G^+ b$.
+  \item \textbf{Defeating Low-Dimension Polynomial Identities via $5$-Bit Primes:} By the Amitsur--Levitzki theorem~\cite{AL50}, the degree-$4$ standard polynomial $S_4(x_1,x_2,x_3,x_4) = \sum_{\pi \in S_4} \operatorname{sgn}(\pi)\, x_{\pi(1)}\cdots x_{\pi(4)}$ vanishes identically on \emph{all} $2 \times 2$ matrices over every commutative ring. Using only $d = 12$-dimensional column vectors modulo $6$-bit primes $p \in \{13, 17, \dots, 47\}$, $\mathbf{T}_{4,s} \bmod p$ detects $S_4 \not\equiv 0$ on $10/10$ primes while evaluating the $3$-variable noncommutative Jacobi identity $[x_1,[x_2,x_3]] + [x_2,[x_3,x_1]] + [x_3,[x_1,x_2]] \equiv 0$ to the exact zero vector (Tables~\ref{tab:verif-automata}--\ref{tab:verif-alg}).
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{OAILog}
+OpenAI Math Project,
+\emph{Exact Derandomization of Logarithmic Space: $\mathsf{L} = \mathsf{RL} = \mathsf{BPL}$ (Family~103, Lean~4 formalization \textup{\texttt{OAI.\allowbreak ExactDerandomization.\allowbreak exact\_\allowbreak logarithmic\_\allowbreak space\_\allowbreak derandomization}})},
+September 23, 2026. Repository: \url{https://github.com/openai/math}.
+
+\bibitem{OAINC}
+OpenAI Math Project,
+\emph{Uniform Black-Box Noncommutative Identity Testing Across Characteristics: One Rational Matrix Hitting Point for Noncommutative Formulas and Uniform Matrix Hitting Points in Every Positive Characteristic (Family~116, Lean~4 formalization \textup{\texttt{OAI.\allowbreak NCHitting.\allowbreak universal\_\allowbreak hitting}})},
+September--October 2026. Repository: \url{https://github.com/openai/math}.
+
+\bibitem{OAI2Way}
+OpenAI Math Project,
+\emph{Exponential State Costs for Two-Way Automata: Two-Way Nondeterministic Complementation and One-Way Liveness Determinization (Family~129, Lean~4 formalizations \textup{\texttt{OAI.\allowbreak TwoWayComplementation}} and \textup{\texttt{OAI.\allowbreak OneWayLiveness.\allowbreak main\_\allowbreak theorem}})},
+September 25, 2026. Repository: \url{https://github.com/openai/math}.
+
+\bibitem{ProveIt}
+V.~Reshetnikov,
+\emph{ProveIt: Catalog of AI-Assisted Mathematical and Algorithmic Complexity Theorems},
+2026. Web catalog: \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+
+\bibitem{AKLLR79}
+R.~Aleliunas, R.~M.~Karp, R.~J.~Lipton, L.~Lov\'asz, and C.~Rackoff,
+``Random walks, universal traversal sequences, and the complexity of maze problems,''
+in \emph{Proc.\ 20th IEEE FOCS}, pp.~218--223, 1979.
+
+\bibitem{AKMPSV20}
+A.~Ahmadinejad, J.~Kelner, J.~Murtagh, J.~Peebles, A.~Sidford, and S.~Vadhan,
+``High-precision estimation of random walks in small space,''
+in \emph{Proc.\ 61st IEEE FOCS}, pp.~1295--1306, 2020.
+
+\bibitem{AL50}
+A.~S.~Amitsur and J.~Levitzki,
+``Minimal identities for algebras,''
+\emph{Proceedings of the American Mathematical Society}, vol.~1, no.~4, pp.~449--463, 1950.
+
+\bibitem{BW05}
+A.~Bogdanov and H.~Wee,
+``More on noncommutative polynomial identity testing,''
+in \emph{Proc.\ 20th IEEE Conference on Computational Complexity (CCC)}, pp.~92--99, 2005.
+
+\bibitem{CKPPSV17}
+M.~B.~Cohen, J.~Kelner, J.~Peebles, R.~Peng, A.~Sidford, and A.~Vladu,
+``Almost-linear-time algorithms for Markov chains and new spectral primitives for directed graphs,''
+in \emph{Proc.\ 49th ACM STOC}, pp.~410--419, 2017.
+
+\bibitem{DS90}
+C.~Dwork and L.~Stockmeyer,
+``A time complexity gap for two-way probabilistic finite-state automata,''
+\emph{SIAM Journal on Computing}, vol.~19, no.~6, pp.~1011--1023, 1990.
+
+\bibitem{Fill91}
+J.~A.~Fill,
+``Eigenvalue bounds on convergence to stationarity for nonreversible Markov chains, with an application to the exclusion process,''
+\emph{Annals of Applied Probability}, vol.~1, no.~1, pp.~62--87, 1991.
+
+\bibitem{Fre81}
+R.~Freivalds,
+``Probabilistic two-way machines,''
+in \emph{Proc.\ MFCS 1981}, Lecture Notes in Computer Science, vol.~118, pp.~33--45, Springer, 1981.
+
+\bibitem{FS13}
+M.~A.~Forbes and A.~Shpilka,
+``Quasipolynomial-time identity testing of non-commutative and read-once oblivious algebraic branching programs,''
+in \emph{Proc.\ 54th IEEE FOCS}, pp.~243--252, 2013.
+
+\bibitem{GMP07}
+V.~Geffert, C.~Mereghetti, and G.~Pighizzini,
+``Complementing two-way finite automata,''
+\emph{Information and Computation}, vol.~205, no.~8, pp.~1173--1187, 2007.
+
+\bibitem{GPT26}
+B.~Guillon, L.~Prigioniero, and J.~Taheri,
+``Polynomial complementation of nondeterministic two-way finite automata by $1$-limited automata,''
+in \emph{Proc.\ 43rd STACS}, LIPIcs, vol.~364, Art.~48, 2026. Preprint: \url{https://arxiv.org/abs/2507.11209}.
+
+\bibitem{Har72}
+J.~Hartmanis,
+``On non-determinancy in simple computing devices,''
+\emph{Acta Informatica}, vol.~1, no.~4, pp.~336--344, 1972.
+
+\bibitem{Hoza21}
+W.~M.~Hoza,
+``Better pseudodistributions and derandomization for space-bounded computation,''
+in \emph{Proc.\ APPROX/RANDOM 2021}, LIPIcs, vol.~207, Art.~28, 2021.
+
+\bibitem{Kap14}
+C.~A.~Kapoutsis,
+``Minicomplexity,''
+\emph{Journal of Automata, Languages and Combinatorics}, vol.~17, no.~2--4, pp.~205--224, 2012.
+
+\bibitem{KS92}
+B.~Kalyanasundaram and G.~Schnitger,
+``The probabilistic communication complexity of set intersection,''
+\emph{SIAM Journal on Discrete Mathematics}, vol.~5, no.~4, pp.~545--557, 1992.
+
+\bibitem{MRSV17}
+J.~Murtagh, O.~Reingold, A.~Sidford, and S.~Vadhan,
+``Derandomization beyond connectivity: Undirected Laplacian systems in nearly logarithmic space,''
+in \emph{Proc.\ 58th IEEE FOCS}, pp.~801--812, 2017. Preprint: \url{https://arxiv.org/abs/1708.04634}.
+
+\bibitem{Nis91}
+N.~Nisan,
+``Lower bounds for non-commutative computation,''
+in \emph{Proc.\ 23rd ACM STOC}, pp.~410--418, 1991.
+
+\bibitem{Nis92}
+N.~Nisan,
+``Pseudorandom generators for space-bounded computation,''
+\emph{Combinatorica}, vol.~12, no.~4, pp.~449--461, 1992.
+
+\bibitem{Raz92}
+A.~A.~Razborov,
+``On the distributional complexity of disjointness,''
+\emph{Theoretical Computer Science}, vol.~106, no.~2, pp.~385--390, 1992.
+
+\bibitem{Rei08}
+O.~Reingold,
+``Undirected connectivity in log-space,''
+\emph{Journal of the ACM}, vol.~55, no.~4, Art.~17, 2008.
+
+\bibitem{RS59}
+M.~O.~Rabin and D.~Scott,
+``Finite automata and their decision problems,''
+\emph{IBM Journal of Research and Development}, vol.~3, no.~2, pp.~114--125, 1959.
+
+\bibitem{RS62}
+J.~B.~Rosser and L.~Schoenfeld,
+``Approximate formulas for some functions of prime numbers,''
+\emph{Illinois Journal of Mathematics}, vol.~6, no.~1, pp.~64--94, 1962.
+
+\bibitem{RS05}
+R.~Raz and A.~Shpilka,
+``Deterministic polynomial identity testing in non-commutative models,''
+\emph{Computational Complexity}, vol.~14, no.~1, pp.~1--19, 2005.
+
+\bibitem{She59}
+J.~C.~Shepherdson,
+``The reduction of two-way automata to one-way automata,''
+\emph{IBM Journal of Research and Development}, vol.~3, no.~2, pp.~198--200, 1959.
+
+\bibitem{Sip80}
+M.~Sipser,
+``Lower bounds on the size of sweeping automata,''
+\emph{Journal of Computer and System Sciences}, vol.~21, no.~2, pp.~195--202, 1980.
+
+\bibitem{SS78}
+W.~J.~Sakoda and M.~Sipser,
+``Nondeterminism and the size of two-way finite automata,''
+in \emph{Proc.\ 10th ACM STOC}, pp.~275--286, 1978.
+
+\bibitem{SZ99}
+M.~Saks and S.~Zhou,
+``$BP_H SPACE(S) \subseteq DSPACE(S^{3/2})$,''
+\emph{Journal of Computer and System Sciences}, vol.~58, no.~2, pp.~376--403, 1999.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1307 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.05in,right=1.05in,top=1in,bottom=1in,headheight=15pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx}
+\usepackage{microtype,fancyhdr,xcolor,titlesec,enumitem,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{172C45}
+\definecolor{sea}{HTML}{006B67}
+\definecolor{blue}{HTML}{285687}
+\definecolor{mist}{HTML}{EDF5F4}
+\definecolor{rust}{HTML}{9E481D}
+\definecolor{slate}{HTML}{486079}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=blue,pdfauthor={OpenAI ChatGPT},pdftitle={Hitting Set at the SAT rate and the low end of the Max-SAT distribution}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Hitting Set at the SAT rate}
+\fancyhead[R]{\sffamily\small\color{slate}Sparse Boolean outputs}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize RESEARCH MANUSCRIPT \quad / \quad DECEMBER 2026}
+\fancyfoot[R]{\color{sea}\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{Computational input}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\U}{\mathcal U}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ra}[1]{\frac{#1\log\log #1}{\sqrt{\log #1}}}
+\newcommand{\lab}[1]{\textcolor{sea}{\sffamily\bfseries #1}}
+\newcommand{\boxtext}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\setlist{leftmargin=1.7em,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.095}\selectfont
+\raggedbottom
+\clubpenalty=8500 \widowpenalty=8500
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\small\color{sea}\bfseries EXACT ALGORITHMS \hfill RESEARCH MANUSCRIPT}\par
+\vspace{14pt}
+\noindent{\fontsize{24}{28}\selectfont\bfseries\color{ink}Hitting Set at the SAT rate and the\\[2pt]low end of the Max-SAT distribution\par}
+\vspace{9pt}
+\noindent{\large\sffamily\color{slate}Deterministic counting for sparse Boolean outputs}\par
+\vspace{11pt}
+\noindent{\small OpenAI ChatGPT\hfill December 13, 2026}\par
+\noindent{\color{sea}\rule{\linewidth}{1pt}}\medskip
+
+\noindent\lab{Abstract.}
+For each fixed $d$, we give a deterministic algorithm that finds a hitting set
+of size at most $k$ in a family of sets of size at most $d$, or reports that
+none exists, in
+\[
+                 2^{O_d(k\log\log k/\sqrt{\log k})}\,|I|^{O_d(1)}
+\]
+bit operations. This removes one factor of $\log\log k$ in the exponent
+of the bound of Kundu, Panolan, Saurabh, Xue and Zehavi and attains the rate
+they ask about. The same bound with $k$ replaced by $k+q$ permits up to
+$q$ missed sets. A second application counts, for each $0\le j\le q$, the
+assignments violating exactly $j$ clauses of an arbitrary width-$d$ CNF on
+$n$ variables. Its parameter is $n+q$, irrespective of clause density.
+Both results use a quantitative Boolean tensor contraction theorem.
+We give an alternative derivation of the time bounds from integer clique evaluation.
+
+\medskip
+A minimal hitting set has a private edge for each of its members. We use
+these edges to represent the set by $O_d(k)$ bits passed through a list
+of low-degree polynomials over $\F_2$. An arbitrary bit string can produce
+far too many ones. We build short parity tests that reject every such
+output, using counts on shorter intervals to choose the tests deterministically.
+A split at the $k$th one makes the construction exact even when a test
+behaves arbitrarily between its two thresholds.
+
+\bigskip
+\boxtext{\lab{Two different kinds of counting.}\quad For Max-SAT the output
+counts assignments exactly. For Hitting Set we count descriptions to decide
+existence. Several descriptions can give the same set. The optimization
+algorithm also supports nonnegative integer element costs, with an additive
+cost bit length in the exponent.}
+
+\medskip
+\noindent{\small\color{slate}Status.\quad AI-generated research manuscript.
+The new arguments are paper proofs with reproducible finite checks. They
+have not been refereed or formalized. Section~\ref{sec:inputs} specifies
+the external results used.}
+\clearpage
+
+\section{Results and comparisons}\label{sec:main}
+All inputs are explicit. Write $|I|$ for bit length, $d$ for a fixed positive
+integer, and
+\[
+     R(t)=\ra{t},\qquad
+     T_d(t)=2^{O_d(R(t))}|I|^{O_d(1)} .
+\]
+Logarithms are binary unless specified. In asymptotic expressions we
+replace arguments below $16$ by $16$. Budgets may be capped by the sizes
+of the corresponding lists. The following statements use
+Input~\ref{in:scalar}. Appendix~\ref{app:clique} gives the same time
+bounds using Input~\ref{in:clique}, without the space guarantee.
+
+\begin{theorem}[Hitting Set]\label{th:hit}
+Given a finite universe and a list of sets of size at most $d$, find a
+set $S$ of at most $k$ elements meeting every listed set, or certify
+infeasibility, in deterministic time $T_d(k)$ and polynomial space.
+If up to $q$ list entries may be missed, the time becomes $T_d(k+q)$.
+For nonnegative integer element costs below $2^b$, a cheapest feasible
+set can be returned in $2^{O_d(R(k+q)+b)}|I|^{O_d(1)}$ time and polynomial
+space.
+\end{theorem}
+The size limit and cost objective can be imposed simultaneously. The
+cost result covers $b=o(k)$ in subexponential time for ordinary Hitting
+Set. Taking all costs one gives minimum cardinality subject to the budget.
+
+\begin{theorem}[Counts near full satisfaction]\label{th:max}
+Given a CNF with $n$ Boolean variables and clauses of width at most $d$,
+compute
+\[
+        N_j=\#\{x\in\bit^n:\text{ exactly }j\text{ clauses fail at }x\}
+            \qquad(0\le j\le q)
+\]
+in deterministic time $T_d(n+q)$ and polynomial space. Repeated clauses
+count with their multiplicities. The result holds for arbitrary Boolean
+constraints on at most $d$ inputs.
+\end{theorem}
+In particular the bound is $T_d(n)$ for $q=O(n)$, with constants depending
+on the linear cap. This gives the optimum and its multiplicity whenever
+the optimum misses at most $q$ constraints, and detects when it misses
+more. The algorithm is still subexponential in $n$ for
+$q=o(n\sqrt{\log n}/\log\log n)$. For a fixed assignment of some variables
+one can repeat the count with the corresponding restrictions. Following
+a positive count recovers a witness.
+
+\subsection{The quantitative question}
+Kundu et al.~\cite[Theorem 6.13 and concluding open questions]{KPSXZ}
+obtain a deterministic exponent $O_d(k(\log\log k)^2/\sqrt{\log k})$
+for $d$-Hitting Set. They ask whether the second factor of $\log\log k$
+can be removed for $d\ge3$. Their two-choice construction places selected
+elements in $O(k)$ buckets. An address within a bucket costs
+$O_d(\log\log k)$ bits. The variable-based SAT bound incurs a further
+factor of order $\log\log k$. Theorem~\ref{th:hit} attains the requested
+running time using an internal contraction result of the SAT work. This is
+a stronger computational input than black-box access to a SAT decision solver.
+
+\clearpage
+\subsection{What makes the savings possible}
+Suppose there are $k(\log k)^c$ possible elements. An arbitrary $k$-subset
+can require order $k\log\log k$ bits. A minimal hitting set has additional
+structure. For each $v\in S$ there is an edge meeting $S$ only in $v$.
+One needs to prescribe at most $dk$ membership answers to make all
+these edges identify their owners. The construction in
+Section~\ref{sec:codes} compresses those prescribed answers and some
+auxiliary parity choices, without enumerating the private edges.
+
+The resulting description has $O_d(k)$ input bits but may have
+$k(\log k)^{O_d(1)}$ output bits. We must count descriptions with few
+ones. A direct sum over all subsets of output positions would lose the
+savings. Instead the algorithm first obtains a promise on the output
+weight. This permits a short exact expansion by binomial moments.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,>=Latex,
+bx/.style={draw=sea!75,rounded corners=2pt,fill=mist,text width=5.7cm,
+ align=center,minimum height=1.09cm,inner sep=4pt},
+cc/.style={draw=blue!75,rounded corners=2pt,fill=blue!4,text width=11.9cm,
+ align=center,minimum height=.94cm,inner sep=4pt}]
+\node[bx] (a) at (-3.17,0) {Minimal hitting set\\Private edges give a short description};
+\node[bx] (b) at (3.17,0) {Assignment to a formula\\Private markers preserve violations};
+\node[cc] (c) at (0,-1.65) {Lists of sparse polynomials over $\F_2$ on $O(K)$ bits};
+\node[cc] (d) at (0,-3.10) {Learn interval tests by counting on proper subintervals};
+\node[cc] (e) at (0,-4.55) {Recover low weights by binomial inversion and Boolean contraction};
+\draw[->,thick,sea] (a.south)--(a.south |- c.north);
+\draw[->,thick,sea] (b.south)--(b.south |- c.north);
+\draw[->,thick,blue] (c)--(d);
+\draw[->,thick,blue] (d)--(e);
+\end{tikzpicture}
+\end{center}
+\noindent{\small\color{slate}Figure 1.\quad Both applications use the same counting procedure.
+The construction of the interval tests also calls the contraction routine.
+At most two proper-subinterval certificates are needed per
+query, even though the algorithm retains a table of certificates.}
+
+\subsection{Related results and scope}
+The SAT manuscripts~\cite{OAI,Claude} count satisfying assignments in
+subexponential time. OpenAI's arbitrary-density reduction uses sparse
+parity rows chosen by counting and an incidence expansion. We use these
+ideas to separate two Hamming weight ranges. The interval construction
+below supplies the class sizes that the choice of rows requires.
+Probabilistic polynomial representations of thresholds have a different
+history, including the work of Alman and Williams~\cite{AW}. Here the tests
+must work simultaneously on all outputs and must be found in the claimed
+deterministic time.
+
+Bhattacharjee~\cite{DB} gives weighted counting algorithms including
+sparse Max-SAT. Our density-independent bound concerns the low-violation
+part of the distribution. It leaves unrestricted dense Max-SAT open.
+The comparison is with the sources located by December 13, 2026.
+\clearpage
+\section{Counting low weights of Boolean polynomial lists}\label{sec:inputs}
+The following is the common algorithmic statement. Its parameter $K$
+bounds the input dimension up to a constant. All constants in this section
+can depend on fixed bounds for arity, list count and powers of logarithms.
+
+\begin{theorem}[Sparse outputs]\label{th:sparse}
+Let $x\in\bit^a$, $a\le cK$. We are given a constant number of lists
+$F^1,\ldots,F^h$, each of length at most $K(\log K)^c$. Each entry is a
+polynomial over $\F_2$ of degree at most $c$ specified by at most
+$(\log K)^c$ monomials. Put $w_i(x)=\wt(F^i(x))$. In time
+$2^{O_c(R(K))}$ up to input polynomial factors, and polynomial space,
+one can count the inputs at each joint level
+\[
+                 w_i(x)=t_i,\qquad 0\le t_i\le K\quad (1\le i\le h).
+\]
+Here $h\le c$ and all bounds may be enlarged by fixed constants.
+The same algorithm can return a witness at a positive level.
+\end{theorem}
+
+\noindent The proof occupies Sections~\ref{sec:inputs}--\ref{sec:interval}.
+We first show how to evaluate moments of order $O(K)$ even when the
+true weights are much higher. Then we learn when these moments suffice.
+
+\subsection{The external theorem}
+For a bipartite multigraph give every edge one Boolean variable and
+every vertex a table on its ordered incident bits. The value is
+\[
+                 Z=\sum_{u\in\bit^{E}}\prod_{v} T_v(u|_{\delta(v)}).
+\]
+Isolated vertices, parallel edges and succinct entry algorithms are
+allowed.
+
+\begin{inputthm}[Scalar Boolean contraction]\label{in:scalar}
+For $s\ge2$ allow $O(s)$ edges, $s^{O(1)}$ vertices and degree at most
+$\ceil{s^{9/10}}$. Entries are in $\Z/2^P\Z$ with $1\le P=O(s)$.
+Given description length $\mathcal L$, suppose entries are uniformly
+computable in $(s+\mathcal L)^{O(1)}2^{O(s^{9/10})}$ time and
+$(s+\mathcal L)^{O(1)}$ space. Then $Z$ is computable in deterministic
+time $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and space
+$(s+\mathcal L)^{O(1)}$.
+\end{inputthm}
+
+This is the scalar case $\ell=1$ of OpenAI's Boolean tensor contraction
+theorem~\cite[Appendix D]{OAI}. We checked the statement in the manuscript
+source at the revision identified in the bibliography. Its scope is
+important. The associated Lean note~\cite{scope} describes a SAT result
+with a different quantitative bound. We use the manuscript result as a
+mathematical input. The ProveIt index~\cite{index} is a guide to the
+source projects.
+
+\clearpage
+\subsection{A binomial moment evaluator}\label{sec:moments}
+For each list, expansion in the basis $\binom{w}{j}$ is useful because
+one can choose $j$ output positions without specifying their values at
+the other positions.
+
+\begin{lemma}[Joint moments]\label{lem:mom}
+For a constant number of lists as in Theorem~\ref{th:sparse} and
+nonnegative $j_i$ with $J=\sum_i j_i=O(K)$, we can compute
+\begin{equation}\label{eq:mom}
+                  \sum_{x\in\bit^a}\prod_{i=1}^h \binom{w_i(x)}{j_i}
+                      \pmod {2^P}
+\end{equation}
+in the stated time and space for any $1\le P=O(K)$. The lists may
+share positions, treated as separate occurrences.
+\end{lemma}
+
+\begin{proof}
+View each monomial as a Boolean conjunction, with the empty one equal
+to one. If a coordinate is the parity of the values $z_1,\ldots,z_m$,
+its integer value is
+\begin{equation}\label{eq:lift}
+ \frac{1-\prod_{\ell=1}^m(1-2z_\ell)}2
+       =\sum_{\varnothing\ne A\subseteq[m]}(-2)^{|A|-1}
+                   \prod_{\ell\in A} z_\ell .
+\end{equation}
+The identity is over the integers. All subsequent arithmetic uses the
+right side, so division by two in a residue ring never arises.
+
+Choose $j_i$ coordinates of each list. At each chosen coordinate choose
+a nonempty subset of its monomial occurrences. Write $u$ for the number
+of monomials chosen in total. The coefficient is $(-2)^{u-J}$.
+It suffices to retain
+\[
+                J\le u\le J+P-1.
+\]
+For each chosen monomial, every variable in it is required to equal one.
+If $b$ distinct variables are required then the sum over assignments
+is $2^{a-b}$. The difficulty is evaluating the sum over these choices
+without listing them.
+
+\medskip\noindent\lab{Bound the local work.}
+The total number of variable incidences in all listed monomials is
+$N\le K(\log K)^{O(1)}$. Replace powers by first powers. Fix by branching
+every variable with more than $\ceil{K^{1/16}}$ incidences. This costs
+$2^{O(K^{15/16}(\log K)^{O(1)})}$ branches, within the target bound.
+Delete monomials made zero and remove fixed factors equal to one.
+The branch domains partition the sum and each remaining incidence has
+a unique monomial occurrence. We continue to count all free variables,
+including any that have disappeared.
+
+\medskip\noindent\lab{Group the incidences.}
+Split the coordinate positions, across all lists, into
+$g=\ceil{K^{1/4}}$ nearly equal blocks. Split the free variables into
+$g$ nearly equal blocks separately. A cell $(r,t)$ consists of all
+incidences from coordinate block $r$ to variable block $t$.
+Write $N_{rt}$ for its size, reusing $N$ for their sum after substitution.
+\clearpage
+\noindent Each coordinate block contains $K^{3/4}(\log K)^{O(1)}$
+monomials at most. A variable block has $O(K^{13/16})$ incidences
+for sufficiently large $K$. For any retained choice the marked incidences
+are precisely those belonging to its chosen monomials. Their number is
+at most $D=c(J+P)$, enlarging $c$ to bound the degree if necessary.
+
+Enumerate a profile consisting of the number $b_{rt}$ of marked
+incidences in each cell, the number of chosen positions from each list in
+each coordinate block, and the number of chosen monomials per coordinate
+block. Restrict totals to the stated bounds. This costs at most
+$2^{O(\sqrt K\log K)}$ profiles. At a fixed profile the cell is described
+by the lexicographic rank of a subset of size $b_{rt}$, using
+$\ceil{\log\binom{N_{rt}}{b_{rt}}}$ bits. Cells with a single option use
+no wires. Invalid binary codes give entry zero. The number of wires is at most
+\begin{equation}\label{eq:wires}
+ g^2+\log\prod_{r,t}\binom{N_{rt}}{b_{rt}}
+ \ \le\ g^2+\log\binom{N+D}{D}
+ \ =\ O(K\log\log K).
+\end{equation}
+For the inequality, each union gives a distinct subset of at most $D$
+positions. Pad it to size $D$ using an initial segment of $D$ extra
+positions. The final estimate uses $\binom{N+D}D\le(e(N+D)/D)^D$
+for $D>0$, or monotonicity in $D$ after increasing it to a constant
+multiple of $K$.
+
+\medskip\noindent\lab{Tables.}
+A variable block decodes its cells and returns two for each free
+variable untouched by a mark, one for each touched variable, multiplied
+together. A coordinate block sums over local monomial subsets, retaining
+exactly those with the indicated counts and the decoded set of incidences.
+A position is chosen precisely when its subset is nonempty. The table
+returns the sum of the local factors $(-2)^{u_r-J_r}$, where $u_r$ and
+$J_r$ are its two local totals. This convention handles constant
+monomials, whose choice is invisible at the variable blocks.
+Binomial coefficients allow decoding by counting completions of
+successive prefixes. All ranks have polynomial bit length.
+
+Every retained term has one profile and one choice of valid ranks.
+Conversely each local expansion consistent with the ranks gives that
+term's assignment sum and coefficient. Thus summing the contractions
+over profiles and branches gives~\eqref{eq:mom}. At
+$s=\ceil{K\log\log K}$ the local incidence bounds imply the degree cap
+for large $K$, since the rank length of a cell is at most its size.
+Local enumeration takes $2^{K^{3/4}(\log K)^{O(1)}}$ time and polynomial
+space. Input~\ref{in:scalar} applies. Process all branches sequentially,
+using exhaustive search at bounded exceptional sizes.
+\end{proof}
+
+\subsection{Reading a profile}
+For example let the first coordinate be $x_1x_3\oplus x_2$ and the
+second $1\oplus x_3$. Use a block per coordinate, and variable blocks
+$\{x_1,x_2\}$ and $\{x_3\}$. In the second moment of this two-position
+list, choose both terms at the first coordinate and the constant at
+the second. The incidence sizes and marked counts are
+\[
+       (N_{rt})=\begin{pmatrix}2&1\\0&1\end{pmatrix},
+       \qquad (b_{rt})=\begin{pmatrix}2&1\\0&0\end{pmatrix}.
+\]
+Every cell is full or empty, so this profile requires no subset bits.
+The first block contributes $-2$, the second contributes one and all
+variables are forced. The term therefore contributes $-2$. In contrast,
+choosing $x_2$ alone at the first coordinate requires a bit to specify
+one of the two incidences in the first cell. The test at the coordinate
+block enforces that the two factors of $x_1x_3$ are always selected
+together.
+
+\clearpage
+\subsection{How to use the moments}\label{sec:inversion}
+For a nonnegative integer $B$ and $0\le r\le B$ define
+\begin{equation}\label{eq:delta}
+   D_{B,r}(w)=\sum_{j=r}^{B}(-1)^{j-r}\binom jr\binom wj .
+\end{equation}
+For $0\le w\le B$ this is $[w=r]$. For $w\ge r$ in that range the
+sum is $\binom wr(1-1)^{w-r}$ with $0^0=1$, and for $w<r$ all terms
+vanish. For $w>B$ we have no such identity. In particular, truncating
+an arbitrary list at moment order $K$ can give a wrong count even at zero.
+
+\begin{corollary}[Short lists and promises]\label{cor:prom}
+One may count intersections of a constant number of conditions of the
+following forms in the time and space of Theorem~\ref{th:sparse}.
+\begin{enumerate}
+\item A weight belongs to a specified set of values on a list of length $O(K)$.
+\item A weight on a longer list equals $r\le B=O(K)$, provided that a
+simultaneously required short-list condition guarantees weight at most $B$.
+\end{enumerate}
+One may impose any fixed assignment of some input bits as well.
+\end{corollary}
+\begin{proof}
+Substitute~\eqref{eq:delta} for equality on a short list with $B$
+its length and sum for an allowed set. Multiply in the long-list
+polynomials with their promised bounds. Where any promise could fail
+the corresponding short factor is exactly zero. Expand by linearity.
+Only polynomially many joint moments of order $O(K)$ occur, since the
+number of lists is fixed. Substitute fixed bits directly. Compute with
+$P=a+1$ and return the least nonnegative residue. The final answer lies
+in $[0,2^a]$ even though the terms can be large and signed.
+\end{proof}
+
+\boxtext{\lab{A small example.}\quad Take output $(x,y,x\oplus y)$.
+Its weights over the four inputs are $0,2,2,2$. Thus the sums of the
+first three binomial basis functions are $4,6,3$. If only the first
+two were used, the predicted zero count would be $4-6=-2$.
+The correct zero count is $4-6+3=1$. In the expansion of the third
+bit, the term $-2xy$ removes two at $(1,1)$. Both the degree cap
+and the sign in~\eqref{eq:lift} matter.}
+
+\medskip
+\noindent The next construction supplies the missing short-list
+conditions. It uses a number of rows linear in the input dimension
+even when the output length is larger by a power of a logarithm.
+The factor $\log\log K$ in~\eqref{eq:wires} pays for the choice of
+incidences among that larger collection.
+\clearpage
+\section{Learning an exact cutoff from shorter intervals}\label{sec:interval}
+Fix one polynomial list $F$ and write $w_A(x)$ for its weight on a
+contiguous interval $A$. A certificate for $A$ is a list of $O(K)$
+parity rows on the entries of $F|_A$, together with a test on the
+number of rows returning one. Write $G_A(x)$ for acceptance. We require
+\begin{equation}\label{eq:promise}
+        w_A\le K\ \Longrightarrow\ G_A=1,\qquad
+        w_A>2K\ \Longrightarrow\ G_A=0.
+\end{equation}
+Each row will use $(\log K)^{O(1)}$ positions. Thus its output is itself
+one of the allowed sparse polynomials. The certificate belongs to the
+particular list and only has to work on words produced by that list.
+
+\subsection{Separating the two weight ranges}
+Write $m=|A|>2K$, $l=\ceil{m/(8K)}$ and $M=8Kl$. We use a
+sample space containing at least as many padding positions as
+original positions.
+
+\boxtext{\lab{One row.}\quad Pad the word with zeros to length $2M$.
+Draw $2l$ positions independently and uniformly from $[2M]$, with
+replacement. Return the parity of their bits.}
+
+\medskip\noindent
+For a word of weight $w$ the probability of a one is
+\[
+              p(w)=\frac{1-(1-w/M)^{2l}}{2}.
+\]
+Indeed each draw has expected sign $1-w/M$ when zero contributes
+$+1$ and one contributes $-1$. Independence multiplies the signs.
+For $w\le K$ a union bound gives
+\[
+                  p(w)\le 2l\,w/(2M)\le1/8.
+\]
+Since $0\le 1-w/M\le1$, for $w>2K$ we have
+\[
+          p(w)\ge\frac{1-\exp(-w/(4K))}{2} >
+                    \frac{1-e^{-1/2}}{2}>\frac{19}{100}.
+\]
+Padding is important even for an all-one word. Without zeros an
+even number of draws would always produce zero on that word.
+
+The row family has at most $(2M)^{2l}=2^{(\log K)^{O(1)}}$ members
+including repetitions. We enumerate it. Since $2l$ is polylogarithmic,
+substituting the polynomials for the selected positions preserves
+both the constant degree and polylogarithmic size per row. The
+distribution proves the existence of a good next row.
+
+\subsection{A potential with rational arithmetic}
+Call the inputs with $w_A\le K$ low and those with $w_A>2K$ high. Let
+$u_t(x)$ count the ones on the first $t$ chosen rows. Set
+$\alpha=5/4$, $\beta=30/29$ and
+$L_t(x)=\alpha^{u_t(x)}\beta^{-t}$. Consider
+\[
+                 \Phi_t=\sum_{x\text{ low}} L_t(x)
+                          +\sum_{x\text{ high}} L_t(x)^{-1}.
+\]
+\clearpage
+For a low input the expected multiplier under a new row is at most
+$(1+1/32)\cdot29/30=319/320$. For a high input it is at most
+$(1-19/500)\cdot30/29<319/320$. Choosing a row minimizing the new
+potential therefore ensures
+\[
+      \Phi_t\le 2^a(319/320)^t<1\qquad\text{at } t=320(a+1).
+\]
+One may stop sooner when $\Phi_t<1$. Accept if $\alpha^{u_t}\le\beta^t$.
+Every low input is accepted and every high input rejected, since a single
+error would contribute at least one. All comparisons are rational
+with $O(K)$ bits after using common denominators. For this step one
+needs, for each candidate, the counts of low and high inputs at each
+possible new row weight. Those classes refer to the very word whose
+weight we are trying to measure.
+
+\subsection{Computing the classes without a circular call}
+\begin{lemma}[Interval construction]\label{lem:interval}
+Certificates satisfying~\eqref{eq:promise} for every interval can be
+computed deterministically within the bounds of Theorem~\ref{th:sparse}.
+\end{lemma}
+\begin{proof}
+Use increasing interval length. For lengths at most $2K$ the
+always-accepting test suffices. Include empty intervals. Given a
+certificate of a proper subinterval $B$, for each $r\le K$ we have
+the pointwise equality
+\begin{equation}\label{eq:child}
+             [w_B=r]=G_B\,D_{2K,r}(w_B).
+\end{equation}
+For $w_B\le2K$ this follows by inversion and acceptance at low weights.
+At higher weights it follows from rejection, regardless of the
+polynomial's value. This applies equally to the constant certificate.
+
+For the next interval $A$, fix a candidate row. Let $H$ denote a prescribed
+value of the weight on the previously chosen rows together with this
+candidate. This is a short-list condition. Split $A$ at its midpoint
+into proper subintervals $B,C$. Compute the low count at $H$ by summing
+\[
+                 \#\{x:H,\ w_B=i,\ w_C=j\}, \qquad i+j\le K.
+\]
+Each summand uses two certified equalities~\eqref{eq:child} and $H$.
+The total at $H$ with no restriction on $w_A$ is also computable.
+To obtain the high count we still need the middle range
+$K<w_A\le2K$. A fixed split could put more than $K$ ones in a child.
+
+For each position $p$ of $A$, write $A_{<p}$ and $A_{>p}$ for the two
+open sides. For $1\le j\le K$ count
+\begin{equation}\label{eq:pivot}
+       \#\{x:H,\ w_{A_{<p}}=K-1,\ F_p(x)=1,\ w_{A_{>p}}=j\}.
+\end{equation}
+Both sides are proper intervals, and $F_p=1$ is a list of length one.
+Each middle-range input occurs exactly once, at the position of its
+$K$th one, with $j=w_A-K$. No other input occurs. Subtract the low and
+middle counts from the total at $H$.
+\clearpage
+\begin{center}
+\begin{tikzpicture}[x=.65cm,y=.68cm,font=\sffamily\small]
+\foreach \i/\v in {0/0,1/1,2/0,3/1,4/0,5/0,6/1,7/1,8/0,9/1,10/0,11/0,12/1}{
+\ifnum\i=6 \fill[rust!15] (\i,0) rectangle +(1,1);
+\else\ifnum\i<6 \fill[sea!9] (\i,0) rectangle +(1,1);
+\else\fill[blue!9] (\i,0) rectangle +(1,1);\fi\fi
+\draw[white,thick] (\i,0) rectangle +(1,1);
+\node at (\i+.5,.5){\v};}
+\draw[sea,thick] (0,-.12)--(6,-.12) node[midway,below] {$K-1=2$ ones};
+\draw[blue,thick] (7,-.12)--(13,-.12) node[midway,below] {$j=3$ ones};
+\draw[->,rust,thick] (6.5,1.8) node[above] {third one} --(6.5,1.03);
+\end{tikzpicture}
+\end{center}
+\noindent{\small\color{slate}Figure 2.\quad A word at the upper edge of the middle
+range for $K=3$. The pivot belongs to neither side. Its location is
+determined by the input, so the sum over locations has no multiplicity.}
+\medskip
+
+Every count here is an instance of Corollary~\ref{cor:prom}. In
+particular, the lists used for $G_B$ are the stored rows of $B$,
+each written directly as a parity of original positions. They never
+expand into a history of certificates. We thus use a bounded number of
+lists per query independent of the interval length. Choosing a minimum
+by these counts completes the induction.
+
+There are polynomially many intervals, row steps, weight levels,
+pivots and moment indices. The row enumeration contributes
+$2^{(\log K)^{O(1)}}$, absorbed by the desired rate. Only the current
+candidate, a current best candidate, the previously chosen rows and
+polynomially many stored certificates need be kept, in addition to
+the space of the moment calls.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:sparse}]
+Build a full-interval certificate for each list. Apply
+\eqref{eq:child} to the full lists, multiply the resulting indicators,
+and invoke Corollary~\ref{cor:prom}. The number of requested tuples is
+polynomial in $K$. Witness recovery fixes input bits one after the other.
+The certificates already hold for every input, so the same ones work
+under every restriction.
+\end{proof}
+
+\subsection{Why a single round of random sampling would be insufficient}
+A fixed choice of random rows has a small chance of error at each input
+and can even work at every input with high probability. An algorithm
+that certifies the choice needs to distinguish genuine low inputs from
+those accepted in error. The interval table supplies this information
+using only short tests and bounded moments. A classifier for the
+children used by itself would be insufficient, since it can reject or
+accept arbitrarily in the middle range. Equation~\eqref{eq:pivot}
+uses only exact low levels of each child. This distinction is the
+reason for storing all intervals in place of a single binary partition.
+
+\subsection{A direct formula for scoring a row}
+Let $C_v$ be the short-list count at candidate weight $v$, $A_v$ the
+sum over the midpoint splits and $B_v$ the sum over the pivot splits.
+The integer numerator to minimize at the next step $t$ can be written
+\[
+ \sum_{v=0}^t \left(
+    A_v\,5^{v+t}4^{t-v}29^{2t}
+    +(C_v-A_v-B_v)\,4^{v+t}5^{t-v}30^{2t}
+ \right).
+\]
+The common denominator is $(5\cdot4\cdot30\cdot29)^t$.
+This makes the computation independent of rounding near the acceptance
+threshold. In particular the subtractions are made on exact counts
+after recovery from the residue ring. The middle count can be as large
+as the entire population at $v$ and contributes nothing to the score.
+
+\clearpage
+\section{Reducing the number of occurrences}\label{sec:flower}
+We give the needed disjoint form of Hitting Set sparsification. It is
+based on the flower branching used in~\cite[Section 6 and the discussion
+of counting]{KPSXZ}. The powers of logarithms below are deliberately
+loose. This lets us give a proof and keep track of special elements that
+will represent violations.
+
+\begin{lemma}[Disjoint branches]\label{lem:flower}
+For a family of nonempty sets of size at most $r$, and a budget $K$,
+one can enumerate $2^{O_r(R(K))}$ leaves in time
+$2^{O_r(R(K))}|I|^{O_r(1)}$ and polynomial space. A leaf consists of a
+family and a forbidden set of elements. The original hitting sets of
+size at most $K$ are the disjoint union of those hitting the leaf family
+and avoiding its forbidden set. At each leaf the remaining family has
+at most $K(\log K)^{O_r(1)}$ sets and each element occurs at most
+$(\log K)^{O_r(1)}$ times.
+\end{lemma}
+
+\begin{proof}
+Maintain a family of distinct inclusion-minimal constraints by dropping
+supersets. Retain the forbidden set separately, initially empty. A
+flower at size $i$ consists of $p_i$ distinct $i$-sets sharing a nonempty
+core $C$ with pairwise disjoint remainders $A_s\setminus C$. All these
+petals are nonempty. Choose the smallest size with a detected flower,
+using the following sufficient detection rule. For each nonempty proper
+core of an $i$-set, greedily collect disjoint petals among all $i$-sets
+containing that core. Stop upon reaching $p_i$. All choices can use
+fixed input order.
+
+If the rule finds no flower at size $i$, the occurrence of any element
+in $i$-sets is at most $D_i=(i p_i)^{i-1}$ for $i\ge2$, and $D_1=1$.
+Indeed, an $i$-element core occurs at most once. For a smaller nonempty
+core, every containing set meets the union of a maximal collection of
+petals outside the core. That union has at most $ip_i$ elements. Extend
+the core by one such element and sum the inductive bounds.
+
+For the detected flower create the following children, leaving all
+constraints outside the flower in place before removing redundancies.
+\begin{enumerate}
+\item Replace its sets by $C$.
+\item Forbid the elements of $C$ and replace the sets by their petals.
+\end{enumerate}
+These alternatives partition the hitting sets according to whether
+they meet $C$. Forbidden elements are never automatically erased
+from other sets. Thus the only new constraints are the specified
+replacements. Every child decreases the sum of set sizes. Repeated
+forbiddances cause no problem.
+
+\clearpage
+\noindent\lab{Bounding insertions.}
+Mark every newly inserted set, leaving the initial ones unmarked.
+At insertion the new sets are distinct, and no outside constraint is
+contained in one of them, by the antichain property of the parent.
+No two petals subsume each other. At each size $j$ the degree of the
+marked subfamily is at most $D_j+1$. Indeed, every insertion at size
+$j$ comes from a larger size, so before that step the detection rule
+failed at $j$. Each batch increases the degree by at most one.
+
+Prune as soon as there are more than $K(D_j+1)$ current marked sets at
+any size $j$, since $K$ elements could not hit them all. At a completed
+leaf apply the same test to all sets, now using $D_j$. The marked count
+at any size on a path, including a last pruned node, is at most
+$K(D_j+1)+p_{\max}$, where $p_{\max}$ is the largest threshold.
+For a sharper path estimate use the prefix ending \emph{before} the
+last step to a pruned node, so that the term $p_{\max}$ can be omitted.
+
+Write $H_j$ for the total number of insertions of size $j$ on that
+prefix, or on a complete unpruned path. Whenever a marked set disappears
+it contains a newly inserted strictly smaller set, including when the
+marked set is itself a flower member. A particular new set accounts for
+at most $D_j+1$ previously marked $j$-sets by inspecting just one of its
+elements. Hence
+\begin{equation}\label{eq:tickets}
+ H_j\le(D_j+1)\left(K+\sum_{u<j}H_u\right).
+\end{equation}
+
+\noindent\lab{Choosing thresholds.}
+Set $L=\ceil{\log K}$ and $B_1=2$. For $2\le i\le r$ take
+\[
+     p_i=\ceil{L(1+B_{i-1})},\quad
+     B_i=B_{i-1}+(D_i+1)(1+B_{i-1}).
+\]
+All these are $(\log K)^{O_r(1)}$. By~\eqref{eq:tickets},
+$\sum_{j\le i}H_j\le KB_i$. Each second child at size $i$ requires
+$p_i$ insertions of smaller size. There are at most $K/L$ such steps
+per size. Thus paths have length at most $KB_r+1$ and at most
+$rK/L+1$ second children. Counting binary strings of those lengths
+and weights by the binomial bound gives $2^{O_r(K\log L/L+\log K)}$
+nodes, within the claim. A depth-first traversal suffices.
+\end{proof}
+
+\noindent For $r=1$ there is no branching. Empty original sets in a hard
+instance certify infeasibility. If a leaf contains forbidden elements,
+we can now remove them, discarding the leaf if a set becomes empty.
+The degree bounds only improve. The next two sections use different
+interpretations of these branches.
+
+\subsection{Why the number of available elements drops out}
+For triples, the thresholds above can be taken as $p_2=3L$,
+$D_2=6L$, $B_2=18L+5$ and $p_3=L(18L+6)$. Then $D_3=O(L^4)$.
+A surviving leaf has $O(KL^4)$ constraints even if the original
+universe was much larger. Bounding the number of \emph{current}
+marked sets alone would not bound the number of branches. The
+strict decrease in size when a marked constraint is replaced is
+what permits the lifetime estimate~\eqref{eq:tickets}. The extra
+pruned step is counted as a single step, even when it creates many
+marks.
+
+\clearpage
+\section{Short descriptions of minimal hitting sets}\label{sec:codes}
+Let $\HH$ be a leaf after removal of forbidden elements, and let $V$
+be the elements still occurring. We need only solutions that are minimal
+under inclusion. For partial cover we will impose separate upper bounds
+on different types of elements, which is compatible with taking subsets.
+
+\subsection{A family of linear maps}
+\begin{lemma}\label{lem:linear}
+Suppose $N\le K(\log K)^c$ coordinates are partitioned into groups of
+size at most $(\log K)^c$. In time $2^{O_c(R(K))}$ one can list linear
+maps from $O_c(K)$ bits to $N$ bits, each output depending on at most
+$(\log K)^{O_c(1)}$ bits, with the following property. For any at most
+$cK$ independent linear equations, each supported within one group, some
+map makes the system soluble for every choice of right sides. The
+enumeration uses polynomial space.
+\end{lemma}
+\begin{proof}
+Put whole groups into blocks of target size $D=\ceil{(\log K)^{c+3}}$,
+closing a block when it first reaches $D$. Each block has size at most
+$2D$, and the number $b_0$ of blocks is $O_c(1+K/(\log K)^3)$.
+Guess for each block the number $r_i$ of its equations, with sum at most
+$cK$. All guesses together take $(2D+1)^{b_0}$ possibilities.
+
+Give block $i$ a vector of $r_i+h$ free bits, $h=\ceil{\log(2b_0+2)}$.
+Use a \emph{single} binary matrix of $2D$ rows and $2D+h$ columns for all
+blocks. Each block uses the upper left rectangle of the needed dimensions.
+The input vectors are independent across blocks. The total number of
+free bits is $O_c(K)$. Enumerate every such matrix, which takes
+$2^{(\log K)^{O_c(1)}}$ trials. For $N=0$ use the empty map.
+
+Fix the equations and their correct profile. A uniform matrix gives
+uniform independent columns in each block rectangle. Applying the
+$r_i$ independent equation rows produces a uniform
+$r_i$ by $r_i+h$ matrix. For each nonzero left combination the chance of
+annihilating every column is $2^{-(r_i+h)}$. Rank failure therefore
+has probability less than $2^{-h}$ for any block with $r_i>0$.
+A union bound over blocks is less than one despite reuse of the same
+matrix. Full row rank allows every right side. The profile cost is
+$2^{O_c((1+K/(\log K)^3)\log\log K)}$, within the bound.
+\end{proof}
+
+The point of sharing the matrix is the enumeration cost. The enumerator
+does not know the equation coefficients or their right sides. These
+will be determined by an unknown solution. Only the block dimensions
+are guessed.
+\clearpage
+\subsection{The decoder}
+Use bits $a_v$ for elements and bits $z_{v,e}$ for incidences $v\in e$.
+Use separate maps for these two types of bits. Group incidence bits by element. The degree bound ensures
+that Lemma~\ref{lem:linear} applies. For each pair of maps, let $x$
+be their concatenated input and substitute its linear forms in the following expressions
+over $\F_2$:
+\begin{equation}\label{eq:decode}
+    f_v(x)=a_v\sum_{e\ni v}z_{v,e}
+                \prod_{u\in e\setminus\{v\}}(1+a_u).
+\end{equation}
+The decoded set is $Y(x)=\{v:f_v(x)=1\}$. An edge contributes only
+if the ones of $a$ meet it in $v$ alone. The selectors $z$ allow a
+nonempty even number of qualifying edges to give a one as well.
+
+\begin{lemma}[Completeness of the decoder]\label{lem:decode}
+Every inclusion-minimal hitting set $S$ of size at most $K$ equals
+$Y(x)$ for some map and input. Each $f_v$ has bounded degree and
+$(\log K)^{O_r(1)}$ monomials.
+\end{lemma}
+\begin{proof}
+For $v\in S$, choose a private edge $e_v$ with $e_v\cap S=\{v\}$.
+Such an edge exists since otherwise deleting $v$ is possible.
+Prescribe $a_v=1$ on $S$ and $a_u=0$ on the union of
+$e_v\setminus\{v\}$ over $v\in S$. These consistent coordinate equations
+number at most $rK$ after removing duplicates. Apply the lemma on
+linear maps to the element coordinates alone and fix a suitable input.
+
+With this choice of $a$, every edge contains a marked member of $S$.
+No $u\notin S$ can be alone on an edge of which it is a member. For
+each $v\in S$ require the parity of its $z_{v,e}$ on qualifying edges
+to be one. Each equation is nonempty by $e_v$, and their supports
+are disjoint. Apply a \emph{second independent} copy of the linear-map
+lemma on the incidence coordinates, grouped by $v$. We enumerate the
+Cartesian product of the two families and concatenate the two inputs.
+The second map may depend on the first assignment in this existence
+argument. This proves the claim, including the empty-family case.
+
+The expression has degree at most $r+1$. Expanding a bounded number
+of linear forms of polylogarithmic length per term and summing over
+polylogarithmically many incident edges proves the size bound.
+\end{proof}
+
+\noindent The two independent maps matter. A single existential rank
+argument applied to a linear system depending on that same matrix
+would require justification. In the algorithm the two map indices
+are fixed before the input is searched.
+
+\subsection{What the filter records}
+Consider $S=\{a,b\}$ with edges $\{a,c,d\},\{b,c,e\},\{a,b,f\}$.
+The private-edge prescription fixes $a,b$ to one and $c,d,e$ to zero.
+No condition is imposed on $f$. Even if its mark is one it cannot be
+the unique marked point on the third edge. Each of $a,b$ can be
+selected by its private incidence. For larger families it is possible
+for many edges to be private for the same member. Requiring just the
+parity of the qualifying selectors leaves one independent equation per
+member, irrespective of the number of its private edges.
+
+\clearpage
+\subsection{Soundness, optimization and missed edges}
+For every output test the original leaf constraints by forming one more
+polynomial list,
+\begin{equation}\label{eq:fail}
+                    g_e(x)=\prod_{v\in e}(1+f_v(x)).
+\end{equation}
+It is a failure indicator. Its degree is at most $r(r+1)$, and its
+monomial count is still polylogarithmic for fixed $r$. Read the weights
+of $(f_v)_{v\in V}$ and $(g_e)_{e\in\HH}$ using Theorem~\ref{th:sparse},
+requiring zero for the latter. An arbitrary decoded set may be large or
+infeasible. No such set can pass these tests.
+
+For a missed-set allowance $q$, add a different private element $b_e$
+to every listed set $e$, including empty sets. Require at most $k$
+ordinary elements and at most $q$ private elements by using two
+separate output lists. A partial solution extends by selecting the
+markers of missed sets. Conversely, omitting the markers from a hitting
+set of the enlarged instance leaves at most $q$ missed sets. Apply
+Lemma~\ref{lem:flower} with $K=k+q$ and $r=d+1$. An ordinary instance
+can omit the markers. Among all feasible enlarged solutions take a
+minimal one, or a minimal optimum for nonnegative costs with free
+markers. At its unique leaf it is still minimal. Indeed, a smaller
+hitting subset there still avoids the forbidden set and hence solves
+the original enlarged instance. Unused elements may be omitted.
+
+\begin{proof}[Proof of Theorem~\ref{th:hit}, except for costs]
+The family of leaves and the two families of linear maps each have
+$2^{O_d(R(K))}$ choices. Their product and the time bound of
+Theorem~\ref{th:sparse} have the same form. A positive joint level
+yields an input $x$, and direct decoding gives a verified solution.
+Completeness follows from Lemma~\ref{lem:decode}. The enumerations
+and the count calls can be run sequentially in polynomial space.
+The case $K=0$ is checked directly.
+\end{proof}
+
+\boxtext{\lab{Example.}\quad For the two edges $ab,bc$, ordering bits as
+$a,b,c$, the marking $101$ exposes the two endpoints. The marking $010$
+exposes the middle vertex twice. Select exactly one of its incidences to
+obtain $\{b\}$. In a four-bit version with arbitrary marks, both endpoint
+selectors fixed to one, and the two middle selectors equal to $1,z$, there
+are four codes for $\{b\}$ and two for $\{a,c\}$. No constant division
+recovers the two distinct sets from these multiplicities at each size.}
+
+\medskip
+\noindent A consequence for graph modification is vertex deletion to any
+class described by a fixed finite list of forbidden induced subgraphs.
+List the vertex sets of all forbidden copies. A copy remains in the
+induced remainder exactly when its set is missed. This gives the same
+rate even with an allowance for surviving copies, using one set per
+copy under the chosen counting convention.
+\clearpage
+\section{Counting assignments near full satisfaction}\label{sec:max}
+A direct use of the Hitting Set decoder would count representations.
+Instead use the original assignment as the input to the polynomial
+lists. The issue is density. Even with bounded width there can be far
+more than $n$ clauses. We use private markers to sparsify without losing
+the exact number of violated constraints.
+
+\begin{proof}[Proof of Theorem~\ref{th:max}]
+Create two ordinary elements per variable, one for each literal. For
+each clause occurrence $C$ form the set of its literals together with a
+new element $b_C$. Tautologies may be dropped and repeated literals
+merged within a clause. Keep repeated clauses distinct. An empty clause
+has the singleton set $\{b_C\}$. An assignment $x$ gives the set $A(x)$
+of its $n$ true literals. Let
+\[
+    B(x)=\{b_C:C\text{ fails at }x\},\qquad
+    S(x)=A(x)\cup B(x).
+\]
+This hits the entire family, and its size is $n$ plus the number of
+failures. Apply Lemma~\ref{lem:flower} with $K=n+q$, $r=d+1$.
+
+A marker can occur in at most one current set. Thus no flower core
+contains a marker. All forbidden elements are ordinary. A current
+set is either a \emph{hard} set of literals or a \emph{marked} set
+with one marker. On a leaf, call $x$ admissible if $A(x)$ avoids the
+forbidden set and hits every hard set. For such $x$, put
+\[
+     B_{\rm leaf}(x)=\{b_C:\text{the surviving set with this marker
+                                     misses }A(x)\}.
+\]
+We claim that $B_{\rm leaf}(x)=B(x)$ and that each relevant assignment
+is counted at just one leaf.
+
+To see the claim, temporarily run the branching tree without size
+pruning. For fixed $x$, every branch decision is determined by whether
+$A(x)$ hits the core, independently of any markers added to $A(x)$.
+For every marker subset $D$, the set $A(x)\cup D$ is a hitting set
+of the original instance exactly when it hits the final instance on
+this path. This follows at each step by the replacement rule. One can
+also see it directly by adding all markers, which guarantees the hard
+conditions along the path. Any admissible leaf must follow the same
+decisions. A first divergence would either violate a forbiddance or
+require hitting a core missed by $A(x)$. Redundancy removals preserve
+this requirement because they leave a subset to be hit.
+
+The feasible choices of $D$ are precisely the supersets of $B(x)$ at
+the root and the supersets of $B_{\rm leaf}(x)$ at that leaf. Equality
+of these two families proves the claim. With pruning restored, $S(x)$
+protects this path whenever $|B(x)|\le q$. A path discarded for size
+cannot contain an assignment needed for any requested level.
+\clearpage
+On each surviving leaf form the following two lists.
+\begin{enumerate}
+\item A list of indicators for missing a hard set or using a forbidden
+literal. This list must have weight zero.
+\item A list with one entry for each marked set, indicating that its
+ordinary literals are all false. Its required weight is $j$.
+\end{enumerate}
+The failure indicator for a literal set $E$ is
+$\prod_{\ell\in E}(1+\ell(x))$ over $\F_2$, where a negative literal
+has value $1+x_i$. An empty product is one. The number of forbidden
+literals is at most $2n$. The leaf bound controls the other list
+lengths. Theorem~\ref{th:sparse} therefore applies. Sum the joint
+counts across leaves. This counts each desired assignment once,
+including when variables are unused. The case $n+q=0$ is immediate.
+
+For a Boolean constraint on at most $d$ variables, create one clause
+excluding each of its rejecting local assignments. A violating input
+falsifies precisely one of those clauses, while a satisfying input
+falsifies none. This increases the list length by at most $2^d$
+and preserves the violation count exactly.
+\end{proof}
+
+\subsection{A worked branch}
+Consider the four clauses
+\[
+       (a\vee b),\quad(a\vee c),\quad(\neg b\vee c),\quad(a\vee b).
+\]
+The first and last receive different markers. For illustration branch
+on the common literal $a$ of the first two marked sets, using two
+petals. In the first child the hard set $\{a\}$ removes all three
+positive occurrences containing $a$. The only remaining possible failure
+is $\neg b\vee c$. In the second child $a$ is forbidden. The first two
+sets reduce to $\{b,b_1\}$ and $\{c,b_2\}$. The last may remain
+$\{a,b,b_4\}$, where $a$ now evaluates to zero. The contributions are
+\[
+\begin{array}{c|rrrr}
+ &N_0&N_1&N_2&N_3\\\hline
+ a=1&3&1&0&0\\
+ a=0&1&0&2&1\\ \hline
+ \text{total}&4&1&2&1
+\end{array}
+\]
+The second row distinguishes the two failures at $b=0,c=1$
+from a single missed constraint. Discarding duplicate soft clauses
+would change the answer.
+
+\subsection{An application to cuts}
+For a graph $G$, place the constraint $x_u\ne x_v$ on each edge.
+Thus in time $T_2(n+q)$ we count all vertex two-colorings with exactly
+$j$ monochromatic edges, for every $j\le q$. A cut with sides identified
+up to exchange has two descriptions for $n\ge1$. Divide these counts
+by two under that convention. On general graphs this says nothing about
+the far end of the cut distribution when $q$ is quadratic in $n$.
+
+\clearpage
+\section{Binary costs without one variable per cost bit}\label{sec:weights}
+Suppose list $F$ has a certificate accepting weight at most $K$ and
+rejecting weight above $2K$. At positions $i$ put costs
+$0\le c_i<2^b$. We wish to count at a specified total cost as well as
+at a certified weight. Other lists and their weight tests can stay in
+place. We adapt the scalar evaluation method in the supplied manuscript
+on tour costs~\cite{tour}.
+
+\begin{lemma}\label{lem:weighted}
+In Theorem~\ref{th:sparse}, one can additionally prescribe the sum of
+costs at the one positions of a list. The time bound becomes
+$2^{O_c(R(K)+b)}$ times an input polynomial. Space remains polynomial
+under Input~\ref{in:scalar}.
+\end{lemma}
+
+\begin{proof}
+For the chosen list replace its exact-level polynomial by the coefficient
+of $y^t$ in
+\begin{equation}\label{eq:cost}
+     \sum_{\substack{S\subseteq [m]\\ |S|\le 2K}}
+           \prod_{i\in S}\big((y z^{c_i}-1)F_i(x)\big).
+\end{equation}
+It is multiplied by the certificate indicator as before. Where accepted,
+the full product $\prod_i(1+(y z^{c_i}-1)F_i(x))$ expands to this sum
+since at most $2K$ positions are one. The product equals
+$y^{w(x)}z^{\sum c_i F_i(x)}$. Where rejected, the other factor kills
+the truncated expression. Thus after taking $[y^t]$ and summing, we
+need one coefficient of a polynomial in $z$ of degree at most
+$N=2K\,2^b$.
+
+For a fixed scalar evaluation of $z$, the proof of Lemma~\ref{lem:mom}
+applies to~\eqref{eq:cost}. Guess $|S|$ and include it in $J$.
+At selected positions of $F$ choose either $-1$ or $y z^{c_i}$.
+Record the number of positive choices in each coordinate block in the
+profile and require sum $t$. All local powers are computable by repeated
+squaring. The cutoff $u-J<P$ still works. It remains to supply enough
+scalar points without increasing the bit length of every wire.
+
+Write $R=\Z/2^P\Z$ and $h=\ceil{\log(N+2)}$.
+Choose a monic binary irreducible polynomial of degree $h$ over $\F_2$
+and let $f$ be its coefficientwise lift. Such a polynomial exists by
+the finite field theorem~\cite{LN}. Trial division over $\F_2$ over all
+candidates and divisors through degree $\floor{h/2}$ takes $2^{O(h)}$
+time and polynomial space. In $R'=R[U]/(f)$ every element nonzero
+modulo two is a unit. Lift an inverse modulo two and invert the resulting
+$1+2v$ by a finite geometric series.
+\clearpage
+Put $Q=2^h$ and $m_0=Q-1>N$. Each nonzero field residue has a
+unique lift fixed by $x\mapsto x^Q$. Indeed two elements agreeing
+modulo $2^j$, $j\ge1$, have squares agreeing modulo $2^{j+1}$ by
+factoring the difference. Starting with any representative and taking
+$P$ successive $Q$th powers thus suffices, since the first power already
+agrees modulo two. The same argument gives uniqueness. These lifts
+form a group $\Omega$ of $m_0$ units with $\omega^{m_0}=1$.
+
+For $0<|j|<m_0$, some $\eta\in\Omega$ satisfies $\eta^j\ne1$ modulo
+two by the root bound for a field polynomial. Multiplication by $\eta$
+permutes the group, so $\sum_{\omega\in\Omega}\omega^j$ vanishes after
+multiplication by the unit $\eta^j-1$, and hence vanishes. Consequently
+for every $A(z)\in R[z]$ of degree at most $N$ and $0\le t'\le N$,
+\begin{equation}\label{eq:root}
+       [z^{t'}]A=m_0^{-1}\sum_{\omega\in\Omega}
+                         \omega^{-t'} A(\omega).
+\end{equation}
+
+\noindent\lab{Returning to scalar tables.}
+For each evaluation, a coordinate block's entry is an element
+$\sum_{j<h} a_jU^j$ of $R'$. Add $\ceil{\log h}$ wires from this
+block to a single common vertex on the variable side. For the index
+$j$ on these wires the block returns $a_j$ in $R$, with invalid codes
+giving zero. The common vertex, on indices $j_1,\ldots,j_g$, returns
+\[
+                  \pi_0\big(\omega^{-t'} U^{\sum_i j_i}\big),
+\]
+where $\pi_0$ extracts the constant power-basis coordinate after
+reduction modulo $f$. By distributivity this evaluates precisely the
+constant coordinate after multiplying all entries and applying the
+phase in~\eqref{eq:root}. No multiplicativity of $\pi_0$ is assumed.
+The answer belongs to the base ring.
+
+If $b>K$, directly enumerate the $2^{O_c(K)}$ inputs for this lemma.
+Otherwise $g\ceil{\log h}=O(K^{1/4}\log K)$, within both wire and
+degree bounds. The lifts and coefficient requests can be streamed,
+using $2^{O(b)}\poly(K)$ evaluations even for all coefficients. Space
+is polynomial. Take $P=a+1$ for final counts as before.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:hit}]
+Give ordinary decoded elements their input costs and markers cost zero.
+Scan totals up to $k2^b$, retaining the smallest feasible one over all
+branches and both map families. Recover a witnessing description
+by restricted counts. The existence of a minimal optimum established in
+Section~\ref{sec:codes} proves optimality. The scan changes only the
+constant in the $O(b)$ term of the exponent and uses polynomial space.
+\end{proof}
+
+\begin{corollary}[Weights on violated constraints]
+For nonnegative $b$-bit penalties on the constraints in
+Theorem~\ref{th:max}, one can list all nonzero counts indexed jointly
+by the number of violations $j\le q$ and total penalty. The time is
+$2^{O_d(R(n+q)+b)}|I|^{O_d(1)}$ and the workspace is polynomial.
+\end{corollary}
+\begin{proof}
+Each rejecting local assignment inherits its constraint's penalty.
+The marker identity in Section~\ref{sec:max} preserves the actual set
+of violations. Give its marked positions their inherited penalties and
+apply Lemma~\ref{lem:weighted}. Iterate over the output indices outside
+the leaf loop, so that only one accumulator is required at a time.
+\end{proof}
+\clearpage
+\section{Verification and limitations}\label{sec:verify}
+The accompanying programs use small truth tables to make the counting
+steps inspectable. In particular, \texttt{sketch.py} simulates the greedy
+choice of rows using the two classes obtained from subintervals. It
+checks the reconstructed classes against the input words separately.
+The counts for the selected tests are recovered by binomial inversion.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+Input bits & Length & $K$ & Intervals & Max.\ rows & Counts from $0$ to $K$\\
+\midrule
+3&10&1&55&53&$1,2$\\
+3&17&2&153&58&$1,1,1$\\
+4&12&3&78&106&$1,1,0,1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The examples are deliberately small. The asymptotic advantage concerns
+large parameters. The proof makes no claim of practical speed at these
+sizes. Deterministic repetitions of a useful row are permitted.
+
+The file \texttt{verify.py} performs additional checks.
+\begin{itemize}
+\item All $1{,}024$ subfamilies of triples on five vertices give
+$5{,}516$ pairs of a family and a minimal solution. Each pair was
+recovered using private edges and explicit marks. The shared linear
+matrix test is separate.
+\item On $150$ seeded clause lists, $1{,}618$ assignments gave a unique
+admissible leaf and exactly the original cost. The small test uses
+two-petal branches and omits size pruning, so it exercises repeated
+splits even on tiny formulas.
+\item For $110$ systems of polynomials the monomial-subset expansion was
+checked against direct sums of binomial coefficients, at two precisions.
+The tests include constant monomials and repeats.
+\item The three-vertex example gives the distinct representation counts
+reported in Section~\ref{sec:codes}.
+\end{itemize}
+\texttt{algebra.py} tests the joint-level calculation on six pairs of
+lists and recovers seven coefficients over an extension of
+$\Z/64\Z$. The program \texttt{network.py} directly contracts
+$4{,}252$ profiles with $321{,}743$ port assignments, checking $300$
+moment values. These are finite tests of the reductions. They use
+enumeration in place of the fast external contraction algorithms.
+
+\subsection{Questions left by the proof}
+Can the Hitting Set rate be attained by using only a quantitative
+decision SAT oracle? Can one count distinct minimum hitting sets at
+this rate? The decoder would need a way to handle its varying
+multiplicities. For Max-SAT, extending the allowed range of violations
+to arbitrary $q$ would require overcoming the linear dependence of
+the moment order on $q$. Finally, a rate below $R(K)$ for the general
+sparse-output theorem would be of interest even for the special case
+of counting inputs on which every coordinate vanishes.
+
+\clearpage
+\appendix
+\section{A second derivation from integer clique evaluation}\label{app:clique}
+We specify an alternative external input for the time bound.
+The only networks to simulate have $O(s)$ wires and maximum degree
+$\Delta\le s^{9/10}+1$. Local entries have polynomial bit length in $s$
+after reduction modulo $2^P$. We include the argument because the
+abstract SAT statement alone does not supply the needed interface.
+
+\begin{inputthm}[Integer clique evaluation]\label{in:clique}
+There are increasing unbounded clique orders $q_i\ge3$, computable
+in time polynomial in $q_i$ from $i$, with $q_{i+1}\le q_i^{O(1)}$.
+For $q=q_i$ give each pair of sites a shared $\lambda$-bit string,
+$\lambda\ge1$. At a site an integer table on all its incident strings
+has entries of absolute value below $2^B$. The sum over strings of
+the product of the tables is computable deterministically with table
+access in
+\[
+              2^{O(q^2\lambda/\sqrt{\log q})}
+                    (q(\lambda+B))^{O(q^2)}
+\]
+counted operations. Allow fixed polynomial simulation overhead in
+this bound and the table length.
+\end{inputthm}
+This is the quantitative interface from Claude~\cite[Theorems A(b), B
+and D(b)]{Claude}. Compare Hajiaghayi and Mittal~\cite[Hypothesis 5.1
+and Fact 5.3]{HM} and the operation convention in the paper index.
+The reduction below uses the balancing argument in the supplied
+manuscripts~\cite{feedback,paths} with a smaller clique order.
+
+\begin{proof}[Time bound using Input~\ref{in:clique}]
+Take the largest available $q\le s^{1/60}$, so $\log q=\Theta(\log s)$.
+Computing through the next order has polynomial overhead. Let $N=O(s)$
+be the wire count. Send each vertex independently to a uniform site,
+orienting all wires from left to right. Let $X_{ij}$ count the wires
+sent to the ordered pair $(i,j)$ including diagonals. Then
+\[
+             \mathbb E\sum_{i,j}(X_{ij}-N/q^2)^2\le2N\Delta .
+\]
+In the expansion as a sum of covariances, disjoint wires give zero
+and at most $2N\Delta$ ordered pairs share an endpoint. Each such
+pair contributes at most one after summing over sites. Conditional
+expectations fix the sites sequentially. Each term depends on at most
+four vertices, so enumeration is polynomial. Hence every cell satisfies
+\[
+         X_{ij}\le N/q^2+\sqrt{2N\Delta}=O(s/q^2),
+\]
+since $q^4\Delta=O(s^{4/60+9/10})=o(s)$.
+\clearpage
+Combine both directions for each off-diagonal pair and pad with
+forced zeros to a common length $\lambda=O(s/q^2)$ of at least one.
+At each site sum the product of assigned local tables over all diagonal
+strings there. These sums are independent conditional on the off-diagonal
+strings. For modular entries take nonnegative representatives before
+forming the integer tables and reduce the final answer modulo $2^P$.
+The resulting entry bit length is $s^{O(1)}$. Materializing tables
+takes $2^{O(s/q+s^{9/10})}$ time up to polynomial factors, since
+only $O(s/q)$ bits occur at any site. The logarithm of the clique
+bound is $O(s/\sqrt{\log s}+q^2\log s)=O(s/\sqrt{\log s})$.
+A fixed polynomial simulation overhead preserves this estimate.
+This gives the claimed time, allowing exponential table space.
+\end{proof}
+
+\section{Algorithm at a glance}
+The following order of computation makes the dependencies explicit.
+\begin{enumerate}
+\item \lab{Reduce occurrences.} Use the disjoint branches on sets.
+Introduce separate markers first if violations are allowed. For Max-SAT
+use the marked literal family of Section~\ref{sec:max}.
+\item \lab{Write the lists.} For Max-SAT use the original variables.
+For Hitting Set iterate over pairs of maps and use
+\eqref{eq:decode} and~\eqref{eq:fail}. Empty lists have weight zero.
+\item \lab{Process intervals in order of length.} For length at most
+$2K$ store an empty certificate accepting all inputs. For a longer
+interval start with no rows. For each possible next row evaluate the
+low and high counts by row weight as in Lemma~\ref{lem:interval}.
+Choose the minimum potential, breaking ties by a fixed order. Stop
+at potential below one.
+\item \lab{Evaluate one count.} Expand only the specified short tests
+and certified levels by~\eqref{eq:delta}. For each joint moment, fix
+heavy variables, enumerate the profiles, and contract the two sets
+of blocks. Use precision $a+1$. Each count returned to the row
+selection routine is an ordinary nonnegative integer.
+\item \lab{Combine.} Read the certified full-list levels. Add counts
+over leaves in Max-SAT. In Hitting Set use a positive count to select
+a branch and recover a witness, or minimize over attainable costs by
+Lemma~\ref{lem:weighted}.
+\end{enumerate}
+
+\noindent Reusing the interval certificates is essential. If every call
+in step 4 were to rebuild its two subintervals, the polynomial count
+of stored intervals would no longer bound the number of calls. The
+certificates have explicit polynomial-length descriptions, even though
+finding each one uses subexponential time.
+\clearpage
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{6pt}
+\bibitem{KPSXZ}
+M. Kundu, F. Panolan, S. Saurabh, J. Xue and M. Zehavi.
+\emph{After ETH: Foundations of Subexponential Parameterized Algorithms}.
+December 2, 2026.
+\href{https://arxiv.org/abs/2612.03668}{arXiv:2612.03668}.
+See Section 6 and the closing discussion, especially printed pages 78--79.
+
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis is False}.
+October 25, 2026 revision.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Boolean tensor contraction and the reduction for sparse polynomial systems},
+theorem labelled \texttt{thm:tensor-contraction}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{Contraction proof}.
+
+\bibitem{scope}
+OpenAI. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Family 378 formalization scope}.
+The scope note distinguishes the Lean rate from the sharper manuscript bound.
+
+\bibitem{Claude}
+Claude (Anthropic). \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Manuscript}
+and \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{Lean paper index}.
+See the entry for \texttt{cliquesOfAllLevelsInCountedOperations}.
+
+\bibitem{HM}
+M. Hajiaghayi and D. Mittal.
+\emph{Weighted Steiner Tree in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.02338}{arXiv:2612.02338}, 2026.
+Sections 5 and 7 discuss the clique evaluation input and its cost model.
+
+\bibitem{DB}
+D. Bhattacharjee. \emph{Subexponential Weighted Counting and Exact Optimisation}.
+\href{https://hexagonmath.org/2610.00594v1}{Hexagon 2610.00594v1}, October 29, 2026.
+
+\bibitem{AW}
+J. Alman and R. Williams. \emph{Probabilistic Polynomials and Hamming Nearest Neighbors}.
+\href{https://arxiv.org/abs/1507.05106}{arXiv:1507.05106}, 2015.
+
+\bibitem{LN}
+R. Lidl and H. Niederreiter. \emph{Finite Fields}.
+Second edition, Cambridge University Press, 1997, Chapter 2.
+
+\bibitem{index}
+V. Reshetnikov. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt web theorem catalog}.
+See Anthropic A3 and OpenAI family 378. Consulted December 13, 2026.
+
+\bibitem{tour}
+OpenAI ChatGPT. \emph{Listing the distinct costs of Hamiltonian tours}.
+Supplied research manuscript, December 12, 2026, section on scalar contractions.
+
+\bibitem{feedback}
+OpenAI ChatGPT. \emph{Counting feedback vertex sets in subexponential parameterized time}.
+Supplied research manuscript, December 12, 2026.
+
+\bibitem{paths}
+OpenAI ChatGPT. \emph{Deterministic subexponential algorithms for long paths, cycles and detours}.
+Supplied research manuscript, December 12, 2026.
+\end{thebibliography}
+\end{document}

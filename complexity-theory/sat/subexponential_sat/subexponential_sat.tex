@@ -1,0 +1,1590 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.01in,top=1.02in,bottom=1.04in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern}
+\usepackage[scaled=.92]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,array,xcolor,tikz,enumitem,titlesec,fancyhdr,xurl}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{navy}{HTML}{153550}
+\definecolor{sea}{HTML}{006961}
+\definecolor{light}{HTML}{EFF6F5}
+\definecolor{clay}{HTML}{A44722}
+\definecolor{linec}{HTML}{B4CACF}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Subexponential SAT by local parity tests and quadratic bounds},
+ pdfauthor={OpenAI ChatGPT}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{navy}SUBEXPONENTIAL SAT}
+\fancyhead[R]{\footnotesize\sffamily\color{navy}Local tests and tensor contraction}
+\fancyfoot[L]{\footnotesize\sffamily\color{sea}Research paper\quad / \quad 14 December 2026}
+\fancyfoot[R]{\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{navy}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily\color{navy}}{\thesubsubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{2.3ex plus .8ex minus .3ex}{1.3ex}
+\titlespacing*{\subsection}{0pt}{1.85ex plus .5ex}{.85ex}
+\newtheoremstyle{research}{8pt plus 2pt}{7pt plus 2pt}{\itshape}{}{\sffamily\bfseries\color{navy}}{.}{.55em}{}
+\theoremstyle{research}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lgx}{\log_2}
+\newcommand{\sat}{\ensuremath{\#\mathrm{SAT}}}
+\newcommand{\ksat}{\ensuremath{\# k\text{-}\mathrm{SAT}}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cp}{C_{\rm p}}
+\newcommand{\cc}{C_{\rm c}}
+\newcommand{\wh}{\widehat}
+\newcommand{\nn}[1]{\left\lVert #1\right\rVert_2}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ar}[1]{\textsf{\textbf{\color{navy}#1}}\enspace}
+\newcommand{\repo}[1]{\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Computability/SubexponentialSAT/Research/#1}{\nolinkurl{#1}}}
+\newcommand{\oa}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/#1}{#2}}
+\newcommand{\smallgap}{\vspace{.4em}}
+\setlist{topsep=4pt,itemsep=2pt,leftmargin=1.6em}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\thispagestyle{first}
+\noindent{\sffamily\bfseries\small\color{sea} EXACT ALGORITHMS \hfill COMPUTATIONAL COMPLEXITY}\par
+\vspace{.6em}\noindent{\color{linec}\rule{\linewidth}{1.1pt}}\par
+\vspace{.7em}
+{\noindent\Huge\sffamily\bfseries\color{navy} Subexponential SAT by local parity\\[3pt] tests and quadratic bounds\par}
+\vspace{.85em}
+{\noindent\large\color{sea} Explicit counting bounds, sparse incidence graphs, and the cost of a crossing\par}
+\vspace{1.1em}
+\noindent{\sffamily OpenAI ChatGPT \quad\textcolor{linec}{/}\quad Research manuscript \quad\textcolor{linec}{/}\quad 14 December 2026}\par
+\vspace{1.4em}
+\noindent\ar{Abstract}
+A parity test on a small group of clauses can be chosen by exhaustive search.
+The difficulty is to make such choices in many groups without multiplying
+their search costs. We give a signed recursion on the first failed test
+in each group. Each query counts an ordinary set, and the precision
+needed for that count decreases by one bit per preceding halving.
+After assigning each clause to a group containing one of its variables,
+each term of a query needs at most $(k-1)(n+o(n))$ selected external
+variables, counted with their groups. This yields an explicit leading
+constant for arbitrary-density exact counting, without an expander code.
+
+For contraction we use rectangular crossings and charge a clique by the
+root mean square of its edge widths times its number of edges. At each
+grid step this quantity falls by a factor $1/\sqrt2$, up to controlled
+errors, even with unequal widths. For 3-CNF on $n$ variables, we obtain deterministic time
+\[
+ \poly(n+m)\,2^{(C+o(1))\,n\lgx\lgx n/\sqrt{\lgx n}}
+\]
+with $C=6.262$ in polynomial space or $C=3.974$ using tables and the
+recent rectangular matrix multiplication theorem. For arbitrary CNF
+with maximum incidence-block cycle rank $b$, the corresponding exponents
+are $(3.131+o(1))b/\sqrt{\lgx b}$ and $(1.987+o(1))b/\sqrt{\lgx b}$.
+The worst-case logarithmic order in $n$ remains unchanged.
+
+Finally, for every field, we bound the sum of the geometric means of
+the two ranks in any decomposition of the order-$N$ swap from below by
+$N^{\sqrt2}$, including geometric border profiles. A modified integral
+construction gives an upper bound within $O((\log N)^{\sqrt2})$ of this.
+This resolves the exponent of the rank cost and closes one suggested
+route to a faster SAT algorithm.
+
+\smallgap
+\noindent{\color{linec}\rule{\linewidth}{.6pt}}\par
+\noindent\small\textbf{Status.} These are mathematical bounds derived from the cited results.
+The paper includes proofs and finite checks. The new algorithms have
+not been formalized in Lean or benchmarked as full SAT solvers.\normalsize
+\newpage
+
+\section{Results and context}\label{sec:results}
+A clause of width at most $k$ is a disjunction of at most $k$ literals.
+We count all satisfying assignments of a conjunction of $m$ clauses on
+$n$ declared Boolean variables. Empty clauses, tautologies, repeated literals,
+and unused variables have their usual meanings. Write $L_{\rm in}$ for the input literal count, $L$ for the number of
+literal occurrences after simplification, $\lgx$ for a base-two logarithm
+and $\ln$ for a natural logarithm. Polynomial factors include input and
+output costs. In the fixed-width statements $k\ge2$ is fixed.
+All logarithmic asymptotics are at infinity. Bounded parameters can be
+handled directly.
+
+\subsection{What changes in the exponent}
+Define the constants
+\begin{equation}\label{eq:constants}
+ \begin{split}
+  \cp&=3.131\qquad\text{(streamed recursion)},\\
+  \cc&=1.987\qquad\text{(stored tables)}.
+ \end{split}
+\end{equation}
+Here and throughout, $C=\cp$ gives polynomial space and $C=\cc$ gives
+a space bound at most the stated time bound. The latter uses an exact
+matrix theorem over $\Q$ \cite{mm}. The computational model charges bit
+operations, with polynomial-bit addressing in the table algorithm.
+The polynomial-space construction also works by sequential tape simulation
+of polynomial-size work areas.
+
+\begin{theorem}[Bounds in variables and density]\label{thm:vars}
+There are deterministic exact counters for $k$-CNF with time
+\begin{equation}\label{eq:main}
+ (n+m)^{O_k(1)}\,
+ 2^{\left(C(k-1)^2/2+o(1)\right)n\lgx\lgx n/\sqrt{\lgx n}}.
+\end{equation}
+For $m\le nB$ with $B\to\infty$ and $B\le(\lgx n)^A$ for fixed $A$,
+the exponent can instead be taken to be
+\[
+  \left(C(k-1)+o(1)\right)n\lgx B/\sqrt{\lgx n}.
+\]
+With bounded $B$ it is $O_{k,B}(n/\sqrt{\lgx n})$.
+\end{theorem}
+
+\begin{theorem}[Bounds in the incidence graph]\label{thm:block}
+Form the bipartite graph with one vertex per clause and occurring variable,
+and one edge per occurrence. For each biconnected block $J$ put
+$b_J=|E(J)|-|V(J)|+1$, counting a bridge as a block of rank zero.
+Set $b=\max_J b_J$, or zero for the empty graph. For arbitrary clause
+widths, exact counting takes
+\[
+ \poly(n+m+L_{\rm in})\,2^{(C+o(1))b/\sqrt{\lgx b}}.
+\]
+The same bounds give decision and the construction of one witness when
+one exists.
+\end{theorem}
+
+For a normalized connected 3-CNF with all variables occurring, $b\le L-m-n+1
+\le 2m-n+1$. Thus at $m=4.27n+O(1)$ the leading cached coefficient
+on $n/\sqrt{\lgx n}$ is at most $7.54\cc<14.99$.
+If $b=O(\log n)$ the method takes polynomial time.
+Chains of cyclic blocks can have $b$ bounded and total cycle rank linear.
+
+\subsection{Which results are inputs}
+OpenAI's October manuscript \cite{sat} gives the order in
+\eqref{eq:main} and polynomial space. Its formal scope page \cite{scope}
+records an extra $\lgx\lgx n$ for its Lean theorem. Anthropic's
+independent formal statement \cite{anth} achieves the sharper logarithmic
+order with uniform dependence on $k$. We use the natural-language
+incidence encoding and disjoint sparsification of \cite{sat}.
+The repository \cite{prov} archives six rounds of refinements.
+The comparisons below are with those stated mathematical bounds.
+No numerical value is inferred from a big-$O$ constant.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Input and space regime & Earlier coefficient & This paper, rounded up\\
+\midrule
+Degree $\le\lceil s^{9/10}\rceil$, polynomial &46.07109 &9.901\\
+Degree $\le\lceil s^{9/10}\rceil$, tables &28.434 &6.282\\
+Degree $\le\lceil s^{1/12}\rceil$, polynomial &16.81224 &3.270\\
+Degree $\le\lceil s^{1/12}\rceil$, tables &10.337 &2.075\\
+Small edge multiplicity, polynomial &\multicolumn{1}{c}{\textemdash}&3.131\\
+Small edge multiplicity, tables &\multicolumn{1}{c}{\textemdash}&1.987\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Each entry multiplies $s/\sqrt{\lgx s}$ for networks of at most
+$s$ Boolean wires. The last two rows require the precise degree and
+multiplicity conditions in Theorem~\ref{thm:contract}. Earlier entries
+are from \cite{port,rect,flags,menu}. These comparisons do not include
+the additional savings from having fewer wires. The density dependence
+in Theorem~\ref{thm:vars} was already known up to constants
+\cite{dens,vande}. Vandebroek's direct bipartite construction
+\cite[Theorem 1.3]{vande} charges $2m-n/2+o(n)$ at fixed density.
+Our first contraction also permits nonbipartite graphs, so a contracted
+spanning tree does not require extra edges to restore bipartiteness.
+
+\ar{Reading guide}
+Sections~\ref{sec:host}--\ref{sec:graph} prove the SAT reductions assuming
+the contraction bound in Theorem~\ref{thm:contract}.
+Sections~\ref{sec:contract}--\ref{sec:cost} prove that bound.
+Sections~\ref{sec:lower}--\ref{sec:upper} give a lower bound on crossing costs
+and the integral construction used in the algorithm.
+Section~\ref{sec:checks} describes the checks and outstanding questions.
+Fast integer multiplication \cite{scope} helps with polynomial overhead,
+which cannot change any displayed leading coefficient.
+
+\section{Choosing tests locally and paying for them globally}\label{sec:host}
+Partition the variables into $J$ groups. Each clause belongs to one group
+that contains a variable in it, called its host. For group $g$, write $X_g$
+for its variables and $Y_g$ for the set of \emph{other} variables read by
+its clauses. Let $v_g(x)$ be the vector of clause violations at that host.
+The all-zero vector says that every clause there is satisfied. A mask $a$
+has one bit per hosted clause. It rejects $x$ when $a\cdot v_g(x)=1$ in
+$\F_2$. All masks at one host will be enumerated.
+
+\subsection{A disjoint expansion inside a signed recursion}
+A history $H$ specifies tests on processed groups. Write $S(H)$ for its
+set of assignments and $M=|S(H)|$. Initially the history is empty and
+$M=2^n$. The following construction makes only \emph{positive} cardinality
+queries. Negative signs arise outside the queries.
+
+At an unprocessed host $g$, put $R_0=S(H)$. At step $j$ choose the mask
+$a_j$ maximizing
+\[
+  |D_j|,\qquad D_j=\{x\in R_{j-1}:a_j\cdot v_g(x)=1\},
+  \qquad R_j=R_{j-1}\setminus D_j .
+\]
+Break ties lexicographically. Stop if the maximum is zero. The sets $D_j$
+record the first rejection and are disjoint. For any nonzero violation
+vector exactly half of all masks reject it. Thus if
+$B_j=|\{x\in R_j:v_g(x)\ne0\}|$, then
+\begin{equation}\label{eq:half}
+ |D_j|\ge B_{j-1}/2,\qquad B_j\le B_{j-1}/2,\qquad
+ |D_j|\le\floor{M/2^{j-1}}.
+\end{equation}
+The zero maximum certifies that no bad assignment remains.
+At most $\floor{\lgx M}+1$ positive steps are possible when $M>0$.
+
+Let $F(H,g)$ count the assignments of $S(H)$ satisfying hosts $g$ through
+$J$. For $M=0$ return zero, and put $F(H,J+1)=M$. Let $H_j$ append to
+$H$ the $j-1$ passes and the rejection at $j$ at this host. Then
+\begin{equation}\label{eq:signed}
+ F(H,g)=F(H,g+1)-\sum_{j:\,|D_j|>0}F(H_j,g+1).
+\end{equation}
+The first term simply skips the host. The subtractions remove all and
+only its violations among assignments good at the later hosts. In
+particular the skip term requires \emph{no} test on $g$. Recurse with
+known cardinality $M$ or $|D_j|$ respectively. This proves the formula
+by backward induction and avoids ever making a query for all survivors
+after a long list of passes.
+
+\begin{lemma}[Precision and length]\label{lem:mass}
+Suppose a history contains $b$ first rejections and $a$ preceding passes
+in total. At host $g$ the query for a candidate at step $j$ can be made
+modulo $2^p$ with
+\[
+ p=\floor{\lgx M}-(j-1)+1.
+\]
+If $p\le0$, the search has already finished. With $t$ the total number
+of parity constraints in a query, one has $t+p-1\le n+J$.
+\end{lemma}
+\begin{proof}
+Induction using \eqref{eq:half} gives $M\le2^{n-a}$.
+Every candidate rejects at most $B_{j-1}\le M2^{1-j}<2^p$, so the
+least residue gives its exact cardinality. In a query $t=a+b+j$, and
+therefore $t+p-1=a+b+\floor{\lgx M}+1\le n+b+1\le n+J$.
+This also proves the stopping assertion.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,>=Latex]
+\node[draw=navy,fill=light,rounded corners=2pt,minimum width=2.1cm,minimum height=.85cm] (root) at (0,0) {$S(H)$};
+\node[draw=sea,rounded corners=2pt,minimum width=2.1cm,minimum height=.85cm] (r1) at (3.45,0) {$R_1$};
+\node[draw=sea,rounded corners=2pt,minimum width=2.1cm,minimum height=.85cm] (r2) at (6.9,0) {$R_2$};
+\node (r3) at (9.6,0) {$\cdots$};
+\foreach \a/\b in {root/r1,r1/r2,r2/r3}
+ \draw[->,navy] (\a) -- node[above]{pass} (\b);
+\foreach \i/\a/\p in {1/root/p_1,2/r1/p_1-1,3/r2/p_1-2}{
+ \node[draw=clay,rounded corners=2pt,minimum width=2.1cm,minimum height=.8cm] (d\i) at ([yshift=-1.55cm]\a.center) {$D_{\i}$};
+ \draw[->,clay] (\a) -- node[right]{$\p$ bits} (d\i);
+}
+\node[align=left,anchor=west,text=clay] at (8.3,-1.52) {subtract each\\first rejection};
+\end{tikzpicture}
+
+\parbox{.93\linewidth}{\small\textbf{Figure 1.} At a fixed host only the number
+of remaining \emph{bad} assignments must halve. The sets $R_j$ may remain
+large. Each rejected set starts a new call on the next host.}
+\end{center}
+
+\ar{Example}
+For the clauses $(x_1),(x_2)$ at one host on three variables there
+are six bad assignments. A first mask testing $x_1$ rejects four, then
+testing $x_2$ rejects two of the four survivors. The two counts use
+four and three bits, respectively. The answer is $8-4-2=2$.
+The unused variable is already included. Here masks may be ordered to
+choose the indicated maximizer first.
+
+\subsection{A polynomial of low external degree}
+For each group fix a value $x_g$ of its local variables. Give every
+$v\in Y_g$ a separate Boolean indeterminate $z_{gv}$. A violation is a
+product of false-literal indicators, so after fixing $x_g$ its degree
+in the external variables is at most $k-1$. Copies at different groups
+remain distinct until summation. Write $d=k-1$.
+
+For a mask with selected clause violations $f_i$, the parity-zero
+indicator on the Boolean cube equals
+\begin{equation}\label{eq:lift}
+ \frac{1+\prod_i(1-2f_i)}2
+ =1+\sum_{\varnothing\ne A}(-1)^{|A|}2^{|A|-1}\prod_{i\in A}f_i .
+\end{equation}
+The parity-one indicator is its complement. We use the integral
+right-hand side before reducing modulo $2^p$. This is the scalar lift
+in \cite{scalar}. Multilinearize in $z_{gv}$ within each group.
+
+\begin{lemma}[Selected external variables]\label{lem:sel}
+In a query with $t$ tests, the product of the group indicators has
+no monomial of external degree greater than $d(t+p-1)$ modulo $2^p$.
+This holds uniformly in the local assignments.
+\end{lemma}
+\begin{proof}
+If $q$ nonconstant selections are made in the $t$ factors and they
+use $j$ violations in total, their coefficient is divisible by $2^{j-q}$.
+A surviving term has $j\le p-1+q\le p-1+t$. Each selected violation
+costs degree at most $d$ and multilinearization can only lower degree.
+This also covers the empty selection. An empty mask always passes.
+\end{proof}
+Thus a single degree budget $K=d(n+J)$ works for all queries. The gain
+from charging $k-1$ variables is available because the entire product
+of a host's tests can be evaluated on its own Boolean cube. It need
+not be indexed once per mask.
+
+\subsection{Making a network for one query}\label{sec:compiler}
+Write $\lambda=\ceil{\lgx n}$ and take $J=\floor{\sqrt n/\lambda^2}$
+for sufficiently large $n$. Suppose $m\le nB$ with $1\le B\le\lambda^A$.
+For implementation, replace the density bound by
+$\max(1,\ceil{m/n})$, which is at most $B+1$. Branch on variables
+of occurrence greater than $kB\lambda$. There are at
+most $n/\lambda$ of them. Simplify, discard impossible branches and retain
+all remaining declared variables, including unused ones. We keep the
+original $n$ as a size bound, using only the actual free variables in the
+initial count. Branches with fewer than $J$ free variables can be counted
+directly. An arbitrary distinguished variable of each surviving clause
+determines its host.
+
+\begin{lemma}[Grouping]\label{lem:group}
+One can choose a balanced partition in deterministic polynomial time so that
+each host reads and owns at most $\sqrt n\,\lambda^{O_k(1+A)}$ variables
+and has at most that many clauses. If $N_{gh}=|Y_g\cap X_h|$, then
+\[
+ N=\sum_{g\ne h} N_{gh}\le d m,\qquad
+ \sum_{g\ne h}N_{gh}^2\le n\lambda^{O_k(1+A)}.
+\]
+\end{lemma}
+\begin{proof}
+Join the distinguished variable of each clause by a directed edge to
+each other variable of the clause, allowing repeated edges. The number
+of edges is at most $dm$ and the largest incident degree is polylogarithmic.
+Under a uniform partition into prescribed nearly equal sizes, two edges
+on four distinct vertices have the same ordered pair of groups with
+probability $O(1/J^2)$. Expose the groups on one edge, then the two
+specified groups of the other in sampling without replacement. All pairs
+sharing an endpoint number at most $n\lambda^{O_k(1+A)}$ and can be
+charged one each. The expected sum of squares of the ordered group
+loads is therefore $O(m^2/J^2)+n\lambda^{O_k(1+A)}$. Assign successive
+variables to slots by minimizing the conditional expectation. Each
+probability involves at most four variable positions and is computed
+exactly from the remaining group sizes. Omitting loops and repeated
+requests only lowers the sum. The cardinality bounds follow from the
+occurrence cutoff and balanced group sizes.
+\end{proof}
+
+For the query, let $P_g(x_g,z_g)$ be the multilinear representation in
+the remote variables of the indicator of all tests at $g$. It equals
+one for a skipped or untouched host. Enumerate arrays
+\[
+ 0\le d_{gh}\le N_{gh},\qquad \sum_{g\ne h}d_{gh}\le K.
+\]
+For a fixed array, place $\ceil{\lgx\binom{N_{gh}}{d_{gh}}}$ wires
+between $g$ and $h$ for a subset of $Y_g\cap X_h$ of size $d_{gh}$.
+The directions specify the requester and owner. A one-element list
+requires no wires. Invalid indices give zero. Lexicographic indexing
+uses successive binomial counts of completions.
+
+Let $A_g$ be the union of subsets requested by $g$ and $B_g$ the
+union of subsets requested from it. Put the following tensor at $g$,
+with all operations for this query in $\Z/2^p\Z$.
+\begin{equation}\label{eq:entry}
+ T_g=\sum_{x_g\in\{0,1\}^{X_g}}\left(\prod_{v\in B_g}x_v\right)
+       \sum_{U\subseteq A_g}(-1)^{|A_g|-|U|}
+                    P_g(x_g,\1_U).
+\end{equation}
+The inner sum extracts the coefficient of $\prod_{v\in A_g}z_{gv}$ by
+subset inversion. The outer factor evaluates all uses of an owned variable
+on its common bit, using $x_v^q=x_v$ for $q\ge1$. Thus the contraction
+summed over all arrays equals the required query modulo $2^p$.
+Indeed each monomial choice occurs once, and higher total degrees
+vanish by Lemmas~\ref{lem:mass} and~\ref{lem:sel}. The entry costs
+$2^{\sqrt n\,\lambda^{O_k(1+A)}}$ in time and polynomial space. It
+can be evaluated just by checking clauses and masks. No list of its
+coefficients is stored. In particular, $n$ additional wires to transmit
+the host assignments are unnecessary.
+
+\begin{proposition}[Size and overhead]\label{prop:wire}
+For every query and array the number of wires satisfies
+\begin{equation}\label{eq:wire}
+ M\le J^2+\lgx\binom{N+K}{K}
+ \le J^2+K\lgx\!\bigl(\mathrm e(1+N/K)\bigr).
+\end{equation}
+The maximum degree is $\sqrt n\,\lambda^{O_k(1+A)}$ and the sum of
+squared multiplicities of unordered pairs is $n\lambda^{O_k(1+A)}$
+or less. The entire outer computation, excluding contractions, costs
+$2^{o(n/\sqrt{\lgx n})}$ times a polynomial.
+\end{proposition}
+\begin{proof}
+There are at most $\binom{N+K}{K}$ multisets of size at most $K$ on
+$N$ objects, including all the indexed sets. The ceiling costs at most
+one per ordered pair. Each wire bundle is at most $N_{gh}$ bits long.
+Use $(a+b)^2\le2(a^2+b^2)$ for the two directions. Incident requests
+to a group are bounded by the sum of occurrences of its variables plus
+$d$ times its clause count.
+
+The grouping scale matters here \cite{obstr}. The array count is at most $(K+1)^{J^2}$, with logarithm
+$O_k(n/\lambda^3)$. The recursion has at most $(n+2)^{J+1}$ nodes.
+At each node there are at most $n+1$ nontrivial test steps, each
+enumerating at most $2^{\sqrt n\,\lambda^{O_k(1+A)}}$ masks.
+Multiply these bounds and the $2^{n/\lambda}$ initial branches.
+All exponents so obtained sum to $o(n/\sqrt{\lgx n})$.
+A depth-first traversal keeps only polynomially many bits apart from
+the chosen contraction algorithm. Accumulate a query over its arrays
+before interpreting the residue as an integer.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vars}]
+For growing $B$, \eqref{eq:wire} gives $M\le(d+o(1))n\lgx B$.
+For bounded $B$ it gives $M=O_k(n)$ with a density-dependent constant.
+Use a common upper budget $s\ge n$ from \eqref{eq:wire}, replacing $N$
+there by $dm$ and taking ceilings. Theorem~\ref{thm:contract} applies
+with $\nu=1/2$ by Proposition~\ref{prop:wire}. Its logarithm
+$\lgx s$ is $(1+o(1))\lgx n$. This proves the density assertion.
+
+For arbitrary density, apply disjoint sparsification
+\cite[Lemma on partitioning satisfying assignments and Appendix A]{sat}
+with $\sigma=1/\ceil{\sqrt\lambda}$. Its tree has polynomial depth and
+$\poly_k(n)2^{\sigma n}$ nodes. Each leaf has occurrence bound
+$O_k((\sigma^{-1}\lgx(2/\sigma))^{k-1})$. Thus we may take
+\[
+ \lgx B\le \tfrac{k-1}{2}\lgx\lambda+
+             O_k(\lgx\lgx\lambda+1).
+\]
+Use a common growing bound even on sparser leaves. Summing the disjoint
+leaf counts proves \eqref{eq:main}. All explicitly charged work outside
+the contractions, including sparsification, is of lower exponent order.
+\end{proof}
+
+\ar{Scope beyond clauses}
+The density proof also works for Boolean constraints of arity at most
+$k$ with supplied truth tables. After fixing a host variable any violation
+predicate has multilinear degree at most $k-1$ in remote variables.
+More generally, a bound $d$ on that degree replaces $k-1$ in the
+density result when the same host size and incidence estimates hold.
+The unrestricted clause statement additionally uses sparsification.
+
+\section{Using the cycles of a formula}\label{sec:graph}
+For sparse inputs it is advantageous to start with the incidence graph
+itself. Each clause evaluates an OR of the appropriately signed port
+bits, while each variable enforces equality. A variable with one port
+has the all-ones unary table. An unused variable contributes two. Every
+consistent assignment to these wires corresponds to exactly one
+assignment of the occurring variables.
+
+\begin{proof}[Proof of Theorem~\ref{thm:block}]
+We first make the block decomposition explicit. Split each articulation
+variable into one equality vertex per incident block, with one additional
+port leading to a common equality tree. For an articulation clause, each
+block computes the OR of its own signed inputs and sends that bit to a
+tree computing the OR of those results, required to be one. Every
+connecting wire between a block and its articulation tree is a bridge,
+by the block-cut forest. The auxiliary bits are uniquely determined on
+valid assignments. Split remaining large local equalities or ORs into
+trees of degree at most three. Replacing a vertex by a tree preserves
+$|E|-|V|$ in that component. Within each original block this applies to
+the local part with its extra port viewed as external.
+
+Compute the two-entry messages on connecting bridges from the leaves
+inward. Fix the output bit in turn, absorb incoming messages, and
+contract the block. This entails polynomially many contractions with
+nonnegative integer weights of polynomial bit length. The order of
+processing is important. Each message is computed once and shared.
+In the resulting connected graph for a block, suppress degree-two
+vertices by matrix multiplication, remove leaves by summation into
+their neighbor, and sum a loop locally if it occurs. These operations
+never increase the cycle rank. A tree or a single cycle is immediate.
+Otherwise, after such reductions a connected cubic multigraph of
+cycle rank $b'\le b$ has $2b'-2$ vertices and $3b'-3$ edges, by the
+degree sum formula.
+
+Choose a spanning tree and root it. Repeatedly cut off a deepest
+subtree with at least $q=\ceil{\lgx^2(b+2)}$ remaining vertices, until
+a smaller remainder is left. Each removed part has at most $3q+1$
+vertices. There are $O(1+b/q)$ parts. Contract every part, including
+all its internal edges. Computing an entry requires at most $2^{O(q)}$
+local choices. Since at least the internal forest has been removed,
+the number of crossing edges is at most
+\[
+ b'-1+\#\{\text{parts}\}\le b+O(1+b/q).
+\]
+The graph is loopless and its degree is $O(q)$. Its sum of squared
+multiplicities is $O((b+1)q)$. Arbitrary orientations or odd cycles
+cause no problem in Theorem~\ref{thm:contract}. We use $\nu=1/2$
+and the common budget $s=b+O(1+b/q)$, rounded up. The modulus
+$2^{n+1}$ suffices for the final answer. Intermediate messages may
+also be computed in this ring since all operations preserve congruence.
+Its bit cost is polynomial in the original input even when $b\ll n$.
+
+Decision tests the result for positivity. To recover a witness, successively
+fix variable values that keep the count positive. This can be done by
+restricting equality tensors in the same network, so the structural
+bound is preserved. The same polynomial number of restrictions works
+for Theorem~\ref{thm:vars} by substitution in the original formula.
+\end{proof}
+
+\ar{Example}
+For $j=1,\ldots,t$ use the two clauses
+$(x_0\lor y_j)$ and $(\neg x_0\lor\neg y_j)$.
+The graph consists of $t$ four-cycles sharing $x_0$. It has cycle rank
+$t$, yet each block has rank one. Its two assignments are obtained by
+choosing $x_0$ and setting every $y_j=1-x_0$. The block computation
+sees just this two-entry message at each attachment.
+
+\section{A contraction theorem for unequal wire bundles}\label{sec:contract}
+We give the precise algorithm used above. Its central inequality is
+\eqref{eq:quadratic}. The choice of direction is made anew for every
+tuple of crossing pieces. The estimates do not require uniformity of
+the new edge widths.
+
+\begin{theorem}[Contraction]\label{thm:contract}
+Fix $0<\nu\le1/2$ and constants $A,\epsilon>0$. A loopless Boolean
+multigraph network has at most $s$ wires, degrees $d_v$, and multiplicities
+$m_{vw}$ on unordered vertex pairs. Suppose
+\begin{equation}\label{eq:rootcond}
+ \sum_v d_v^2\le s^{2-\nu}(\lgx s)^A,\qquad
+ \sum_{v<w}m_{vw}^2\le s^{2-2\nu}(\lgx s)^A .
+\end{equation}
+Allow polynomially many vertices in the input size $I+s$. Entries are
+uniformly computable in $(I+s)^{O(1)}2^{O(s^{1-\epsilon})}$ bit time
+and polynomial space, in $\Z/2^p\Z$ or its truncated polynomial ring
+in one variable, with $p$ and truncation length polynomial in $I+s$.
+Then the contraction is computable deterministically in
+\begin{equation}\label{eq:contract}
+ (I+s)^{O(1)}
+ 2^{(C/\sqrt{2\nu}+o(1))s/\sqrt{\lgx s}},
+ \qquad C\in\{\cp,\cc\},
+\end{equation}
+with the respective space bounds of Section~\ref{sec:results}.
+\end{theorem}
+
+For maximum degree $s^\delta$ rounded up, one can take
+$\nu=(1-\delta)/2$ by bounding both quadratic sums by $O(s^{1+\delta})$.
+The comparison table uses the more precise bounds of
+Section~\ref{sec:cost} before rounding. For the dense reduction the
+two sums have different scales, which is why we state them separately.
+
+\subsection{Initial grouping}
+Write $E_k=\binom{k}{2}$ in the remainder of the contraction proof,
+where $k$ now denotes the number of sites in a clique. A bundle on
+edge $e$ consists of $w_e$ Boolean wires. Width zero is allowed. Define
+\[
+  Q=\sum_e w_e^2,\qquad S=\sqrt{E_k Q},\qquad
+  \sum_e w_e\le S .
+\]
+A site supplies a value for each choice of strings at its incident ends.
+The clique sum requires equal strings across each bundle. Throughout,
+strip isolated scalar factors first.
+
+Put $\lambda=\ceil{\lgx s}$ and
+$K_*=\floor{s^\nu/\lambda^{A+10}}$, increasing $A$ to a suitable integer
+if needed. We will use $k\le K_*$ with $k\ge K_*^{c}$ for a fixed
+$c>0$. The size is selected by integer tests as described below.
+Assign the old vertices independently to $k$ sites. Let $Q$ be computed
+from the intersite multiplicities and $W$ the sum of squares of the
+total old degrees at each site. For distinct disjoint wires the chance
+of coinciding on an unordered nonloop site pair is at most $1/E_k$.
+For two wires with just one common endpoint it is at most $1/k$.
+Thus, also counting diagonal pairs,
+\begin{align}
+ \E Q &\le s^2/E_k+k^{-1}\sum_v d_v^2+\sum_{v<w}m_{vw}^2,\nonumber\\
+ \E W &\le 4s^2/k+\sum_v d_v^2 .\label{eq:packing}
+\end{align}
+Minimize the conditional expectation of $Q+W/\ceil{k^{3/2}}$
+one vertex at a time. All probabilities are rational and involve at
+most four labels. By \eqref{eq:rootcond} the resulting $S$ is at most
+$(1+o(1))s$, and $W=O(s^2/\sqrt k)$. Hence each site has
+$O(s/k^{1/4})$ old ports. Sum the internal wires locally. Initial
+entry queries and even the formation of all initial tables take
+$(I+s)^{O(1)}2^{o(s/\sqrt{\lambda})}$ time. Only the table version
+stores these tables. For uniformity one may simply try all polynomially
+many integer grid sizes of the prescribed forms and choose the largest
+for which the computed objective is at most
+$(1+1/\lambda)s^2/E_k$ and $k^2\le s/\lambda^{10}$. The displayed
+estimates guarantee a passing size at least as large as the one used
+in the proof. This avoids computing any real exponent.
+
+\subsection{The two-direction identity}\label{sec:interface}
+A rectangle of four sites has two opposite diagonal edges of widths
+$x$ and $y$. With corner indices in row order, their tensor is
+\[
+ {\cal X}_{x,y}(a,b,c,d)=[a=d][b=c].
+\]
+A piece has a row factorization through $r$ bits if it is a sum of
+$2^r$ products, one factor on each row. A column factorization through
+$c'$ bits has the analogous meaning. Zero padding is allowed.
+
+\begin{lemma}[Integral pieces]\label{lem:cross}
+For $0\le x,y\le B$, the crossing is a sum of $O((B+2)^2)$ integral
+pieces. Each piece has both factorizations with
+\begin{equation}\label{eq:elliptic}
+ \sqrt{r^2+(c')^2}\le\sqrt{2}\sqrt{x^2+y^2}+O(\log(B+2)).
+\end{equation}
+All widths and counts are effective. One factor entry is computable
+in $2^{\poly(B+1)}$ time and $\poly(B+1)$ space, with polynomial-bit
+integer coefficients.
+\end{lemma}
+
+Section~\ref{sec:upper} proves the lemma, including effectiveness.
+The idea is to subtract two successive splittings of the same identity.
+The difference factors across both directions. Retaining the individual
+widths in \eqref{eq:elliptic} will give a useful choice even when
+one of the two original strings is much longer.
+
+For unrestricted $x,y$, put $B=\lambda^4$ and
+$J=\max(1,\ceil{\max(x,y)/B})$. Split each string into $J$ chunks
+whose lengths differ by at most one. Apply Lemma~\ref{lem:cross} to
+corresponding chunks and tensor the results. The triangle inequality,
+and an error of at most $\sqrt2$ per chunk in approximating
+$(x/J,y/J)$, give
+\begin{equation}\label{eq:chunk}
+ \sqrt{r^2+(c')^2}
+ \le \bigl(\sqrt2+O(\lgx B/B)\bigr)\sqrt{x^2+y^2}+O(\lgx B)
+\end{equation}
+for the concatenated indices. Specifying the selected pieces costs
+$O(J\lgx B)$ bits. Empty chunks can be handled by restriction from a
+one-bit label. Widths and piece indices are independent of all table
+values.
+
+\subsection{One square grid step}
+Following the grid construction of \cite{anth}, suppose $k=g^2$ and
+place the sites in a $g$ by $g$ array. Every edge is
+horizontal, vertical, or a diagonal of a unique rectangle. Pair the
+two diagonals of each rectangle and expand their crossing. For any
+tuple of pieces we have two exact choices.
+
+\begin{itemize}
+\item Group each row into a child site. Between two rows concatenate
+the $g$ vertical strings and the $\binom g2$ row factor indices
+belonging to that pair of rows. Sum horizontal wires inside the row.
+\item Exchange rows and columns, carrying horizontal strings and
+column factor indices to the child.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,scale=.95]
+\foreach \shift/\name in {0/Original,4.6/Row factors,9.2/Column factors}{
+\begin{scope}[xshift=\shift cm]
+\foreach \x in {0,2.3} \foreach \y in {0,1.45}
+  \fill[navy] (\x,\y) circle (2.4pt);
+\node[navy] at (1.15,-.5) {\name};
+\end{scope}}
+\draw[clay,thick] (0,0)--(2.3,1.45);
+\draw[clay,thick] (0,1.45)--(2.3,0);
+\foreach \y in {0,1.45}{\draw[navy,thick] (4.6,\y)--(6.9,\y);\fill[sea] (5.75,\y) circle(3pt);}
+\draw[sea,very thick,dashed] (5.75,0)--(5.75,1.45) node[midway,right] {$r$ bits};
+\foreach \x in {9.2,11.5}{\draw[navy,thick] (\x,0)--(\x,1.45);\fill[sea] (\x,.725) circle(3pt);}
+\draw[sea,very thick,dashed] (9.2,.725)--(11.5,.725) node[midway,above] {$c'$ bits};
+\end{tikzpicture}
+
+\parbox{.93\linewidth}{\small\textbf{Figure 2.} One selected piece admits
+both factorizations. The dashed index is summed between two groups.
+The direction is common to the entire grid for that tuple of pieces.}
+\end{center}
+
+Let $Q_R,Q_C$ be the two candidate child square sums. Put
+$H_g=g+\binom g2=g(g+1)/2$. The square of a concatenated width is at
+most $H_g$ times the sum of the individual squares. Each straight
+width contributes once over the two choices. Taking the Euclidean
+norm over all rectangles in \eqref{eq:chunk}, and bounding the number
+of rectangles by $k^2$, gives
+\[
+ \sqrt{Q_R+Q_C}\le
+ \sqrt{H_g}\bigl((\sqrt2+O(\lgx B/B))\sqrt Q+O(k\lgx B)\bigr).
+\]
+Choose the smaller integer square sum. Since $E_g H_g=E_{g^2}/2$,
+the new size satisfies
+\begin{equation}\label{eq:quadratic}
+ \boxed{\displaystyle
+ S'\le 2^{-1/2}(1+O(\lgx B/B))S+O(k^2\lgx B).}
+\end{equation}
+This calculation uses the total of the squares before choosing a
+direction. Choosing separately for different rectangles would generally
+fail to define either child.
+
+By distributivity, the original contraction is the sum, over all piece
+tuples, of the chosen child contractions. The logarithm of the number
+of tuples is $O((k^2+S/B)\lgx B)$ since the widths sum to at most $S$.
+Enumerate them sequentially. At $D=O(\log\lambda)$ steps, with
+$k_0^2\le s/\lambda^{10}$, \eqref{eq:quadratic} implies uniformly
+\begin{equation}\label{eq:levels}
+ S_j\le (1+o(1))2^{-j/2}s+O(s\lgx\lambda/\lambda^{10}),
+ \qquad 0\le j\le D.
+\end{equation}
+All tuple choices on a path together cost $o(s/\sqrt\lambda)$ bits.
+The same is true of their contribution to the logarithm of the total
+work, by multiplying the worst branching counts at the levels. Entry
+evaluation is charged separately below.
+
+\section{Computing the tables and proving the constants}\label{sec:cost}
+The value of $S'$ does not bound the cost of an entry of the child.
+We first bound that cost in terms of the old size $S$. It is helpful
+to measure it by the number of calls to a single old entry procedure
+and to include the work of evaluating all auxiliary factors.
+
+\subsection{The cost of a row}
+Fix a child row's external indices. All straight vertical strings at
+this row are now fixed. A horizontal edge between row sites $i,j$
+has width $l_{ij}$. There are also $g-1$ rectangles involving this
+pair, one per other row. Each contributes a local function of two
+strings of lengths $x,y$, one at each site, with its chosen factor
+index fixed. Send the shorter string as an internal index and sum
+the longer at its own site, evaluating the function there. Ties are
+settled by a fixed ordering. This is an exact rank decomposition
+using a copy of the shorter string. Define
+\[
+ t_{ij}=l_{ij}+\sum_{\text{rectangles at }i,j}\min(x,y),
+ \qquad
+ u_i=\sum_{\text{longer strings assigned to }i}\max(x,y).
+\]
+The row is now a $g$-site contraction with widths $t_{ij}$. One
+evaluation of the new local factor at $i$ costs $2^{u_i}$ old entry
+queries up to polynomial factors. Each summand also needs auxiliary
+factor values costing $2^{\poly(\lambda)}$ time and polynomial
+space by Lemma~\ref{lem:cross}. This last overhead has negligible
+logarithm even when multiplied over the depth.
+
+A binary tree separating the $g$ sites gives an exact evaluation.
+At each split, enumerate the crossing strings and multiply the two
+conditional answers. For a leaf $i$, let $P_i$ be the union of the
+edge cuts encountered from the root to that leaf. The logarithmic
+cost, apart from polynomial factors and old entry costs, is at most
+\begin{equation}\label{eq:path}
+ \max_i\left(u_i+\sum_{\{j,k\}\in P_i} t_{jk}\right).
+\end{equation}
+Each path counts disjoint cuts. Evaluations in the two children add
+in cost for each fixed assignment of the separating strings. This is
+why an unrelated sibling's summation is absent in \eqref{eq:path}.
+Every edge at $i$ is in $P_i$. For a rectangle at an incident pair
+we can therefore charge both widths $x+y$, and for a nonincident
+pair on the path charge just $(x+y)/2$.
+
+Put
+\[
+ A_g=(g-1)(1+2(g-1)),\qquad
+ B_g=\binom{g-1}2\left(1+\frac{g-1}2\right),\qquad
+ f_g(z)=\sqrt{(A_g+zB_g)/E_{g^2}}.
+\]
+Brute enumeration of all $t_{ij}$ followed by the site sums costs
+at most $f_g(1)S$ in the exponent. Indeed $A_g$ counts the incident
+horizontal and two diagonal widths, and $B_g$ counts the squares of
+the other coefficients. All are on distinct old edges. Apply
+Cauchy--Schwarz against their width vector.
+
+\subsection{Linear flags with local work}
+For $g=2^j$, identify the sites with $\F_2^j$. A complete descending
+flag of subspaces defines a tree by splitting into the cosets at each
+successive dimension. We extend the argument of \cite{flags} to include
+the cost $u_i$.
+
+\begin{lemma}[A streamed row]\label{lem:flag}
+Some flag gives the bound $f_g(4/9)S$ in \eqref{eq:path}.
+With no local costs, applying flags directly to a $g$-clique of size
+$S$ costs at most $b_g S$ in the exponent, where
+\[
+ b_g=\sqrt{(4g+10)/(9g)}.
+\]
+\end{lemma}
+\begin{proof}
+Write $P(F,i)$ for the path edge set and $I(i)$ for the star at $i$.
+For any two flags $F,F'$ and leaves $i,i'$,
+\[
+ |P(F,i)\cap P(F',i')|\le |P(F,0)\cap P(F',0)|.
+\]
+To see this, orient an edge temporarily as $(a,a+d)$, with $d\ne0$.
+Let $U$ be the last subspace of $F$ containing $d$. Path membership
+is precisely $a\in i+U$. The intersection with $i'+U'$ is empty
+or a coset of $U\cap U'$. Sum over differences and divide by two.
+The analogous common-origin upper bound holds for path-star and
+star-star intersections, since their size at zero is the full star.
+
+Take a maximizing leaf $i_F$ in each flag. Average the upper bounds
+on its path over all flags. On horizontal edges the coefficient vector
+being averaged is $\1_{P(F,i_F)}$. On either width for each rectangular
+pair it is
+$(\1_{P(F,i_F)}+\1_{I(i_F)})/2$.
+The squared norm of the average is a sum of nonnegative multiples of
+the intersections just bounded. It is therefore at most the value
+when all leaves are zero.
+
+For leaf zero the average path indicator is one on the star and
+$2/3$ elsewhere. Indeed each path has $(g^2-1)/3$ unordered edges
+by summing the balanced cuts, and the linear group acts transitively
+on pairs of distinct nonzero vectors. Subtract the $g-1$ incident
+pairs to get the stated average (the nonincident class is empty for
+$g=2$). Consequently the rectangular coefficients are one on the
+star and $1/3$ elsewhere. The squared norm is at most
+$A_g+4B_g/9$. Cauchy--Schwarz and minimum at most average give the
+first claim. For a plain clique the squared norm is
+$(g-1)+(4/9)\binom{g-1}2=E_g b_g^2$.
+\end{proof}
+
+One can generate all flags by listing invertible binary matrices and
+using their ordered columns. This repeats each flag equally often.
+The $2^{O(\lambda^2)}$ trials, integer path comparisons and polynomial
+memory have been included in the allowable overhead. The argument
+therefore also applies at growing $g$.
+
+\subsection{The polynomial-space schedule}
+For $K_*$ as above choose $D$ maximal with $32^{2^D}\le K_*$.
+Then choose $G=2^m$ largest with $G^{2^D}\le K_*$, so $5\le m\le9$.
+Start at $k_0=G^{2^D}$ and take $D$ grid steps, reaching $G$.
+In the uniform search described after \eqref{eq:packing}, take the
+largest passing size of this form over $5\le m\le9$, $D\ge0$.
+For either choice, the selected size is at least the target just
+constructed. Since the next power of two above the target's base
+would have overshot $K_*$, one has for the chosen $m,D$
+\begin{equation}\label{eq:sizing}
+ \frac{\lambda}{2^D}\le\frac{m+1+o(1)}{\nu}.
+\end{equation}
+For clarity, if the search increases $D$, its minimum new base has
+logarithm $5$ and the old $m+1$ was at most $10$. If the depth stays
+fixed, the selected base can only grow. Smaller depths cannot meet the
+target. The same argument below works with integer bases $13$ to $168$.
+
+Use Lemma~\ref{lem:flag} at the bottom and at every row query. A query
+at one level makes the indicated number of calls to the level above.
+Multiplying along a path adds the exponents. For the step from
+$g^2$ to $g=G^{2^i}$ the old size is at most $(1+o(1))2^{(i+1-D)/2}s$
+plus the additive error in \eqref{eq:levels}. Hence the coefficient
+on $s/\sqrt{2\nu\lambda}$ is bounded by
+\begin{equation}\label{eq:polyc}
+ \sqrt{2(m+1)}
+ \left(b_G+\sum_{i\ge0}2^{(i+1)/2}f_{G^{2^i}}(4/9)\right).
+\end{equation}
+The series converges very rapidly. For $i\ge4$ use $f_g(4/9)\le
+2/\sqrt g$ and bound the tail by $4\sqrt{32}/G^8$. Outward
+bounds for $m=5,6,7,8,9$ respectively are
+\[
+ 3.00101,\quad 2.94684,\quad 2.97221,\quad 3.04010,\quad 3.13075.
+\]
+Direct enumeration handles the finite small range. Each level retains
+only the current pieces, indices, sums, and descriptions of how to
+evaluate entries. Their sizes are polynomial. Even the extra factor
+$2^{\poly(\lambda)}$ per level has total logarithm $o(s/\sqrt\lambda)$.
+To see that the dependence on $I$ is a fixed polynomial even for
+$I\gg s$, first count the number of arithmetic operations and original
+entry requests. All branching and index ranges in this count depend
+only on $s$. Charge the largest polynomial bit cost once per such
+operation or request, including any polynomial scan of descriptions.
+The original entry time has a subdominant exponential factor.
+This proves the polynomial-space part of Theorem~\ref{thm:contract}.
+
+\subsection{Stored tables and the last clique}
+In this version store the parent tables. A fixed child site requires
+at most $2^{\sqrt{2/g}\,S'}$ entries, by Cauchy--Schwarz on its $g-1$
+incident widths. Use the elementary $f_g(1)$ estimate for each entry.
+The construction exponent at this step is at most
+\begin{equation}\label{eq:build}
+ f_g(1)S+\sqrt{2/g}\,S'
+\end{equation}
+apart from the previously charged overhead. Process separate tuples
+in sequence. Materializing each level once per tuple prefix changes
+the sum of these level exponents into a maximum. Only the small
+tuple-choice costs accumulate down the tree.
+
+Use the largest $D$ with $13^{2^D}\le K_*$ and the largest integer
+$G$ with $G^{2^D}\le K_*$. Then $13\le G\le168$. As in
+\eqref{eq:sizing}, $\lambda/2^D\le(\lgx(G+1)+o(1))/\nu$.
+The worst normalized build cost occurs at $g=G$.
+Indeed $f_g(1)\le2/\sqrt g$ directly from its formula. For
+$i\ge1$ the normalized cost relative to $2^{-D/2}s$ at $g=G^{2^i}$
+is bounded by $3\cdot 2^{(i+1)/2}/G^{2^{i-1}}$, which decreases
+and starts at $6/G$. This is less than
+$\sqrt2 f_G(1)+\sqrt{2/G}$ for $G\ge13$, using
+$f_G(1)\ge1/\sqrt{2G}$.
+
+For the bottom clique, let $w$ be its widths and $S_D=\sqrt{E_G}\nn w$.
+Group the $G$ sites into nine sets with balanced sizes $n_i$.
+Put $v_{ij}=\sum_{a\in i,b\in j}w_{ab}$ for distinct sets and
+$T=\max n_i$. Construct a group table by summing its internal indices
+for each external index. This costs at most
+\begin{equation}\label{eq:make}
+ S_D\sqrt{1-\binom{G-T}2/E_G}
+\end{equation}
+in the exponent, by counting edges with an endpoint in the group.
+Furthermore one may achieve
+\begin{equation}\label{eq:merge}
+ \nn v^2\le \frac{\sum_{i<j}(n_i n_j)^2}{E_G^2} S_D^2 .
+\end{equation}
+Indeed $v_{ij}^2\le n_i n_j\sum_{a\in i,b\in j}w_{ab}^2$.
+The probability of a prescribed edge landing between those sets
+in a random balanced grouping is $n_i n_j/E_G$. Average the bound
+and minimize by finite search. The number of groupings is a constant
+independent of the input size.
+
+\subsection{An affine-plane calculation on nine sites}
+Here we use the recent multiplication theorem only for the two shapes
+$(1,1,1)$ and $(2,2,1)$. Sorting the three logarithmic dimensions
+$x\ge y\ge z$, one can multiply within exponent
+\begin{equation}\label{eq:matrix}
+ (1+10^{-5})\max\{x+y,\ x+3y/4+z/2\}+O(1).
+\end{equation}
+In fact the exponents on rays $(1,0,0),(1,1,0),(2,2,1),(1,1,1)$
+are at most $1,2,4,9/4$, respectively \cite{mm}. First separate
+$(x-y,0,0)$. For $2z\le y$ the remainder is
+$z(2,2,1)+(y-2z)(1,1,0)$. Otherwise use
+$(y-z)(2,2,1)+(2z-y)(1,1,1)$. Tensoring the respective algorithms
+gives \eqref{eq:matrix}.
+
+\ar{Bit implementation}
+For each nontrivial ray fix a sufficiently large power-of-two base
+and a rational bilinear scheme of rank at most the base to the ray
+exponent plus arbitrarily small slack, in the sense of an exponent
+increase. A division-free circuit for the formal bilinear map gives
+such a scheme by keeping bidegrees $(0,0),(1,0),(0,1),(1,1)$,
+at most two new products of linear forms per gate. Constant factors
+are absorbed by the base choice. Existence suffices for one fixed
+algorithm. Such a scheme can also be found by enumerating finite
+rational identities with slack, and checking on matrix units.
+Round each ray multiplicity up to whole blocks. This adds $O(1)$ to
+the logarithmic dimensions. Execute the tensor product by successive
+linear transforms along its axes, then scalar products and the output
+recombination maps. Partial ranks dominate the corresponding input
+and output dimensions by flattening, so polynomial overhead times
+the product of ranks pays for these transforms. All axis maps have
+fixed rational entries.
+
+Lift input ring elements to integer coordinate representatives, multiply
+over the rationals, and reduce the integral outputs afterward.
+There are at most polynomially many coordinate matrix products for
+truncated polynomials. The number of block levels is polynomial,
+so clearing fixed denominators per level and bounding sums by their
+absolute values gives polynomial bit lengths, even for exponentially
+large tables. This avoids division by nonunits in a residue ring.
+Permuting dimensions is legitimate by the trilinear matrix
+multiplication tensor. Nothing in this step requires a unit-cost
+operation on an exponential-length integer.
+
+Use the following four partitions into lines of the affine plane over
+$\F_3$, with the indicated orders from \cite{menu}.
+\[
+\begin{array}{lll}
+(0,1,2)&(3,4,5)&(6,7,8)\\
+(0,3,6)&(1,4,7)&(2,5,8)\\
+(0,5,7)&(1,3,8)&(2,4,6)\\
+(0,4,8)&(2,3,7)&(1,5,6).
+\end{array}
+\]
+For each triple $(a,b,c)$ first merge $b,c$, then merge their table
+with $a$. Finish by contracting the triangle of completed groups.
+Each merge has three parts, the two children and their complement.
+The last operation uses the three groups themselves. The three sums
+of widths between parts give the logarithmic matrix dimensions.
+This describes all seven operations, including intermediate tables.
+
+Let $\mathcal V_i$ be the 63 vectors on the 36 unordered pairs obtained
+by assigning a permutation of $(4,4,0)$ or $(4,3,2)$ to the three
+between-part classes of each operation, with zero within parts.
+Then $\max_{v'\in\mathcal V_i} v'\cdot v/4$ is the exponent of the
+plan before the relative slack. Select the cheapest plan using
+integer comparisons. For each pair of distinct plans the finite maximum
+\begin{equation}\label{eq:finite}
+ \max_{a\in\mathcal V_i,b\in\mathcal V_j}
+       \bigl(\nn a^2+\nn b^2+6a\cdot b\bigr)=1494.
+\end{equation}
+For a reproducible verification, label the three parts $0,1,2$ in
+each operation. For each permutation $p$ above assign coordinates
+$0$ for equal labels and $p_{3-i-j}$ for distinct labels $i,j$
+using zero-based indexing. Loop over all $6\cdot63^2$ pairs of vectors
+and maximize the integer expression coordinatewise summed. The
+included \path{check_bounds.py} performs this exhaustive calculation.
+
+If $a_i$ maximizes each plan, the cheapest pre-slack cost is at most
+$(\sum_i a_i)\cdot v/16$. Expanding the norm as a sum of
+\eqref{eq:finite} over six pairs and dividing by three gives
+\[
+ \left\|\frac{\sum_i a_i}{16}\right\|_2^2
+     \le\frac{6\cdot1494}{3\cdot16^2}=\frac{747}{64}.
+\]
+After slack the squared coefficient is less than $0.289\cdot81/2$.
+Thus \eqref{eq:merge} applies with this multiplier under the square root.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcr@{}}
+\toprule
+Table operation & Maximizing $G$ in the check & Coefficient below\\
+\midrule
+Build child tables, \eqref{eq:build} &13&1.986502\\
+Form nine groups, \eqref{eq:make} &163&1.799995\\
+Merge the groups, \eqref{eq:merge} and \eqref{eq:finite} &168&1.962613\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each $G=13,\ldots,168$ multiply the following three quantities by
+$\sqrt{2\lgx(G+1)}$.
+\[
+ \sqrt2 f_G(1)+\sqrt{2/G},\qquad
+ \sqrt{1-\frac{\binom{G-T}2}{E_G}},\qquad
+ \sqrt{\frac{289}{1000}\frac{81}2
+          \frac{\sum_{i<j}(n_i n_j)^2}{E_G^2}}.
+\]
+The table reports outward upper bounds. The check uses
+$\ceil{\lgx((G+1)^{8192})}/8192$ for the logarithm and integer
+square roots for rational enclosures. The total storage in bits is at most
+the total bit time, since each stored cell is written explicitly.
+Together with \eqref{eq:levels}, this proves Theorem~\ref{thm:contract}
+for the table algorithm as well, subject only to the integral piece
+lemma proved below. The number of levels, rounding losses, piece
+enumerations and arithmetic overheads have all been charged.
+
+
+\section{What a better crossing would have to change}\label{sec:lower}
+The SAT proof uses only the upper construction in the next section.
+This section explains a limitation of trying to improve it. In the
+repository, \cite{minimax} asks for polynomially many crossing pieces
+over suitable prime fields, with a saving in the sum of the two
+logarithmic ranks. The following inequality rules out that particular
+target. It also gives a matching exponent for a problem studied by
+Bulgaru \cite{bul}.
+
+\subsection{Exact and limiting decompositions}
+Let $\mathcal X$ be two equality wires of dimensions $N_1,N_2$,
+with endpoints $X_+,X_-$ and $Y_+,Y_-$. The first cut takes
+$X_+,Y_+$ on one side, the second $X_+,Y_-$. In each case the other
+two legs are on the opposite side. For a tensor $A$ let $R(A),C(A)$
+be the matrix ranks across the two cuts. A list of positive rank caps
+$(R_i,C_i)$ is feasible if $\mathcal X=\sum_i A_i$ with both ranks
+bounded by the indicated caps, over the given field. It is a geometric
+border profile if $\mathcal X$ is in the Zariski closure of such sums
+over the algebraic closure. This allows cancellations in a limit.
+
+For $0\le\theta\le1$, let $D_\theta(N_1,N_2)$ be the minimum
+$\sum_i R_i^\theta C_i^{1-\theta}$ over feasible lists, with
+$\underline D_\theta$ denoting the geometric version. For equal dimensions
+and $\theta=1/2$ these are the costs of \cite[Sections 1--2]{bul}.
+In indices $X_{ik,jl}$ the identity is $[i=j][k=l]$, and exchanging
+$k,l$ gives the second flattening. This is the same crossing as in
+Section~\ref{sec:interface} after reordering the last two legs.
+
+\begin{theorem}[Weighted crossing cost]\label{thm:cost}
+Put $a=\lgx N_1$, $b=\lgx N_2$ and
+\begin{equation}\label{eq:phi}
+ \Phi_\theta(a,b)=\max_{-2ab\le t\le2ab}
+  \{\theta\sqrt{a^2+b^2+t}+(1-\theta)\sqrt{a^2+b^2-t}\}.
+\end{equation}
+Over every field,
+\[
+ 2^{\Phi_\theta(a,b)}
+ \le \underline D_\theta(N_1,N_2)
+ \le D_\theta(N_1,N_2)
+ \le (2+a+b)^{O(1)}2^{\Phi_\theta(a,b)} .
+\]
+In the square case the exponent in the lower bound is
+$2a\sqrt{\theta^2+(1-\theta)^2}$. In particular
+\begin{equation}\label{eq:square}
+ N^{\sqrt2}\le\underline D_{1/2}(N,N)\le D_{1/2}(N,N)
+       = O\!\left(N^{\sqrt2}(\log N)^{\sqrt2}\right).
+\end{equation}
+\end{theorem}
+The square-case lower bound raises the order $N\ln N$ lower estimate
+in \cite[Theorem 1.1]{bul} to the power appearing in its upper bound.
+That theorem's upper logarithmic power is $2\sqrt2+1/2$.
+The reduction in \eqref{eq:square} uses nonconstant choices of
+intermediate energy and a coarser telescoping sum.
+We give a proof of the lower bound here and the upper bounds in
+Section~\ref{sec:upper}.
+
+\subsection{A proof for the symmetric cost in three steps}
+Let $D=\sum_i\sqrt{R_iC_i}$. Take the $m$th tensor power of the
+decomposition. Each word $\omega$ of length $m$ has rank caps
+$R_\omega=\prod_j R_{\omega_j}$ and $C_\omega=\prod_j C_{\omega_j}$.
+Sum all words with $R_\omega\le C_\omega$ into one tensor, and the rest
+into another. Their ranks on the respective cuts are bounded by
+\[
+ \sum_\omega\sqrt{R_\omega C_\omega}=D^m.
+\]
+In the border case the power map is polynomial, so the same membership
+in the closure of two such summands holds. The sharp common crossing
+exponent of \cite[corollary on the sharp common crossing exponent]{geom}
+forces $\lgx D\ge\sqrt2\lgx N$ for equal dimensions. One can pass from
+the dimension sequence of that corollary to $N^m$ by restricting both
+labels to any lower exponential rate and then taking the limit.
+This argument explains why allowing many unequal terms does not lower
+the geometric cost exponent.
+
+\subsection{The weighted proof}
+For completeness we use the finite-dimensional Euclidean spectral
+prices of \cite{geom} directly. The needed facts are as follows.
+Place tensor legs at finitely many sites of a Euclidean plane. A wire
+of dimension $q$ between sites at distance $d$ has price $d\lgx q$,
+and prices add on tensor products. Local maps and contractions cannot
+increase price. Moving a leg costs at most its dimension logarithm times
+the distance moved. The price of a sum of two tensors is at most the
+larger price plus a constant depending only on the fixed terminal
+sites. At fixed format and placement a price upper bound persists
+under Zariski closure over the algebraic closure. These are the wire,
+transport, ordinary sum and closure statements of \cite{geom}.
+The power argument below uses the ordinary sum bound only for two
+terms, even if the original list is long.
+
+Choose unit vectors $u,v$ in the plane. Put the $X$ legs at $\pm u$
+and the $Y$ legs at $\pm v$. Write $r=\|au+bv\|_2$ and
+$c=\|au-bv\|_2$. The $m$th power has price $2m(a+b)$. We show
+\begin{equation}\label{eq:weighted}
+ \sum_i R_i^\theta C_i^{1-\theta}\ge 2^{\theta r+(1-\theta)c}.
+\end{equation}
+Suppose instead the ratio of the left to right sides is $2^{-\delta}$
+with $\delta>0$. Assign each word to the smaller of
+$R_\omega2^{-mr}$ and $C_\omega2^{-mc}$. The minimum is at most their
+weighted geometric mean. Thus the sums of caps on the two assigned
+sides are at most $2^{m(r-\delta)}$ and $2^{m(c-\delta)}$,
+respectively. This holds before specializing in a border profile.
+An upper bound below one simply forces the corresponding group empty.
+
+For the first sum, factor its matrix through one index of the indicated
+rank. Put the two local factors at $\pm\eta z$, where
+$z=(au+bv)/r$ for $r>0$. Sending the four legs to the terminals gives
+the price bound, divided by $2m$,
+\[
+ a\|u-\eta z\|_2+b\|v-\eta z\|_2+\eta(r-\delta)
+    =a+b-\eta\delta+O((a+b)\eta^2).
+\]
+The other cut uses $-v$ in place of $v$. Choose a sufficiently small
+positive $\eta$ independent of $m$. The price saving grows linearly
+in $m$, contradicting the bounded cost of adding the two terms.
+Polynomiality of the power map and closure of the price sublevels
+give the same contradiction for a limiting profile. This proves
+\eqref{eq:weighted}. Varying $u\cdot v$ gives \eqref{eq:phi}.
+For $a=b$ the pair $(r,c)$ traces the nonnegative quadrant of a circle
+of radius $2a$, giving the stated maximum. The one-dimensional
+degeneracies also follow either directly or by the same placement.
+
+\begin{corollary}[The modular rank target]\label{cor:modular}
+For equal widths $\mu$ and $P$ pieces, some piece satisfies
+\[
+ \lgx R_i+\lgx C_i\ \ge\ 2\sqrt2\,\mu-2\lgx P .
+\]
+Consequently a polynomial number of pieces with every rank sum in
+bits at most $4\rho\mu+O(\log\mu)$ requires $\rho\ge1/\sqrt2$.
+\end{corollary}
+This follows by bounding the geometric cost by $P$ times its largest
+summand. A nonzero scalar multiplier of the crossing can be divided
+out in the field. The field can vary with $\mu$, since the inequality
+is finite and field independent. Thus changing good primes cannot
+supply the proposed saving in \cite{minimax}. This conclusion is
+specific to the two simultaneous rank cuts. It gives no time lower
+bound for SAT.
+
+\section{An integral crossing with effective unequal widths}\label{sec:upper}
+We adapt the exterior-algebra construction in the crossing appendix
+of \cite{geom}. The details that matter here are a fixed energy on
+just one leg, a coefficient depending on the two state energies, and
+a difference of two splittings. They keep the number of intermediate
+labels small and give simultaneous factorizations over $\Z$.
+
+\subsection{State counts}
+A state is a finite subset $I$ of the nonnegative integers, with energy
+$h_I=\sum_{i\in I}(i+1/2)$. We use states of integral energy, equivalently
+of even cardinality. Let $d(h)$ be their number of exact energy $h$
+and $D(H)=\sum_{0\le h\le H}d(h)$, with value zero for $H<0$.
+For $c_0=\pi/\sqrt3$,
+\begin{equation}\label{eq:counts}
+ d(h)\asymp h^{-3/4}e^{c_0\sqrt h},\qquad
+ D(H)\asymp H^{-1/4}e^{c_0\sqrt H}.
+\end{equation}
+Indeed $d(h)$ counts partitions of $2h$ into distinct odd parts,
+which correspond via diagonal hooks to self-conjugate partitions.
+The two-core formula of \cite[Section 5.1]{wild} gives
+$d(h)=\sum_{j\ge0}p((2h-j(j+1)/2)/4)$, with $p$ the partition
+function and nonintegral or negative arguments omitted. The
+Hardy--Ramanujan estimate \cite{hr} $p(u)\asymp u^{-1}e^{\pi\sqrt{2u/3}}$ for
+$u\ge1$ gives a Gaussian upper factor $\exp(-\Omega(j^2/\sqrt h))$
+relative to $h^{-1}e^{c_0\sqrt h}$ for arguments at least $h/4$.
+Smaller arguments are exponentially negligible on this scale.
+Among $j\le h^{1/4}$ a positive fraction satisfy the congruence,
+since triangular numbers run through all residues modulo four in
+each period of eight. Each such term has the matching order.
+Summing $d(h)$ over a final window of length $\sqrt H$ gives the
+lower cumulative estimate. Successive such windows down to $H/2$
+have a geometrically decreasing upper bound, proving the other one.
+
+For dimensions $N_1,N_2$, choose positive $h,e$ so that
+$d(h)\ge N_1$, $D(e)\ge N_2$, taking the first eligible $h\ge2$
+and $e\ge1$. Write $H=h+e$. Uniformly for the two dimensions,
+\begin{align}
+ c_0\sqrt h&=\ln N_1+\tfrac32\ln(2+\ln N_1)+O(1),\nonumber\\
+ c_0\sqrt e&=\ln N_2+\tfrac12\ln(2+\ln N_2)+O(1).\label{eq:energy}
+\end{align}
+This follows by substituting upper and lower constants in
+\eqref{eq:counts}, with $O(1)$ also covering the small cases.
+Counts are computed by the elementary distinct-part dynamic program.
+
+\subsection{The integral pairing}
+On the exterior algebra with ordered basis states write $c_i$ for left
+exterior multiplication and $a_i$ for signed deletion of index $i$.
+Thus $a_i c_j+c_j a_i=[i=j]\,\mathrm{Id}$ and like operators anticommute.
+Define
+\[
+ \psi(z)=\sum_{j\ge0}(c_j z^j+a_j z^{-j-1}),\qquad
+ Y_I(z)={:}\prod_{i\in I}\partial_z^{(i)}\psi(z){:},
+ \quad \partial_z^{(i)}z^b=\binom bi z^{b-i}.
+\]
+Use increasing order in $I$. The colons mean to move creations left of
+deletions with the permutation sign only. A coefficient $[z^l]Y_I$
+changes energy by $l+h_I$. For two fixed states a matrix element is
+therefore a single Laurent monomial or zero. Denote its scalar by
+$Y_I[\alpha,\beta]$ for output $\alpha$ and input $\beta$.
+
+For nonempty even $I,J$ put $L=h_I+h_J-1$. The identity we need is
+\begin{equation}\label{eq:wick}
+ (z-w)^L\bigl(Y_I(z)Y_J(w)-Y_J(w)Y_I(z)\bigr)
+ = C_{IJ}\sum_{s\in\Z}z^{-1-s}w^s\,\mathrm{Id},
+\end{equation}
+where $C_{IJ}=0$ for unequal cardinalities. For common size $m$,
+\[
+ C_{IJ}=(-1)^{\binom m2+\sum_{i\in I}i}
+          \det\left(\binom{i+j}{i}\right)_{i\in I,j\in J}.
+\]
+Here is a justification, including the extension across cardinalities.
+Expanding the two normal products by anticommutation gives partial
+matchings of their fields. A matched pair $i,j$ contributes
+$(-1)^i\binom{i+j}i/(z-w)^{i+j+1}$ expanded in $w/z$ for the first
+order. This follows by divided differentiation of the geometric
+series for $1/(z-w)$. The reversed order expands the same signed
+kernels in $z/w$. In detail the block interchange has positive sign
+for even sizes, and reversing each matched pair cancels the minus
+sign of its reversed rational kernel. An incomplete matching leaves
+at least two fields, even when the sizes differ. Their total energy
+is at least one. Its pole order is thus at most $L$, so after
+multiplication the expansions cancel. A full matching gives the
+determinant from summing permutations with signs, with the sign
+$(-1)^{\binom m2}$ from interleaving the lists. The difference of
+the two expansions of the remaining simple pole gives the displayed
+formal delta. This is the integral commutator calculation of
+\cite{geom} on the even sector.
+
+For coefficientwise validity one can truncate the modes first.
+Each normal block between given states only uses input deletion and
+output creation indices. In a product, the chosen first exponent
+determines the intermediate energy, leaving finitely many states.
+In the matching expansion, after fixing the unmatched terms, the
+nonnegative creation exponents bound contracted modes for each
+prescribed coefficient. The finite identities therefore stabilize.
+All derivatives used here are divided derivatives with integer
+binomial coefficients.
+
+Restrict $I$ initially to all nonempty integral states of energy at
+most $h$ and $J$ to the states of energy exactly $h$. The resulting
+matrix $C$ has an integral left inverse. In fact on the full downset,
+separately for each even size, let $P_{ij}=\binom ij$ and let $P^{[m]}$
+be its matrix of $m$-rowed minors on these states. Vandermonde's
+identity and Cauchy--Binet give $C$, up to row signs, as
+$P^{[m]}(P^{[m]})^{\mathsf T}$. No minor with column list above its
+row list componentwise in any position can contribute. The restricted
+minor matrix is unit triangular in lexicographic order. Invert on this
+downset and keep the required rows. Its inverse minors are obtained
+from $P^{-1}_{ij}=(-1)^{i-j}\binom ij$ by the same downset argument.
+The empty state would be a separate block and is unnecessary.
+
+\subsection{Eliminating a multiplier index}\label{sec:shift}
+Let both $\alpha,\beta$ range over the integral states of energy at most
+$e$. In the $(\alpha,\beta)$ entry of \eqref{eq:wick} extract
+\begin{equation}\label{eq:choose}
+ [z^{-1-s}w^{s+h_\alpha-h_\beta}].
+\end{equation}
+The right side is $C_{IJ}[\alpha=\beta]$. For an intermediate state
+$\tau$ with energy $t$, put $b_L(j)=(-1)^j\binom Lj$ for $0\le j\le L$
+and zero otherwise. The two terms on the left are exactly
+\begin{align}
+ A_s(I,J,\alpha,\beta)
+   &=\sum_\tau b_L(h+h_\alpha+s-t)
+       Y_I[\alpha,\tau]Y_J[\tau,\beta],\nonumber\\
+ B_s(I,J,\alpha,\beta)
+   &=-\sum_\tau b_L(t-h_\beta+h+s)
+       Y_I[\tau,\beta]Y_J[\alpha,\tau].\label{eq:AB}
+\end{align}
+For the first formula a multiplier $z^{L-j}w^j$ and the action of
+$Y_J$ give $t=h_\beta+h+s+h_\alpha-h_\beta-j$.
+For the second the action of $Y_I$ gives
+$t=h_\beta-1-s-L+j+h_I$. These equalities prove \eqref{eq:AB}
+including the shifts. The intermediate states have even size.
+
+Since $h_J=h$ is fixed, the binomial factor in each line depends only
+on $\tau$ and the indices on the $I$ side of its cut. There is no
+additional summation index for the multiplier. The first sum uses
+$t\le H+s$, and the second $t\le H-1-s$. Apply the integral left
+inverse to $I$ and restrict both pairs of labels to the required
+dimensions. Denoting the resulting tensors by the same letters, we have
+\begin{equation}\label{eq:split}
+ \mathcal X=A_s+B_s,\qquad R(A_s)\le D(H+s),\quad
+ C(B_s)\le D(H-1-s).
+\end{equation}
+The factorizations themselves are integral. One has $A_{-H-1}=0$
+and $B_H=0$.
+
+Choose increasing integer endpoints from $-H-1$ to $H$. For consecutive
+endpoints $p<q$ use the piece
+\[
+     A_q-A_p=B_p-B_q .
+\]
+The pieces sum to $\mathcal X$. In each difference the factor on the
+$J$ side in \eqref{eq:AB} is unchanged, so one can subtract on the
+$I$ side, using the union of the intermediate states. The two rank
+caps are $D(H+q)$ and $D(H-1-p)$. In particular unit spacing gives
+$D(H+q)$ and $D(H-q)$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:cross}]
+Take $N_1=2^x$, $N_2=2^y$ and use unit spacing. There are $2H+1$
+pieces. By \eqref{eq:counts} the bit counts, rounded up, are at most
+$(c_0/\ln2)\sqrt{H\pm q}+O(1)$. The norm of their two leading terms
+is $(c_0/\ln2)\sqrt{2H}$. Apply \eqref{eq:energy} and the triangle
+inequality to get \eqref{eq:elliptic}. A zero piece can be omitted.
+
+All energies here are $O((B+1)^2)$. List a state by a bit mask of
+polynomial length, and use enumeration or distinct-part counts for
+indexing. A normal product entry is a signed sum over choices of
+deletions from the input and creations in the output, with polynomially
+many indices per choice and binomial factors of polynomial bit length.
+Determinants can be evaluated by enumerating permutations. For the
+left inverse, stream over states in the product of the two inverse
+minor matrices including the row signs. This uses at most
+$2^{\poly(B+1)}$ terms of polynomial bit length and polynomial
+working space, including the sum itself. Padding unused binary labels
+with zero completes the effective factorization. Reduction modulo any
+integer is now valid. This finishes the missing algebraic step in the
+SAT proof.
+\end{proof}
+
+\subsection{The upper bound on the rank cost}
+\begin{proof}[Completion of Theorem~\ref{thm:cost}]
+First use unit spacing for arbitrary dimensions. Each log-rank pair
+is bounded by the corresponding coordinates of a nonnegative vector
+of length at most $\sqrt{2(a^2+b^2)}+O(\log(2+a+b))$ by the same
+calculation. Each actual rank is also at most $N_1N_2$.
+A vector in the positive quadrant of the disk of radius
+$\sqrt{2(a^2+b^2)}$ with both coordinates at most $a+b$ is dominated
+coordinatewise by a point of the circle satisfying the same caps.
+Indeed if one coordinate hits its cap, the other can be increased to
+$|a-b|$. The resulting arc has exactly the parametrization in
+\eqref{eq:phi}. Radially removing the additive error costs at most
+$O(\log(2+a+b))$ in the weighted sum. There are only polynomially
+many pieces in $2+a+b$. This proves the general upper bound.
+
+For $N_1=N_2=N$ use spacing $w=\ceil{\sqrt H}$ with a possibly
+shorter last interval. Put $T=H+(q-p-1)/2$ and $v=(p+q+1)/2$.
+The two energy caps are $T+v,T-v$. For $|v|\le H/2$, the geometric
+cost of this piece is at most
+\[
+ O(H^{-1/4})\,\exp\!\left(c_0\sqrt H+O(1)
+                    -c_1 v^2/H^{3/2}\right)
+\]
+for some $c_1>0$. This follows from \eqref{eq:counts} and the negative
+second derivative of the square root on this range, since
+$H\le T\le H+O(\sqrt H)$. The sum of the Gaussian factors is
+$O(1+H^{3/4}/w)=O(H^{1/4})$ by comparison with an integral.
+For $|v|>H/2$ strict concavity saves $\Omega(\sqrt H)$ in the exponent,
+absorbing polynomial factors even at the endpoints. The total cost
+is $O(e^{c_0\sqrt H})$. Finally \eqref{eq:energy} gives
+\[
+ c_0\sqrt H
+ =\sqrt{(\ln N+\tfrac32\ln\ln N+O(1))^2+
+         (\ln N+\tfrac12\ln\ln N+O(1))^2}
+ =\sqrt2\ln N+\sqrt2\ln\ln N+O(1).
+\]
+This proves \eqref{eq:square}.
+\end{proof}
+
+
+\section{Checks, interpretation and remaining questions}\label{sec:checks}
+\subsection{Reproducing the finite calculations}
+The companion archive contains four small Python programs.
+They use the standard library, exact integers and rational arithmetic.
+Decimal displays in the constant check are for readability only.
+Run with assertions enabled.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.29\linewidth}p{.65\linewidth}@{}}
+\toprule
+Program & What was checked\\
+\midrule
+\path{check_hosts.py} &
+65 formulas and 2,487 candidate rejection counts against direct Boolean
+evaluation. The queries used one through six bits of precision, with
+21,786 valid index tuples and 304 unused code points encountered.\\[4pt]
+\path{check_crossing.py} &
+61,262 integer equalities in \eqref{eq:AB}, including differing
+cardinalities. The script checks the left inverse, telescoping sum
+and rank caps modulo $2,3,1000003$.\\[4pt]
+\path{check_grid.py} &
+120 four-site grids over $\F_{101}$ with diagonal dimensions $2$ by
+$2$, $2$ by $4$ and $2$ by $3$. Both groupings agree for each piece,
+and summing the chosen values recovers direct contraction.\\[4pt]
+\path{check_bounds.py} &
+All affine-plane support pairs, the five ranges of \eqref{eq:polyc},
+and the 156 possible terminal sizes of the table schedule.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The host checker first expands the skip decisions in \eqref{eq:signed}
+as inclusion--exclusion over subsets of hosts. It uses the sharper cap
+$(k-1)(t+p-1)$ for the actual query and directly sums compressed
+indices. The grid checker uses elimination on the completed small
+matrices as an independent way to extract the two pairs of factors.
+The large-instance algorithm uses the explicit integral formulas,
+which do not require elimination. These checks test the interfaces
+between the arguments. They do not measure the runtime of an
+end-to-end subexponential implementation.
+
+\subsection{Where the gains come from}
+There are three separate numerical comparisons.
+First, counting first failures bounds the sum of test count and
+precision by $n+J+1$. Charging full precision at every step would
+allow nearly $2n$ in this sum. Hosting a clause saves one remote variable
+in that calculation. Second, the grid proof uses the sum of squared
+edge widths to handle arbitrary imbalance. Related control of squared
+\emph{site arities} occurs in the recent matrix multiplication work
+\cite{mm}, and unequal widths in clique contraction are studied in
+\cite{majd}. Here the exact identity $E_g H_g=E_{g^2}/2$ charges the
+two possible directions, including all straight edges. Third, the
+streamed bound charges the cost of querying a parent recursively,
+whereas the table version pays to construct every entry before reuse.
+These are different space guarantees.
+
+The proof does not estimate a useful numerical crossover. For example,
+enumerating all flags at a large power of two may dominate the running
+time for any feasible input even though its logarithm is negligible
+in the limit. A smaller leading coefficient here means a smaller
+proved asymptotic upper bound. The unrestricted variable exponent
+still has the factor $\lgx\lgx n/\sqrt{\lgx n}$.
+
+\subsection{Three concrete questions}
+\begin{enumerate}
+\item \textbf{Can the remote subset lists be combined before indexing?}
+For $N/K$ growing, the binomial estimate in \eqref{eq:wire} charges
+about $\lgx(N/K)$ bits per selected incidence. To remove the
+$\lgx\lgx n$ factor by this route one needs more than the total degree
+bound. A useful target is a representation of the same query with
+$O(n)$ wires, the two moments in \eqref{eq:rootcond}, and entries
+evaluable in $2^{n^{1-\epsilon}}$ times a polynomial. The representation
+must also handle candidate masks, not only the final selected tests.
+\item \textbf{Does the square cost have a logarithmic correction?}
+The normalized quantity $D_{1/2}(N,N)/N^{\sqrt2}$ lies between one
+and $O((\log N)^{\sqrt2})$. The lower argument loses the distribution
+of the ratios $R_i/C_i$ when it groups words. A lower bound sensitive
+to this distribution or a construction using more of both energy
+downsets could narrow the gap.
+\item \textbf{Can one charge entry generation and the recursive size jointly?}
+A row expensive to produce concentrates many old widths on a few
+vertices. This may make \eqref{eq:quadratic} slack for the same
+piece tuple. A joint extremum could reduce \eqref{eq:polyc}.
+Corollary~\ref{cor:modular} leaves this possibility open because it
+concerns only a single pair of cuts.
+\end{enumerate}
+
+\begingroup
+\small
+\setlength{\emergencystretch}{3em}
+\begin{thebibliography}{99}
+\bibitem{sat} OpenAI.
+\emph{The Exponential Time Hypothesis is False}. Revised 25 October 2026.
+\oa{preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/main_full_version.tex}{Main manuscript},
+\oa{preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Appendix D reduction} and
+\oa{preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{contraction proof}.
+The OpenAI links in these references use revision \texttt{0a7d702ba7}.
+
+\bibitem{anth} Claude (Anthropic).
+\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}. October 2026.
+\href{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth}{Paper and formal development},
+especially the grid and crossing arguments, and
+\href{https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/MainResults.lean}{the formal statements}.
+
+\bibitem{scope} OpenAI. Scope descriptions for
+\oa{lean/docs/378.md}{subexponential SAT} and
+\oa{lean/docs/379.md}{Euclidean tensor geometry and its applications}.
+These pages distinguish the formal statements from the manuscript results.
+
+\bibitem{prov} V. Reshetnikov, curator.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Computability/SubexponentialSAT}{ProveIt, Sub-exponential 3-SAT}.
+Research collection at \texttt{734ca6d573}, including its six-round
+comparison and provenance notes. See also the
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems/web}{theorem catalog}.
+The following eight references identify archived research packets by
+directory. Their claims have the status described by that collection.
+
+\bibitem{dens} \repo{sat_density_improvement} and
+\repo{eth_density_refinement}. Density-sensitive parity reductions.
+
+\bibitem{scalar} \repo{3sat_refinement}. Integral parity indicator
+and global degree truncation.
+
+\bibitem{flags} \repo{sat_adaptive_bounds} and
+\repo{sat_pairwise_certificates}. Linear flags, pair certificates
+and the low-degree polynomial-space schedule.
+
+\bibitem{port} \repo{eth_rectangular_portfolios}.
+Polynomial-space comparison and precision schedules.
+
+\bibitem{rect} \repo{sat_rectangular_refinement}.
+General cached comparison and the two-direction crossing interface.
+
+\bibitem{menu} \repo{3sat_rectangular_research}.
+Affine nine-site plans, support calculation, low-degree comparison
+and literal normalization.
+
+\bibitem{minimax} \repo{sat_minimax}.
+In particular \path{research/modular_rank_criterion.tex} and
+\path{sections/order_research.tex} on the two-rank target.
+
+\bibitem{obstr} \repo{3sat_consistency}.
+The distinction between bounding a total degree and enumerating a
+feasible number of group arrays.
+
+\bibitem{vande} B. Vandebroek.
+\emph{Explicit Constants for Subexponential \#k-SAT: Quantitative Tensor
+Contraction, Sparsification and Sparse Networks}. November 2026.
+\href{https://www.alphaxiv.org/abs/2611.subexponential-sat-tensor-contraction.pdf}{Manuscript}, especially Theorem 1.3.
+
+\bibitem{majd} R. Majdoddin.
+\emph{Lowered crossover points of Anthropic's subexponential 3-SAT
+algorithm}. \href{https://arxiv.org/abs/2610.41622}{arXiv:2610.41622},
+October 2026.
+
+\bibitem{geom} OpenAI.
+\emph{Euclidean geometry in the asymptotic spectrum of tensors}.
+24 November 2026.
+\oa{preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Paper}.
+See the proofs of the
+\oa{preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/crossing-appendix.tex}{integral crossing identity},
+\oa{preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex}{price properties} and
+\oa{preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/hilbert.tex}{sharp common crossing exponent}.
+
+\bibitem{mm} OpenAI.
+\emph{The matrix multiplication exponent is nine fourths}.
+24 November 2026.
+\oa{preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{Paper} and
+\oa{preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/rounds.tex}{squared arity argument}.
+
+\bibitem{bul} C. Bulgaru.
+\emph{Rank Costs of the Tensor Swap and Its Secant Loci}.
+\href{https://hexagonmath.org/2612.00814v2}{Hexagon 2612.00814v2},
+8 December 2026. Sections 1, 2 and 12.
+
+\bibitem{wild} M. Wildon.
+\emph{Counting partitions on the abacus}.
+\href{https://arxiv.org/abs/math/0609175}{arXiv:math/0609175},
+Section 5.1.
+
+\bibitem{hr} G. H. Hardy and S. Ramanujan.
+Asymptotic formulae in combinatory analysis.
+\emph{Proceedings of the London Mathematical Society} (2) 17 (1918),
+75--115.
+\end{thebibliography}
+\endgroup
+\end{document}

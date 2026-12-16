@@ -1,0 +1,937 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs,geometry,xcolor,fancyhdr,titlesec,tikz,hyperref}
+\geometry{letterpaper,margin=1in,headheight=15pt,headsep=15pt,footskip=28pt}
+\definecolor{navy}{HTML}{14324A}
+\definecolor{teal}{HTML}{006B70}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Sharp direct-sum bounds for rectangular matrix multiplication}}
+\titleformat{\section}{\color{navy}\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\color{navy}\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .6ex minus .3ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .5ex minus .2ex}{.6ex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Rectangular matrix multiplication}
+\fancyhead[R]{\small\color{teal}Asymptotic rank and arithmetic circuits}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\rank}{\mathrm R}
+\newcommand{\ar}{\widetilde{\mathrm R}}
+\newcommand{\batch}{\mathcal B}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\side}{\mathrm s}
+\newcommand{\cost}{\mathrm r}
+\newcommand{\fmt}{\mathrm f}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\wt}{\mathsf w}
+\newcommand{\ct}{\mathsf C}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ang}{\mathcal A}
+\newcommand{\vx}{\boldsymbol x}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks[2]
+\emergencystretch=1.5em
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{teal}\textsc{Algebraic complexity}\hfill 14 December 2026}
+\par\vspace{9pt}
+\noindent{\color{navy}\LARGE\bfseries Sharp direct-sum bounds for\\[2pt]
+rectangular matrix multiplication\par}
+\vspace{7pt}
+\noindent{\color{teal}\rule{\linewidth}{.7pt}}
+\begin{abstract}
+Adding the asymptotic ranks of independent rectangular matrix products
+can overestimate the asymptotic rank of their direct sum by an unbounded
+factor. We determine the sharp loss. With at most $N$ scalar entries
+across the two inputs and the output, the largest ratio is
+$(3\ln 2-2+o(1))\ln N$. The same constant holds with a budget on
+asymptotic rank itself. Bounding each side length by $N$ instead gives
+the constant $3/4-9\sqrt3/(8\pi)$. These results apply to the exponential
+growth of division-free arithmetic circuit size on Kronecker powers
+over every field. We also determine the number of additive estimates
+needed to approximate this growth to a fixed small relative error.
+The proof uses the exact rectangular exponent, a two-dimensional
+integral over triangle angles, and a covering argument.
+\end{abstract}
+
+\section{What is the cost of a batch?}
+Let $\MM(a,b,c)$ denote multiplication of an $a\times b$ matrix by a
+$b\times c$ matrix. A batch $\batch$ is a finite nonempty list of positive
+integer triples $(a_i,b_i,c_i)$. All inputs and outputs are separate.
+Write $T_i$ for the corresponding bilinear tensors and
+$T_{\batch}=\bigoplus_i T_i$. For a nonzero tensor $T$ let
+\[
+  \ar(T)=\lim_{k\to\infty}\rank(T^{\otimes k})^{1/k},
+  \qquad
+  D(\batch)=\frac{S(\batch)}{P(\batch)}
+  =\frac{\sum_i\ar(T_i)}{\ar(T_{\batch})}.
+\]
+Here $\rank$ is ordinary tensor rank. In each Kronecker product we group
+corresponding legs. The limit exists by submultiplicativity.
+The numerator estimates the batch by adding the individual growth
+rates. The denominator first forms the batch and then measures its
+growth. Both admit a direct interpretation in terms of arithmetic gates.
+
+For example, take the two shapes $(n,n,1)$ and $(1,n,n)$.
+Each has asymptotic rank $n^2$. The two shapes attain their maximum
+at different points of the angle triangle introduced below. It follows
+that $P=(1+o(1))n^2$, giving $D\to 2$. What happens with a growing
+number of shapes? A dimension budget is essential to the answer.
+
+\begin{theorem}[Sharp loss of additivity]\label{thm:main}
+Over any field, the supremum of $D(\batch)$ under each budget in
+Table~\ref{tab:budgets} equals $(C+o(1))\ln N$ as $N\to\infty$, with
+the indicated constant $C$.
+\end{theorem}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Budget & Leading constant $C$\\
+\midrule
+$\max_i\max(a_i,b_i,c_i)\le N$ &
+ $C_{\side}=\dfrac34-\dfrac{9\sqrt3}{8\pi}\approx 0.129755$\\[5pt]
+$\max_i\ar(T_i)\le N$, or $S\le N$, or $P\le N$ &
+ $C_{\cost}=3\ln 2-2\approx 0.079442$\\[3pt]
+$\sum_i(a_ib_i+b_ic_i+c_ia_i)\le N$ & $C_{\cost}$\\[2pt]
+$\max\{\sum_i a_i b_i,\sum_i b_i c_i,\sum_i c_i a_i\}\le N$ & $C_{\cost}$\\
+\bottomrule
+\end{tabular}
+\caption{Each row imposes its own budget. The last two rows count
+scalar entries.}\label{tab:budgets}
+\end{table}
+
+For the last three rows, batches of pairwise distinct triples already
+attain the leading constant. The number of blocks can be polynomial
+in $\ln N$. In particular, the effect persists when the dimensions of
+the entire direct sum are bounded.
+
+\paragraph{The computational question.}
+Given a list of shapes, how many separate sums of the form
+$\sum_i f(a_i,b_i,c_i)$ suffice to estimate $P$ by their maximum?
+Theorem~\ref{thm:probes} gives an optimal leading constant for this
+model. For side lengths at most $N$ and a fixed factor
+$1<\rho<\sqrt e$, the answer is
+\[
+ \left(\frac{2\pi}{3\sqrt3}\,\frac{C_{\side}}{\ln\rho}+o(1)\right)\ln N.
+\]
+The lower bound allows arbitrary real-valued functions $f$ fixed in
+advance. The upper bound uses explicit monomials. The estimate works
+for every list length and all multiplicities.
+
+\paragraph{Scope and sources.}
+Sch\"onhage's asymptotic sum inequality~\cite{schonhage} and
+Strassen's asymptotic spectrum~\cite{strassen} provide the setting.
+We take as input the recent exact rectangular multiplication theorem
+over arbitrary fields~\cite{uzn,abz,vw,lean}, which builds on the
+tensor geometry and square-exponent results~\cite{euclid,square}.
+Zhou~\cite[Theorem 4.19 and Remark 4.20]{zhou} describes the full
+three-leg spectral edge-weight region. The batch formula below follows
+from that description and spectral duality. We include an elementary
+derivation from the rectangular exponent alone. Our contributions are
+the extremal ratios, the conversion to a total dimension budget, and
+the optimal number of additive estimates. The recent input theorem is
+used as published. We have not rerun its formal verification.
+
+\section{From circuits to an angle optimization}\label{sec:angles}
+
+\subsection{The growth rate measured by gates}
+Fix a field $F$ throughout. Circuits use field constants, addition,
+subtraction and multiplication, with formal polynomial correctness
+also over finite fields. Let $C(T)$ be the least number of arithmetic
+gates for all outputs of the bilinear map $T$. A tensor is concise if
+each of its three matrix flattenings has full rank on the single-leg
+side. This holds for every $T_{\batch}$, since the slices in each
+direction are nonzero with disjoint supports. Conciseness is preserved
+by Kronecker powers.
+
+\begin{lemma}\label{lem:gates}
+For every nonzero concise bilinear tensor,
+$\lim_k C(T^{\otimes k})^{1/k}=\ar(T)$.
+\end{lemma}
+\begin{proof}
+Track the components of bidegrees $(0,0),(1,0),(0,1),(1,1)$
+in the two inputs. A multiplication creates at most two new products of
+linear forms in opposite inputs. Its other bilinear terms are scalar
+multiples of previously available bilinear components. Hence
+$\rank(T)\le 2 C(T)$, giving one direction on powers.
+
+Fix $j$ and a rank-$r$ decomposition of $T^{\otimes j}$.
+It consists of two input linear maps to $F^r$, coordinatewise
+multiplication and an output linear map from $F^r$. Each local
+dimension is at most $r$ by conciseness. On $k$ copies, apply each
+linear map along one axis at a time, using at most $r^{k-1}$ fibers
+per axis. This costs $O_j(k r^k)$ gates in total, including the
+$r^k$ products. A remainder of fewer than $j$ factors can be handled
+by a further fixed decomposition, changing only the constant. The
+upper limit is at most $r^{1/j}$. Infimizing over $j$ proves the claim.
+\end{proof}
+
+For $u\in\RR_{\ge0}^3$, write $x\ge y\ge z$ for its entries in
+decreasing order. The exact rectangular exponent is
+\begin{equation}\label{eq:h}
+ h(u)=x+y+\frac{((x+y)z-xy)_+^2}{4xyz},
+ \qquad s_+=\max(s,0),
+\end{equation}
+with zero correction if $z=0$. This is the exponent for sides
+$\lceil n^{u_i}\rceil$ with respect to $n$. With natural logs and
+$u=(\ln a,\ln b,\ln c)$ it gives
+\begin{equation}\label{eq:single}
+ \ln\ar(\MM(a,b,c))=h(u).
+\end{equation}
+Indeed, the $k$th power has sides $a^k,b^k,c^k$. Its gate count is
+nondecreasing in each dimension by padding. Integer parameters
+$\lfloor e^k\rfloor$ and $\lceil e^k\rceil$ sandwich these powers.
+Conversely, every large parameter lies between $e^k$ and $e^{k+1}$
+for some $k$, so an upper bound on powers gives the same exponent
+on all parameters. Apply Lemma~\ref{lem:gates}. The zero-coordinate
+cases follow directly by flattening and the elementary algorithm.
+
+\subsection{A convenient parametrization}
+
+Use the closed triangle
+$\ang=\{p=(A,B,C)\in\RR_{\ge0}^3:A+B+C=\pi\}$,
+always with coordinates $(A,B)$ and measure $\dd p=\dd A\dd B$.
+Put
+\[
+ w(p)=\big(\cos^2(A/2),\cos^2(B/2),\cos^2(C/2)\big),
+ \qquad g_u(p)=u\cdot w(p).
+\]
+
+\begin{lemma}[Maximizing angles]\label{lem:angle}
+For every $u\ge0$, $h(u)=\max_{p\in\ang}g_u(p)$.
+For positive $u$, the maximizer is unique. It is interior precisely
+when the numbers $1/u_i$ are the sides of a nondegenerate triangle.
+In this case the maximizing angles are the opposite angles, with
+$u_i=t/\sin p_i$ for some $t>0$. In all other cases a vertex is
+a maximizer.
+\end{lemma}
+\begin{proof}
+If a weight vanishes, assign its angle $\pi$ and the others zero.
+Otherwise relabel the weights $x\ge y\ge z>0$. Holding $C$ fixed,
+maximize $x\cos A+y\cos B$ with $A+B=\pi-C$. For $0<C<\pi$ the
+expression is $(x-y\cos C)\cos A+y\sin C\sin A$ and its derivative
+has opposite signs at the two endpoints. Its maximum is
+$\sqrt{x^2+y^2-2xy\cos C}$, also valid by continuity at the endpoints.
+It remains to maximize
+\[
+ \sqrt{x^2+y^2-2xy v}+zv,\qquad -1\le v=\cos C\le1 .
+\]
+This strictly concave function peaks at $-1$ if $z\le xy/(x+y)$.
+Otherwise its critical point satisfies
+$\sqrt{x^2+y^2-2xy v}=xy/z$ and lies strictly inside the interval.
+Substitution, adding $x+y+z$ and dividing by two, gives
+\eqref{eq:h}. The interior condition is $1/z<1/x+1/y$.
+At the interior maximum, differentiation gives
+$x\sin A=y\sin B=z\sin C$, proving the claim by the sine law.
+\end{proof}
+
+\begin{proposition}[The batch formula]\label{prop:batch}
+For $u_i=(\ln a_i,\ln b_i,\ln c_i)$,
+\begin{equation}\label{eq:batch}
+ P(\batch)=\max_{p\in\ang}\sum_i e^{g_{u_i}(p)},
+ \qquad S(\batch)=\sum_i\max_{p\in\ang}e^{g_{u_i}(p)} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+We recall two elementary facts. First, $\ar$ is subadditive under
+direct sum. Indeed, given $\eps>0$, all powers of each of two
+fixed tensors $U,V$ have ranks bounded by constants times
+$(\ar(U)+\eps)^k$ and $(\ar(V)+\eps)^k$, respectively.
+Expand the $k$th power of the direct sum and apply the binomial
+theorem and submultiplicativity. Take roots, then $\eps\downarrow0$.
+
+Second, $\ar(U^{\oplus q})=q\ar(U)$ for $q$ identical copies.
+Write $r=\ar(U)$. Only the lower bound needs proof. It follows
+from flattening if $r=1$ and is trivial if $q=1$. Otherwise fix
+$0<s<\ln q/\ln r$. For large $k$ the tensor
+$U^{\otimes\lfloor sk\rfloor}$ has rank at most $q^k$.
+Thus $U^{\otimes(k+\lfloor sk\rfloor)}$ is obtainable by local
+linear maps from $q^k$ copies of $U^{\otimes k}$, one for each
+rank-one term, with spare copies discarded. Taking $k$th roots gives
+$\ar(U^{\oplus q})\ge r^{1+s}$, and letting $s$ increase proves equality.
+
+Expand $T_{\batch}^{\otimes k}$ by word types $v=(k_i/k)_i$.
+Each type has $k!/\prod_i k_i!$ identical products with logged sides
+$k\sum_i v_i u_i$. Its asymptotic rank is the multiplicity times
+$\exp(k h(\sum_i v_i u_i))$. The entire power has asymptotic rank
+$P^k$, bounded below by the largest such value by restriction and
+above by their sum. The number of types is polynomial in $k$ for a
+fixed list. Stirling's formula and density of types give
+\[
+ \ln P=\max_v\left(-\sum_i v_i\ln v_i+h\left(\sum_i v_i u_i\right)\right)
+\]
+on the probability simplex, with $0\ln0=0$. By Lemma~\ref{lem:angle}
+we may maximize first over $v$ for a fixed $p$. The maximizing
+probabilities are proportional to $e^{g_{u_i}(p)}$, giving
+\eqref{eq:batch}. Equation~\eqref{eq:single} gives the second formula.
+\end{proof}
+
+In the two-shape example the two normalized contributions are
+$n^{-\sin^2(A/2)-\sin^2(B/2)}$ and
+$n^{-\sin^2(B/2)-\sin^2(C/2)}$. At least one is at most $n^{-1/4}$
+because some angle is at least $\pi/3$. Hence $1\le P/n^2\le1+n^{-1/4}$.
+
+\paragraph{What the ratio compares.}
+At power $k$ the actual batch consists of all words of length $k$,
+including mixed words. The quantity $S^k$ charges each word the
+product of its letters' individual asymptotic ranks. Combining sides
+before evaluating the word can reduce this charge. Lemma~\ref{lem:gates}
+and Proposition~\ref{prop:batch} quantify the resulting exponential
+rate. The ratio does not assert a comparable saving in the ordinary
+rank of a single finite direct sum.
+
+\section{The area controlling the loss}\label{sec:mass}
+
+Let $L=\ln N$. We first consider the two per-block budgets
+$B_{\side}(u)=\max_i u_i\le L$ and $B_{\cost}(u)=h(u)\le L$.
+For either choice $B_j$, write, on the interior of $\ang$,
+\begin{equation}\label{eq:q}
+ v(p)=(\csc A,\csc B,\csc C),\qquad
+ m_j(p)=1/B_j(v(p)),\qquad q_j(p)=m_j(p)v(p).
+\end{equation}
+These are the largest weights in the permitted direction at scale one.
+Explicitly,
+\begin{equation}\label{eq:m}
+ m_{\side}(p)=\sin(\min_i p_i),\qquad
+ m_{\cost}(p)=\frac{2}{\sum_i\cot(p_i/2)}
+             =2\prod_i\tan(p_i/2).
+\end{equation}
+The first identity uses the ordering of sides by opposite angles.
+For the second, $h(v)=g_v(p)$ by Lemma~\ref{lem:angle}, and the
+pairwise products of the three half-angle tangents sum to one.
+Both densities extend continuously by zero to the boundary, since
+$0<m_{\cost}\le m_{\side}$.
+
+Fix $j$, and usually suppress its subscript. For $p$ interior and
+$z\in\ang$, put
+\[
+ \Phi(p,z)=g_{q(p)}(p)-g_{q(p)}(z),\qquad
+ K_L(p,z)=\exp(-L\Phi(p,z)).
+\]
+By Lemma~\ref{lem:angle}, $\Phi(p,z)>0$ for $z\ne p$. If a permitted
+shape has its chosen maximizer at an interior point $p$, then
+$u=\lambda L q(p)$ with $0<\lambda\le1$, unless $u=0$.
+Thus its normalized response $e^{g_u(z)-h(u)}$ dominates $K_L(p,z)$.
+At an interior maximum the negative Hessian in $(A,B)$ is
+\begin{equation}\label{eq:H}
+ H(p)=\frac{m(p)}{2}
+ \begin{pmatrix}
+ \cot A+\cot C&\cot C\\
+ \cot C&\cot B+\cot C
+ \end{pmatrix},
+ \qquad \sqrt{\det H(p)}=\frac{m(p)}{2}.
+\end{equation}
+Indeed $\cot A\cot B+\cot B\cot C+\cot C\cot A=1$, and
+$\cot A+\cot C=\sin B/(\sin A\sin C)>0$. In particular $H$ is
+positive definite even for obtuse triangles.
+
+Set $K_\delta=\{p:\min_i p_i\ge\delta\}$ for $0<\delta<\pi/3$.
+All distances below use the two planar coordinates. Define
+\[
+ \dd\mu_j(p)=\frac{m_j(p)}{4\pi}\dd p,\qquad C_j=\mu_j(\ang).
+\]
+
+\begin{lemma}[Two uniform integral bounds]\label{lem:gauss}
+For fixed $\delta$ and either choice of budget, as $L\to\infty$,
+\begin{align}
+ \inf_{p\in K_\delta} L\int_{K_{\delta/2}}K_L(p,z)\dd\mu(z)
+   &\ge 1-o(1),\label{eq:direct}\\
+ \sup_{z\in\ang} L\int_{K_\delta}K_L(p,z)\dd\mu(p)
+   &\le 1+o(1).\label{eq:reverse}
+\end{align}
+In \eqref{eq:direct} one can replace $K_{\delta/2}$ by any fixed
+neighborhood of $K_\delta$ inside $\ang$.
+\end{lemma}
+\begin{proof}
+On $K_{\delta/2}$, $m$ and $H$ are Lipschitz and the smallest
+eigenvalue of $H$ has a positive lower bound. Taylor expansion
+in the second argument gives, uniformly there,
+\[
+ \Phi(p,z)=\tfrac12(z-p)^{\mathsf T}H(p)(z-p)+O_\delta(\norm{z-p}^3).
+\]
+The remainder uses bounded third derivatives with respect to $z$
+and requires no derivative of $q(p)$. Compactness and strict
+positivity away from the diagonal give
+$\Phi(p,z)\ge c_\delta\norm{p-z}^2$ on $K_\delta\times\ang$.
+
+In \eqref{eq:direct}, integrate first over $\norm{z-p}\le L^{-2/5}$.
+The error in the exponent is $O_\delta(L^{-1/5})$. Replacing the
+density by its central value incurs relative error $o(1)$. With
+$y=\sqrt L(z-p)$ the limiting integral is
+\[
+ \frac{m(p)}{4\pi}\int_{\RR^2} e^{-y^{\mathsf T}H(p)y/2}\dd y
+ =\frac{m(p)}{4\pi}\frac{2\pi}{\sqrt{\det H(p)}}=1 .
+\]
+The Gaussian tails tend to zero uniformly. For \eqref{eq:reverse}
+the region outside the same radius contributes
+$O_\delta(L e^{-c_\delta L^{1/5}})$ after scaling. Inside, $z$ must
+belong to $K_{\delta/2}$ for large $L$. Replace $H(p)$ by $H(z)$
+with another cubic error, and replace $m(p)$ by $m(z)$. Extending
+the truncated domain to the whole plane gives the stated upper bound.
+\end{proof}
+
+\subsection{A universal upper bound}
+For $p\in K_\delta$, multiply \eqref{eq:direct} by the peak of the
+shape and use the domination above. Thus the sum of peaks of all
+shapes maximized in $K_\delta$ is at most
+\begin{equation}\label{eq:compactbound}
+ (1+o(1))L\,\mu(K_{\delta/2})P.
+\end{equation}
+For the remaining shapes take a net of mesh $L^{-1/2}$ on the strip
+$\ang\setminus K_\delta$, including the three vertices. One point
+in each intersecting grid square suffices, with covering radius
+$\sqrt{2/L}$. The strip has area $O(\delta)$ and bounded perimeter,
+so the net uses $O(\delta L+\sqrt L+1)$ points, with absolute
+constants. The gradient of $g_u$ vanishes at an interior maximum and
+at every vertex. Its Hessian norm is at most $2L$ on the whole
+triangle since $u_i\le L$. A closest net point therefore retains at
+least $e^{-2}$ of the peak. Charging each remaining peak to such a
+point bounds their total by $O(\delta L+\sqrt L+1)P$.
+First sending $L$ to infinity and then $\delta$ to zero proves
+\begin{equation}\label{eq:upper}
+ \limsup_{N\to\infty}\ \sup_{\batch}\frac{D(\batch)}{\ln N}\le C_j
+\end{equation}
+under either per-block budget. The estimates are uniform in list
+length and multiplicities.
+
+\subsection{Integer shapes attaining the bound}
+On $K_\delta$, let the ideal logged sides of the product indexed by
+$p$ be $Lq(p)$. All three coordinates of $q(p)$ are uniformly positive.
+Rounding the three sides down to integers changes every log response
+and its maximum by $O_\delta(e^{-c_\delta L})$, for some $c_\delta>0$,
+and preserves both the relevant monotone budget and positivity.
+The normalized responses thus change by a factor $1+o(1)$ uniformly.
+
+Under the side budget consider the probability measure
+$\mu|_{K_\delta}/\mu(K_\delta)$. For each fixed $L$ approximate it by
+a finite distribution on $K_\delta$ whose integrals of $K_L(p,z)$
+differ by at most $L^{-2}$ simultaneously for all $z$.
+Uniform continuity on $K_\delta\times\ang$ gives this by partitioning
+the first domain into small cells and retaining a point in each.
+Let $b_i$ be the desired probabilities and $r_i$ the peaks of the
+rounded products. Using multiplicities $\lfloor M b_i/r_i\rfloor$
+and letting $M$ grow realizes the target proportions of total peak
+mass to arbitrary accuracy. In particular take the total variation
+error below $L^{-2}$. By \eqref{eq:reverse},
+\[
+ \frac{P}{S}\le \frac{1+o(1)}{L\mu(K_\delta)}+O(L^{-2}).
+\]
+This proves the side lower bound on taking $\delta\downarrow0$.
+
+For the rank budget we give a more economical construction. Put
+$L'=L-10\ln L$ and divide $K_\delta$ by a square grid of mesh $L^{-3}$.
+For each cell of positive area select one point $p_i$ and the
+integer multiplicity $\lfloor L^8\mu(\text{cell}_i)\rfloor$.
+With $q=q_{\cost}$ take logged sides $L'q(p_i)$ and round as above.
+All ideal peaks are exactly $e^{L'}$ since $h(q)=1$.
+The total number of products is
+$M=L^8\mu(K_\delta)+O_\delta(L^6)$, and their sum of peaks
+is at most $M e^{L'}\le N/3$ for large $L$. Every product has at most
+three times its peak in scalar entries by \eqref{eq:h}, so
+the entire batch meets the total format budget as well.
+
+The kernel is Lipschitz in its first argument on $K_\delta$, uniformly
+in $z$, with constant $O_\delta(L')$ by \eqref{eq:q} and
+$|e^{-t}-e^{-s}|\le |t-s|$ for $s,t\ge0$.
+The integration error is $O_\delta(L^{-2})$, including rounding the
+multiplicities. We may make all triples distinct by moving the first
+integer side downward by at most $M$ steps per product, always choosing
+a previously unused triple. The log perturbations remain exponentially
+small in $L$ and all budgets are preserved. Dividing the response
+by the total peak mass and applying \eqref{eq:reverse} at $L'$
+now yields
+\[
+ \frac{P}{S}\le\frac{1+o(1)}{L'\mu_{\cost}(K_\delta)}
+                     +O_\delta(L^{-2}).
+\]
+Since $L'/L\to1$, this proves the desired rank lower bound.
+The inequalities $\max_i\ar(T_i)\le P\le S$ give all three rank
+versions of Theorem~\ref{thm:main}.
+
+\subsection{Evaluating the integrals}
+For the side budget, integrate over the region where $A$ is smallest
+and use the threefold symmetry. The integral is
+\[
+ 4\pi C_{\side}=3\int_0^{\pi/3}(\pi-3A)\sin A\dd A
+                =3\pi-\tfrac92\sqrt3 .
+\]
+For the rank budget put $x=A/2,y=B/2,z=C/2$. Expanding
+$\sin(x+y+z)=1$ yields
+$\prod\tan x=\sum\tan x-\prod\sec x$, where the products
+and sum range over the three angles $x,y,z$. Now
+\[
+ \int_{\ang}\tan(A/2)\dd p
+   =4\int_0^{\pi/2}(\pi/2-x)\tan x\dd x=2\pi\ln 2.
+\]
+The last equality follows by parts and the identity
+$\int_0^{\pi/2}\ln\cos x\dd x=-(\pi/2)\ln2$, obtained by
+reflection and the double-angle formula. For the product term,
+\begin{align*}
+ \int_{\ang}\sec x\sec y\sec z\dd p
+ &=4\int_0^{\pi/2}\sec x
+       \int_0^{\pi/2-x}\frac{\dd y}{\cos y\sin(x+y)}\dd x\\
+ &=-8\int_0^{\pi/2}\sec^2 x\ln\sin x\dd x=4\pi .
+\end{align*}
+Indeed, the inner antiderivative is
+$\sec x\ln(\sin(x+y)/\cos y)$, and the final integration by
+parts has vanishing boundary terms.
+Equation~\eqref{eq:m} gives $4\pi C_{\cost}=2(6\pi\ln 2-4\pi)$.
+
+\section{Why bounding the total format gives the same constant}\label{sec:format}
+The total number of entries can be much smaller than $S$. For instance,
+a single square product has $3n^2$ scalar entries and asymptotic rank
+$n^{9/4}$. A direct substitution into the rank bound would therefore
+lose a factor $9/8$. The following argument recovers that factor by
+localizing the relevant angles.
+
+Let $d(u)$ be the sum of the two largest coordinates of $u$. Under
+either format budget in Table~\ref{tab:budgets},
+$\sum_i e^{d(u_i)}\le3N$. We have $h(u)\le(9/8)d(u)$.
+Indeed the inequality is immediate for a maximizing vertex.
+Otherwise put the maximizing angles in increasing order $A\le B\le C$
+and set $r=(\sin A+\sin B)/\sin C$. By the triangle inequality
+and the ordering, $1<r\le 2$. Substitution of $u=t v(p)$ into
+\eqref{eq:h} yields
+\begin{equation}\label{eq:ratio}
+ \frac{h(u)}{d(u)}-1=\frac{(r-1)^2}{4r}\le\min\{1/8,A^2/4\}.
+\end{equation}
+For the last bound use
+$r-1=2\sin(A/2)\sin(B/2)/\sin(C/2)\le A$.
+
+Consider any sequence of admissible batches as $N\to\infty$.
+Passing to a subsequence, suppose $b_N=(\ln S)/L\to b$.
+Here $0\le b\le 9/8$, since
+$S\le(\sum_i e^{d(u_i)})^{9/8}$. If $b\le1$, the per-block rank
+bound applied with budget $N^{1+\eps}$ for each fixed $\eps>0$
+gives the required upper bound as $\eps\downarrow0$.
+
+Suppose $b>1$ and fix $0<\delta<b-1$. Products with
+$h(u_i)-d(u_i)\le\delta L$ account in total for at most
+$3N^{1+\delta}=o(S)$. The remaining products have
+$h(u_i)/d(u_i)>1+\delta$ since $d(u_i)\le L$ under either format
+budget. By \eqref{eq:ratio} their maximizing angles all lie in
+$K_{2\sqrt\delta}$. Apply the compact estimate
+\eqref{eq:compactbound} with rank scale $b_N L$ and an arbitrarily
+small fixed enlargement of this compact set as allowed by
+Lemma~\ref{lem:gauss}. After shrinking the enlargement to zero we get
+\[
+ \limsup\frac{D}{L}\le b\,\mu_{\cost}(K_{2\sqrt\delta}).
+\]
+
+Here the mass removed near the edges more than compensates for the
+factor $b$. In fact $m_{\cost}\ge(4/9)\sin(\min p_i)$ because
+$h(v)\le(9/8)d(v)\le(9/4)\max_i v_i$. Hence
+\begin{align*}
+ \int_{\ang\setminus K_{2\sqrt\delta}}m_{\cost}(p)\dd p
+ &\ge \frac43\int_0^{2\sqrt\delta}(\pi-3a)\sin a\dd a\\
+ &\ge \frac{16}{3\pi}\left(\pi-\frac{3}{\sqrt2}\right)\delta
+ >\delta .
+\end{align*}
+We used $2\sqrt\delta\le1/\sqrt2$ and $\sin a\ge 2a/\pi$.
+The full integral is $4\pi(3\ln2-2)<1$, as follows, for example,
+from $\pi<22/7$ and $\ln 2<0.69315$ by the power series for
+$2\operatorname{arctanh}(1/3)$. Thus
+$\mu_{\cost}(K_{2\sqrt\delta})\le(1-\delta)C_{\cost}$.
+Letting $\delta\uparrow b-1$ gives the strictly smaller bound
+$b(2-b)C_{\cost}$ when $b>1$. This completes the proof of
+Theorem~\ref{thm:main}.
+
+\begin{corollary}[A necessary condition for near equality]
+Under either format budget, any sequence with
+$D/\ln N\to C_{\cost}$ satisfies
+$S=N^{1+o(1)}$ and $P=N^{1+o(1)}$.
+\end{corollary}
+\begin{proof}
+A subsequential limit $b<1$ would give at most $b C_{\cost}$ by
+the per-block rank bound with scale $(b+\eps)L$, and $b>1$ was
+excluded above. The claim for $P$ follows by division.
+\end{proof}
+
+\section{Estimating batch cost by additive functions}\label{sec:probes}
+We now bound the number of fixed statistics needed to approximate
+$P$ for all batches formed from a finite set of shapes.
+This section uses a per-block budget. Let $\mathcal U_j(N)$ be the
+set of integer triples with $B_j(u)\le L$, $j\in\{\side,\cost\}$.
+A probe assigns a real number $f(T)$ to each shape and returns the
+sum $f(\batch)=\sum_i f(T_i)$. It is an \emph{underestimate} if
+$f(\batch)\le P(\batch)$ for every batch drawn from the set,
+with unrestricted multiplicities. An \emph{angular probe} uses
+$f_z(T)=\exp(g_u(z))$ for one $z\in\ang$.
+By \eqref{eq:batch} all angular probes are underestimates.
+
+Let $M_j(N,\rho)$ be the smallest number of angular probes for
+which every batch satisfies $\max_\ell f_\ell(\batch)\ge P(\batch)/\rho$.
+Write $M_j^*(N,\rho)$ for the same minimum over all additive
+underestimates. All probes are chosen before the batch is given.
+
+\begin{theorem}[Optimal number of probes]\label{thm:probes}
+For every fixed $\rho>1$ and either per-block budget,
+\[
+ M_j(N,\rho)=\left(\frac{\vartheta C_j}{\ln\rho}+o(1)\right)\ln N,
+ \qquad \vartheta=\frac{2\pi}{3\sqrt3}.
+\]
+For $1<\rho<\sqrt e$ the same equivalent holds for $M_j^*(N,\rho)$.
+\end{theorem}
+
+Thus for lists of $s$ products, a traversal maintaining
+$O_\rho(\ln N)$ sums takes $O_\rho(s\ln N)$ arithmetic operations
+and real function evaluations after choosing the probes. Each update
+uses three powers per probe. The theorem concerns the number of
+additive statistics combined by a maximum. It imposes no lower bound
+on general algorithms for continuous optimization. Precision costs
+for evaluating real powers are outside this model.
+
+\subsection{Why approximating single shapes suffices}
+For a batch let $p$ maximize the sum in \eqref{eq:batch},
+$\lambda_i=e^{g_{u_i}(p)}/P$ and $\bar u=\sum_i\lambda_i u_i$.
+Convexity of the budget functions gives $B_j(\bar u)\le L$.
+Jensen's inequality gives, at every $z$,
+\begin{equation}\label{eq:jensen}
+ 1\ge\frac{\sum_i e^{g_{u_i}(z)}}{P}
+   =\sum_i\lambda_i e^{g_{u_i}(z)-g_{u_i}(p)}
+   \ge e^{g_{\bar u}(z)-g_{\bar u}(p)} .
+\end{equation}
+In particular $p$ also maximizes $g_{\bar u}$. If a vertex maximizes
+this latter function, a vertex also attains $P$. Otherwise the right
+side dominates $K_L(p,z)$. It is therefore enough to include the
+vertices and to find points $z$ serving every interior $p$ in the sense
+$L\Phi(p,z)\le\ln\rho$. Conversely, on each compact $K_\delta$
+the rounded saturated shapes used above require, for each $p$, a
+probe satisfying $L\Phi(p,z)\le\ln\rho+o(1)$, uniformly in $p$.
+
+\subsection{Covering in the local quadratic metric}
+We give details to keep track of the covering constant. The planar
+disk covering theorem of Kershner~\cite{kershner} contributes
+$\vartheta$. The following special case suffices.
+
+\begin{lemma}\label{lem:disk}
+A parallelogram of area $V$ and perimeter $U$ requires at least
+$\vartheta V/(\pi r^2)$ disks of radius $r$ to cover it, with centers
+allowed anywhere. At most $\vartheta V/(\pi r^2)+O(U/r+1)$ suffice.
+\end{lemma}
+\begin{proof}
+Translate a covering by the two period vectors of the parallelogram.
+Delete duplicate centers. The periodic Voronoi cells lie inside disks
+of radius $r$ about their centers. A cell with $k$ sides has area at
+most $r^2 k\sin(2\pi/k)/2$, by triangulating from its center and
+using concavity of sine on $[0,\pi]$. The mean number of sides is at
+most six by Euler's formula on the torus, since each vertex has
+degree at least three. One can take a large integer multiple of the
+periods to avoid identifications within any cell. The function
+$k\sin(2\pi/k)$ is increasing and concave for $k\ge3$ by
+differentiation, so mean cell area is at most $3\sqrt3 r^2/2$.
+This proves the lower bound. For the upper bound take the regular
+hexagonal tiling with circumradius $r$ and retain centers of cells
+meeting the parallelogram. These cells lie in its $2r$ neighborhood,
+of area at most $V+2rU+4\pi r^2$.
+\end{proof}
+
+Fix $K_\delta$ and $0<\eta<1/2$. In a sufficiently small square
+$Q$ centered at $p_0$ near $K_\delta$, write $H_0=H(p_0)$.
+Uniform continuity, positivity and the expansion in
+Lemma~\ref{lem:gauss} give
+\begin{equation}\label{eq:freeze}
+ (1-\eta)\norm{H_0^{1/2}(p-z)}^2
+ \le 2\Phi(p,z)\le
+ (1+\eta)\norm{H_0^{1/2}(p-z)}^2
+\end{equation}
+for $p\in Q$ and $z$ in the concentric square of three times its
+side. Here and below choose the mesh sufficiently small that all
+such enlarged squares lie in the interior of $\ang$.
+
+For the upper bound take all squares of a fixed fine grid meeting
+$K_\delta$. In coordinates $H_0^{1/2}p$ cover each square's image
+by disks of radius $r=(2\ln\rho/((1+\eta)L))^{1/2}$.
+After deleting disks missing the image, their inverse centers lie
+in the enlarged square for large $L$. These centers meet the required
+loss bound by \eqref{eq:freeze}. The cost for each square is at most
+\[
+ \frac{\vartheta(1+\eta)L}{2\pi\ln\rho}
+       \sqrt{\det H_0}\,\area(Q)+O_{Q,\rho}(\sqrt L+1).
+\]
+Outside $K_\delta$ take the boundary grid of Section~\ref{sec:mass}
+with mesh $c_\rho/\sqrt L$ for a sufficiently small fixed $c_\rho$.
+Its contribution is $O_\rho(\delta L+\sqrt L+1)$.
+First let $L$ grow with the grid of squares fixed, then refine that
+grid and send $\eta,\delta$ to zero. Equation~\eqref{eq:H} converts
+the Riemann sum into $\vartheta C_j L/\ln\rho$ to leading order.
+
+For the reverse bound take finitely many pairwise separated closed
+squares in $K_\delta$, obtained by taking all grid squares contained
+there and shrinking each by a small fixed fraction. A probe serving
+a rounded saturated singleton in one square must have its angle
+within $O_{\delta,\rho}(L^{-1/2})$ of the target, by the quadratic
+lower bound of Lemma~\ref{lem:gauss}. Thus no such probe can also
+serve a different square for large $L$. Within each square we have a
+cover of its image under $H_0^{1/2}$ by disks of radius
+$((2\ln\rho+o(1))/((1-\eta)L))^{1/2}$, by \eqref{eq:freeze}.
+Apply the lower bound of Lemma~\ref{lem:disk} and sum. The discarded
+area can be made arbitrarily small by reducing the shrinkage and the
+mesh. Sending $\eta,\delta$ to zero proves the angular claim.
+
+\subsection{Arbitrary additive underestimates}
+There are two further steps. First, each underestimate is dominated
+by an average of angular probes. Second, averaging cannot enlarge
+the smallest enclosing disk of a sufficiently high Gaussian level set
+beyond the radius for one Gaussian.
+
+\begin{lemma}[Domination]\label{lem:dom}
+For every additive underestimate $f$ on $\mathcal U_j(N)$, there
+exists a probability measure $\nu$ on $\ang$ such that
+$f(T)\le\int f_z(T)\dd\nu(z)$ simultaneously for every allowed $T$.
+\end{lemma}
+\begin{proof}
+Regard the functions as vectors on the finite set of shapes.
+The defining inequality
+$\langle f,x\rangle\le\max_z\langle f_z,x\rangle$
+holds for all nonnegative integer multiplicity vectors, hence for
+all nonnegative real vectors by scaling and continuity.
+The convex hull of the $f_z$ is compact in this finite-dimensional
+space. Subtract the closed nonnegative orthant to obtain a closed
+convex set. If $f$ were outside this set, strict separation would
+give a separating functional $x$ bounded above on the set, necessarily
+$x\ge0$. This contradicts the displayed inequality. A convex
+combination dominating $f$ gives the claimed measure.
+\end{proof}
+
+\begin{lemma}[A Gaussian level set]\label{lem:level}
+Let $\sigma$ be a probability measure on $\RR^2$ and
+$e^{-1/2}<\tau\le1$. The set
+\[
+ E=\left\{y:\int e^{-\norm{y-z}^2/2}\dd\sigma(z)\ge\tau\right\}
+\]
+is contained in a disk of radius $\sqrt{-2\ln\tau}$.
+\end{lemma}
+\begin{proof}
+The integral is continuous and tends to zero at infinity by dominated
+convergence. For nonempty $E$, translate the center of its smallest
+enclosing disk to the origin, and denote its radius by $R$.
+There are contact points $y_i$ of norm $R$ with probabilities
+$\alpha_i$ such that $\sum_i\alpha_i y_i=0$.
+Indeed, if the convex hull of the contact points missed the origin,
+a strict separating direction would allow a small shift of the center
+toward all contact points. Distances decrease uniformly near the
+contacts, and the compact remainder has slack, contradicting minimality.
+
+If $R\le1$, the variable $y_i\cdot z$ has mean zero and absolute
+value at most $R\norm z$. Bounding the exponential by its chord
+between the two endpoints gives, for each $z$,
+\begin{align*}
+ \sum_i\alpha_i e^{-\norm{y_i-z}^2/2}
+ &\le e^{-R^2/2-\norm z^2/2}\cosh(R\norm z)
+ \le e^{-R^2/2}.
+\end{align*}
+We used $\cosh s\le e^{s^2/2}$, immediate from the series.
+For $R>1$, replacing both $y_i$ and $z$ by $y_i/R$ and $z/R$
+increases each summand weakly. The radius-one case then gives
+an upper bound $e^{-1/2}$. Integrating the pointwise estimate
+against $\sigma$ forces $\tau\le e^{-\min(R^2,1)/2}$, proving
+the assertion.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:probes}]
+Let $\tau=1/\rho>e^{-1/2}$. Use the separated squares in the angular
+lower bound. Say that $f$ serves $p$ if its value on the rounded
+saturated shape there is at least $\tau$ times that shape's peak.
+By Lemma~\ref{lem:dom} and the uniform rounding bound, serving $p$
+requires
+\[
+ \int K_L(p,z)\dd\nu(z)\ge\tau-o(1).
+\]
+On the complement of the disk of radius $R_0/\sqrt L$ about $p$
+the integrand is at most $e^{-c_\delta R_0^2}$.
+Choose $R_0$ large enough that this is less than $\tau-1/2$.
+Then a serving probe must put more than half its mass in the disk,
+so it cannot serve points of two different separated squares.
+
+Within a square, use the scaled coordinates
+$y=\sqrt{L(1-\eta)}\,H_0^{1/2}p$ and the same map for $z$, with
+image $z'$. For $z$ in the enlarged square, \eqref{eq:freeze}
+bounds $K_L(p,z)$ above by $e^{-\norm{y-z'}^2/2}$.
+For $z$ outside that square the original kernel is exponentially
+small uniformly in $p\in Q$. The pushforward of $\nu$ therefore
+has Gaussian integral at least $\tau-o(1)$ at each served $y$.
+Lemma~\ref{lem:level} puts all those points in one disk of radius
+$\sqrt{2\ln\rho+o(1)}$ in scaled coordinates. This is exactly the
+disk bound required by the previous covering argument. It proves
+the same lower constant for arbitrary additive underestimates.
+Angular probes supply the matching upper bound.
+\end{proof}
+
+\section{Further consequences and limits}
+
+\subsection{Few products}
+The ratio is at most the number of blocks, since $P\ge\max_i\ar(T_i)$.
+This bound is asymptotically attainable throughout the range below
+the logarithmic scale.
+
+\begin{proposition}
+If $1\le k=k(N)=o(\ln N)$, the largest ratio for $k$ blocks with
+at most $N$ entries in total is $(1+o(1))k$.
+\end{proposition}
+\begin{proof}
+In a fixed small closed square inside $\ang$ take $k$ points from a
+regular $\lceil\sqrt k\rceil$ by $\lceil\sqrt k\rceil$ grid,
+with separation at least $s=c/\sqrt k$ for an absolute $c>0$.
+Use logged shapes $L' q_{\cost}(p)$ with $L'=\ln(N/(3k))$ and
+round down. All peaks are $(1+o(1))e^{L'}$ uniformly, and the total
+entry budget holds. At each $z$ set aside a nearest grid point.
+All others have distance at least $s/2$. The annulus
+$js/2\le\norm{p-z}<(j+1)s/2$ contains $O(j+1)$ points by packing
+disjoint disks of radius $s/2$. Their normalized responses beyond
+the nearest point sum to at most
+\[
+ O\left(\sum_{j\ge1}(j+1)e^{-c' L' j^2/k}\right)=o(1)
+\]
+by Lemma~\ref{lem:gauss} and $L'/k\to\infty$, including the
+uniform multiplicative error of rounding. Thus $P=(1+o(1))e^{L'}$.
+\end{proof}
+
+\subsection{A finite calculation with an error bound}
+The accompanying \texttt{batch\_bounds.py} gives a direct way to
+estimate both $P$ and $S$. For a power of two $r$, sample angles
+$(i,j,k)\pi/r$ with nonnegative integer coordinates summing to $r$.
+Write $P_r$ for the maximum of the sum on this grid and $S_r$ for
+the sum of the individual grid maxima. With $U$ the logarithm of the
+largest side in the batch,
+\[
+  P_r\le P\le e^{3\pi^2 U/(4r^2)}P_r,\qquad
+  S_r\le S\le e^{3\pi^2 U/(4r^2)}S_r.
+\]
+Indeed the nearest rounded triple, obtained by flooring the scaled
+angles and incrementing the largest fractional parts until the sum is
+$r$, changes each angle by at most $\pi/r$. For an interior maximizing
+shape the first variation on the plane vanishes, and in the three
+ambient coordinates the diagonal Hessian has norm at most $U/2$.
+A maximizing vertex is itself sampled. This proves the individual
+bounds and \eqref{eq:jensen} proves the batch bound using $\bar u$.
+
+For the three cyclic placements of $(1024,1024,1)$ the individual
+peaks sum to $3\,145\,728$. With $r=256$ the program gives
+\[
+       1\,050\,623<P<1\,051\,458,\qquad 2.9917<D<2.9966 .
+\]
+It uses the half-angle identity to generate weights by square roots,
+outward decimal enclosures for the powers and sums, and $\pi^2<10$
+in the exponential correction. This simple grid sacrifices the
+optimal covering constant for ease of evaluation.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},x=8cm,y=2.55cm]
+\foreach \y/\lab in {0/0,0.5/{1/2},1/1}{
+  \draw[navy!18] (0,\y)--(1,\y);
+  \node[left] at (0,\y) {$\lab$};}
+\draw[navy] (0,1.09)--(0,0)--(1,0);
+\foreach \x/\lab in {0/0,0.5/{1/2},1/1}
+{\node[below] at (\x,0) {$\lab$};}
+\draw[teal,very thick] plot[domain=0:1,samples=101] (\x,{exp(-6.931471806*sin(90*\x)^2)});
+\draw[navy,very thick,dashed] plot[domain=0:1,samples=101] (\x,{exp(-6.931471806*cos(90*\x)^2)});
+\draw[teal,very thick] (1.07,.78)--(1.14,.78) node[right,black] {$(q,q,1)$};
+\draw[navy,very thick,dashed] (1.07,.54)--(1.14,.54) node[right,black] {$(1,q,q)$};
+\node[below] at (.5,-.16) {$A/\pi$};
+\end{tikzpicture}
+\caption{Two terms of the example divided by $q^2$ on the edge
+$B=0$ of the angle triangle, with $q=1024$. The functions are
+$q^{-\sin^2(A/2)}$ and $q^{-\cos^2(A/2)}$. Their peaks occur at
+opposite endpoints. At the midpoint each is only $1/32$.
+The numerical bound uses the whole triangle and all three terms.}
+\end{figure}
+
+\subsection{A single additive price and open questions}
+If an additive function majorizes $P$ on all batches, it must charge
+each singleton at least its peak. Therefore $S$ is the pointwise
+smallest additive majorant. Equivalently, under a per-block budget,
+the optimal worst-case approximation factor of one additive
+underestimate is exactly $\sup D$. Indeed, dividing $S$ by this
+supremum gives an underestimate, while multiplying any
+factor-$\rho$ underestimate by $\rho$ gives a majorant.
+Theorem~\ref{thm:main} determines its leading loss, and
+Theorem~\ref{thm:probes} gives the precise cost of reducing that
+loss to a small fixed factor using a maximum of additive functions.
+
+Three questions remain. What is the limiting ratio divided by $\ln N$
+when the number of products is asymptotic to $\lambda\ln N$?
+How much can mixtures improve the probe count for $\rho\ge\sqrt e$?
+Finally, can one obtain a growing direct-sum ratio for ordinary
+rank on these same products? The present proof passes to Kronecker
+powers for each fixed batch before sending the budget to infinity.
+A finite-rank conclusion would require additional control of that
+passage.
+
+\clearpage
+\section*{Notation and conventions}
+\noindent\begin{tabular}{@{}p{.23\linewidth}p{.72\linewidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\MM(a,b,c)$ & Multiplication of shapes $a\times b$ and $b\times c$.\\[3pt]
+$\rank,\ar$ & Bilinear rank and its exponential rate on Kronecker powers.\\[3pt]
+$P,S,D$ & Batch asymptotic rank, sum of singleton rates and ratio $S/P$.\\[3pt]
+$N,L$ & Budget in the specified model and its natural logarithm.\\[3pt]
+$u,h(u)$ & Logged sides of one product and log asymptotic rank.\\[3pt]
+$p=(A,B,C)$ & Angles summing to $\pi$, integrated in the first two coordinates.\\[3pt]
+$m_j,H,\mu_j$ & Density factor, negative Hessian at a maximizing angle and measure $m_j\,\dd A\,\dd B/(4\pi)$.\\[3pt]
+$C_j$ & Total measure for the side or the rank budget.\\[3pt]
+$\rho,\vartheta$ & Allowed approximation factor and planar disk covering density.\\
+\bottomrule
+\end{tabular}
+\begin{thebibliography}{10}
+\small\setlength{\itemsep}{5pt}
+\bibitem{abz}
+A. Amanov, M. van den Berg and J. Zuiddam.
+\emph{Multiplying matrices via polynomials\textup{:} exposition and barriers}.
+\href{https://arxiv.org/abs/2610.30054}{arXiv\textup{:}2610.30054}, 2026.
+\bibitem{kershner}
+R. Kershner.
+\href{https://doi.org/10.2307/2371320}{The number of circles covering a set}.
+\emph{American Journal of Mathematics} \textbf{61} (1939), 665--671.
+\bibitem{euclid}
+OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{\emph{Euclidean geometry in the asymptotic spectrum of tensors}}.
+Preprint, 24 November 2026.
+\bibitem{square}
+OpenAI.
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{\emph{The matrix multiplication exponent is nine fourths}}.
+Preprint, 24 November 2026.
+\bibitem{lean}
+OpenAI.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/107.md}{\emph{Exact square and rectangular matrix multiplication exponents over every field}}.
+Lean formalization scope and
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/MatrixExponent.lean\#L121-L131}{rectangular exponent statement},
+with the \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean}{proof entry point} in
+\texttt{openai/math}, revision \texttt{0a7d702ba75d}, 2026.
+\bibitem{schonhage}
+A. Sch\"onhage.
+\href{https://doi.org/10.1137/0210032}{Partial and total matrix multiplication}.
+\emph{SIAM Journal on Computing} \textbf{10} (1981), 434--455.
+\bibitem{strassen}
+V. Strassen.
+The asymptotic spectrum of tensors.
+\emph{Journal f\"ur die reine und angewandte Mathematik}
+\textbf{384} (1988), 102--152.
+\bibitem{uzn}
+P. Uzna\'nski.
+\emph{Rectangular matrix multiplication from polynomial products}.
+\href{https://arxiv.org/abs/2610.10494}{arXiv\textup{:}2610.10494}, 2026.
+\bibitem{vw}
+V. Vassilevska Williams.
+\href{https://people.csail.mit.edu/virgi/rectangularmultopt.pdf}{\emph{The exponents for rectangular matrix multiplication are also tight}}.
+MIT manuscript, 2026.
+\bibitem{zhou}
+H. Zhou.
+\emph{Asymptotic spectral geometry and the complexity of tensors}.
+\href{https://arxiv.org/abs/2611.38525v3}{arXiv\textup{:}2611.38525v3},
+7 December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,491 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
+\usepackage[margin=1.06in]{geometry}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}\fancyhead[L]{\small\itshape Subexponential exact counting}\fancyhead[R]{\small Research manuscript}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{cr}}
+\newcommand{\ph}{\varphi}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\size}{\mathcal L}
+\newcommand{\citetex}[1]{\texttt{#1}}
+\allowdisplaybreaks[2]
+\title{\textbf{Subexponential SAT Counting by Cyclic-Core Compression}\\[4pt]
+\large An arbitrary-precision lifting theorem for Boolean tensor contraction}
+\author{Research manuscript prepared for Vladimir Reshetnikov}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The October 2026 subexponential Boolean tensor-contraction algorithm has a root precision hypothesis tied to its number of wires. This is inconvenient for graph reductions that replace long paths and attached trees by a few tensors containing large integers. We establish a lifting theorem that eliminates this obstacle: conditional on the correctness of the published quantitative contraction proof, a network with $s$ Boolean wires and integer entries of arbitrary bit length $B$ can be contracted in time $\poly(s+B+\mathcal L)2^{O(s/\sqrt{\log(s+2)})}$ and polynomial space, under the original degree and local-entry hypotheses. The lifting is based on a precision audit, digit polynomials for residues modulo small prime powers, and exact Chinese remainder reconstruction. We then prove a structural counting theorem. For any CNF, including unbounded-width CNF, let $\beta$ be the maximum cyclomatic number of a component of its incidence graph after deleting all bridges. Exact model counting is deterministic in time $\poly(|F|)2^{O(\beta/\sqrt{\log(\beta+2)})}$ and polynomial space. A tree expansion of the incidence graph, bridge messages, degree-two transfer matrices, and a spanning-forest bipartization yield the reduction; at most $4\beta$ wires suffice in each reduced core. The method also handles signed integer weights and fixed finite-domain constraint systems of bounded arity. These are improvements in structural parameter dependence, not a stronger unrestricted $n$-variable SAT exponent. We supply proofs, provenance, and exact finite verification programs for the new reductions, but not an implementation or a machine-checked proof of the upstream contractor.
+\end{abstract}
+\tableofcontents
+\section{Introduction and research context}
+\label{sec:intro}
+For the purposes of this work we use the Boolean tensor-contraction theorem of the October 25, 2026 OpenAI manuscript \cite{openai,quantred,quantcon}. We distinguish the manuscript's quantitative bound from the bound in its Lean scope note \cite{leanscope}; the latter is weaker by a logarithmic factor in the general SAT reduction. The independent Anthropic development \cite{anthropic,anthropicstatement} gives a uniform deterministic counting-machine statement. Neither formalization is a verification of the extensions below.
+
+The central SAT bounds stated in the OpenAI manuscript are, for fixed $k$,
+\begin{align*}
+ &\poly_k(n+m)2^{O_k(n\log\log n/\sqrt{\log n})} &&\text{arbitrary clause density},\\
+ &\poly_{k,D}(n+m)2^{O_{k,D}(n/\sqrt{\log n})} &&m\le Dn.
+\end{align*}
+The ProveIt collection \cite{proveit} surveys 41 analysis packets in six rounds. Much of that effort reduces quantitative constants, sharpens Hermite precision, constructs mode bases, improves packing schedules, or imports rectangular matrix multiplication. In particular, its best listed generic polynomial-space coefficient is about $46.071$ per normalized wire in the $s/\sqrt{\log_2 s}$ exponent, and its best cached coefficient is about $28.434$; these numbers are reported claims, not measurements of a complete solver. The low-degree cached equality-network encoding in \cite{rectangular} reports $10.337$ per literal occurrence. The two density packets (e.g.\ \cite{density}) improve the dependence on $m/n$ to
+\[
+ O_k\!\left(\frac{n}{\sqrt{\log n}}\min\{\log(2+m/n),\log\log n\}\right)
+\]
+in the exponent. The asymptotic analysis packet \cite{barriers} explicitly records that existing local improvements do not settle a stronger unrestricted bound. We have not reproduced those numerical certificates. The collection's trust-status notice is important: the packets are not checked by ProveIt itself.
+
+Our direction is complementary. Large trees, long chains, and bridges need not incur expensive contraction on their original wires. If exact elimination is carried out first, the remaining weighted core can have much fewer wires, but its entries can be exponentially large in the original input size. In the published contraction theorem the output precision is at most a constant times the normalized wire count, so applying that theorem directly to the weighted core at precision proportional to the original variable count is not justified. We resolve this mismatch.
+
+\paragraph{Contributions.} The three substantive steps are:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Extend the published precision schedule from root precision $O(s)$ to $O(s(\log s)^c)$, for every fixed $c$, and permit polynomially many truncated polynomial coefficients. This is a proof-level audit of the published algorithm, not a new contraction identity.
+\item Convert arbitrary-bit-length integer weights to small-coefficient polynomial weights using prime-power residues, then recover the exact signed contraction. The number of oracle calls is polynomial in the input bit length; the exponential cost depends only on the number of wires.
+\item Combine the weighted contractor with local transfer-matrix elimination and bridge decomposition to obtain subexponential dependence on a graph parameter. An economical bipartization adds at most one extra wire per non-tree edge.
+\end{enumerate}
+The second step is what makes the third one a uniform bit-complexity result, even when the original instance is very much larger than the reduced core. No hypothesis about faster integer multiplication is needed. Such a result could lower some polynomial arithmetic costs, but it would not by itself improve the exponential mode-enumeration term.
+
+\paragraph{Related work and scope.} Recent work by Bhattacharjee \cite{weighted} uses a different, algebra-operation version of the OpenAI algorithm over truncated polynomial algebras, with applications to weighted counting and exact optimization. Our concern is the sharper Appendix D Boolean-wire exponent, arbitrary binary integer magnitudes, and a cycle-rank parameter after graph compression. The digit-polynomial/CRT argument and the combination of bounds below were developed in this manuscript; we do not assert priority over all unpublished or parallel work. The ordinary graph eliminations, CRT, and finite-field ingredients are standard. The novelty claim is their quantitative assembly with the precision audit, relative to the cited SAT corpus.
+
+\section{Definitions and main theorems}
+All logarithms are base two unless marked $\ln$. Put
+\[
+ \ph(t)=\frac{t}{\sqrt{\log_2(t+2)}}\qquad(t\ge0).
+\]
+Polynomial factors are in bit lengths. In particular the size of a CNF includes its number of declared variables (so that writing the answer is possible in polynomial time); alternatively unused variables may be returned as a factored power of two. We use a standard bit-operation model with uniform algorithms and polynomially bounded memory. Fixed constants in hypotheses are allowed in the constants of the complexity bounds.
+
+\begin{definition}[Networks]
+A Boolean tensor network consists of a finite undirected multigraph, ordered ports at each vertex, and an entry function $T_v:\bits^{\deg v}\to R$. Each edge identifies two ports; a loop has two distinct ports at its vertex. Its contraction over a commutative ring $R$ is
+\[
+ Z(\N)=\sum_{x\in\bits^{E}}\prod_v T_v(x|_{\delta(v)}).
+\]
+An isolated vertex contributes its scalar. A bipartite network has no loops, but can have parallel edges. In a \emph{transfer network}, instead of identifying the two port bits we assign a two-by-two matrix $W_e$ to each edge and multiply by its entry at the two endpoint bits. Ordinary edges are transfer matrices equal to the identity.
+\end{definition}
+
+\begin{definition}[Local cycle rank]
+For a multigraph $G$ with $c(G)$ connected components, define its cyclomatic number $\rank(G)=|E|-|V|+c(G)$, counting loops and parallel edges. A bridge is an edge whose deletion increases the component count. Delete every bridge and let $H$ range over the resulting connected components. Define
+\[
+ \beta(G)=\max_H\rank(H),\qquad \beta(\varnothing)=0.
+\]
+Thus $\beta(G)\le\rank(G)$, with equality on a connected bridgeless graph. An isolated vertex has rank zero.
+\end{definition}
+
+\begin{theorem}[Arbitrary-precision exact contraction]\label{thm:weighted}
+Fix $A,b>0$. Suppose a bipartite Boolean tensor network has $s\ge2$ wires, maximum degree at most $\lceil s^{9/10}\rceil$, and integer entries $w$ with $|w|<2^B$, where $B\ge1$. Ignore isolated vertices, or evaluate and factor them out separately. Suppose its descriptions have length $\size$, and each entry is computable in time $(s+B+\size)^b2^{A s^{9/10}}$ and space $(s+B+\size)^b$. Then its signed integer contraction is computable in
+\[
+ (s+B+\size)^{O(1)}2^{O(\ph(s))}
+\]
+bit operations and $(s+B+\size)^{O(1)}$ bits of space, assuming the source contraction proof \cite{quantcon} is correct. The implied constants do not depend on $B$.
+\end{theorem}
+
+\begin{theorem}[Local cyclic-core contraction]\label{thm:graph}
+For every fixed degree bound $d$, an explicitly described transfer network with maximum degree at most $d$ and signed integer entries can be contracted exactly, deterministically, in
+\[
+ \poly_d(N)2^{O_d(\ph(\beta(G)))}
+\]
+bit operations and polynomial space, where $N$ is its total encoded bit length. The result uses Theorem~\ref{thm:weighted}; all graph reductions have independent elementary proofs. In each nontrivial compressed connected core, at most $4\rank(H)$ ordinary Boolean wires are needed for the final bipartite instance, where $H$ is the corresponding original bridge component.
+\end{theorem}
+
+\begin{theorem}[Unbounded-width exact CNF counting]\label{thm:sat}
+Let $F$ be any finite CNF, with $n$ explicitly declared variables and no restriction on clause width. Let $G_F$ be its variable--clause incidence graph, after deleting tautologies and repeated literals, and put $\beta(F)=\beta(G_F)$. There is a deterministic exact counter for $F$ with time
+\[
+ \poly(|F|)2^{O(\ph(\beta(F)))}
+\]
+and polynomial space. The exponential constant is absolute (in particular it does not depend on the width). The same bound holds for signed integer weights on each variable's two values and on each clause's two satisfaction values, with polynomial factors in the full encoded weight length. The ordinary unweighted result yields a SAT decision algorithm.
+\end{theorem}
+
+For $\beta=0$ the theorem is polynomial time, as is ordinary forest dynamic programming. More significantly, for growing $\beta$ it replaces the direct feedback-edge enumeration bound by a subexponential one:
+\[2^{\beta}\poly(|F|)\quad\longrightarrow\quad 2^{O(\beta/\sqrt{\log\beta})}\poly(|F|).\] It is valid in regimes in which $\beta\ll n$ and the large weights formed by elimination cannot fit into a root precision $O(\beta)$.
+
+\section{The imported theorem and its precision audit}\label{sec:precision}
+\subsection{The quantitative contraction interface}
+We record precisely the imported result, rather than assume a generic arithmetic circuit over an arbitrary ring. Theorem \texttt{thm:tensor-contraction} of \cite{quantred}, proved in \cite{quantcon}, takes a bipartite Boolean network with at most $Cs$ wires and maximum degree $\Delta=\lceil s^{9/10}\rceil$. It has polynomially many vertices and description length $\size$. Its entries are in
+\[
+ \mathcal B_{p_0,\ell}=(\Z/2^{p_0}\Z)[V]/(V^\ell),
+ \qquad 1\le p_0,\ell\le Cs.
+\]
+Entries can be evaluated in time $(s+\size)^b2^{A s^{9/10}}$ and polynomial space. The source gives bit time $(s+\size)^{O(1)}2^{O(\ph(s))}$ and polynomial space.
+
+A change to the root precision must be justified: the source enumerates inter-group modes with a weight budget equal to the working precision at a node. Simply replacing $p_0$ by the original input size in the theorem would not respect the published hypotheses. On the other hand, the proof has a large geometric buffer that absorbs any fixed polylogarithmic factor at the root. We isolate this as follows.
+
+\begin{lemma}[Relaxed precision and polynomial truncation]\label{lem:relaxed}
+The source theorem and its proof remain valid if, for fixed constants $c_1,c_2\ge1$, the root assumptions $p_0,\ell\le Cs$ are replaced by
+\[
+ p_0\le C s\lceil\log_2 s\rceil^{c_1},\qquad \ell\le Cs^{c_2}.
+\]
+All other hypotheses are unchanged. In particular the exponent is still $O(\ph(s))$, and the space bound remains polynomial in $s+\size$.
+\end{lemma}
+\begin{proof}
+We use the algorithm and correctness lemmas of \cite{quantcon}; the following checks every dependence of the asymptotic proof on $p_0$ and $\ell$. Write $\lambda=\lceil\log_2 s\rceil$. The published schedule sets a leaf threshold $H=\lceil s/\lfloor\sqrt\lambda\rfloor\rceil$, and at active depth $d$ uses
+\begin{align*}
+ u_d&=\lfloor\varepsilon\lambda/2^d\rfloor,&
+ a_d&=2\sum_{j=0}^d u_j,& a_{-1}&=0,& L_d&=2^{a_d},
+\end{align*}
+with a fixed sufficiently small $\varepsilon>0$. All child wire counts satisfy $M_{d+1}\le M_d/8$. On an active path the proof gives
+\begin{gather*}
+ H<M_d\le Cs8^{-d},\qquad d\le \tfrac16\log_2\lambda+O_C(1),\\
+ u_d=\Theta_C(\lambda/2^d),\qquad u_d\ge\lambda^{4/5},\qquad
+ a_d\le4\varepsilon\lambda,\quad L_d\le s^{1/1000}
+\end{gather*}
+for large $s$. These are graph and schedule estimates, independent of the coefficient ring's truncation length and of its precision.
+
+For a retained interpolation node with valuation $i<u_d$, put $D=L_d/2^i$. Its Hermite-recovery working precision in the source is
+\[
+ p_t=p+8hD+8M_d(a_d+1),\qquad h=\lceil3M_d/u_d\rceil\le4M_d/u_d,
+\]
+where $p$ is the input precision of this call. We retain this rule unchanged. Summing all increments along a path, with the enlarged root bound, gives
+\begin{equation}\label{eq:precisionpath}
+ p\le s\lambda^{O(1)}2^{a_{d-1}}.
+\end{equation}
+Indeed the root inequality holds with exponent $c_1$; each later increment is $O_C(s(2^{a_j}+\lambda))$, and there are $O(\log\lambda)$ increments. The fixed exponent in the $\lambda$ factor may increase, but is independent of depth and of the instance.
+
+Now $D\ge2^{a_{d-1}+u_d}$, since $a_d=a_{d-1}+2u_d$. The inherited precision is negligible relative to the main budget:
+\[
+ \frac{s\lambda^{O(1)}2^{a_{d-1}}}{M_dD/u_d}
+ \le \lambda^{O(1)}2^{-u_d}=o(1).
+\]
+Here $s/M_d=O(\sqrt\lambda)$ and $u_d\le O(\lambda)$. The other additive term $8M_d(a_d+1)$ is likewise $o(M_dD/u_d)$, because $D\ge2^{u_d}$, while $a_d,u_d=O(\lambda)$. Hence, exactly as in the original proof,
+\begin{equation}\label{eq:budget}
+ p_t=O_C(M_d D/u_d).
+\end{equation}
+All precisions are still polynomial in $s$ by \eqref{eq:precisionpath} and $a_d=O(\log s)$.
+
+For completeness, the source mode expansion has at most $6M_d/D$ variables of each positive integer weight. If $\beta_Z$ are their nonnegative exponents, only $\sum_Z w_Z\beta_Z<p_t$ can survive modulo $2^{p_t}$. For any $\theta>0$, the number of such tuples is at most
+\[
+ \exp\!\left(\theta p_t+\frac{6M_d}{D}\sum_{j\ge1}-\ln(1-e^{-\theta j})\right)
+ \le \exp\!\left(\theta p_t+\frac{\pi^2 M_d}{D\theta}\right).
+\]
+The last inequality follows by expanding the logarithm and using $e^x-1\ge x$. Choosing $\theta=\sqrt{M_d/(Dp_t)}$ and using \eqref{eq:budget} bounds this by $\exp(O(M_d/\sqrt{u_d}))$. Thus the number of recursive calls still has exponent bounded by
+\[
+ O\!\left(\sum_{d\ge0}\frac{s8^{-d}}{\sqrt{\lambda/2^d}}\right)
+ +O(\lambda\log\lambda)=O(\ph(s)).
+\]
+The leaf enumeration, maximum-degree invariant, packet construction, and local-entry exponent are unchanged.
+
+It remains to verify that increasing $\ell$ has no effect on the preceding estimates. The source works over $\mathcal A_p=(\mathcal O/2^p\mathcal O)[V]/(V^\ell)$, where $\mathcal O=\Z_{(2)}[U]/(f)$ for a monic polynomial $f$ of degree $4\lambda$ irreducible modulo two. All coefficients have a free coordinate representation with $4\lambda\ell$ entries modulo $2^p$. The Cauchy deformation, scalar divisibility, interpolation nodes, and Hermite multipliers are independent of $V$ and $\ell$. Hermite recovery acts coordinatewise; its common denominators depend only on the interpolation parameters, not on the number of coordinates. The identities use only addition, multiplication, inverses of scalar units, and exact truncation. The argument that a weighted mode monomial vanishes is a scalar factor $2^{\sum w_Z\beta_Z}$, valid also in the larger truncated ring. No step enumerates $V$-monomials in the inter-group mode budget.
+
+Arithmetic and storage are polynomial in $s,p,\ell$ (even schoolbook multiplication suffices). At every call the number of interpolation nodes and sampled values depends only on the wire count and the schedule. Canonical lifting of a retained tensor is still coordinatewise at its creation precision and the description references are unchanged. Packet-entry evaluation still enumerates at most $\exp(O(L_d\log s))$ terms, with only polynomially more coefficient arithmetic per term. Consequently $\ell\le Cs^{c_2}$ changes only fixed polynomial factors. Depth-first traversal, with polynomially many stored coordinates and $O(\log\lambda)$ levels, proves the same polynomial-space bound.
+
+Finally the algebraic correctness proof is unchanged: all deformation and recovery identities hold over the same coefficient algebras with a different number of $V$ coordinates and higher legal precisions. Bounded exceptional $s$ can be handled by direct enumeration. This proves the stated relaxation relative to the source proof.
+\end{proof}
+
+\begin{remark}[Dependency boundary]
+Lemma~\ref{lem:relaxed} imports the source's Cauchy integrality, tapered Hermite recovery, packet construction, and child-network identity. It does not claim that the original theorem's statement alone implies its extension. In particular, the weaker Lean time bound cannot be substituted blindly for the proof of Appendix D. The audit identifies the precise source invariants needed to formalize this step.
+\end{remark}
+
+\section{Lifting to arbitrary integer weights}\label{sec:lift}
+A direct exact count of a weighted network can require $sB$ bits. When $B$ is much bigger than a polylogarithm of $s$, Lemma~\ref{lem:relaxed} alone is insufficient. We overcome this via a two-layer representation: modularize the large integers first, then perform the contracted sum of products of short binary digit polynomials at moderate two-adic precision.
+
+\subsection{A supply of small coprime moduli}
+\begin{lemma}[Elementary CRT supply]\label{lem:crt}
+For every integer $H\ge1$ one can construct pairwise coprime integers $q_1,\ldots,q_t\in[2,4(H+2)]$ in time polynomial in $H$, with product greater than $2^{H+1}$. Their number is $O(H)$ and each has $O(\log(H+2))$ bits.
+\end{lemma}
+\begin{proof}
+Set $M=4(H+2)$. For each prime $p\le M$ take its greatest power at most $M$. Their product is $P=\operatorname{lcm}(1,\ldots,M)$. Enumerating primes by a sieve or trial division and computing these powers takes polynomial time in $M$. We claim
+\[
+ P\ge 2^{M-1}/M.
+\]
+For $0\le j\le M-1$, Legendre's formula gives
+\[
+ v_p\binom{M-1}{j}=\sum_{a\ge1}\left(\left\lfloor\frac{M-1}{p^a}\right\rfloor-\left\lfloor\frac j{p^a}\right\rfloor-\left\lfloor\frac{M-1-j}{p^a}\right\rfloor\right).
+\]
+Each term is either zero or one and all terms with $p^a>M-1$ vanish. Thus the valuation is at most $\lfloor\log_p M\rfloor$, proving that each binomial coefficient divides $P$. At least one coefficient is at least $2^{M-1}/M$ by the binomial theorem. Finally $M-1-\log_2 M>H+1$ for $H\ge1$. This proves the claim with no prime-density assumption.
+\end{proof}
+
+\subsection{The digit-polynomial reduction}
+\begin{lemma}[A short-polynomial modular oracle]\label{lem:digits}
+Let $\N$ be a network as in Theorem~\ref{thm:weighted} with $v\le2s$ nonisolated vertices. Let $q\ge2$ be any integer of bit length $b_q=\lceil\log_2 q\rceil=O(s)$. One can compute $Z(\N)\bmod q$ using one contraction over $\mathcal B_{p_0,\ell}$, with
+\[
+ p_0=s+v\lceil\log_2(b_q+1)\rceil+1=O(s\log s),\qquad
+ \ell=v(b_q-1)+1=O(s^2).
+\]
+The graph and degree are unchanged. All additional work per entry and all other work are polynomial in $s+B+\size$ (apart from the original entry evaluation).
+\end{lemma}
+\begin{proof}
+For each tensor entry $w$, compute its least residue $r_q(w)$ in $[0,q-1]$. Represent it by the binary polynomial
+\[
+ D_q(w;V)=\sum_{j=0}^{b_q-1} \operatorname{bit}_j(r_q(w)) V^j\in\Z[V].
+\]
+All its coefficients are zero or one; $D_q(w;2)=r_q(w)$. Replace each entry by $D_q(w;V)$ and form the formal contraction
+\begin{equation}\label{eq:polyZ}
+ Q(V)=\sum_{x\in\bits^E}\prod_{u\in V(G)} D_q(T_u(x|_{\delta(u)});V)\in\Z[V].
+\end{equation}
+It has degree at most $v(b_q-1)$, and every coefficient is a nonnegative integer. The sum of coefficients is $Q(1)\le2^s b_q^v$, so each coefficient is at most $2^s b_q^v<2^{p_0}$. Therefore contraction in $\mathcal B_{p_0,\ell}$ returns \emph{all integer coefficients exactly} by their least residues: neither degree truncation nor modulus wraps them. The evaluation map $V\mapsto2$ into $\Z/q\Z$ applied to the recovered polynomial gives
+\[
+ Q(2)\equiv \sum_x\prod_u T_u(x|_{\delta(u)})=Z(\N)\pmod q.
+\]
+In particular $q$ need not be odd or prime. We evaluate the reconstructed coefficients by Horner's rule modulo $q$; we do not assert that substitution into an arbitrary element of the truncated residue ring is well-defined. The equality follows because the complete integer polynomial has been recovered first. The local-entry routine just computes a residue and its digits. Lemma~\ref{lem:relaxed} applies since the precision and truncation are within the indicated bounds.
+\end{proof}
+
+The essential point is that the polynomial degree depends on the bit length of the \emph{modulus}, not of the original weights. The precision depends only logarithmically on that digit count. This separates two roles played by the original precision parameter: information needed to reconstruct a large answer, and information needed to enumerate surviving mode monomials.
+
+\subsection{The exact lifting theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+Each nonisolated vertex is incident with an edge, so $v\le2s$. The desired signed value satisfies
+\[
+ |Z|\le 2^{s+vB}.
+\]
+Write $H=s+vB$. If $B\ge2^s$, enumerate all $2^s$ wire assignments directly and multiply/add exact integers. Because $2^s\le B$ and $s^{9/10}=O(\ph(s))$, even the allowed local-entry evaluation cost gives the claimed time and space. The same fallback handles any bounded-size anomalies.
+
+Otherwise $B<2^s$, whence $\log(H+2)=O(s)$. Construct the moduli of Lemma~\ref{lem:crt}. Each $q_j$ meets the hypothesis of Lemma~\ref{lem:digits}. Call the relaxed contractor on its digit-polynomial network and recover $Z\bmod q_j$. There are only $O(H)$ moduli, each call has the same asymptotic exponent $O(\ph(s))$, and both $H$ and the total CRT overhead are polynomial in $s+B$. We may stop once their product $P$ exceeds $2^{H+1}$.
+
+For clarity, maintain $A\in[0,P-1]$ with $A\equiv Z\pmod P$. Initially $A=0,P=1$. On receiving $z_j\equiv Z\pmod {q_j}$, compute
+\[
+ A\leftarrow A+P\big((z_j-A)P^{-1}\bmod q_j\big),\qquad P\leftarrow Pq_j.
+\]
+The inverse exists by coprimality, and the new representative is in $[0,P-1]$. At the end take the centered residue, i.e., $A$ if $2A<P$ and $A-P$ otherwise. It is exactly $Z$ because $|Z|\le2^H<P/2$. All integer lengths in this process are polynomial in $H$, since $P\le\prod_{j=1}^t q_j\le M^M$.
+
+The moduli and calls can be processed sequentially; only the current polynomial output, the current modular computation, and the CRT accumulator need be retained. Thus the polynomial-space guarantee survives. Isolated tensors, if present, are multiplied separately, with their output lengths accounted for in the input/entry bounds. This concludes the proof.
+\end{proof}
+
+\paragraph{Algorithmic summary.} The following is pseudocode at the contractor interface, not an implementation of the imported algorithm.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Factor out scalars; compute $s,v,B,H$ and use the enumeration fallback if $B\ge2^s$.
+\item Enumerate pairwise coprime prime powers at most $4(H+2)$.
+\item For each $q$, generate local bit-polynomial entries on demand. Set $p_0$ and $\ell$ as in Lemma~\ref{lem:digits} and call the relaxed contractor.
+\item Read its full coefficient vector as nonnegative integers; evaluate it at $2$ modulo $q$. Update the CRT accumulator. Stop when $P>2^{H+1}$.
+\item Return the centered residue multiplied by the scalar factor.
+\end{enumerate}
+The prime powers are a convenient supply, not a requirement of the inner oracle. For weights of bit length $B=O((\log s)^c)$, one may instead use a single scalar-ring call at $p_0=s+vB+2$, avoiding CRT altogether.
+
+\begin{corollary}[Explicit rational tables]\label{cor:rational}
+The weighted theorem extends to explicitly tabulated rational entries with polynomial overhead in their input bit length. In bounded-degree networks, exact rational contraction therefore has the same structural exponent.
+\end{corollary}
+\begin{proof}
+For each vertex $u$ choose $D_u$ to be the product of its positive denominators. Multiply its table by $D_u$ and apply the integer theorem. Divide the result by $\prod_u D_u$ and optionally reduce the fraction. The bit length of this denominator is at most the sum of the original denominator bit lengths. We require explicit tables (or another efficiently computable common denominator); no enumeration of exponentially many implicitly represented denominators is claimed.
+\end{proof}
+
+\section{The graph compression theorem}\label{sec:graph}
+\subsection{Local eliminations with exact weights}
+We use transfer networks so that an arbitrary path can be summarized by a matrix rather than forced into an equality wire. Choose an orientation for every edge only to specify its matrix indices. Reversing an edge transposes its matrix. All operations below are distributive identities over the integers, with no positivity assumption.
+
+\begin{lemma}[Leaf, path and loop reductions]\label{lem:local}
+There is a polynomial-time transformation of a fixed-degree transfer network into a scalar multiple of a network with minimum degree at least three, preserving its exact contraction. The transformation never increases maximum degree, and never increases total cycle rank. All new entries have bit length polynomial in the original encoded size.
+\end{lemma}
+\begin{proof}
+Apply these rules until none is possible.
+
+\paragraph{Isolated vertex.} Remove it and multiply its scalar into an accumulator. The empty network has contraction one.
+
+\paragraph{Leaf.} Suppose $u$ has degree one, with neighbor $v$ and edge matrix $W(a,b)$ oriented from $u$ to $v$. The sum over the port at $u$ produces a two-entry message $m(b)=\sum_a T_u(a)W(a,b)$. Sum the port at $v$ as well and replace $T_v$ by
+\[
+ T'_v(z)=\sum_{b\in\bits} T_v(z,b)m(b),
+\]
+where the position of $b$ is the original port order. Delete $u$ and its edge. This lowers the degree of $v$ by one.
+
+\paragraph{Degree-two vertex.} If $u$ has two distinct incident edges, orient the first toward $u$ from its neighbor and the second away from $u$. Let their matrices be $W_1$ and $W_2$, and let $A=(T_u(a,b))_{a,b\in\bits}$. Remove $u$ and those edges and connect the two formerly remote ports by the transfer matrix
+\[
+ W'=W_1AW_2,\qquad W'(x,y)=\sum_{a,b}W_1(x,a)T_u(a,b)W_2(b,y).
+\]
+The two neighbors may coincide: in that case create a loop with two distinct ports. The remote degrees do not change. The operation preserves the contraction by the displayed finite sum.
+
+\paragraph{Degree-two loop component.} If the two ports at a degree-two vertex are the two ends of one loop, it is an entire connected component. Remove the vertex and the loop, multiplying the scalar $\sum_{a,b}T_u(a,b)W(a,b)$ into the accumulator. More generally, a loop at any vertex can be removed by contracting the two corresponding ports within that vertex's table; this optional rule can further lower the core size. The proof of the bound does not need it.
+
+Each rule deletes a vertex or an edge, and the operations on its at-most-$2^d$ entries take a constant number (depending on $d$) of integer additions and multiplications. Removing a leaf or suppressing a degree-two vertex preserves cycle rank, and removing an isolated component or a loop cannot increase it. The same is true if a loop is removed at a vertex of higher degree. Thus termination has the stated rank and degree properties.
+
+For the bit bound, label each initial vertex table or edge matrix as a separate factor. Each newly formed entry is the sum over some eliminated port bits of a product of a disjoint subset of initial factors, with other port bits fixed. This invariant follows by induction because each local reduction removes its old factors and incorporates them only once. Distinct remaining factors involve disjoint sets of original factor labels and disjoint eliminated port indices. If there are $P$ original ports and the sum of their factor entry bit bounds is $B_{\mathrm{tot}}$, the magnitude of any such entry is bounded by $2^{P+B_{\mathrm{tot}}}$. The same bound holds for the scalar accumulator. Hence all bit lengths are $O(P+B_{\mathrm{tot}}+1)$, polynomial in the input. Even with signed weights there is no reliance on cancellation to obtain this upper bound.
+\end{proof}
+
+\subsection{Counting the wires of the core}
+\begin{lemma}[Economical bipartization]\label{lem:bipartite}
+A transfer multigraph $K$ of cycle rank $r$ and minimum degree at least three can be converted into an ordinary bipartite Boolean tensor network with at most $4r$ wires, in polynomial time for bounded degree. Maximum degree is at most $\max\{\Delta(K),2\}$ and the contraction is unchanged. If $K$ is nonempty and connected, the wire count is at most $4r-3$.
+\end{lemma}
+\begin{proof}
+Write $e=|E(K)|$, $v=|V(K)|$, and $c=c(K)$. Since loops count twice in degree, $3v\le2e$, and
+\[
+ r=e-v+c\ge e/3+c,\qquad e\le3(r-c).
+\]
+Choose a spanning forest of $K$ and color each tree by its bipartition. Each tree edge crosses the cut; therefore at most $e-(v-c)=r$ edges have endpoints of the same color, including all loops. For an edge crossing the cut, absorb its transfer into the table at one endpoint. Concretely replace that endpoint's table $T(z,a)$ by $\sum_a T(z,a)W(a,b)$, with its port now holding $b$, and make the edge an equality wire. This preserves contraction; absorbing several incident transfers successively is valid because finite sums commute.
+
+For each same-color edge insert a new vertex of the other color carrying its two-port matrix $W$. Replace the edge by the two equality wires connecting this vertex to the original endpoints. For a loop these are two parallel wires to the same old vertex, with distinct ports. The resulting graph is bipartite. Crossing edges contribute one wire, same-color edges two, so the wire count satisfies
+\[
+ s\le e+r\le4r-3c\le4r.
+\]
+The procedure preserves the old degrees and introduces only degree-two vertices. The bit-length argument from Lemma~\ref{lem:local} applies also to the transfer absorption. All matrices and tables are explicitly stored and operations are polynomial for fixed degree.
+\end{proof}
+
+\paragraph{Why the last step matters.} Subdividing every core edge would give $s\le6r$, already enough asymptotically. The spanning-forest coloring costs at most one extra wire per independent cycle instead of one per edge. A purely structural improvement like this composes with any stronger low-degree contractor in the future; no claimed numerical leading coefficient from the repository is imported here.
+
+\subsection{Bridge-component dynamic programming}\label{sec:bridge}
+A long chain of disjoint cyclic blocks linked by bridges may have total rank linear in the number of blocks even though each block is easy. We therefore exploit the stronger maximum parameter $\beta$.
+
+\begin{lemma}[Bridge messages]\label{lem:bridge}
+Let $G$ be any fixed-degree transfer network. Given an algorithm to contract a bridge-free connected component with its vertex tables modified by incoming unary messages or a fixed boundary port, the whole network can be contracted using at most two calls per bridge component, polynomial additional work, and polynomial space if the component algorithm uses polynomial space. The components' cycle ranks do not increase.
+\end{lemma}
+\begin{proof}
+Delete all bridges. Contracting each resulting component to a vertex produces a forest: if the resulting graph had a cycle then no edge on that cycle was a bridge. Root each tree. For a nonroot component $H$, the bridge to the parent has one port in $H$. Compute $Z_H(0)$ and $Z_H(1)$, the contractions of its descendant subtree with that port fixed to the indicated bit, but without the parent bridge matrix. All child messages can be computed once, starting at the leaves.
+
+If a bridge goes from a parent port $a$ to a child port $b$ with matrix $W(a,b)$, the message incorporated into the parent is $m(a)=\sum_b W(a,b)Z_{\rm child}(b)$. Its contribution to the parent tensor is the same leaf-rule sum as in Lemma~\ref{lem:local}. Absorb all such child messages before doing the two parent-port contractions. Fixing the parent port is just slicing the tensor at that port and deleting the port. At a root there is no parent port, so one contraction gives the value of the tree. Finally multiply the answers of distinct trees.
+
+This procedure follows from distributivity, since the removed bridges are the only inter-component couplings. The graph internal to each call is precisely a bridge component (possibly with isolated vertices), and no edge is added by message absorption. Its rank is at most $\beta(G)$. A message is itself an exact sum of products of original factors over a disjoint descendant subtree. Its bit length, even when signed, obeys the same $O(P+B_{\mathrm{tot}})$ bound as before. Consequently storing messages and processing the forest in postorder uses polynomial extra space. There is no factor $2^{\#\text{bridges}}$: the two messages are stored before moving to the parent and never recomputed separately for each ancestor assignment.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graph}]
+Apply Lemma~\ref{lem:bridge} first. For a component of rank at most $\beta$, use Lemma~\ref{lem:local} to eliminate isolated, leaf, and degree-two vertices; pure cycle components disappear into scalars. Any remaining core has rank $r\le\beta$ and minimum degree at least three. By Lemma~\ref{lem:bipartite}, its bipartite Boolean network has $s\le4r$ wires and bounded degree. For sufficiently large $s$ the latter is below $\lceil s^{9/10}\rceil$; for the bounded exceptional sizes enumerate directly. Tables are explicit with polynomial-bit entries, so Theorem~\ref{thm:weighted} applies with $B,\size=\poly_d(N)$. Its exponential factor is $2^{O_d(\ph(s))}=2^{O_d(\ph(\beta))}$. The function $\ph$ is increasing and $\ph(4t)\le4\ph(t)$.
+
+There are at most $O(N)$ component calls, all sequential, with polynomial overhead and polynomial storage for messages and scalar factors. This proves the claimed complexity. Notice that a component of rank one cannot have a nonempty minimum-degree-three connected core, which also accounts for the pure-cycle case.
+\end{proof}
+
+\section{Application to exact SAT and extensions}\label{sec:sat}
+\subsection{Tree expansion without a width bound}
+Let the original incidence graph have one vertex for each occurring variable, one for each clause, and one edge per distinct occurrence. Normalize clauses by removing duplicate literals, tautologies, and optionally duplicate hard clauses. If a hard clause is empty the count is zero. Isolated declared variables contribute $2$ each. For weighted clauses, duplicates may not simply be discarded; their weights are retained, and a tautology contributes its constant satisfaction weight. The following construction works with or without merging duplicates, using the corresponding incidence graph.
+
+At a variable with $d\ge1$ occurrences, impose equality of its occurrence bits. For $d=1$ use a unary tensor $(1,1)$; for $d=2$ use a binary equality tensor. For $d\ge3$ replace the variable vertex by a tree of trivalent equality tensors with $d$ external ports. For any consistent external assignment there is exactly one extension to the internal wires, and an inconsistent assignment has none. To place variable weights $w_v(0),w_v(1)$, multiply the weight into any one equality tensor (for a common bit) or the unary table. Isolated variables contribute $w_v(0)+w_v(1)$.
+
+At a clause with $d\ge2$ distinct literals, replace its vertex by a rooted binary tree of OR gates. A gate is the ternary indicator $1_{z=a\vee b}$, with incoming leaf values negated when the corresponding literal is negative. Attach a unary tensor to the root output which is $1$ only at $1$ for a hard clause, or gives the two clause weights at $0,1$ for a weighted clause. For $d=1$ use a single unary table, and for $d=0$ the appropriate scalar. For every external assignment the internal gate bits are uniquely determined; the root tensor gives exactly the intended clause factor. The tree has $O(d)$ vertices and edges, and maximum degree three. All tables have at most eight entries.
+
+The combined network has size polynomial in the original encoded size (linear in the occurrence count before bit-length accounting). Its contraction is exactly the desired weighted count, because each input assignment extends uniquely to the copied variable bits and OR-tree bits. No assignments are introduced with multiplicities.
+
+\begin{lemma}[Cycle-rank monotonicity of tree expansion]\label{lem:tree}
+Replacing vertices by connected trees, with their external ports distributed arbitrarily on those trees, preserves total cycle rank and cannot increase $\beta$.
+\end{lemma}
+\begin{proof}
+Replacing a vertex by a tree with $t$ vertices adds $t-1$ vertices and $t-1$ edges and leaves the number of connected components unchanged. Hence the total cycle rank is unchanged. Every original bridge remains a bridge in the expanded graph, because contracting all replacement trees recovers the original connectivity relation. Delete just these original bridges from the expanded graph. Each resulting component is a tree expansion of an original bridge component and has the same cycle rank. Further deletion of newly created bridges can split such a component, but its cycle rank is the sum of the ranks of its descendants (a bridge belongs to no cycle, or directly use $|E|-|V|+c$). Thus no descendant rank exceeds the original component rank. Taking maxima proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sat}]
+Apply the equality and OR-tree expansions. Every resulting vertex has degree at most three, and Lemma~\ref{lem:tree} gives $\beta(G_{\rm expanded})\le\beta(G_F)$. Invoke Theorem~\ref{thm:graph} and restore the isolated-variable and constant-clause factors. The degree bound is absolute and all bit-length overheads are polynomial, so the stated constants are independent of clause width. For ordinary hard CNF, the result is nonnegative and is positive if and only if $F$ is satisfiable. Signed weighted counts do not have this decision equivalence in general, because of cancellation.
+\end{proof}
+
+\subsection{A cutset trade-off and a portfolio}
+\begin{corollary}[Supplied variable cutset]\label{cor:cutset}
+For a supplied subset $S$ of $b$ variables, let $G'=G_F-S$ (delete the variable vertices and incident edges, retain the clause vertices). A deterministic exact counter takes time
+\[
+ \poly(|F|)2^{b+O(\ph(\beta(G')))}
+\]
+and polynomial space. The same statement holds for hard CNF with integer variable weights.
+\end{corollary}
+\begin{proof}
+Enumerate all assignments to $S$ and simplify the residual formula. Satisfied hard clauses are removed and false fixed literals deleted; an empty unsatisfied clause returns zero. Its graph is a subgraph of $G'$. Cycle rank is monotone under edge/vertex deletion, and an original bridge cannot become part of a cycle after deletion. Hence each bridge component in the residual graph is contained in some bridge component of $G'$ and has at most its rank. Apply Theorem~\ref{thm:sat} separately to each branch. Branch counts partition the exact count; in the weighted case multiply the fixed variable weights before adding. Process branches sequentially. Finding an optimal $S$ is not part of the theorem: the algorithm may use a supplied or efficiently selected cutset.
+\end{proof}
+
+For fixed-width CNF, run the present method or the source's unrestricted solver in a portfolio (or interleave their deterministic simulations). This yields the better of their asymptotic upper bounds up to polynomial overhead, while preserving polynomial space. For the unweighted case one can write the exponent as
+\[
+ O_k\!\left(\min\left\{\ph(\beta(F)),\ \frac{n\log\log(n+4)}{\sqrt{\log(n+2)}}\right\}\right),
+\]
+with the density-specific bound of \cite{density} as another optional imported branch if its proof is accepted. The statement does not depend on choosing the unknown leading constants ahead of time: a standard round-robin bit-step simulation incurs at most polynomial overhead. A fixed finite number of polynomial-space machines stays polynomial-space. The same portfolio can include ordinary $2^b$ cutset branches and classical bounded-treewidth dynamic programming when decompositions are available.
+
+\subsection{Further consequences}
+\begin{corollary}[Feedback vertex sets in bounded-degree graphs]
+For fixed maximum degree $d$, if a graph has a feedback vertex set of size $t$, then the contraction time in Theorem~\ref{thm:graph} is $\poly(N)2^{O_d(\ph(t))}$.
+\end{corollary}
+\begin{proof}
+Deleting a nonisolated vertex of degree $a$ reduces cycle rank by at most $a-1$ (with loops the number of distinct incident edges is at most $a$); this follows by counting the components after deletion. An isolated vertex changes rank by zero. Deleting $t$ vertices to leave a forest therefore gives $\rank(G)\le(d-1)t$, and $\beta(G)\le\rank(G)$. Apply Theorem~\ref{thm:graph}. For $d\le1$ the graph is already a forest. No feedback vertex set needs to be computed to run the algorithm; its existence implies the rank bound.
+\end{proof}
+
+\begin{corollary}[Finite-domain tensor networks]
+For fixed alphabet size $q\ge2$ and fixed maximum degree $d$, the structural exponent $O_{q,d}(\ph(\beta(G)))$ holds also for networks with $q$-valued edge indices and explicit signed integer tables. In particular it applies to fixed finite-domain CSPs of fixed arity, with incidence-graph parameter $\beta$, after equality-tree expansion at high-occurrence variables.
+\end{corollary}
+\begin{proof}
+Perform bridge messages and all local eliminations over $q$ states, using $q\times q$ matrices instead of binary matrices. Since $q$ is fixed all table operations and bit bounds remain polynomial. Bipartize the compressed network by the same spanning-forest method, obtaining at most $4\beta$ edges. Replace each index by $\lceil\log_2 q\rceil$ Boolean bits and define every endpoint entry to be zero on invalid codes. Each valid tuple has exactly one code, so contraction is preserved. Wire count and degrees grow by fixed factors only, and Theorem~\ref{thm:weighted} applies. In a CSP, arbitrary variable degree is handled by a tree of equality tensors, while fixed-arity relation vertices already have bounded degree. Lemma~\ref{lem:tree} controls the rank before the $q$-ary compression. Encoding the alphabet before graph compression would unnecessarily inflate the rank, and is not the procedure used.
+\end{proof}
+
+\section{Quantitative comparisons and examples}\label{sec:examples}
+Table~\ref{tab:comparison} compares exponents, suppressing polynomial factors and unspecified constants. Here $r=\rank(G_F)$ and $\beta=\beta(G_F)$. The baseline feedback-edge algorithm cuts a spanning forest complement and enumerates $r$ independent Boolean wire bits, with tree DP for each assignment; bridge DP can already improve this to $\beta$. This algorithm has the same graph parameter, but not the square-root logarithmic saving.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.40\linewidth}p{0.35\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Method & Exponent in base 2 & Scope\\ \midrule
+Feedback-edge enumeration & $\beta$ & general CNF\\
+Source fixed-density counter & $O_k(n/\sqrt{\log n})$ & $m=O(n)$\\
+Source general counter & $O_k(n\log\log n/\sqrt{\log n})$ & fixed width\\
+This work, local cyclic core & $O(\beta/\sqrt{\log(\beta+2)})$ & general CNF\\
+This work, supplied cutset & $b+O(\ph(\beta(G_F-S)))$ & general CNF\\ \bottomrule
+\end{tabular}
+\caption{Asymptotic exponential terms. The source fixed-density constant can depend on the fixed density bound. All listed algorithms can use polynomial space.}\label{tab:comparison}
+\end{table}
+
+\paragraph{Polynomial-sized core in a large formula.}
+Suppose $\beta(F)\le C n^\alpha$ for fixed $0<\alpha<1$. Monotonicity of $\ph$ gives exponent $O(n^\alpha/\sqrt{\log n})$. This holds even if the cyclic-core entries have $\Theta(n)$ bits. As a concrete family, take any sparse bounded-width core on $h$ variables with $O(h)$ clauses, and attach long paths of fresh variables with binary implication clauses, each path sharing only one core variable. Each attachment is a tree in the incidence graph joined to the core through a bridge. The number of variables can increase from $h$ to $n$ while the core parameter remains $O(h)$. For $h=\Theta(n^\alpha)$ we obtain the claimed saving; arbitrary assignments in the core may be weighted by the differing numbers of satisfying extensions in those paths. Such attachments are exactly where ordinary unweighted kernel replacement loses model counts.
+
+For example, the implication chain $x_0\Rightarrow x_1\Rightarrow\cdots\Rightarrow x_t$ has $t+1$ satisfying extensions conditional on $x_0=0$, but just one conditional on $x_0=1$. It is represented by the matrix of implications and an end message. More branching trees can produce weights with linearly many bits. Discarding a tree that is always extendible may preserve decision but not the count; the exact weighted theorem avoids that error.
+
+\paragraph{Many cyclic blocks.}
+Suppose the incidence graph consists of $J$ cyclic regions, each of rank at most $h$, joined by bridges into a tree, with any number of additional acyclic vertices. Then $r$ can be $\Theta(Jh)$ but $\beta\le h$. The algorithm takes $\poly(|F|)2^{O(h/\sqrt{\log(h+2)})}$ time. There is no multiplicative exponential dependence on the number of regions. For fixed $h$ the entire family is polynomial-time solvable. More generally if $h$ grows as a polylogarithm of the input length the bound can be much smaller than the total-rank exponent.
+
+\paragraph{Structural limitation.}
+For a connected bridgeless incidence graph in which every vertex has degree three, with $v$ vertices, one has $e=3v/2$ and $\beta=r=v/2+1$. There are no degree-one or degree-two vertices to eliminate. On such families the graph method cannot change the order of the fixed-density exponent. If incidence is dense, $\beta$ may even be much larger than $n$; then the original dense-formula hash reduction is the appropriate portfolio branch. The result supplies no new unrestricted bound of order $2^{O(n/\log n)}$, and does not close the missing recursive compression interfaces in \cite{barriers}.
+
+\paragraph{Precision limitation avoided.}
+Consider a weighted kernel with $s$ wires and entries of $B$ bits, with $B$ larger than every fixed power of $s$. Direct recovery modulo $2^{s+vB+2}$ violates both the original root bound and Lemma~\ref{lem:relaxed}. Our CRT construction works uniformly even in this regime. If $B$ is at least $2^s$, brute force is polynomial in $B$; otherwise all small CRT moduli have only $O(s)$ bits and the digit-polynomial call is moderate. This split is essential for a true polynomial-overhead theorem rather than a statement that silently assumes the original instance size is polynomial in its kernel size.
+
+\section{Verification, reproducibility, and future work}\label{sec:validation}
+The archive includes \texttt{verify.py}, a standard-library Python reference implementation of the new finite reductions. Its contraction oracle is deliberately brute force. The checks test exact finite arithmetic and graph semantics; they do not certify the upstream algorithm or its asymptotic complexity. The tested cases include negative weights, loops, parallel edges, isolated vertices, empty clauses, non-bipartite kernels, and long digit representations relative to the tiny test wire counts.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Exact check & Number\\ \midrule
+LCM supply and binomial lower bound & 149\\
+Random signed integer tensor networks & 100\\
+Digit-polynomial modular oracle calls & 1,677\\
+Random transfer-network compression cases & 180\\
+Bridge-message equivalence cases & 180\\
+Bridge edges in those cases & 159\\
+Random CNF equivalence cases & 80\\ \midrule
+Local reductions: isolated vertices & 284\\
+Local reductions: leaf eliminations & 123\\
+Local reductions: degree-two paths & 67\\
+Local reductions: pure loop components & 62\\ \bottomrule
+\end{tabular}
+\caption{Executed exact finite checks (fixed seed 20261214). The optimized Python run reproduced the ordinary run byte-for-byte.}\label{tab:checks}
+\end{table}
+
+In the modular tests, the reference code enumerates wire assignments and multiplies coefficient vectors modulo $2^{p_0}$, then performs Horner evaluation and centered CRT. Independently it computes the signed integer contraction by direct enumeration. In the graph tests it compares a sum over all half-edge assignments with the compressed bipartite equality-wire contraction, and checks $|E(K)|\le3r$ and $s\le4r$. It also tests bridge messages against the original transfer contraction. CNF instances are compared to direct assignment enumeration. The test compiler constructs variable-equality factors directly for its tiny instances; it does not implement the full bounded-degree equality/OR tree expansion, whose proof is in Section~\ref{sec:sat}.
+
+\paragraph{Status of evidence.}
+The finite tests use explicit exceptions instead of removable assertions. They check the algebraic and graph transformations at small sizes; they do not validate the asymptotic precision extension by finite experimentation. Lemma~\ref{lem:relaxed} is justified by the source-proof audit. No Lean build was performed and no complete faster contraction engine was implemented. In particular there is no empirical end-to-end SAT timing or claimed practical crossover. The repository sources were retrieved through GitHub at the pinned paths in Section~\ref{sec:provenance}. We inspected the principal quantitative source files, the upstream formalization statements and scope, the ProveIt research overview, and selected packet READMEs, not every one of the thousands of Lean and packet files.
+
+\paragraph{Next steps.}
+First formalize the ring lifting independently of the contractor, using a polynomial-ring specification of tensor contraction and exact CRT. Then extend the formal contractor's precision parameter and recheck its actual time bound, which may differ from Appendix D. Next implement an explicit preprocessing pass that compiles equality and OR trees, finds bridges in linear graph time, summarizes paths, and emits the residual weighted cores. Such a preprocessor can already be tested with small brute-force or ordinary SAT/\#SAT solvers. Finally the strongest quantitative low-degree contractor could be audited for the same enlarged precision and truncation length; only after verifying its constants and CRT cost should a new literal- or cycle-level numerical coefficient be advertised. The harder unrestricted direction would require a compression of dense parity-test systems that lowers wire entropy on worst-case instances; our method does not produce it.
+
+\section{Source provenance and conclusion}\label{sec:provenance}
+The source snapshot and blobs used for the main imports are listed below. The archive also contains a machine-readable provenance file.
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.63\linewidth}@{}}
+\toprule
+Source & Commit or blob hash\\ \midrule
+OpenAI Math commit & \texttt{7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a}\\
+Quantitative reduction & \texttt{80389ac39d987133b71b2ddc2593e6fcdd99871a}\\
+Quantitative contraction & \texttt{51ba54efc29f51bbc0426f848003030da484f354}\\
+Lean scope note & \texttt{223bbe187394bffca8a2c7ba1656538bfba26e3b}\\
+Anthropic statement & \texttt{1c62a550fa1e4cbec65bb7112f92ad67589afddc}\\
+ProveIt SAT overview & \texttt{759a0cb3f2316fc421ccf76bd26d3bcb71bcabcf}\\
+ProveIt theorem catalog & \texttt{7c6887e3d6f9ab18c41c51a935a7d66ac425dd01}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main mathematical point is that the cost of large integer weights need not be absorbed into the subexponential parameter. By modularizing the integers and then lifting residues to short polynomials, we can recover exact counts with only moderate working precisions in each call. This turns the source wire-count theorem into a useful weighted core theorem. Consequently the number of cyclic interactions, rather than the number of variables in all attached trees and chains, controls the exponential work. Bridge decomposition further localizes this parameter. These results give a precise structural improvement, conditional only on the imported contraction proof, without pretending to establish a new worst-case SAT exponent or a practical solver.
+
+\begin{thebibliography}{99}\small
+\bibitem{openai} OpenAI, \emph{The Exponential Time Hypothesis is False}, 25 October 2026. Pinned preprint directory: \href{https://github.com/openai/math/tree/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{openai/math, October 25 manuscript}. Appendix D.
+\bibitem{quantred} OpenAI, \emph{A sharper bound for exact counting}, quantitative reduction source of \cite{openai}. \href{https://github.com/openai/math/blob/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{quantitative-reduction.tex}, especially Theorem \texttt{thm:tensor-contraction}.
+\bibitem{quantcon} OpenAI, \emph{Proof of the contraction theorem}, quantitative contraction source of \cite{openai}. \href{https://github.com/openai/math/blob/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{quantitative-contraction.tex}. Source labels include \texttt{eq:tensor-parameters}, \texttt{eq:tensor-precision-bound}, \texttt{eq:tensor-partition-count}, and \texttt{eq:tensor-recursion-identity}.
+\bibitem{leanscope} OpenAI, \emph{The Exponential Time Hypothesis is False: Lean formalization scope}. \href{https://github.com/openai/math/blob/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/lean/docs/378.md}{lean/docs/378.md}.
+\bibitem{anthropic} Anthropic, \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, October 2026. \href{https://github.com/anthropics/formal-math/tree/1a6eee293b9e00cb432eef6018a21f523623a9af/eth}{Pinned ETH project}, and \href{https://github.com/anthropics/formal-math/pull/31}{pull request 31}.
+\bibitem{anthropicstatement} Anthropic, \emph{MainResults.lean}. \href{https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean}{Statement of the uniform counting machine and ETH result}. Main branch retrieved 14 December 2026.
+\bibitem{proveit} V. Reshetnikov (repository maintainer), \emph{Sub-exponential 3-SAT (the Exponential Time Hypothesis)}, ProveIt research collection. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/Computability/SubexponentialSAT/README.md}{Overview and six rounds of refinement packets}; \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{web theorem catalog}. Retrieved 14 December 2026.
+\bibitem{density} ProveIt research packet, \emph{Improving the clause-density dependence of exact $k$-SAT counting}, 26 October 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Computability/SubexponentialSAT/Research/sat_density_improvement}{sat\_density\_improvement}.
+\bibitem{rectangular} ProveIt research packet, \emph{Exact rectangular contraction and economical equality networks for 3-SAT}, 26 October 2026. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Computability/SubexponentialSAT/Research/3sat_rectangular_research}{3sat\_rectangular\_research}.
+\bibitem{barriers} ProveIt research packet, \emph{Asymptotic improvement analysis for the October 2026 3 SAT preprint}. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Computability/SubexponentialSAT/Research/3sat_asymptotic_analysis}{3sat\_asymptotic\_analysis}.
+\bibitem{weighted} D. Bhattacharjee, \emph{Subexponential Weighted Counting and Exact Optimisation}, October 2026. \href{https://hub.valency.io/works/W_k8mwz4m8_v1}{Paper text and scope}; \href{https://zenodo.org/records/23718560}{source and verification artifacts}. Related work; not an imported theorem in the present proofs.
+\end{thebibliography}
+\end{document}

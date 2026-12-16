@@ -1,0 +1,355 @@
+\section{The sparse quartic core}
+\label{sec:quartic}
+
+\subsection{The topological input}
+
+Kronheimer and Mrowka prove that a nontrivial knot has an irreducible
+\(\SU\) representation sending a chosen meridian to \(i\)
+\cite[Corollary 7.17]{KM2010}. All consistently oriented Wirtinger
+meridians are conjugate. Their images can therefore be represented by
+pure imaginary unit quaternions, identified with vectors on \(S^2\).
+Conversely, the unknot group is infinite cyclic, so it has no nonabelian
+image. For \(\SU\), irreducibility is equivalent to having nonabelian
+image: a reducible unitary representation is simultaneously diagonal.
+
+Meesum and Prathamesh already use the nonabelian \(\SU\) criterion to
+give a \(2^{O(c)}\) real-feasibility algorithm
+\cite{MeesumPrathamesh2018}. The construction here specializes to
+traceless meridians, fixes conjugation freedom, and adds verified partial
+elimination. The general algebraic approach is not new.
+
+\subsection{Bilinear crossing equations}
+
+For vectors \(a,b\in\mathbb R^3\), imaginary quaternion multiplication is
+\[
+                         ab=-a\cdot b+a\times b.
+\]
+At a crossing, write \(o,u,v\) for its overarc, incoming underarc and
+outgoing underarc. A Wirtinger relation has the form
+\[
+                         q_v=q_o^\epsilon q_uq_o^{-\epsilon},
+                         \qquad \epsilon\in\{-1,1\}.
+\]
+For a pure unit quaternion \(q_o\), \(q_o^{-1}=-q_o\). Its two
+conjugations coincide, and the relation becomes \(q_oq_u=q_vq_o\).
+Thus the following four quadratic equations are sufficient:
+\begin{align}
+ r_{o,u,v}&=v_o\cdot(v_u-v_v)=0,\\
+ s_{o,u,v}&=v_o\times(v_u+v_v)=0\in\mathbb R^3.       \label{eq:cross}
+\end{align}
+Crossing signs can be suppressed in \emph{these} traceless equations.
+The over/under incidence itself is still essential; switching a crossing
+does not generally preserve that incidence.
+
+Fix the first arc at \(v_1=e_3=(0,0,1)\), using simultaneous conjugation.
+For the other \(m-1\) arcs introduce three variables \(v_j=(x_j,y_j,z_j)\).
+Set
+\begin{align}
+ F={}&\sum_{j=2}^{m}(\|v_j\|^2-1)^2
+       +\sum_{\text{crossings }(o,u,v)}
+          \bigl(r_{o,u,v}^{\,2}+\|s_{o,u,v}\|^2\bigr),       \label{eq:F}\\
+ G={}&\sum_{j=2}^{m}(x_j^2+y_j^2).                          \label{eq:G}
+\end{align}
+
+\begin{theorem}[Quartic decision formula]
+\label{thm:quartic}
+For a validated classical knot diagram with \(m\ge1\) Wirtinger arcs,
+\[
+ K\text{ is nontrivial}
+ \quad\Longleftrightarrow\quad
+ \exists\,3(m-1)\text{ real variables}\quad F=0,\ G>0.
+\]
+Here \(F\) has degree at most four, \(G\) has degree at most two, both
+have integer coefficients, and their sparse descriptions have polynomial
+size in the diagram. The coefficient bit lengths are \(O(\log(c+2))\).
+\end{theorem}
+
+\begin{proof}
+If \(K\) is nontrivial, apply the traceless representation theorem and
+rotate the chosen unit meridian to \(e_3\). Every norm and crossing
+residual vanishes. If every other meridian were parallel to \(e_3\),
+the image would lie in the same abelian circle subgroup, contradicting
+irreducibility. Hence \(G>0\).
+
+Conversely, a zero of the sum of real squares in \(F\) makes every
+individual norm and crossing residual zero. The unit vectors then define
+a homomorphism of the entire Wirtinger presentation into \(\SU\).
+The strict inequality \(G>0\) makes some generator nonparallel to
+\(e_3\), so it does not commute with the first generator. The image is
+nonabelian, which is impossible for the unknot.
+
+Each crossing contributes a bounded number of constant-degree monomials.
+Collecting contributions from \(O(c)\) crossings can multiply a coefficient
+by at most \(O(c)\); it does not create an exponentially large
+coefficient. This proves the encoding estimates.
+\end{proof}
+
+\subsection{Why the time is singly exponential}
+
+A standard existential-real feasibility bound for \(s\) integer
+polynomials in \(N\) variables, maximum degree \(d\) and coefficient bit
+length \(\tau\), is
+\[
+                         (sd)^{O(N)}\poly(\tau)
+\]
+with the ordinary input-reading cost included
+\cite{Renegar1992,BPR2006};
+\cite[Proposition 7]{MeesumPrathamesh2018} gives the same bound
+in the unknot-recognition setting.
+For \eqref{eq:F}--\eqref{eq:G}, \(s=2\), \(d=4\), \(N=3(m-1)=O(c)\).
+This proves \(2^{O(c)}\) bit time.
+
+Combining the equations into a sum of squares is useful for this clean
+accounting: naively substituting \(s=O(c)\) into a general formula would
+give only \(2^{O(c\log c)}\). The construction preserves constant degree
+and constant constraint count simultaneously. The bound is for a
+singly exponential existential-real algorithm; it should not be assigned
+automatically to any program accepting SMT-LIB.
+
+\section{Verified elimination with controlled degree}
+\label{sec:elimination}
+
+\begin{definition}[Elimination plan]
+A plan selects a set \(S\) of \(k\) original Wirtinger arcs as seeds and
+lists the other arcs in an acyclic derivation. Each step derives one
+previously unknown underarc from the other underarc and the overarc of
+one \emph{original} crossing, both already known. The crossing and direction
+are recorded. Seeds are retained as variables; they need not form a
+minimum generating set.
+\end{definition}
+
+Conjugation of a pure imaginary vector \(u\) by a pure unit vector \(o\)
+is the half-turn
+\[
+                         R_o(u)=2(o\cdot u)o-u.           \label{eq:reflect}
+\]
+This is an orthogonal transformation when \(\|o\|=1\), so it maps
+unit vectors to unit vectors. A plan therefore expresses each arc as a
+vector of integer polynomials in the seed coordinates. Fix the first seed
+at \(e_3\), leaving \(3(k-1)\) variables.
+
+Assign formal degree \(d_i=1\) to every seed, including the fixed seed.
+At a derivation from \(o,u\), assign
+\begin{equation}
+                         d_v=2d_o+d_u,\qquad D=\max_i d_i.
+                                                               \label{eq:degree}
+\end{equation}
+This can overestimate the actual polynomial degree after cancellations
+and after fixing the first seed. Its advantage is that it is
+cheap, deterministic, and safe.
+
+\begin{lemma}[Exact extension]
+\label{lem:extension}
+Unit seed values extend uniquely along a checked plan. The resulting
+values form a representation of the original knot group if and only if
+every original crossing relation holds after substitution.
+\end{lemma}
+
+\begin{proof}
+Each step has already assigned dependencies and a new target; its
+conjugation defines a unique value. Reflection preserves unit length, so
+all values remain pure unit quaternions. Checking all original relations
+is then exactly the presentation-level condition for a homomorphism.
+Conversely, any representation restricts to the seeds and must reproduce
+these values inductively. Relations not selected for derivation are
+essential residual constraints; dropping them would be unsound.
+\end{proof}
+
+Let \(F_S\) be the sum of squares of the seed unit equations and every
+original scalar/vector crossing residual after substitution. Set
+\[
+                         G_S=\sum_{j\in S\setminus\{s_1\}}
+                                   (x_j^2+y_j^2).
+\]
+If all seed images commute with \(e_3\), reflection keeps every derived
+image in the same abelian subgroup. Thus the seed-only nonabelianity test
+is sufficient.
+
+\begin{theorem}[Elimination bound]
+\label{thm:elimination}
+For a checked plan with \(k\ge2\) seeds and maximum formal degree \(D\),
+\[
+ K\text{ is nontrivial}\quad\Longleftrightarrow\quad
+ \exists\,3(k-1)\text{ real variables}\quad F_S=0,\ G_S>0.
+\]
+The degrees are at most \(4D\) and two, respectively, and the
+coefficient bit lengths are \(O(D+\log(c+2))\).
+Construction of the expanded formula and exact feasibility both fit in
+\[
+                         \poly(c)(D+1)^{O(k)}.
+\]
+\end{theorem}
+
+\begin{proof}
+The equivalence follows from Lemma~\ref{lem:extension} and the proof of
+Theorem~\ref{thm:quartic}. Substituted bilinear crossing residuals have
+degree at most \(2D\); their squares have degree at most \(4D\).
+Only seed norm equations are needed because all derived norms follow by
+reflection.
+
+For coefficient height, let \(L_i\) be the sum of the coefficient
+\(\ell^1\)-norms of the three polynomials representing arc \(i\).
+Integer-polynomial multiplication is submultiplicative for this norm.
+A seed has \(L_i\le3\), and \eqref{eq:reflect} gives
+\[
+ L_v\le 2L_o^2L_u+L_u\le3L_o^2L_u.
+\]
+Every represented vector is nonzero as a polynomial vector, since it
+has unit norm on unit seed assignments, so \(L_o\ge1\).
+Induction using \eqref{eq:degree} yields
+\[
+                         L_i\le3^{(3d_i-1)/2}.
+\]
+Squaring residuals and summing \(O(c)\) contributions therefore gives
+coefficient bit length \(O(D+\log(c+2))\), not \(O(\log D)\).
+
+In \(N=3(k-1)\) variables, a degree-\(4D\) polynomial has at most
+\(\binom{N+4D}{N}\le(4D+1)^N\) monomials. Even elementary exact
+multiplication and collection of terms has cost
+\(\poly(c)(D+1)^{O(k)}\), including coefficient arithmetic.
+The constant-constraint existential-real bound gives the same form for
+feasibility. Since \(k\ge2\), factors polynomial in \(D\) and factors
+exponential in \(k\) can both be absorbed into
+\(((D+1)^{k-1})^{O(1)}\).
+\end{proof}
+
+With one seed, every derived meridian is that same seed: conjugation
+by itself changes nothing. All original crossing relations are then
+identities, the presentation is cyclic, and the knot is trivial. This
+case can be decided directly without constructing a real formula.
+
+\section{An automatic selector and an explicit bridge bound}
+\label{sec:selector}
+
+\subsection{Candidate generation}
+
+The proposed selector uses the following finite family:
+\begin{enumerate}
+\item \textbf{All arcs.} Retain every arc as a seed. Here \(k=m\), \(D=1\).
+\item \textbf{All overarcs.} Retain every distinct arc that occurs as the
+overarc of a crossing; derive the remaining arcs by closure.
+\item \textbf{Degree caps.} For
+\(B=1,2,4,\ldots,2^{\lceil\log_2(3^m)\rceil}\), start with a deterministic
+first seed. Repeatedly apply an available crossing rule whose target is
+new and whose formal degree is at most \(B\). When no such rule exists,
+declare a deterministic unknown arc to be a new seed, of degree one.
+Continue until all arcs are known.
+\end{enumerate}
+
+Each cap produces a valid plan even if no useful derivation exists. There
+are \(O(m)\) caps. Since each derivation increases the largest degree by
+at most a factor of three, all degrees have \(O(m)\) bits. Straightforward
+scanning implementations already have polynomial cost. Plans can be
+replayed without expanding a polynomial.
+
+For each candidate compute the exact integer
+\[
+                         H=(D+1)^{k-1}.
+\]
+Its binary length is \(O(m^2)\), so comparison is polynomial-time.
+Choose the smallest \(H\), using a fixed tie-breaking rule.
+For a one-seed plan use the direct cyclic decision. Otherwise
+Theorem~\ref{thm:elimination} proves \eqref{eq:main-mu}, and the all-arc
+candidate proves the general singly exponential bound.
+
+This selector avoids the need to run a different real solver for every
+cap. It optimizes a proved complexity parameter, not wall-clock running
+time. In particular, powers-of-two sampling gives no approximation
+theorem for the best arbitrary cap: changing a cap can change the
+entire greedy derivation nonmonotonically.
+
+\subsection{The supplied diagram's overbridges}
+
+\begin{theorem}[Overarc parameter]
+\label{thm:overarc}
+Let \(b\) be the number of distinct Wirtinger arcs that occur as overarcs
+in a nonempty one-component diagram with \(m\) arcs. These \(b\) arcs
+admit a complete elimination plan with
+\[
+                         D\le2(m-b)+1.
+\]
+Consequently unknot recognition on this diagram has a deterministic bound
+\[
+                         (c+2)^{O(b)}.
+\]
+Together with the all-arc candidate, the proposed selector gives
+\[
+                  \poly(c)\,2^{O(\min\{c,b\log(c+2)\})}.
+\]
+\end{theorem}
+
+\begin{proof}
+The graph whose vertices are Wirtinger arcs and whose edges connect the
+two underarcs at each crossing follows the single cyclic knot component,
+and is connected. All crossing overarcs are already seeds. Knowing one
+underarc thus allows propagation across its crossing in either direction.
+Starting from the nonempty seed set reaches every arc.
+
+Every derivation conjugates by a seed of degree one. Its degree is
+therefore \(2+d_u\). There are only \(m-b\) nonseeds, so no dependency
+chain has more than \(m-b\) steps and \(D\le2(m-b)+1\).
+Apply Theorem~\ref{thm:elimination} and include the all-arc candidate.
+\end{proof}
+
+Here \(b\) is read from the \emph{supplied diagram}; it is not the knot's
+minimum bridge number, and no efficient conversion to a minimum bridge
+presentation is assumed. The theorem is XP in \(b\), not an FPT bound
+of the form \(f(b)c^{O(1)}\).
+
+\subsection{Consequences with precise hypotheses}
+
+If the selected plan has \(\mu=O(\log(c+2))\), the complete algebraic
+decision procedure is polynomial on that family. If
+\(\mu=O((\log(c+2))^2)\), it is quasipolynomial. A particularly transparent
+sufficient condition is
+\[
+                         k=O(\log(c+2)),\qquad D=c^{O(1)}.
+\]
+An automatically found plan witnesses the hypothesis; this is not an
+unverifiable promise. Similarly, diagrams with \(b=O(\log(c+2))\)
+satisfy the quasipolynomial bound by Theorem~\ref{thm:overarc}.
+No theorem here says that every diagram admits such a small plan.
+
+If a certified visible connected-sum decomposition
+\(D=D_1\#\cdots\#D_r\) is available, the unknot condition is the
+conjunction of the conditions for the factors. Applying the algorithm to
+each factor costs the sum of their bounds. In particular, up to
+polynomial factors this is \(2^{O(\max_i\mu_i)}\).
+The decomposition must be geometric or otherwise certified; a
+factorization of an invariant polynomial is not such a certificate.
+No polynomial-time prime decomposition theorem is being assumed.
+
+\section{The two-meridian exception deserves early dispatch}
+\label{sec:two}
+
+The repository already proves a stronger result when all arcs derive
+from two original meridians \cite{ProveIt2026}. Suppose their pure unit
+quaternion values are \(A,B\), and put \(T=AB\). Every word in them can
+be evaluated in the form
+\[
+                 (-1)^eT^jA^s,\qquad e,s\in\{0,1\},\quad j\in\mathbb Z.
+\]
+The relations \(A^2=B^2=-1\) and \(ATA^{-1}=T^{-1}\) give exact integer
+update rules. Every original relator reduces to a central parity
+condition and an equation
+\[
+                         j_\ell\phi=e_\ell\pi\pmod{2\pi},
+                         \qquad 0<\phi<\pi.
+\]
+A gcd and parity calculation decides whether an interior phase exists.
+Integers need only \(O(c)\) bits even when the corresponding expanded
+words have exponential length.
+
+The project's conservative uncapped bound, including the search over
+seed pairs and replay, is \(O(c^4\log(c+2))\). This applies to the
+diagram-specific two-seed class. Failure to find such a pair does not
+determine knot type. The implementation already maintains this
+distinction.
+
+This special case is also a warning against identifying formal degree
+with inherent difficulty. The general polynomial compiler may have
+exponential degree on a two-seed derivation, while the integer normal
+form still gives a polynomial algorithm. Therefore the proposed
+pipeline runs the two-seed method first. Merely enabling its current
+position after expensive invariant filters would not prove the
+standalone polynomial bound for the whole pipeline.

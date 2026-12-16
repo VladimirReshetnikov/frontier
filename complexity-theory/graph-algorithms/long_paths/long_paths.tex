@@ -1,0 +1,1577 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.02in,top=.97in,bottom=1.01in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,titlesec,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142E47}
+\definecolor{sea}{HTML}{006A6B}
+\definecolor{grayink}{HTML}{465F73}
+\definecolor{warm}{HTML}{AD491D}
+\definecolor{fog}{HTML}{EBF4F4}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,
+ pdftitle={Deterministic subexponential algorithms for long paths, cycles and detours},
+ pdfauthor={OpenAI ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{grayink}Long paths, cycles and detours}
+\fancyhead[R]{\small\sffamily\color{grayink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyfoot[C]{\small\color{grayink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{7pt}{.5em}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=1.65em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{inputthm}[theorem]{Computational input}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\timek}{2^{O(k\log\log k/\sqrt{\log k})}n^{O(1)}}
+\newcommand{\timeK}{2^{O(KJ/\sqrt L)}n^{O(1)}}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\can}{P^\star}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\clubpenalty=8500
+\widowpenalty=8500
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\color{sea}\bfseries PARAMETERIZED ALGORITHMS\hfill RESEARCH MANUSCRIPT \quad 12 DECEMBER 2026}
+\par\vspace{9pt}
+\noindent{\fontsize{23}{27}\selectfont\bfseries\color{ink}Deterministic subexponential algorithms\\for long paths, cycles and detours\par}
+\vspace{9pt}
+\noindent{\large\color{grayink}Charging each excursion by its length\hfill{\small\sffamily OpenAI ChatGPT}}\par
+\vspace{10pt}
+\noindent{\color{sea}\rule{\linewidth}{1pt}}\par
+\begin{abstract}
+\noindent
+We give deterministic algorithms on arbitrary undirected graphs for finding a path
+on $k$ vertices, a cycle of length at least $k$, an $s$--$t$ path of length at
+least $k$, and an $s$--$t$ path of length at least $\operatorname{dist}(s,t)+k$.
+All four run in $\timek$ bit operations, using the Boolean tensor contraction
+theorem of OpenAI or, alternatively, the integer clique evaluation bounds of
+Claude. For the first two problems the randomized bound of Ajaykrishnan E S,
+Lokshtanov, Saurabh and Xue has $(\log k)^{1/4}$ in the denominator of the
+exponent. We replace a single excursion threshold by separate sparse graphs for
+each length. A length-$j$ segment costs $O(j\log\log k)$ bits at its ends, so
+the costs sum along the path. We remove the need for isolation by reducing
+local forests to small representative lists and evaluating an integer signed
+sum on their endpoints. A further reduction handles excess above distance
+using only polynomially many long-path queries of threshold at most $5k$
+and fixed-size linkage tests.
+\end{abstract}
+\vspace{2pt}
+\section{Results and perspective}\label{s:intro}
+Let $G$ be a simple undirected graph on $n$ vertices. Paths are simple.
+Length counts edges and order counts vertices. Logarithms are binary.
+Bounds containing iterated logarithms refer to sufficiently large arguments.
+When two terminals are prescribed they are distinct. Disconnected terminals
+give a negative answer.
+\begin{theorem}\label{th:main}
+Using Computational input~\ref{in:tensor}, each problem below admits a
+deterministic algorithm in $\timek$ bit operations. On a yes instance it
+outputs a witness.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Problem & Required witness\\
+\midrule
+Undirected $k$-Path & A path on exactly $k$ vertices\\
+Long Cycle & A cycle with at least $k$ edges\\
+Long $(s,t)$-Path & An $s$--$t$ path with at least $k$ edges\\
+Longest Detour & An $s$--$t$ path with at least $\operatorname{dist}_G(s,t)+k$ edges\\
+\bottomrule
+\end{tabular}
+\end{center}
+The same time bounds follow separately from Computational input~\ref{in:clique}.
+\end{theorem}
+
+For example, the fourth bound still uses $k$ in the exponent when the two
+terminals are a million edges apart. The first bound applies when the host
+is arbitrarily large compared with the witness. A subexponential Hamiltonian path algorithm with the host order in its
+exponent does not directly give either parameter dependence.
+
+\paragraph{Comparison}
+We build on the December 8 manuscript of Ajaykrishnan E S, Lokshtanov,
+Saurabh and Xue~\cite{ELSX}, abbreviated ELSX. Their Theorems 1.1 and 1.2
+give randomized time
+\[
+  2^{O(k\log\log k/(\log k)^{1/4})}n^{O(1)}
+\]
+for the first two problems, using parity contraction. The new bound saves a
+factor $(\log k)^{1/4}$ in the displayed exponent scale and eliminates
+randomness. We retain their graph decomposition, their idea of searching for
+the first path through tests against an exterior matching, and their use of
+frequent edges. The directed problem behaves differently. ELSX and Koana
+and Kumabe~\cite{KK} give consequences for $\mathsf{FPT}=\mathsf{W}[1]$ of
+a deterministic subexponential algorithm for Directed $k$-Path. The exchange
+argument below can reverse portions of an undirected path.
+
+Longest Detour was shown fixed-parameter tractable by Bez\'akov\'a,
+Curticapean, Dell and Fomin~\cite{BCDF}. Fomin et al.~\cite{FGL} used
+disjoint paths in their treatment of detours. Akmal, Vassilevska Williams,
+Williams and Xu~\cite{AVWX} reported deterministic $16.661^k\poly(n)$ and
+randomized $3.432^k\poly(n)$ bounds for the at-least version. We use
+distance layers as in the detour literature and give a direct reduction to
+the at-least version of the prescribed-terminal problem.
+
+\paragraph{What needs to change}
+Consider a part of the graph that has a set $S$ of at most $k$ important
+vertices and a tree decomposition of small width after $S$ is deleted.
+An \emph{excursion} runs between consecutive visits to $S$. ELSX cover all
+short excursions at once. With cutoff $b$, reporting an active position costs
+$O(b\log b)$ bits even when the excursion has length one. Longer excursions
+are handled by a separate enumeration. Balancing the two costs leads to their
+fourth root. We use three changes.
+\begin{enumerate}
+\item We construct one sparse graph per length. A position may be reported at
+the cheapest length covering it. Even the positions covered by no graph have
+a price, high enough to pay for their full address.
+\item A single part of the small-width decomposition could receive too many
+of these expensive positions to fit the contraction theorem. We guess which
+parts are overloaded and process their union by ordinary rank-based dynamic
+programming. Only a small set of vertices can matter there.
+\item Every other part reports a local degree pattern. For that pattern it
+retains few enough path pairings to count their connected combinations
+exactly. The sign of a permutation of marked paths can be calculated by
+the same tables that exchange the reports.
+\end{enumerate}
+The sign idea is related to the supplied manuscript on tour costs~\cite{tour}
+and to local signs in weighted Steiner tree~\cite{HM}. Here the permutation
+acts on a variable subset of the ends of compressed paths. The count is of
+retained combinations. The original number of paths may be much larger.
+
+\paragraph{Status}
+This is an AI-generated research manuscript. Its new claims are mathematical
+arguments, without a Lean formalization or independent peer review. The
+comparison concerns the cited work located by December 12, 2026. The claims of
+improvement concern those bounds, with no assertion of exhaustive priority.
+
+\section{Computational inputs}\label{s:input}
+Our reduction produces explicit finite tables. It uses more than the
+qualitative negation of ETH. Here is the precise scalar statement needed,
+specialized from the theorem labelled \texttt{thm:tensor-contraction} in
+OpenAI~\cite{OAI}.
+
+\begin{inputthm}[Boolean contraction]\label{in:tensor}
+Fix a constant $C$. Let a bipartite multigraph have at most $Cs$ edges,
+polynomially many vertices in $s$, and maximum degree at most
+$\ceil{s^{9/10}}$. A distinct Boolean variable is shared along each edge.
+For every vertex $v$ an explicit table $T_v$ assigns a member of
+$\Z/2^P\Z$ to each assignment on its incident edges, where $1\le P\le Cs$.
+With $\mathcal L$ the total description length, the value
+\begin{equation}\label{eq:Z}
+ Z=\sum_{x\in\{0,1\}^{E}}\ \prod_v T_v(x|_{\delta(v)})
+\end{equation}
+can be computed deterministically in
+$(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ bit operations.
+\end{inputthm}
+
+In the source, take the truncated polynomial length to be one. A table
+lookup by linear scan satisfies its local computation conditions. We use
+$O(K\log\log K)$ bits of precision for a size parameter $K=O(k)$.
+The source's Lean coverage note for family 378~\cite{scope} describes a
+SAT theorem. We invoke the manuscript's contraction theorem directly.
+Section~\ref{s:second} supplies a second route through Anthropic's clique
+algorithm. The ProveIt index~\cite{scope} and the supplied complexity
+catalog~\cite{catalog} distinguish the various claims and computational
+models. Fast integer multiplication is unnecessary here.
+
+\paragraph{Parameters}
+We first work with a bound $K$ on the order of the path sought and on the
+size of the special set in each bag. We permit $n$ arbitrarily large.
+Put
+\[
+ L=\ceil{\log K},\qquad J=\ceil{\log L},\qquad
+ F(K)=KJ/\sqrt L,\qquad w=O(K^{2/3}).
+\]
+We write $w$ for a sufficiently large integer upper bound on the small bag
+and boundary sizes used below. Any fixed power $K^{1-\epsilon}\log^c K$
+is $o(F(K))$. A legitimate construction may therefore enumerate
+$2^{O(K^{0.94})}$ objects, but it cannot enumerate $n^{K^{0.01}}$ objects.
+All rounding and exceptional bounded parameter values can be handled
+uniformly by the integer formulas below and by brute force for bounded $K$.
+
+\section{The graph interface}\label{s:interface}
+\subsection{A supplied decomposition}
+We need the following data. A rooted tree has a host $H_u\subseteq G$ and bag $B_u\subseteq V(H_u)$
+at each node, with $H_{\rm root}=G$. For a nonroot node let $W_u$ be the
+intersection of its bag with its parent's bag. Set $W_{\rm root}=\varnothing$.
+\begin{enumerate}[label=\textup{(D\arabic*)}]
+\item $|W_u|\le w$. The local edges at $u$ have both ends in $B_u$.
+They and the edge sets of the child hosts partition $E(H_u)$.
+\item A child host $H_c$ meets $B_u$ precisely in $W_c$. Different child
+hosts meet only in $B_u$. A vertex in $H_u$ incident with an edge outside
+$H_u$ lies in $W_u$.
+\item There is a core $S^0_u\subseteq B_u$ with at most $K$ vertices.
+After its deletion there is a supplied decomposition with bag size at most
+$w$ of the local graph on the remaining bag vertices, with the remaining
+part of each $W_c$ made a clique.
+\end{enumerate}
+Assume that the data have polynomial size in the host order, as they do in our applications.
+An extra constant factor in $w$ is harmless.
+
+\begin{theorem}[Exact length on a supplied decomposition]\label{th:given}
+Given these data, $s,t$ and $2\le h\le K$, we can find the first $s$--$t$
+path on $h$ vertices in time $\timeK$, or report its absence.
+The order is lexicographic on edge incidence vectors, with $0<1$ in a
+fixed order of $E(G)$.
+\end{theorem}
+
+The graph construction in ELSX, Lemmas 4.2 and 7.2, gives such data or a
+long witness. Appendix~\ref{s:decomp} gives the argument in the form we
+need. We will only need the version that can return a long cycle. An early
+return cannot in general decide whether a prescribed $s$--$t$ path of
+\emph{exactly} $h-1$ edges exists. This is why the given-decomposition
+hypothesis matters.
+
+\subsection{The invariant and its exterior test}\label{s:invariant}
+Fix $s,t,h$ for the rest of the construction. If the desired path exists,
+write $\can$ for the first one. At $u$ put
+\[
+ D=W_u\cup(\{s,t\}\cap V(H_u)),\qquad S=S^0_u\setminus D .
+\]
+A boundary forest is an edge set forming disjoint nonempty paths, with all
+ends in $D$. The empty forest is allowed. We retain at most one witness
+per index consisting of its edge count $\ell\le h-1$, its degrees
+$\delta\in\{0,1,2\}^D$, and its pairing of degree-one ends. The pairing is
+enough since degree-two vertices cannot receive more edges. There are
+$2^{O(w\log(w+2))}\poly(K)$ indices.
+
+At a node, an \emph{item} is either a local edge (chosen or absent), or a
+child (choose one stored forest, possibly empty). Let $X$ be the resulting
+union. Always store the empty forest. For a nonempty search, guess $\ell$,
+$\delta$ and a perfect matching $\Gamma$ of the nonempty set
+$D_1=\{x\in D:\delta(x)=1\}$. Realize each pair as a separate, labelled
+connector. We seek a union with these lengths and degrees, with degrees
+zero or two elsewhere, such that $X+\Gamma$ is a single cycle on its used
+vertices. Two parallel edges can be a cycle here. Connectors are distinct
+from all original edges. Removing them gives a boundary forest.
+
+\begin{lemma}[First witness]\label{lem:inv}
+Suppose that for each test the node searches a finite collection of subfamilies
+of item choices and stores the first success of each, keeping the earliest
+witness at each index. If, given the correct child restrictions, some
+searched family for the true test contains $X^\star=E(\can)\cap E(H_u)$,
+then the table contains $X^\star$ at its own index.
+\end{lemma}
+\begin{proof}
+Only the nonempty case needs proof. Close $\can$ by one private edge $ts$.
+The complementary segments outside $X^\star$, including that edge, pair
+the degree-one ends. This gives the true $\Gamma$. Any success for that
+test can replace $X^\star$. Its contacts with the exterior are controlled
+by $D$ and the prescribed degrees. In particular, when a terminal lies
+inside the host the added private edge is accounted for. Expanding the
+connectors and removing the private edge gives a simple path of the same
+order. A strictly earlier success would precede $\can$ because adding a
+common disjoint edge set preserves the order. Any earlier forest stored
+under the same index would pass the same test. Both are impossible.
+\end{proof}
+
+At the root a successful search with $\delta(s)=\delta(t)=1$ and
+$\ell=h-1$ is exactly the desired answer. The remaining issue is to find
+families containing the true restriction and search them fast enough.
+
+\section{One sparse graph for each length}\label{s:layers}
+In this section $H=H_u$. A length-$j$ excursion is a simple path of $j$
+edges in $H$ between distinct vertices of $S$, with interior outside $S$.
+We seek to cover the excursions occurring as subpaths of $\can$. We never
+have to enumerate the vertices of $\can$.
+
+\subsection{Two families of vectors}
+Use a field of characteristic two with at least $n$ elements. We can
+construct one deterministically by trying all monic binary polynomials of
+degree $\ceil{\log(n+1)}$ and testing divisibility by monic polynomials of
+positive degree at most half that degree. Existence of irreducibles of each degree and this
+polynomial-in-$n$ search suffice. Assign distinct field elements $z_v$ to
+vertices. For $I$ of size $p\le K$, use the vector
+\[
+  V(I)=\bigwedge_{v\in I}(1,z_v,\ldots,z_v^{K-1})^{\mathsf T}
+          \quad\text{in dimension }\binom Kp .
+\]
+Its coordinates are the minors on $p$ rows. For a set $Y$ of size at most
+$K-p$, wedging with $V(Y)$ gives a nonzero vector precisely for $I\cap Y$
+empty. This follows from the Vandermonde determinant. Empty wedges are one.
+
+For a partition $\pi$ of a nonempty set $A$, let $C(\pi)$ index the
+$2^{|A|-1}$ cuts with one fixed element on the first side, allowing the
+other side to be empty. Its entries are one when every class stays on one
+side and zero otherwise. The common respected cuts of $\pi,\rho$ number
+$2^{|\pi\vee\rho|-1}$, where the join takes the transitive closure of the
+two equivalence relations. Thus
+\begin{equation}\label{eq:cut}
+ C(\pi)\cdot C(\rho)=[\,|\pi\vee\rho|=1\,]
+\end{equation}
+over our field. This is the rank-based connectivity argument of
+Bodlaender et al.~\cite{BCKN}.
+
+Process objects in increasing order, retaining a row when independent of
+its predecessors. For any linear map the first row with nonzero image is
+retained, since otherwise it would be a combination of earlier rows with
+zero image. This also applies to $V(I)\otimes C(\pi)$ with the product of
+the wedge test and the cut test. Both factors must be over the same field.
+The two tests together replace the randomized separation of interiors
+in the sparsification argument.
+
+\subsection{Keeping canonical restrictions}
+Use the integers
+\begin{equation}\label{eq:pars}
+ b=\floor{\frac{L}{10000J}},\qquad
+ r=\floor{K/L^5},\qquad d_j=2^{64jJ}\quad(1\le j\le b).
+\end{equation}
+We work for sufficiently large $K$ that $b,r\ge1$. The constants are chosen
+for simple inequalities. For a fixed $j$ construct a short list of individual
+excursions as follows. Start at each $a\in S$, grow paths one edge at a time
+without repetition, permitting visits to another core vertex only at the
+final step. At each positive length and for each fixed start and current
+last vertex, process the paths in edge order and reduce by their rows
+$V(I)$, with $I$ their internal vertex sets. At the final step use only
+the direction from the smaller endpoint to the larger in a fixed vertex
+order.
+
+\begin{lemma}\label{lem:single}
+The final list contains every length-$j$ excursion of $\can$ in $H$.
+It has size at most $K^2\binom K{j-1}$ and takes
+$2^{O(jL)}n^{O(1)}$ time to obtain.
+\end{lemma}
+\begin{proof}
+Follow such an excursion from its smaller endpoint. If a prefix is presented
+for reduction, wedge against all vertices of $\can$ except its internal
+vertices. The prefix passes. Any earlier prefix that passes has the same
+ends and length and can replace it in $\can$. Its internal vertices avoid
+the rest of the path. A one-edge prefix has only one possibility. This
+contradicts minimality, so every needed prefix stays by induction.
+At intermediate steps there are at most $n^2$ choices of ends, with at
+most $\binom K{p-1}$ retained rows at length $p$. One more edge has at
+most $n$ choices. Computing minors, sorting and elimination cost a fixed
+polynomial in these list sizes and $n$.
+\end{proof}
+
+Form all collections of $a$ listed excursions, $1\le a\le r$, $aj\le K-1$,
+with disjoint interiors, disjoint edges and degree at most two on $S$.
+Group by the multiset of their $2a$ endpoints. For each collection let
+$A$ be the support of the multiset, $\pi$ its partition by connectivity
+in the union, and $I$ the union of interiors. Reduce within the group in
+edge order by $V(I)\otimes C(\pi)$. Let $\calM_j$ consist of the retained
+edge unions and the empty set.
+
+\begin{lemma}\label{lem:many}
+Every collection of at most $r$ distinct length-$j$ excursions of $\can$
+in $H$ has its edge union in $\calM_j$. Furthermore,
+\begin{equation}\label{eq:many}
+ |\calM_j|
+ \le 1+\sum_{a=1}^{r}\binom{K+2a}{2a}4^a\binom K{(j-1)a}
+ < d_j^r
+\end{equation}
+for sufficiently large $K$. The construction takes
+$2^{O(jrL)}n^{O(1)}$ time per length.
+\end{lemma}
+\begin{proof}
+Remove the chosen edges from $\can$, discarding their internal vertices
+and keeping isolated core endpoints. Each remaining component meets $A$.
+Let $\rho$ be its induced partition on $A$ and $Y$ the entire remaining
+vertex set. A replacement in this group has the same endpoint degrees
+and the same number of internal vertices. It passes the two tests if and
+only if its interiors avoid $Y$ and its union with the remainder is
+connected. With the degrees restored, a connected union is a simple
+$s$--$t$ path. Indeed, even if edges are initially counted with multiplicity,
+a doubled edge would exhaust both its ends and form a closed component.
+Thus the original union is the first passing candidate. The linear test
+retains it.
+
+There are at most $\binom{K+2a}{2a}$ multisets and the cut vector has
+length at most $4^a$. The dimension gives the first bound. For the second,
+$K/(2L^5)\le r\le K/L^5$ and $br<K/2$. Monotonicity up to $r$ and
+$\binom Nx\le(eN/x)^x$ bound the logarithm of the right-hand sum, including
+the initial one, by
+\[
+  1+\log(r+1)+2r\log\!\frac{e(K+2r)}{2r}+2r
+       +(j-1)r\log\!\frac{eK}{r}
+       <64jrJ .
+\]
+Here $e$ denotes the base of the natural logarithm. For $j=1$ the last term vanishes. The final list in Lemma~\ref{lem:single}
+has size $2^{O(jL)}$ independent of $n$. Enumerating $r$ choices from that
+list and performing the reductions gives the claimed cost.
+\end{proof}
+
+\subsection{Turning retained unions into sparse graphs}
+For each $M\in\calM_j$, enumerate each $\Lambda\subseteq M$ of fewer
+than $r$ edges. In the nonempty family of members containing $\Lambda$,
+take the graph consisting of edges present in at least a $1/d_j$ fraction.
+Call the list of graphs $\calH_j$.
+
+\begin{prop}\label{prop:hosts}
+Every graph in $\calH_j$ has maximum degree at most $2d_j$. Some member
+contains every edge of every length-$j$ excursion of $\can$ in $H$.
+The lists and all tuples obtained by choosing one member per length cost
+$2^{o(F(K))}n^{O(1)}$ time to enumerate. For any tuple, the union has
+maximum degree at most $K^{0.01}$ for sufficiently large $K$.
+\end{prop}
+\begin{proof}
+Summing edge frequencies at a vertex gives at most two. For coverage,
+start with $\Lambda=\varnothing$. If a required edge is missing, add
+it to $\Lambda$. Each step reduces the number of containing members by
+a factor strictly greater than $d_j$. Through step $r$, at most $r$
+excursions suffice to cover the chosen edges, so Lemma~\ref{lem:many}
+keeps this number positive. Taking $r$ steps contradicts
+\eqref{eq:many}. All seeds encountered before stopping were enumerated.
+This is the conditional-frequency argument of~\cite{ELSX,Dir}.
+
+Each retained member has at most $jr$ edges. Thus
+$\log|\calH_j|\le 64jrJ+jr$, and even the sum of the crude construction
+exponents $O(\sum_{j\le b}jrL)=O(b^2rL)$ is $o(F(K))$.
+Finally $2b\,2^{64bJ}\le K^{0.01}$ eventually.
+\end{proof}
+
+\clearpage
+\section{Charging active positions}\label{s:charging}
+\subsection{Grouping the items}
+Fix a tuple $H_1,\ldots,H_b$ from the lists, with the subscripts now
+denoting lengths. Take the small decomposition from (D3) and add $D$ to
+every bag. This also restores the deleted vertices of $S^0_u\cap D$.
+The ordinary vertices are the vertices of $(B_u\cup D)\setminus S$.
+Assign a local edge to a bag containing its ordinary ends and a child item
+to a bag containing its boundary outside $S$. Such a bag exists by the
+clique condition and the subtree intersection property of a tree
+decomposition. A terminal private to a child was added everywhere. Empty
+scopes may use any bag. Use copies of bags so the tree is binary and each
+bag owns at most one item. Include an empty bag if necessary.
+
+For every original edge in the tuple union and every one of its ends in
+$S$, place a mark at the owner of the corresponding item, even if the
+edge lies deep in a child host. There are at most $K^{1.01}$ marks.
+An individual child item has at most $wK^{0.01}$ marks because its core
+contacts lie in its adhesion. The choice of which child forest to use
+has no effect on this placement.
+
+\begin{lemma}[Clusters]\label{lem:clusters}
+The items can be grouped into $g=O(K^{0.21})$ connected clusters of bags,
+each carrying $O(K^{0.80})$ marks. Let $R$ consist of $D$ and all ordinary
+vertices in at least two clusters. Then $|R|=O(K^{2/3+0.21})=o(K^{0.88})$.
+Different clusters can interact only on $S\cup R$.
+\end{lemma}
+\begin{proof}
+As in ELSX Lemma 6.17, process the tree from the bottom up and detach the
+remaining subtree at a nonroot bag once its mark count reaches
+$\ceil{K^{0.80}}$. Its two residual children each fall below the threshold
+and the bag itself has $o(K^{0.80})$ marks. Charge every detached cluster
+to its marks, keeping a final root cluster. A shared ordinary vertex occurs
+on a cut tree edge by connectedness. Each cut exposes $O(w)$ vertices.
+Child-private vertices other than the added terminals occur in only one
+item. This proves all three claims.
+\end{proof}
+
+\subsection{Prices}
+For a cluster $C$ and $v\in S$, call $(C,v)$ active when the selected
+items of $C$ supply positive degree at $v$. Set its price $p(C,v)$ to
+the least $j$ such that an edge of $H_j$ incident with $v$ belongs to an
+item of $C$. If no such $j$ exists, use $b+1$. The price is attached to
+the \emph{position}, so any edge witnessing the position earns the same
+price. In particular, an optimal replacement inside the cluster need
+not use any specific marked edge.
+
+\begin{lemma}[Total price]\label{lem:price}
+For the tuple covering the excursions of $\can$, its restriction at $u$
+satisfies
+\begin{equation}\label{eq:price}
+ \sum_{\text{active }(C,v),\ v\in S}p(C,v)
+ \ \le\ 2\ell+(b+1)|D_1|\ \le\ 3K
+\end{equation}
+for sufficiently large $K$.
+For each $j\le b$ at most $2K d_j$ possible positions have price $j$.
+\end{lemma}
+\begin{proof}
+Charge every core incidence of each path of the restriction. Between
+consecutive visits to $S$, a segment of $j$ edges pays at most $j$ at
+each end, also for $j>b$. These segments are edge-disjoint. Before the
+first and after the last visit there is at most one further incidence per
+path end. A path avoiding $S$ pays nothing. Identifying two incidences at a
+common position only reduces the charge. The position count follows from
+the degree of $H_j$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.93cm,y=.73cm,
+ core/.style={circle,draw=ink,fill=ink,inner sep=2.35pt},
+ via/.style={circle,draw=sea,fill=white,inner sep=2pt},
+ every node/.style={font=\small}]
+ \draw[grayink!40,dashed] (-.5,0)--(12.25,0);
+ \foreach \x/\i in {0/0,1.8/1,5.4/2,11.6/3}
+   \node[core,label=below:{$v_{\i}$}] (p\i) at (\x,0) {};
+ \draw[line width=1pt,sea] (p0)--(p1);
+ \node[via] (a) at (3.6,1.1) {};
+ \draw[line width=1pt,sea] (p1)--(a)--(p2);
+ \foreach \x/\i in {6.4/1,7.8/2,9.2/3,10.6/4}
+    \node[via] (q\i) at (\x,1.25) {};
+ \draw[line width=1pt,sea] (p2)--(q1)--(q2)--(q3)--(q4)--(p3);
+ \node[text=sea] at (.87,.6) {$1$};
+ \node[text=sea] at (3.6,1.73) {$2$};
+ \node[text=sea] at (8.5,1.87) {$5$};
+ \foreach \x/\t in {.88/2,3.6/4,8.5/10}
+   \node[text=warm] at (\x,-1.1) {charge $\le \t$};
+\end{tikzpicture}
+\caption{Four successive core visits. The six incidences cost at most
+$2+4+10=16$ price units. Charging the longest segment at every incidence
+would cost 30. The dashed line indicates membership in the core.}
+\label{fig:price}
+\end{figure}
+
+The count alone does not bound the maximum degree of a Boolean network.
+For example, one cluster could report $K/(b+1)$ positions of the last
+price. That is eventually larger than $K^{0.9}$. We address this before
+building the network.
+
+\section{Small lists of local forests}\label{s:forest}
+\subsection{A reduction with an arbitrary exterior}
+We give the local computation explicitly. Let a set of items be organized
+on a tree of bags of size at most $a$. A distinguished set $U$ of exposed
+vertices is in every bag. An item at a bag offers a finite list of linear
+forests, including possibly the empty one. Each option can meet other
+items only at vertices of that bag. Other vertices are private to the
+item. The item edge sets are disjoint. Require degrees zero or two at
+vertices forgotten inside this computation, and allow degrees zero, one,
+or two on $U$. Impose an edge budget of $K$. At the output retain forests
+with all ends in $U$.
+
+\begin{lemma}[Local reduction]\label{lem:local}
+For each length and prescribed degree pattern on $U$ with $p$ degree-one
+vertices, one can retain at most $2^p$ actual forests. Against any fixed
+exterior that meets the items only on $U$, has disjoint edges and includes
+at least one connector, the first forest of this pattern and length that
+completes a single cycle is retained, if there is one. Time is
+$2^{O(a)}$ times a fixed polynomial in $K$ and the explicit input size.
+\end{lemma}
+\begin{proof}
+Root and binarize the tree, inserting copies for separate item operations
+and changing bags one vertex at a time on tree edges. Maintain actual partial
+forests with their lengths, bag degrees and pairings of degree-one ends.
+At a join, try pairs of stored choices. At an item, try each allowed option.
+Add the lengths and degrees, rejecting an excess. Glue paths at shared ends
+and reject every cycle. A partial cycle could never participate in a single
+cycle containing the still external connector. An introduced vertex starts
+with degree zero if unused below. A forgotten vertex must have degree zero
+or two. These rules can also be implemented by scanning the actual forests,
+so there is no hidden assumption about the cost of recovering paths.
+
+After each operation, within a fixed length and degree vector retain the
+first independent cut rows of the pairing on the current degree-one set.
+If this set is empty, an acyclic union with no path ends is empty, and
+one choice suffices. Otherwise an exterior completing the degrees and a
+single cycle must itself be a union of paths between precisely these ends,
+apart from unused vertices. Its pairing tests the current pairing by
+\eqref{eq:cut}. Saturated vertices cannot carry exterior edges. Thus for
+each completable exterior the first passing candidate is retained.
+
+For a fixed successful completion, the part of its earliest forest below
+any intermediate operation must be first against the remaining choices
+and that exterior at the given partial length and degrees. Otherwise
+substitution gives an earlier completion. The exterior still has the
+connector, and the bag separates all contacts. Induction therefore presents
+that part for reduction and keeps it at every operation. There are at most
+$(K+1)3^a$ groups with at most $2^a$ retained rows apiece. Forming their
+pairwise products, computing cut rows and eliminating, even by ordinary
+Gaussian elimination, costs $2^{O(a)}$ times the stated polynomial.
+\end{proof}
+
+\subsection{The few clusters with many active positions}
+Set $\tau=\ceil{K^{0.88}}$. In the unknown desired restriction call a
+cluster heavy if it has more than $\tau$ active core positions. The others
+are light. There are at most $2K/\tau$ heavy clusters because a selected
+edge supplies at most two positions. Guess the heavy set by enumerating
+subsets of clusters, bounded by that number. For the correct tuple and
+guess, the union of the heavy clusters touches at most
+\begin{equation}\label{eq:heavy}
+  O\big((K/\tau)K^{0.80}\big)+3K/(b+1)
+       = O(K^{0.92}+KJ/L)
+\end{equation}
+core vertices. Indeed, positions of price at most $b$ use a mark, and the
+rest obey \eqref{eq:price}.
+
+Include \emph{all} marked core vertices of the heavy clusters and guess a
+set of at most $\floor{3K/(b+1)}$ additional core vertices. Write $U_H$
+for their union with $R$. Enumeration of the extra set costs
+\[
+  \sum_{i\le 3K/(b+1)}\binom Ki
+       =2^{O(KJ^2/L)}=2^{o(F(K))}.
+\]
+Forbid every heavy option touching the core outside $U_H$. Add $U_H$ to
+every bag in the heavy clusters and join their decomposition trees through
+one bag $U_H$. This gives a valid local computation. Any ordinary vertex
+shared across pieces was put in $R$, and private child vertices do not
+interact. The bag size is $O(w+|U_H|)=o(F(K))$. Apply
+Lemma~\ref{lem:local} and enumerate the resulting forests over all lengths
+and profiles, fixing one at a time. The cost, even with the explicit child
+tables, is $2^{o(F(K))}n^{O(1)}$. With no heavy cluster use the empty
+forest. We need not enforce heaviness retrospectively.
+
+\paragraph{Why guessing the union matters}
+Specifying for every exceptional core vertex the individual cluster that
+uses it could take order $(K/b)\log K$ bits outside the contraction.
+We only choose a subset of the core. Which heavy cluster reaches which
+vertex is decided inside one small-width computation.
+
+\subsection{The light clusters}
+For each light cluster enumerate by size all sets $T\subseteq S$ of at most $\tau$
+vertices. Forbid options using any vertex in $S\setminus T$, add $T\cup R$
+to all bags, and prescribe positive degree on $T$. Compute all output
+lists of Lemma~\ref{lem:local}. This takes
+\[
+  2^{O((\tau+|R|+w)\log K)}n^{O(1)}
+    =2^{o(F(K))}n^{O(1)}
+\]
+over all clusters, since the choices of $T$ are made independently when
+tabulating each cluster. We do not enumerate the Cartesian product of these
+tables. Once the profile and length of one cluster are specified, there
+are at most $2^p$ witnesses for its $p$ ends. Every used vertex that can
+be shared occurs in the interface $I=S\cup R$.
+
+\begin{lemma}\label{lem:survive}
+Assume the correct child restrictions are available. Under the true
+exterior test of Lemma~\ref{lem:inv}, some tuple, heavy guess and fixed
+heavy forest leave all light portions of $X^\star$ in their local lists.
+\end{lemma}
+\begin{proof}
+Take the covering tuple of Proposition~\ref{prop:hosts} and the actual
+heavy set. The guessed extra vertices can contain every missing core
+contact by \eqref{eq:heavy}. Fix the remaining items of $X^\star$ and
+$\Gamma$ as the exterior of the heavy computation. A successful earlier
+forest would contradict Lemma~\ref{lem:inv}'s exchange argument. Hence
+the true one is retained. Apply the same reasoning separately to each
+light cluster using its actual set $T$. In each application the exterior
+contains the connectors and all the other selected items. The tests
+against the external part of the original path still use the same boundary
+degrees. The selected lists can therefore coexist.
+\end{proof}
+
+\section{A signed test for one cycle}\label{s:sign}
+The following calculation replaces the randomized isolation step. We first
+specify the combinatorial objects to which the signs apply and then show
+that the signs can be computed locally.
+
+\subsection{Ports and two matchings}
+Fix a nonempty exterior test, a tuple and the heavy choices. Compress each
+path of the fixed heavy forest to a link between its ends. At each interface
+vertex internal to one of these paths record a fixed degree contribution
+of two and require zero further incidences. Put the heavy links in batches
+of at most $\tau$ links, and put $\Gamma$ in a separate batch. These are
+fixed left nodes. Each light cluster is another left node, choosing one
+entry from its lists. The original lengths of the heavy paths are counted
+once. The connectors do not count toward $\ell$.
+
+The right side checks degrees at vertices of $I$. It adds the fixed
+internal contributions, the heavy link ends, the light contributions and
+the connectors. At $v\in D$ the total must be
+$\delta(v)+[v\in D_1]$, and elsewhere either zero or two. Each connector
+endpoint is fixed, so this checks the required original degrees.
+For a left node $C$, the report at $v$ is one of the following.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Degree & Meaning & Additional data\\
+\midrule
+0 & absent & none\\
+2 & saturated inside $C$ & none\\
+1 & a path end, called a port & direction and one mark bit\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every port is a distinct pair $(C,v)$. Each path in a light forest pairs
+two ports, as does each fixed link. This is the left perfect matching $A$.
+The degree checks pair the two ports at every vertex that has any ports.
+This is the right perfect matching $B$. A saturated report excludes other
+reports at that vertex. Since each local option is a forest, contracting
+its paths and following the joins gives exactly the components of the
+2-regular union. In particular, there is no invisible closed component.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=.84cm, font=\small,
+ a/.style={draw=sea,very thick},b/.style={draw=warm,thick,dashed},
+ p/.style={circle,fill=white,draw=ink,inner sep=1.7pt}]
+ \foreach \x in {0,1.3,2.6,3.9,5.2,6.5,8.4,9.7,11,12.3}
+   \node[p] at (\x,0) {};
+ \foreach \x in {0,2.6,5.2,8.4,11}
+   \draw[a] (\x,.08) to[bend left=58] (\x+1.3,.08);
+ \foreach \x in {1.3,3.9,9.7}
+   \draw[b] (\x,-.08) to[bend right=53] (\x+1.3,-.08);
+ \draw[b] (0,-.07) .. controls (1,-1.75) and (5.5,-1.75) .. (6.5,-.07);
+ \draw[b] (8.4,-.07) .. controls (9,-1.65) and (11.7,-1.65) .. (12.3,-.07);
+ \node[text=sea] at (.65,1.03) {root link};
+ \node[text=sea] at (4.3,1.03) {local paths};
+ \node[text=grayink] at (3.25,-1.76) {forced unmarked};
+ \node[text=grayink] at (10.35,-1.76) {two marks cancel};
+ \draw[ink,->,>=Stealth] (.24,.62)--(1.06,.62);
+\end{tikzpicture}
+\caption{Ten ports. Solid arcs pair paths on the left, dashed arcs pair
+ends at shared vertices on the right. The extra alternating cycle on the
+right contributes zero after summing its two possible mark states for each
+orientation.}
+\end{figure}
+
+\subsection{A local sign formula}
+Fix a distinguished connector, prescribe its direction and require it
+unmarked. A port is an input if it enters its left node, and an output
+if it leaves. Each matching pair must join opposite directions of the
+same mark. Consequently each component is oriented coherently and has
+one common mark. The distinguished component has exactly one possible
+orientation and mark.
+
+For marked ports only, the left matching gives a bijection $f$ from
+inputs to outputs. The right matching gives a bijection $g$ from outputs
+to inputs. With $m$ marked inputs and $c$ marked components,
+\begin{equation}\label{eq:sign}
+       (-1)^m\sgn(gf)=(-1)^c .
+\end{equation}
+Indeed, following one left and one right edge permutes the marked inputs
+with exactly $c$ cycles. The empty permutation has sign one.
+
+Group right checks into bins. Order the left nodes and the bins. Inside
+each cell $(i,j)$ of left node $i$ and bin $j$, order possible ports by
+vertex, the same way on both sides. Left order is by $(i,j,v)$ and right
+order by $(j,i,v)$. For a bijection of two ordered sets of the same size
+its sign means the sign in these orders. Write $a_{ij},b_{ij}$ for the
+numbers of marked inputs and outputs in the cell and put
+\[
+  Q(a)=\sum_{i<i',\,j>j'}a_{ij}a_{i'j'}.
+\]
+\begin{lemma}[Cell signs]\label{lem:cell}
+With $f_i$ the local marked bijection at left node $i$ in left order
+and $g_j$ its counterpart in bin $j$ in right order,
+\begin{equation}\label{eq:local}
+ (-1)^c=(-1)^{m+Q(a)+Q(b)}\prod_i\sgn(f_i)\prod_j\sgn(g_j).
+\end{equation}
+For a fixed tuple of actual forests passing the degree tests, the sum
+of these signed weights over admissible reports is one if the tuple
+closes a single cycle and zero otherwise.
+\end{lemma}
+\begin{proof}
+In left order the sign of $f$ factors by left nodes. In right order
+that of $g$ factors by bins. To compose, change the output order and
+change the input order back. Each change inverts precisely pairs in
+distinct cells with opposed row and column orders. Their counts are
+$Q(b)$ and $Q(a)$. Equation~\eqref{eq:sign} proves the formula.
+If there is an extra component, flip the mark of the first such component
+in a fixed order while keeping its orientation. This is a sign-reversing
+involution. If there is none, exactly one report assignment remains
+and all signs are positive.
+\end{proof}
+
+\paragraph{Example of the correction}
+Suppose the marked inputs occupy cells $(1,2),(2,1)$ and the marked
+outputs occupy $(1,1),(2,2)$, one of each. All local bijections on the
+marked part are singletons. The two marked inputs form one permutation
+cycle. Here $m=2$, $Q(a)=1$, $Q(b)=0$, so the global weight is $-1$.
+Dropping the shuffles would give $+1$ and fail to cancel this cycle.
+
+\section{Encoding the search}\label{s:encoding}
+\subsection{The size of the network}
+Keep a separate node for every light cluster and every fixed batch.
+There are $O(K^{0.21})$ of them. Partition $I$ into consecutive bins of
+at most $\ceil{K^{0.64}}$ vertices, so there are $O(K^{0.36})$ bins.
+For a light node use the prices of Section~\ref{s:charging} on $S$, and
+give positions in $R$ price $b+1$. At a fixed node list only the known
+link ends, all at price one. The vertices internal to heavy paths need
+only the fixed data at the checks.
+
+In each cell and price class separately, guess the number of active
+positions. Also guess the marked input and output counts in each cell
+and the length of the original edges chosen at each light cluster.
+Check that the lengths add correctly with the fixed heavy length, each
+light node has at most $\tau+|R|$ active positions, and
+\begin{equation}\label{eq:filters}
+ \sum_{j=1}^{b+1} A_j\le 4K,\qquad
+ \sum_{j=1}^{b+1}j A_j\le 10K ,
+\end{equation}
+where $A_j$ counts the active positions of class $j$. The first bound follows for
+a true solution by counting edge ends, including the connectors.
+The second allows $3K$ for the light core by Lemma~\ref{lem:price},
+$2(b+1)|R|=o(K)$ for the other light reports and at most $2K+|D|$ for
+the fixed links. Thus the true profile survives. There are
+$O(K^{0.57}(b+1))$ integers to guess, each polynomially bounded in $K$.
+Their enumeration costs $2^{o(F(K))}$.
+
+In a class in one cell with $M$ possible positions and $a$ active ones
+use $\ceil{\log\binom Ma}$ bits for the rank of their subset, then three
+bits per active position for its report. There are five nonzero symbols.
+Reject out-of-range codes. Lexicographic ranks are decoded by subtracting
+counts of subsets with a prescribed next element. These binomial
+coefficients have polynomial bit length in $K$. Use the same code at both
+ends, with no choice of representation for a fixed report. In particular,
+an empty class needs no bits.
+
+\begin{lemma}[Wire budget]\label{lem:wires}
+The total number $N$ of shared Boolean variables is $O(KJ)$ and each
+table reads $O(K^{0.88}L)$ bits.
+\end{lemma}
+\begin{proof}
+Let $M_j$ be the total number of possible positions of price $j$. There
+is an absolute constant $c_0$ with
+\[
+       M_j\le K\,2^{c_0jJ}\qquad(1\le j\le b+1).
+\]
+For $j\le b$ this follows from $2K d_j$ and the $O(K)$ fixed positions.
+For $j=b+1$ use $O(K^{1.21})$ total positions and $(b+1)J>L/10000$.
+For a fixed class the product of cell binomial coefficients is at most
+$\binom{M_j}{A_j}$ by taking the union of the subsets. Thus the total
+rank length before rounding is at most
+\begin{align*}
+ \sum_{A_j>0} A_j\log(eM_j/A_j)
+ &\le c_0J\sum_j jA_j
+       +\sum_{A_j>0} A_j\log(eK/A_j)\\
+ &\le 10c_0 KJ + A\log(eK(b+1)/A)=O(KJ),
+\end{align*}
+where $A=\sum_j A_j$, the last bound uses concavity, and a zero total
+contributes zero. Rounding adds $O(K^{0.57}(b+1))$ bits and symbols cost
+at most $12K$ bits.
+
+At a left node at most $O(K^{0.88})$ positions are active, and a nonempty
+code uses $O(L)$ bits per active position even by the crude bound
+$\binom Ma\le M^a$. A right bin has at most
+$O(K^{0.64+0.21})$ possible positions. These two bounds imply the
+claimed maximum.
+\end{proof}
+
+\subsection{Table entries, exactness and extraction}
+For a fixed guess a left table decodes all reports, checks its marked
+counts and locates the list for the decoded degree pattern and length.
+The core support must have size at most $\tau$ on a light node. For each
+compatible forest, test its pairing against the port directions and
+marks, and sum the signs of its $f_i$. A fixed batch does the same with
+its single option and enforces the distinguished direction and mark
+when applicable. A bin checks its degrees and reports, enforces the
+marked counts, and returns the sign of its $g_j$, or zero on failure.
+The constant factor $(-1)^{m+Q(a)+Q(b)}$ is supplied outside the
+contraction. Each invalid input gives zero.
+
+\begin{prop}[Exact decision for fixed lists]\label{prop:exact}
+Given the fixed heavy option and the light lists, one can decide if
+there is a successful combination obeying \eqref{eq:filters} in time
+$\timeK$. The same holds if individual list entries are disabled.
+\end{prop}
+\begin{proof}
+Take $s_0=KJ$ as the size parameter of Input~\ref{in:tensor} and let
+$N_{\max}$ be the maximum bit count over retained guesses, zero if there
+are none. This number can be obtained in an initial pass. Use the common
+precision
+\[
+ P=N_{\max}+4K+2.
+\]
+Operate modulo $2^P$. For every guess the graph is bipartite and has
+$O(s_0)$ bits by Lemma~\ref{lem:wires}. Its maximum degree is
+$O(K^{0.88}L)<s_0^{9/10}$ eventually. There are polynomially many
+vertices in $s_0$. Each explicit table can be written by trying all
+its bit assignments and scanning the corresponding lists, in total time
+$2^{o(F(K))}n^{O(1)}$ per guess. This also bounds the description length.
+Input~\ref{in:tensor} therefore gives the desired running time even after
+all the guesses.
+
+Group the guesses by the length splits and active counts. Within each
+group, sum the signed contractions over \emph{all} marked input and output
+counts before testing the result. Flipping a component's mark may move
+between these guesses. Every admissible marked orientation determines
+them uniquely. The filters on active positions and lengths are independent
+of the marks and directions. Expanding the tables and applying
+Lemma~\ref{lem:cell} shows that over the integers the group sum counts
+the successful tuples in that group.
+
+For fixed lengths and active counts the code has fixed length $N\le
+N_{\max}$. Each of at most $2^N$ codes supports at most
+$\prod_i 2^{p_i}\le2^{4K}$ light choices by Lemma~\ref{lem:local} and
+\eqref{eq:filters}, since every path end is active. Here $p_i$ is the
+number of degree-one reports from node $i$. The exact nonnegative answer
+for each group is therefore less than $2^P$. Test groups separately
+and take their logical OR. No bound on intermediate signed sums is
+required.
+\end{proof}
+
+\subsection{A worked contraction}
+Consider four exposed vertices $s,t,u,v$. The connector joins $s$ to $t$,
+the fixed forest has the link $uv$, and one light cluster offers the
+following three pairings of its four ends, in the order shown.
+\[
+ M_1=st\mid uv,\qquad M_2=su\mid tv,\qquad M_3=sv\mid tu.
+\]
+The light links can each be realized by a path of two edges through a
+private vertex. Thus the lengths coincide and no original edge needs
+to occur in two different items. Each cut row has a coordinate for its
+own two-against-two cut that vanishes in both other rows, so all three
+can survive the cut reduction.
+
+With $M_1$ there are two cycles, one through the connector and the
+other through the fixed link. The second cycle has two orientations,
+each contributing once with each sign. With either other matching
+there is one cycle, with orientation and mark forced. Split the checks
+into bins $\{t,u\}$ and $\{s,v\}$. For this example the six ports outside
+the prescribed connector each have four possible direction and mark
+states. Direct multiplication of the local table entries over all
+$4^6$ assignments, including the shuffle correction, gives the following
+sums. The middle columns group the results by marked input count $m$.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Enabled light options & $m=0$ & $m=2$ & Total\\
+\midrule
+$M_1,M_2,M_3$ & 4 & $-2$ & 2\\
+$M_1,M_2$ & 3 & $-2$ & 1\\
+$M_1$ & 2 & $-2$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row shows why a nonzero individual contraction can give a
+false positive. The program \texttt{table\_example.py} evaluates these
+local tables.
+
+\paragraph{Witness recovery}
+Fix one group of lengths and active counts at a time, keeping the whole
+sum over marked counts. To find its first solution, scan the edges of
+$H_u$ in order. Try forbidding the next edge in its unique owner list,
+retaining the prohibition on success and otherwise requiring the edge.
+Requirements are implemented by masking out incompatible entries, including
+testing the fixed heavy choice. This is a polynomial number of calls to
+Proposition~\ref{prop:exact}. The lists stay fixed. Recomputing a basis
+under a changed order is unnecessary. The surviving edge vector is the
+earliest feasible one in the group.
+
+\subsection{Putting the searches together}
+Here is the order of operations for a single target path order $h$.
+Recovery of a single witness uses a sequence of at most $|E(G)|$ binary decisions.
+\begin{center}
+\begin{minipage}{.95\linewidth}\small
+\hrule\medskip
+\textbf{Search}$(G,s,t,h)$ on the supplied decomposition\par
+\begin{tabbing}
+\quad\=\quad\=\quad\=\quad\=\quad\=\quad\=\kill
+\textbf{for} $u$ in postorder \textbf{do}\\
+\>Initialize its table with the empty forest. Read the child tables.\\
+\>Build $\calH_1,\ldots,\calH_b$ for this host and core.\\
+\>\textbf{for each} tuple, form clusters and then loop over allowed heavy sets\\
+\>\>Tabulate the light lists separately for each cluster.\\
+\>\>\textbf{for each} allowed extra core set and retained heavy forest \textbf{do}\\
+\>\>\>\textbf{for each} exterior test and consistent length and active-count group \textbf{do}\\
+\>\>\>\>Sum signed contractions over the mark counts.\\
+\>\>\>\>\textbf{if} the sum is nonzero \textbf{then}\\
+\>\>\>\>\>Recover the first forest by masking entries and repeating the test.\\
+\>\>\>\>\>Update the minimum at its actual index.\\
+\textbf{return} the root witness with ends $s,t$ and $h-1$ edges, or failure.
+\end{tabbing}
+\hrule
+\end{minipage}
+\end{center}
+
+\begin{proof}[Proof of Theorem~\ref{th:given}]
+Visit the nodes from leaves to root. At each node keep the empty forest
+and loop over exterior tests, tuples, heavy guesses and fixed heavy
+options. Recover witnesses as above and store them by their actual indices.
+Every output is a valid boundary forest because the degrees and the single
+cycle test are exact. If $\can$ exists, induction gives its child
+restrictions. Proposition~\ref{prop:hosts}, Lemma~\ref{lem:survive} and
+\eqref{eq:filters} give a group containing its restriction at this node.
+Lemma~\ref{lem:inv} now gives the invariant. The root decides the question
+and supplies the path. Each child table is built once and reused.
+
+The table below collects the costs. Entries give upper bounds on base-two
+logarithms up to constant factors and an additive $O(\log n)$.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Computation & Exponent bound\\
+\midrule
+Length lists, elimination and tuples & $b^2rL$\\
+Boundary degrees, matchings and child indices & $K^{2/3}L$\\
+Heavy set, extra vertices and combined forest lists &
+$K^{0.92}+KJ^2/L$\\
+Light supports, rank reductions and explicit tables & $K^{0.88}L$\\
+Cell counts and length splits & $K^{0.57}(b+1)L$\\
+Scalar contraction & $KJ/\sqrt L$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first five costs are $o(F(K))$. Polynomially many nodes and edge
+tests preserve the time bound. All brute-force loops with a growing
+number of positions range over the parameter-bounded lists, over the
+core or over the interface. The input graph occurs only with a fixed
+polynomial exponent.
+\end{proof}
+
+\clearpage
+\section{From exact length to long paths}\label{s:apply}
+Here and below small thresholds can be handled directly. We use the
+following fact from ELSX Lemma 7.2, with a proof in
+Appendix~\ref{s:decomp}. In polynomial time on a connected undirected
+graph one can find a cycle of length at least $q$ or construct the
+decomposition of Section~\ref{s:interface} with core size at most $q$
+and $w=O(q^{2/3})$. The second outcome alone does not rule out a long
+cycle.
+
+\subsection{Cycles and paths without prescribed terminals}
+The following bounded-witness argument is ELSX Lemma 7.1. For a spanning
+tree $T$, inspect each fundamental cycle. If none has length at least $k$,
+yet there is a cycle of length at least $k$, there is one of length at
+most $2k-4$. Indeed, minimize the number of nontree edges of a qualifying
+cycle $C$. If $|C|\ge 2k-3$, choose a nontree edge $xy$ of $C$. The
+tree path from $x$ to $y$ has an edge outside $C$, for otherwise $C$
+would be fundamental. Take a portion $Q$ between consecutive contacts
+with $C$ containing such an edge. Its interior avoids $C$. The longer
+arc of $C$ between those contacts has length at least $k-1$. Together
+with $Q$ it gives a qualifying cycle. The discarded arc contains a
+nontree edge by uniqueness of tree paths, a contradiction.
+
+Run the construction with $q=k$ in each component. An early cycle
+suffices. Otherwise, for each original edge $xy$ and each integer
+$k\le h\le\min(n,2k-4)$, apply Theorem~\ref{th:given} with terminals
+$x,y$ and $K=2k$. A path of this order cannot use $xy$ since $h\ge3$.
+Adding $xy$ closes it. Conversely, deleting any edge of a bounded
+witness supplies a successful query. This solves Long Cycle. The inclusive
+upper endpoint matters.
+
+For $k$-Path run the same decomposition construction with $q=k$. From
+an early cycle take $k$ consecutive vertices. Otherwise try every pair
+of terminals with $h=K=k$. Isolated vertices and the case $k=1$ are
+immediate.
+
+\subsection{Paths between prescribed terminals}
+We now require length at least $k$ in edges. Keep only the blocks along
+the unique route from $s$ to $t$ in the block-cut tree, including bridge
+blocks. This preserves all simple $s$--$t$ paths, since an excursion into a
+discarded branch would have to return through its articulation. Each
+remaining block has distinct entry and exit vertices, either terminals or
+articulations on the route.
+
+Run Long Cycle on this relevant graph at threshold $2k$. If successful,
+the cycle lies in a 2-connected block. By the vertex form of Menger's
+theorem, the entry and exit can be linked disjointly to distinct cycle
+vertices, allowing zero-length paths. Trim at first contacts and use the
+longer arc. This supplies at least $k$ edges. Complete through the other
+blocks by arbitrary simple paths. If there is no such cycle, retain a
+decomposition at threshold $2k$, obtainable by rerunning the construction.
+
+\begin{lemma}[Interpolation of path lengths]\label{lem:span}
+If every cycle of $G$ is shorter than $2k$ and a shortest $s$--$t$ path
+is shorter than $k$, the existence of an $s$--$t$ path of length at least
+$k$ implies one of length in $[k,3k)$.
+\end{lemma}
+\begin{proof}
+Let $P$ be a qualifying path. Starting from a shortest path $Q$, increase
+the common prefix with $P$ one divergence at a time. From the divergence
+follow $P$ until it first meets the remaining suffix of the current path.
+It must meet it at latest at $t$. Substitute that portion. Simplicity of
+$P$ prevents a return into the common prefix, so the new path is simple.
+The exchanged portions form a simple cycle and the increase in length is
+less than $2k$. The first step reaching $k$ proves the claim.
+\end{proof}
+A shortest path already reaching $k$ can be returned immediately.
+Otherwise test lengths from $k$ through $3k-1$ in the supplied
+decomposition with $K=3k$, skipping impossible orders. This solves
+Long $(s,t)$-Path. It also solves the problem of finding a long cycle
+through a specified edge $st$ by deleting that edge and lowering the
+threshold by one, with a minimum required path length of two.
+
+\begin{cor}[Positive integral lengths]\label{cor:weighted}
+For paths of total length at least $k$ with prescribed or free ends,
+and cycles of total length at least $k$, the same dependence on $k$
+holds for positive binary edge lengths, times a polynomial in input size.
+\end{cor}
+\begin{proof}
+Cap each length at $k$ and replace each edge by a chain of that length
+using fresh internal vertices. A cycle or a path with original endpoints
+uses complete chains. For free ends enumerate original endpoint pairs.
+The size grows by at most a polynomial factor in $k$, absorbed by the
+bound. This argument concerns an absolute threshold. Capping lengths
+can change excess above distance.
+\end{proof}
+
+\section{Excess above a shortest path}\label{s:detour}
+We give a separate reduction, so any improvement to the prescribed-terminal
+threshold algorithm transfers. Work in the component containing the
+distinct terminals, and write
+\[
+ d_s(v)=\operatorname{dist}(s,v),\qquad d_t(v)=\operatorname{dist}(v,t),
+ \qquad d=d_s(t).
+\]
+An oriented segment $Q$ traversed from $a$ to $b$ has excess
+$e(Q)=|E(Q)|-d_s(b)+d_s(a)$. It is additive and each step contributes
+zero, one or two.
+
+\begin{theorem}[Detour reduction]\label{th:detour}
+For $k\ge1$, Longest Detour on undirected unweighted graphs reduces by a
+deterministic polynomial-time Turing reduction to Long $(a,b)$-Path on
+induced subgraphs at thresholds at most $5k$. The reduction also uses the
+polynomial algorithm for at most three disjoint paths in undirected
+graphs~\cite{RS}. Witnesses can be recovered.
+\end{theorem}
+\begin{proof}
+Reject when $d+k>n-1$. Perform the following three searches, accepting on
+any success.
+
+\paragraph{A large drop}
+Look for a simple $s$--$t$ path visiting $u$ before $v$ with
+$d_s(u)-d_s(v)\ge 2k$. This segment alone contributes at least $4k$
+excess. Try all ordered pairs. For internal $u,v$, split each into two
+copies with its former neighbors, precluding edges between copies of the
+same vertex and connecting all corresponding copies across an original
+edge. Request mutually vertex-disjoint paths for
+$(s,u^-),(u^+,v^-),(v^+,t)$. Identifying each pair of copies joins these
+paths into the required simple path. Conversely the requested order
+supplies such a linkage. A drop cannot start at $s$ or end at $s$ on a
+simple path, and cannot start at $t$. For $v=t$ split only $u$ and use
+two pairs. The fixed linkage theorem of Robertson and Seymour applies.
+Decision queries suffice for search by deleting edges while preserving
+feasibility.
+
+\paragraph{Two disjoint balls}
+For all $a,b$, set $x=d_s(a)$ and $y=d_t(b)$. If $1\le d-x-y\le4k$,
+use the subgraph induced by
+\[
+ \{a,b\}\cup\{z:d_s(z)>x,\ d_t(z)>y\}.
+\]
+Ask for an $a$--$b$ path of length at least $d+k-x-y\le5k$.
+Any success extends by arbitrary shortest paths from $s$ to $a$ and from
+$b$ to $t$. The two closed balls are disjoint since $x+y<d$, and the
+middle's interior avoids both.
+
+\paragraph{Distance layers}
+Use a directed acyclic graph of possible breakpoints $s,t$ and all
+vertices at $s$-distance strictly between zero and $d$. For a forward
+pair $a,b$ with gap $g=d_s(b)-d_s(a)$ in $[1,2k+1]$, allow the endpoints
+and interior vertices $z$ satisfying
+\[
+ d_s(z)>d_s(a),\qquad d_s(z)<d_s(b)\ \text{if } b\ne t .
+\]
+For $b=t$ there is no upper condition. In this induced graph find the
+largest $i\in\{0,\ldots,k\}$ for which the threshold $g+i$ is attainable
+between $a,b$. Give the arc weight $i$, omitting it on failure for $i=0$.
+The largest threshold is $3k+1\le5k$. Accept if a directed $s$--$t$ path
+has total weight at least $k$. Its segment witnesses concatenate simply,
+since the open layers allowed at successive steps are disjoint and avoid
+all breakpoints. The sum of the gaps is $d$.
+
+\paragraph{Completeness for moderate excess}
+Choose a shortest qualifying path $P=(v_0,\ldots,v_m)$, so $m=d+E$ with
+$E\ge k$. If $E\le2k$, each level from zero to $d$ occurs at least once
+and at most $E$ levels occur more than once. Use as breakpoints $s,t$
+and every unique occurrence of an intermediate level. They occur in
+increasing order. Consecutive breakpoints have gap at most $E+1$, and
+their segment stays in the required layers, since crossing a unique
+level twice is impossible. The sum of the segment excesses is $E$.
+Capping each at $k$ still gives a sum of at least $k$.
+
+\paragraph{Completeness for large excess}
+Suppose $E\ge2k+1$ and there was no large drop. Let $z$ be the first index
+with $z-d_s(v_z)\ge k$. Put $h=d_s(v_z)$. Then
+\[
+ k\le z-h\le k+1,\qquad
+ E-(z-h)\ge k .
+\]
+Thus $v_z$ is internal. Set $x=\max(0,h-2k)$ and
+$y=\max(0,d-h-2k)$. Absence of a drop to $t$ gives $h<d+2k$, so
+$1\le d-x-y\le4k$. The last occurrence $a$ of $s$-level $x$ lies
+strictly before $v_z$. For $x>0$ this follows from the drop test, and
+for $x=0$ it is simplicity. Likewise the first occurrence $b$ of
+$t$-level $y$ lies strictly after $v_z$. Indeed, if $y>0$, a vertex
+of that level has $s$-distance at least $d-y=h+2k$ and could not occur
+before $v_z$. If $y=0$ it is $t$. The middle is therefore admissible
+for the two-ball search.
+
+Replacing the prefix through $a$ by a shortest path is simple, since all
+later vertices have $s$-distance greater than $x$. It leaves excess at
+least $k$ on the unchanged suffix starting at $v_z$. By minimality of
+$m$ this prefix already has length $x$. Independently, replacing the
+suffix from $b$ by a shortest path is simple, since all earlier vertices
+have $t$-distance greater than $y$. It leaves the prefix excess at $v_z$
+intact, so the suffix already has length $y$. The middle has length
+$m-x-y\ge d+k-x-y$, proving success. All loops use polynomially many
+queries, since the preliminary bound permits $k<n$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.76cm,font=\small]
+ \filldraw[fill=fog,draw=sea] (1.5,0) ellipse (1.5 and 1.27);
+ \filldraw[fill=fog,draw=sea] (11,0) ellipse (1.5 and 1.27);
+ \draw[sea,very thick] (1.5,0)--(3,0) (9.5,0)--(11,0);
+ \draw[ink,thick] (3,0)--(4,.85)--(4.9,-.35)--(6.1,.8)--(7.1,-.75)--(8.3,.32)--(9.5,0);
+ \foreach \x/\t in {1.5/s,3/a,9.5/b,11/t}
+    \fill[ink] (\x,0) circle (2pt) node[below=3pt] {$\t$};
+ \fill[warm] (6.1,.8) circle (2.3pt) node[above=2pt] {$v_z$};
+ \node[text=sea] at (1.5,1.75) {$d_s\le x$};
+ \node[text=sea] at (11,1.75) {$d_t\le y$};
+ \node at (6.25,-1.46) {threshold $d+k-x-y$};
+\end{tikzpicture}
+\caption{The large-excess argument. The middle path avoids both closed
+balls internally. The diagram represents distance inequalities, with
+no assumption of a geometric embedding.}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The first three statements follow from Section~\ref{s:apply}.
+Theorem~\ref{th:detour} uses only polynomially many calls with threshold
+at most $5k$. Replacing $k$ by a fixed multiple preserves the asymptotic
+bound. The alternative computational input is justified next.
+\end{proof}
+
+\section{An independent contraction route}\label{s:second}
+Here we use the clique algorithm in \cite{Claude}, with its parameter
+bounds as in Hajiaghayi and Mittal~\cite[Hypothesis 5.1 and Fact 5.3]{HM}.
+We give the balancing proof since the number of bits between any two of
+our tables is highly nonuniform. The same variance method appears in
+the supplied tour manuscript~\cite{tour}.
+
+\begin{inputthm}[Integer clique evaluation]\label{in:clique}
+There is a strictly increasing unbounded sequence of sizes $q_i\ge3$,
+computable from $i$ in time polynomial in $q_i$, with
+$q_{i+1}\le q_i^{O(1)}$. At size $q=q_i$ place a string of $\lambda\ge1$
+bits on each unordered pair of distinct sites. Site tables on the
+incident strings have integer entries of absolute value below $2^B$.
+The sum over all strings of the product of site entries is computable
+deterministically within
+\[
+  2^{O(q^2\lambda/\sqrt{\log q})}
+             (q(\lambda+B))^{O(q^2)}
+\]
+counted operations with table access. A fixed polynomial overhead in this
+bound and the explicit table length is allowed for bit simulation.
+\end{inputthm}
+
+The source for the rate is Theorems A, B and D(b) of \cite{Claude}.
+In the notation of \cite{HM}, $q_{i+1}\le q_i^{10}$ and the exponent
+coefficient is bounded by a constant times $1/\sqrt{\log q_i}$. The
+entry for Theorem A(b) in the proof index~\cite{Claude} explains why
+one should allow a polynomial simulation overhead.
+
+\begin{prop}\label{prop:balance}
+Input~\ref{in:clique} suffices in place of Input~\ref{in:tensor} for
+all networks in Section~\ref{s:encoding}.
+\end{prop}
+\begin{proof}
+Write $s_0=KJ$, $N=O(s_0)$ and $\Delta=O(K^{0.88}L)$ for the number
+of wires and maximum degree, respectively. Choose the largest available
+$q\le K^{1/50}$. The growth condition yields $\log q=\Theta(\log K)$
+and permits finding $q$ in polynomial time. Assign the network vertices
+independently and uniformly to the $q$ sites. Orient each wire from left
+to right and let $X_{ij}$ be the load of the ordered site pair, including
+diagonal pairs. Then
+\[
+ \mathbb E\sum_{i,j}(X_{ij}-N/q^2)^2\le 2N\Delta .
+\]
+Indeed, expand the squares. In the sum of variances an ordered wire pair
+with disjoint ends contributes zero by independence. Each overlapping
+pair contributes at most one in total, and there are at most $2N\Delta$
+such pairs. Assign vertices sequentially by conditional expectations,
+computing each term by trying the sites of at most four endpoints.
+This gives deterministic loads
+\[
+ X_{ij}\le N/q^2+\sqrt{2N\Delta}=O(s_0/q^2),
+\]
+since $q^4\Delta=O(K^{0.96}L)=o(s_0)$.
+
+Combine both directions at each distinct site pair and pad to a common
+length $\lambda=\max(1,\max_{i<j}(X_{ij}+X_{ji}))$. Require padding
+bits to be zero. For each site sum internally over all its diagonal
+wires, multiplying the assigned vertex values modulo $2^P$. Return the
+least nonnegative representative as the site entry. Reduction modulo
+$2^P$ is a ring homomorphism, so the integer clique value gives the
+desired residue. We may use $B=P+1=O(s_0)$.
+
+All site tables together take $2^{O(s_0/q)}$ times a polynomial in the
+original table size to construct. The logarithm of the evaluation cost
+is $O(s_0/\sqrt{\log K}+q^2\log s_0)$, of which the second term is
+$o(F(K))$. Fixed polynomial simulation preserves the bound. This
+argument invokes no space guarantee.
+\end{proof}
+
+\section{Scope and further questions}\label{s:limits}
+The construction gives an unconditional reduction to the two explicitly
+stated alternative arithmetic inputs. The new graph reductions, encoding
+and search arguments do not require either input until the contraction
+is evaluated.
+
+\paragraph{A reusable form of the reduction}
+For a supplied decomposition the entire computation outside the evaluations
+costs $2^{o(F(K))}n^{O(1)}$. It generates at most that many explicit
+networks, possibly adaptively, with $O(KJ)$ bits, degree $O(K^{0.88}L)$
+and precision $O(KJ)$. Let $T(s)$ be a time bound for such contractions
+at scale $s$, up to a fixed polynomial in the explicit input length.
+For nondecreasing $T$ the time becomes
+\[
+   2^{o(F(K))}n^{O(1)}\bigl(1+T(cKJ)\bigr)
+\]
+for an absolute $c$. In particular the combinatorial costs in the table
+in Section~\ref{s:encoding} indicate when a future improvement in
+contraction will require new combinatorics.
+
+\paragraph{Why the proof stops here}
+The representative reductions preserve the first completable forest,
+and can discard many other completable ones. Counting the original
+paths would require additional ideas. The degree bounds require enormous
+thresholds before they are useful. The estimates are asymptotic, and
+materializing the lists and tables takes superpolynomial space in general.
+The construction gives no polynomial-space guarantee. It does not settle
+Exact Detour or the existence of a cycle of exactly $k$ edges on arbitrary
+graphs. On such questions the early long cycle is insufficient.
+
+\paragraph{Open directions}
+Can the total description be reduced from $O(K\log\log K)$ to $O(K)$
+shared bits while keeping all preparatory work within
+$2^{O(K/\sqrt{\log K})}\poly(n)$? The length-one layer already presents
+this issue. Can the algorithm for Longest Detour dispense with the fixed
+linkage algorithm? Can the selection and contraction be interleaved to
+save space? A different problem is to preserve enough information to find
+a minimum-cost path of prescribed order when the graph has no supplied
+decomposition. The cycle returned early may have arbitrarily high cost.
+
+\appendix
+\section{Constructing the decomposition}\label{s:decomp}
+For completeness we detail the structural input from ELSX
+\cite[Lemmas 3.3, 4.2, 4.6 and 7.2]{ELSX}. We use their cycle construction
+and only the local graph required by (D3). Set $\lambda=\ceil{q^{2/3}}$
+and assume $q$ large enough that $\lambda^2\ge4q$. Recurse on a connected
+edge-containing graph $H$ with a set $W$ of at most $12\lambda+2$ inherited
+vertices containing every vertex incident with an exterior edge. Initially
+$H=G$ and $W=\varnothing$. A singleton is an immediate base case. The
+aim is to find a cycle on at least $q$ vertices, or a set $P$ on fewer
+than $q$ vertices from which to form the core of the next bag.
+
+\subsection{Balancing and improving a cycle}
+For depth-first search in an undirected graph let $T_z$ be the subtree of
+$z$, and $B(z)$ consist of $z$ and the strict ancestors with a neighbor
+in $T_z$. These sets form a tree decomposition. Each nontree edge joins
+comparable vertices, and a witnessing neighbor for an ancestor at $z$
+remains in every intermediate subtree. Take a centroid $z$ of the search
+tree with unit weight on $W$. Deleting $B(z)$ leaves no component with
+more than $|W|/2$ inherited vertices. In fact each child subtree is cut
+off from other child subtrees and the ancestor side.
+
+If $|B(z)|\le2$, use one edge containing $B(z)$ as $P$, possible since
+the parent belongs to $B(z)$ for a nonroot vertex. Otherwise let $a$ be
+the highest ancestor in $B(z)$ and $y$ its neighbor in $T_z$. The tree
+path from $a$ to $y$ and the edge $ay$ form a simple cycle containing
+$B(z)$. Use this cycle as $P$. Let $D'$ be an initially empty set of
+retired vertices. In this appendix we use $P$ also for its vertex set.
+The union $P\cup D'$ will only grow, so it continues to balance $W$.
+
+For each component $C$ of $H-(P\cup D')$ consider its blocks, counting
+bridges as blocks. For an edge from $a\in P$ to $u\in C$, its gate in
+a block $B$ is $u$ if $u\in B$, and otherwise the unique vertex of $B$
+at which the branch containing $u$ attaches. Uniqueness follows from
+the block-cut tree. Form the bipartite relation of pairs $(a,x)$ of
+core vertices and gates in $B$.
+
+\begin{itemize}
+\item A maximal matching of size at most $\lambda$ gives sets
+$A_B\subseteq P$ and $X_B\subseteq V(B)$ of at most $\lambda$ vertices
+each that together cover every pair. We call this block covered. In
+the initial one-edge case every block is covered.
+\item Otherwise take $\lambda+1$ disjoint pairs. Now $B$ is 2-connected.
+Test the DFS decomposition of $B$ just described. If all bags have size
+at most $\lambda$, retain this decomposition. Otherwise a bag with
+$\lambda$ strict ancestors gives a cycle of length at least $\lambda+1$
+by the highest-ancestor construction.
+\end{itemize}
+
+In the last case two matched core vertices have an intervening arc on $P$
+of length at most $q/\lambda$. Their gates are distinct. Within $B$ link
+the gates by a simple path of length at least $\lambda/2$ using disjoint
+paths to the long cycle in $B$ and the longer arc, as in
+Section~\ref{s:apply}. The two approaches from $P$ to these gates can
+be taken internally outside $B$ and disjoint because the gates differ.
+Replacing the short arc gives a simple cycle with gain at least
+$\lambda/2-q/\lambda\ge\lambda/4$. Retire the internal vertices of the
+discarded arc into $D'$. Return any cycle reaching $q$ vertices.
+Otherwise recompute components and repeat. There are fewer than
+$4q/\lambda$ improvements and hence
+$|D'|\le4q^2/\lambda^2\le4\lambda$. On termination each block is covered
+or has a retained small decomposition.
+
+\subsection{Forming the children}
+Root each remaining component's block-cut tree at a block. Keep a block
+with a retained small decomposition locally, and descend into all its
+child branches. At a covered block $B$, group $B$ with every descendant
+branch attached to it through a child articulation outside $X_B$.
+This forms one piece $\Omega$. Continue recursively down the branches
+at the other child articulations. A component consisting of an isolated
+vertex is kept locally. Let $X_\Omega$ be $X_B$ together with the parent
+articulation of $B$, if any. Distinct pieces can meet only at shared
+articulations, which belong to these exceptional sets.
+
+For the child of $\Omega$ take all its block edges and all edges from
+$P\cup D'$ to $\Omega-X_\Omega$, with their endpoints. All other edges
+remain local. A core edge into $\Omega-X_\Omega$ has gate outside $X_B$
+in the generating block $B$, so its core vertex belongs to $A_B$. Write
+$A_\Omega$ for the vertices in $P\cup D'$ added to the child. Set
+\[
+ W_\Omega=(W\cap V(\Omega))\cup X_\Omega\cup A_\Omega.
+\]
+The child is connected. Any vertex touching an edge outside the child
+lies in $W_\Omega$, by the construction and the inherited condition.
+Balance gives
+\[
+ |W_\Omega|\le |W|/2+(\lambda+1)+(\lambda+4\lambda)
+          \le 12\lambda+2.
+\]
+All edges of $P$ remain local, so every nontrivial call keeps at least
+one edge. The recursion has at most $|E(G)|$ such calls.
+
+Take the parent bag to consist of $W\cup P\cup D'$, all local block and
+singleton vertices, and all $W_\Omega$. Its intersection with each child
+host is exactly $W_\Omega$. Recurse with that inherited set. For (D3)
+delete $P$ and give each piece the single bag $W_\Omega\setminus P$.
+Use the supplied small decompositions for the kept blocks. At each shared
+articulation join one bag containing it from each incident part through
+a singleton bag for that articulation. The tree structure follows by
+contracting the grouped branches in the block-cut tree. Join the component
+trees through a central bag, adding $D'\cup(W\setminus P)$ to every bag.
+This covers the remaining local edges and each required adhesion clique,
+with bag size $O(\lambda)$. All steps use polynomial-time graph searches,
+matchings and flows. This proves the decomposition assertion.
+
+\section{Finite checks and reproducibility}\label{s:checks}
+The accompanying Python programs are small models intended to expose
+errors in individual identities and in the way restrictions interact.
+They use only the standard library. Running \texttt{python3 -B verify.py}
+from the extracted directory reproduces the main transcript.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}rX@{}}
+\toprule
+Cases & Check\\
+\midrule
+22,520 & All ordered pairs of perfect matchings on $2,4,6,8$ labelled
+ports, each with two assignments to nodes and bins. Every signed term
+is compared with the component sign, and the sum with connectedness.\\
+16,383 & All subset ranks on sets of size zero through thirteen,
+with rejection of the first unused rank in each class.\\
+10,240 & All labelled simple graphs on five vertices, each with every
+unordered terminal pair. A clustered search with all vertices exposed
+and local rank reduction is compared with direct enumeration of the
+first path at every length.\\
+760 & Length-layer constructions on seeded small graphs, checking
+degrees, retained canonical restrictions and coverage. There are 570
+nonempty canonical layers across the tested path orders.\\
+35,220 & Detour queries on the five-vertex graphs and additional seeded
+graphs, checked against direct search. A further instance has distance
+29 and two separated one-edge gains.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+A separate test in \texttt{hierarchy.py} splits the ordered edges into
+binary trees of subgraphs with boundaries defined by all shared vertices
+and any terminals. At each node it joins the two child tables, performs
+cut reduction and tests all exterior matchings. Across 420 seeded instances
+and 7,384 nodes this checked 28,972 restrictions of canonical paths against
+direct enumeration. The bases dropped 6,002 candidates. The exterior
+queries omitted another 285. The test checks the invariant. It imposes no width
+bound on these decompositions.
+
+The large-excess proof's two boundary equalities were also tested on 39
+eligible shortest qualifying paths without a large drop. The file
+\texttt{example.json} is a nine-cycle with adjacent terminals. The short
+route uses one edge, the other uses eight. With $k=3$ the latter is the
+first qualifying length, and its excess seven is larger than $2k$.
+The two-ball search succeeds with $x=y=0$.
+
+The code for the field computation uses $\F_{16}$ and small values of
+$r,d_j$. It computes the threshold from the actual family size. The
+port code sums allowed orientations and marks explicitly. The detour
+driver replaces linkage and long-path oracles by exhaustive searches.
+These checks do not implement the fast contraction, the full decomposition
+recursion or the full asymptotic algorithm. They do not certify the
+external inputs or establish novelty.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{ELSX}
+Ajaykrishnan E S, D.~Lokshtanov, S.~Saurabh and J.~Xue.
+\emph{After ETH: Subexponential Parameterized Algorithms for Undirected Paths
+and Cycles}. \arxiv{2612.13406}, December 8, 2026.
+Especially Sections 4--7.
+
+\bibitem{Dir}
+Ajaykrishnan E S, D.~Lokshtanov, S.~Saurabh and J.~Xue.
+\emph{After ETH: Directed Hamiltonicity in Subexponential Time}.
+\arxiv{2612.06420}, 2026.
+
+\bibitem{KK}
+T.~Koana and S.~Kumabe.
+\emph{On Problems Exactly as Hard as FPT = W[1]}.
+\arxiv{2612.10657}, 2026.
+
+\bibitem{BCDF}
+I.~Bez\'akov\'a, R.~Curticapean, H.~Dell and F.~V.~Fomin.
+\emph{Finding Detours Is Fixed-Parameter Tractable}.
+SIAM Journal on Discrete Mathematics 33 (2019).
+\href{https://doi.org/10.1137/17M1148566}{doi:10.1137/17M1148566}.
+
+\bibitem{FGL}
+F.~V.~Fomin, P.~A.~Golovach, W.~Lochet, D.~Sagunov, S.~Saurabh and
+K.~Simonov. \emph{Detours in Directed Graphs}.
+Journal of Computer and System Sciences 137 (2023), 66--86.
+\href{https://doi.org/10.1016/j.jcss.2023.05.001}{doi:10.1016/j.jcss.2023.05.001}.
+
+\bibitem{AVWX}
+S.~Akmal, V.~Vassilevska Williams, R.~Williams and Z.~Xu.
+\emph{Faster Detours in Undirected Graphs}. \arxiv{2307.01781}, 2023.
+
+\bibitem{BCKN}
+H.~L.~Bodlaender, M.~Cygan, S.~Kratsch and J.~Nederlof.
+\emph{Deterministic single exponential time algorithms for connectivity
+problems parameterized by treewidth}. Information and Computation 243
+(2015). See also \arxiv{1211.1505}.
+
+\bibitem{RS}
+N.~Robertson and P.~D.~Seymour.
+\emph{Graph Minors XIII. The Disjoint Paths Problem}.
+Journal of Combinatorial Theory, Series B 63 (1995), 65--110.
+\href{https://www.sciencedirect.com/science/article/pii/S0095895685710064}{Journal record}.
+
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis is False}. October 25, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Boolean tensor contraction statement}
+and
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{proof},
+revision \texttt{3344da59991e}.
+
+\bibitem{scope}
+OpenAI. \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Family 378 scope note}.
+See also V.~Reshetnikov,
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt, Web theorem catalog},
+December 1 snapshot.
+
+\bibitem{Claude}
+Claude (Anthropic).
+\emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Paper}
+and
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{proof index},
+revision \texttt{487d55985d80}, 2026. See Theorems A, B and D.
+
+\bibitem{HM}
+M.~T.~Hajiaghayi and D.~Mittal.
+\emph{Weighted Steiner Tree in Subexponential Time}.
+\arxiv{2612.02338v2}, 2026. Sections 5 and 7.
+
+\bibitem{tour}
+OpenAI ChatGPT. \emph{Listing the distinct costs of Hamiltonian tours}.
+Supplied research manuscript, December 12, 2026. Sections 4 and 8.
+
+\bibitem{catalog}
+OpenAI ChatGPT. \emph{A Catalog of Important Asymptotic Complexity Results
+on Hexagon}. Supplied source catalog, December 2, 2026.
+\end{thebibliography}
+\end{document}

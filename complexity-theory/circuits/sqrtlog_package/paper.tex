@@ -1,0 +1,1065 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{hypF}{Hypothesis \HF{} \textup{(Fourier circuits)}}
+\newtheorem*{hypC}{Hypotheses \HCu{} and \HCl{} \textup{(formal polynomial multiplication)}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\MB}{M_{\mathrm B}}
+\newcommand{\shift}{\mathrm{SHIFT}}
+\newcommand{\HF}{\ensuremath{\mathrm{F}{\uparrow}}}
+\newcommand{\HCu}{\ensuremath{\mathrm{C}{\uparrow}}}
+\newcommand{\HCl}{\ensuremath{\mathrm{C}{\downarrow}}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Shifting below the routing barrier:\\
+Boolean circuits of size $n(\log n)^{1/2+o(1)}$ for integer multiplication\\
+and barrel shifting, and a coding--routing gap}
+\author{Research note prepared by an AI assistant (Claude) at a user's request.\\
+Not peer reviewed. Conditional on imported theorems that were not re-verified.}
+\date{14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A recent preprint in the \texttt{openai/math} collection claims that finite
+Fourier transforms have linear circuits with
+$N(\log N)^{1/2+o(1)}$ gates, and that formal polynomial multiplication has
+arithmetic circuits of the same size over every field. A companion preprint
+claims a multitape Turing machine that multiplies $n$-bit integers in
+time $n(\log n)^{1/2+o(1)}$. Neither statement speaks about Boolean circuits:
+simulating a Turing machine by a circuit costs a logarithmic factor, which is
+more than the saving.
+
+This note records what the algebraic theorems give for Boolean circuits.
+Taking the Fourier upper bound as a hypothesis, we show:
+(1) $n$-bit integer multiplication has Boolean circuits of size
+$O_\eps(n(\log n)^{1/2+\eps})$ for every $\eps>0$, and so do division, square
+roots and modular multiplication;
+(2) the cyclic shift $(x,k)\mapsto x\lll k$ of an $n$-bit word (a barrel
+shifter) has circuits of the same size, which is below the $\Omega(n\log n)$
+lower bound for circuits that only route the bits along disjoint paths;
+(3) consequently there are bounded-degree undirected networks with $n$
+source--sink pairs on which network coding achieves rate $1$ while every
+fractional routing achieves rate $O_\eps((\log n)^{-1/2+\eps})$, and the
+$\Omega(n\log n)$ lower bound for multiplication circuits that Afshani,
+Freksen, Kamma and Larsen derived from the network coding conjecture is false.
+Taking the polynomial-multiplication theorem as a hypothesis instead, the
+shifter is a circuit of XOR and AND gates of size $O_\alpha(n(1+\log
+n)^{\alpha})+7n$ for every $\alpha>1/2$, and every shifter that is correct as
+a formal bilinear identity needs $\Omega(n\sqrt{\log n})$ gates.
+
+All results are conditional. The proofs given here are short reductions; the
+depth is in the imported theorems. The reductions for multiplication and
+shifting are checked at gate level by the accompanying scripts, with stand-in
+sub-circuits in the places where the imported circuits would go; the other
+statements are checked at the level of identities.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background}
+
+For half a century the fast Fourier transform set the cost of exact
+arithmetic on long operands: Sch\"onhage and Strassen multiplied $n$-bit
+integers with $O(n\log n\log\log n)$ bit operations~\cite{SS}, and Harvey and
+van der Hoeven reached $O(n\log n)$~\cite{HvdH}. Two preprints released in
+November 2026 in the repository \texttt{openai/math} claim that the logarithm
+is not the truth. The first~\cite{oaF} states that for every finite abelian group
+of order $N$ the Fourier transform has a linear circuit with
+$O_\eps(N(1+\log N)^{1/2+\eps})$ gates, that $\Omega(N\sqrt{\log N})$ gates are
+necessary, and that formal polynomial multiplication over an arbitrary field
+has the same exponent. The second~\cite{oaT} builds a multitape Turing machine
+that multiplies $n$-bit integers in time $n(1+\log n)^{1/2+o(1)}$, and proves a
+matching lower bound on tapes under a weak form of the exponential time
+hypothesis.
+
+These statements live in two models: algebraic circuits whose gates are field
+operations, and Turing machines. The oldest model of all, the Boolean circuit
+with gates of fan-in two, is not covered by either. A Turing machine running
+in time $T$ is simulated by circuits of size $O(T\log T)$~\cite{PF}, and no
+better general simulation is known, so the tape result yields only
+$n(\log n)^{3/2+o(1)}$ gates, which is worse than Sch\"onhage--Strassen. In the
+other direction, an algebraic circuit over a field of size $n^{O(1)}$ becomes
+a Boolean circuit only after each field operation has itself been implemented,
+and this is where a careless reduction loses the saving again.
+
+\subsection{Results}
+
+Write $\MB(n)$ for the minimum size of a Boolean circuit, over the basis of
+all functions of at most two bits, that outputs the $2n$-bit product of two
+$n$-bit integers. All logarithms are to base two. Hypotheses~\HF, \HCu{} and
+\HCl{} are precise statements of the imported theorems and are given in
+Section~\ref{sec:imports}.
+
+\begin{theorem}[Integer multiplication; Theorem~\ref{thm:mult}]
+Assume Hypothesis~\HF{} or Hypothesis~\HCu. For every $\eps>0$,
+\[
+   \MB(n)=O_\eps\bigl(n(\log n)^{1/2+\eps}\bigr).
+\]
+The same bound holds for squaring, for division with remainder, for integer
+square roots and for multiplication modulo an $n$-bit modulus given as input.
+\end{theorem}
+
+Let $\shift_n$ be the cyclic shift: on input $x\in\{0,1\}^n$ and an integer
+$k$ given by $\lceil\log n\rceil$ bits, it outputs the word whose bit
+$(i+k)\bmod n$ is $x_i$.
+
+\begin{theorem}[Barrel shifting; Theorem~\ref{thm:shift}]
+Assume Hypothesis~\HF. For every $\eps>0$, $\shift_n$ has Boolean circuits of
+size $O_\eps(n(\log n)^{1/2+\eps})$. Assume instead Hypothesis~\HCu. Then for
+every $\alpha>1/2$, $\shift_n$ has circuits consisting of XOR and AND gates of
+size at most $C_\alpha n(1+\log n)^\alpha+7n$, where $C_\alpha$ is the constant
+of the hypothesis.
+\end{theorem}
+
+Say that a circuit \emph{routes} the bits if, for every value of $k$, the
+$n$ input bits reach their outputs along vertex-disjoint paths. The textbook
+barrel shifter, with its $\lceil\log n\rceil$ layers of multiplexers, is of
+this kind. Such a circuit has $\Omega(n\log n)$ gates: Pippenger and Valiant
+proved that every graph that connects $n$ inputs to $n$ outputs by
+vertex-disjoint paths under each of the $n$ cyclic shifts has
+$\Omega(n\log n)$ edges~\cite{PV}. The circuits of Theorem~\ref{thm:shift}
+are smaller than that, so they do not route the bits.
+They multiply $x$ by $2^k$, or by $t^k$ in $\F_2[t]/(t^n-1)$, and inside the
+multiplier each wire carries a function of many input bits.
+
+Section~\ref{sec:coding} makes this comparison quantitative in the language of
+network coding.
+
+\begin{theorem}[Coding versus routing; Theorem~\ref{thm:gap}]
+Assume Hypothesis~\HF{} or Hypothesis~\HCu, and let $0<\eps<1/2$. For every
+$n\ge256$ there is an undirected multigraph with maximum degree at most $4$,
+$O_\eps(n(\log n)^{1/2+\eps})$ unit-capacity edges and $n$ source--sink pairs on
+which a binary network code transmits one bit per pair, while every
+multicommodity flow routes at most $O_\eps((\log n)^{-1/2+\eps})$ units per
+pair.
+\end{theorem}
+
+Afshani, Freksen, Kamma and Larsen~\cite{AFKL} proved that if coding never
+beats routing in undirected networks (the multiple-unicast conjecture of Li
+and Li~\cite{LiLi}) then every Boolean circuit of bounded fan-in and fan-out
+for $\shift_n$, and therefore for multiplication, has size $\Omega(n\log n)$.
+Under the hypotheses above the conclusion of that implication is false. The
+tape preprint~\cite{oaT} reports that the conjecture itself has recently been
+refuted by two constructions~\cite{ZLL,BH}. Our statement is consistent with
+that report. We could not read those papers, so we do not know how the gap
+obtained here compares with theirs. For comparison, the gap between coding
+and routing for $n$ pairs in an undirected network is never more than
+$O(\log n)$,
+because the coding rate is at most the sparsity of every cut~\cite{AHJKL} and
+the flow rate is at least the sparsest cut divided by $O(\log n)$~\cite{LR,LLR}.
+
+Finally, Section~\ref{sec:lower} records the lower bound that the imported
+theorems give for shifters.
+
+\begin{proposition}[Formal shifters; Proposition~\ref{prop:formal}]
+Assume Hypothesis~\HCl. A division-free arithmetic circuit over a field that
+computes the cyclic convolution $y_j=\sum_i x_ie_{(j-i)\bmod n}$ as a
+polynomial identity has $\Omega(n\sqrt{\log n})$ gates.
+\end{proposition}
+
+The XOR--AND shifter of Theorem~\ref{thm:shift} is of this kind, so under
+Hypotheses~\HCu{} and~\HCl{} together the exponent $1/2$ is optimal among
+shifters that are correct as bilinear identities. A Boolean circuit only has to be correct when the control input is a
+valid shift amount, and for such circuits we have no lower bound beyond the
+trivial linear one.
+
+Section~\ref{sec:groups} contains further observations of the same kind:
+translations in abelian groups of bounded exponent, and the action of the
+affine group and of $\mathrm{PGL}_2(\F_p)$, which is sharply $3$-transitive on
+$p+1$ wires, all have circuits of size $N(\log N)^{1/2+o(1)}$. It also records
+why arbitrary permutations of single bits cannot be treated this way.
+
+\subsection{Status of these results}\label{sec:status}
+
+The reader should weigh the following points.
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Everything is conditional.} The hypotheses are theorems claimed
+in~\cite{oaF}. We did not check their proofs and did not compile the Lean
+development that accompanies them. The repository's formalization note lists
+the Fourier bounds (our Hypothesis~\HF) among the formalized statements; it
+does not list the polynomial-multiplication theorem (our Hypotheses~\HCu{}
+and~\HCl). This is why the theorems on multiplication, on shifting by Boolean
+circuits and on coding versus routing are proved from~\HF{} alone,
+with~\HCu{} as an alternative. The XOR--AND form of the shifter needs~\HCu,
+and the lower bound for formal shifters needs~\HCl. If the imported theorems
+are wrong, nothing here survives.
+\item \textbf{The reductions are short.} Once the hypotheses are granted, the
+proofs below are a few pages of standard technique: Kronecker segmentation,
+Barrett reduction, a two-level bootstrap, the reduction from shifting to
+multiplication used in~\cite{AFKL}, and the distance-counting argument of the
+same paper. The contribution is to state the consequences precisely for the
+Boolean model and to prove them completely.
+\item \textbf{Novelty was checked only against what we could read.} We
+searched the three repositories named in Section~\ref{sec:related} and the
+catalogue files supplied with the request, and found no statement about
+Boolean circuits for multiplication or shifting, nor a quantitative
+coding--routing gap. We could not read the Hexagon archive or arXiv, so we
+cannot exclude that these consequences have been written down elsewhere.
+\item \textbf{The bounds are asymptotic.} The constant $C_\eps$ of the imported
+theorems is not specified. No claim is made about practical circuit sizes.
+\end{itemize}
+
+\subsection{Related statements in the sources we consulted}\label{sec:related}
+
+The Fourier preprint~\cite{oaF} proves the algebraic statements we import. The
+tape preprints~\cite{oaM,oaT} treat multitape Turing machines, including
+division, square roots and matrix transposition. The ProveIt collection
+contains a package on Kronecker and tensor products of fixed matrices
+(\texttt{tensor\_transform\_classification},~\cite{ProveIt}), which shows from the same imports that every
+Kronecker product of invertible non-monomial matrices of bounded size has
+linear circuit complexity $N(\log N)^{1/2+o(1)}$; a paper by
+Tomar~\cite{Tomar} in the Hexagon archive is catalogued with a similar
+statement for $2\times2$ factors. An early plan for this note included a classification of that kind.
+We dropped it when we found that package, and nothing about Kronecker powers is
+claimed here.
+
+\section{Models and imported theorems}
+
+\subsection{Boolean circuits}
+
+A \emph{Boolean circuit} is a directed acyclic graph whose sources are input
+variables or the constants $0,1$ and whose other nodes (gates) have fan-in at
+most two and compute a Boolean function of their predecessors; some nodes are
+designated as outputs. Its \emph{size} is the number of gates. Fan-out is
+unrestricted unless stated. Since an integer of fewer bits can be padded with
+zeros, $\MB(m)\le\MB(n)$ for $m\le n$. The schoolbook method gives
+$\MB(n)\le c_3n^2$ for an absolute constant $c_3$. Addition, subtraction,
+comparison and bitwise selection of $\ell$-bit integers have circuits of size
+$O(\ell)$. A gate that is fed by a constant computes a function of at most one
+variable, so constants can be absorbed into the gates they feed; when a circuit
+is regarded as a graph, constants are not vertices.
+
+\begin{lemma}[Fan-out reduction]\label{lem:fanout}
+Let $C$ be a circuit with $s$ gates and $m$ outputs. There is an equivalent
+circuit $C'$ with fan-in and fan-out at most two that has at most $2s+m$
+additional gates, each of which copies its single input. If a new vertex of
+degree one is attached to each output, the underlying undirected multigraph of
+$C'$ has maximum degree at most $4$ and at most $4s+2m$ edges.
+\end{lemma}
+
+\begin{proof}
+Call a \emph{consumer} of a node $v$ every occurrence of $v$ as an argument of
+a gate and every designation of $v$ as an output. There are at most $2s+m$
+consumers in total. If $v$ has $f\ge3$ consumers, attach to $v$ a binary tree
+of $f-2$ copy gates whose $f$ free out-slots feed the consumers; then $v$ and
+every copy gate have fan-out two. The number of copy gates is at most the
+number of consumers. In the resulting graph an input has degree at most $2$, a
+gate at most $2+2$, a copy gate $1+2$ and an output vertex $1$. Each of the $s$
+gates receives at most two edges, each copy gate and each output vertex one,
+which gives at most $2s+(2s+m)+m$ edges.
+\end{proof}
+
+\subsection{Linear and arithmetic circuits}
+
+We use the conventions of~\cite{oaF}. A \emph{linear circuit} over a field $K$
+is acyclic; each gate forms $au+bv$ from two available values (inputs or
+earlier gates) with arbitrary constants $a,b\in K$; an output may select and
+scale a single input or gate value, or return zero. A \emph{division-free
+arithmetic circuit} over $K$ has binary additions, subtractions and
+multiplications, and multiplications by prescribed scalars; its inputs are
+indeterminates and constants, and it computes polynomials. Its size counts all
+of these operations. Because there are no divisions, substituting field
+elements for the indeterminates commutes with the computation.
+
+For a finite abelian group $G$ and a field $K$ containing a primitive root of
+unity of order $\exp(G)$, the \emph{Fourier transform} sends $(x_g)_{g\in G}$
+to $(\sum_{g}\chi(g)x_g)_\chi$, where $\chi$ ranges over the $|G|$ characters
+$G\to K^\times$. When $|G|$ is invertible in $K$ this map is invertible, and
+with $(x*y)_h=\sum_gx_gy_{h-g}$ the transform of $x*y$ is the entrywise product
+of the transforms.
+
+\subsection{The imported statements}\label{sec:imports}
+
+\begin{hypF}
+For every $\eps>0$ there is a constant $C_\eps$ such that the following holds.
+Let $G$ be a finite abelian group of order $N\ge2$ and let $K$ be a field in
+which $N$ is invertible and which contains a primitive root of unity of order
+$\exp(G)$. Then the Fourier transform of $G$ over $K$ and its inverse each
+have a linear circuit over $K$ with at most $C_\eps N(1+\log N)^{1/2+\eps}$
+gates.
+\end{hypF}
+
+\begin{hypC}
+\textup{(\HCu)} For every $\alpha>1/2$ there is a constant $C_\alpha$ such
+that for every field $K$ and every $n\ge1$ a division-free arithmetic circuit
+over $K$ of size at most $C_\alpha n(1+\log n)^\alpha$ computes the $2n-1$
+coefficients of the product of two polynomials of degree less than $n$ whose
+coefficients are indeterminates.
+
+\textup{(\HCl)} There is an absolute constant $c>0$ such that for every field
+$K$ and every $n\ge2$ every such circuit has size at least $cn\sqrt{\log n}$.
+\end{hypC}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llp{6.9cm}@{}}
+\toprule
+Label & Statement in~\cite{oaF} & Verification status reported by the source\\
+\midrule
+\HF & Theorem~1.1, upper bound, $J=1$ & Listed as formalized in Lean
+(\texttt{lean/docs/130.md}, comparator file \texttt{ExactFourier.lean}).\\
+\HCu & Theorem~7.1 & Manuscript proof. Not listed in the formalization note.\\
+\HCl & Corollary~8.2, lower bound, $J=1$ & Manuscript proof, by reduction to
+the lower bound of Theorem~1.1 (which is listed as formalized). The reduction
+is not listed.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The statements were read from the manuscript source in the
+repository \texttt{openai/math} at the commit named in the bibliography
+entry~\cite{oaF}. The table reproduces what the repository says about itself.
+We verified none of it.
+
+We also use two classical theorems. \emph{Bertrand's postulate}: for every
+$m\ge1$ there is a prime in $(m,2m]$. \emph{Linnik's theorem}~\cite{Linnik,Xylouris}:
+there are absolute constants $c_L$ and $L$ such that for every $q\ge2$ the
+least prime congruent to $1$ modulo $q$ is at most $c_Lq^L$.
+
+\section{Integer multiplication}
+
+\subsection{Field arithmetic in Boolean circuits}
+
+Let $p$ be a prime and let $\ell$ be its bit length, so $2^{\ell-1}\le
+p<2^\ell$. Elements of $\F_p$ are represented by their residues in $[0,p)$,
+written with $\ell$ bits.
+
+\begin{lemma}\label{lem:fp}
+Addition and subtraction in $\F_p$ have Boolean circuits of size $O(\ell)$.
+Multiplication in $\F_p$, of two variable elements or of a variable element by
+a prescribed one, has Boolean circuits of size at most $3\MB(2\ell)+c_1\ell$
+for an absolute constant $c_1$.
+\end{lemma}
+
+\begin{proof}
+For addition, add the representatives and subtract $p$ if the sum is at least
+$p$; subtraction is similar. For multiplication we use Barrett
+reduction~\cite{Barrett}. Let $u=xy<p^2<2^{2\ell}$, computed with $\MB(\ell)$
+gates. Let $\mu=\lfloor2^{2\ell}/p\rfloor$, a constant with $\mu\le2^{\ell+1}$,
+and $\hat q=\lfloor u\mu/2^{2\ell}\rfloor$, obtained from one product of two
+numbers below $2^{2\ell}$. From $2^{2\ell}/p-1<\mu\le2^{2\ell}/p$ and
+$u<2^{2\ell}$ we get $u/p-1<u\mu/2^{2\ell}\le u/p$, hence
+$\hat q\in\{\lfloor u/p\rfloor-1,\lfloor u/p\rfloor\}$ and
+$r=u-\hat qp\in[0,2p)$. Since $\hat q<2^\ell$, the product $\hat qp$ costs
+$\MB(\ell)$ gates. As $r<2^{\ell+1}$, it is determined by $u$ and $\hat qp$
+modulo $2^{\ell+1}$, so $O(\ell)$ gates compute $r$ and then $r\bmod p$. A
+prescribed factor is hard-wired as a constant.
+\end{proof}
+
+\subsection{Segmentation}
+
+\begin{lemma}\label{lem:seg}
+Let $n\ge2$, $b=\lceil\log n\rceil$, $N=\lceil n/b\rceil$, and let $p\ge4n^3$
+be a prime of bit length $\ell$. Suppose that the coefficients of the product
+of two polynomials of degree less than $N$ over $\F_p$ can be computed from
+the $2N$ coefficients by a sequence of $A$ additions or subtractions and $B$
+multiplications in $\F_p$, each multiplication being of two computed values or
+by a prescribed scalar. Then
+\[
+  \MB(n)\le B\bigl(3\MB(2\ell)+c_1\ell\bigr)+c_1A\ell+c_1n ,
+\]
+after enlarging the absolute constant $c_1$ if necessary.
+\end{lemma}
+
+\begin{proof}
+Write the operands as $x=\sum_{i<N}x_i2^{bi}$ and $y=\sum_{i<N}y_i2^{bi}$ with
+digits $0\le x_i,y_i<2^b$; this is a regrouping of wires. Since $2^b<2n\le p$,
+the digits are residues modulo $p$. Let $c_k=\sum_{i+j=k}x_iy_j$ for
+$0\le k\le2N-2$. Then $xy=\sum_kc_k2^{bk}$ and
+\[
+   0\le c_k\le N(2^b-1)^2<n\cdot4n^2\le p ,
+\]
+so $c_k$ is equal to its residue modulo $p$, which the given computation
+produces. By Lemma~\ref{lem:fp} this costs at most $B(3\MB(2\ell)+c_1\ell)+c_1A\ell$
+gates.
+
+It remains to add up the shifted coefficients. From $n\le2^b$ we get
+$c_k<4n^3\le2^{3b+2}\le2^{5b}$. For $r\in\{0,\dots,4\}$ let
+$U_r=\sum_{k\equiv r\ (5)}c_k2^{bk}$. The binary expansions of the summands of
+$U_r$ occupy disjoint blocks of positions, so $U_r$ is obtained by wiring
+alone, and $xy=U_0+\dots+U_4$ is computed by four additions of numbers of
+$2n+O(\log n)$ bits.
+\end{proof}
+
+\subsection{The theorem}
+
+\begin{theorem}\label{thm:mult}
+Assume Hypothesis~\HF{} or Hypothesis~\HCu. For every $\eps>0$ there is a
+constant $C$ such that $\MB(n)\le Cn(\log n)^{1/2+\eps}$ for all $n\ge2$.
+\end{theorem}
+
+\begin{proof}
+It suffices to treat $0<\eps\le1/2$. We first establish, for a constant
+$K_\eps$ and absolute constants $c_1,c_2$, the recurrence
+\begin{equation}\label{eq:rec}
+   \MB(n)\le K_\eps\,n(\log n)^{-1/2+\eps}\bigl(\MB(2\ell_n)+\ell_n\bigr)+c_1n,
+   \qquad 2\le\ell_n\le c_2\log n ,
+\end{equation}
+for all $n\ge2$. Let $b$ and $N$ be as in Lemma~\ref{lem:seg}. Since $b\le n$
+we have $N\le2n/b\le2n/\log n$.
+
+\emph{Under Hypothesis~\HF.} Let $N'$ be the power of two with $2N\le N'<4N$,
+let $q=2^a$ with $a=\lceil\log(4n^3)\rceil$, and let $p$ be the least prime
+congruent to $1$ modulo $q$. Then $p>q\ge4n^3$, and by Linnik's theorem
+$p\le c_L(8n^3)^L$, so the bit length $\ell_n$ of $p$ is at most $c_2\log n$.
+Both $N'$ and $q$ are powers of two and $N'<4N\le4n\le q$, so $N'$ divides
+$p-1$. Hence $\F_p$ contains a primitive root of unity $\omega$ of order
+$N'=\exp(\Z/N'\Z)$, and $N'$ is invertible in $\F_p$. We may assume
+$C_\eps\ge1$. By Hypothesis~\HF{} the
+Fourier transform $\Phi=(\omega^{jk})_{0\le j,k<N'}$ of the cyclic group of
+order $N'$ and its inverse have linear circuits over $\F_p$ with at most
+$S=C_\eps N'(1+\log N')^{1/2+\eps}$ gates.
+
+Pad the digit vectors $X=(x_i)$ and $Y=(y_i)$ with zeros to length $N'$ and
+compute $\Phi^{-1}(\Phi X\cdot\Phi Y)$, the product being entrywise. By the
+convolution theorem the result is the cyclic convolution of $X$ and $Y$ of
+length $N'$, and because $2N-1\le N'$ its first $2N-1$ entries are the
+coefficients $c_k$ modulo $p$. A linear gate $au+bv$ is two multiplications by
+prescribed scalars and one addition, and each scaled output is one more
+multiplication by a prescribed scalar. The whole computation therefore uses
+$B\le3(2S+N')+N'\le10S$ multiplications and $A\le3S$ additions. Since
+$1+\log N'\le5\log n$ and $N'<8n/\log n$, we have $S\le40C_\eps n(\log
+n)^{-1/2+\eps}$, and Lemma~\ref{lem:seg} gives~\eqref{eq:rec}.
+
+\emph{Under Hypothesis~\HCu.} Let $p$ be a prime with $4n^3<p\le8n^3$, which
+exists by Bertrand's postulate; its bit length is $\ell_n\le3\log n+4$. Apply
+the hypothesis over $K=\F_p$ with $\alpha=1/2+\eps$ to polynomials of degree
+less than $N$. Substituting the digits for the indeterminates is legitimate
+because the circuit is division-free. This gives $A+B\le C_\alpha
+N(1+\log N)^{1/2+\eps}\le4C_\alpha n(\log n)^{-1/2+\eps}$, and
+Lemma~\ref{lem:seg} gives~\eqref{eq:rec}.
+
+\emph{Bootstrapping.} Insert the schoolbook bound $\MB(2\ell_n)\le
+4c_3c_2^2\log^2n$ into~\eqref{eq:rec}. This yields
+$\MB(m)\le K'_\eps\,m(\log m)^{3/2+\eps}$ for all $m\ge2$. Insert this bound,
+with $m=2\ell_n\le2c_2\log n$, into~\eqref{eq:rec} once more. Using
+$3/2+\eps\le2$,
+\[
+  \MB(n)\le K''_\eps\,n(\log n)^{1/2+\eps}\bigl(\log(2c_2\log n)\bigr)^2
+  \qquad(n\ge2).
+\]
+The last factor is $O_\delta((\log n)^\delta)$ for every $\delta>0$. Applying
+the argument with $\eps/2$ in place of $\eps$ and $\delta=\eps/2$ proves the
+theorem.
+\end{proof}
+
+\begin{remark}[Uniformity]
+The reduction is explicit: given the imported circuits, the prime $p$ and the
+root $\omega$, the Boolean circuit can be written down in time polynomial in
+$n$, and $p$ and $\omega$ can be found by exhaustive search in time polynomial
+in $n$. Whether the resulting family is uniform therefore depends only on
+whether the imported families are, which Hypotheses~\HF{} and~\HCu{} do not
+assert.
+\end{remark}
+
+\begin{remark}[Why Schönhage--Strassen is not needed]
+Inside one $\F_p$-multiplication the operands have $O(\log n)$ bits. Using a
+quasi-linear classical multiplier there would replace the factor
+$(\log(2c_2\log n))^2$ in the last display of the proof by
+$\log\log n\,\log\log\log n$, which does not change the theorem. The
+bootstrap avoids any classical input beyond the schoolbook method.
+\end{remark}
+
+\begin{corollary}\label{cor:div}
+Under the assumption of Theorem~\ref{thm:mult}, for every $\eps>0$ there are
+Boolean circuits of size $O_\eps(n(\log n)^{1/2+\eps})$ for each of the
+following: squaring an $n$-bit integer; quotient and remainder of a $2n$-bit
+integer by a nonzero $n$-bit integer; the integer square root of a $2n$-bit
+integer; and $xy\bmod m$ for $n$-bit $x,y,m$ with $m\ne0$.
+\end{corollary}
+
+\begin{proof}
+Let $\mu(m)=Cm(1+\log m)^{1/2+\eps}$ with $C$ so large that $\MB(m)\le\mu(m)$
+for all $m\ge1$. Squaring is a special case of multiplication.
+
+\emph{Normalised operands.} The classical Newton iterations (see
+\cite[Section~4.3.3]{Knuth}, \cite[Chapter~3]{Wegener}, \cite{BZ}) compute
+the quotient of an integer of $O(n)$ bits by an $n$-bit integer whose leading
+bit is one, and the integer square root of a $2n$-bit integer one of whose two
+leading bits is one. Each step doubles the precision and consists of $O(1)$
+multiplications, additions and shifts by amounts that depend only on $n$,
+which are wirings. Since $\mu(m)/m$ is nondecreasing,
+$\sum_i\mu(n/2^i)\le2\mu(n)$, and the resulting circuits have size
+$O(\mu(n))$.
+
+\emph{Normalisation.} For general operands the leading bit has to be moved to
+the top by a shift that depends on the data, and a multiplexer shifter for
+this would cost $\Theta(n\log n)$ gates. We use the multiplier instead. Let
+$d\ne0$ be an $n$-bit divisor with leading one at position $t$. The bits
+$h_j=[t=j]$ are computed with $O(n)$ gates from the suffix disjunctions
+$p_j=d_j\vee p_{j+1}$ as $h_j=p_j\wedge\neg p_{j+1}$; rewired, they are the
+binary expansion of $E=2^{n-1-t}$. Two applications of
+Theorem~\ref{thm:mult} give $d'=dE$, which has its leading one at position
+$n-1$, and $x'=xE$. Then $\lfloor x'/d'\rfloor=\lfloor x/d\rfloor=q$, and the
+remainder is $x-qd$, one more product and a subtraction. For the square root
+of a $2n$-bit $x$ with $z$ leading zeros put $j=\lfloor z/2\rfloor$. Then
+$x4^j$ is normalised and $\lfloor\sqrt x\rfloor=\lfloor
+2^{-j}\lfloor\sqrt{x4^j}\rfloor\rfloor$. The factor $4^j$ and the right shift
+by $j$, which is the upper half of the product with $2^{n-j}$, are again
+multiplications by one-hot numbers obtained from the leading-one detector.
+Modular multiplication is a product followed by a division with remainder.
+\end{proof}
+
+\begin{remark}[Binary polynomials]\label{rem:binary}
+Over $K=\F_2$, Hypothesis~\HCu{} is itself a statement about Boolean circuits:
+the product of two polynomials of degree less than $n$ in $\F_2[t]$ is computed
+by $C_\alpha n(1+\log n)^\alpha$ XOR and AND gates. Reducing modulo a fixed
+irreducible polynomial of degree $n$ costs two further products with fixed
+polynomials and $O(n)$ gates, so multiplication in $\F_{2^n}$ in a polynomial
+basis has circuits of the same order.
+\end{remark}
+
+\begin{remark}[Reversible circuits]
+By Bennett's compute--copy--uncompute construction~\cite{Bennett}, a Boolean
+circuit of size $s$ yields a reversible circuit with $O(s)$ Toffoli, CNOT and
+NOT gates and $O(s)$ ancilla bits. Under the hypotheses, quantum circuits
+therefore multiply $n$-bit integers with $O_\eps(n(\log n)^{1/2+\eps})$ gates.
+\end{remark}
+
+\section{Shifters}
+
+\subsection{The cyclic shift}
+
+Let $n\ge2$ and $\lambda=\lceil\log n\rceil$. For $x\in\{0,1\}^n$ and
+$k=\sum_{i<\lambda}k_i2^i$ define $\shift_n(x,k)=y$ with
+$y_{(i+k)\bmod n}=x_i$ for $0\le i<n$.
+
+\begin{lemma}[Decoder]\label{lem:dec}
+There is a circuit over the basis $\{\wedge,\oplus,1\}$ with at most $6n$
+gates that computes from $k_0,\dots,k_{\lambda-1}$ the bits
+$\bar e_0,\dots,\bar e_{n-1}$, where $\bar e_j=1$ exactly when $j=k\bmod n$.
+\end{lemma}
+
+\begin{proof}
+Let $e^{(i)}\in\{0,1\}^{2^i}$ be the one-hot encoding of $k\bmod2^i$. Then
+$e^{(i+1)}$ is obtained from $e^{(i)}$ by taking the AND of every entry with
+$k_i$ and with its negation, using $2^{i+1}+1$ gates. Summing over $i$ gives
+at most $2^{\lambda+1}+\lambda$ gates for $e=e^{(\lambda)}$. Since
+$k<2^\lambda<2n$, the residue $k\bmod n$ is $k$ or $k-n$, so
+$\bar e_j=e_j\oplus e_{j+n}$ for $j<2^\lambda-n$ and $\bar e_j=e_j$ for the
+other $j<n$; this costs $2^\lambda-n$ further gates. As $2^\lambda\le2n-2$,
+the total is at most $3\cdot2^\lambda+\lambda-n\le5n+\lambda\le6n$.
+\end{proof}
+
+\begin{theorem}\label{thm:shift}
+\textup{(a)} Assume Hypothesis~\HF. For every $\eps>0$, $\shift_n$ has Boolean
+circuits of size $O_\eps(n(\log n)^{1/2+\eps})$.
+
+\textup{(b)} Assume Hypothesis~\HCu. For every $\alpha>1/2$ and $n\ge2$,
+$\shift_n$ has a circuit over the basis $\{\wedge,\oplus,1\}$ of size at most
+$C_\alpha n(1+\log n)^\alpha+7n$.
+\end{theorem}
+
+\begin{proof}
+Let $k'=k\bmod n$ and let $\bar e$ be the output of the decoder.
+
+(a) Read $\bar e$ as the binary expansion of the integer $E=2^{k'}$ and
+compute $z=xE<2^{2n}$ with the circuit of Theorem~\ref{thm:mult}. The bits of
+$z$ are $z_{i+k'}=x_i$ and zero elsewhere. At most one of
+$z_j$ and $z_{j+n}$ is nonzero, hence $y_j=z_j\oplus z_{j+n}$ for
+$0\le j<n$, at a cost of $n$ gates. The decoder adds at most $6n$ gates.
+
+(b) Read $x$ and $\bar e$ as the polynomials $x(t)=\sum_ix_it^i$ and
+$\bar e(t)=t^{k'}$ in $\F_2[t]$. Over $K=\F_2$ the circuit of
+Hypothesis~\HCu{} consists of additions and subtractions, which are XOR gates,
+multiplications, which are AND gates, and multiplications by the scalars $0$
+and $1$, which are trivial. Substituting the Boolean values, it computes the
+coefficients $z_0,\dots,z_{2n-2}$ of $x(t)t^{k'}$ with at most $C_\alpha
+n(1+\log n)^\alpha$ gates. Then $y_j=z_j\oplus z_{j+n}$ for $j\le n-2$ and
+$y_{n-1}=z_{n-1}$. The decoder and this folding use at most $6n+(n-1)$ gates.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=7mm and 17mm,
+  box/.style={draw, rounded corners=2pt, minimum height=8mm, inner sep=5pt, align=center}]
+\node (k) {$k$};
+\node[box, right=of k] (dec) {decoder\\ {\footnotesize $\le6n$ gates}};
+\node[box, right=of dec] (mul) {multiplier in $\F_2[t]$ or $\Z$\\ {\footnotesize imported: $n(\log n)^{1/2+o(1)}$}};
+\node[above=of mul] (x) {$x$};
+\node[box, right=of mul] (fold) {fold\\ {\footnotesize $\le n$ gates}};
+\node[right=of fold] (y) {$y$};
+\draw[->] (k) -- (dec);
+\draw[->] (dec) -- node[above]{\footnotesize $t^{k'}$} (mul);
+\draw[->] (x) -- (mul);
+\draw[->] (mul) -- node[above]{\footnotesize $z$} (fold);
+\draw[->] (fold) -- (y);
+\end{tikzpicture}
+\caption{The shifter of Theorem~\ref{thm:shift}, with $k'=k\bmod n$. Only the
+middle box depends on the imported theorems.}
+\end{figure}
+
+\begin{remark}[Variants]\label{rem:variants}
+Omitting the final folding gives the logical shift $x\mapsto x2^{k\bmod n}$
+with $2n$ output bits, and reversing the order of the wires gives right
+shifts. The constructions use $k$ only through $\bar e$, so they also accept a
+shift amount that is given in one-hot form. Shifting $n$ records of $w$ bits
+each is done by $w$ shifters that share one decoder, with
+$O(w\,n(\log n)^{1/2+\eps}+n)$ gates, that is, $O((\log n)^{1/2+\eps})$ gates
+per record bit. For comparison, a network that routes the records intact has
+$\Omega(n\log n)$ links by~\cite{PV}, each of them $w$ bits wide.
+\end{remark}
+
+\subsection{Other group actions}\label{sec:groups}
+
+The cyclic shift is translation in $\Z/n\Z$. The same idea handles some other
+families of permutations.
+
+\begin{proposition}[Abelian groups of bounded exponent]\label{prop:exp}
+Assume Hypothesis~\HF{} and fix $d\ge2$. Let $G=\Z/d_1\Z\times\dots\times
+\Z/d_r\Z$ with every $d_i\ge2$ dividing $d$, and let $N=|G|$. The translation
+function, which maps $x\in\{0,1\}^G$ and $g\in G$ (given by its $r$
+coordinates in binary) to $(x_{h-g})_{h\in G}$, has Boolean circuits of size
+$O_{d,\eps}(N(\log N)^{1/2+\eps})$ for every $\eps>0$.
+\end{proposition}
+
+\begin{proof}
+Choose a prime $p$ not dividing $d$ and let $K=\F_p(\zeta)$ for a primitive
+$d$-th root of unity $\zeta$. This is a finite field that depends only on $d$,
+so every operation $au+bv$ and every product in $K$ is a Boolean circuit of
+size $O_d(1)$ on a fixed binary encoding of $K$. The order $N$ divides a power
+of $d$ and is invertible in $K$, and $K$ contains a root of unity of order
+$\exp(G)$. Let $\Phi$ be the Fourier transform of $G$ over $K$ and let
+$\delta_g\in\{0,1\}^G$ be the indicator of $g$, which a decoder produces with
+$O(N)$ gates. Regarding bits as the elements $0,1$ of $K$, we have
+$(x*\delta_g)_h=x_{h-g}$, hence
+\[
+   (x_{h-g})_{h\in G}=\Phi^{-1}\bigl(\Phi x\cdot\Phi\delta_g\bigr).
+\]
+By Hypothesis~\HF{} the three transforms cost $3C_\eps N(1+\log N)^{1/2+\eps}$
+linear gates and $O(N)$ scalings over $K$, and there are $N$ products. The
+outputs lie in $\{0,1\}\subset K$ and are read off from the encoding.
+\end{proof}
+
+For $G=(\Z/2\Z)^k$ this is the map $(x,g)\mapsto(x_{h\oplus g})_h$, computed
+through Walsh--Hadamard transforms over $\F_3$.
+
+\begin{proposition}[Affine and M\"obius maps]\label{prop:mobius}
+Assume Hypothesis~\HF{} or~\HCu{} and let $p$ be a prime.
+
+\textup{(a)} The function that maps $x\in\{0,1\}^{\F_p}$, $a\in\F_p^\times$
+and $b\in\F_p$ to the word $y$ with $y_{ai+b}=x_i$ has Boolean circuits of
+size $O_\eps(p(\log p)^{1/2+\eps})$.
+
+\textup{(b)} Let $P=\F_p\cup\{\infty\}$. The function that maps
+$x\in\{0,1\}^{P}$ and an invertible matrix
+$\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)$ over $\F_p$ to the
+word $y$ with $y_{\gamma(z)}=x_z$, where $\gamma(z)=(az+b)/(cz+d)$, has
+Boolean circuits of size $O_\eps(p(\log p)^{1/2+\eps})$. These circuits realise
+a sharply $3$-transitive group of permutations of $p+1$ wires.
+\end{proposition}
+
+\begin{proof}
+The case $p=2$ is trivial; let $p\ge3$.
+
+(a) The translation $z\mapsto z+b$ is a cyclic shift of length $p$. Fix a
+generator $g$ of $\F_p^\times$. In the ordering $g^0,g^1,\dots,g^{p-2}$ of the
+nonzero positions the scaling $z\mapsto az$ is a cyclic shift of length $p-1$
+by the discrete logarithm of $a$. A decoder with $O(p)$ gates gives the
+one-hot encoding of $a$, and the one-hot encoding of its logarithm is a fixed
+rewiring of it; by Remark~\ref{rem:variants} the shifter accepts this form. So
+$z\mapsto az+b$ is a composition of two shifters of Theorem~\ref{thm:shift}
+and fixed wirings.
+
+(b) Let $\tau_t(z)=z+t$, $\sigma_s(z)=sz$ and $\iota(z)=1/z$, where $\tau_t$
+and $\sigma_s$ fix $\infty$ and $\iota$ exchanges $0$ and $\infty$. If $c=0$
+then $\gamma=\tau_{b/d}\circ\sigma_{a/d}$. If $c\ne0$, a direct computation
+gives
+\[
+  \gamma=\tau_{a/c}\circ\sigma_{-(ad-bc)/c^2}\circ\iota\circ\tau_{d/c}.
+\]
+The map $\iota$ is a fixed wiring, and $\tau$, $\sigma$ are shifters as in
+(a). The circuit applies, in this order, $\tau_{t_1}$, then either $\iota$ or
+the identity, then $\sigma_s$, then $\tau_{t_2}$, where
+$(t_1,s,t_2)=(d/c,\,-(ad-bc)/c^2,\,a/c)$ and $\iota$ is chosen if $c\ne0$, and
+$(t_1,s,t_2)=(0,\,a/d,\,b/d)$ and the identity is chosen if $c=0$. The choice
+between $\iota$ and the identity is made by $p+1$ multiplexers. The
+parameters are computed from $a,b,c,d$ by $O(1)$ operations and inversions in
+$\F_p$, which cost $(\log p)^{O(1)}$ gates. The group $\mathrm{PGL}_2(\F_p)$
+acts sharply $3$-transitively on $P$.
+\end{proof}
+
+\begin{remark}[Arbitrary permutations]\label{rem:count}
+For arbitrary permutations of single bits there is nothing to gain. Consider
+a circuit that receives a description of $\pi\in S_n$ and $x\in\{0,1\}^n$ and
+outputs $(x_{\pi(j)})_j$. Two descriptions that agree on the control bits on
+which the function depends give the same map on $x$, and distinct
+permutations give distinct maps, so the function depends on at least
+$\log(n!)$ control bits; it also depends on all $n$ data bits. A circuit of
+fan-in two with $m$ outputs whose function depends on $M$ inputs has at least
+$M-m$ gates: the set $V$ of nodes from which an output can be reached
+contains those $M$ inputs and some number $s'$ of gates, it spans at most
+$2s'$ edges and at most $m$ connected components, so
+$2s'\ge|V|-m\ge M+s'-m$. Hence the size is at least
+$\log(n!)=\Omega(n\log n)$. Shifts are different because the control
+information is only $\log n$ bits. For records of $w$ bits the counting bound
+is still $\log(n!)$, which is far below the $\Theta(wn\log n)$ cost of routing
+the records; that case is the sorting problem discussed in
+Section~\ref{sec:open}.
+\end{remark}
+
+\section{Coding versus routing}\label{sec:coding}
+
+\subsection{Definitions}
+
+Let $G=(V,E)$ be a finite undirected multigraph in which every edge has
+capacity one, and let $(s_1,t_1),\dots,(s_m,t_m)$ be pairs of vertices, where
+$s_1,\dots,s_m,t_1,\dots,t_m$ are $2m$ distinct vertices.
+
+The \emph{routing rate} is the largest $r$ such that there are flows
+$f_1,\dots,f_m$, where $f_i$ sends $r$ units from $s_i$ to $t_i$, and the
+total amount of flow through each edge, in both directions and over all $i$,
+is at most one.
+
+A \emph{binary coding scheme of rate one} consists of an acyclic orientation
+of some of the edges and, for every oriented edge $u\to v$, a Boolean function
+that determines the bit carried by the edge from the bits on the edges
+entering $u$ and, if $u=s_i$, from the message bit $X_i$; in addition, for
+every $i$, a function that recovers $X_i$ from the bits on the edges entering
+$t_i$, for all values of $(X_1,\dots,X_m)\in\{0,1\}^m$. Every message is one
+bit and every edge is used once, in one direction, to carry one bit, so the
+unit capacities are respected. This is the simplest special case (block
+length one, binary alphabet, fixed orientation) of the network codes
+considered in~\cite{LiLi,AHJKL}; when such a scheme exists we say that the
+\emph{coding rate is at least one}, which is what it implies in the sense of
+those papers.
+
+\subsection{The gap}
+
+\begin{theorem}\label{thm:gap}
+Assume Hypothesis~\HF{} or Hypothesis~\HCu, and let $0<\eps<1/2$. There is a
+constant $C$ such that for every $n\ge256$ there are an undirected multigraph
+$G_n$ of maximum degree at most $4$ with at most $Cn(\log n)^{1/2+\eps}$ edges,
+distinct vertices $s_0,\dots,s_{n-1},t_0,\dots,t_{n-1}$ of $G_n$ and a number
+$k$ such that, for the $n$ pairs $(s_i,t_{(i+k)\bmod n})$,
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item there is a binary coding scheme of rate one, and
+\item the routing rate is at most $C(\log n)^{-1/2+\eps}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $D$ be a circuit for $\shift_n$ with $s\le C'n(\log n)^{1/2+\eps}$ gates,
+which exists by Theorem~\ref{thm:shift}. Every output of $D$ depends on $x$
+and on $k$, so the $n$ outputs are distinct gates and $s\ge n$. Apply
+Lemma~\ref{lem:fanout} and let $G_n$ be the resulting undirected multigraph,
+including the control inputs as vertices. Let $s_i$ be the vertex of the
+input $x_i$ and $t_j$ the new vertex attached to the output $y_j$. Then $G_n$
+has maximum degree at most $4$ and $|E|\le4s+2n\le6s$.
+
+\emph{Coding.} Fix any $k$. Orient every edge along its wire; the orientation
+is acyclic because $D$ is. Let every
+control input emit the corresponding bit of $k$, let $s_i$ emit the message
+$X_i$, and let every other vertex apply its gate. The vertex $t_{(i+k)\bmod
+n}$ receives $y_{(i+k)\bmod n}=X_i$. This is a binary coding scheme of rate
+one for the pairs $(s_i,t_{(i+k)\bmod n})$.
+
+\emph{Routing.} In a graph of maximum degree $4$ the number of vertices at
+distance at most $\rho$ from a given vertex is at most
+$1+4\sum_{i<\rho}3^i<2\cdot3^\rho$. Let
+$\rho=\lfloor\log_3(\sqrt n/2)\rfloor$. For each $i$ fewer than $\sqrt n$ of
+the vertices $t_j$ are at distance at most $\rho$ from $s_i$, hence
+\[
+  \sum_{k=0}^{n-1}\sum_{i=0}^{n-1}\dist\bigl(s_i,t_{(i+k)\bmod n}\bigr)
+  =\sum_{i,j}\dist(s_i,t_j)\ \ge\ n\,(n-\sqrt n)(\rho+1).
+\]
+Choose $k$ such that the inner sum $\Delta_k$ is at least $(n-\sqrt
+n)(\rho+1)$. For $n\ge256$ we have $\sqrt n\le n/16$ and
+$\rho+1>\tfrac12\log_3n-\log_32\ge0.23\log n$, so $\Delta_k\ge\tfrac15n\log
+n$. A flow of $r$ units from $s_i$ to $t_{(i+k)\bmod n}$ is a combination of
+paths, each with at least $\dist(s_i,t_{(i+k)\bmod n})$ edges, so it uses at
+least $r\cdot\dist(s_i,t_{(i+k)\bmod n})$ units of capacity. Summing over $i$,
+\[
+   r\,\Delta_k\le|E|\le6s,\qquad\text{hence}\qquad
+   r\le\frac{30\,s}{n\log n}\le30\,C'(\log n)^{-1/2+\eps}. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:afkl}
+Under Hypothesis~\HF{} or~\HCu, Boolean circuits with fan-in and fan-out at
+most two compute $\shift_n$ and the product of two $n$-bit integers with
+$o(n\log n)$ gates. Moreover there are undirected multiple-unicast networks
+with coding rate at least one whose routing rate tends to zero as the number
+of pairs grows.
+\end{corollary}
+
+\begin{proof}
+Theorems~\ref{thm:mult} and~\ref{thm:shift} with Lemma~\ref{lem:fanout}, and
+Theorem~\ref{thm:gap}.
+\end{proof}
+
+\begin{remark}
+The routing part of the proof is the argument by which~\cite{AFKL} derive
+their conditional lower bound; here it is run in the opposite direction.
+In every undirected network with $n$ pairs the ratio of the coding rate
+of~\cite{LiLi,AHJKL} to the routing rate is $O(\log n)$, so the ratio
+$(\log n)^{1/2-\eps}$ obtained here is within a square of the largest
+possible. A
+shifter with $n(\log n)^{\beta}$ gates gives the ratio $(\log n)^{1-\beta}$ in
+this way, and Proposition~\ref{prop:formal} shows that bilinear shifters
+cannot have $\beta<1/2$.
+\end{remark}
+
+\section{Lower bounds}\label{sec:lower}
+
+\begin{proposition}\label{prop:formal}
+Assume Hypothesis~\HCl. Let $K$ be a field and $n\ge3$. Every division-free
+arithmetic circuit over $K$ that computes the $n$ polynomials
+\[
+   y_j=\sum_{i=0}^{n-1}x_i\,e_{(j-i)\bmod n}\qquad(0\le j<n)
+\]
+in the indeterminates $x_0,\dots,x_{n-1},e_0,\dots,e_{n-1}$ has size at least
+$c\,n'\sqrt{\log n'}$, where $n'=\lfloor(n+1)/2\rfloor$.
+\end{proposition}
+
+\begin{proof}
+Substitute $x_i=e_i=0$ for all $i\ge n'$. A division-free circuit remains a
+division-free circuit of no larger size under this substitution, and it now
+computes $y_j=\sum_{i+i'=j}x_ie_{i'}$ for $0\le j\le2n'-2$, because
+$2n'-2<n$ and no index wraps around. These are the coefficients of the
+product of two polynomials of degree less than $n'$, and $n'\ge2$.
+\end{proof}
+
+\begin{remark}[What this does and does not show]\label{rem:lb}
+The circuit of Theorem~\ref{thm:shift}(b) is the circuit of
+Hypothesis~\HCu{} applied to $x(t)$ and $\bar e(t)$ followed by a folding, so
+it computes the polynomials of Proposition~\ref{prop:formal} formally. Within
+that class its size is optimal up to the factor $(\log n)^{\alpha-1/2}$.
+
+A Boolean circuit for $\shift_n$ is under no such obligation. It has to be
+correct only when $e$ is one of the $n$ unit vectors and $x$ is Boolean, it
+may use the identity $u^2=u$, and it may use gates that are not polynomial
+operations over any particular field. We know of no lower bound for Boolean
+shifters beyond $\Omega(n)$. The lower bound for multiplication
+in~\cite{oaT} concerns Turing machines and rests on a hypothesis about
+satisfiability; it does not apply to circuits.
+\end{remark}
+
+\section{Verification artifacts}\label{sec:verify}
+
+The package that accompanies this note contains Python scripts. Three of them
+build the multipliers and shifters of Sections~3 and~4.1 gate by gate and
+test them; the others check identities and counting steps and build no
+circuits. Wherever the paper uses an imported circuit, the scripts insert a
+\emph{stand-in} that computes the same function with more gates (a radix-two
+FFT network for Hypothesis~\HF, schoolbook or Karatsuba multiplication for
+Hypothesis~\HCu), and the gates of the stand-in are counted separately from
+the gates of the reduction. The scripts therefore test the reductions, not
+the imported theorems, and they say nothing about asymptotic size.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{10.4cm}@{}}
+\toprule
+Script & What is checked\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Gate level}}\\
+\texttt{test\_intmul.py} & Lemma~\ref{lem:fp} (Barrett estimate,
+exhaustively for 14 primes) and Lemma~\ref{lem:seg}; the multiplier of
+Theorem~\ref{thm:mult} on both routes, exhaustively for $n\le8$ and on random
+inputs up to $n=32$ (Fourier route) and $n=64$ (convolution route). The
+two-level bootstrap, with the theorem's own multiplier inside every
+$\F_p$-multiplication, is built and tested exhaustively for $n\le6$
+(convolution route) and $n\le4$ (Fourier route).\\
+\texttt{test\_shifter.py} & Theorem~\ref{thm:shift}(b), exhaustively for
+$n\le12$ and on random inputs up to $n=256$; the bound of $7n$ on the gates
+outside the multiplier.\\
+\texttt{test\_shifter\_via\_intmul.py} & Theorem~\ref{thm:shift}(a),
+exhaustively for $n\le9$.\\
+\texttt{test\_normalise.py} & The normalisation step of
+Corollary~\ref{cor:div}: leading-one detector and multiplication by the
+one-hot power of two, exhaustively for $n\le9$; the division and square-root
+identities for all operands with $n\le5$. The Newton iterations are classical
+and are not built.\\
+\texttt{netcoding\_gap.py} & Lemma~\ref{lem:fanout} and
+Theorem~\ref{thm:gap} on the fan-out-reduced shifter networks for $n\le512$:
+degree, number of edges, ball growth and the averaged distance bound; and the
+coding scheme itself, simulated edge by edge with the control vertices
+emitting constants (every $k$ for $n\le64$, a sample of $k$ beyond).\\
+\multicolumn{2}{@{}l}{\emph{Identities and inequalities only}}\\
+\texttt{group\_shifters.py} & The identities behind
+Propositions~\ref{prop:exp} and~\ref{prop:mobius}: all translations in
+$(\Z/2)^k$ for $k\le6$, $(\Z/3)^k$ for $k\le4$ and $\Z/2\times\Z/4\times\Z/4$,
+over $\F_3,\F_7,\F_5$; all affine maps for the primes $3\le p\le17$; all
+M\"obius maps and sharp $3$-transitivity for the primes $p\le11$.\\
+\texttt{formal\_lower\_bound.py} & The substitution in
+Proposition~\ref{prop:formal}, symbolically for $n\le20$.\\
+\texttt{check\_inequalities.py} & The elementary inequalities in the proofs of
+Lemmas~\ref{lem:seg} and~\ref{lem:dec} and Theorems~\ref{thm:mult}
+and~\ref{thm:gap}, for all $n\le3\cdot10^5$ and at selected larger $n$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent All checks pass; the recorded outputs are in the directory
+\texttt{verification/}. Remarks~\ref{rem:binary} and~\ref{rem:count} and the
+remark on reversible circuits have no script. With the stand-in multipliers
+the numerical routing bound printed by \texttt{netcoding\_gap.py} is larger
+than one, as it must be: a schoolbook multiplier is a crossbar switch with
+$n^2$ gates. The gap of Theorem~\ref{thm:gap} appears only for circuits with
+$o(n\log n)$ gates.
+
+A draft of this note was read by a second, independent automated referee. It
+found that the first proof of Corollary~\ref{cor:div} omitted the
+normalisation step, and several statements in the abstract, the introduction
+and this section that claimed more than was shown. These have been corrected.
+No human expert has checked the note.
+
+\section{Limitations and open problems}\label{sec:open}
+
+\paragraph{Limitations.}
+The results are conditional on~\cite{oaF}, as explained in
+Section~\ref{sec:status}. Nothing is claimed about the depth of the circuits,
+about uniformity beyond the remark after Theorem~\ref{thm:mult}, or about
+constants. The classical facts about Newton iteration, shifting graphs and
+flow--cut gaps are cited and not reproved. The novelty search was limited to
+the sources listed in Section~\ref{sec:related}.
+
+\paragraph{Open problems.}
+\begin{enumerate}[leftmargin=1.6em]
+\item \emph{Sorting.} Lower bounds of the form $\Omega(wn\log n)$ for sorting
+or permuting $n$ records of $w$ bits have been derived from the network coding
+conjecture in several models~\cite{FHLS,ALS}. If the conjecture fails, as
+reported in~\cite{oaT} and as Theorem~\ref{thm:gap} shows under our
+hypotheses, these bounds are unsupported, but that does not make them false. Is there a circuit
+that applies an arbitrary permutation, given as input, to $n$ records of $w$
+bits with $o(wn\log n)$ gates when $w$ is large? Remark~\ref{rem:variants}
+does this for cyclic shifts and Proposition~\ref{prop:mobius} for M\"obius
+maps. For general permutations the algebraic approach leads to evaluating a
+polynomial at the $n$-th roots of unity in a prescribed order, which we do
+not know how to do in fewer than $n\log n$ operations.
+\item \emph{Is shifting as hard as multiplication?} Shifting reduces to
+multiplication. Is there a reduction in the other direction that preserves
+size up to a constant factor?
+\item \emph{A Boolean lower bound.} Prove that every Boolean circuit for
+$\shift_n$, or for multiplication, has $\omega(n)$ gates. By
+Theorems~\ref{thm:mult} and~\ref{thm:shift}, a lower bound of the form
+$n(\log n)^{\beta}$ with $\beta>1/2$ is impossible under the hypotheses.
+\item \emph{The exponent of the gap.} Is the largest coding--routing ratio for
+$n$ pairs $(\log n)^{1/2+o(1)}$, or $(\log n)^{1-o(1)}$, or in between?
+\item \emph{Removing $\eps$.} Hypothesis~\HF{} with $\eps=0$ is left open
+in~\cite{oaF}; it would give $\MB(n)=O(n\sqrt{\log n}\,(\log\log n)^{O(1)})$.
+\item \emph{Depth.} Do circuits of size $n(\log n)^{1/2+o(1)}$ and depth
+$O(\log n)$ exist for multiplication or for shifting?
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{AHJKL} M.~Adler, N.~J.~A.~Harvey, K.~Jain, R.~Kleinberg and
+A.~R.~Lehman, On the capacity of information networks, \emph{Proc.\ SODA
+2006}, 241--250.
+
+\bibitem{AFKL} P.~Afshani, C.~B.~Freksen, L.~Kamma and K.~G.~Larsen, Lower
+bounds for multiplication via network coding, \emph{Proc.\ ICALP 2019}, LIPIcs
+132, 10:1--10:12.
+
+\bibitem{ALS} G.~Asharov, W.-K.~Lin and E.~Shi, Sorting short keys in circuits
+of size $o(n\log n)$, \emph{Proc.\ SODA 2021}.
+
+\bibitem{Barrett} P.~Barrett, Implementing the Rivest Shamir and Adleman
+public key encryption algorithm on a standard digital signal processor,
+\emph{Advances in Cryptology -- CRYPTO '86}, LNCS 263, 311--323.
+
+\bibitem{Bennett} C.~H.~Bennett, Logical reversibility of computation,
+\emph{IBM J.\ Res.\ Develop.}\ 17 (1973), 525--532.
+
+\bibitem{BH} M.~Braverman and Z.~He, The multiple unicast conjecture is false,
+arXiv:2610.10108 (2026). Cited from~\cite{oaT}; not accessed.
+
+\bibitem{BZ} R.~P.~Brent and P.~Zimmermann, \emph{Modern Computer Arithmetic},
+Cambridge University Press, 2010.
+
+\bibitem{FHLS} A.~Farhadi, M.~Hajiaghayi, K.~G.~Larsen and E.~Shi, Lower bounds
+for external memory integer sorting via network coding, \emph{Proc.\ STOC
+2019}.
+
+\bibitem{HvdH} D.~Harvey and J.~van der Hoeven, Integer multiplication in time
+$O(n\log n)$, \emph{Ann.\ of Math.}\ 193 (2021), 563--617.
+
+\bibitem{Knuth} D.~E.~Knuth, \emph{The Art of Computer Programming, Vol.~2:
+Seminumerical Algorithms}, 3rd ed., Addison--Wesley, 1997.
+
+\bibitem{LR} T.~Leighton and S.~Rao, Multicommodity max-flow min-cut theorems
+and their use in designing approximation algorithms, \emph{J.\ ACM} 46 (1999),
+787--832.
+
+\bibitem{LiLi} Z.~Li and B.~Li, Network coding: the case of multiple unicast
+sessions, \emph{Proc.\ 42nd Allerton Conference}, 2004.
+
+\bibitem{LLR} N.~Linial, E.~London and Y.~Rabinovich, The geometry of graphs
+and some of its algorithmic applications, \emph{Combinatorica} 15 (1995),
+215--245.
+
+\bibitem{Linnik} Yu.~V.~Linnik, On the least prime in an arithmetic
+progression. I. The basic theorem, \emph{Mat.\ Sbornik} 15 (1944), 139--178.
+
+\bibitem{oaM} OpenAI, Integer multiplication below $n\log n$, OpenAI Math
+Release preprint, September 23, 2026.
+\url{https://github.com/openai/math}.
+
+\bibitem{oaF} OpenAI, The logarithmic exponent of finite Fourier transforms,
+OpenAI Math Release preprint, November 24, 2026.
+\url{https://github.com/openai/math}, commit\\
+\texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+
+\bibitem{oaT} OpenAI, The logarithmic exponent of integer multiplication on
+tapes, OpenAI Math Release preprint, November 24, 2026. Same repository and
+commit.
+
+\bibitem{PF} N.~Pippenger and M.~J.~Fischer, Relations among complexity
+measures, \emph{J.\ ACM} 26 (1979), 361--381.
+
+\bibitem{PV} N.~Pippenger and L.~G.~Valiant, Shifting graphs and their
+applications, \emph{J.\ ACM} 23 (1976), 423--432.
+
+\bibitem{ProveIt} ProveIt, package ``tensor transform classification'', in
+the directory \texttt{docs/theorems/packages} of the repository
+\url{https://github.com/VladimirReshetnikov/ProveIt}, commit
+\texttt{734ca6d5}, December 2026.
+
+\bibitem{SS} A.~Sch\"onhage and V.~Strassen, Schnelle Multiplikation gro{\ss}er
+Zahlen, \emph{Computing} 7 (1971), 281--292.
+
+\bibitem{Tomar} T.~S.~Tomar, Lower bounds for inner product and Kronecker
+powers: composite moduli, threshold gates, and linear circuits of every depth,
+Hexagon 2612.00225v1, December 2, 2026. Known to us only through a catalogue
+entry; not accessed.
+
+\bibitem{Wegener} I.~Wegener, \emph{The Complexity of Boolean Functions},
+Wiley--Teubner, 1987.
+
+\bibitem{Xylouris} T.~Xylouris, On the least prime in an arithmetic
+progression and estimates for the zeros of Dirichlet $L$-functions,
+\emph{Acta Arith.}\ 150 (2011), 65--91.
+
+\bibitem{ZLL} X.~Zhang, B.~Li and Z.~Li, Network coding can beat routing in
+undirected multiple-unicast networks, arXiv:2610.09367 (2026). Cited
+from~\cite{oaT}; not accessed.
+
+\end{thebibliography}
+
+\end{document}

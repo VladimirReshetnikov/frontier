@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=19mm]{geometry}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+
+\definecolor{primary}{RGB}{24,68,118}
+\definecolor{accent}{RGB}{176,58,46}
+\definecolor{tint}{RGB}{238,244,250}
+\definecolor{gridfill}{RGB}{244,247,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Exact Enumeration of Topologically Distinct Rectangular Dissections and Resolution of OEIS A049021}
+}
+
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\renewcommand{\arraystretch}{0.95}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Topologically Distinct Rectangular Dissections and OEIS A049021}
+\fancyhead[R]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{tint}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gridfill},
+  frame=single,
+  rulecolor=\color{primary!30},
+  breaklines=true
+}
+
+\title{\vspace{-1.2em}\textbf{\color{primary}Exact Enumeration of Topologically Distinct Rectangular Dissections and Resolution of OEIS A049021}}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact number of topologically (combinatorially) distinct dissections of a rectangle into $n$ axis-aligned rectangles up to the dihedral symmetries $D_4$ of the bounding rectangle, both when four-valent (`$+$') crossings are permitted and when dissections are restricted to be generic (trivalent). By enumerating the oriented 1-skeletons via canonical bottom-right insertion and applying Burnside's lemma over $D_4$, we obtain the exact sequence
+\[
+1,\; 1,\; 2,\; 7,\; 23,\; 116,\; 674,\; 4688,\; 35463,\; 289449 \qquad (1 \le n \le 10)
+\]
+for general dissections (the $D_4$-quotient of \href{https://oeis.org/A181594}{OEIS A181594}), and
+\[
+1,\; 1,\; 2,\; 6,\; 21,\; 98,\; 532,\; 3403,\; 23572,\; 175440 \qquad (1 \le n \le 10)
+\]
+for generic dissections (the $D_4$-quotient of \href{https://oeis.org/A342141}{OEIS A342141}). These results resolve the longstanding discrepancy in \href{https://oeis.org/A049021}{OEIS A049021}, which lists $683$ and $4866$ for $n=7,8$ from Mitchell, Steadman, and Liggett (1976), alongside $685, 5124$ (Combes 1976) and $685, 4899$ (Stesney 2021). We prove by explicit construction that the divergence begins at $n=7$ because integer-array (grating) deduplication distinguishes exactly $11$ pairs of incompressible gratings that are topologically identical ($674 + 11 = 685$), while at $n=8$ grating overcounting is compounded by the non-exhaustiveness of the Mitchell--Steadman--Liggett generator, which misses one of the $4688$ topological classes.
+\end{abstract}
+
+\section{Introduction and the Discrepancy in OEIS A049021}
+
+The enumeration of partitions of a rectangle into $n$ interior-disjoint axis-aligned rectangles—called \emph{rectangular dissections} in architectural morphology and \emph{rectangulations} in enumerative combinatorics—has a fifty-year literature spanning architecture, VLSI floorplanning, and algebraic combinatorics. \href{https://oeis.org/A049021}{OEIS A049021} is titled \emph{``Number of topologically distinct ways to dissect a rectangle into $n$ rectangles''} and lists the eight terms
+\[
+1,\; 1,\; 2,\; 7,\; 23,\; 116,\; 683,\; 4866 \qquad (1 \le n \le 8),
+\]
+taken from the pioneering computer enumeration of Mitchell, Steadman, and Liggett (MSL) \cite{MSL1976}. However, the OEIS entry notes three mutually inconsistent extensions past $n=6$: Combes \cite{Combes1976} reported $a(7)=685$ and $a(8)=5124$; Stesney \cite{Stesney2021} reconstructed MSL's algorithm and obtained $a(7)=685$ and $a(8)=4899$; and Steadman \cite{Steadman1983} (following Gero \cite{Gero1977}) observed that MSL's generating rules are not exhaustive for higher $n$. Meanwhile, Bloch and Krishnamurti \cite{BlochKrishnamurti1978} enumerated a stricter class—standard dissections on rectangular gratings (\href{https://oeis.org/A375131/list}{OEIS A375131} for the trivalent case)—which already diverges at $n=5$.
+
+\takeaway{Main Resolution}{Under the exact topological definition stated in A049021, the counts for $n=7,8,9,10$ are $674$, $4688$, $35463$, and $289449$. Neither $683$ nor $685$ is the true topological count at $n=7$: integer-array representations on incompressible gratings split exactly $11$ topological classes into two distinct grids each.}
+
+In this paper we:
+\begin{enumerate}
+  \item Formulate a purely combinatorial 1-skeleton representation of rectangular dissections and a canonical $O(n)$ graph signature that avoids coordinate-grid artifacts.
+  \item Compute exact oriented and $D_4$-unlabeled counts (with full Burnside fixed-point decompositions) through $n=10$ for both general dissections (allowing four-valent crossings) and generic (trivalent) dissections, verifying oriented counts against \href{https://oeis.org/A181594}{A181594} \cite{ConantMichaels2014} and \href{https://oeis.org/A342141}{A342141} \cite{Reading2012}.
+  \item Reproduce MSL's three-operation integer-array algorithm and exhibit all $11$ pairs of incompressible $n=7$ gratings that collapse to the same topological dissection, completely explaining the $674$ vs.\ $683$/$685$ and $4688$ vs.\ $4866$/$4899$/$5124$ discrepancies.
+\end{enumerate}
+
+\section{Combinatorial Model, Exact Generation, and Symmetry}
+
+\begin{definition}[Combinatorial / Topological Equivalence]
+A \emph{rectangular dissection} of order $n$ is a partition of $[0,W]\times[0,H]$ into $n$ closed axis-aligned rectangles with disjoint interiors. Its \emph{1-skeleton} is the embedded plane graph $G=(V,E)$ whose vertices are all rectangle corners (outer corners of degree $2$, T-junctions of degree $3$, and crossings `$+$' of degree $4$) and whose edges are the elementary horizontal and vertical segments between consecutive vertices, directed East ($\mathrm{E}$), North ($\mathrm{N}$), West ($\mathrm{W}$), and South ($\mathrm{S}$). Two oriented dissections are \emph{topologically (combinatorially) equivalent} if there is a bijection between their vertex sets preserving all four directional adjacencies $(\mathrm{E},\mathrm{N},\mathrm{W},\mathrm{S})$. Two unoriented dissections are equivalent if one can be mapped to the other by an element of the dihedral group $D_4$ acting on the bounding rectangle.
+\end{definition}
+
+Because the 1-skeleton $G$ is connected and every vertex has at most one neighbor in each of the four cardinal directions, a breadth-first traversal starting from the southwest corner $\mathrm{SW}$ and exploring neighbors in the fixed order $(\mathrm{E},\mathrm{N},\mathrm{W},\mathrm{S})$ visits every vertex in a deterministic order. Relabeling vertices by discovery index $0,1,\dots,|V|-1$ yields a unique \emph{canonical BFS signature} $\sigma(G)\in \{-1,0,\dots,|V|-1\}^{4|V|}$ in $O(|V|)=O(n)$ time. Applying the eight permutations of $(\mathrm{E},\mathrm{N},\mathrm{W},\mathrm{S})$ together with their corresponding starting corners in $\{\mathrm{SW},\mathrm{SE},\mathrm{NE},\mathrm{NW}\}$ gives the action of $D_4$ directly on $\sigma(G)$.
+
+\subsection{Exact Recursive Generation via Bottom-Right Insertion}
+
+Consider the unique rectangle $B$ containing the southeast corner $\mathrm{SE}$ of an order-$n$ dissection $D$. Its top-left corner $t$ is either:
+\begin{enumerate}
+  \item a T-junction whose horizontal bar extends West (so $B$'s left edge terminates at $t$),
+  \item a T-junction whose vertical bar extends North (so $B$'s top edge terminates at $t$), or
+  \item a four-valent `$+$' crossing (both horizontal and vertical bars continue past $t$).
+\end{enumerate}
+In Cases~(1) and~(3), sliding $B$'s left edge East to the right boundary deletes $B$ and extends all $k\ge 1$ rectangles touching $B$'s left edge to the right boundary, producing a valid order-$(n-1)$ dissection $D'$. In Case~(2) (and also Case~(3)), sliding $B$'s top edge South to the bottom boundary deletes $B$ symmetrically.
+
+Reversing this deletion yields an exact generator from order $n-1$ to order $n$:
+\begin{itemize}
+  \item \textbf{Right insertion:} Walk North along the right boundary of $D'$ from $\mathrm{SE}$ for $k \ge 1$ edges to reach vertex $u$. If $u=\mathrm{NE}$, append a full-height vertical strip on the right. Otherwise, walk West from $u$ along its horizontal segment, stopping immediately before the first vertex with a South edge. Along every traversed horizontal edge $(w, c)$, we may split $(w,c)$ with a new T-junction $t$ and drop a vertical edge to the bottom boundary (generating a generic child); additionally, when `$+$' crossings are permitted, at any traversed vertex $w$ having a North edge and no South edge, we may attach the new vertical segment directly to $w$, creating a `$+$' crossing.
+  \item \textbf{Bottom insertion:} Conjugate right insertion by the anti-diagonal reflection $\tau$ swapping $\mathrm{E}\leftrightarrow\mathrm{S}$ and $\mathrm{N}\leftrightarrow\mathrm{W}$ (which fixes $\mathrm{SE}$).
+\end{itemize}
+
+For generic (trivalent) dissections, Cases~(1) and~(2) are mutually exclusive, so every oriented generic dissection of order $n$ is generated \emph{bijectively} (zero duplicates). When `$+$' crossings are permitted, Case~(3) can arise from both right and bottom insertion, and deduplicating by $\sigma(G)$ recovers the exact set of oriented dissections of order $n$ (\href{https://oeis.org/A181594}{A181594}).
+
+\subsection{Symmetry Constraints for Generic Dissections}
+
+Applying Burnside's lemma over $D_4 = \{e, r_{90}, r_{180}, r_{270}, f_H, f_V, f_{D_1}, f_{D_2}\}$, the number of $D_4$-orbits is
+\begin{equation}
+a(n) = \frac{1}{8}\Bigl(|\mathrm{Fix}(e)| + 2|\mathrm{Fix}(r_{90})| + |\mathrm{Fix}(r_{180})| + 2|\mathrm{Fix}(f_H)| + 2|\mathrm{Fix}(f_D)|\Bigr),
+\label{eq:burnside}
+\end{equation}
+where we use the conjugacy identities $|\mathrm{Fix}(r_{90})|=|\mathrm{Fix}(r_{270})|$, $|\mathrm{Fix}(f_H)|=|\mathrm{Fix}(f_V)|$, and $|\mathrm{Fix}(f_{D_1})|=|\mathrm{Fix}(f_{D_2})|$. For generic (trivalent) dissections, two symmetry classes are tightly constrained:
+
+\begin{proposition}[Symmetry Obstructions for Generic Dissections]
+\label{prop:generic_sym}
+Let $D$ be a generic (trivalent, no `$+$' crossings) rectangular dissection of order $n \ge 2$.
+\begin{enumerate}
+  \item $D$ cannot be invariant under either diagonal reflection $f_{D_1}$ or $f_{D_2}$; hence $|\mathrm{Fix}_{\mathrm{gen}}(f_D)| = 0$ for all $n \ge 2$.
+  \item If $D$ is invariant under the $90^\circ$ rotation $r_{90}$, then $n \equiv 1 \pmod 4$; hence $|\mathrm{Fix}_{\mathrm{gen}}(r_{90})| = 0$ whenever $n \not\equiv 1 \pmod 4$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Suppose $D$ is fixed by the main diagonal reflection $f_{D_1}$ (swapping $x$ and $y$, fixing $\mathrm{SW}$ and $\mathrm{NE}$). Follow the diagonal ray from $\mathrm{SW}$ to $\mathrm{NE}$. Since $n \ge 2$, the rectangle $R_1$ containing $\mathrm{SW}$ cannot contain $\mathrm{NE}$, so its top-right corner $p$ lies in the interior of the bounding rectangle on the diagonal $x=y$. Because $f_{D_1}$ fixes $R_1$, it fixes $p$, and swaps the horizontal and vertical edges incident to $p$. Since $R_1$ supplies both a West and a South edge at $p$, $p$ must also have either both an East and a North edge (making $p$ a four-valent `$+$' crossing, impossible) or neither (impossible in the interior).
+
+(2) Under $r_{90}$, the center point $O$ of the bounding rectangle is fixed. If $O$ were a vertex of $G$, rotational invariance by $90^\circ$ would force $O$ to have degree $4$ (a `$+$' crossing), contradicting genericity. If $O$ lay in the interior of an edge, $r_{90}$ would map that horizontal/vertical edge to a perpendicular edge through $O$, again forcing a `$+$' crossing. Thus $O$ lies strictly inside a unique $r_{90}$-invariant central rectangle, while the remaining $n-1$ rectangles partition into free $r_{90}$-orbits of size $4$, giving $n \equiv 1 \pmod 4$.
+\end{proof}
+
+\section{Exact Enumeration Results for $n = 1, \dots, 10$}
+
+We implemented the canonical bottom-right insertion generator and Burnside fixed-point counter in C++17 (\texttt{src/rectangulation\_enum.cpp}). On a single CPU core, the complete enumeration through $n=10$ finishes in $4.04\,\mathrm{s}$ for generic dissections and $11.66\,\mathrm{s}$ for general dissections. Tables~\ref{tab:all} and~\ref{tab:generic} present the exact results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact enumeration of topologically distinct rectangular dissections with four-valent `$+$' crossings permitted ($D_4$-quotient of \href{https://oeis.org/A181594}{OEIS A181594}), with Burnside fixed-point counts.}
+\label{tab:all}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & Oriented (\href{https://oeis.org/A181594}{A181594}) & $|\mathrm{Fix}(r_{90})|$ & $|\mathrm{Fix}(r_{180})|$ & $|\mathrm{Fix}(f_H)|$ & $|\mathrm{Fix}(f_D)|$ & \textbf{$D_4$ orbits} \\
+\midrule
+1  & 1         & 1  & 1     & 1     & 1  & \textbf{1} \\
+2  & 2         & 0  & 2     & 2     & 0  & \textbf{1} \\
+3  & 6         & 0  & 2     & 4     & 0  & \textbf{2} \\
+4  & 25        & 1  & 9     & 9     & 1  & \textbf{7} \\
+5  & 128       & 2  & 8     & 22    & 0  & \textbf{23} \\
+6  & 758       & 0  & 50    & 58    & 2  & \textbf{116} \\
+7  & 5,014     & 0  & 50    & 162   & 2  & \textbf{674} \\
+8  & 36,194    & 4  & 346   & 472   & 6  & \textbf{4,688} \\
+9  & 280,433   & 11 & 373   & 1,425 & 13 & \textbf{35,463} \\
+10 & 2,303,918 & 0  & 2,770 & 4,422 & 30 & \textbf{289,449} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact enumeration of generic (trivalent, no `$+$' crossings) topologically distinct rectangular dissections ($D_4$-quotient of \href{https://oeis.org/A342141}{OEIS A342141}). Note $|\mathrm{Fix}(f_D)|=0$ for $n\ge 2$ and $|\mathrm{Fix}(r_{90})|=0$ for $n\not\equiv 1\pmod 4$, confirming Proposition~\ref{prop:generic_sym}.}
+\label{tab:generic}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & Oriented (\href{https://oeis.org/A342141}{A342141}) & $|\mathrm{Fix}(r_{90})|$ & $|\mathrm{Fix}(r_{180})|$ & $|\mathrm{Fix}(f_H)|$ & $|\mathrm{Fix}(f_D)|$ & \textbf{$D_4$ orbits} \\
+\midrule
+1  & 1         & 1  & 1     & 1     & 1 & \textbf{1} \\
+2  & 2         & 0  & 2     & 2     & 0 & \textbf{1} \\
+3  & 6         & 0  & 2     & 4     & 0 & \textbf{2} \\
+4  & 24        & 0  & 8     & 8     & 0 & \textbf{6} \\
+5  & 116       & 2  & 8     & 20    & 0 & \textbf{21} \\
+6  & 642       & 0  & 42    & 50    & 0 & \textbf{98} \\
+7  & 3,938     & 0  & 46    & 136   & 0 & \textbf{532} \\
+8  & 26,194    & 0  & 270   & 380   & 0 & \textbf{3,403} \\
+9  & 186,042   & 10 & 314   & 1,100 & 0 & \textbf{23,572} \\
+10 & 1,395,008 & 0  & 1,980 & 3,266 & 0 & \textbf{175,440} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As an independent cross-check, our oriented counts for $1 \le n \le 10$ match \href{https://oeis.org/A181594}{OEIS A181594} (Conant and Michaels \cite{ConantMichaels2014}) and \href{https://oeis.org/A342141}{OEIS A342141} (Reading \cite{Reading2012}) to the exact integer, every conjugacy pair satisfies $|\mathrm{Fix}(r_{90})|=|\mathrm{Fix}(r_{270})|$, $|\mathrm{Fix}(f_H)|=|\mathrm{Fix}(f_V)|$, and $|\mathrm{Fix}(f_{D_1})|=|\mathrm{Fix}(f_{D_2})|$, and the Burnside numerator is divisible by $8$ at every $n$ (and matches direct $D_4$-canonical hashing for $n \le 9$).
+
+For $n=9$, Equation~\eqref{eq:burnside} gives
+\[
+a(9) = \frac{280{,}433 + 2(11) + 373 + 2(1{,}425) + 2(13)}{8} = \frac{283{,}704}{8} = 35{,}463,
+\]
+and for $n=10$,
+\[
+a(10) = \frac{2{,}303{,}918 + 2(0) + 2{,}770 + 2(4{,}422) + 2(30)}{8} = \frac{2{,}315{,}592}{8} = 289{,}449.
+\]
+
+\section{Anatomy of the Grating-Induced Discrepancy at $n = 7$ and $n = 8$}
+
+Why did Mitchell, Steadman, and Liggett \cite{MSL1976}, Combes \cite{Combes1976}, and Stesney \cite{Stesney2021} all agree with our exact topological counts $1,1,2,7,23,116$ through $n=6$, yet report $683$ or $685$ at $n=7$ and $4866$, $4899$, or $5124$ at $n=8$?
+
+In MSL \cite{MSL1976}, each dissection is stored as a 2D integer array (a \emph{dimensionless representation} on a rectangular grating) in which each rectangle occupies a contiguous sub-array of identical room IDs. Starting from the $1\times 1$ array, MSL generate order-$n$ arrays from order-$(n-1)$ arrays via three operations:
+\begin{enumerate}
+  \item \textbf{Full-strip border addition:} append a new full-length row or column along one of the four outer edges.
+  \item \textbf{Internal grid-line subdivision:} split any rectangle spanning at least two rows or two columns along an existing interior grid line.
+  \item \textbf{Partial border extension:} along any outer edge bordered by $r \ge 2$ rectangles, append a new outer row/column, extend the first $k$ rectangles ($1 \le k \le r-1$) from either end into the new row/column, and fill the remainder with the new rectangle $n$.
+\end{enumerate}
+
+Crucially, MSL deduplicated outputs by comparing the \emph{2D integer arrays} up to $D_4$ symmetry (and discarding compressible grids where a column or row can be deleted without losing a room or altering adjacencies), rather than comparing the underlying 1-skeletons. Table~\ref{tab:comparison} compares all published sequences against our exact topological counts and our reproduction of MSL's algorithm (\texttt{src/msl\_grating\_analysis.py}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of published sequences and exact enumerations for $1 \le n \le 10$.}
+\label{tab:comparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrrr}
+\toprule
+$n$ & Exact topo.\ (\href{https://oeis.org/A181594}{A181594}/$D_4$) & Generic topo.\ (\href{https://oeis.org/A342141}{A342141}/$D_4$) & MSL (\href{https://oeis.org/A049021}{A049021}) & Stesney \cite{Stesney2021} & Combes \cite{Combes1976} & Incomp.\ MSL (ours) & Raw MSL gratings \\
+\midrule
+1  & 1       & 1       & 1     & —     & —     & 1     & 1 \\
+2  & 1       & 1       & 1     & —     & 1     & 1     & 1 \\
+3  & 2       & 2       & 2     & 2     & 2     & 2     & 2 \\
+4  & 7       & 6       & 7     & 7     & 7     & 7     & 7 \\
+5  & 23      & 21      & 23    & 23    & 23    & 23    & 24 \\
+6  & 116     & 98      & 116   & 116   & 116   & 116   & 126 \\
+7  & \textbf{674}     & 532     & 683   & 685   & 685   & 685   & 814 \\
+8  & \textbf{4,688}   & 3,403   & 4,866 & 4,899 & 5,124 & 4,891 & 6,443 \\
+9  & \textbf{35,463}  & 23,572  & —     & —     & —     & —     & — \\
+10 & \textbf{289,449} & 175,440 & —     & —     & —     & —     & — \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Why $685$ Exceeds $674$ by Exactly $11$ at $n = 7$}
+
+For $n \le 6$, every topological dissection has a \emph{unique} incompressible grating up to $D_4$. At $n = 5$, for example, the dissection ``two rectangles over one full-width strip over two rectangles'' admits a compressible $3\times 3$ grating (\texttt{112/333/455}) and a unique incompressible $3\times 2$ grating (\texttt{12/33/45}); rejecting compressible grids restores $24 \to 23$.
+
+At $n = 7$, however, a single topological dissection can admit \emph{two} non-isomorphic incompressible gratings. Figure~\ref{fig:dups} illustrates two of the $11$ such topological classes at $n=7$:
+\begin{itemize}
+  \item \textbf{Pair 2 (same dimensions, $3\times 4$ vs.\ $3\times 4$):} The top row has $2$ rectangles (\texttt{1,2}), the middle row is a full-width strip (\texttt{3}), and the bottom row has $4$ rectangles (\texttt{4,5,6,7}). Because \texttt{3} separates the top and bottom rows, the vertical cut between \texttt{1} and \texttt{2} has no topological incidence with the three cuts below. Yet on a minimal $3\times 4$ grating it must align with either the outer cut (\texttt{1112/3333/4567}) or the center cut (\texttt{1122/3333/4567}), producing two $D_4$-inequivalent incompressible arrays.
+  \item \textbf{Pair 11 (different dimensions, $3\times 4$ vs.\ $3\times 3$):} The dissection ``three rectangles over one full-width strip over three rectangles'' has an aligned $3\times 3$ grating (\texttt{123/425/627}, rotated $90^\circ$) and a partially staggered $3\times 4$ grating (\texttt{1123/4444/5677}) in which no single column can be deleted because rectangles \texttt{2} and \texttt{6} each have width $1$ in distinct interior columns.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/n7_duplicate_pairs.pdf}
+\caption{Two of the $11$ topological classes at $n=7$ that admit two $D_4$-inequivalent incompressible gratings: Pair~2 (left, both $3\times 4$) and Pair~11 (right, $3\times 4$ and $3\times 3$). Red segments indicate a floating cut whose grating alignment does not affect the 1-skeleton.}
+\label{fig:dups}
+\end{figure}
+
+Table~\ref{tab:pairs} lists all $11$ duplicate topological classes at $n=7$ found by \texttt{src/msl\_grating\_analysis.py}. Summing $674$ topological classes plus $11$ extra incompressible gratings yields exactly $685$, matching both Combes \cite{Combes1976} and Stesney \cite{Stesney2021} (MSL's 1976 IBM~370 run missed $2$ of these $685$, yielding $683$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete catalog of all $11$ topological classes at $n=7$ that admit two $D_4$-inequivalent incompressible gratings (accounting for $685 - 674 = 11$). Rows of each integer array are separated by \texttt{/}.}
+\label{tab:pairs}
+\begin{tabular}{rllll}
+\toprule
+\# & Dims & Incompressible Grating A & Incompressible Grating B \\
+\midrule
+1  & $4\times 3$, $4\times 3$ & \texttt{111/234/235/637} & \texttt{111/234/536/537} \\
+2  & $3\times 4$, $3\times 4$ & \texttt{1112/3333/4567}  & \texttt{1122/3333/4567} \\
+3  & $3\times 4$, $4\times 3$ & \texttt{1112/3444/3567}  & \texttt{112/342/546/746} \\
+4  & $3\times 4$, $3\times 4$ & \texttt{1112/3444/5567}  & \texttt{1122/3334/5677} \\
+5  & $4\times 3$, $4\times 3$ & \texttt{112/113/444/567} & \texttt{112/332/444/567} \\
+6  & $4\times 3$, $4\times 3$ & \texttt{112/333/445/675} & \texttt{112/333/455/467} \\
+7  & $4\times 3$, $4\times 3$ & \texttt{112/333/445/677} & \texttt{112/333/455/667} \\
+8  & $4\times 3$, $4\times 3$ & \texttt{112/333/456/457} & \texttt{112/333/456/756} \\
+9  & $4\times 3$, $4\times 3$ & \texttt{112/333/456/477} & \texttt{112/333/456/776} \\
+10 & $4\times 3$, $4\times 3$ & \texttt{112/342/345/647} & \texttt{112/342/546/547} \\
+11 & $3\times 4$, $3\times 3$ & \texttt{1123/4444/5677}  & \texttt{123/425/627} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dual Pathology at $n = 8$}
+
+At $n = 8$, our incompressible-MSL reproduction produces $4{,}891$ incompressible grids, which collapse to only $4{,}687$ distinct topological classes—simultaneously \emph{overcounting} topological equivalence by $204$ duplicate gratings while \emph{missing} $1$ of the $4{,}688$ true topological classes (confirming the non-exhaustiveness noted by Gero \cite{Gero1977} and Steadman \cite{Steadman1983}). Consequently, \href{https://oeis.org/A049021}{OEIS A049021}'s published $n=7,8$ terms ($683, 4866$) do not correspond to a clean combinatorial class; the sequence matching its stated topological definition is $1, 1, 2, 7, 23, 116, 674, 4688, 35463, 289449, \dots$
+
+\section{Software and Reproducibility}
+
+The accompanying archive contains two self-contained programs under \texttt{src/}:
+\begin{itemize}
+  \item \texttt{src/rectangulation\_enum.cpp} (C++17, zero external dependencies): enumerates both generic (\href{https://oeis.org/A342141}{A342141}) and general (\href{https://oeis.org/A181594}{A181594}) oriented rectangular dissections and computes exact $D_4$-orbit counts and Burnside fixed-point tables up to $n=10$. Build and run with:
+\begin{lstlisting}
+g++ -O3 -std=c++17 src/rectangulation_enum.cpp -o rectangulation_enum
+./rectangulation_enum 10
+\end{lstlisting}
+  \item \texttt{src/msl\_grating\_analysis.py} (Python~3, standard library only): reproduces the MSL three-operation integer-array generator (raw and incompressible) for $1 \le n \le 8$, maps each grating to its canonical $D_4$ 1-skeleton, and prints all $11$ duplicate topological classes at $n=7$. Run with:
+\begin{lstlisting}
+python3 src/msl_grating_analysis.py
+\end{lstlisting}
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{BlochKrishnamurti1978}
+C.~J.~Bloch and R.~Krishnamurti,
+\emph{The counting of rectangular dissections},
+Environment and Planning B \textbf{5} (1978), 207--214.
+\url{https://www.andrew.cmu.edu/user/ramesh/pub/distribution/journal/epb050207-counting.pdf}
+
+\bibitem{Combes1976}
+L.~Combes,
+\emph{Packing rectangles into rectangular arrangements},
+Environment and Planning B \textbf{3} (1976), 3--32.
+
+\bibitem{ConantMichaels2014}
+J.~Conant and T.~Michaels,
+\emph{On the number of tilings of a square by rectangles},
+Annals of Combinatorics \textbf{18} (2014), 21--34; arXiv:1204.5734.
+\url{https://arxiv.org/pdf/1204.5734}
+
+\bibitem{Gero1977}
+J.~S.~Gero,
+\emph{Note on ``Synthesis and optimization of small rectangular floor plans'' of Mitchell, Steadman, and Liggett},
+Environment and Planning B \textbf{4} (1977), 81--88.
+
+\bibitem{MSL1976}
+W.~J.~Mitchell, J.~P.~Steadman, and R.~S.~Liggett,
+\emph{Synthesis and optimization of small rectangular floor plans},
+Environment and Planning B \textbf{3} (1976), 37--70.
+\url{https://www.scribd.com/document/561024191/Synthesis-and-optimization-of-small-rectangular-floor-plans}
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences},
+sequences \href{https://oeis.org/A049021}{A049021}, \href{https://oeis.org/A181594}{A181594}, \href{https://oeis.org/A342141}{A342141}, and \href{https://oeis.org/A375131/list}{A375131}.
+
+\bibitem{Reading2012}
+N.~Reading,
+\emph{Generic rectangulations},
+European Journal of Combinatorics \textbf{33} (2012), 610--623.
+
+\bibitem{Steadman1983}
+J.~P.~Steadman,
+\emph{Architectural Morphology},
+Pion Limited, London, 1983.
+
+\bibitem{Stesney2021}
+M.~Stesney,
+\emph{Rematerializing Graphs: Learning Spatial Configuration},
+Master's Thesis, Carnegie Mellon University, 2021.
+
+\end{thebibliography}
+
+\end{document}

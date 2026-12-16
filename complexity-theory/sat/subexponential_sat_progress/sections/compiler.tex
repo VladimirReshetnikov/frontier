@@ -1,0 +1,481 @@
+\section{Preserving the coefficient beyond bounded-width SAT}
+\label{sec:compiler}
+
+The preceding contraction bounds are stated per network wire.  A SAT
+application therefore needs an encoding that controls both its wire count
+and its maximum degree.  The earlier literal-level normalization
+\cite{oldnormalization} splits high-occurrence variable equalities but
+starts from clauses of width at most three.  We extend its accounting to
+the constraint side.  A deterministic state path represents an arbitrarily
+long clause, or a more general streaming constraint, with an asymptotically
+negligible number of additional wires.  This preserves the leading
+coefficient of either contractor established above.
+
+The state-path representation, generating-function weighting, and
+inclusion--exclusion used in this section are familiar constructions.
+Our contribution is their exact, compatible resource accounting for the
+present contractors.  In particular, no unrestricted improvement in the
+variable-based logarithmic order is inferred from these encodings.
+
+\subsection{Constraints specified by deterministic state evolution}
+
+Let an instance have $n$ declared Boolean variables.  Constraint $c$ reads
+an ordered word of occurrences
+\[
+ x_{v_{c,1}},\ldots,x_{v_{c,d_c}}.
+\]
+Repeated variables are allowed.  It has a finite state set $Q_c$ of size
+$q_c$, an initial state $a_c$, position-dependent deterministic transitions
+\[
+ \tau_{c,i}:Q_c\times\{0,1\}\longrightarrow Q_c,
+ \qquad 1\le i\le d_c,
+\]
+and a final weight $w_c:Q_c\to\mathbb Z_{\ge0}$.  Ordinary predicates use
+weights in $\{0,1\}$.  Write $q_c(x)$ for the final state on assignment $x$.
+The desired weighted count is
+\begin{equation}\label{eq:compiler-weighted-count}
+ Z=\sum_{x\in\{0,1\}^n}\prod_c w_c(q_c(x)).
+\end{equation}
+Let $d_v$ be the number of occurrences of variable $v$, and put
+\[
+ L=\sum_c d_c=\sum_v d_v,\qquad
+ b_c=\lceil\log_2q_c\rceil,\qquad b=\max_c b_c.
+\]
+Here $L$ counts occurrences, not the bits of the input description.  We
+denote that description length by $N$ and the number of active variables
+by $n_a\le L$.  Empty-word constraints contribute scalar weights and
+are removed first.  Unused variables contribute $2^{n-n_a}$ and are
+restored at the end.  If $L=0$, these operations solve the instance directly.
+
+Explicit transition tables suffice.  More generally, we require a uniform
+procedure that evaluates a specified transition and final weight in time
+polynomial in $N+L$ and their bit lengths.  The construction stores
+references to these descriptions; it does not expand local tensors into
+truth tables.
+
+\subsection{An exact state-path representation}
+
+For an integer $z$, write $(z)_+=\max\{z,0\}$.
+
+\begin{lemma}[State-path splitting]\label{lem:state-path}
+Consider a constraint with $d\ge1$ occurrences and $b$ state bits.
+For an integer $B\ge3$ with $B>2b$, set
+\[
+ k=\max\left\{1,\left\lceil\frac{d-2b}{B-2b}\right\rceil\right\}.
+\]
+It has an exact representation by $k$ constraint-side tensors of degree
+at most $B$, joined through binary equality tensors on the opposite side.
+Beyond its $d$ occurrence wires, the representation uses exactly
+\begin{equation}\label{eq:state-path-extra}
+ 2b(k-1)
+ =2b\left\lfloor\frac{(d-2b-1)_+}{B-2b}\right\rfloor
+\end{equation}
+wires.  Every external word has a unique consistent internal state path.
+Its contribution is the original final weight.  Consequently it has one
+nonzero extension when that weight is positive, and no nonzero extension
+when the weight is zero.
+\end{lemma}
+
+\begin{proof}
+When $k=1$, the original predicate has $d\le B$ ports and no internal
+state register is needed.  Suppose $k\ge2$.  Partition the occurrence word
+into consecutive blocks, allowing $B-b$ occurrences at either endpoint
+and $B-2b$ in each interior block.  Their total capacity is
+\[
+ 2(B-b)+(k-2)(B-2b)=k(B-2b)+2b\ge d.
+\]
+The chosen $k$ is minimal for this capacity inequality, so the blocks can
+be filled in order without an empty final block.
+
+The first block starts at the prescribed initial state and checks its
+outgoing register after simulating its transitions.  Each interior block
+checks the state reached from its incoming register against its outgoing
+register.  The last block returns the final weight after its simulation.
+An invalid binary encoding of a state is rejected.  Consecutive blocks
+exchange $b$ state bits, and each bit passes through one binary equality
+tensor on the other side of the bipartition.  A register thus adds $2b$
+wires.  The endpoint degrees are at most $(B-b)+b=B$, and interior
+degrees are at most $(B-2b)+2b=B$.
+
+Given the external word, determinism fixes every boundary state.  The
+equality tensors then fix both copies of each state bit.  These are the
+only internal edges, so the consistent extension is unique.  The product
+of the local entries on it is the final weight.  A zero final weight
+makes that term zero; it does not introduce a second path or a multiplicity.
+Conversely, any nonzero term must follow the deterministic run.
+
+Finally,
+\[
+ k-1=\left\lfloor\frac{(d-2b-1)_+}{B-2b}\right\rfloor,
+\]
+which proves the exact wire formula.  The same formula includes $b=0$,
+when there are no state wires.  The capacity calculation also shows that
+$k$ is minimal within this fixed-width state-path representation; it
+does not assert optimality among arbitrary tensor factorizations.
+\end{proof}
+
+\subsection{Simultaneous normalization of variables and constraints}
+
+An equality star with $d_v\ge1$ external ports is replaced by a path of
+\[
+ k_v=\max\left\{1,\left\lceil\frac{d_v-2}{B-2}\right\rceil\right\}
+\]
+equality nodes on the variable side, subdividing each path edge by a
+binary equality on the constraint side.  Its external capacity is
+$k_vB-2(k_v-1)$ and its added wire count is
+$2(k_v-1)=2\lfloor(d_v-3)_+/(B-2)\rfloor$.
+This is the equality normalization of \cite{oldnormalization}.
+Connectivity forces all internal and external equality bits to agree,
+so an agreeing external assignment extends uniquely.
+
+\begin{theorem}[Exact two-sided compiler]\label{thm:two-sided-compiler}
+For $B\ge3$ and $B>2b$, the instance has a bipartite tensor network of
+maximum degree at most $B$ with exactly
+\begin{align}
+ M_B={}&L+
+ 2\sum_v\left\lfloor\frac{(d_v-3)_+}{B-2}\right\rfloor
+ \notag\\[-2pt]
+ &\quad+
+ 2\sum_c b_c\left\lfloor
+      \frac{(d_c-2b_c-1)_+}{B-2b_c}\right\rfloor
+ \label{eq:compiler-wires}
+\end{align}
+wires.  In particular,
+\begin{equation}\label{eq:compiler-wire-bound}
+ M_B\le
+ L\left(1+\frac2{B-2}+\frac{2b}{B-2b}\right).
+\end{equation}
+Its contraction is the weighted count on active variables.  An active
+assignment of positive weight has exactly one nonzero extension; an
+assignment of zero weight has none.  Construction and entry evaluation
+have polynomial cost in the description and the displayed budgets.
+\end{theorem}
+
+\begin{proof}
+Apply the equality construction to every variable and
+Lemma~\ref{lem:state-path} to every nonempty constraint.  The original
+$L$ occurrence edges join the variable-side equality paths to the
+constraint-side block paths.  Internal equality-path subdivisions lie
+on the constraint side, whereas internal state-bit equalities lie on
+the variable side.  Thus every edge crosses the bipartition.  The two
+types of internal edge are disjoint, so their exact counts add to
+\eqref{eq:compiler-wires}.
+
+For the bound, drop the floors and use
+$(d_v-3)_+\le d_v$ and $(d_c-2b_c-1)_+\le d_c$.
+The function $t/(B-2t)$ increases on $0\le t<B/2$, giving
+\[
+ \sum_c\frac{2b_cd_c}{B-2b_c}
+ \le\frac{2bL}{B-2b}.
+\]
+This proves \eqref{eq:compiler-wire-bound}.
+
+Fix an active-variable assignment.  Its occurrence bits uniquely determine
+all variable-path edges.  For each constraint they also determine its
+unique state path.  The product on this extension is precisely the
+assignment's original weight.  If that product is zero, no nonzero
+extension exists, since any nonzero extension would have to use the
+same equality values and deterministic state paths.  Conversely, every
+nonzero network term determines an active-variable assignment by its
+equality paths and is the unique extension of that assignment.  Summing
+terms proves the counting assertion.
+
+The compiler records block intervals, occurrence ports, and references to
+the transition descriptions.  A local entry checks equality or simulates
+the transitions of one block.  It neither enumerates the $2^B$ possible
+port assignments nor stores that truth table.  This gives the stated
+polynomial construction and query bounds.
+\end{proof}
+
+\subsection{Transferring a contraction coefficient}
+
+The following statement separates the encoding argument from the imported
+algebraic contraction machinery \cite{source}.  It applies equally to the
+cached and polynomial-space contractors of this paper.
+
+\begin{theorem}[Preservation of leading coefficients]
+\label{thm:compiler-transfer}
+Suppose an exact contractor permits initial precision and truncation order
+at most $s$, maximum root degree at most $\lceil s^\delta\rceil$, and
+succinctly computable entries, where $\delta>0$ is a fixed rational number.
+Suppose its time is
+\[
+ (s+N)^{O(1)}2^{(C+o(1))s/\sqrt{\log_2s}}.
+\]
+For Boolean constraints with $b=o(L^\delta)$, the compiler gives exact
+counting in time
+\begin{equation}\label{eq:compiler-transfer-time}
+ (n+N+L)^{O(1)}2^{(C+o(1))L/\sqrt{\log_2L}}.
+\end{equation}
+Polynomial working space is preserved if the contractor has it.
+Otherwise, a space coefficient $C_S$ transfers in the same way.
+\end{theorem}
+
+\begin{proof}
+For sufficiently large $L$, choose $B=\lfloor L^\delta\rfloor$.
+The assumption implies $B>2b$ and $b/B\to0$.  Thus
+\eqref{eq:compiler-wire-bound} gives $M_B=(1+o(1))L$.
+Set $s=M_B+1$.  Then $B\le\lceil s^\delta\rceil$.
+
+The active Boolean count is at most $2^{n_a}$, so initial precision
+$P_0=n_a+1\le L+1\le s$ suffices to recover it exactly from its residue
+modulo $2^{P_0}$.  Use truncation order one.  The constructed entry queries
+are polynomial, which is stronger than the entry-cost allowance of the
+contractors used here.  Consequently all of their premises are satisfied.
+Substitution of
+\[
+ \frac{s}{\sqrt{\log_2s}}
+ =(1+o(1))\frac{L}{\sqrt{\log_2L}}
+\]
+proves the time bound and, when applicable, the space bound.  Polynomial
+preprocessing and multiplication by $2^{n-n_a}$ preserve the resource
+type.  Bounded exceptional sizes are solved directly.
+
+The construction is uniform: compute the integer degree cap, use it
+when $B>2b$, and otherwise use a direct fallback.  On every family
+satisfying the hypothesis, the fallback is unnecessary for all
+sufficiently large instances.  No effective estimate for the final
+$o(1)$ term is used to choose an algorithm.
+\end{proof}
+
+For polynomially many states, $b=O(\log L)$.  In that case one may instead
+choose
+\[
+ B=\max\{3,\lceil\log_2(L+2)\rceil^3\}.
+\]
+This is eventually below $L^\delta$ for every fixed $\delta>0$ and still
+gives $M_B=(1+o(1))L$.  In particular, it simultaneously satisfies the
+root-degree premises of both contractors used below.
+
+\begin{corollary}[Arbitrary-width CNF and mixed constraints]
+\label{cor:arbitrary-cnf}
+For a CNF with $L$ normalized literal occurrences, there is no restriction
+on its maximum clause width in the bounds
+\begin{align}
+ T_{{\rm cache}},S_{{\rm cache}}
+ &\le (n+N+L)^{O(1)}
+ 2^{(C_\star+o(1))L/\sqrt{\log_2L}},\label{eq:cnf-cached}\\
+ T_{{\rm poly}}
+ &\le (n+N+L)^{O(1)}
+ 2^{(C_{14}+o(1))L/\sqrt{\log_2L}},\label{eq:cnf-poly}
+\end{align}
+where the second algorithm uses polynomial space and
+\[
+ C_\star=\frac{\pi}{\ln2}\sqrt{\frac{24201}{5000}}<9.972,
+ \qquad C_{14}=16.51985265158404\ldots<16.520.
+\]
+The same conclusions hold for mixtures of Boolean constraints represented
+by polynomial-width deterministic ordered state programs, with $L$
+counting their original occurrences.
+\end{corollary}
+
+\begin{proof}
+An OR clause has two states: no true literal has yet been read, or at least
+one has.  Position-dependent transitions handle either literal sign.
+Thus $b_c=1$, independently of the clause width, and the exact formula is
+\begin{align}
+ M_B={}&L+2\sum_v\left\lfloor\frac{(d_v-3)_+}{B-2}\right\rfloor
+       +2\sum_C\left\lfloor\frac{(|C|-3)_+}{B-2}\right\rfloor
+       \notag\\
+ &\le L\left(1+\frac4{B-2}\right).
+ \label{eq:cnf-two-sided-wires}
+\end{align}
+Apply Theorem~\ref{thm:compiler-transfer} to the cached contractor and
+to the $\delta=1/14$ contractor of Theorem~\ref{thm:streamed64}.
+Polynomial-width state programs have $b=O(\log L)$, so the same choice
+of $B$ handles their mixtures.
+\end{proof}
+
+Examples include parity, threshold and exact-cardinality constraints,
+modular counts with polynomial modulus, arbitrary symmetric predicates,
+and polynomial-width ordered branching programs.  A symmetric predicate
+uses the running Hamming weight as its state.  These examples do not
+require a conversion of every factor to a separate collection of 3-clauses.
+An arbitrary succinct predicate without the stated state representation
+is outside this corollary.
+
+\subsection{Nonnegative weights and output precision}
+
+For the weighted count \eqref{eq:compiler-weighted-count}, define
+\[
+ B_w=\sum_c\left\lceil
+       \log_2\max\{1,\max_{q\in Q_c}w_c(q)\}\right\rceil,
+ \quad P_0=n_a+B_w+1,
+ \quad R=\max\{L,P_0\}.
+\]
+The active weighted sum lies between zero and $2^{n_a+B_w}$, so $P_0$
+bits suffice for exact recovery.  With $b=o(R^\delta)$, choose
+$B=\lfloor R^\delta\rfloor$ and
+\[
+ s=\max\{M_B+1,P_0\}=(1+o(1))R.
+\]
+The proof of Theorem~\ref{thm:compiler-transfer} then gives the same
+leading coefficients on $R/\sqrt{\log_2R}$.  This is a weighted extension
+of the theorem, with the additional precision explicitly charged.  A
+coefficient per $L$ is retained when this maximum is $(1+o(1))L$; it must
+not be asserted when the weight bit load makes $R$ larger.
+
+\subsection{Score polynomials and witness recovery}
+
+Let $a_v\ge0$ be integer scores on active variables and
+$W=\sum_v a_v$.  At exactly one equality node for each variable $v$,
+multiply its equality entry by $V^{a_vx_v}$.  The other equality nodes
+for that variable are unchanged.  There are no new edges.  The termwise
+compiler identity now gives
+\begin{equation}\label{eq:compiler-score-polynomial}
+ G(V)=\sum_x\left(\prod_cw_c(q_c(x))\right)
+             V^{\sum_v a_vx_v},
+\end{equation}
+where the sum is over active assignments.
+
+\begin{proposition}[Complete score distribution]\label{prop:score-polynomial}
+Use initial precision $P_0=n_a+B_w+1$, truncation order $\ell=W+1$, and
+budget
+\[
+ R=\max\{L,P_0,W+1\}.
+\]
+Under the same state-width hypothesis with this budget, every coefficient
+of $G$ is computed exactly with the corresponding leading contraction
+coefficient on $R/\sqrt{\log_2R}$.  For Boolean predicates and Hamming
+scores $a_v=1$, this is the same leading bound as one ordinary count.
+\end{proposition}
+
+\begin{proof}
+Evaluate the network over
+\[
+ (\mathbb Z/2^{P_0}\mathbb Z)[V]/(V^{W+1}).
+\]
+No exponent in \eqref{eq:compiler-score-polynomial} exceeds $W$.
+Every coefficient is nonnegative and at most $2^{n_a+B_w}<2^{P_0}$.
+Thus neither truncation nor modular reduction loses an output coefficient.
+The imported interface permits $P_0,\ell\le s$.  With
+$s=\max\{M_B+1,P_0,W+1\}=(1+o(1))R$, its time and space bounds apply.
+For Boolean Hamming weights, $B_w=0$ and $W=n_a\le L$.
+\end{proof}
+
+Unused variables restore the full Hamming-weight polynomial by multiplication
+by $(1+V)^{n-n_a}$.  This is polynomial work in $n$ and the output size.
+The full distribution therefore gives minimum and maximum satisfying
+Hamming weights and counts within any specified cardinality range with
+the same leading exponential bound.
+
+\begin{proposition}[Witnesses at the same leading cost]
+\label{prop:compiler-witness}
+An ordinary satisfying assignment, a lexicographically first assignment,
+or an assignment achieving a minimum active score can be recovered with
+the same leading time coefficient and the same space type as the
+corresponding count or score-polynomial computation.
+\end{proposition}
+
+\begin{proof}
+After a positive count, process the active variables in order.  Condition
+the next variable to zero and count.  Keep zero if the result is positive;
+otherwise keep one.  A pin is implemented by setting the corresponding
+equality entry to zero on the forbidden bit.  It changes neither the
+network's wires nor its degree.  Use the original network budget and
+precision in all calls.  Nonnegative weights ensure that positivity is
+equivalent to the existence of a positive-weight assignment.  At most
+$n_a+1$ counting calls recover the lexicographically first such assignment;
+unused variables may be set to zero.
+
+For minimum score, first find the least exponent $j$ with nonzero
+coefficient in $G$.  At each pinning step test the coefficient of $V^j$
+in the conditioned polynomial instead of its total count.  The original
+monomial weights remain present, including those of already pinned
+variables, so $j$ continues to mean the total score.  The truncation order
+and precision are unchanged.  The same invariant proves that a branch
+with coefficient zero cannot contain a score-$j$ witness, whereas at
+least one of the two branches retains one.  The polynomial number of
+sequential calls preserves the leading exponent and the space type.
+\end{proof}
+
+\subsection{A clause-tail portfolio}
+
+The occurrence bound can be combined with a separate reduction when a
+small collection of clauses accounts for much of the input.  This reduction
+is inclusion--exclusion, with an exact counting oracle for the remaining
+formula.
+
+\begin{proposition}[Exceptional clauses]\label{prop:clause-tail}
+Let $F=G\wedge\bigwedge_{C\in H}C$, where $|H|=t$, and let $L_G$ be the
+number of occurrences in $G$.  If an exact counter for all restrictions
+of $G$ costs at most $A(L_G)$ times a polynomial in the full input, then
+\[
+ T(F)\le(n+N+L)^{O(1)}2^t A(L_G).
+\]
+Polynomial space is preserved when the core counter uses polynomial space.
+For a cached core counter, the terms are also streamed: its space bound
+is retained up to polynomial overhead, without a factor of \(2^t\).
+In particular either counter of Corollary~\ref{cor:arbitrary-cnf} gives,
+for a chosen $t$ and $L_G\to\infty$,
+\begin{equation}\label{eq:clause-tail-time}
+ T(F)\le(n+N+L)^{O(1)}
+ 2^{\,t+(C+o(1))L_G/\sqrt{\log_2L_G}},
+\end{equation}
+with $C=C_\star$ or $C=C_{14}$ and the corresponding space guarantee.
+Bounded $L_G$ is handled directly.
+\end{proposition}
+
+\begin{proof}
+For $S\subseteq H$, let $\rho_S$ simultaneously falsify every literal in
+every clause of $S$.  A conflicting pinning contributes zero.  Otherwise,
+the pointwise identity
+\[
+ 1_F=1_G\prod_{C\in H}(1-1_{\neg C})
+\]
+gives
+\begin{equation}\label{eq:clause-tail-identity}
+ \#F=\sum_{S\subseteq H}(-1)^{|S|}\#(G\mid\rho_S).
+\end{equation}
+The right-hand counts range over the still-unfixed variables.  In each
+term remove satisfied core clauses and false literals; an empty residual
+clause contributes zero.  Rename the remaining active variables and
+multiply their count by $2^u$, where $u$ is the number of unfixed variables
+absent from the residual.  No restriction increases $L_G$.
+
+For the occurrence-based contractors, one can keep the compiled core
+network and its original $L_G$ budget, adding pins to its equality entries.
+Variables that occurred only in $H$ are accounted for by their pins and
+the power of two just described.  This avoids any need to compare the
+old degree cap with the size of a smaller residual.  There are $2^t$
+terms and only polynomial processing per term.  Stream them into a signed
+accumulator.  Its absolute value is at most $2^{n+t}$, so $n+t+O(1)$ bits
+suffice.  The claimed resource bounds follow.
+\end{proof}
+
+For each fixed $t$, taking the $t$ longest clauses minimizes the remaining
+occurrence count $L_G$.  A uniform portfolio can attain the best running
+time among $t=0,\ldots,m$ up to a polynomial factor: dovetail the finitely
+many exact variants with successively doubled time limits, restarting a
+variant when necessary, and stop when one finishes.  The geometric sum
+is $O(m)$ times the fastest completion time.  This does not require an
+effective estimate of an asymptotic error term, and sequential simulation
+retains polynomial space for the polynomial-space variants.
+
+As one useful regime, an $O(n)$-occurrence core may be supplemented by
+$O(n/\sqrt{\log n})$ clauses of arbitrary width while retaining exact
+counting time $2^{O(n/\sqrt{\log n})}$ times a polynomial.  The full
+occurrence count may then be $\Theta(n^2/\sqrt{\log n})$.  This is a
+structural extension; the density-sensitive variable bounds
+\cite{olddensity} remain independent alternatives for formulas without
+such a small exceptional set.
+
+\subsection{Executable scope and finite verification}
+
+The accompanying \texttt{code/cnf\_compiler.py} implements the exact
+state-path and equality-path compiler, nonnegative final-state weights,
+small-instance tensor evaluation, score-polynomial semantics, and the
+exceptional-clause wrapper with an injectable core oracle.  Its default
+core oracle is exhaustive enumeration.  The asymptotic contraction
+backend is an imported theorem and is not implemented by this component.
+
+The reproducible run records 43 fixtures, 19\,600 exact path-size checks,
+306\,120 exhaustively examined edge assignments, and 602 checks of
+canonical variable-assignment lifts.  It also compares three complete
+score polynomials and 84 clause-tail computations with direct assignment
+counts.  Every fixture checks wire counts, degrees, both incidences of
+every edge, and bipartiteness.  The exhaustive small fixtures rule out
+every noncanonical nonzero extension.  Larger structural fixtures check
+all variable lifts but explicitly do not claim full edge enumeration.
+The JSON record distinguishes these cases.  These finite checks support
+the implementation; the all-size guarantees follow from the proofs above.

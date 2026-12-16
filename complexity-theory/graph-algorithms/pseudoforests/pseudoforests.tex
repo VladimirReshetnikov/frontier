@@ -1,0 +1,1044 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputhyp}[theorem]{Input}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\tc}{\tau}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\loc}{\operatorname{loc}}
+\newcommand{\lgg}{\log}
+\newcommand{\PhiG}{\Phi_G}
+\newcommand{\PsiG}{\Psi_G}
+\newcommand{\cE}{\mathfrak{E}}
+\newcommand{\cV}{\mathfrak{V}}
+\newcommand{\st}[1]{\mathsf{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{\textbf{Pseudoforests with multiplicity one}\\[4pt]
+\large Root systems, the Tutte polynomial of bicircular matroids,\\
+and subexponential exact counting}
+\author{Claude (Anthropic)}
+\date{Research manuscript, 13 December 2026}
+
+\hypersetup{pdftitle={Pseudoforests with multiplicity one},pdfauthor={Claude (Anthropic)}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A determinant certifies that a graph is acyclic or connected only with a multiplicity: the
+matrix-tree theorem counts every tree once for each root, and every unicyclic graph once for each
+direction of its cycle.  We give an elementary signed expansion in which every pseudoforest (a
+graph whose components have at most one cycle each) is counted exactly once.  The expansion sums
+over \emph{root systems}: a tree is rooted at a vertex with weight $+1$ or at an edge with weight
+$-1$, so that its total weight is its Euler characteristic, and a unicyclic component is rooted at
+its cycle, without orientation.  The only non-local condition, acyclicity of a pointer structure, is
+removed by a single permutation sign.
+
+Two consequences are identities with a constant number of states per edge.  One expresses the
+polynomial $\sum_{A\subseteq E}v^{|A|}x^{\tc(A)}$, where $\tc(A)$ is the number of acyclic
+components of $(V,A)$; this polynomial is the Tutte polynomial of the bicircular matroid of the
+graph, up to a change of variables.  The other expresses the generating function of the vertex
+sets that induce a pseudoforest.  Both identities are unconditional and are checked exhaustively
+on small graphs.
+
+Conditionally on the clique-evaluation theorem from the recent work on the Exponential Time
+Hypothesis, stated here as Input~\ref{in:CE}, we derive deterministic algorithms that compute the
+Tutte polynomial of the bicircular matroid of every graph with $m$ edges, and the number of
+pseudoforest deletion sets of every size, in time $2^{O(m/\sqrt{\log m})}n^{O(1)}$.  The second
+result removes the multiplicity obstacle that a manuscript on counting feedback vertex sets raised
+for pseudoforests; the bound is in the size of the graph, and the parameterized form of that
+question stays open.  We also explain why the method stops at one cycle per component and does not
+reach the Tutte polynomial of the graph itself.
+\end{abstract}
+
+\noindent\fbox{\parbox{0.97\textwidth}{\small\textbf{Status.}
+This is an AI-generated research manuscript.  It has not been refereed and its new arguments have
+not been formally verified.  Sections~\ref{sec:roots}--\ref{sec:sign} are self-contained
+mathematics with complete proofs and exhaustive finite checks.  The running times of
+Section~\ref{sec:alg} depend on Input~\ref{in:CE}, an external theorem that this manuscript uses
+but does not re-prove or re-check; Appendix~\ref{app:input} records its source and formal status.
+A literature search was made, but it cannot establish priority.}}
+
+\section{Introduction}
+
+\subsection{The multiplicity problem}
+
+By the theorems announced with the refutation of the Exponential Time Hypothesis
+\cite{ClaudeETH,OpenAIETH}, a sum over $2^{s}$ assignments of bits to the edges of a sparse
+network can be evaluated in time $2^{O(s/\sqrt{\log s})}$, provided the summand is a product of
+integer-valued local factors.
+Negative factors are allowed.  This turns a question of algebraic combinatorics into a question
+about algorithms: \emph{which global properties of a graph are signed sums of local
+configurations with a bounded number of states per edge?}
+
+A property that needs a positive certificate with $\Theta(\log n)$ bits per vertex, such as
+acyclicity, can still have a signed certificate with $O(1)$ bits.  The classical example is the
+matrix-tree theorem.  A principal minor of the Laplacian is a signed sum over local choices, and
+its cancellations leave the spanning forests rooted at a prescribed set.  The price is a
+multiplicity.  A tree with $k$ vertices is found $k$ times, once for each root.  A unicyclic graph
+is found twice by the analogous count of orientations with out-degree one.  A connected graph is
+found once for each spanning tree.  Exact counting needs multiplicity one.
+
+For forests the multiplicity was removed by the fermionic identity of Caracciolo, Jacobsen,
+Saleur, Sokal and Sportiello \cite{CJSSS}, which is the basis of the count of feedback vertex sets
+by Wu and Wang \cite{WuWang}.  For connected vertex sets the multiplicity is the number of
+spanning trees, and exact counting in subexponential time is open \cite{WuWang,Projection}.
+Between the two lie the pseudoforests.  A manuscript on feedback vertex sets supplied with this
+project asks whether deletion sets to a pseudoforest can be counted, and isolates the obstacle:
+a unicyclic component is counted twice if its cycle is left unmarked, and not at all if the
+determinant is allowed to cancel it \cite[Section~11.4]{FVSparam}.
+
+\subsection{Results}
+
+Throughout, graphs are finite multigraphs without loops; parallel edges are allowed and form
+cycles of length two.  A component is a \emph{tree} if it has no cycle and \emph{unicyclic} if it
+has exactly one.  A \emph{pseudoforest} is a graph whose components are trees or unicyclic.  We
+write $\tc(H)$ for the number of tree components of $H$, isolated vertices included.
+
+\paragraph{Multiplicity one.}
+A \emph{root system} of $H$ selects a set $C$ of vertex-disjoint cycles, a set $U$ of root
+vertices and a set $D$ of root edges, all pairwise vertex-disjoint.  Every other vertex must
+choose one incident edge as its \emph{pointer}, so that every edge outside $C\cup D$ is chosen by
+exactly one of its ends and no vertex returns to itself by following pointers
+(Definition~\ref{def:root}).
+
+\begin{theorem}[Root systems]\label{thm:main-identity}
+For every graph $H$, in $\Z[t]$,
+\[
+  \sum_{(C,U,D)}\; t^{|U|}\,(-t)^{|D|}\;\#\{\text{acyclic pointer structures for }(C,U,D)\}
+  \;=\;
+  \begin{cases} t^{\tc(H)} & \text{if $H$ is a pseudoforest,}\\ 0 & \text{otherwise.}\end{cases}
+\]
+If only root systems with $C=\emptyset$ are admitted, the sum is $t^{\tc(H)}$ if $H$ is a forest
+and $0$ otherwise.
+\end{theorem}
+
+The proof is a count of edges.  In a tree with $k$ vertices the $k$ root vertices and the $k-1$
+root edges contribute $t\,(k-(k-1))=t$.  A unicyclic component admits neither kind of root and
+exactly one cycle.  A component with two independent cycles admits nothing.  The condition that
+pointers are acyclic is not local, but it is the condition that a determinant enforces: summing
+over the ways to declare some pointer cycles to be cycles of a permutation, with the sign of the
+permutation, kills every configuration that has a pointer cycle (Lemma~\ref{lem:marks}).
+
+\paragraph{The bicircular matroid.}
+The bicircular matroid $B(G)$ of a graph $G=(V,E)$ has ground set $E$; a set of edges is
+independent when it forms a pseudoforest \cite{SimoesPereira,Matthews}.  Counting its bases is
+$\#\mathsf P$-complete, by the work of Gim\'enez and Noy on the complexity of its Tutte polynomial
+\cite{GimenezNoy}, and the number of bases has a fully polynomial randomized approximation scheme
+\cite{GuoJerrum}.
+The rank of $A\subseteq E$ is $|V|-\tc(V,A)$, so the Tutte polynomial is a generating function
+for acyclic components.  Put
+\[
+  \PhiG(v,x)=\sum_{A\subseteq E}v^{|A|}\,x^{\tc(V,A)} .
+\]
+
+\begin{theorem}[Acyclic components]\label{thm:main-phi}
+For a graph $G$ with $n$ vertices,
+\[
+  T_{B(G)}(x,y)\;=\;(x-1)^{-\tc(G)}\,(y-1)^{-n}\;\PhiG\bigl(y-1,\,(x-1)(y-1)\bigr),
+\]
+and $\PhiG(v,x)$ is the value of an explicit signed local sum with seven states per edge, one
+permutation sign and weights in $\{1,-1,v,x-1,-(x-1)\}$ \textup{(Proposition~\ref{prop:edge})}.
+Likewise
+\[
+  \PsiG(z,t)=\sum_{\substack{S\subseteq V\\ G[S]\text{ pseudoforest}}} z^{|S|}\,t^{\tc(G[S])}
+\]
+is the value of an explicit signed local sum with nine states per edge
+\textup{(Proposition~\ref{prop:vertex})}.
+\end{theorem}
+
+The number of components of $(V,A)$ is not accessible in this way, and with it the Tutte
+polynomial of the graphic matroid; the number of \emph{acyclic} components is.
+Section~\ref{sec:limits} discusses this asymmetry.
+
+\paragraph{Algorithms.}
+The third result is conditional.  Input~\ref{in:CE} is the clique-evaluation theorem of
+\cite{ClaudeETH}: a sum of products on the complete graph $K_K$ with $\lambda$ bits per edge and
+arbitrary integer tables at the nodes can be evaluated with
+$2^{O(K^2\lambda/\sqrt{\log K})}$ operations, for a sparse sequence of orders $K$.
+
+\begin{theorem}[Subexponential exact counting]\label{thm:main-alg}
+Assume Input~\ref{in:CE}.  There is a deterministic algorithm that, for every graph $G$ with $n$
+vertices and $m\ge2$ edges, computes
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item all coefficients of $\PhiG(v,x)$, hence the Tutte polynomial of the bicircular matroid
+$B(G)$, the number of its bases, of its independent sets and of its spanning sets, and
+\item all coefficients of $\PsiG(z,t)$, hence, for every $k$, the number of sets of $k$ vertices
+whose deletion leaves a pseudoforest, and the least such $k$,
+\end{enumerate}
+with at most $2^{c\,m/\sqrt{\log m}}\,n^{c}$ operations, where the constant $c$ depends only on
+the constants of Input~\ref{in:CE}.
+\end{theorem}
+
+For graphs with $m=O(n)$ the bound is $2^{O(n/\sqrt{\log n})}$.  The trivial bounds are $2^{m}$
+for (a) and $2^{n}$ for (b), up to polynomial factors, and for (a) a bound $2^{n}n^{O(1)}$ follows
+from subset convolution (Remark~\ref{rem:baseline}).  We are not aware of an earlier exact
+algorithm for either problem that is subexponential in $n$ on sparse graphs.  For the decision
+version of (b) parameterized by the size $k$ of the deletion set, algorithms with running time
+$c^{k}n^{O(1)}$ are known \cite{PhilipRaiSaurabh,BodlaenderOnoOtachi,GowdaEtAl}; our bound is in
+terms of the size of the graph and is not comparable.
+
+\subsection{What is new, and what is not}
+
+The fermionic forest identity \cite{CJSSS}, the all-minors matrix-tree theorem \cite{Chaiken},
+the evaluation of signed sparse sums through the clique theorem
+\cite{ClaudeETH,WuWang,FVSparam,TourSpectra}, and the splitting of a permutation sign into block
+terms \cite{WuWang} are known.  The contributions proposed here are the following.
+\begin{itemize}
+\item The root-system expansion of Theorem~\ref{thm:main-identity}, in particular the unoriented
+cycle as a root, which gives unicyclic components multiplicity one.  Restricted to $C=\emptyset$
+the expansion is a combinatorial form of the forest identity, with a short proof.
+\item The observation that the Tutte polynomial of a bicircular matroid needs only acyclic
+components, and the resulting local sum (Theorem~\ref{thm:main-phi}).
+\item A self-contained evaluation theorem for signed local sums (Theorem~\ref{thm:signed}) with a
+deterministic balanced grouping by conditional expectations and a broadcast parity register for
+the non-local part of the sign.
+\item Theorem~\ref{thm:main-alg}, and an explanation, in the language of Frobenius algebras, of
+why one cycle per component is the limit of the method (Appendix~\ref{app:frobenius}).
+\end{itemize}
+The significance of Theorem~\ref{thm:main-alg} is bounded by its hypothesis: it is a reduction to
+Input~\ref{in:CE}, and the bound, like every bound of this family, is asymptotic and of no
+practical use.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation and states Input~\ref{in:CE}.
+Section~\ref{sec:roots} proves Theorem~\ref{thm:main-identity}.
+Section~\ref{sec:phi} treats the bicircular matroid.
+Section~\ref{sec:sign} replaces acyclicity by a sign and defines the two local sums.
+Section~\ref{sec:clique} evaluates signed local sums as clique values.
+Section~\ref{sec:alg} proves Theorem~\ref{thm:main-alg}.
+Section~\ref{sec:limits} lists the finite checks, the limits of the method and open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Graphs}
+
+A graph $H=(V,E)$ is a finite multigraph without loops.  Each edge has two distinct ends; several
+edges may have the same ends.  For a component $K$ of $H$ we write $v(K)$ and $e(K)$ for its
+numbers of vertices and edges.  A connected graph satisfies $e(K)\ge v(K)-1$, with equality
+exactly for trees, and it is unicyclic exactly when $e(K)=v(K)$.  A \emph{cycle} is a connected
+subgraph in which every vertex has degree two; two parallel edges form a cycle of length two.  For
+$S\subseteq V$, $G[S]$ is the induced subgraph, and for $A\subseteq E$ we write $\tc(A)$ for
+$\tc(V,A)$.  The symbol $[\,\cdot\,]$ around a statement is $1$ if the statement holds and $0$
+otherwise.  Logarithms are to base two.
+
+\subsection{The bicircular matroid}
+
+\begin{lemma}\label{lem:rank}
+In the bicircular matroid $B(G)$ of $G=(V,E)$ the rank of $A\subseteq E$ is $|V|-\tc(A)$.
+\end{lemma}
+
+\begin{proof}
+A pseudoforest inside $A$ has at most $v(K)$ edges in a component $K$ of $(V,A)$, and at most
+$v(K)-1=e(K)$ if $K$ is a tree.  Both bounds are attained: in a component with a cycle take a
+spanning tree and one further edge.  Summing over the components gives $|V|-\tc(A)$.
+\end{proof}
+
+The Tutte polynomial of a matroid $M$ with ground set $E$ and rank function $r$ is
+$T_M(x,y)=\sum_{A\subseteq E}(x-1)^{r(E)-r(A)}(y-1)^{|A|-r(A)}$.
+
+\subsection{Cliques and the external input}
+
+We recall the object of \cite[Definition~3]{ClaudeETH}.  Let $K\ge2$ and $\lambda,B\ge1$ be
+integers.  A \emph{$(K,\lambda)$-clique} consists of tables $W_1,\dots,W_K$, where $W_\gamma$
+assigns an integer of absolute value less than $2^{B}$ to every tuple
+$(z(\gamma'))_{\gamma'\ne\gamma}$ of $K-1$ strings in $\{0,1\}^{\lambda}$.  Its \emph{value} is
+\[
+  \sum_{(y_{\gamma\gamma'})}\;\prod_{\gamma=1}^{K}W_\gamma\bigl((y_{\gamma\gamma'})_{\gamma'\ne\gamma}\bigr),
+\]
+where the sum is over all choices of one string $y_{\gamma\gamma'}=y_{\gamma'\gamma}\in\{0,1\}^{\lambda}$
+for each unordered pair of nodes.  The tables are given by query access.  An \emph{operation} is
+an operation on words long enough to hold an address, or one table query.
+
+\begin{inputhyp}[Clique evaluation]\label{in:CE}
+There are constants $a,C_0\ge1$, integers $2\le K_0<K_1<\cdots$ with $K_{\ell+1}\le K_\ell^{10}$,
+where $K_\ell$ is computable from $\ell$ in time polynomial in $K_\ell$, and a deterministic
+algorithm that, given $\ell\ge0$, $\lambda,B\ge1$ and query access to the tables of a
+$(K_\ell,\lambda)$-clique with entries below $2^{B}$ in absolute value, outputs its value after at
+most
+\[
+  2^{\,a K_\ell^{2}\lambda/\sqrt{\log K_\ell}}\;\bigl(K_\ell(\lambda+B)\bigr)^{C_0K_\ell^{2}}
+\]
+operations.
+\end{inputhyp}
+
+This is Theorem~A(b) of \cite{ClaudeETH} for the pieces of its Theorem~B, with
+$a=0.85\sqrt{3x_0+6}$ in the notation of that paper.  The trivial algorithm needs
+$2^{\lambda K(K-1)/2}$ operations, so the saving in the exponent is a factor of order
+$\sqrt{\log K}$.  Appendix~\ref{app:input} comments on the formal status of the statement.  When a
+query is answered by a procedure that takes $q$ operations, the total is at most the displayed
+bound times $q+1$.
+
+\section{Root systems}\label{sec:roots}
+
+\begin{definition}\label{def:root}
+Let $H=(V,E)$ be a graph.  A \emph{root system} of $H$ is a triple $\rho=(C,U,D)$ in which
+$C\subseteq E$ is the edge set of a family of pairwise vertex-disjoint cycles of $H$,
+$U\subseteq V$, and $D\subseteq E$ is a matching, such that the vertex sets $V(C)$, $U$ and $V(D)$
+are pairwise disjoint.  The vertices of $R(\rho)=V(C)\cup U\cup V(D)$ are \emph{rooted}; let
+$W(\rho)=V\setminus R(\rho)$.
+
+A \emph{pointer structure} for $\rho$ is a bijection $\psi\colon W(\rho)\to E\setminus(C\cup D)$
+such that $w$ is an end of $\psi(w)$ for every $w$.  We write $\vec\psi(w)$ for the other end of
+$\psi(w)$.  A \emph{pointer cycle} is a sequence $w_1,\dots,w_k$ of distinct vertices of
+$W(\rho)$ with $\vec\psi(w_i)=w_{i+1}$ for $i<k$ and $\vec\psi(w_k)=w_1$.  The structure is
+\emph{acyclic} if it has no pointer cycle.
+\end{definition}
+
+Thus every edge that is not a root edge and not on a root cycle is the pointer of exactly one of
+its ends, and rooted vertices have no pointer.  Because $\psi$ is injective, a pointer cycle has
+length at least two, and length two only along two parallel edges.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92,every node/.style={circle,draw,inner sep=1.6pt},
+  ptr/.style={-{stealth},thick},root/.style={fill=black},rt/.style={very thick,red!70!black}]
+% tree, root vertex
+\begin{scope}
+\node[root] (a) at (0,0) {}; \node (b) at (-0.8,-0.9) {}; \node (c) at (0.8,-0.9) {};
+\node (d) at (-1.3,-1.9) {}; \node (e) at (-0.3,-1.9) {};
+\draw[ptr] (b)--(a); \draw[ptr] (c)--(a); \draw[ptr] (d)--(b); \draw[ptr] (e)--(b);
+\node[draw=none,rectangle] at (0,-2.7) {root vertex, weight $t$};
+\end{scope}
+% tree, root edge
+\begin{scope}[xshift=4.6cm]
+\node (a) at (0,0) {}; \node (b) at (-0.8,-0.9) {}; \node (c) at (0.8,-0.9) {};
+\node (d) at (-1.3,-1.9) {}; \node (e) at (-0.3,-1.9) {};
+\draw[rt] (a)--(b); \draw[ptr] (c)--(a); \draw[ptr] (d)--(b); \draw[ptr] (e)--(b);
+\node[draw=none,rectangle] at (0,-2.7) {root edge, weight $-t$};
+\end{scope}
+% unicyclic, root cycle
+\begin{scope}[xshift=9.4cm]
+\node (a) at (0,0) {}; \node (b) at (-0.8,-0.9) {}; \node (c) at (0.8,-0.9) {};
+\node (d) at (-1.3,-1.9) {}; \node (e) at (1.3,-1.9) {};
+\draw[rt] (a)--(b)--(c)--(a); \draw[ptr] (d)--(b); \draw[ptr] (e)--(c);
+\node[draw=none,rectangle] at (0,-2.7) {root cycle, weight $1$};
+\end{scope}
+\end{tikzpicture}
+\caption{The three root structures.  Arrows are pointers.  A tree with $k$ vertices has $k$ root
+vertices and $k-1$ root edges, of total weight $t$.  A unicyclic component has one root cycle and
+no other root structure.}\label{fig:roots}
+\end{figure}
+
+\begin{lemma}\label{lem:unique}
+Let $K$ be a connected graph, $R\subseteq V(K)$ and $F\subseteq E(K)$, such that the graph $K-F$
+obtained by deleting the edges of $F$ is a forest, each of whose components contains exactly one
+vertex of $R$.  Then there is exactly one bijection
+$\psi\colon V(K)\setminus R\to E(K)\setminus F$ with $w\in\psi(w)$ for all $w$, and it has no
+pointer cycle.
+\end{lemma}
+
+\begin{proof}
+Let $\psi(w)$ be the first edge of the path in $K-F$ from $w$ to the vertex of $R$ in its
+component.  Deleting an edge $f$ of the forest splits its component into two parts, one of which
+contains the vertex of $R$; then $f=\psi(w)$ for the end $w$ of $f$ in the other part and for no
+other vertex.  So $\psi$ is a bijection.  The distance to $R$ in $K-F$ decreases along pointers,
+so there is no pointer cycle.
+
+For uniqueness let $\psi'$ be any such bijection and use induction on $|V(K)\setminus R|$.  If
+this set is not empty, some component of $K-F$ has more than one vertex and therefore a leaf
+$w\notin R$.  The only edge of $E(K)\setminus F$ at $w$ is its edge $f$ in the forest, so
+$\psi'(w)=f=\psi(w)$.  Delete $w$ and $f$ and apply the induction hypothesis.
+\end{proof}
+
+\begin{theorem}\label{thm:roots}
+Let $H$ be a graph.  The sum of $t^{|U|}(-t)^{|D|}$ over all pairs $(\rho,\psi)$ of a root system
+$\rho=(C,U,D)$ of $H$ and an acyclic pointer structure $\psi$ for $\rho$ equals $t^{\tc(H)}$ if
+$H$ is a pseudoforest and $0$ otherwise.  The same sum over the pairs with $C=\emptyset$ equals
+$t^{\tc(H)}$ if $H$ is a forest and $0$ otherwise.
+\end{theorem}
+
+\begin{proof}
+Let $(\rho,\psi)$ be such a pair and let $K$ be a component of $H$.  Every edge of $K$ lies in
+$C$, lies in $D$, or is the pointer of exactly one vertex, which belongs to $K$.  Hence
+$e(K)=|W(\rho)\cap V(K)|+|C\cap E(K)|+|D\cap E(K)|$.  Cycles have as many edges as vertices, so
+$|C\cap E(K)|=|V(C)\cap V(K)|$, and
+$|W(\rho)\cap V(K)|=v(K)-|V(C)\cap V(K)|-|U\cap V(K)|-2|D\cap E(K)|$.  Therefore
+\begin{equation}\label{eq:count}
+  e(K)\;=\;v(K)-|U\cap V(K)|-|D\cap E(K)|.
+\end{equation}
+The component $K$ contains a rooted vertex: either all of its vertices are rooted, or we follow
+pointers from an unrooted vertex, which leads to a rooted vertex because $\psi$ is acyclic.
+
+If $|U\cap V(K)|+|D\cap E(K)|\ge1$, then \eqref{eq:count} and $e(K)\ge v(K)-1$ show that $K$ is a
+tree and that it contains exactly one root vertex or exactly one root edge, and not both.  A tree
+contains no cycle, so $C\cap E(K)=\emptyset$.  If $|U\cap V(K)|+|D\cap E(K)|=0$, then
+$e(K)=v(K)$, so $K$ is unicyclic; its rooted vertices lie on cycles of $C$, so $C\cap E(K)$ is not
+empty and is therefore the unique cycle of $K$.  In particular $H$ is a pseudoforest, which
+proves the claim when it is not.
+
+Now let $H$ be a pseudoforest.  By the above, the root systems that admit an acyclic pointer
+structure are obtained by choosing, independently in each component $K$, either one root vertex
+or one root edge if $K$ is a tree, and the cycle of $K$ if $K$ is unicyclic.  For each such choice
+Lemma~\ref{lem:unique} applies in every component, with $R$ the rooted vertices and
+$F=(C\cup D)\cap E(K)$: deleting a root edge from a tree leaves two trees, each with one of its
+ends, and deleting the cycle from a unicyclic graph leaves a forest in which every component
+meets the cycle once.  Hence there is exactly one pointer structure, and it is acyclic.  The sum
+is therefore
+\[
+  \prod_{K\text{ tree}}\bigl(t\,v(K)-t\,e(K)\bigr)\cdot\prod_{K\text{ unicyclic}}1\;=\;t^{\tc(H)} .
+\]
+If only $C=\emptyset$ is admitted, the same argument shows that every component is a tree, and
+the sum is $t^{\tc(H)}$ for a forest and $0$ otherwise.
+\end{proof}
+
+This proves Theorem~\ref{thm:main-identity}.
+
+\begin{remark}[Euler characteristic]
+The weight of a tree is $t\,(v-e)$, its Euler characteristic.  If root cycles are also given the
+weight $t$, a unicyclic component has total weight $t\,(v-e+1)=t$, the Euler characteristic of
+the component with its cycle filled by a disc.  The expansion can be read as a sum over the cells
+of a contractible complex attached to each component, in which a determinant certifies that the
+component retracts onto the chosen cell.  For a component with two independent cycles there is no
+canonical family of local cells, and the method stops; see Appendix~\ref{app:frobenius}.
+\end{remark}
+
+\section{The acyclic-component polynomial}\label{sec:phi}
+
+\begin{corollary}\label{cor:tutte}
+For a graph $G=(V,E)$ with $n$ vertices let $N(j,k)$ be the number of sets $A\subseteq E$ with
+$|A|=j$ and $\tc(A)=k$, so that $\PhiG(v,x)=\sum_{j,k}N(j,k)v^{j}x^{k}$.  Then
+\[
+  T_{B(G)}(x,y)=\sum_{j,k}N(j,k)\,(x-1)^{k-\tc(G)}\,(y-1)^{j-n+k}.
+\]
+The number of bases of $B(G)$ is $N(n-\tc(G),\tc(G))$, the number of independent sets is
+$\sum_{k}N(n-k,k)$, and the number of spanning sets is $\sum_{j}N(j,\tc(G))$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:rank}, $r(E)-r(A)=\tc(A)-\tc(G)$ and $|A|-r(A)=|A|-n+\tc(A)$.  A set $A$ is
+independent when $|A|=r(A)$, spanning when $r(A)=r(E)$, and a basis when both hold.
+\end{proof}
+
+\begin{proposition}\label{prop:phi-roots}
+For a graph $G=(V,E)$,
+\[
+  \PhiG(v,x)=\sum_{A\subseteq E}v^{|A|}\sum_{Y}\;\sum_{(U,D,\psi)}(x-1)^{|U|}\bigl(-(x-1)\bigr)^{|D|},
+\]
+where $Y$ ranges over the sets of vertices such that no edge of $A$ has exactly one end in $Y$,
+and $(U,D,\psi)$ over the root systems $(\emptyset,U,D)$ of the graph $(Y,A[Y])$ together with an
+acyclic pointer structure; here $A[Y]$ is the set of edges of $A$ with both ends in $Y$.
+\end{proposition}
+
+\begin{proof}
+A set $Y$ as described is a union of components of $(V,A)$.  By the second part of
+Theorem~\ref{thm:roots} with $t=x-1$, the inner sum is $(x-1)^{j}$ if $Y$ is a union of $j$ tree
+components, and $0$ if $Y$ contains a component with a cycle.  Summing over $Y$ gives
+$\sum_{j}\binom{\tc(A)}{j}(x-1)^{j}=x^{\tc(A)}$.
+\end{proof}
+
+\begin{remark}[A baseline]\label{rem:baseline}
+For comparison, $\PhiG$ can be computed with $2^{n}n^{O(1)}$ arithmetic operations.  For
+$S\subseteq V$ let $c_S(v)$ be the generating function of the connected spanning edge sets of
+$G[S]$.  Since $(1+v)^{e(G[S])}$ is the sum, over the partitions of $S$, of the products of the
+$c$ over the blocks, the $c_S$ are obtained from the numbers $e(G[S])$ by a logarithm in the
+subset-convolution algebra \cite{BHKK}.  The number of spanning trees of $G[S]$ is a determinant.
+The weight of a block $S$ in $\PhiG$ is $c_S(v)+(x-1)\,\mathrm{trees}(G[S])\,v^{|S|-1}$, and
+$\PhiG$ is the exponential.  We include this sketch only to place Theorem~\ref{thm:main-alg}; on
+dense graphs it gives the better bound.
+\end{remark}
+
+\section{From acyclicity to one sign}\label{sec:sign}
+
+\subsection{Marked cycles}
+
+\begin{lemma}\label{lem:marks}
+Let $\psi$ be a pointer structure, not necessarily acyclic.  The sum of $(-1)^{|\mathcal Z|}$ over
+all sets $\mathcal Z$ of pointer cycles of $\psi$ is $1$ if $\psi$ is acyclic and $0$ otherwise.
+If $\pi_{\mathcal Z}$ is the permutation of the vertices whose cycles are the members of
+$\mathcal Z$ and $M$ is the set of vertices that it moves, then
+$(-1)^{|\mathcal Z|}=\sgn(\pi_{\mathcal Z})\,(-1)^{|M|}$.
+\end{lemma}
+
+\begin{proof}
+Distinct pointer cycles are disjoint, because every vertex has at most one pointer, so every set
+of them defines a permutation, and the sum is $(1-1)^{j}$ if $\psi$ has $j$ pointer cycles.  A
+cycle of length $k$ has sign $(-1)^{k-1}$.
+\end{proof}
+
+So a sum over acyclic pointer structures is a sum over all pointer structures with some cycles
+\emph{marked}, weighted by the sign of a permutation and a factor $-1$ for each moved vertex.
+This is the cancellation of the matrix-tree theorem, with the additional condition that every
+edge is used.  The additional condition is compatible with the cancellation, because marking a
+pointer cycle does not change which edges are used.
+
+\subsection{Arc systems}
+
+\begin{definition}\label{def:arc}
+An \emph{arc system} $\mathfrak S$ consists of a graph $G=(V,E)$ with $V=\{1,\dots,n\}$; for each
+edge $e$ a finite set $\Sigma_e$ of \emph{states} and a map $\alpha_e$ that assigns to each state
+either nothing or one of the two orientations of $e$, called an \emph{arc}; and for each vertex
+$w$ an integer-valued function $\omega_w$ of the states of the edges at $w$.  We require
+$\omega_w=0$ unless the number of arcs that leave $w$ equals the number of arcs that enter $w$ and
+is at most one.  For a choice $\sigma$ of one state for every edge with
+$\prod_w\omega_w(\sigma)\neq0$, the arcs are the cycles of a permutation $\pi_\sigma$ of $V$ that
+fixes all other vertices.  The \emph{value} of the arc system is
+\[
+  Z(\mathfrak S)=\sum_{\sigma}\sgn(\pi_\sigma)\prod_{w\in V}\omega_w(\sigma).
+\]
+\end{definition}
+
+A vertex may also carry a private state that is summed inside $\omega_w$; this is how the two
+terms of the weights below arise.
+
+\subsection{The edge model}
+
+Let $G=(V,E)$ be a graph in which every edge $e$ has a \emph{first} end $e^{1}$ and a
+\emph{second} end $e^{2}$, and let $F\subseteq E$ be a set of \emph{forced} edges, empty unless
+stated.  The arc system $\cE(G,F)$ has, for each edge $e$, the states
+\[
+  \st{0},\quad \st{I},\quad \st{P}^{1},\ \st{P}^{2},\quad \st{A}^{1},\ \st{A}^{2},\quad \st{D},
+\]
+except that a forced edge has no state $\st 0$.  State $\st 0$ means that $e\notin A$, and
+$\st I$ that $e\in A$ joins two vertices outside $Y$.  In state $\st P^{i}$ the edge is the
+pointer of its end $e^{i}$, in state $\st A^{i}$ it carries an arc that leaves $e^{i}$, and
+$\st D$ is a root edge.  Only $\st A^{1}$ and $\st A^{2}$ define arcs.
+
+For a vertex $w$ and states of its edges, let $j$ be the number of edges at $w$ that are not
+forced, not in state $\st 0$, and have $w$ as first end; let $i$ be the number of edges at $w$ in
+state $\st I$ and $i'$ the number in a state other than $\st0,\st I$; let $p$, $a^{+}$, $a^{-}$
+and $d$ be the numbers of edges at $w$ that are pointers of $w$, carry an arc leaving $w$, carry
+an arc entering $w$, and are in state $\st D$.  Put
+\begin{equation}\label{eq:edge-weight}
+  \omega_w\;=\;v^{\,j}\Bigl([\,i'=0\,]\;+\;[\,i=0\,]\;\theta_w\Bigr),
+\end{equation}
+where $\theta_w$ depends on $(p,a^{+},a^{-},d)$ as follows:
+\[
+\begin{array}{@{}lll@{}}
+\toprule
+(p,a^{+},a^{-},d) & \text{role of }w & \theta_w\\
+\midrule
+(0,0,0,0) & \text{root vertex} & x-1\\
+(0,0,0,1) & \text{end of a root edge} & -(x-1)\text{ if $w$ is its first end, else }1\\
+(1,0,0,0) & \text{vertex with a pointer} & 1\\
+(0,1,1,0) & \text{vertex on a marked cycle} & -1\\
+\text{otherwise} & & 0\\
+\bottomrule
+\end{array}
+\]
+The first term of \eqref{eq:edge-weight} is the case $w\notin Y$ and the second the case
+$w\in Y$.  Edges that are pointers of the other end do not enter $\theta_w$.
+
+\begin{proposition}\label{prop:edge}
+$Z(\cE(G,\emptyset))=\PhiG(v,x)$.  More generally, $Z(\cE(G,F))=\sum_{A}v^{|A|}x^{\tc(A\cup F)}$,
+the sum being over $A\subseteq E\setminus F$.
+\end{proposition}
+
+\begin{proof}
+Expand every $\omega_w$ into its two terms and let $Y$ be the set of vertices for which the
+second term is taken.  Let $A'$ be the set of edges not in state $\st 0$; it contains $F$.  An
+edge in state $\st I$ forces the first term at both ends, and an edge of $A'$ in another state
+forces the second term at both ends.  So no edge of $A'$ has exactly one end in $Y$, the edges in
+state $\st I$ are those of $A'$ outside $Y$, and the other edges of $A'$ form $A'[Y]$.  The factor
+$v^{j}$ contributes $v$ once for each edge of $A=A'\setminus F$.
+
+Consider the terms that are not zero.  In the graph $(Y,A'[Y])$, let $U$ be the set of vertices
+with $(p,a^{+},a^{-},d)=(0,0,0,0)$ and $D$ the set of edges in state $\st D$.  The table shows that
+$D$ is a matching disjoint from $U$ and that the remaining vertices of $Y$, which form
+$W=Y\setminus(U\cup V(D))$, have exactly one edge $\psi(w)$ in state $\st P$ or $\st A$ directed
+away from them.  Every edge of $A'[Y]\setminus D$ is in one of the states
+$\st P^{1},\st P^{2},\st A^{1},\st A^{2}$, hence equals $\psi(w)$ for exactly one of its ends.  So
+$\psi$ is a pointer structure for the root system $(\emptyset,U,D)$.  A vertex with $a^{+}=1$ has
+$a^{-}=1$, and a vertex with $p=1$ has $a^{-}=0$; hence the edges in states $\st A$ form pointer
+cycles of $\psi$, and every other pointer cycle consists of edges in states $\st P$.  Conversely,
+every choice of $(A,Y,U,D,\psi)$ and of a set $\mathcal Z$ of pointer cycles arises from exactly
+one choice of states.  The product of the $\theta_w$ is
+$(x-1)^{|U|}(-(x-1))^{|D|}(-1)^{|M|}$, where $M$ is the set of vertices on the cycles of
+$\mathcal Z$, and the permutation $\pi_\sigma$ is $\pi_{\mathcal Z}$.  By Lemma~\ref{lem:marks}
+the sum over $\mathcal Z$ leaves the acyclic pointer structures, and
+Proposition~\ref{prop:phi-roots}, applied to the edge set $A'$, gives $x^{\tc(A')}$.
+\end{proof}
+
+\subsection{The vertex model}
+
+Let $F\subseteq E$ again be a set of forced edges and let $V_0\subseteq V$ be a set of
+\emph{counted} vertices; by default $F=\emptyset$ and $V_0=V$.  The arc system $\cV(G,F,V_0)$ has,
+for each edge $e$, the states
+\[
+  \st n_{00},\ \st n_{01},\ \st n_{10},\quad \st C,\quad \st D,\quad
+  \st P^{1},\ \st P^{2},\quad \st A^{1},\ \st A^{2},
+\]
+except that a forced edge has no states $\st n_{01},\st n_{10}$.  State $\st n_{\varepsilon_1\varepsilon_2}$
+means that $e$ is not an edge of $G[S]$ and that $e^{i}\in S$ exactly when $\varepsilon_i=1$.
+State $\st C$ is an edge of a root cycle; the others are as before.  For a vertex $w$ let $c$ be
+the number of edges at $w$ in state $\st C$, and $p,a^{+},a^{-},d$ as before.  Put
+\begin{equation}\label{eq:vertex-weight}
+\begin{aligned}
+  \omega_w\;=\;{}&[\text{every edge at $w$ is in a state $\st n$ that puts $w\notin S$}]\\
+  &+\;[\text{no edge at $w$ is in a state $\st n$ that puts $w\notin S$}]\;z^{[w\in V_0]}\,\theta'_w,
+\end{aligned}
+\end{equation}
+with
+\[
+\begin{array}{@{}lll@{}}
+\toprule
+(c,p,a^{+},a^{-},d) & \text{role of }w & \theta'_w\\
+\midrule
+(0,0,0,0,0) & \text{root vertex} & t\\
+(0,0,0,0,1) & \text{end of a root edge} & -t\text{ if $w$ is its first end, else }1\\
+(2,0,0,0,0) & \text{vertex on a root cycle} & 1\\
+(0,1,0,0,0) & \text{vertex with a pointer} & 1\\
+(0,0,1,1,0) & \text{vertex on a marked cycle} & -1\\
+\text{otherwise} & & 0\\
+\bottomrule
+\end{array}
+\]
+
+\begin{proposition}\label{prop:vertex}
+$Z(\cV(G,\emptyset,V))=\PsiG(z,t)$.  More generally, $Z(\cV(G,F,V_0))$ is the sum of
+$z^{|S\cap V_0|}t^{\tc(G[S])}$ over the sets $S\subseteq V$ that contain both ends or neither end
+of every forced edge and induce a pseudoforest.
+\end{proposition}
+
+\begin{proof}
+Let $S$ be the set of vertices for which the second term of \eqref{eq:vertex-weight} is taken.
+The two brackets make the states $\st n$ agree with $S$ at both ends, and an edge in another state
+has both ends in $S$.  Since there is no state $\st n_{11}$, the edges in the states
+$\st C,\st D,\st P,\st A$ are exactly the edges of $G[S]$; a forced edge has both ends in $S$ or
+neither.  In $H=G[S]$, the edges in state $\st C$ form a subgraph in which every vertex has degree
+two or zero, that is, a family of vertex-disjoint cycles; with $U$ and $D$ as in the previous
+proof, $(C,U,D)$ is a root system, the edges in states $\st P$ and $\st A$ define a pointer
+structure with a set of marked cycles, and every such object arises once.  By
+Lemma~\ref{lem:marks} and Theorem~\ref{thm:roots} the sum over everything except $S$ is
+$t^{\tc(G[S])}$ if $G[S]$ is a pseudoforest and $0$ otherwise.
+\end{proof}
+
+Propositions~\ref{prop:edge} and~\ref{prop:vertex} with Corollary~\ref{cor:tutte} prove
+Theorem~\ref{thm:main-phi}.
+
+\section{Signed local sums as clique values}\label{sec:clique}
+
+This section evaluates an arbitrary arc system under Input~\ref{in:CE}.  Let $\mathfrak S$ be an
+arc system on $G=(V,E)$ with $|\Sigma_e|\le2^{b}$ for all $e$, with $|\omega_w|\le2^{\beta}$, and
+let $\Delta$ be the maximum degree of $G$.  We assume that $G$ has no isolated vertices, so that
+$|V|\le2|E|$; an isolated vertex contributes a constant factor.
+
+\subsection{A balanced grouping}
+
+For a map $h\colon V\to\{1,\dots,K\}$ and $\gamma\le\gamma'$ let $Y_{\gamma\gamma'}(h)$ be the
+number of edges with one end in $h^{-1}(\gamma)$ and the other in $h^{-1}(\gamma')$.
+
+\begin{lemma}\label{lem:grouping}
+For every $K\ge2$ there is a map $h$, computable in time polynomial in $|E|$ and $K$, such that
+\[
+  \Bigl|Y_{\gamma\gamma}(h)-\frac{|E|}{K^{2}}\Bigr|\le\sqrt{2\Delta|E|}
+  \quad\text{and}\quad
+  \Bigl|Y_{\gamma\gamma'}(h)-\frac{2|E|}{K^{2}}\Bigr|\le\sqrt{2\Delta|E|}\quad(\gamma<\gamma').
+\]
+In particular, if $K^{4}\le|E|/(2\Delta)$, then $Y_{\gamma\gamma'}(h)\le3|E|/K^{2}$ for all
+$\gamma\le\gamma'$.
+\end{lemma}
+
+\begin{proof}
+Let $h$ be uniformly random, the values at different vertices being independent.  Write
+$Y_{\gamma\gamma'}=\sum_{e}I_e$ with indicators $I_e$; its expectation $\mu_{\gamma\gamma'}$ is
+$|E|/K^{2}$ for $\gamma=\gamma'$ and $2|E|/K^{2}$ otherwise, because the ends of an edge are
+distinct.  Indicators of vertex-disjoint edges are independent, and an edge shares a vertex with
+at most $2\Delta-1$ edges, itself included.  With $\mathbf E[I_eI_{e'}]\le\mathbf E[I_e]$ this
+gives $\operatorname{Var}(Y_{\gamma\gamma'})\le(2\Delta-1)\mu_{\gamma\gamma'}$.  Let
+$\Phi(h)=\sum_{\gamma\le\gamma'}(Y_{\gamma\gamma'}(h)-\mu_{\gamma\gamma'})^{2}$.  As
+$\sum_{\gamma\le\gamma'}\mu_{\gamma\gamma'}=|E|$,
+\[
+  \mathbf E\,\Phi\le(2\Delta-1)|E|.
+\]
+Fix the values of $h$ one vertex at a time, each time choosing the value that minimizes the
+conditional expectation of $\Phi$ given the values fixed so far, the other vertices remaining
+independent and uniform.  The conditional expectation does not increase, so the final $h$ has
+$\Phi(h)\le(2\Delta-1)|E|$, and every term of $\Phi(h)$ is at most this.  The conditional
+expectation is a sum over the pairs $\gamma\le\gamma'$ and the pairs of edges of the expectations
+of $I_e$ and $I_eI_{e'}$, each of which involves at most four vertices and is computed exactly by
+enumeration.  If $K^{4}\le|E|/(2\Delta)$ then $\sqrt{2\Delta|E|}\le|E|/K^{2}$.
+\end{proof}
+
+\subsection{The sign of a grouped permutation}
+
+Fix $h$, and order the vertices by $w\prec w'$ if $h(w)<h(w')$, or $h(w)=h(w')$ and $w<w'$.  Let
+$\pi$ be a permutation of a set $M\subseteq V$, viewed as the set of \emph{arcs} $(u,\pi(u))$,
+$u\in M$.  Its sign is $(-1)^{\inv(\pi)}$, where $\inv(\pi)$ is the number of unordered pairs of
+arcs $(u,w),(u',w')$ with $u\prec u'$ and $w'\prec w$; fixed points outside $M$ play no role.
+For groups $\gamma,\delta$ let $n_{\gamma\delta}$ be the number of arcs from $h^{-1}(\gamma)$ to
+$h^{-1}(\delta)$ and
+\[
+  X_1(N)=\sum_{\gamma<\gamma'}\;\sum_{\delta>\delta'}n_{\gamma\delta}\,n_{\gamma'\delta'},
+  \qquad N=(n_{\gamma\delta}).
+\]
+For a group $\gamma$ let $\loc_\gamma(\pi)$ be the number of inverted pairs of arcs such that
+either both arcs leave $h^{-1}(\gamma)$, or the two arcs leave different groups and both enter
+$h^{-1}(\gamma)$.
+
+\begin{lemma}\label{lem:sign}
+$\inv(\pi)=X_1(N)+\sum_{\gamma}\loc_\gamma(\pi)$.  The number $\loc_\gamma(\pi)$ depends only on
+the arcs that have an end in $h^{-1}(\gamma)$, and $X_1(N)$ modulo two depends only on the
+entries of $N$ modulo two.
+\end{lemma}
+
+\begin{proof}
+Take two arcs $(u,w)$ and $(u',w')$.  If $h(u)=h(u')$, the pair is counted in $\loc_{h(u)}$ when
+it is inverted, and nowhere else.  If $h(u)\ne h(u')$ and $h(w)=h(w')$, it is counted in
+$\loc_{h(w)}$ when it is inverted, and nowhere else.  If $h(u)\neq h(u')$ and $h(w)\ne h(w')$, the
+pair is inverted exactly when the order of the groups of the sources is opposite to the order of
+the groups of the targets, and the number of such pairs is $X_1(N)$.  The remaining statements
+are clear from the definitions.
+\end{proof}
+
+The lemma is the block decomposition of an exterior sign used in \cite{WuWang}; we state it in the
+form needed below.
+
+\subsection{Construction of the clique}
+
+Let $K=K_\ell$ be an order of Input~\ref{in:CE} with $K^{4}\le|E|/(2\Delta)$, let $h$ be the map
+of Lemma~\ref{lem:grouping}, and let $\lambda_0=\lfloor3|E|/K^{2}\rfloor$.  For
+$\gamma\le\gamma'$ let $E_{\gamma\gamma'}$ be the set of edges between $h^{-1}(\gamma)$ and
+$h^{-1}(\gamma')$; it has at most $\lambda_0$ elements.  Put
+\[
+  \lambda=b\,\lambda_0+K^{2}.
+\]
+For $\gamma<\gamma'$ the string $y_{\gamma\gamma'}$ is read as follows.  The first $b\lambda_0$
+bits are slots of $b$ bits; the edges of $E_{\gamma\gamma'}$, in a fixed order, occupy the first
+slots, and the slot of $e$ holds the index of a state of $e$.  The last $K^{2}$ bits hold a
+matrix $P\in\{0,1\}^{K\times K}$, the \emph{parity register}.
+
+The table $W_\gamma$ is defined on the $K-1$ strings at $\gamma$.  It is zero unless the unused
+slots are zero, every used slot holds a valid state, and the $K-1$ registers at $\gamma$ are equal
+to one matrix $P$.  In that case let $\sigma_\partial$ be the states of the edges between
+$h^{-1}(\gamma)$ and other groups, and
+\begin{equation}\label{eq:table}
+  W_\gamma\;=\;\varepsilon_\gamma(P)\sum_{\sigma_{\mathrm{in}}}
+  \bigl[\,n_{\gamma\delta}(\sigma)\equiv P_{\gamma\delta}\ (\mathrm{mod}\ 2)\text{ for all }\delta\,\bigr]\,
+  (-1)^{\loc_\gamma(\sigma)}\prod_{w\in h^{-1}(\gamma)}\omega_w(\sigma),
+\end{equation}
+where the sum is over the states $\sigma_{\mathrm{in}}$ of the edges of $E_{\gamma\gamma}$,
+$\sigma=(\sigma_\partial,\sigma_{\mathrm{in}})$, the numbers $n_{\gamma\delta}(\sigma)$ and
+$\loc_\gamma(\sigma)$ are computed from the arcs of the edges at $h^{-1}(\gamma)$, and
+$\varepsilon_1(P)=(-1)^{X_1(P)}$ while $\varepsilon_\gamma(P)=1$ for $\gamma>1$.  Terms in which
+the product of the $\omega_w$ vanishes are omitted, so the arcs that occur leave and enter each
+vertex of the group at most once; pairs of arcs with a common source or a common target, which
+can only occur in strings whose total product is zero, are not counted in $\loc_\gamma$.
+
+\begin{lemma}\label{lem:clique}
+The value of the $(K,\lambda)$-clique with the tables \eqref{eq:table} is $Z(\mathfrak S)$.
+\end{lemma}
+
+\begin{proof}
+A choice of strings with a non-zero product has all registers equal to one matrix $P$: the
+registers at a node are equal, and two nodes share a string.  The strings then determine the
+states of all edges between groups, and expanding the sums in \eqref{eq:table} gives a sum over
+the states $\sigma$ of all edges.  The bracket at node $\gamma$ says that row $\gamma$ of $P$ is
+row $\gamma$ of $N(\sigma)$ modulo two.  So for each $\sigma$ exactly one $P$ contributes, namely
+$N(\sigma)$ modulo two, and the contribution of $\sigma$ is
+\[
+  (-1)^{X_1(N(\sigma))}\prod_{\gamma}(-1)^{\loc_\gamma(\sigma)}\prod_{w}\omega_w(\sigma)
+  =\sgn(\pi_\sigma)\prod_{w}\omega_w(\sigma)
+\]
+by Lemma~\ref{lem:sign}.
+\end{proof}
+
+\begin{theorem}\label{thm:signed}
+Assume Input~\ref{in:CE}.  There are constants $c_1,c_2$, depending only on the constants of the
+input, such that the value of every arc system with $|E|\ge2\Delta K_0^{4}$ is computed with at
+most
+\[
+  2^{\,c_1\,b\,|E|/\sqrt{\log(|E|/\Delta)}}\cdot\bigl(b\,|E|\,(\beta+2)\bigr)^{c_2\sqrt{|E|/\Delta}}\cdot q_\omega
+\]
+operations, where $q_\omega\ge1$ bounds the number of operations for one value of one $\omega_w$.
+\end{theorem}
+
+\begin{proof}
+Let $\ell$ be largest with $K_\ell^{4}\le|E|/(2\Delta)$ and $K=K_\ell$.  Then
+$K_{\ell+1}^{4}>|E|/(2\Delta)$ and $K_{\ell+1}\le K^{10}$, so
+$\log K\ge\frac1{40}\log(|E|/(2\Delta))\ge\frac1{50}\log(|E|/\Delta)$, the last step because
+$|E|/\Delta\ge32$.
+
+By Lemma~\ref{lem:clique} it suffices to evaluate the clique.  Its entries are sums of at most
+$2^{b|E|}$ products of at most $|V|\le2|E|$ weights, so we may take $B=b|E|+2\beta|E|+1$.  One
+entry is computed by enumerating the states of the at most $|E|/K^{2}+\sqrt{2\Delta|E|}\le2|E|/K^{2}$
+edges inside the group, with a number of operations polynomial in $|E|$ and $\beta$ for each, apart
+from the factor $q_\omega$.  Since $K^{2}\lambda\le3b|E|+K^{4}\le(3b+1)|E|$, the number of
+operations of the algorithm of Input~\ref{in:CE} is at most
+\[
+  2^{\,a(3b+1)|E|/\sqrt{\log K}}\,\bigl(K(\lambda+B)\bigr)^{C_0K^{2}},
+\]
+and $K^{2}\le\sqrt{|E|/(2\Delta)}$.  Since $K\le|E|$, $\lambda\le4b|E|$ and
+$B\le(b+2\beta+1)|E|$, the second factor is at most $(b|E|(\beta+2))^{3C_0K^{2}}$.  Each query
+costs at most $2^{2b|E|/K^{2}}$ times a polynomial in $|E|$ and $\beta$, times $q_\omega$.
+As $K^{2}\ge(|E|/(2\Delta))^{1/20}$ and $y^{-1/20}\sqrt{\log(2y)}<3$ for all $y\ge16$, we have
+$2b|E|/K^{2}\le6b|E|/\sqrt{\log(|E|/\Delta)}$.  The grouping takes polynomial time.  With
+$3b+1\le4b$ and $\sqrt{50}<7.1$, collecting the exponents gives the bound with $c_1=29a+6$ and a
+suitable $c_2$.
+\end{proof}
+
+When $|E|<2\Delta K_0^{4}$ the value can be computed by enumerating all states, with
+$2^{b|E|}$ times a polynomial number of operations.
+
+\section{Algorithms}\label{sec:alg}
+
+\subsection{Degree reduction}
+
+The bound of Theorem~\ref{thm:signed} weakens when a vertex has large degree.  For the two models
+this is avoided by a transformation of the graph.
+
+\begin{lemma}\label{lem:split}
+Let $G$ be a graph with $n$ vertices and $m$ edges.  Replace every vertex $w$ of degree $d_w>3$ by
+a path on $d_w$ new vertices, the \emph{copies} of $w$, attach each edge at $w$ to its own copy,
+and let $F$ be the set of the edges of these paths.  The resulting graph $G'$ has maximum degree
+at most three, at most $n+2m$ vertices and at most $3m$ edges.  Let $V_0$ contain every vertex of
+degree at most three and one copy of every other vertex.  Then
+\[
+  Z(\cE(G',F))=\PhiG(v,x)\qquad\text{and}\qquad Z(\cV(G',F,V_0))=\PsiG(z,t).
+\]
+\end{lemma}
+
+\begin{proof}
+The degree and size bounds are clear, since $\sum_w d_w=2m$.  For $A\subseteq E(G)$ the graph
+$(V(G'),A\cup F)$ becomes $(V(G),A)$ when the edges of $F$ are contracted.  The edges of $F$ form
+a forest, and contracting an edge between two distinct vertices of a component lowers its numbers
+of vertices and of edges by one each.  So the components correspond and are trees, unicyclic or
+neither on both sides, and $\tc(A\cup F)=\tc(A)$.  The first identity is now
+Proposition~\ref{prop:edge}.  For the second, the sets $S'\subseteq V(G')$ that contain all copies
+or no copy of each vertex correspond to the sets $S\subseteq V(G)$, with $|S'\cap V_0|=|S|$, and
+$G'[S']$ becomes $G[S]$ when its edges in $F$ are contracted.  Apply
+Proposition~\ref{prop:vertex}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-alg}}
+
+Isolated vertices of $G$ contribute the factors $x$ to $\PhiG$ and $1+zt$ to $\PsiG$ and are
+removed.  Let $G'$, $F$, $V_0$ be as in Lemma~\ref{lem:split}; then $m\le|E(G')|\le3m$, and $G'$
+has maximum degree at most three and no isolated vertices.
+
+\emph{Part (a).}  The polynomial $\PhiG$ has degree at most $m$ in $v$ and at most $n$ in $x$.
+For each of the $(m+1)(n+1)$ points $(v_0,x_0)$ with integers $0\le v_0\le m$ and
+$0\le x_0\le n$, the arc system $\cE(G',F)$ with $v=v_0$, $x=x_0$ has $b=3$, weights of absolute
+value at most $(m+1)^{3}(n+1)$, and values of weights computable in time polynomial in $\log(mn)$.
+If $|E(G')|\ge6K_0^{4}$, Theorem~\ref{thm:signed} computes its value, which is $\PhiG(v_0,x_0)$ by
+Lemma~\ref{lem:split}, with at most
+\[
+  2^{\,9c_1m/\sqrt{\log m}}\cdot\bigl(9m\,(4\log(m+n+2)+2)\bigr)^{c_2\sqrt{3m}}\cdot(\log(m+n))^{O(1)}
+\]
+operations, because $s\mapsto s/\sqrt{\log(s/3)}$ is increasing for $s\ge6$ and $|E(G')|\le3m$;
+otherwise $m$ is bounded and all states are enumerated.  The coefficients $N(j,k)$
+are recovered from the values by solving two Vandermonde systems in exact rational arithmetic.
+The numbers involved have $O(m\log(m+n))$ bits.  The second factor is $2^{O(\sqrt m\log(m+n))}$,
+which is at most $2^{O(m/\sqrt{\log m})}n^{O(1)}$.  The Tutte polynomial and the three counts
+follow from Corollary~\ref{cor:tutte}.
+
+\emph{Part (b).}  The polynomial $\PsiG$ has degree at most $n$ in each variable.  Proceed in the
+same way with $\cV(G',F,V_0)$, for which $b=4$, at the points $0\le z_0,t_0\le n$.  A set $S$
+induces a pseudoforest exactly when $V\setminus S$ is a pseudoforest deletion set, so the number
+of deletion sets of size $k$ is the coefficient of $z^{n-k}$ in $\PsiG(z,1)$, and the least size
+of a deletion set is $n$ minus the degree of $\PsiG(z,1)$.  \qed
+
+\begin{remark}[Variants]
+The same proof gives the corresponding statements with a weight on every edge or vertex in place
+of $v$ or $z$, for weights of polynomial bit length, and with $C=\emptyset$ it counts induced
+forests, which recovers a sparse form of the count of feedback vertex sets \cite{WuWang}.  In the
+vertex model, the coefficient of $t^{0}$ counts the sets that induce a graph whose components are
+all unicyclic, and the coefficient of $t^{1}$ at $C=\emptyset$ counts induced trees.
+\end{remark}
+
+\section{Checks, limits and open problems}\label{sec:limits}
+
+\subsection{Finite checks}
+
+The archive contains Python programs that test every identity of
+Sections~\ref{sec:roots}--\ref{sec:alg} against definitions by exhaustive enumeration.  The file
+\texttt{pfcore.py} computes $\tc$, $\PhiG$, $\PsiG$ and the bicircular rank directly from the
+definitions and uses none of the identities.  The transcript of \texttt{verify.py} is in
+\texttt{checks.txt}; it covers the following.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement & Instances & Count\\
+\midrule
+Theorem~\ref{thm:roots} & multigraphs on $\le4$ vertices, graphs on $5$--$7$ vertices & 1358\\
+Proposition~\ref{prop:edge} & multigraphs on $\le4$ vertices, graphs on $5$ vertices & 962\\
+Proposition~\ref{prop:vertex} & the same, with at most four edges on $5$ vertices & 710\\
+Lemma~\ref{lem:rank}, Corollary~\ref{cor:tutte} & rank by brute force over subsets & 958\\
+Lemma~\ref{lem:sign} & all permutations of subsets of five points, random larger ones & 92650\\
+Lemma~\ref{lem:clique} & both models, random groupings, $K\in\{2,3\}$ & 240\\
+Lemma~\ref{lem:grouping} & exact conditional expectations on random graphs & 4\\
+Lemma~\ref{lem:split} & graphs with a vertex of degree four & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the bicircular matroid of $K_4$ has $15$ bases and $57$ independent sets, and every
+set of at most three vertices of $K_4$ induces a pseudoforest while the whole graph does not; the
+programs reproduce these numbers through the signed sums.  The checks support the identities;
+they do not test Input~\ref{in:CE}, and they say nothing about running times.
+
+\subsection{Why one cycle is the limit}
+
+The sums of this paper are instances of a general construction, described in
+Appendix~\ref{app:frobenius}: a commutative Frobenius algebra, possibly with an odd part, assigns
+to a connected graph with cyclomatic number $g$ the number $a_g=\epsilon(h^{g})$, where $h$ is the
+handle element, and to a graph the product over its components.  The sequence $(a_g)$ is
+constrained.  The number $a_0$ is free, $a_1$ is the superdimension of the algebra, an integer,
+and for $g\ge2$ only the semisimple part of the algebra contributes, with a sum of powers
+$\sum_i\lambda_i^{1-g}$.  A local algebra of superdimension $1$ gives $(a_0,a_1,a_2,\dots)=(t,1,0,\dots)$,
+which is Theorem~\ref{thm:main-identity}, and superdimension $0$ gives the forests.  No choice
+gives a non-zero $a_2$ together with $a_g=0$ for $g\ge3$, and no choice makes $a_g$ equal to a
+formal variable $q$ for all $g$, which is what the number of all components, the Tutte polynomial
+of the graph and the count of connected sets would need.  With $q$ colours one obtains $a_g=q$
+only for positive integers $q$, at a cost of $\log q$ bits per vertex, and a polynomial of degree
+$n$ in $q$ cannot be recovered from the few values of $q$ that are affordable.  This is not a
+proof that these problems are hard; it describes where the present method ends.
+
+\subsection{Open problems}
+
+\begin{enumerate}
+\item \emph{Parameterized counting.}  Can the pseudoforest deletion sets of size $k$ be counted in
+time $2^{o(k)}n^{O(1)}$, as for feedback vertex sets \cite{FVSparam}?  The root cycles of
+Theorem~\ref{thm:main-identity} would have to be combined with the branching of that work.
+\item \emph{Dense graphs.}  Is there a bound of the form $2^{o(n)}$ for part~(b) of
+Theorem~\ref{thm:main-alg} on dense graphs, as for induced forests \cite{WuWang}?  An induced
+pseudoforest is sparse, so a density reduction is plausible.
+\item \emph{The number of unicyclic components.}  The expansion records the number of tree
+components but gives every unicyclic component the weight one.  The joint distribution of both
+numbers would need a formal weight on root cycles, which runs into the obstruction of the
+preceding subsection.
+\item \emph{Two cycles.}  Is there a signed local sum with $O(1)$ states per edge for graphs in
+which every component has cyclomatic number at most two?
+\item \emph{Connected sets.}  Exact counting of connected vertex sets in subexponential time
+remains open \cite{WuWang,Projection}.
+\item \emph{Space.}  Input~\ref{in:CE} carries no space bound.  The Boolean contraction theorem of
+\cite{OpenAIETH} is stated with polynomial space; we have not carried out the reduction to it.
+\end{enumerate}
+
+\appendix
+
+\section{The Frobenius algebra behind the expansion}\label{app:frobenius}
+
+This appendix explains how the expansion was found.  It is not used in the proofs.
+
+Let $A$ be a finite-dimensional commutative algebra over $\Q$ with a linear form $\epsilon$ such
+that $(a,a')\mapsto\epsilon(aa')$ is non-degenerate.  Place at every vertex of degree $d$ of a
+graph $H$ the tensor $(a_1,\dots,a_d)\mapsto\epsilon(a_1\cdots a_d)$ and on every edge the inverse
+of the pairing.  The contraction of this network is a number $Z_A(H)$, multiplicative over
+components.  For a connected graph it depends only on the cyclomatic number $g$: contracting an
+edge between two distinct vertices merges two vertex tensors into one, and what remains is one
+vertex with $g$ loops, of value $\epsilon(h^{g})$, where $h=\sum_ie_ie^{i}$ for dual bases
+$(e_i),(e^{i})$.  This is the value of the two-dimensional topological field theory of $A$ on a
+surface of genus $g$.
+
+If $A$ is local with maximal ideal $\mathfrak m$, the socle is spanned by one element $\varpi$
+with $\epsilon(\varpi)=1$, and $h$ is determined by $\epsilon(ha)=\operatorname{tr}(a)$, which
+vanishes on $\mathfrak m$; so $h=(\dim A)\,\varpi$ and $h^{2}=0$ if $\dim A>1$.  Hence
+$a_0=\epsilon(1)$ is arbitrary, $a_1=\dim A$ and $a_g=0$ for $g\ge2$.  For $A=\Q[b]/(b^{d})$ with
+$\epsilon(1)=0$ the network counts the ways to put exponents on the two ends of every edge with
+sum $d-1$ on every edge and at every vertex, and a unicyclic component has $d$ of them.  With $d=2$ these are the two
+orientations with out-degree one.
+
+The same holds for supercommutative algebras with $\dim$ replaced by the superdimension, and the
+odd part contributes closed oriented lines with sign $-1$.  The algebra with even part
+$\Q[b]/(b^{3})$ and odd part spanned by $a,c$ with $ac=b^{2}=\varpi$ has superdimension $3-2=1$.
+Its expansion is the expansion of Theorem~\ref{thm:main-identity}: the exponent pattern $(1,1)$
+on an edge is a root-cycle edge, $(0,2)$ and $(2,0)$ are pointers, $(2,2)$ with coefficient
+$-\epsilon(1)$ is a root edge, and the odd lines are the marked cycles.  The Grassmann algebra on
+two generators, of superdimension $2-2=0$, gives the forest identity of \cite{CJSSS}.  The program
+\texttt{frobenius\_check.py} evaluates the superdimension-one model on all graphs with at most
+five vertices and seven edges.
+
+For a direct sum of algebras the numbers $a_g$ add.  A summand $\Q$ with $\epsilon(1)=\lambda$ has
+$h=\lambda^{-1}$ and $a_g=\lambda^{1-g}$.  Thus the possible sequences are those described in
+Section~\ref{sec:limits}.  The algebra $\Q\oplus\Lambda$, with $\Lambda$ the Grassmann algebra and
+$\epsilon(1)=x-1$ on it, has $a_0=x$ and $a_g=1$ for $g\ge1$; this is $x^{\tc}$, the summand of
+$\PhiG$.
+
+\section{On the external input}\label{app:input}
+
+Input~\ref{in:CE} is taken from the manuscript \cite{ClaudeETH}: Theorem~A(b) gives the algorithm
+for the orders $K_\ell$ of its equation~(40), with exponent $e_\ell K_\ell^{2}\lambda$ and
+$e_\ell\le0.85\,\rho^{\ell}$, and Theorem~B supplies pieces with $\rho=1/\sqrt2$, for which
+$\rho^{\ell}\le\sqrt{(3x_0+6)/\log K_\ell}$.  The repository of that paper contains a Lean
+development whose index lists counterparts of these statements \cite{ClaudeLean}.  According to
+that index the formal statements count cost in operations of machines with query access, where a
+step may be any polynomial-time function of the state and the size of the state is bounded
+separately.  With that reading the bounds of this paper hold with other constants $c$, $c_1$,
+$c_2$.  We did not build the Lean project and did not check the proofs of
+\cite{ClaudeETH}; the theorems of Section~\ref{sec:alg} are exactly as reliable as the input.
+
+The independent manuscript \cite{OpenAIETH} proves a contraction theorem for sparse Boolean
+networks of bounded local size.  A reduction of arc systems to that theorem would follow the same
+plan, with the groups of Section~\ref{sec:clique} as vertices of large degree and the parity
+register as additional wires, and would also have to control the precision of the entries.  We do
+not claim it.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{BHKK} A.~Bj\"orklund, T.~Husfeldt, P.~Kaski and M.~Koivisto.  Computing the Tutte
+polynomial in vertex-exponential time.  \emph{FOCS} 2008, 677--686.  arXiv:0711.2585.
+
+\bibitem{BodlaenderOnoOtachi} H.~L.~Bodlaender, H.~Ono and Y.~Otachi.  A faster parameterized
+algorithm for pseudoforest deletion.  \emph{Discrete Applied Mathematics} 236 (2018), 42--56.
+
+\bibitem{CJSSS} S.~Caracciolo, J.~L.~Jacobsen, H.~Saleur, A.~D.~Sokal and A.~Sportiello.
+Fermionic field theory for trees and forests.  \emph{Physical Review Letters} 93 (2004), 080601.
+
+\bibitem{Chaiken} S.~Chaiken.  A combinatorial proof of the all minors matrix tree theorem.
+\emph{SIAM Journal on Algebraic and Discrete Methods} 3 (1982), 319--329.
+
+\bibitem{ClaudeETH} Claude (Anthropic).  A $2^{o(n)}$ time algorithm for 3-SAT.  Manuscript,
+26~October 2026, in the repository \texttt{anthropics/formal-math}, folder \texttt{eth}.
+Definition~3, Lemma~8, Theorems~A and~B.
+
+\bibitem{ClaudeLean} Anthropic.  \texttt{formal-math/eth/proof/PaperIndex.lean}, index of the Lean
+counterparts of the statements of \cite{ClaudeETH}.  Consulted 13~December 2026.
+
+\bibitem{FVSparam} OpenAI ChatGPT.  Counting feedback vertex sets in subexponential parameterized
+time.  Research manuscript supplied with this project, 12~December 2026.  Section~11.4.
+
+\bibitem{GimenezNoy} O.~Gim\'enez and M.~Noy.  On the complexity of computing the Tutte polynomial
+of bicircular matroids.  \emph{Combinatorics, Probability and Computing} 15 (2006), 385--395.
+
+\bibitem{GowdaEtAl} K.~N.~Gowda, A.~Lonkar, F.~Panolan, V.~Patel and S.~Saurabh.  Improved FPT
+algorithms for deletion to forest-like structures.  \emph{ISAAC} 2020.  arXiv:2009.13949.
+
+\bibitem{GuoJerrum} H.~Guo and M.~Jerrum.  Approximately counting bases of bicircular matroids.
+arXiv:1808.09548; journal version in \emph{Combinatorics, Probability and Computing} (2021).
+
+\bibitem{Matthews} L.~R.~Matthews.  Bicircular matroids.  \emph{Quarterly Journal of Mathematics}
+28 (1977), 213--227.
+
+\bibitem{OpenAIETH} OpenAI.  The Exponential Time Hypothesis is false.  Manuscript, 25~October
+2026, in the repository \texttt{openai/math}.  Theorem on Boolean tensor contraction.
+
+\bibitem{PhilipRaiSaurabh} G.~Philip, A.~Rai and S.~Saurabh.  Generalized pseudoforest deletion:
+algorithms and uniform kernel.  \emph{SIAM Journal on Discrete Mathematics} 32 (2018), 882--901.
+
+\bibitem{Projection} OpenAI ChatGPT.  Exact uniform sampling from projected solutions.  Research
+manuscript supplied with this project, December 2026.  Section~15.3.
+
+\bibitem{SimoesPereira} J.~M.~S.~Sim\~oes-Pereira.  On subgraphs as matroid cells.
+\emph{Mathematische Zeitschrift} 127 (1972), 315--322.
+
+\bibitem{TourSpectra} OpenAI ChatGPT.  Listing the distinct costs of Hamiltonian tours.  Research
+manuscript supplied with this project, 12~December 2026.
+
+\bibitem{WuWang} M.~Wu and M.~Wang.  Counting feedback vertex sets of all sizes in subexponential
+time, conditionally.  arXiv:2611.02548, November 2026.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1559 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx,enumitem,xcolor,fancyhdr,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173755}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{pale}{HTML}{EFF6F6}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Unknot recognition by counting open resolutions},pdfauthor={Research manuscript}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Unknot recognition by counting open resolutions}
+\fancyhead[R]{\small\sffamily\color{teal}Research manuscript}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Knot algorithms \enspace / \enspace December 2026}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Kh}{\operatorname{Kh}}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\unk}{\textsc{Unknot}}
+\newcommand{\knot}{\textsc{Knotted}}
+\newcommand{\runin}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\enspace}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{teal}\sffamily\bfseries COMPUTATIONAL TOPOLOGY\hfill 12 DECEMBER 2026}\par
+\vspace{10pt}\hrule height 0.6pt\vspace{17pt}
+\noindent{\huge\bfseries\color{ink} Unknot recognition by counting\\[3pt] open resolutions\par}
+\vspace{9pt}
+\noindent{\large\itshape Connected scans, sparse differentials and a planar spanning-tree bound\par}
+\vspace{15pt}
+\noindent\textbf{Abstract.}
+Let $D$ be a classical one-component diagram with $c$ crossings, and let
+$T$ count the spanning trees of its unsigned checkerboard graph. We give
+two exact algorithms. A connected-suffix scan of the Khovanov complex
+runs in $\poly_\eps(c)T^{\omega_2+\eps}$ deterministic bit time for
+every fixed $\eps>0$, where $\omega_2$ is the matrix multiplication exponent
+over $\F_2$. A partition into small pieces instead gives a sparse
+differential and a Las Vegas decision in expected
+$T^2 2^{O((c\log(c+2))^{2/3})}$ bit time. Three cycles and three
+dual cycles suffice to certify the negative outcome of the randomized
+rank test. Its positive outcome uses a scalar recurrence of maximal
+possible length.
+
+\medskip\noindent
+The numerical estimates use a separate graph theorem proved here. For
+a plane multigraph with $m$ edges the tree count is at most $\beta^m$, where
+\[
+ \boxed{\displaystyle
+ \beta=\sqrt{\frac{27}{8}}\;\frac{80}{81}
+          \left(\frac{728}{729}\right)^2=1.80946238\ldots .}
+\]
+The proof counts single faces and unions of two faces in a weighted
+non-backtracking determinant, and balances the errors between a graph
+and its dual. A rational checker accompanies the local estimates.
+Using the all-fields exponent bound $9/4$, the resulting time bases,
+rounded \emph{up}, are as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Method & Bit time & Guarantee\\
+\midrule
+Connected scan & $O(3.79741^c)$ & Deterministic worst case\\
+Sparse block calculation & $O(3.27416^c)$ & Zero error, worst-input expectation\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+These are upper bounds for the proposed algorithms. Optimality remains
+open. The construction is independent of the supplied ninth-degree
+Reidemeister claim. We give a separate analysis of that claim and of
+the ProveIt implementations, with reproducible small-instance tests.
+\medskip
+
+\noindent{\small\color{ink}\textbf{Status.} Research manuscript with a computer-assisted inequality proof.
+The new arguments have not undergone independent peer review or formal verification.
+The accompanying implementation uses elementary linear algebra.}
+\newpage
+\tableofcontents
+\section{Decision problem and results}\label{sec:results}
+The input is a rotation system of a connected $4$-regular plane
+multigraph with overpasses specified. In the PD convention each row
+$(a,b,c,d)$ is counterclockwise, with $ac$ under $bd$. Check that
+each edge name occurs twice, opposite ports give one circuit, and the
+face permutation has $c+2$ cycles. These checks enforce a single knot
+on a sphere. The empty diagram represents a circle. A mirror convention
+for all crossings gives the same decision. Labels can be normalized in
+polynomial time. The bounds count bit operations with polynomial cost
+for addressing $O(c)$-bit indices, on expanded inputs of
+$O(c\log(c+2))$ bits. One may use sequential sorting to batch sparse
+matrix products. A compressed exponent on a braid is outside this model.
+
+Checkerboard-color the faces. Put a vertex in each black region and
+one edge across each crossing between its incident black corners.
+The other coloring gives the plane dual. Write
+$T=T(D)=\tau(G)$, with $T=1$ for a circle. A reduced Laplacian
+determinant computes $T$ in polynomial bit time. Parallel edges are
+distinct and loops cannot enter a tree. Crossing changes leave $T$
+fixed. In particular, $T$ can be much larger than the knot determinant.
+
+\begin{theorem}[Recognition]\label{thm:main}
+For every fixed $\eps>0$ there is a deterministic algorithm using
+$\poly_\eps(c+1)T^{\omega_2+\eps}$ bit operations. A second, Las Vegas,
+algorithm has worst-input expected bit time
+\[
+ T^2 2^{O((c\log(c+2))^{2/3})}\poly(c+1)
+\quad\text{and space}\quad
+ T 2^{O((c\log(c+2))^{2/3})}\poly(c+1).
+\]
+Both decide whether the input knot bounds an embedded disc in $S^3$.
+\end{theorem}
+For the crossing-number version alone, the first proof only needs
+width $O(\sqrt c)$. Section~\ref{sec:smallT} sharpens it to handle
+$T$ polynomial in $c$. The Las Vegas method uses the entire differential
+on a different, partly simplified complex. A fair race, advancing each
+algorithm by the same bit budget in turn, retains both time guarantees
+up to constants. Only the separate sparse algorithm has the displayed
+space guarantee.
+
+\begin{theorem}[Plane tree count]\label{thm:plane}
+Every finite plane multigraph $G$ with $m$ edges satisfies
+$\tau(G)\le\beta^m$, with $\beta$ as on the first page.
+\end{theorem}
+Theorem~\ref{thm:plane} gives $\beta^2=3.27415411\ldots$ and
+$\beta^{9/4}=3.79740140\ldots$. For the latter use the all-fields
+theorem of Amanov, van den Berg and Zuiddam \cite[Theorem 1.1]{AVZ}.
+A fixed positive margin absorbs the exponent slack and subexponential
+factors. More generally substitute any admissible exponent for $\omega_2$.
+The graph theorem is separable from the recognition proof. Even the
+elementary $T\le 2^c$ suffices for explicit bounds, and the multigraph
+bound of \cite{Maj} alone gives an expected base $27/8$ up to a
+subexponential factor.
+
+\runin{How to choose a method.}
+Test cheap certified simplifications and obstructions first. If $T$
+is small, the connected scan has a strong guarantee. For large $T$,
+the sparse method has the smaller provable general base. A diagram
+with very few overbridges can favor the algebraic method of the
+earlier report. Section~\ref{sec:other} explains which quantities are
+known before running the expensive stages. No part of the decision
+requires producing an isotopy.
+
+\section{What the local calculation retains}\label{sec:local}
+\subsection{The exact threshold}
+Use the ordinary unreduced Khovanov complex over $\F_2$ and forget
+the quantum grading. Its chain groups are direct sums over
+smoothings, each with one factor $A=\F_2[X]/(X^2)$ per circle.
+A cube edge is multiplication for a merge and comultiplication for a
+split, with
+\[
+ \Delta(1)=1\otimes X+X\otimes1,\quad \Delta(X)=X\otimes X,
+ \qquad \epsilon(1)=0,\quad\epsilon(X)=1 .
+\]
+Cube signs disappear in characteristic two. The unnormalized homological
+degree is the number of $1$-smoothings. Uniform shifts have no effect
+on the total dimension. Write $h(D)$ for the dimension of total homology.
+
+\begin{lemma}\label{lem:threshold}
+For a knot, $h(D)\ge2$ and equality is equivalent to triviality.
+\end{lemma}
+\begin{proof}
+Mark an edge. Multiplication by $X$ on its circle gives a chain map
+$x$. Its image, the reduced subcomplex, equals its kernel. The
+sum $\nu$ of derivatives $1\mapsto0,\ X\mapsto1$ on all factors
+is a chain map by the derivation rule and the two displayed coproduct
+formulas. On each state $x\nu+\nu x=1$. Thus $\nu$ restricted to
+$\im x$ splits $x$ onto $\im x$, giving two copies of reduced homology.
+Kronheimer and Mrowka \cite[Corollary 1.3 and Proposition 1.4]{KM}
+give rational reduced rank greater than one for a nontrivial knot.
+Reduction modulo two cannot lower that rank by universal coefficients.
+The circle has one reduced generator. Reidemeister invariance finishes
+the proof.
+\end{proof}
+
+\subsection{Open pieces and cancellation}
+A piece consists of crossings and all the edges between them, cut at
+the edges leading outside. We allow disconnected pieces and several
+boundary curves. A smoothing consists of a pairing of the cut ports
+and some circles. Call it \emph{open} if there are no such circles.
+Write $o(P)$ for the number of open smoothings including multiplicities,
+and require every projection component of $P$ to have a port.
+In this section we use the dotted version of Bar-Natan's local
+calculus \cite{BN,FastBN}. Here are the details relevant to arbitrary
+cuts and to the bit bound.
+
+\begin{enumerate}
+\item A closed circle splits as two copies of the empty object by
+the basis $1,X$ and its dual $X,1$ for the trace. Perform this
+operation, called delooping, whenever necessary. Objects are then
+sums of matchings on $2k$ ports. Checkerboard coloring orients the
+resolved arcs with black on their left. Each port has a fixed sign
+and every matching joins unlike signs. These boundary signs, reversed
+on the other side of a cut, give coherent orientations for abstract
+surface gluing. Only pairings produced by the diagram are needed.
+\item Overlay two matchings $a,b$ along the ports, reversing the target.
+Let $l(a,b)$ be the number of resulting circles. A morphism has
+$2^{l(a,b)}$ binary coefficients, one per subset of circles. Each
+basis element is a disc per circle, dotted on the chosen subset.
+Composing or joining pieces glues discs along intervals. A component
+with positive genus vanishes since multiplication after $\Delta$
+is zero. Two dots on a component give zero. A closed component evaluates
+by $\epsilon$. A connected genus-zero component with $j>0$ boundary
+circles and $s$ dots expands as $\Delta^{j-1}(X^s)$.
+\item The rules follow by cutting necks with the dual bases above.
+They respect further gluing because insertion of the two dual bases
+is the identity cylinder. Equivalently, one may define the formal
+calculus using abstract oriented surfaces with these local relations.
+The disc monomials are independent by capping each circle with the
+dual disc. This argument uses the individual boundary intervals and
+their signs, without a disc-order assumption on the piece. The original
+cube with a saddle at a changed crossing maps to this calculus.
+After closure it is precisely the Frobenius calculation above.
+\end{enumerate}
+
+Assign a basic map with dot set $S$ weight
+$k-l(a,b)+2|S|$. Weights lie between $0$ and $2k$. Weight zero
+occurs just for the identity of one matching. Under composition
+weights add on every nonzero term. Indeed gluing $k$ intervals
+subtracts $k$ from the sum of Euler characteristics. A genus-zero
+component with $j$ remaining circles produces $j-1+s$ output dots,
+including the closed nonzero case $j=0,s=1$. Substitution gives
+the weight rule. The positive-weight maps form an ideal $J$ with
+$J^{2k+1}=0$. Modulo $J$ only matrices of scalars between identical
+matchings survive. This is the residue calculation in ProveIt's
+\path{synthesis/radical.tex} and \path{synthesis/extremal.tex} \cite{PI}.
+
+A scalar unit in a differential between like matchings splits off
+a two-term contractible summand by Gaussian elimination. Call a
+complex \emph{minimal} if its differential vanishes modulo $J$.
+Exhausting such cancellations produces one. Its multiplicity in
+each degree and matching type is the dimension of homology after
+passing to the residue complex, since homotopies survive this
+additive quotient. In particular its size is bounded by the size
+of \emph{any} homotopy-equivalent complex. The quotient is used
+to count or locate pivots. One must retain the positive-weight
+terms for subsequent gluing.
+
+\subsection{A bound before the diagram is closed}
+\begin{lemma}[Open resolution bound]\label{lem:open}
+The total number of matching summands of a minimal complex of $P$
+is at most $o(P)$.
+\end{lemma}
+\begin{proof}
+Induct on the number of crossings. The base case is a disjoint set
+of arcs, including the empty set. If both smoothings of a crossing
+keep all components incident to ports, use that crossing to express
+the cube as a mapping cone. Its two smaller complexes can be replaced
+by their reduced models, transporting the saddle by inclusion and
+projection. Indeed a homotopy-commutative square with equivalences
+on both vertices induces a homotopy equivalence of cones, or one
+can cancel the contractible summands inside each diagonal block
+first. Its size is bounded by the sum of the two open counts, exactly
+$o(P)$.
+
+Otherwise, at each crossing some smoothing cuts off a port-free
+projection component. Such a component lies behind two adjacent
+half-edges of this crossing. To see this, remove the crossing, leaving
+four stubs. The component must use one smoothed pair. It cannot use
+both pairs, since the original component had a port. Thus the two
+stubs are joined through a connected port-free part, possibly just
+an edge. Choose such a part with the fewest interior crossings.
+If it contains a crossing $w$, removal of $w$ leaves the original
+gate crossing connected to a port through its outside stubs.
+The port-free part cut off at $w$ cannot contain the gate and is
+strictly smaller. This is impossible.
+
+Consequently we have an edge joining adjacent ports of a crossing.
+One smoothing creates a free circle, the other continues the arc.
+After delooping the first, the saddle is a row or column with one
+identity entry (multiplication by $1$, or the corresponding component
+of $\Delta$). Cancelling leaves a shifted copy of the continued arc.
+This local identity can be glued to the rest even if other portions
+of the drawing are nested in the picture. Only the continued smoothing
+can count as open, and it keeps all components incident to ports.
+Induction and residue minimality give the assertion.
+\end{proof}
+
+This is a relative count. The classical spanning-tree models of
+Wehrli and Champanerkar--Kofman \cite{Wehrli,CK} motivate it.
+Merely knowing the dimension of a small model for a \emph{closed}
+diagram would leave the cost of computing its arrows unspecified.
+Here the lemma bounds the intermediate objects of a specific algorithm.
+
+\section{A deterministic scan with a connected suffix}\label{sec:scan}
+A complete smoothing is the boundary of a thin neighborhood of a
+spanning subgraph $(V,S)$ of $G$, with one binary choice per edge.
+If it has $j$ circles and the subgraph has $p$ components, Euler
+characteristic on the sphere gives
+\begin{equation}\label{eq:circles}
+ j=2p-|V|+|S|=p+(|S|-|V|+p).
+\end{equation}
+The term in parentheses is the cycle rank. Thus $j=1$ precisely
+for spanning trees. In particular at least one such smoothing exists
+for every connected projection, even with repeated edges.
+
+\begin{lemma}[Extension]\label{lem:extend}
+Suppose the nonempty unprocessed crossing set induces a connected
+projection graph. Then $o(P)\le T$ for the processed piece.
+\end{lemma}
+\begin{proof}
+Smooth $P$ in an open way. All resulting strands attach to the remaining
+connected graph, so the whole partially resolved projection is connected.
+Choose a one-circle completion by the preceding tree observation.
+Restriction recovers the original choices. This gives an injection.
+\end{proof}
+
+\runin{Finding the order.}
+Ignore loops and parallel copies to obtain a simple connected planar
+graph on $c$ crossings. A path decomposition is a sequence of bags
+covering all edges, in which the bags containing each vertex form a
+nonempty interval. Its width is the maximum size minus one. The
+Lipton--Tarjan separator theorem \cite{LT} gives a polynomial-time
+construction of width $O(\sqrt c)$ by concatenating recursive component
+decompositions and including the separator in every bag. The geometric
+series along a branch bounds the width. Dereniowski's constructive
+connected pathwidth theorem \cite{Der} turns width $w$ into at most
+$2w+1$, with each union of initial bags connected. Within a bag add
+new vertices in a spanning-forest order rooted at the old union, using
+one root in the first bag. Every edge to an unintroduced vertex has
+its introduced end in the current bag, by the interval property.
+At most four edges per such end cross the cut in the original graph.
+Reverse this order. Every nonempty suffix is connected, and the cut
+size $W$ is $O(\sqrt c)$.
+
+\runin{The scan.}
+Start with the empty matching in degree zero. Add crossings in the
+reverse order just obtained. Tensor with the two-term crossing complex,
+glue all newly internal edges, deloop and minimize. Each crossing
+creates at most two new circles per smoothing since each new circle
+uses one of its two arcs. Hence each pre-minimization stage has at
+most $8T$ summands by Lemmas~\ref{lem:open} and \ref{lem:extend}.
+The last stage is an ordinary binary complex. Return \unk{} exactly
+when its minimized total size is two. Treat the empty input directly.
+All replacements are homotopy equivalences under gluing. In particular
+we never infer triviality from a partial rank.
+
+\begin{prop}[Fast minimization]\label{prop:fast}
+A connected-suffix scan stage with $M$ summands and $2k$ ports costs
+$2^{O(k)}\poly_\eps(c+1)(M+1)^{\omega_2+\eps}$ bit operations
+including formation of the next local data at comparable width.
+\end{prop}
+\begin{proof}
+There is no requirement to enumerate all pairings of the ports.
+A morphism between two known pairings has at most $2^k$ coefficients.
+The implementation below uses the following fact about the boundary. Thicken the processed projection
+on the sphere. If its complement has holes carrying other boundary
+curves, a factorial estimate for abstract pairings could intrude.
+For the connected-suffix scan, the remaining vertices all lie in
+one complementary region of each processed component. Each processed
+component therefore has all its incident cut edges on a single outer
+boundary. Fill the unused holes. Its pairings are noncrossing in
+the cyclic order on this boundary. Across components the product
+of Catalan counts is at most $4^k$. Equivalently, thicken a spanning
+tree of the connected remainder with short initial segments of the
+cut edges. It is a disc whose exterior contains the processed piece,
+with disjoint resolved arcs. The unused edges of the remainder can
+be ignored. This supplies one common disc order for the count.
+
+For every triple of appearing types and pair of dot monomials,
+use ordinary binary matrix multiplication on the corresponding
+multiplicity blocks. Route the result to the output monomials
+given by the surface rule. There are $2^{O(k)}$ such operations
+including output expansion. For general pieces without a connected
+complement, group instead by the actual number of types, or use
+entrywise composition at cubic cost. The stated fast bound here
+concerns a scan stage.
+
+In a fixed differential, take a nonsingular maximal-rank square minor
+of each matching block of the scalar residue. Such minors and their
+inverses are obtainable in matrix multiplication time up to exponent
+slack \cite{CUP}. On their combined source and target the full
+pivot is $P=P_0(1+U)$ with $U$ in the matrix ideal of positive weight.
+Invert $1+U$ by $\sum_{i=0}^{2k}U^i$. If the differential has blocks
+$\left(\begin{smallmatrix}P&B\\ C&E\end{smallmatrix}\right)$,
+the survivor map is $E+CP^{-1}B$. Discard the corresponding target
+and source coordinates in adjacent differentials. Block triangular
+basis changes diagonalize the pivot and leave the other projected
+coordinates in those adjacent maps unchanged, using $d^2=0$.
+The surviving map has zero residue. A sweep over the $O(c+1)$
+degrees suffices. Delooping, entrywise transfer to the next crossing
+and collecting coefficients fit the same bound.
+\end{proof}
+
+\noindent
+Thus the time is $\poly_\eps(c+1)2^{O(\sqrt c)}T^{\omega_2+\eps}$.
+For example, in the supplied eight-crossing hard unknot the scan
+reported in Section~\ref{sec:tests} has $T=23$, and minimal prefix sizes
+$2,1,2,3,3,2,1$. The last size is $2$. On the Conway diagram the
+last size is $66$ despite knot determinant one.
+
+\section{When the tree count is small}\label{sec:smallT}
+Here we remove the $\sqrt c$ overhead from the parameter bound.
+The argument manipulates the \emph{shadow for ordering only}.
+Simplifying a shadow without its crossing data would be unsound as
+a knot decision.
+
+\begin{lemma}\label{lem:layout}
+After visible connected sums have been separated, a summand with $n$
+crossings and tree count $T_0$ admits a polynomially constructible
+connected-suffix order of width
+$O(\sqrt{\log(T_0+1)}+\log(n+1))$.
+\end{lemma}
+\begin{proof}
+A two-edge cut of a connected $4$-regular graph is a bond, since
+every cut is even. In a plane drawing its dual is a two-edge cycle,
+so it gives a separating curve through the two edges. Close both
+sides separately. This is diagrammatic connected sum, and one-circle
+smoothings factor exactly since each side must leave one arc and no
+circle. Repeated splitting terminates with at most $c$ crossing-bearing
+summands, with product of tree counts $T$. Cuts can be found by
+testing pairs of edges. Ignore a single-crossing summand after
+recording it as trivial.
+
+Each remaining shadow has edge connectivity at least four. For more
+than two vertices it has no loops or triple of parallel edges, by
+the cuts around one or two vertices. Parallel edges bound an empty
+bigon on one side. Otherwise both sides have vertices and each side
+requires four attachments to the two endpoints, which together have
+only four free half-edges. Contract the two vertices and their two
+internal edges to one four-valent vertex, in the inherited order.
+Every cut of the new graph was a cut of the old. Each of the two
+noncrossing smoothings of the new crossing lifts to a smoothing of
+the two old ones with the same pairing and no interior circle
+(the through-through and a through-turnback choice in a twist box).
+Thus the one-circle count cannot increase. Continue until at most
+two vertices remain or the result is a simple four-regular plane
+graph with $s$ vertices.
+
+In the latter case its black graph $H$ has no loops or bridges.
+Indeed a loop in either coloring gives a curve through a single
+crossing separating the two local pairs, forcing a two-edge cut
+or a projection loop. There are no faces of length one or two in
+the shadow. Hence both $H$ and its dual have minimum degree at least
+three. Euler and the dual degree bound give $v=|V(H)|\ge s/3$.
+We give details that even allow cut vertices of $H$.
+
+Let $b$ be the number of its nontrivial blocks. Each block has at
+least two trees, so $\log_2\tau(H)\ge b$. In each block order the
+vertices with an earlier and a later neighbor at every interior
+vertex. To construct such an order, start with an edge and the
+rest of a cycle through it, ordering along the complementary path.
+As long as vertices remain, a component outside the ordered set
+has two distinct neighbors in it by biconnectivity. Insert the
+interior of a path between them immediately after the earlier
+endpoint. A two-vertex parallel block needs no insertions. Orient
+edges forward. Selecting one entering edge at every nonsource always
+gives a spanning tree, and so does selecting one leaving edge at
+each nonsink. Multiplying the two counts gives a factor at least
+two at each interior vertex of block degree at least three. At most
+$b-1$ vertices are articulation points by the block-cut tree. At
+least $v-3b$ vertices are neither articulation points nor selected
+block endpoints. Consequently
+\[
+ 2\log_2\tau(H)\ \ge\ v-3b,\qquad
+ s\le 3v\le15\log_2 T_0 .
+\]
+This also explains why a long twist region can be cheap to order.
+
+Use a separator order of cutwidth $O(\sqrt{s+1})$ on the core.
+Each contracted vertex represents a binary tree of four-port pieces.
+Expand it contiguously by processing the larger child first, measured
+by original crossing count. At any instant only ancestors whose
+second child is being visited can have completed sibling pieces.
+Each such descent at least halves the size. Each completed sibling
+has at most four frontier edges. Together with the core cut and
+four outside edges this gives the claimed width before imposing
+connectedness. An order of cutwidth $w$ gives a path decomposition
+of width at most $w$ by keeping the earlier vertices still having
+future neighbors and adding the next vertex. Apply the connected
+conversion and reversal from Section~\ref{sec:scan}.
+\end{proof}
+
+A connected sum is trivial exactly when all factors are trivial,
+also seen here by tensoring the reduced complexes over $\F_2$ at
+the joining arcs. With the marked circle labeled $X$, the two
+bases identify under the join and each local differential has
+the reduced rule on its own side. Thus the reduced ranks multiply.
+Apply Proposition~\ref{prop:fast} to every factor. Since
+$2^{O(\sqrt{\log(T_0+1)})}=O_\eps(T_0^{\eps/2})$, reserving
+$\eps/2$ for matrix multiplication proves the deterministic part
+of Theorem~\ref{thm:main}. In fact $T$ there may be replaced by
+the maximum summand count. Polynomial $T$ gives polynomial time,
+even on expanded diagrams with many crossings.
+
+\section{A sparse differential from many small pieces}\label{sec:blocks}
+The fastest expected bound here uses a different order of operations.
+Perform full cancellation \emph{inside} each piece. After joining the
+pieces do no more cancellation before the rank test. This trade
+increases the number of generators but retains sparse columns.
+
+\begin{prop}[Cut estimate]\label{prop:block}
+Partition the crossings into at least two nonempty blocks of size
+at most $r$, cutting $K$ projection edges between blocks. Put
+\[
+ B(c,K)=\sum_{j=0}^{\min(c,K-1)}\binom cj .
+\]
+There is a homotopy-equivalent closed binary complex of dimension
+$N\le 2^K T B(c,K)$. Its differential and its transpose can be
+prepared in sparse form using
+$\poly(c+1)(N+1)2^{O(r+K)}$ bit time and space.
+\end{prop}
+\begin{proof}
+Each projection component of a proper block meets a cut edge by
+connectedness. Compute its minimal matching complex by any internal
+scan, including a cubic cancellation algorithm. Even a raw $r$-crossing
+piece has $2^{O(r)}$ enhanced generators and $O(r)$ ports. There
+are at most this many intermediates up to constant factors in the
+exponent, since each crossing gives at most eight children. The
+surface arithmetic described earlier also fits $2^{O(r)}$ per
+operation.
+
+The product of local summand counts is bounded by the product
+of open counts. A tuple of open smoothings specifies a global
+smoothing in which every circle passes through a cut edge. Hence
+$j\le K$. By \eqref{eq:circles} we can delete the cycle surplus
+and then join the components, changing exactly $j-1$ edge
+choices to obtain a tree. Encoding a chosen tree and the changed
+subset is injective. This bounds the product by $T B(c,K)$.
+Gluing any tuple of the surviving matching objects also gives
+at most $K$ circles. Delooping gives at most $2^K$ labels.
+
+In the total differential exactly one block applies a differential.
+On the other blocks take identity morphisms. For each generator
+there are at most $c2^{O(r)}$ target tuples before labels, and
+$2^{O(K)}$ label choices and surface calculations suffice per
+tuple. The gluing uses only identities and one expanded local
+map, so there is no product of $c$ independent sums of morphisms.
+Accumulate equal entries by parity. There is at least one labeling
+per tuple. Sorting the triples by rows or columns adds polynomial
+factors in $c$, proving the construction bound.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.87,thick]
+\foreach \x/\y/\t in {0/0/1,3.3/0/2,6.6/0/3}{
+\draw[rounded corners=4pt,fill=pale,draw=ink] (\x,\y) rectangle ++(2,1.65);
+\node[ink] at (\x+1,\y+.82) {$C_{\t}$};}
+\foreach \x in {2,5.3}{\foreach \y in {.32,.68,1.03,1.36}{\draw[teal] (\x,\y)--++(1.3,0);}}
+\draw[teal] (0,.45) .. controls (-1.4,-.62) and (10,-.62) .. (8.6,.45);
+\draw[teal] (0,1.18) .. controls (-1.4,2.25) and (10,2.25) .. (8.6,1.18);
+\node[anchor=west] at (9.2,1.26) {$d_1\otimes 1\otimes 1$};
+\node[anchor=west] at (9.2,.81) {$+\,1\otimes d_2\otimes 1$};
+\node[anchor=west] at (9.2,.36) {$+\,1\otimes 1\otimes d_3$};
+\end{tikzpicture}
+\caption{The wires are identified cut ports. The displayed tensor sum is
+evaluated by the closure functor. Its three terms each change a single
+block. Homology of an isolated, arbitrarily capped block would lose
+the information needed for this step.}
+\end{figure}
+
+\runin{Choice of block size.}
+Apply planar vertex separators to pieces larger than $r$. Put
+the separator vertices into singleton blocks and recurse on the
+components. A step on $s$ vertices cuts at most $O(\sqrt s)$ edges
+by bounded degree. Charge $O(1/\sqrt s)$ to each participating
+vertex. Along its recursion path the sizes decrease geometrically
+until the last charge at size at least $r$, so $K=O(c/\sqrt r)$.
+Take $r=\lceil(c\log(c+2))^{2/3}\rceil$, treating the finitely many
+small cases directly. The coarse bound $B(c,K)\le(c+1)^K$ gives
+\[
+ N+\operatorname{nnz}(d)\le T\,2^{O((c\log(c+2))^{2/3})}.
+\]
+The same bound holds for construction time. The separators pay
+for the overhead. They do not remove the leading tree count.
+
+\section{A zero-error rank test}\label{sec:rank}
+Let $D$ now denote the $N$ by $N$ differential matrix, acting
+on column vectors, and $s=\rank D$. Since $D^2=0$, total homology
+dimension is $N-2s$. Lemma~\ref{lem:threshold} gives the upper bound
+$s\le R=(N-2)/2$. In particular $N$ is even. Our problem asks if
+$s=R$. The following specialized use of scalar Krylov sequences
+\cite{Wied,Massey} avoids needing an exact general black-box
+rank routine with a particular error model.
+
+\begin{theorem}\label{thm:krylov}
+For such a binary differential, the threshold test uses
+$\widetilde O(N(N+\operatorname{nnz}D))$ expected bit time and
+$\widetilde O(N+\operatorname{nnz}D)$ bits of storage. Every verdict
+is correct. The tilde hides powers of $\log(N+2)$.
+\end{theorem}
+
+\runin{Algorithm.}
+For $R=0$ accept. Otherwise work over $E=\F_{2^k}$ with the smallest
+$k$ giving $q=2^k\ge128(N+1)^2$. Extension preserves rank. One may
+find a modulus by enumerating monic binary polynomials of degree
+$k$ and testing irreducibility by repeated squaring and gcd, in
+$\widetilde O(N^2)$ bit time and polynomial space in $k$.
+In each independent trial do the following.
+\begin{enumerate}
+\item Draw independent uniform diagonal entries for $X,Y$ and
+independent uniform vectors $u,v$. Define
+\[
+ A=Y D^{\mathsf T}X D,\qquad B=X D Y D^{\mathsf T}.
+\]
+Use only products with these operators.
+\item Compute the $2R$ scalars $v^{\mathsf T} A^{j+1}u$,
+$0\le j<2R$. By Berlekamp--Massey compute a shortest monic
+recurrence polynomial $p$, with the convention that $t$ acts by
+forward shift. If $\deg p=R$, return \unk.
+\item Draw six new independent uniform vectors. From three form
+$x_j=p(A)w_j$ and from the other three form $y_i=p(B)z_i$ by
+Horner evaluation. Check
+\[
+ Dx_j=0,\quad D^{\mathsf T}y_i=0,\qquad
+ \det (y_i^{\mathsf T}x_j)_{1\le i,j\le3}\ne0.
+\]
+On success return \knot. Otherwise start a fresh trial.
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:krylov}]
+The sequence starts at power one. The restriction of $A$ to
+$\im A$ has a characteristic polynomial of degree at most $s$,
+so it supplies a recurrence even for an unlucky trial. Reaching
+$R$ therefore proves $s=R$. For the other outcome, the $y_i$
+annihilate $\im D$, and the determinant proves independence
+of the three classes in $\ker D/\im D$. This argument is valid
+for any $p$.
+
+\emph{Genericity in characteristic two.}
+We give the details since a symmetric Gram matrix alone can lose
+rank over this field. Factor $D=U V$ through dimension $s$, with
+$U$ of full column and $V$ of full row rank. Write
+$P=U^{\mathsf T} X U$, $Q=V Y V^{\mathsf T}$. When both are
+invertible, $\im A=\im(Y V^{\mathsf T})$, its restriction there
+has matrix $P Q$, and $\ker A=\ker D$. Similarly $B$ acts by
+$Q P$ on its image and has kernel $\ker D^{\mathsf T}$. The
+images complement the respective kernels.
+
+For $s>0$ the determinant of the $s$ by $s$ Hankel matrix
+\[
+ H_{ij}=v^{\mathsf T}A^{i+j+1}u,\qquad 0\le i,j<s,
+\]
+is a nonzero polynomial in the random data, of total degree at
+most $4s^2+2s$. To prove nonvanishing, specialize over the
+algebraic closure. Support $Y$ on a set of $s$ independent columns
+of $D$, indexed by $J$. The matrix
+$M=D_{:,J}^{\mathsf T} X D_{:,J}$ can have every leading
+principal minor nonzero at once. For each prefix, Cauchy--Binet
+has distinct diagonal monomials with coefficients the squared
+row minors, at least one nonzero. Their polynomial product is
+therefore nonzero.
+
+Choose the nonzero entries of $Y$ successively so that each
+leading row-scaled principal block has distinct nonzero eigenvalues.
+At a new step setting the new scale to zero gives the previous
+spectrum plus a simple zero. The discriminant is therefore
+nonzero as a polynomial of the new scale. Avoid its finitely many
+roots and zero. The resulting operator on the coordinate space
+$J$ has $s$ distinct nonzero eigenvalues. Choose $u$ in this
+space and $v$ so that every spectral coefficient is nonzero.
+The Hankel matrix is a Vandermonde matrix times a nonsingular
+diagonal times its transpose. This proves nonvanishing without
+a positivity or separability assumption on a generic binary matrix.
+
+By the polynomial zero bound, $H$ is nonsingular except with
+probability at most $(4s^2+2s)/q$. On that event of nonsingularity
+$\rank A=s$, and the restriction of $A$ to its image is cyclic,
+but it need not be invertible solely from this Hankel argument.
+Also require $\det P\det Q\ne0$. Both are nonzero polynomials by
+the independent-minor argument and their degrees sum to $2s$.
+For $s=0$ use empty determinants and $p=1$.
+
+Under these good conditions there can be no recurrence of length
+less than $s$ on the given prefix. The first $2s$ samples determine
+the unique monic recurrence of length $s$ by invertibility of $H$.
+Hence $p$ is the characteristic polynomial of $P Q$, which is also
+that of $Q P$, and $p(0)\ne0$. Thus $p(A)$ and $p(B)$ annihilate
+the respective images and act as a nonzero scalar on the kernels.
+The six vectors sampled in step 3 are uniform independent samples
+of their respective kernels.
+
+The induced pairing of $\ker D^{\mathsf T}$ with $\ker D$
+has rank $N-2s$, since the annihilator of the former is $\im D$.
+If $s<R$ the pairing has rank at least four, so its sampled
+three-by-three determinant is a nonzero polynomial in the fresh
+random coordinates, of degree at most six. Failure costs at most
+$6/q$ more. A trial succeeds with probability greater than $1/2$.
+There are $O(N)$ sparse products and $O(N^2)$ other field
+operations per trial, including the recurrence calculation.
+Keeping the sequence and a constant number of vectors suffices.
+\end{proof}
+
+Combining the theorem with Proposition~\ref{prop:block} finishes
+the Las Vegas assertion of Theorem~\ref{thm:main}. One can cap
+the number of trials at a sufficiently large multiple of $\log N$
+and switch to deterministic elimination, trading extra worst-case
+space for a finite cutoff. The sparse-space theorem uses retries.
+
+\section{A planar bound from weighted closed walks}\label{sec:tree}
+We now prove Theorem~\ref{thm:plane}. All logarithms in this
+proof are natural. This part can be read independently. The main
+ideas adapted from Majchrzak \cite[\S\S 2--7, 10--11]{Maj} are the
+cavity variables, the decomposition of the tree entropy into edge
+terms, and a non-backtracking correction for regular plane graphs.
+We use a weighted determinant for irregular graphs. A second correction
+comes from adjacent faces. We transfer the cost of irregular face
+lengths to degree estimates in the dual. The argument below includes
+the reductions and a reproducible rational certificate.
+
+\subsection{Reduction and amplification}
+It suffices to prove the assertion for connected loopless bridgeless
+plane graphs in which neither the graph nor its dual has adjacent
+degree-two vertices. Indeed a loop can be deleted and a bridge
+contracted without changing $\tau$. A plane graph and its dual have
+the same tree count by taking complementary edges. In either graph,
+a whole cycle of length $k\ge2$ has $k$ trees and $k\le\beta^k$.
+Otherwise two adjacent degree-two vertices lie in a maximal chain
+of $k\ge3$ edges with higher degree ends. If the ends coincide,
+it contributes a multiplicative factor $k$ at cost $k$ edges.
+If they differ, replace the chain by one edge. Every tree of the
+smaller graph lifts in one way if it uses that edge and $k$ ways
+otherwise. The inequality $k\le\beta^{k-1}$ follows from $\beta^2>3$
+and $(k+1)/k\le4/3$ for $k\ge3$. This proves the reduction by
+induction, including dual reductions. The edgeless case is immediate.
+
+Write $n,m,f$ for vertex, edge and face counts. In the reduced class
+both primal and dual have minimum degree at least two. It will suffice
+to show
+\begin{equation}\label{eq:ampl}
+ \log\tau(G)\le m\log\beta+O(\log(m+2))
+\end{equation}
+whenever $n,f\ge5$, with a uniform constant. For any fixed graph of
+the class, wedge $j$ plane copies at a chosen vertex with a chosen
+incident face exterior, arranging them in disjoint sectors. This wedges
+the dual copies at that face. Degrees only increase, the hypotheses
+persist, and $\tau$ is raised to the $j$th power. Both vertex and
+face counts grow unboundedly. Divide \eqref{eq:ampl} by $j$ and pass
+to the limit. This handles small graphs and removes the additive term.
+
+\subsection{The weighted determinant}
+Use directed edges, called darts, with reverse $\bar e$. Sums
+over neighbors in what follows count edge copies, and exclusion
+of a reverse removes only that dart. For $\delta\ge0$ define
+$h_{uv}(\delta)$ by iteration from zero of
+\begin{equation}\label{eq:messages}
+ h_{uv}=\left(d_u+\delta-\sum_{w\to u,\ w\to u\ne\overline{uv}}
+                  h_{wu}\right)^{-1}.
+\end{equation}
+The iteration is increasing and bounded. At degree two use $3/4$,
+and at degree $d\ge3$ use $4/(d+3)\le2/3$. These are supersolutions
+since a degree-two vertex only has neighbors of degree at least
+three. Denote limiting values at $\delta=0$ by $h_{uv}$ and set
+\[
+ x_u=\frac{1}{d_u-\sum_{w\to u}h_{wu}},\qquad
+ q_e=h_{uv}h_{vu},\qquad r_e=\frac{q_e}{1-q_e},
+ \qquad s_u=\frac1{d_u}\sum_{e\ni u}r_e .
+\]
+For positive $\delta$ add $\delta$ to $d_u$ in the definition of
+$x_u$ and indicate the parameter by a subscript or argument.
+In both cases
+\begin{equation}\label{eq:ident}
+ h_{uv}=(1-q_e)x_u,\quad
+ r_e(1+r_e)=x_u x_v,\quad
+ 1+\sum_{e\ni u}r_e=(d_u+\delta)x_u .
+\end{equation}
+These follow by subtracting the missing reverse term in
+\eqref{eq:messages}. At zero we have $x_u=s_u+1/d_u$,
+$q_e\ge1/(d_ud_v)$, $s_u\le1$ for degree two, and
+$r_e\le3/d_u$ at every end of degree at least three.
+The last estimate uses $q_e\le3/(d_u+3)$.
+
+\begin{lemma}[Walk correction]\label{lem:walk}
+Put $\Phi=\sum_e\log(1+r_e)-\sum_u\log x_u$, with edge sums
+undirected. For any collection of distinct primitive cyclically
+non-backtracking directed walks modulo cyclic rotation, with total
+length $O(m)$, let $P_W$ be the product of the $h$ along $W$. Then
+\[
+ \log\tau(G)\le\Phi-\sum_W[-\log(1-P_W)]+O(\log(m+2)).
+\]
+A walk is primitive if it is not a proper power.
+\end{lemma}
+\begin{proof}
+First use $\delta>0$. Let $S,T'$ be the dart-by-vertex tail and
+head incidence matrices, $J$ the dart reversal permutation and
+$H=\operatorname{diag}(h_e(\delta))$. The weighted transition matrix
+$B=H(T'S^{\mathsf T}-J)$ has spectral radius less than one.
+Indeed the matrix with row weights $h_{\bar e}$ sends the positive
+vector $(1-h_{\bar e})_e$ to $(1-h_{\bar e}-\delta h_{\bar e})_e$
+by \eqref{eq:messages}. The two weightings are diagonally similar
+by $h_{uv}/h_{vu}=x_u/x_v$, taking diagonal entries $x_{\mathrm{tail}(e)}$.
+
+Factor $I+HJ$ from $I-B$ and use $\det(I-UV)=\det(I-VU)$.
+Each reverse pair gives a block determinant $1-q_e$. The remaining
+vertex matrix $I-S^{\mathsf T}(I+HJ)^{-1}HT'$ has diagonal
+$1+\sum r_e$ and off-diagonal contributions $-h_{uv}/(1-q_e)$.
+Hence for the ordinary graph Laplacian $L$,
+\[
+ \det(I-B)=\prod_e(1-q_e)\ \prod_u x_u\ \det(L+\delta I).
+\]
+By the matrix-tree theorem $\det(L+\delta I)\ge n\delta\tau(G)$.
+The identity $-\log\det(I-B)=\sum_{j\ge1}\tr(B^j)/j$ has
+nonnegative terms. Each selected primitive cycle of length $l$
+contributes $l$ rotations at length $il$, with product $P_W^i$.
+Summing over $i$ accounts for $-\log(1-P_W)$ at this parameter.
+
+For clarity, the perturbation can be removed uniformly. The messages
+are first-hit probabilities in the universal covering tree for a walk
+choosing each incident edge with probability $1/(d+\delta)$ and
+otherwise killed. First-step decomposition gives \eqref{eq:messages},
+and imposing a depth limit on the excursion gives exactly the iterations
+from zero. At zero the successful hitting time $\sigma$ satisfies
+$\mathbb E[(1.01)^\sigma\,;\,\sigma<\infty]\le0.83$.
+In fact the same recursion with numerator $1.01$ and incoming sum
+multiplied by $1.01$ admits the supersolutions $0.83$ at degree
+two and $0.77$ at larger degrees. Check
+$1.01/(2-1.01\cdot0.77)\le0.83$ and
+$1.01/(3-2\cdot1.01\cdot0.83)\le0.77$, with the latter denominator
+increasing for higher degrees. This is the uniform moment argument
+of \cite[\S5]{Maj}. Killing changes the probability of successful
+paths by at most $\delta\,\mathbb E[\sigma\,;\,\sigma<\infty]$
+by the union bound. Thus every message differs by $O(\delta)$.
+Since $x_u^{-1}\ge d_u/4$ and $q_e$ stays bounded away from one,
+$\Phi$ changes by $O(m\delta)$. The same holds for the selected
+sum by telescoping products and $P_W\le3/4$.
+Take $\delta=(m+2)^{-2}$. The term $-\log(n\delta)$ costs
+$O(\log(m+2))$.
+\end{proof}
+
+\subsection{Which walks are counted}
+Call a vertex high if its degree is at least $38$. An edge is low
+if neither end is high. A face is good if every corner is low in
+the sense that its vertex is not high. A \emph{selected} edge
+has two good incident faces of length at most eight and both
+endpoint degrees at least three. Let $p$ be the number of selected
+edges, $k_F$ the number of selected sides on face $F$, and $h_0$
+the number of faces which are not good. Then $k_F\le8$ and
+$\sum_{F\ \mathrm{good}} k_F=2p$.
+
+Use the walks around each good face, in both orientations. At each
+selected edge, splice the two oriented incident facial walks along
+that edge, deleting its two opposite copies and following the outer
+walk in both orientations. The product of a facial walk is
+\[
+ P_F=\prod_{e\in\partial F}\sqrt{q_e}
+\]
+because the factors $\sqrt{x_u/x_v}$ telescope. The product on
+a spliced walk is $P_F P_{F'}/q_e$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.8]
+\foreach \x in {0,6.9}{
+\fill[pale] (\x,0) rectangle ++(4,2);
+\draw[very thick,ink] (\x,0) rectangle ++(4,2);
+\foreach \a in {0,2,4}{\foreach \b in {0,2}{\fill[ink] (\x+\a,\b) circle (2pt);}}}
+\draw[thick,ink] (2,0)--(2,2);
+\draw[densely dashed,gray] (8.9,0)--(8.9,2);
+\foreach \x in {0,2}{
+\draw[->,line width=1.1pt,teal,rounded corners=3pt] (\x+1.3,1.72)--(\x+.25,1.72)--(\x+.25,.28)--(\x+1.75,.28)--(\x+1.75,1.72)--(\x+1.45,1.72);}
+\node at (1,1) {$F$};\node at (3,1) {$F'$};
+\node at (2,-.39) {$e$};
+\draw[->,thick,ink] (4.6,1)--(6.3,1);
+\draw[->,line width=1.1pt,teal,rounded corners=3pt] (9.4,1.72)--(7.15,1.72)--(7.15,.28)--(10.65,.28)--(10.65,1.72)--(9.58,1.72);
+\node[fill=pale] at (8.9,1) {$P_F P_{F'}/q_e$};
+\end{tikzpicture}
+\caption{Two square faces in a four-regular neighborhood give weight
+$1/81$ each in the regular model and $1/729$ for their six-step
+splice. The proof handles other lengths and repeated vertices.}
+\end{figure}
+
+\begin{lemma}\label{lem:distinct}
+For $f\ge5$ these walks satisfy Lemma~\ref{lem:walk}.
+\end{lemma}
+\begin{proof}
+There are no bridges, so every edge has distinct incident faces and
+each facial boundary uses an undirected edge at most once. No immediate
+reversal occurs at a splice since each endpoint has at least three
+incident darts. For a fixed orientation of the sphere the signed
+edge circulation of a walk is the boundary of the indicator of one
+or two faces, up to sign. The kernel of the face boundary map on
+integer coefficients is the constants, by connectedness of the dual.
+The resulting nonzero circulation has a coefficient $\pm1$ and hence
+the walk is primitive. With $f\ge5$ a subset of at most two faces
+cannot have complement of size at most two, so the circulation determines
+the subset and sign. For the same two faces and different shared edges,
+the omitted edge distinguishes the walks, since every other shared
+edge occurs in both directions. The total length is at most $4m+28m$.
+\end{proof}
+
+\subsection{A face estimate with an explicit error budget}
+For $z>0$ define $C(z)=(1+z)\log(1+z)-z\log z$. The tangent
+inequality
+\begin{equation}\label{eq:tangent}
+ -\log(1-y)\ \ge\ C(z)+z\log y\qquad(0<y<1)
+\end{equation}
+is exact at $y=z/(1+z)$. Set
+\[
+ a=\frac1{80},\quad b=\frac1{728},\quad
+ \gamma=a+4b,\quad \lambda=2\gamma-2b=2a+6b,\]
+\[
+ A_0=C(a)+4b\log81,\quad J_0=2C(b)-4b\log81.
+\]
+The important adjustment is to use slope $\gamma-k_F b$ on a good
+face and slope $b$ on a splice. This makes the coefficient on each
+$\log P_F$ equal to $2\gamma$ after adding both orientations.
+Define
+\[
+ E(k)=2\big[C(a)+(4-k)b\log81-C(\gamma-k b)\big].
+\]
+Write $S_{\rm walk}$ for the sum in Lemma~\ref{lem:walk}. Adding
+\eqref{eq:tangent} gives
+\begin{align}
+ S_{\rm walk}\ \ge\ &
+  2A_0(f-h_0)+J_0p-\sum_{F\ \mathrm{good}}E(k_F)
+   +\sum_{e\ \mathrm{low}}w_e\log q_e,\label{eq:charge}\\
+ w_e={}&\gamma\,\#\{\text{good faces at }e\}
+              -2b\,{\bf1}_{e\ \mathrm{selected}}.\nonumber
+\end{align}
+In particular $w_e=\lambda$ for selected edges. The constants satisfy
+\begin{equation}\label{eq:cost}
+\begin{gathered}
+ 2A_0<.183,\qquad J_0<-.00329,\qquad E(4)=0,\quad
+ E(k)<.0029\quad(0\le k\le8),\\
+ E(0)<.0021,\qquad E(k)\le .00054(4-k)\quad(0\le k\le4).
+\end{gathered}
+\end{equation}
+All decimal inequalities in this proof are rational comparisons
+certified as described in Section~\ref{sec:certificate}.
+
+\begin{lemma}[Primal and dual charges]\label{lem:charge}
+Define $B_d$ by the following table of cost per incidence.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Degree $d$ & 2 & 3 or 5 & 4 & 6--8 & 9--37 & $\ge38$\\
+\midrule
+$B_d$ & .009 & .0015 & 0 & .007 & .015 & .191\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $S_0(G)=2A_0 f+J_0 m+\lambda\sum_{e\ \mathrm{low}}\log q_e$.
+Then
+\[
+ \sum_{H\in\{G,G^*\}}\big(S_0(H)-S_{\rm walk}(H)\big)
+ \ \le\ \sum_{H\in\{G,G^*\}}\sum_{v\in V(H)}d_v B_{d_v}.
+\]
+The two graphs are counted with multiplicity, even in the self-dual case.
+\end{lemma}
+\begin{proof}
+Assign $2A_0 h_0$ to high corners, at most $.183$ per incidence.
+For good faces of length different from four charge the error directly
+to the dual vertex, at most $.0029/d$ per incidence, improved to
+$.0021/d$ for $d\ge9$ since then $k_F=0$. On good quadrilaterals
+transfer at most $.00054$ to each unselected side by \eqref{eq:cost}.
+Each unselected edge has a credit $-J_0>.00329$ from replacing $p$
+by $m$. If it has fewer than two good sides, its log coefficient
+costs nothing since $w_e\le\lambda$ when low, and there is no log
+term when high. The credit exceeds the transferred error.
+
+For two good sides and an unselected edge $uv$, the remaining loss
+is bounded by
+\[
+ J_0+.00108+2b\log(d_ud_v)
+ \le .0067+.0056\big({\bf1}_{d_u\ge6}+{\bf1}_{d_v\ge6}\big).
+\]
+Indeed $q_e\ge1/(d_ud_v)$, both degrees are at most $37$, and
+$2b\log(37/5)<.0056$. Assign $.0056$ to each indicated end.
+The remaining $.0067$ goes to one degree-two end if present, and
+otherwise to a dual end of degree at least nine, which exists by
+nonselection. Each vertex pays at most once per incidence for this
+last charge in each role. Add the costs in the two graphs, identifying
+each face with its dual vertex. At degree two the cost is at most
+$.0067+.0029/2$. At degree four it is zero. At degrees six through
+eight it is at most $.0056+.0029/6$. At degrees nine through $37$
+it is at most $.0056+.0067+.0021/9$. At a high vertex it is
+at most $.183+.0067+.0021/38$. These and the remaining degrees
+fit the table.
+\end{proof}
+
+\section{Paying for irregular degrees}\label{sec:certificate}
+Let
+\[
+ L_0=\tfrac12\log(27/8),\qquad M_0=L_0+\lambda\log9,\qquad
+ \eta=-.23,\qquad t=\tfrac18+2\lambda,
+\]
+\[
+ U=(1+t+\lambda)/2,\qquad V=(t-\lambda)/2,\]
+\[
+ g(s)=U\log(1+s)+V\log s,\qquad
+ F_d(s)=g(s)-(t+1/d)\log(s+1/d).
+\]
+These choices make $s=1/8$ stationary for $F_4$. In the four-regular
+model $x=3/8$, $q=1/9$ and $r=1/8$.
+
+\begin{lemma}[Edge estimate]\label{lem:edge}
+For either plane graph in the reduced pair,
+\[
+ \Phi-\lambda\sum_{e\ \mathrm{low}}\log q_e
+ \ \le\ m M_0+\eta(n-m/2)-\sum_u d_u B_{d_u}.
+\]
+\end{lemma}
+\begin{proof}
+For an edge of ends $i,j$ put $r=r_e$. Its contribution is taken
+to be
+\begin{align*}
+ Z_e={}&\log(1+r)-{\bf1}_{e\ \mathrm{low}}\lambda\log q_e\\
+       &-\sum_{w=i,j}
+       \left[\frac{\log x_w}{d_w}+g'(s_w)(r-s_w)\right].
+\end{align*}
+The derivative terms cancel in the sum over edges by definition of
+$s_w$. We show the pointwise bound
+\begin{equation}\label{eq:point}
+ Z_e\le M_0+\eta(1/d_i+1/d_j-1/2)-B_{d_i}-B_{d_j}.
+\end{equation}
+
+\emph{Two low ends.}
+By \eqref{eq:ident} and $q=r/(1+r)$,
+$\log(1+r)-\lambda\log q=2g(r)-t(\log x_i+\log x_j)$.
+Concavity of $g$ gives $Z_e\le F_{d_i}(s_i)+F_{d_j}(s_j)$.
+The finite inequalities needed are
+\begin{equation}\label{eq:low}
+ F_d(s)\le M_0/2+\eta(1/d-1/4)-B_d
+ \quad (2\le d\le37,\quad 0<s\le\min(1,3/d)).
+\end{equation}
+For $d=4$, $F_4(1/8)=M_0/2$ by substitution. With $h=1/d$,
+the derivative has the sign of
+\[
+ (U+V-t-h)s^2+((U+V)h+V-t-h)s+Vh .
+\]
+At $d=4$ the leading coefficient is positive and the value at
+$1/4$ is negative. Thus it suffices to check the right endpoint
+besides $1/8$. For the other degrees the strict bounds are verified
+by bisection below.
+
+\emph{Two high ends.}
+Put $H_d(s)=-d^{-1}\log(s+1/d)+Us/(1+s)+V$.
+Since $\log(1+r)\le r$, at any edge with a high end,
+\begin{equation}\label{eq:high}
+ Z_e\le H_{d_i}(s_i)+H_{d_j}(s_j)
+              -[g'(s_i)+g'(s_j)-1]r .
+\end{equation}
+At high ends $g'(s)>1/2$. For $z=1/d\le1/38$ and $s=yz$,
+$0<y\le3$, the convexity of $Uy-\log(1+y)$ gives
+\[
+ H_d(s)\le \frac{\log38+\max(0,3U-\log4)}{38}+V.
+\]
+Twice this number is less than $M_0+\eta(2/38-1/2)-2B_{38}$.
+
+\emph{One high end.}
+Let $d=d_i\le37$, $h=1/d$, $s=s_i$, $z=1/d_j\le1/38$,
+$y=s_j/z\le3$. We use $r(1+r)=(s+h)(1+y)z$ and $r\le3z$.
+For a rectangular box
+\[
+ s\in[s_0,s_1],\qquad y\in[y_0,y_1],\qquad z\in[z_0,z_1]
+\]
+with strictly positive upper endpoints, set
+\begin{align*}
+ A'&=-h\log(s_0+h)+Us_1/(1+s_1)+V,\\
+ B'&=z_1\log(1/z_1)-z_0\log(1+y_0)+Uy_1z_1/(1+y_1z_1)+V,\\
+ G'&=U/(1+s_1)+V/s_1+U/(1+y_1z_1)-1,\\
+ C'&=V/y_1+\min(z_0G',z_1G').
+\end{align*}
+The first two expressions bound the respective $H$ terms above
+using monotonicity of $z\log(1/z)$ on this range. The last bounds
+$z[g'(s)+g'(yz)-1]$ below. When $C'>0$ the following test suffices
+for \eqref{eq:point} by \eqref{eq:high}:
+\begin{equation}\label{eq:box}
+ A'+B'-\frac{C'(s_0+h)(1+y_0)}{1+3z_1}-\eta z_1
+ < M_0+\eta(h-1/2)-B_d-B_{38}.
+\end{equation}
+The finite certificate verifies this on a cover of the entire range.
+Summing \eqref{eq:point} gives the lemma.
+\end{proof}
+
+\subsection{Reproducing the numerical part}
+The short program \path{code/verify_bound.py} is part of the proof.
+It uses exact integers and rational numbers. Its checks are specified
+here so they can also be implemented independently.
+\begin{enumerate}
+\item To enclose a logarithm, write the argument as $2^j x$ with
+$1\le x\le2$. Set $w=(x-1)/(x+1)$. Sum the first 22 terms
+$2w^{2i+1}/(2i+1)$, starting at $i=0$, rounding each down to
+a multiple of $10^{-22}$. The remainder is at most
+$2(1/3)^{45}/(45(1-1/9))<10^{-22}$. Add $23\cdot10^{-22}$
+to the lower endpoint for an upper enclosure. Enclose $\log2$
+in the same way and account for the sign of $j$.
+\item Check \eqref{eq:cost}, the charge arithmetic, and the high-high
+comparison by direct interval substitution. At $d=4$ use the exact
+derivative checks and the endpoint test just described. For other
+$d$ bisect $[0,\min(1,3/d)]$ until \eqref{eq:low} holds on each box.
+For $[l,r]$ bound $g$ at $r$ and the subtracted logarithm at $l$.
+The run used 931 terminal tests including degree four.
+\item For each $2\le d\le37$, start with
+$[0,\min(1,3/d)]\times[0,3]\times[0,1/38]$. Check $C'>0$
+and \eqref{eq:box}. If the latter is inconclusive, bisect at the
+midpoint cycling through $s,y,z$ in that order. No zero lower
+endpoint is used as a denominator. The run used 31,559 leaves,
+of which 6,705 and 23,397 were for $d=2,3$ respectively. Depth
+guards in the script turn a nonclosing comparison into a failure.
+\end{enumerate}
+The log of the run is \path{results/inequalities.txt}. These tests
+establish inequalities on continua by covers. There is no rounding
+of unknown cavity messages to a sampling grid.
+
+\subsection{Conclusion of the planar proof}
+\begin{proof}[Proof of Theorem~\ref{thm:plane}]
+Apply Lemma~\ref{lem:walk} to the graph and its dual with the
+walks of Lemma~\ref{lem:distinct}. Add the inequalities and use
+Lemma~\ref{lem:charge}. The incidence budgets cancel by
+Lemma~\ref{lem:edge}. The two vertex counts sum to $m+2$, as do
+the two face counts. Therefore
+\[
+ 2\log\tau(G)
+ \le 2m M_0+2\eta-2A_0(m+2)-2J_0m+O(\log(m+2)).
+\]
+Since $A_0+J_0=C(a)+2C(b)$ and
+\[
+ C(a)=\log(81/80)+a\log81,\qquad
+ C(b)=\log(729/728)+b\log729,
+\]
+we get $M_0-A_0-J_0=L_0-\log(81/80)-2\log(729/728)=\log\beta$.
+Reduction and amplification now give the exact assertion.
+\end{proof}
+
+\begin{cor}
+The determinant of any knot represented by a $c$-crossing diagram
+is at most $\beta^c$.
+\end{cor}
+\begin{proof}
+In the normalized Jones state sum at $t=-1$ the loop value vanishes,
+and the contributing one-circle states have coefficients of modulus
+one. The absolute value is the knot determinant \cite{Sto}. Apply
+Theorem~\ref{thm:plane} to their count.
+\end{proof}
+This corollary illustrates the difference between $T$ and the signed
+knot invariant. It does not settle the conjectural square-grid constant
+for plane graphs. Further corrections would require controlling more
+walk types without spending the same degree allowance twice.
+
+\section{Comparison with the supplied work}\label{sec:other}
+\subsection{The repository}
+We examined \path{Topology/UnknotRecognition} in ProveIt \cite{PI}
+at revision \texttt{6afcdc972548}.
+The six original implementations, their synthesis, the Python and
+Rust implementations and the subsequent mathematical notes address
+different parts of recognition. Our review targeted the following
+dependencies and their role in an exact algorithm.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.35\linewidth}X@{}}
+\toprule
+Source under the project & Role in the algorithm or comparison\\
+\midrule
+\path{fast/fastunknot/diagram.py} &
+Validates spherical, one-component diagrams. A word in arbitrary
+generators is insufficient provenance for a knot group test.\\[4pt]
+\path{fast/fastunknot/geometry.py}, \path{scan_reference.py},
+\path{algebra.py} &
+Local transfer, delooping, composition and unit cancellation. Our
+block code reuses the set-based matching representation.\\[4pt]
+\path{synthesis/radical.tex}, \path{extremal.tex},
+\path{continuations.tex} &
+Residue multiplicities, truncation order and interval reductions.
+The open count applies to full partial complexes before any
+homological truncation.\\[4pt]
+\path{synthesis/spin_jones.tex} &
+The binary tensor version computes Jones exactly in
+$2^{O(\sqrt c)}$ bit time. A nonunit answer certifies knottedness.
+An answer of one sends the diagram to a complete test.\\[4pt]
+\path{synthesis/two_meridian.tex}, \path{twist.tex} &
+Exact two-seed arithmetic and explicit two-strand run compression
+provide useful restricted algorithms. The width construction in
+Section~\ref{sec:smallT} needs no braid input.\\[4pt]
+\path{synthesis/normal_crushing_search.tex} &
+An authenticated exterior and verified crushing steps support
+a complete uncapped route. The $3^t$ quadrilateral choices in
+$t$ tetrahedra still enter general exhaustion.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The main change to the scan is the connection between an order,
+open smoothings and the cost of all matrix operations. A small
+cut alone bounds the number of matching types. It leaves their
+multiplicities uncontrolled. The second algorithm deliberately stops
+local cancellation at a partition and keeps the resulting sparse
+operator. The new time bounds do not describe an existing release
+of the repository. The full upstream test suite was not rerun.
+
+\subsection{The earlier archive and a sharper bridge estimate}
+The supplied 2 December report \cite{Prior} uses the traceless
+$\mathrm{SU}(2)$ representation criterion of Kronheimer and Mrowka
+\cite[Corollary 7.17]{KMS}. Its exact formula compiler and degree
+analysis complement the tree method. We give a refinement that
+improves its stated $\poly(c)2^{O(\min(c,b\log(c+2)))}$ in the
+transition to many overbridges.
+
+\begin{prop}[Spacing additional meridians]\label{prop:bridge}
+Let $b$ be the number of distinct Wirtinger arcs used as overarcs
+in the supplied nonempty diagram. Deterministic recognition takes
+\[
+ \poly(c+1)\,2^{O(b\log(1+c/b))}.
+\]
+In particular every family with $b=o(c)$ admits subexponential
+time in $c$. The parameter is diagram dependent.
+\end{prop}
+\begin{proof}
+Cut the oriented knot at its undercrossings to get $c$ meridians
+in a cycle. Mark the $b$ overarcs. If the cyclic distances between
+successive marks are $l_i$, their sum is $c$. Insert intermediate
+marks so each distance is at most $L=\lceil c/b\rceil$. At most
+$\sum_i\lfloor(l_i-1)/L\rfloor\le c/L\le b$ extra marks suffice.
+Use the resulting at most $2b$ marks as seeds.
+
+A nontrivial knot admits an irreducible representation sending one
+meridian to the pure unit quaternion $i$. All meridians are
+conjugate and hence pure unit vectors. Conjugation by an overarc
+$o$ in either direction sends an incoming vector $u$ to
+$2(o\cdot u)o-u$. Represent each seed by three real coordinates
+and fix the first at $(0,0,1)$ by rotation. Between marks substitute
+the reflection successively. Since every overarc is a seed, degrees
+grow by at most two per step, to at most $1+2L$. The last crossing
+of each segment must agree with the next seed. Enforce these vector
+equalities and all seed unit equations by one sum of squares equal
+to zero. Require the sum of squares of the first two coordinates of
+all seeds to be positive. This is precisely noncommutation with
+the fixed seed somewhere. If all seeds commute, every derived
+meridian does too. Conversely the checked equations extend to a
+nonabelian representation of the full Wirtinger presentation,
+impossible for an unknot's cyclic group.
+
+The two resulting polynomials have degree $O(L+1)$ in $O(b)$
+variables. The sum of absolute coefficients of a derived vector
+grows by at most a constant factor per step, by submultiplicativity
+and the bounded seed norm in coefficient space. Coefficient bit
+length is $O(L+\log(c+2))$. Even naive dense compilation fits
+$\poly(c)(L+1)^{O(b)}$. Apply the singly exponential bit bound
+for existential real feasibility \cite[Proposition 7]{Meesum}.
+Finally $x\log(1+1/x)\to0$ as $x\downarrow0$.
+\end{proof}
+
+For example, $b$ of order $c/\log c$ now gives exponent
+$O(c\log\log c/\log c)$ instead of the earlier linear cap.
+A checked two-seed closure is especially cheap even when its
+propagation depth is large. Products of two pure unit generators
+$A,B$ reduce to $(-1)^e(AB)^j A^s$, with $e,s$ binary, by
+$A^2=B^2=-1$ and $A(AB)A^{-1}=(AB)^{-1}$. The repository
+checks all relators by phase congruences with $O(c)$-bit exponents.
+Its conservative search and arithmetic bound is $O(c^4\log(c+2))$.
+Failure to close from two seeds is inconclusive.
+
+\subsection{What the ninth-degree argument supplies}
+The attached 17-page manuscript \cite{Batch} concerns ordinary
+Reidemeister moves, with planar isotopy free. Its motivating
+benchmark is Lackenby's $(236c)^{11}$ theorem \cite{Moves}.
+The initial rectangular presentation has index $n\le81c/20$.
+The disc used in the proof minimizes binding weight $W$ and then
+full weight, with a specified longitude. The linear triangulation
+and marked tube comparison in its sections 2--3 are needed for
+$\log(2+W_0)=O(c)$ in the correct presentation.
+
+\runin{Why the counting works given the local moves.}
+In the high range $W>2\cdot10^{13}n^6$, the quoted density bound
+is $M\ge W/(4\cdot10^9 n^4)$ for the deep bivalent and trivalent
+centers. For a trivalent pivot the paper distinguishes the short-side
+count $s(p)$ of knot vertices and the number $f(p)$ of occupied
+pages displaying a specified extreme partner. In the order of events
+in its Lemma 3, the witness on the outside of the middle chord
+can be taken just after the corresponding prefix of relocated
+events. The same ordering is needed for the bound $f(p)+s(p)$
+on the final sector in Lemma 7. A price of order
+$n^2(1+s(p)+f(p))$ then permits two different charges.
+\begin{itemize}
+\item For $f(p)\le s(p)$, a balanced interval of size $d$ gives
+$O(d)$ classes with cost $O(n^2d)$ per class. Summing $d^2$ over
+the balanced tree costs $O(n^2)$.
+\item For $f(p)>s(p)$, choose one representative maximizing
+$f$ per oriented gap-pair class. On each page the unordered
+pairs are outerplanar. With the endpoint and orientation choices,
+the sum of representative counts is at most $4n(2n-3)$.
+The pooling step in Lemma 8 is essential here. Without it the
+same pair could be charged separately on many pages.
+\end{itemize}
+Including the bivalent term gives $M=O(\Gamma n^4)$ where $\Gamma$
+is the best gain per unit cost. A band $X/2<W\le X$ costs
+$O(n^8\sum\Delta W/X)=O(n^8)$, even if the last step overshoots.
+The $O(c)$ bands and the stated low-weight finish give $O(c^9)$.
+The manuscript's degree-eight suggestion requires an additional
+cusp-length bound. Our analysis checks the numerical implication
+and the algorithmic dependencies. We have not independently
+verified every local PL saddle replacement and relative tube
+identification.
+
+\runin{Certificate and discovery costs.}
+Even assuming the full claim, a sequence of $L=O(c^9)$ moves
+may have up to $c+2L$ crossings at any step. A move specifies a
+bounded number of incident darts, corners and local choices, using
+$O(\log(c+L+2))$ bits. One can verify the certificate by replay
+in polynomial time, while blind enumeration has the much larger
+upper bound $2^{O(c^9\log(c+2))}$. An explicit constant is needed
+for an executable negative cutoff. The final paragraph of section 11
+of the attachment expressly leaves discovery of the minimizing disc
+and the best batch outside its argument. Even a yes/no oracle for the
+knot type gives the same answer on every legal neighbor. Choosing
+a move on a short path requires more information. A grid search
+using monotone simplification \cite{Dyn} has at most
+$\sum_{j\le n}(j!)^2$ states by the two-permutation encoding, still
+$2^{O(c\log(c+2))}$ at linear index.
+
+\subsection{The scope of the comparison}
+Hass, Lagarias and Pippenger \cite[Theorem 8.1]{HLP} give an
+independent $2^{O(c)}$ deterministic normal-surface algorithm
+with polynomial working space. The cost of using it depends on
+the diagram-to-triangulation convention. We make no comparisons
+between bases expressed in tetrahedra and bases expressed in
+crossings. Khovanov ranks can be exponentially large, and width-only
+estimates must be treated carefully \cite{KS}.
+
+Lackenby's later seminar abstract \cite{Talk} announces
+$2^{O((\log c)^3)}$ time. This would beat the general bounds on
+the first page. In the 61-page November revision \cite{Hierarchy},
+Proposition 9.1 gives $(L+1)(g+2)^L$ visits in terms of maximum
+hierarchy length and maximum pattern complexity. The refined
+algorithm in Proposition 10.3 gives a linear length estimate.
+Theorems 14.1 and 14.3 address encoding and cutting. Even substituting
+a linear length and the prospective quadratic $g$ bound into the
+visit estimate leaves $2^{O(c\log c)}$. This calculation is an
+upper-bound comparison, with no lower-bound implication. We did
+not find a costed derivation there of the announced exponent.
+
+Musick's preprint \cite{Musick} claims polynomial time. The issue
+for using it as a subroutine is specifically Lemma 3.3, page 9.
+The proof argues that required detours must revisit a bridge and
+that the repetition prevents a successful avoidance. The local
+rules concern a fixed configuration. To infer this conclusion for
+arbitrary sequences one needs to exclude changes in the dependencies
+after earlier moves. Repetition of a bridge name does not imply
+repetition of the configuration. We could not derive that exclusion
+from the stated local lemmas. This leaves the main claim unresolved
+in our analysis. Neither faster claim is a premise of
+Theorems~\ref{thm:main} and \ref{thm:plane}.
+
+\section{Implementation and reproducibility}\label{sec:tests}
+The archive contains an executable reference recognizer, a separate
+closure operation for arbitrary partitions, the scalar recurrence
+test and the rational checker. The two Khovanov paths share the
+repository's validated parser and local surface operations. The
+third calculation in the test harness constructs the ordinary
+enhanced cube from multiplication and comultiplication directly,
+without cancellation routines. The following measurements
+are dimensions and counts, independent of timing noise.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Input & $c$ & $T$ & $W$ & Peak & $N$ & $\operatorname{nnz}$ & $h$\\
+\midrule
+Circle & 0 & 1 & 0 & 0 & --- & --- & 2\\
+Trefoil & 3 & 3 & 4 & 18 & 18 & 19 & 6\\
+Figure eight & 4 & 5 & 4 & 30 & 26 & 26 & 10\\
+Scrambled grid unknot & 6 & 5 & 4 & 6 & 6 & 3 & 2\\
+Hard unknot & 8 & 23 & 4 & 8 & 38 & 49 & 2\\
+Determinant-one grid knot & 10 & 95 & 6 & 54 & 234 & 615 & 14\\
+Torus $(3,5)$ & 10 & 121 & 6 & 54 & 266 & 758 & 14\\
+Conway & 11 & 155 & 6 & 234 & 938 & 1743 & 66\\
+Kinoshita--Terasaka & 11 & 155 & 6 & 234 & 938 & 1721 & 66\\
+Unknot braid, 41 strands & 40 & 1 & 2 & 6 & 2 & 0 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $W$ is the peak port count and Peak is the largest
+pre-cancellation scan size. $N$ and $\operatorname{nnz}$ are for
+a two-block partition obtained by halving the order, with the first
+block rounded up. The Conway block dimensions before closure are
+$24$ and $13$. Labels increase their product $312$ to $938$.
+The rank test recovered recurrence degree $436$, consistent with
+$938-2\cdot436=66$. The actual negative verdict checks three independent
+classes. The eight-crossing unknot reached $18=(38-2)/2$.
+
+\runin{Scope of the software.}
+The script \path{code/detect.py} grows a connected suffix greedily
+from each root and chooses a low-width result. It uses the original
+set-based unit elimination, and the optional block comparison uses
+packed integer columns. The separate \path{code/krylov.py} uses
+binary extension fields. It has a ten-trial cap followed by exact
+elimination for reproducible experiments. Dereniowski's conversion, fast matrix multiplication and an asymptotic
+separator partition are outside the scope of the prototype. It computes genuine decisions
+on completed runs. The prototype tests the mathematical operations.
+A resource interruption means no verdict.
+
+\runin{Tests.}
+The supplied ten examples were processed by the scan, and all nine
+nonempty cases by both block rank methods. Direct enhanced-state
+checks covered the nine inputs with $c\le11$, including the circle.
+A fixed-seed test added 120 braid closures on two to five strands
+with two to seven crossings and shuffled partitions into two to
+four blocks. It compared tree counts to one-circle enumeration
+and homology to the direct cube. Additional checks covered 152
+conjugated square-zero matrices and three invalid PD inputs.
+The tests check $d^2=0$ locally and after gluing. All comparisons
+passed. Shared code and finite test sizes limit the evidence.
+
+\runin{Reproduction.}
+From the unpacked directory use Python 3.10 or later and standard
+pdfLaTeX packages. The first command below is the numerical part
+of the planar proof. The third command exercises both recognizers.
+\begin{verbatim}
+python3 code/verify_bound.py
+python3 code/check.py
+python3 code/detect.py examples/hard_unknot_8.json --block 4 --krylov
+sh build.sh
+\end{verbatim}
+An additional program, \path{code/bridge.py}, builds the spaced
+meridian plan of Proposition~\ref{prop:bridge} and can export a
+straight-line SMT-LIB formula over the reals. It also runs the
+upstream two-seed decision separately. The export uses named
+polynomial expressions so intermediate definitions can be shared.
+Exact satisfiability would mean \knot. No external real solver
+was used. The six conclusive two-seed outcomes agreed with the
+scan, and the remaining four were inconclusive. On 500 additional
+random braid closures, \path{code/check_bridge.py} compared the
+cyclic indexing with the upstream Wirtinger adapter. In 401 cases
+at least one new mark was inserted.
+
+The accompanying manifest records source paths, Git blob identifiers
+and input hashes. No repository change is needed.
+
+\section{Recommended decision procedure}
+\noindent
+For a detector built on the existing code, the following schedule
+makes both success and failure paths explicit.
+\begin{enumerate}
+\item Validate the input, handle the circle and separate two-edge
+sums. A nontrivial summand is decisive. Accept only after every
+summand has been certified trivial.
+\item Run the checked two-seed search and inexpensive diagram
+simplifications. Use the current diagram only with a verified chain
+of moves. Keep the original complexity bounds by retaining an
+independent run on the original input if a rewrite changes $T$.
+\item For each undecided factor compute the unsigned tree count
+and the overarc plan. Begin a deterministic scan. If using the
+other methods as well, interleave bounded work intervals for the
+block test, bridge test and exact Jones obstruction. An inconclusive
+method can be retired without affecting completeness.
+\item On a closed complex apply Lemma~\ref{lem:threshold}.
+For the block test accept only at the maximal recurrence degree.
+Reject only after the cycle and dual-cycle checks. For the bridge
+formula reverse the polarity of the real solver's feasibility answer.
+An unknown solver status cannot be interpreted as infeasibility.
+\end{enumerate}
+For example, the eight-crossing fixture gives five original
+overarcs, six spaced seeds and maximum segment length two. The
+two-seed shortcut resolves it already. The determinant-one grid
+knot instead needs a fallback after two-seed search. The scan
+finishes at dimension fourteen, while the two-block threshold
+is $116$ and the observed recurrence degree is $110$. Both paths
+give the same negative answer.
+
+\runin{Outlook.} The most useful input statistic in the scan is available from a
+single determinant before any exponential computation. For a family
+with small tree counts the deterministic theorem applies directly,
+and for a family with sparse overbridges Proposition~\ref{prop:bridge}
+gives another way to reduce the exponent. On unrestricted
+inputs the sparse block construction gains by moving the expensive
+step to a zero-error linear algebra problem. For a subexponential
+general result, a uniform bound on effective block generator
+counts for the surviving Jones-one instances would have a direct
+place in Proposition~\ref{prop:block}. No such bound is assumed.
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{PI} V. Reshetnikov and contributors.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/6afcdc97254872934e1403221ad3160a688ad5ff/Topology/UnknotRecognition}{\emph{ProveIt}, Topology/UnknotRecognition}. Path revision of 13 October 2026.
+See also the supplied snapshot and \path{sources.json}.
+\bibitem{Prior} \emph{Unknot detection: source audit and exact algorithmic proposal}.
+Supplied archive dated 2 December 2026. See in particular
+\path{sections/algebra.tex} and \path{sections/source_audit.tex}.
+\bibitem{Batch} \emph{An interval bound for unknotting by Reidemeister moves}.
+Supplied research manuscript, 24 November 2026, 17 pages.
+\bibitem{KM} P. B. Kronheimer and T. S. Mrowka.
+\href{https://arxiv.org/abs/1005.4346}{Khovanov homology is an unknot-detector}.
+\emph{Publ. Math. IHES} 113 (2011), 97--208.
+\bibitem{BN} D. Bar-Natan.
+\href{https://arxiv.org/abs/math/0410495}{Khovanov's homology for tangles and cobordisms}.
+\emph{Geom. Topol.} 9 (2005), 1443--1499.
+\bibitem{FastBN} D. Bar-Natan.
+\href{https://arxiv.org/abs/math/0606318}{Fast Khovanov homology computations}.
+\emph{J. Knot Theory Ramifications} 16 (2007), 243--255.
+\bibitem{Wehrli} S. Wehrli.
+\href{https://arxiv.org/abs/math/0409328}{A spanning tree model for Khovanov homology}.
+\emph{J. Knot Theory Ramifications} 17 (2008), 1561--1574.
+\bibitem{CK} A. Champanerkar and I. Kofman.
+\href{https://arxiv.org/abs/math/0607510}{Spanning trees and Khovanov homology}.
+\emph{Proc. Amer. Math. Soc.} 137 (2009), 2157--2167.
+\bibitem{KS} T. Kelom\"aki and D. Sch\"utz.
+\href{https://arxiv.org/abs/2601.02119}{On computational complexity of Khovanov homology}.
+Preprint, arXiv:2601.02119 (2026).
+\bibitem{LT} R. J. Lipton and R. E. Tarjan.
+\href{https://doi.org/10.1137/0136016}{A separator theorem for planar graphs}.
+\emph{SIAM J. Appl. Math.} 36 (1979), 177--189.
+\bibitem{Der} D. Dereniowski.
+\href{https://doi.org/10.1137/110826424}{From pathwidth to connected pathwidth}.
+\emph{SIAM J. Discrete Math.} 26 (2012), 1709--1732.
+\bibitem{CUP} C.-P. Jeannerod, C. Pernet and A. Storjohann.
+\href{https://arxiv.org/abs/1112.5717}{Rank-profile revealing Gaussian elimination and the CUP matrix decomposition}.
+\emph{J. Symbolic Comput.} 56 (2013), 46--68.
+\bibitem{AVZ} A. Amanov, M. van den Berg and J. Zuiddam.
+\href{https://arxiv.org/abs/2610.30054}{Multiplying matrices via polynomials: exposition and barriers}.
+Preprint, arXiv:2610.30054 (2026), Theorem 1.1.
+\bibitem{Wied} D. H. Wiedemann. Solving sparse linear equations over finite fields.
+\emph{IEEE Trans. Inform. Theory} 32 (1986), 54--62.
+\bibitem{Massey} J. L. Massey. Shift-register synthesis and BCH decoding.
+\emph{IEEE Trans. Inform. Theory} 15 (1969), 122--127.
+\bibitem{Maj} F. Majchrzak.
+\href{https://doi.org/10.5281/zenodo.24683614}{Spanning trees per edge: a sharp bound and a question of Kenyon}.
+Preprint, version 2.2 (2026).
+\href{https://github.com/kosza123/flow-certificate-thresholds/tree/main/spanning-trees-per-edge}{Source and verification package}. The accompanying Lean development concerns the universal multigraph bound.
+\bibitem{Sto} A. Stoimenow.
+\href{https://msp.org/pjm/2007/232-2/pjm-v232-n2-p11-p.pdf}{Graphs, determinants of knots and hyperbolic volume}.
+\emph{Pacific J. Math.} 232 (2007), 423--451.
+\bibitem{KMS} P. B. Kronheimer and T. S. Mrowka.
+\href{https://arxiv.org/abs/0807.4891}{Knots, sutures, and excision}.
+\emph{J. Differential Geom.} 84 (2010), 301--364.
+\bibitem{Meesum} S. M. Meesum and T. V. H. Prathamesh.
+\href{https://arxiv.org/abs/1803.00413}{Unknot recognition through quantifier elimination}.
+\emph{SC$^2$ 2018}, CEUR 2189, 77--87.
+\bibitem{Moves} M. Lackenby.
+\href{https://doi.org/10.4007/annals.2015.182.2.3}{A polynomial upper bound on Reidemeister moves}.
+\emph{Ann. of Math.} 182 (2015), 491--564.
+\bibitem{Dyn} I. Dynnikov.
+\href{https://doi.org/10.4064/fm190-0-3}{Arc-presentations of links: monotonic simplification}.
+\emph{Fund. Math.} 190 (2006), 29--76.
+\bibitem{HLP} J. Hass, J. C. Lagarias and N. Pippenger.
+\href{https://arxiv.org/abs/math/9807016}{The computational complexity of knot and link problems}.
+\emph{J. ACM} 46 (1999), 185--211.
+\bibitem{Talk} M. Lackenby.
+\href{https://qzc.tsinghua.edu.cn/en/info/1122/4171.htm}{Unknot recognition is quasi-polynomial time}.
+YMSC Topology Seminar, Tsinghua University, 7 November 2024. Announcement.
+\bibitem{Hierarchy} M. Lackenby.
+\href{https://people.maths.ox.ac.uk/lackenby/algorithm-incompressible-091126.pdf}{Incompressible surfaces, hierarchies and unknot recognition}.
+Author's revision of 9 November 2026, 61 pages, arXiv:2607.23350.
+\bibitem{Musick} C. Musick.
+\href{https://arxiv.org/abs/2609.06492}{Locally minimal bridge presentations of knots}.
+Preprint, arXiv:2609.06492 (2026), especially Lemma 3.3.
+\end{thebibliography}
+\endgroup
+\end{document}

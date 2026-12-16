@@ -1,0 +1,1356 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,top=0.98in,bottom=1.02in,headheight=15pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,titlesec,needspace}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{positioning,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142B40}
+\definecolor{teal}{HTML}{03695F}
+\definecolor{slate}{HTML}{486277}
+\definecolor{rust}{HTML}{AA481B}
+\definecolor{mist}{HTML}{EDF5F4}
+\hypersetup{pdftitle={Counting feedback vertex sets in subexponential parameterized time},
+pdfauthor={OpenAI ChatGPT},colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Counting feedback vertex sets}
+\fancyhead[R]{\small\sffamily\color{slate}Parameterized algorithms}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{4pt}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=1.6em}
+\setlength{\parindent}{1.12em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\linespread{1.04}
+\raggedbottom
+\clubpenalty=9000 \widowpenalty=9000
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{inputthm}[thm]{External input}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathcal R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\kb}{\frac{k(\log\log k)^{3/4}}{(\log k)^{1/8}}}
+\newcommand{\rate}{2^{O(\rho(k))}}
+\newcommand{\calls}{2^{O(k\log d/d)}}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{teal}\small\sffamily\bfseries EXACT ALGORITHMS \quad / \quad RESEARCH MANUSCRIPT}\par
+\vspace{13pt}
+\noindent{\fontsize{25}{29}\selectfont\bfseries\color{ink}Counting feedback vertex sets in\\[2pt]subexponential parameterized time\par}
+\vspace{9pt}
+\noindent{\large\sffamily\color{slate}A disjoint reduction for weighted and independent deletions}\par
+\vspace{10pt}
+\noindent{\small OpenAI ChatGPT\hfill December 12, 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1pt}}
+\medskip
+
+\noindent\lab{Abstract.}
+Given an undirected graph and a budget $k$, we compute the number of feedback
+vertex sets of every size up to $k$. The algorithm is deterministic and uses
+\[
+                    \rate\, |I|^{O(1)},\qquad \rho(k)=\kb=o(k),
+\]
+bit operations, where $|I|$ is the input length. It also counts independent
+feedback vertex sets and allows arbitrary signed integer factors on the two
+states of each vertex and the four state pairs of each edge. The time bound
+uses either of two recent quantitative contraction results. The route through
+OpenAI's Boolean contraction theorem uses polynomial space.
+
+The main step is combinatorial. Remove an approximate feedback set $X$ and
+attach a labelled leaf for each edge from the remaining forest to $X$.
+For any feasible deletion, only $O(k)$ distinct lowest common ancestors of
+surviving labels can occur, even when computed \emph{before} the forest
+deletions. We give a deterministic way to cover these ancestors in disjoint
+branches. A second branching procedure bounds the possible connections
+through the trees they separate. We then sum out the trees while keeping
+all original multiplicities, including choices on arbitrarily long paths.
+
+\panel{\lab{Why the parameter matters.} A cycle of length $n$ already has $n$
+minimum feedback vertex sets with $k=1$. A decision reduction may replace
+the cycle by a triangle. An exact counter must retain its length and, in the
+weighted problem, the contributions of the individual vertices. Our exponent
+depends on $k$ even when $n$ is arbitrarily large compared with $k$.}
+
+\smallskip
+\noindent\textbf{Status.} This is an AI-generated mathematical manuscript with
+finite computational checks. The reductions are presented with proofs and
+have not been peer reviewed or formally verified. Section~\ref{sec:inputs}
+identifies the external inputs and their scope. The qualitative negation of
+ETH alone is insufficient for the claimed rate.
+
+\newpage
+\section{Problem and results}\label{sec:main}
+
+Write $G=(V,E)$ for a finite simple undirected graph, $n=|V|$ and $m=|E|$.
+A feedback vertex set is a set $D\subseteq V$ for which $G-D$ is a forest.
+We count all such sets up to size $k$, including those that properly contain
+other solutions. Throughout, state $0$ means deleted and state $1$ means kept.
+The state of $v$ is $s_v=\mathbf 1_{v\notin D}$. Fix an order on the two ends
+of each edge. Give vertex $v$ a table $a_v(i)$ and edge $uv$ a table
+$b_{uv}(i,j)$, all entries being signed integers in binary. Define
+\begin{equation}\label{eq:target}
+ F_j=\sum_{\substack{|D|=j\\G-D\text{ a forest}}}
+    \prod_{v\in V}a_v(s_v)\prod_{uv\in E} b_{uv}(s_u,s_v).
+\end{equation}
+Transposing the table reverses the chosen order. The explicit input, including
+all the vertices, has bit length $|I|$. Take $0\le k\le n$.
+For a larger binary budget use $n$ and specify the remaining zero range
+by its endpoints. All logarithms are
+base two. Asymptotic expressions in $k$ apply for large $k$, with bounded
+values treated by direct enumeration.
+
+\begin{thm}[Weighted feedback sets]\label{thm:main}
+Write $\rho(k)=\kb$. Under either Input~\ref{in:oai} or Input~\ref{in:ant},
+a deterministic algorithm computes $(F_0,\ldots,F_k)$ in
+$\rate |I|^{O(1)}$ bit operations. Under Input~\ref{in:oai} it can work
+in $|I|^{O(1)}$ bits of space.
+\end{thm}
+
+All-one tables give the ordinary problem. Setting $b_{uv}(0,0)=0$ on
+every edge gives independent feedback vertex sets. Setting just some of these
+entries to zero forbids simultaneous deletion along the corresponding edges.
+Vertex entries can force any prescribed vertices in or out. Negative weights
+are allowed in the theorem, though one should use unweighted counts to decide
+existence in the presence of cancellation.
+
+\begin{thm}[Reduction with an adjustable parameter]\label{thm:trade}
+For any integer $2\le d\le k$ there is a deterministic reduction taking
+$\calls |I|^{O(1)}$ time to at most that many weighted forest sums of
+size $O(kd^3)$. Each sum has binary vertex states, unary weights, a sparse
+set of forbidden state pairs, and edges which can transmit a connection or
+remain disconnected. Its local tables are explicit integer polynomials of
+polynomial encoding length. Each original feasible state vector belongs to
+exactly one branch. No fast contraction result is used in this reduction.
+\end{thm}
+
+A precise definition of the sums is given in Section~\ref{sec:reduce}.
+Their size counts vertices, edges and constraints. The polynomial bit length
+of their tables is separately accounted for. Theorem~\ref{thm:trade} is a
+reduction to a family of smaller computations, with potentially long weights.
+It gives no claim of a single kernel of $O(kd^3)$ bits.
+
+\subsection{Context and comparison}
+Kundu, Panolan, Saurabh, Xue and Zehavi~\cite{KPSXZ} give a randomized
+decision bound for feedback vertex set in Theorem 1.6. Their discussion
+mentions further deterministic and independent variants. Their concluding
+section singles out counting original feedback sets as requiring additional
+work, especially where pruning changes the number of solutions.
+Wu and Wang~\cite{WW} give exact counts for every size in time subexponential
+in $n$. Their theorem does not give the same dependence on the deletion
+budget when $n$ is much larger. Jansen and van der Steenhoven~\cite{JvdS}
+give a polynomial kernelization result for counting \emph{minimum} feedback
+sets. They allow a polynomial-time computation to return the answer directly.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}X p{.37\linewidth}@{}}
+\toprule
+Source & Task & Exponent, omitting $O(\cdot)$ and input factors\\
+\midrule
+Kundu et al., Thm.~1.6 & Randomized decision &
+$k(\log\log k)^{3/19}/(\log k)^{1/38}$\\
+Wu and Wang & Deterministic counts &
+$n(\log\log n)^2/\sqrt{\log n}$\\
+This manuscript & Deterministic weighted counts &
+$k(\log\log k)^{3/4}/(\log k)^{1/8}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The computational hypotheses in these comparisons differ. The table reports
+individual bounds, without claiming that the decision bound is the best
+available in every model. The new result proposed here is the deterministic
+budget dependence for exact counts including arbitrary local interactions.
+We found no equivalent guarantee in the sources reviewed. The recent literature
+is changing quickly and priority is uncertain.
+
+\subsection{Proof strategy}
+Let $X$ be a feedback set with $|X|\le 2k$, obtained using a polynomial-time
+factor-two approximation~\cite{BBF}. If the approximation returns more than
+$2k$ vertices, no solution we need exists. The approximation concerns
+unrestricted cardinality, irrespective of the input weights. Write $T=G-X$.
+For an unknown solution let $Y=X\setminus D$.
+
+\begin{enumerate}
+\item Identify a set $H$ of $O(kd^2)$ vertices in $T$ such that every
+component of $T-H$ has at most one edge to $Y$. This holds throughout a
+branch, including assignments that eventually fail the forest test.
+\item Retain $O(kd^3)$ possible links from $X$ into the rest of the graph.
+With one link per endpoint pair, a high-degree vertex can be dealt with by
+a small number of exceptional decisions.
+\item Eliminate all the trees that remain. A tree meeting just one vertex of
+$H$ can provide an optional connection. It can still influence the weight
+when either endpoint is deleted. A formal change of variables permits that
+influence to be factored out even for zero entries.
+\item Test acyclicity by a signed orientation sum. A permutation sign cancels
+unicyclic components. Sorting marked incidences in blocks reduces its cost
+to a linear number of Boolean wires. Two ways to evaluate these networks
+give the same running time.
+\end{enumerate}
+
+\section{The external computational inputs}\label{sec:inputs}
+
+The ProveIt index~\cite{catalog} points to two useful theorems inside the
+recent proofs about bounded-width satisfiability. We state the interfaces
+used here to make clear which quantitative assertions the paper requires.
+A Boolean tensor network carries one shared bit on each edge of a bipartite
+multigraph. At a vertex $v$ a table $T_v$ reads the bits on its ordered ports.
+Its value is
+\begin{equation}\label{eq:network}
+ Z=\sum_{x\in\{0,1\}^{E}}\prod_v T_v(x|_{\delta(v)}).
+\end{equation}
+One can subdivide any wire using an equality table, so we may always make
+the graph bipartite at a constant cost.
+
+\begin{inputthm}[Boolean contraction, scalar case]\label{in:oai}
+Fix constants bounding the following $O$ terms. Given size parameter $s\ge2$,
+allow $O(s)$ wires, $s^{O(1)}$ vertices and maximum degree at most
+$\ceil{s^{9/10}}$. Entries are in $\Z/2^P\Z$ with $1\le P=O(s)$.
+For total description length $\mathcal L$, suppose each entry is computable
+uniformly in time $(s+\mathcal L)^{O(1)}2^{O(s^{9/10})}$ and space
+$(s+\mathcal L)^{O(1)}$. Then \eqref{eq:network} is computable
+deterministically in time
+\[
+       (s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}
+\]
+and space $(s+\mathcal L)^{O(1)}$.
+\end{inputthm}
+
+This is the theorem labelled \texttt{thm:tensor-contraction}
+in the October 25 OpenAI manuscript~\cite{OAI}, with truncation length one.
+The Lean scope note for family 378 describes a counting SAT result.
+We use the manuscript theorem itself. Our tables will have succinct
+descriptions and polynomial-time entry algorithms.
+
+\begin{inputthm}[Integer clique evaluation]\label{in:ant}
+There is an increasing unbounded sequence $q_i\ge3$ of clique sizes,
+computable in time polynomial in $q_i$ from $i$, with
+$q_{i+1}\le q_i^{O(1)}$. At size $q=q_i$ put $\lambda\ge1$ shared bits
+on each pair of distinct sites. Tables on the incident bits take integer
+values of absolute value below $2^B$. The sum of products is computable
+deterministically with table access in
+\[
+        2^{O(q^2\lambda/\sqrt{\log q})}
+                (q(\lambda+B))^{O(q^2)}
+\]
+counted operations. We allow polynomial simulation overhead in this
+quantity and the explicit table length.
+\end{inputthm}
+
+This second interface uses the clique algorithm in Theorem A(b), the pieces in
+Theorem B and the rate in Theorem D(b) of Claude~\cite{Ant}. See also
+Hajiaghayi and Mittal~\cite[Hypothesis 5.1 and Fact 5.3]{HM} for the
+parameters, including growth exponent ten. The formal paper index explains
+the counted-operation convention. A state update can cost polynomial time in
+the state length, which is why we allow polynomial overhead.
+Section~\ref{sec:eval} gives separate reductions. The clique route avoids
+the precision restriction of the first theorem. It does not supply our
+polynomial-space conclusion.
+
+\section{How many branching vertices can matter?}\label{sec:lca}
+Root each tree of $T$ arbitrarily. For every edge $xu$ with $x\in X$ and
+$u\in T$ attach a new leaf to $u$ labelled $x$. Call such a leaf a
+\emph{stub}. It represents one edge, so two stubs can have the same label.
+For $Y\subseteq X$, retain the stubs labelled by $Y$ and put
+\[
+ A(Y)=\{\lca(e,f): e\ne f\text{ are retained stubs of the same tree}\}.
+\]
+The lowest common ancestor is in $T$. We compute it in the original rooted
+tree, even if $D$ later removes that ancestor or a path leading to it.
+
+\begin{lem}[Ancestor bound]\label{lem:lca}
+If $G-D$ is a forest, $Y=X\setminus D$ and $B=D\cap V(T)$, then
+\[
+                         |A(Y)|\le |Y|+2|B|.
+\]
+\end{lem}
+\begin{proof}
+For each component $C$ of $T-B$, let $p_C$ be the number of retained
+stubs whose parent belongs to $C$. Contract each such component in $G-D$
+and keep just the edges to $Y$. The result is a bipartite forest, including
+the prohibition on parallel edges. Dropping isolated component vertices
+gives
+\[
+                         \sum_C(p_C-1)_+\le |Y|.
+\]
+Here $x_+=\max(x,0)$. For example, two stubs of the same retained vertex
+in one component would give parallel edges after contraction.
+
+For a component $C$, put a dummy leaf on each edge from $C$ down to a
+deleted child. Let $q_C$ count these leaves, so $\sum_C q_C\le |B|$.
+An ancestor in $A(Y)\cap C$ has two downward directions to retained stubs.
+Truncating each direction at its first deleted vertex preserves the two
+distinct directions. Thus the ancestor branches in the rooted subtree
+leading to the $p_C+q_C$ distinguished leaves. The number of such vertices
+is at most $(p_C+q_C-1)_+$, by counting children in a rooted tree after
+discarding unused branches. Summing and adding at most $|B|$ deleted
+ancestors gives the inequality.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1.03cm,y=.84cm,
+ v/.style={circle,fill=white,draw=ink,thick,inner sep=2.6pt},
+ a/.style={circle,draw=teal,fill=teal!12,thick,minimum size=6mm,inner sep=1pt},
+ l/.style={rectangle,draw=slate,rounded corners=1pt,fill=white,inner sep=2pt},
+ cut/.style={draw=rust,fill=rust!10,thick,circle,minimum size=6mm,inner sep=1pt}]
+\draw[slate,thick] (0,0)--(-1.6,-1)--(-2.4,-2) (-1.6,-1)--(-.8,-2)
+ (0,0)--(1.6,-1)--(.8,-2) (1.6,-1)--(2.4,-2);
+\node[a] at (0,0) {$a$};\node[a] at (-1.6,-1) {$b$};\node[cut] at (1.6,-1) {$c$};
+\foreach \x/\i in {-2.4/1,-.8/2,.8/1,2.4/2}{\node[l] at (\x,-2) {$x_{\i}$};}
+\draw[slate,thick] (6.5,0)--(4.9,-1)--(4.1,-2) (4.9,-1)--(5.7,-2);
+\draw[rust,densely dashed,thick] (6.5,0)--(8.1,-1);
+\node[a] at (6.5,0) {$a$};\node[a] at (4.9,-1) {$b$};\node[l] at (4.1,-2) {$x_1$};
+\node[l] at (5.7,-2) {$x_2$};\node[l,draw=rust] at (8.1,-1) {\small dummy};
+\node[font=\small\sffamily,text=slate] at (0,-2.75) {Before deleting $c$};
+\node[font=\small\sffamily,text=slate] at (6.35,-2.75) {The component of $a$};
+\end{tikzpicture}
+\parbox{.93\linewidth}{\small\textbf{Figure 1.} Each square stands for an attachment,
+so the two occurrences of $x_1$ represent the same external vertex. Deleting
+$c$ leaves a forest. The dummy leaf accounts for the branching at $a$ in
+the original tree. Counting only the surviving stubs would miss it.}
+\end{center}
+
+\begin{cor}\label{cor:pieces}
+If $H\supseteq A(Y)$, each component of $T-H$ has at most one stub with
+label in $Y$.
+\end{cor}
+\begin{proof}
+The path between the parents of any two such stubs contains their lowest
+common ancestor. This also holds when both parents coincide.
+\end{proof}
+
+Guessing $H$ directly would involve the input size in the exponent. Instead,
+the next lemma works with pairs of labels from the small set $X$.
+
+
+\section{A disjoint covering lemma for binary triggers}\label{sec:labels}
+
+Consider a finite set $U$ of at most $Ck$ Boolean variables, and a list of
+triples $(x,y,a)$ with $x,y\in U$. The object $a$ is a label from an arbitrary
+finite universe. A triple fires when $x$ and $y$ are both kept. Endpoints may
+coincide. Write $A(Y)$ for the set of \emph{distinct} labels fired by the
+kept set $Y$. One label may have many different witnesses. The following
+lemma is useful precisely because it charges each label only once.
+
+\begin{lem}[Binary triggers]\label{lem:trigger}
+Fix $r\le Ck$ and $2\le d\le k$. In time $\calls$ times a polynomial
+in the explicit data one can list branches specified by pins and $O(kd)$
+forbidden kept pairs, each with a set $H$ of $O(kd^2)$ labels, such that
+\begin{enumerate}[label=(\roman*)]
+\item the branches are disjoint on all assignments,
+\item every $Y$ with $|A(Y)|\le r$ belongs to one branch, and
+\item every $Y$ in any listed branch satisfies $A(Y)\subseteq H$.
+\end{enumerate}
+There is a polynomial-space depth-first implementation.
+\end{lem}
+\begin{proof}
+Use deterministic orders for every greedy scan and tie. We keep a collection
+of allocated labels, each with a single owner $y\in U$. The invariant is
+that keeping $y$ forces that label to fire in the current branch. A label is
+allocated at most once, and is never recycled, even when its owner becomes
+deleted. We discard a branch if more than $r$ allocated labels have kept
+owners. No feasible assignment is then lost.
+
+\smallskip\noindent\textbf{Step 1. Resolve owners with many labels.}
+Whenever an unpinned variable owns at least $d$ labels, branch on its state.
+A kept answer newly forces at least $d$ distinct labels. This rule has
+priority over the following step.
+
+\smallskip\noindent\textbf{Step 2. Allocate labels in batches.}
+Ignore triples with an allocated label or a pinned deleted endpoint. For each
+remaining possible center $x$, scan its incident triples $(x,y,a)$, reversing
+the endpoints if necessary. Form a maximal selection subject to two rules.
+The labels selected at $x$ must all be distinct, and each other endpoint $y$
+may be used at most $d$ times. The case $y=x$ uses the same capacity.
+Stop the selection as soon as it reaches $d^2$.
+
+If a center reaches $d^2$, branch on it unless it is already pinned kept.
+Deleting the center only pins it. On keeping it, allocate all $d^2$ selected
+labels to their respective other endpoints $y$. The invariant follows from
+the triples just used. Account immediately for all allocations to already
+kept owners, including a newly kept $x$ itself. Return to Step 1.
+The kept action on a previously pinned center is deterministic and may be
+repeated with fresh labels.
+
+An owner that is eventually deleted has received fewer than $2d$ labels.
+Indeed, an unpinned owner had fewer than $d$ before the last batch and
+received at most $d$ in that batch. A deleted owner receives no more.
+The same bound applies to unpinned owners, while all kept owners together
+account for at most $r$ labels in a surviving branch. Thus at most
+\begin{equation}\label{eq:owners}
+                r+2d|U|=O(kd)
+\end{equation}
+labels have been allocated. There are $O(k/d)$ successful batch actions and
+at most $r/d$ kept answers in Step 1. The first action exceeding a bound can
+be stopped immediately. A repeated batch at a kept center is still charged
+for all its fresh allocations. Every branching action so far pins a new variable.
+
+\smallskip\noindent\textbf{Step 3. Cover low multiplicities.}
+When all centers fall short of $d^2$, include in $H$ every allocated label
+and all the labels in the final maximal selections, at cost $O(kd^2)$.
+If a remaining possible triple has its label outside $H$, then at center
+$x$ its endpoint $y$ is saturated. Otherwise the triple could have been
+added. Each center has fewer than $d$ saturated endpoints. There are thus
+$O(kd)$ remaining unordered pairs, counting a repeated endpoint as one pair.
+
+Process these pairs in a fixed order. Ignore a pair that already has a
+deleted endpoint. For the current pair take all its labels still outside $H$.
+When fewer than $d$ remain, include them all in $H$. Otherwise branch between
+forbidding the pair and pinning both endpoints kept. Only the latter action
+adds the labels to $H$, and it newly forces at least $d$ distinct labels.
+Stop if the cumulative number of forced labels exceeds $r$. These batches
+are disjoint from all allocated labels and from each other. Low multiplicity
+pairs cost $O(kd^2)$ in total and accepted large batches cost at most $r$.
+This proves the size bound. Every possible firing has been covered, unless
+its pair is forbidden. All decisions were complementary, so (i)--(iii)
+follow. A branch may have inconsistent pins and pair constraints, in which
+case it represents no assignments.
+
+\smallskip\noindent\textbf{Enumeration cost.}
+In the first two steps there are $O(k)$ binary decisions with $O(k/d)$
+kept answers. In Step 3 there are $O(kd)$ binary decisions with $O(k/d)$
+accepted pairs. In either case recording the exceptional positions, together
+with the length, takes $O(k\log d/d+\log k)$ bits by the binomial bound
+$\binom{u}{v}\le(eu/v)^v$. Equivalently one can sum the binomial coefficients
+through the allowed number of exceptions. For bounded $d$ use the trivial
+$2^{O(k)}$ bound. The additive $O(\log k)$ fits the polynomial factor.
+The same bounds cover pruned prefixes. Greedy operations take polynomial time
+and a stack of polynomial depth suffices.
+\end{proof}
+
+\subsection{Application to the graph}
+Use $U=X$. For each pair of stubs in the same tree, enter their endpoint
+labels as $x,y$ and their lowest common ancestor as $a$. Even a quadratic
+list of stub pairs is polynomial in the original input. Take $r=|X|+2k$.
+Lemma~\ref{lem:lca} guarantees coverage. At every leaf we know $H$ explicitly.
+Its members remain ordinary vertices whose states must be counted.
+In particular, $H$ is \emph{not} a set of forced deletions.
+Corollary~\ref{cor:pieces} holds for every assignment satisfying the branch
+constraints. That last detail lets us safely sum over states before testing
+acyclicity.
+
+\section{Bounding the number of possible connections}\label{sec:links}
+
+We need a second, different sparsification. There can still be many edges
+from $X$ into the same piece of $T-H$ and many pieces with identical ends.
+The following elementary bound will be applied to a simple bipartite
+graph of possible links.
+
+\begin{lem}[Sparsifying links]\label{lem:links}
+Suppose $L,R$ are disjoint, $|L|=O(k)$ and $|R|=O(kd^2)$. Let $J$ be
+a simple bipartite graph between them. Consider assignments with kept
+sets $L',R'$ such that $|R\setminus R'|\le k$ and, for some $c=O(k)$,
+\begin{equation}\label{eq:excess}
+                 |E_J(L',Q)|\le |Q|+c\qquad(Q\subseteq R').
+\end{equation}
+One can produce disjoint branches covering all these assignments, each
+using only pins, so that at most $O(kd^3)$ edges have neither end pinned
+deleted. Time is $\calls$ times a polynomial in the data, with polynomial
+workspace.
+\end{lem}
+\begin{proof}
+Call a left vertex selected once we have pinned it kept. Repeat the
+following two rules in order of priority.
+\begin{enumerate}
+\item Branch on an unpinned right vertex with at least $d$ selected
+neighbors.
+\item Branch on an unpinned left vertex with at least $d^3$ neighbors
+that are not pinned deleted.
+\end{enumerate}
+At most $k$ right deletions are allowed. There are at most $c/(d-1)$
+right decisions to keep, by applying \eqref{eq:excess} to those vertices.
+Every right deletion occurs when the vertex has exactly $d$ selected
+neighbors, because a left selection increments each count by at most one.
+
+Charge each left selection all its incidences to right vertices still
+available at that moment. For any feasible completion, the charges to
+eventually kept right vertices total at most $|R|+c$. An eventually deleted
+right vertex accounts for at most $d$ charges, whether it has been pinned
+yet or not. Thus at most $|R|+c+kd$ charges are possible, and the number
+of left selections is at most $(|R|+c+kd)/d^3=O(k/d)$.
+This analysis also applies immediately after a selection and before the
+priority rule runs. Cut off branches violating these bounds.
+
+At termination the total number of remaining links out of selected left
+vertices is at most $|R|+c+kd$ by the same charging test, which we impose
+explicitly. Each unpinned left vertex has fewer than $d^3$ remaining links.
+This proves the edge bound without requiring the algorithm to know $L',R'$.
+There are $O(k)$ decisions on a surviving path, with $O(k/d)$ kept answers.
+The enumeration bound follows as in Lemma~\ref{lem:trigger}.
+\end{proof}
+
+\subsection{Constructing the bipartite graph}
+For a component $C$ of $T-H$, call its edges to $H$ its boundary edges and
+write $h_C$ for their number. These edges go to distinct vertices of $H$,
+since $T$ is a forest. Contract the components in $T$ and retain the boundary
+edges. This gives a forest and implies
+\begin{equation}\label{eq:ports}
+            \sum_{C:h_C\ge2}(h_C-1)\le |H|,\qquad
+            \sum_{C:h_C\ge2}h_C\le 2|H|.
+\end{equation}
+Use $L=X$. On the right put a copy of $X$, one vertex for each member of
+$H$, and one always-kept symbol for each $C$ with $h_C\ge2$.
+The links in Table~\ref{tab:links} are simple. Merge repeated occurrences of
+a pair into a single link, retaining their descriptions for use in the
+weight calculation.
+
+\begin{table}[ht]
+\small\centering
+\begin{tabularx}{\linewidth}{@{}X p{.27\linewidth}p{.26\linewidth}@{}}
+\toprule
+Original object & Link with left end $x$ & How it is used\\
+\midrule
+Edge $xy$ inside $X$, ordered $x<y$ & $x$ to the copy of $y$ & Direct edge\\
+Edge $xb$ with $b\in H$ & $x$ to $b$ & Direct edge\\
+Stub of $x$ in $C$, $h_C=1$, boundary at $b$ & $x$ to $b$ & Optional path\\
+Stub of $x$ in $C$, $h_C\ge2$ & $x$ to the symbol of $C$ & Explicit attachment\\
+Stub in $C$, $h_C=0$ & None & Unary contribution\\
+\bottomrule
+\end{tabularx}
+\caption{The possible links. One direct edge and several tree paths can
+share one link. Their weights and the risk of parallel cycles are retained.}
+\label{tab:links}
+\end{table}
+
+\begin{lem}\label{lem:real}
+The true state of every feasible solution in this branch satisfies
+Lemma~\ref{lem:links} with $c=2|X|+k$.
+\end{lem}
+\begin{proof}
+The right vertices that can be deleted are copies of distinct original
+vertices. At most $k$ of them are deleted. For $Q$ as in \eqref{eq:excess},
+edges to copies of $X$ contribute at most $|X|$, by acyclicity inside $Y$.
+Each component symbol receives at most one link by
+Corollary~\ref{cor:pieces}.
+
+Consider the links to $Q\cap H$ from kept left vertices. For each choose
+one representative, either a direct edge or the path through a component
+with one boundary edge. These paths are internally disjoint. Indeed a
+component has at most one retained stub, and is associated with only one
+boundary vertex. At most $k$ representatives are broken by internal deletions.
+The unbroken representatives form a subdivision of a forest on
+$Y\cup(Q\cap H)$ and hence number at most $|Y|+|Q\cap H|$.
+Adding the bounds gives \eqref{eq:excess}.
+\end{proof}
+
+Run Lemma~\ref{lem:links} on the formal copies, then impose equality
+of copies, the previous pins and all the always-kept states. Inconsistent
+branches can be discarded. This order avoids any assumption of independence
+between the two copies. The surviving branches are still disjoint.
+Call a link \emph{live} if neither of its formal ends was pinned deleted by
+the link procedure. Both ends of a nonlive link can never be kept together.
+For a link to a component symbol this means $x$ is pinned deleted.
+All occurrences represented by a live link may still require processing.
+The next step will combine them without paying a wire per occurrence.
+
+\section{Exact elimination of the forest pieces}\label{sec:reduce}
+\subsection{Algebra and definition of a reduced instance}
+
+Set $M=n+m$. Introduce a deletion variable $z$ and an auxiliary variable $t$,
+and work in
+\[
+              \R=\Z[z,t]/(z^{k+1},t^{M+1}).
+\]
+Replace every input entry $w$ by $\widehat w=1+t(w-1)$ and also multiply
+the vertex weight for state zero by $z$. All undeleted baselines now have
+constant term one. If $f(0,0)=1$, the finite formula
+\begin{equation}\label{eq:inverse}
+                     f^{-1}=\sum_{i=0}^{k+M}(1-f)^i
+\end{equation}
+is valid in $\R$. We will take the canonical representative of the
+\emph{final} sum and then substitute $t=1$. Such substitution is not a ring
+homomorphism on $\R$. It is valid at the end because every uncompressed term
+has degree at most $M$ in $t$. This handles an entry such as $b_{uv}(0,0)=0$
+without trying to divide by zero.
+
+A reduced instance has a scalar, unary tables on vertex states and ordinary
+Boolean constraints on one or two states. An edge $uv$ has a table
+$W_{uv}(i,j,h)$, where $h=1$ is possible only when $i=j=1$.
+Call an edge with $h=1$ connected. The value of an instance is the sum
+over vertex states and connection bits satisfying the constraints, with
+the product of its tables and scalar, restricted to configurations in which
+the connected edges form a forest. Parallel connected edges constitute
+a cycle. An original edge has its deformed weight in the single channel
+$h=ij$. A disconnected edge may still have a nontrivial weight.
+We write $(p,q)$ for the weights of the two channels in state $(1,1)$.
+
+\begin{lem}[Parallel paths]\label{lem:parallel}
+Two factors representing internally disjoint alternatives between the same
+ends can be combined for kept ends by the rule
+\[
+                (p,q)\odot(p',q')=(pp',\,pq'+qp').
+\]
+When either end is deleted the single disconnected entries multiply.
+\end{lem}
+\begin{proof}
+Two simultaneous connections close a cycle through the common ends.
+With zero or one connection the outside sees only that number. The rule
+sums exactly the admissible products, and extends to any number of factors
+by associativity, or multiplication modulo a square-zero indeterminate.
+\end{proof}
+
+\subsection{No boundary edge or one boundary edge}\label{sec:one}
+Fix a component $C$ with $h_C=1$, boundary vertex $b\in H$ and stubs
+indexed by $i$, with labels $x_i$. All of $C$ is internal. Its table
+includes its vertex factors, internal edge factors, the boundary edge and
+all stub edges, excluding the vertex factors on $X\cup H$. Compute
+\begin{itemize}
+\item $f_{00},f_{10}$ with all stubs set to external state zero and
+$b$ deleted or kept, respectively,
+\item $f_{0i}$ with $b$ deleted and only occurrence $i$ given external state one,
+\item $(p_i,q_i)$ with $b$ kept and only occurrence $i$ given external
+state one, separated by whether the path from $b$ to $x_i$ is disconnected
+or connected.
+\end{itemize}
+These are local experiments on the occurrences. If two stubs have the
+same label, a single-occurrence experiment for that label is never needed
+by a feasible assignment, but is well-defined. By Corollary~\ref{cor:pieces},
+the actual assignments use exactly the cases in this list. To compute a
+total without separation, absorb incident fixed states into unary factors
+and run the elementary two-state tree recursion. More explicitly the
+message from $u$ to its parent $v$ in state $j$ is
+\[
+        \sum_{i=0}^1 A_u(i)\widehat b_{uv}(i,j)
+                        \prod_{w\text{ child of }u} m_{w\to u}(i),
+\]
+where $A_u$ includes all fixed external factors at $u$. Use the analogous
+sum at the root. To get $q_i$ force all internal vertices of the unique
+path kept, then subtract $q_i$ from the total to obtain $p_i$.
+All $f$ entries above are units since at $z=t=0$ there is exactly one
+internal configuration of nonzero weight.
+
+\begin{lem}[Factoring the single boundary]\label{lem:factor}
+Multiply the global scalar by $f_{00}$, the kept entry of $b$ by
+$f_{10}/f_{00}$, and for each occurrence $i$ the kept entry of $x_i$ by
+$f_{0i}/f_{00}$. For each live link $x_i b$ insert a factor which equals
+one in the disconnected channel when an end is deleted and whose kept pair is
+\begin{equation}\label{eq:ratio}
+           \frac{f_{00}}{f_{10}f_{0i}}\,(p_i,q_i).
+\end{equation}
+Combine all factors for a common pair by Lemma~\ref{lem:parallel}.
+These operations preserve the weighted forest sum.
+\end{lem}
+\begin{proof}
+With no active occurrence the scalar and the entry for $b$ recover $f_{00}$
+or $f_{10}$. With occurrence $i$ active and $b$ deleted they give $f_{0i}$
+after the unary multiplication for $x_i$. With both kept the product of the
+scalar and the two unary multipliers is $f_{10}f_{0i}/f_{00}$. The link must
+be live, so \eqref{eq:ratio} recovers the two required weights.
+In each case the internal graph is a forest. The only possible contribution
+to a cycle involving the exterior is the unique connection between the two
+kept ends. This proves the assertion, including for assignments of zero
+weight.
+\end{proof}
+
+When $h_C=0$ use only $f_{00}$ and the unary ratios $f_{0i}/f_{00}$, with
+the boundary vertex absent. No connection can be made. A direct edge within
+$X$ or from $X$ to $H$ uses the same factorization with its four entries
+in place of $f_{00},f_{10},f_{0i},(p_i,q_i)$, putting its kept-kept weight
+in $q_i$ and setting $p_i=0$. In particular an edge whose link is nonlive
+may still supply important unary factors. Keep edges inside $H$ directly.
+There are at most $|H|$ such edges.
+
+\subsection{Two or more boundary edges}
+In each remaining $C$ retain all boundary edges and all stub edges with
+live links. For a nonlive stub $xu$ the state of $x$ is pinned deleted,
+so multiply its edge factor at state zero into the unary table of $u$.
+Although a single live link $xC$ could have many occurrences, if it has
+two or more, Corollary~\ref{cor:pieces} implies that $x$ must be deleted
+throughout the branch. In that case pin it deleted and absorb all these
+occurrences in the same way. An inconsistent pin discards the branch.
+This leaves at most one occurrence per live link in these pieces.
+
+We give details of the size reduction because the number of vertices in
+one of these trees can be arbitrarily large. Protect every internal vertex
+incident to a retained external edge. Sum out any unprotected leaf by the
+tree recursion. At an unprotected vertex $u$ of degree two with neighbors
+$v,w$ replace its two edges and unary factor by
+\begin{equation}\label{eq:series}
+  W_{vw}(i,j,h)=
+       \sum_{s=0}^1\ \sum_{\alpha\beta=h}
+             W_{vu}(i,s,\alpha) A_u(s) W_{uw}(s,j,\beta).
+\end{equation}
+Here $\alpha,\beta$ are bits. A degree-zero vertex contributes the sum of
+its unary table. Formula~\eqref{eq:series} is exact since any cycle through
+$u$ uses both connected edges and the outside sees their conjunction.
+Apply these rules on the internal tree, leaving the external edges as
+ports. For each piece the remaining unprotected vertices have degree
+at least three in the internal tree, and all leaves are protected. The
+degree sum formula bounds its size by twice the number of protected vertices,
+including the single-vertex case. The total number protected is at most
+the number of boundary edges in \eqref{eq:ports} plus the number of live
+links to component symbols.
+
+\subsection{Accounting and correctness}\label{sec:account}
+The vertices of $X\cup H$, their pins, the forbidden kept pairs from
+Lemma~\ref{lem:trigger}, the connections through single-boundary trees and the
+remaining many-boundary trees together have size $O(kd^3)$. All eliminated
+pieces have disjoint interiors. For fixed states of the surviving vertices,
+interior choices are independent up to their specified connections. A cycle
+crossing an eliminated path survives after replacement, and a cycle of
+connected edges expands to an original cycle. The two-connection case at a
+parallel pair has already been rejected. Thus the reduced forest test exactly
+reflects the original one. There is no sign cancellation in this argument
+apart from ordinary arithmetic on weights.
+
+Each feasible assignment is present once by the two branching lemmas.
+Assignments with too many deletions vanish modulo $z^{k+1}$, and those
+creating cycles are excluded in each sum. No step assumes that a set of
+deletions is inclusion-minimal. The number of branches from the two stages
+multiplies to $\calls$ times a polynomial.
+
+For clarity about bit complexity, the $\ell_1$ norm of the coefficients of
+any local tree sum before division is at most $2^{O(|I|+n+m)}$ using the
+product bound for norms and at most $2^n$ assignments. Truncation cannot
+increase this norm. Formula~\eqref{eq:inverse} raises this bound to only a
+polynomial power. The denominators are always original, undivided local
+totals. Subsequent multiplications use polynomially many such factors,
+with at most exponentially many configurations on polynomially many
+bits. Their coefficient bit lengths remain polynomial in $|I|$.
+All construction and elimination can therefore use ordinary polynomial-time
+integer arithmetic per branch. This proves Theorem~\ref{thm:trade}.
+
+
+\section{A signed forest test with linear communication}\label{sec:sign}
+We now give an exact forest indicator for a fixed loopless multigraph
+$K$. A loop, if encountered, can simply be disallowed in its connected
+channel. The test works over the integers and hence commutes with all
+the weighting operations above. It is closely related to determinant
+and unrooted-forest expansions~\cite{WW,CS}. We include the combinatorial
+proof to specify the signs, especially on two parallel edges.
+
+\subsection{Orientations, doubles and marked cycles}
+For each edge of $K$ choose one of five states. There are two directions,
+either unmarked or marked, and a fifth state called a double. A directed
+edge uses one outgoing place at its tail. A double uses one outgoing
+place at each end. Impose the following local restrictions.
+\begin{enumerate}
+\item A vertex has at most one outgoing place in use.
+\item The marked incoming and marked outgoing counts are equal at each
+vertex.
+\end{enumerate}
+Thus marked edges form a disjoint union of directed cycles. Let $\pi$ be the
+successor permutation on their vertices, using the empty permutation if
+there are none. Let $b$ be the number of doubles and $a$ the number of
+marked edges. Give the configuration weight
+\begin{equation}\label{eq:orientation}
+                        (-1)^{b+a}\sgn(\pi).
+\end{equation}
+
+\begin{lem}\label{lem:signed}
+The sum of \eqref{eq:orientation} over all legal configurations is one if
+$K$ is a forest and zero otherwise.
+\end{lem}
+\begin{proof}
+The weights factor over components. A connected component with more edges
+than vertices has no legal configuration, since each edge takes at least
+one place. In a tree with $v$ vertices no marks are possible. With no
+double there is one unused place, and all edges point toward that vertex.
+There are $v$ choices. With one double, every vertex uses its place, and
+all other edges point toward that edge. There are $v-1$ choices of weight
+$-1$. Two doubles would exceed capacity. The difference is one, including
+for an isolated vertex.
+
+In a unicyclic component all places are used and there are no doubles.
+Peeling leaves forces their edges toward the unique cycle. Its edges must
+run cyclically, including when two parallel edges are the cycle. For each
+orientation, marking is either absent or covers the whole cycle. For cycle
+length $\ell$ the ratio of the two weights is
+$(-1)^\ell(-1)^{\ell-1}=-1$. They cancel.
+\end{proof}
+
+Apply the lemma to the connected channels of the reduced instance. Each
+disconnected channel has a single neutral orientation state. A connected
+channel has the five states above, each receiving the same channel weight
+times the indicated local sign for a double or a mark. Only the factor
+$\sgn(\pi)$ remains nonlocal. The cases of a three-vertex path and two
+parallel edges are instructive. The path has three root choices and two
+negative double choices. The parallel pair has two orientations, each
+with marked and unmarked terms of opposite sign.
+
+\subsection{Recovering a sign from two orders}
+For each connected marked edge put a token on each of its two incidences.
+Fix two orders on the selected tokens.
+\begin{itemize}
+\item In the vertex order, go through vertices in a fixed order, at each
+taking the marked outgoing token before the marked incoming token.
+\item In the edge order, go through edges in a fixed order, taking the tail
+token before the head token.
+\end{itemize}
+These are restrictions of fixed lists of \emph{possible} tokens. Give each
+incidence two possible roles, and activate only the appropriate one when
+marked. In the edge list put the two possible tail roles before the two
+possible head roles. In the vertex list put all outgoing roles before
+all incoming roles, breaking ties by edge index.
+
+\begin{lem}\label{lem:sign}
+The sign of the reorder from vertex order to edge order is $\sgn(\pi)$.
+\end{lem}
+\begin{proof}
+Reorder the two-token edge blocks by their tails. Whole blocks have even
+length, so the sign is unchanged. In these reordered blocks the outgoing
+tokens already occupy the same odd positions as in the vertex order. The
+even positions are the incoming tokens permuted by the head map of the
+ordered tails. Its sign is $\sgn(\pi)$, as required.
+\end{proof}
+
+\subsection{The scalar network}\label{sec:cells}
+Let $s\ge 2$ bound the reduced size up to a fixed factor. First build the
+local part. A constant-size state at each edge specifies the states at its
+ends, the channel and the orientation. Endpoint copies agree with the
+vertex state. Use a path of equality tables for a vertex with many
+incidences, including its other constraints. Check each vertex by a
+finite-state scan of the incident edge data. The three counters for
+outgoing places, marked incoming and marked outgoing may all saturate at
+two. The scan starts at zero, updates deterministically, and checks the
+two restrictions at the end. Unary and binary weights occur exactly once.
+A vertex with degree zero still has its state choice and unary weight.
+An internal state unused by all other factors can also be summed locally.
+Encode finite alphabets in a constant number of bits, rejecting invalid
+codes. This uses $O(s)$ wires with bounded degree and has a unique auxiliary
+extension for each legal assignment of the primary data.
+
+There are $O(s)$ possible tokens. Partition each of the two fixed lists
+into consecutive blocks of length at most $w=\ceil{s^{2/3}}$. Call the
+vertex blocks rows and the edge blocks columns. A cell $(i,j)$ contains
+the potential tokens in row $i$ and column $j$. There are $O(s^{2/3})$
+cells. Write $m_{ij}$ for the number of selected tokens in the cell.
+Enumerate matrices of these counts, allowing values from zero to the
+capacity of each cell. This takes
+\begin{equation}\label{eq:countenumerate}
+                        2^{O(s^{2/3}\log s)}
+\end{equation}
+trials. Each trial uses the following additional factors.
+\begin{enumerate}
+\item For each row take the sign of stably sorting its selected tokens by
+column. For each column take the sign of stably sorting by row.
+\item In each cell check the guessed count and compute the sign of the
+reorder from its selected vertex list to its selected edge list.
+\item Multiply by the scalar
+\[
+                        (-1)^{\sum_{i<i',\,j>j'}m_{ij}m_{i'j'}}.
+\]
+\end{enumerate}
+To verify this formula, first do the stable row sorts. The list is now
+in row-major order of cells. Reversing the priority of the two block
+indices interchanges precisely the block pairs in the displayed sum.
+Reorder inside the cells and undo the stable column sorts. This gives
+edge order. Each step has the stated sign, and a permutation and its
+inverse have the same sign. Exactly one count matrix works for a fixed
+configuration. The sum over trials therefore restores the sign in
+Lemma~\ref{lem:sign}.
+
+Each possible token sends a copy of its activity bit to one row, one
+column and one cell. This costs only a constant number of Boolean wires.
+All such factors have degree $O(s^{2/3})$ and an entry can be evaluated by
+counting inversions in polynomial time. Crucially, no prefix sums of ranks
+with $\log s$ bits per token are sent. Subdivide wires for bipartiteness
+if necessary. For example, an equality vertex of degree two inserted on
+every wire puts all old vertices on the same side.
+
+\begin{prop}[Network bound]\label{prop:net}
+A reduced instance of size $O(s)$ is the sum of the values of
+$2^{O(s^{2/3}\log s)}$ Boolean networks with $O(s)$ vertices and wires
+and maximum degree $O(s^{2/3})$. Their entries are either local polynomial
+weights with sign, or polynomial-time computable signs and tests.
+All descriptions and the trial enumeration use polynomial space.
+\end{prop}
+
+\section{From signed networks to bit algorithms}\label{sec:eval}
+We must allow the original graph to be much larger than $k$. In particular
+a count may have more bits than the contraction parameter. The next
+argument keeps long coefficient arithmetic out of the wire budget.
+
+\subsection{Removing the formal variables}
+Take the canonical representative of each local polynomial in $\R$.
+If the network has $u=O(s)$ local factors, including any scalar, the
+untruncated network is a bivariate integer polynomial of degrees at most
+$uk,uM$. Evaluate it on the integer grid
+\[
+               \{0,\ldots,uk\}\times\{0,\ldots,uM\}.
+\]
+Interpolate in each coordinate by ordinary exact univariate interpolation,
+and retain only the degrees allowed in $\R$. The result agrees with
+computing the network in $\R$, since quotient reduction is a ring
+homomorphism. All local values, exact evaluations and interpolation
+operands have polynomially many bits in $|I|$. For instance, a bound on
+the bit length of the sum is the number of wires plus the sum of the bit
+bounds for one entry of each table, with a sign bit. Products of grid
+differences have polynomial bit length as well. The number of grid points
+is polynomial in $|I|$ and the interpolation can be done in polynomial
+workspace. We now need just an integer sum of products.
+
+\subsection{The power-of-two route}\label{sec:crt}
+\begin{lem}[Long scalar entries]\label{lem:crt}
+Under Input~\ref{in:oai} an integer network as in Proposition~\ref{prop:net},
+with entries computable in polynomial time in $|I|$ and a polynomial
+upper bound on their bit lengths, can be evaluated in
+$2^{O(s/\sqrt{\log s})}|I|^{O(1)}$ bit operations and polynomial workspace.
+\end{lem}
+\begin{proof}
+We may assume $s\le |I|^{O(1)}$. If $\log |I|>s$, direct enumeration of
+the $O(s)$ wires costs only $|I|^{O(1)}$. Otherwise start with a polynomial
+bit bound on the signed answer as above. Compute the answer modulo enough
+small distinct primes $p$ that their product exceeds twice the absolute
+bound, and reconstruct the centered integer. For a $B$-bit bound, $B+2$
+primes suffice and these can be found by sieving through a polynomial
+in $B+2$, by the standard bound on the $j$th prime~\cite{RS}.
+
+For each such $p$ replace each entry by its representative in $[0,p-1]$.
+Its exact, unreduced network sum $Z_p$ reduces to the required residue
+modulo $p$. Since $\log p=O(\log(2+|I|))=O(s)$, this new sum has
+$O(s^2)$ bits. Repeat the same integer reconstruction for $Z_p$ using
+primes $q$ of size $s^{O(1)}$. The two prime lists may overlap. There is
+no division modulo either prime. The second step reduces local entries
+to $O(\log s)$ bits, but even these would cost $O(s\log s)$ bits in the
+product if used verbatim.
+
+To remove that last loss, partition the vertices into groups on each
+bipartition side separately. Pack greedily in order with item size
+$1+\deg(v)$ and capacity $\ceil{s^{4/5}}$. For all large $s$ every item
+fits below half capacity. There are $O(s^{1/5})$ groups, since the
+total item size is $O(s)$. No wire is internal to a group. Make each
+group a single tensor whose value is the product of its members' reduced
+entries, itself reduced modulo $q$ to the interval $[0,q-1]$. This is
+an implicit table computable by scanning the group in polynomial time.
+
+The exact integer sum for this grouped network is nonnegative and at most
+\[
+                   2^{O(s)}q^{O(s^{1/5})}=2^{O(s)}.
+\]
+Choose $P$ as the wire count plus the group count times
+$\ceil{\log q}$ plus two. Its value modulo $2^P$ is therefore its exact
+value. The maximum degree fits Input~\ref{in:oai}, so one call supplies
+this integer. Reducing it modulo $q$ supplies $Z_p\bmod q$. Reconstruct
+$Z_p$, reduce modulo $p$, then reconstruct the original signed answer.
+Each reconstruction and the number of calls cost only polynomial factors.
+For bounded $s$ the enumeration fallback applies. No explicit table of
+exponential size has been stored.
+\end{proof}
+
+A single reduction of the desired answer modulo a power of two would
+have been unsafe, since the number of original choices can depend on
+$n$ through $k\log n$ bits, and the weights can be much longer still.
+The intermediate reconstructions use integer upper bounds, so they do
+not assume any relation between an odd prime and $2^P$.
+
+\subsection{The integer clique route}\label{sec:clique}
+\begin{lem}\label{lem:clique}
+Input~\ref{in:ant} suffices for the same time bound as in
+Lemma~\ref{lem:crt}, with no polynomial-space assertion.
+\end{lem}
+\begin{proof}
+The bit size $B$ in the clique cost is raised to an exponent depending on
+the clique order. Consequently, first apply the two integer reductions
+of Lemma~\ref{lem:crt}, down to entries below $q_0=s^{O(1)}$, using $q_0$
+here for a small prime. We can evaluate this last network exactly and
+then reduce it modulo $q_0$. This ensures that long input weights never
+raise $|I|$ to a parameter-dependent power.
+
+Choose the largest available clique order $q\le s^{1/25}$. The growth
+condition implies $\log q=\Theta(\log s)$ and permits finding it with
+polynomial overhead for large $s$. Write $N=O(s)$ for the wire count and
+$\Delta=O(s^{2/3})$ for the maximum degree. Independently send each network
+vertex to a uniform site in $[q]$. Orient wires from the first side to the
+second, and let $X_{ij}$ count wires sent to the ordered pair $(i,j)$,
+including the diagonal. Then
+\[
+             \mathbb E\sum_{i,j}(X_{ij}-N/q^2)^2\le 2N\Delta.
+\]
+Indeed disjoint ordered wire pairs contribute zero covariance. For any
+overlapping pair the sum of the joint indicator expectations over all
+cells is at most one, and there are at most $2N\Delta$ such ordered
+pairs, including repetitions. Assign vertices one after another by
+conditional expectations. Each term depends on at most four vertices,
+so these expectations require only polynomial work. We obtain
+\[
+          X_{ij}\le N/q^2+\sqrt{2N\Delta}=O(s/q^2)
+\]
+since $q^4\Delta=O(s^{4/25+2/3})=o(s)$.
+
+Combine both directions at a distinct pair, pad all pairs to a common
+length $\lambda=O(s/q^2)$ of at least one and force padding to zero.
+For each assignment of its incident strings, a site sums over its
+diagonal wires the product of the tables sent to it. Diagonal wires
+have both ends at the same site, so these local sums give the correct
+contraction. Every such entry has bit length $O(s\log s)$, even if
+many original vertices were sent to that site. Materialize the tables
+in $2^{O(s/q)}|I|^{O(1)}$ time by enumerating each site's incident
+and diagonal strings. We can now apply Input~\ref{in:ant}. The logarithm
+of its operation bound is
+\[
+          O\left(s/\sqrt{\log s}+q^2\log s\right)
+                    =O(s/\sqrt{\log s}).
+\]
+A fixed polynomial overhead in this bound and the table length is harmless.
+This proves the time claim.
+\end{proof}
+
+\section{Balancing the bounds}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each branch of Theorem~\ref{thm:trade}, set $s=kd^3$ up to a fixed
+constant. Use Proposition~\ref{prop:net}, interpolate as above and apply
+one of Lemmas~\ref{lem:crt} and~\ref{lem:clique}. Add the canonical
+representatives of the reduced answers, truncate as prescribed and then
+evaluate at $t=1$. Read off the coefficient of $z^j$ for every required
+$j$. Since $s^{2/3}\log s=o(s/\sqrt{\log s})$, enumeration of cell counts
+is absorbed. The total time is
+\begin{equation}\label{eq:time}
+       2^{O\left(k\log d/d+kd^3/\sqrt{\log k}\right)} |I|^{O(1)} .
+\end{equation}
+Let $L=\ceil{\log k}$ and $J=\ceil{\log L}$ for large $k$. Choose
+\[
+                   d=\max\{2,\ceil{L^{1/8}J^{1/4}}\}.
+\]
+Then $\log d=O(J)$, and both terms in the exponent of \eqref{eq:time}
+are $O(kJ^{3/4}/L^{1/8})$. All enumerations can proceed sequentially.
+The polynomial-space assertion follows from Lemma~\ref{lem:crt} and the
+space bounds of the reductions.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}X l@{}}
+\toprule
+Quantity per surviving branch & Bound\\
+\midrule
+Active ancestor labels for a feasible solution & $|X|+2k$\\
+Candidate ancestors $H$ & $O(kd^2)$\\
+Forbidden pairs from the label procedure & $O(kd)$\\
+Live links and total reduced size & $O(kd^3)$\\
+Bits on the wires of one signed network & $O(s)$, \ $s=kd^3$\\
+Logarithm of number of count matrices & $O(s^{2/3}\log s)$\\
+Logarithm of total branching cost, up to input factors & $O(k\log d/d)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The same calculation gives a transfer statement. If integer-weighted
+networks of the kind in Proposition~\ref{prop:net} admit a time bound
+$2^{g(s)}|I|^{O(1)}$, the exponent in \eqref{eq:time} can be replaced by
+$O(k\log d/d+s^{2/3}\log s)+g(O(s))$ for nondecreasing $g$, after
+absorbing fixed polynomial overhead. This isolates the combinatorial loss
+in the reduction.
+
+
+\section{Consequences and worked examples}\label{sec:applications}
+\subsection{Counting and reconstruction}
+
+\begin{cor}\label{cor:counts}
+With the hypotheses of Theorem~\ref{thm:main}, its bound covers the
+following tasks on arbitrary undirected graphs.
+\begin{enumerate}
+\item Count all feedback vertex sets by size through $k$, with any subset
+of the original edges forbidden to have both ends deleted. This includes
+independent feedback vertex sets.
+\item Find the minimum size up to $k$, count all minimizers, and unrank
+a solution of any requested size at most $k$. For nonnegative integer
+weights, sample a solution in proportion to its weight, with the same
+expected time bound.
+\item Refine the counts by the number of components of the remaining
+forest. In particular count the deletions that leave a nonempty tree.
+\item Count mixed choices of vertices and edges of total size at most
+$k$ whose removal leaves a forest, with separate counts of the two kinds.
+One may require an edge deletion to have both endpoints retained.
+\end{enumerate}
+The deterministic tasks retain the polynomial-space guarantee of
+Input~\ref{in:oai}, and so does the sampling algorithm.
+\end{cor}
+\begin{proof}
+The first claim follows from the choice of tables. For the second, read
+the first nonzero unweighted coefficient. In any fixed vertex order compute
+the total under each next pin by setting the other vertex entry to zero.
+The two totals partition the admissible ranks. In the weighted problem
+assign each solution an interval of as many ranks as its nonnegative
+integer weight. For a positive total $W$, draw a uniform rank from $0$ to
+$W-1$ by drawing $\ceil{\log W}$ bits until the result is below $W$.
+This takes fewer than two trials on average, with the case $W=1$ handled
+directly. The subsequent descent is deterministic. A zero total is
+reported separately. Negative factors may be used if all the resulting
+solution weights are known to be nonnegative.
+
+For the third claim, multiply every kept-kept edge entry by a further
+indeterminate $u$, by evaluating at $u=0,\ldots,m$ and interpolating.
+At deletion size $j$ and edge degree $e$ the number of remaining components
+is exactly $n-j-e$. This includes the empty graph with zero components.
+All evaluations use polynomially many bits.
+
+For the last claim subdivide every original edge once. Deleting a
+subdivision vertex represents deleting the corresponding original edge.
+An original simple cycle survives precisely when the corresponding
+subdivided cycle survives. Pendant remnants never make cycles. This
+gives a bijection on the mixed choices, even when redundant edge
+deletions are permitted. Forbid joint deletion on the incidence edges
+to exclude redundant choices when desired. Mark deletion of subdivision
+vertices with a variable and interpolate through degree $k$ to separate
+the two budgets.
+\end{proof}
+
+\paragraph{An application to correlated failures.}
+Suppose vertex failures have unnormalized nonnegative weight equal to a
+product of local factors on vertices and adjacent pairs. Formula~\eqref{eq:target}
+gives the weight of outcomes with a forest left and at most $k$ failures.
+For independent failures the normalizer is a product of elementary sums.
+For general pair interactions the theorem supplies the numerator. It makes
+no complexity claim about a separate, unrestricted normalizing partition
+function. Rational input factors can be cleared by a common denominator
+per table and division by the product of denominators at the end.
+
+\subsection{Why the unary factors are needed}
+Take the path $b\,u\,x$ with $u$ internal. All three vertices have unit
+activities and adjacent deletions are forbidden. Here we display the
+ordinary generating polynomials after specializing the original edge
+weights, leaving the external vertex factors out. With $b,x$ both deleted
+the interior must be kept, so $f_{00}=1$. With just one exterior vertex
+deleted the remaining prohibition still prevents deletion of $u$, so $f_{10}=f_{0i}=1$.
+With both kept the disconnected weight is $z$ and the connected weight
+is $1$. For $r$ such parallel paths, keeping both exterior vertices gives
+\[
+                           (z^r,\,r z^{r-1}).
+\]
+The scalar $r$ counts the choice of a single intact path. Ignoring the
+parallel cycles would give $(1+z)^r$ in place of their sum.
+
+For a case where the inactive end already changes the answer, use the
+longer path $b\,u\,v\,x$. With both ends deleted, both interior vertices
+must be kept. With only $b$ deleted, $u$ must be kept and $v$ can be
+deleted. Exchanging the ends gives the same answer. The four local totals
+are therefore
+\[
+            f_{00}=1,\qquad f_{10}=f_{0i}=1+z,\qquad
+                         (p_i,q_i)=(2z,1).
+\]
+Even if the link is suppressed because both ends cannot be kept together,
+the unary factor $1+z$ still matters. If the link survives, the pair in
+\eqref{eq:ratio} is $(2z,1)/(1+z)^2$ in truncated arithmetic. The unary
+factors restore exactly the original pair. The auxiliary variable $t$
+extends this calculation to input tables with vanishing baselines.
+
+\subsection{A complete bipartite check}
+For $K_{3,9}$ with the three-vertex side as $X$, every vertex on the
+nine-vertex side is the common ancestor of stubs from each pair in $X$.
+With budget three, deleting fewer than two vertices cannot work. At size
+two there are exactly three choices. At size three one can delete all
+of $X$ or delete two of $X$ and one of the other nine, giving $1+3\cdot9=28$.
+The output is $(0,0,3,28)$. This example activates both branching
+procedures with $d=2$. Its very large number of branches relative to
+direct enumeration is also a warning about small instances.
+
+\subsection{A graph with two junctions}
+Use $X=\{0,1,2\}$. The forest has spine $3,4,5,6,7$, two leaves $8,9$
+at vertex $3$, and a path $7,10,11$. The neighborhoods of $0,1,2$
+in the forest are respectively
+\[
+             \{3,5,8,9,11\},\qquad \{3,7,11\},\qquad \{7\}.
+\]
+There are no other edges. The counts in the following table were
+computed both directly and by the model supplied with this paper.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Number deleted & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Ordinary & 0 & 0 & 4 & 49 & 211 & 494\\
+Independent & 0 & 0 & 4 & 14 & 16 & 13\\
+\bottomrule
+\end{tabular}
+\end{center}
+Counting only minimum sets would conceal the difference between these
+two distributions. The example also exercises a component between two
+vertices of $H$, as well as multiple routes sharing an endpoint pair.
+
+\section{Verification, limits and open problems}\label{sec:checks}
+
+\subsection{What the programs check}
+The archive contains a command-line driver, three Python modules and the
+recorded output. The tests use exact integer arithmetic and seeded instance generation.
+In particular, they check the following properties.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}rX@{}}
+\toprule
+Cases & Test\\
+\midrule
+5,616 & Assignments to binary trigger systems. Check disjointness, required
+coverage and containment of every fired label on every reported assignment.\\
+49,152 & Assignments to simple link graphs. Test the excess promise by
+summing the positive degree excess on the kept right vertices.\\
+5,913 & All permutations of orders one through seven, with shuffled edge
+blocks. Compare the cell formula with direct inversion parity.\\
+760 & Loopless multigraphs of orders one through four, multiplicities zero
+through two. Compare the signed sum with a direct forest test.\\
+23,373 & Feasible deletion assignments in the graph tests. Check the
+ancestor bound, unique branch membership and the one-stub property.\\
+720 & End-to-end comparisons with direct enumeration, split equally among
+ordinary, independent and signed integer tables.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\texttt{branches.py} implements the two branching procedures.
+\texttt{model.py} computes in the truncated bivariate ring. It uses a
+supplied feedback set, evaluates the local experiments by tree messages
+and enumerates the final channels with a direct cycle test. Its series reductions
+may also suppress vertices incident with external edges when their total
+degree permits this. If suppression creates a self-connection, that channel
+is discarded. \texttt{verify.py} independently tests the signed orientation
+sum and permutation decomposition, and compares the model with a direct
+sum on the original graph. The two suites of 360 comparisons use the same
+initial random state, with different draws for deletion activities and full
+vertex tables. The counts above include repeated test cases.
+
+The programs target failure modes in the reduction. They do not implement
+either fast contraction theorem, the approximation subroutine, or the
+full bit-complexity algorithm. The finite checks cannot establish the
+asymptotic theorem. No benchmark claims are made.
+
+\subsection{Long paths inside a cycle}
+The program also checks cycles on $7$, $101$ and $1{,}000$ vertices
+through budget six, taking $X$ to consist of a single vertex. For $j>0$,
+every $j$-set breaks the cycle. For independent deletions at distance at
+least two the count is
+\[
+             \frac{n}{n-j}\binom{n-j}{j}\qquad (j\le n/2),
+\]
+and zero above that range. Indeed, distinguish one of the $j$ deleted
+vertices, choose its location, and distribute $n-j$ kept vertices into
+$j$ nonempty gaps in cyclic order. Divide $n\binom{n-j-1}{j-1}$ by $j$.
+At $n=1{,}000$ and $j=6$ the compressed computation gives
+$1{,}368{,}173{,}298{,}991{,}500$ and $1{,}327{,}497{,}050{,}748{,}000$
+respectively. Neither check enumerates the original deletion sets.
+The counts at $j=0$ are both zero.
+
+\subsection{Limitations}
+The rate in Theorem~\ref{thm:main} is asymptotic. The hidden constants,
+the slow growth of $d$ and the cost of interpolation make direct use on
+small graphs unattractive. For $k$ close to $n$, the previously known
+$n$-based algorithm~\cite{WW} has a better displayed exponent for the
+ordinary unweighted problem. The interest here is the regime of small
+deletion budgets, with no upper bound on the original graph size relative
+to the budget.
+
+The argument depends essentially on the acyclic remainder being an
+undirected forest. In a directed acyclic graph many different paths can
+join two vertices. The one-path elimination rule and the count of distinct
+ancestors then have no direct counterpart. Also, the interaction tables
+in \eqref{eq:target} are on original graph edges. Adding arbitrary external
+pairs can couple tree interiors that the proof sums independently.
+
+\subsection{Questions suggested by the two bounds}
+\begin{enumerate}
+\item Can the second branching procedure keep only $O(kd^2)$ links
+at the current enumeration cost? Equation~\eqref{eq:time} would then give
+an exponent $O(k(\log\log k)^{2/3}/(\log k)^{1/6})$.
+The challenge is the allowance of one free connection per right vertex
+in \eqref{eq:excess}.
+\item Can one contract the possible links using the number actually present
+in a feasible forest? Replacing the polynomial dependence on $d$ by a
+logarithmic dependence would approach the variable-based SAT rate.
+Exact counting precludes retaining only one representative choice.
+\item Can an analogous reduction count deletions to a pseudoforest,
+where each component is allowed one cycle? The orientation proof isolates
+a difficulty. An unmarked unicyclic component contributes two possible
+directions, while marking cancels it entirely. A new weight or a different
+representation would be needed to give it multiplicity one.
+\end{enumerate}
+
+\needspace{10\baselineskip}
+\paragraph{Provenance.}
+The supplied Hexagon catalog and ProveIt index helped distinguish the
+quantitative results from their formalization scope. The supplied manuscripts
+on tour costs and long paths motivated the local permutation signs and
+the alternative balancing proof. The projected-sampling manuscript concerns
+distinct visible outputs. Here every original deletion vector has its own
+multiplicity, which makes ordinary unranking sufficient. The present proof
+does not require any theorem of those three manuscripts. It uses neither
+fast integer multiplication nor a qualitative inference from the failure
+of ETH.
+
+\needspace{12\baselineskip}
+\begin{thebibliography}{99}\small
+\bibitem{KPSXZ}
+M.~Kundu, F.~Panolan, S.~Saurabh, J.~Xue and M.~Zehavi.
+\emph{After ETH: Foundations of Subexponential Parameterized Algorithms}.
+\href{https://arxiv.org/abs/2612.03668}{arXiv:2612.03668}, 2026.
+See Theorem 1.6 and the concluding discussion of counting solutions.
+
+\bibitem{WW}
+M.~Wu and M.~Wang.
+\emph{Counting Feedback Vertex Sets of All Sizes in Subexponential Time,
+Conditionally}. \href{https://arxiv.org/abs/2611.02548}{arXiv:2611.02548},
+2026. See the whole-edge forest identity and all-density theorem.
+
+\bibitem{JvdS}
+B.~M.~P.~Jansen and B.~van der Steenhoven.
+\emph{Kernelization for Counting Problems on Graphs: Preserving the Number
+of Minimum Solutions}. \href{https://arxiv.org/abs/2310.04303}{arXiv:2310.04303},
+2023.
+
+\bibitem{BBF}
+V.~Bafna, P.~Berman and T.~Fujito.
+\emph{A 2-Approximation Algorithm for the Undirected Feedback Vertex Set
+Problem}. SIAM Journal on Discrete Mathematics, 1999.
+\href{https://doi.org/10.1137/S0895480196305124}{doi:10.1137/S0895480196305124}.
+
+\bibitem{catalog}
+V.~Reshetnikov. \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt, Web theorem catalog}.
+See the \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{Anthropic A3 statements}
+and OpenAI family 378. Also supplied with this project was
+\emph{Important Results in Asymptotic Complexity from Hexagon}, December 2, 2026.
+
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis is False}, October 25, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Contraction statement},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{proof}
+and \href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Lean scope note}, revision \texttt{3344da59991e}.
+
+\bibitem{Ant}
+Claude (Anthropic). \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}, 2026.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Manuscript}
+and \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{formal paper index},
+revision \texttt{487d55985d80}. See the entry for Theorem A(b) concerning
+the cost model.
+
+\bibitem{HM}
+M.~T.~Hajiaghayi and D.~Mittal.
+\emph{Weighted Steiner Tree in Subexponential Time}.
+\href{https://arxiv.org/abs/2612.02338v2}{arXiv:2612.02338v2}, 2026.
+See Sections 5 and 7.
+
+\bibitem{CS}
+S.~Caracciolo, J.~L.~Jacobsen, H.~Saleur, A.~D.~Sokal and A.~Sportiello.
+\emph{Fermionic Field Theory for Trees and Forests}.
+Physical Review Letters 93, 080601, 2004.
+\href{https://doi.org/10.1103/PhysRevLett.93.080601}{doi:10.1103/PhysRevLett.93.080601}.
+
+\bibitem{RS}
+J.~B.~Rosser and L.~Schoenfeld.
+\emph{Approximate formulas for some functions of prime numbers}.
+Illinois Journal of Mathematics 6, 1962.
+\href{https://doi.org/10.1215/ijm/1255631807}{doi:10.1215/ijm/1255631807}.
+\end{thebibliography}
+\end{document}
+

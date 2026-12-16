@@ -1,0 +1,806 @@
+\documentclass[11pt,letterpaper]{article}
+\ifdefined\directlua\else
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,44,78}
+\definecolor{accent}{RGB}{14,116,112}
+\definecolor{muted}{RGB}{90,100,118}
+\definecolor{softbg}{RGB}{240,245,249}
+\definecolor{warnbg}{RGB}{252,244,235}
+\definecolor{warnink}{RGB}{154,74,18}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={Exact Asymptotic Complexity Laws for Rank-Profile Matrix Decompositions, Rectangular QR and Complete Orthogonal Factorization, Moore-Penrose Pseudoinversion, and Polynomial Hermite Normal Forms},
+  pdfauthor={Algorithmic and Structural Complexity Research Package}
+}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Exact Complexity of Matrix Decompositions, Moore--Penrose Inversion, and Polynomial HNF}
+\fancyhead[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{imported}[theorem]{Imported Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\triu}{\operatorname{triu}}
+\newcommand{\ColRP}{\operatorname{ColRP}}
+\newcommand{\RowRP}{\operatorname{RowRP}}
+\newcommand{\RREF}{\operatorname{RREF}}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\vspace{-8mm}\textbf{\LARGE\color{primary}
+Exact Asymptotic Complexity Laws for Rank-Profile Matrix\\[3pt]
+Decompositions, Rectangular QR and Complete Orthogonal\\[3pt]
+Factorization, Moore--Penrose Pseudoinversion, and\\[3pt]
+Polynomial Hermite Normal Forms}}
+\author{\textbf{Algorithmic \& Structural Complexity Research Package}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Two recent Lean-formalized breakthroughs have determined the exact asymptotic complexity of fundamental algebraic operations: over every field $\F$, the square matrix multiplication exponent is $\omega(\F) = 9/4$, the dual exponent is $\alpha(\F) = 1/2$, and for dimensions ordered $x \ge y \ge z > 0$ the rectangular exponent is $\omega(\F; a, b, c) = x + y + \max\{0, (x+y)z - xy\}^2 / (4xyz)$, while degree-$d$ polynomial and $B$-bit integer multiplications achieve logarithmic exponent $1/2$ in $O_\varepsilon(d(\log d)^{1/2+\varepsilon})$ operations. Yet across symbolic and numerical matrix computations---rank-profile revealing Gaussian elimination ($\mathsf{PLUQ}$, Generalized Bruhat, $\RREF$), rectangular Householder $\mathsf{QR}$ and Complete Orthogonal Decomposition ($\mathsf{URV}$), general rectangular and rank-deficient Moore--Penrose pseudoinversion $A^+$, exact rational pseudoinverse bit complexity, and rectangular polynomial-matrix Hermite Normal Forms---existing algorithms still rely on square-block reductions $O(m n r^{\omega - 2})$ or $O(m n^{\omega - 1})$, leaving polynomial gaps between upper and lower bounds.
+
+We close these gaps across four main theorems. First, we prove an exact \emph{Quadtree Rank-Convexity Identity} for $\omega(x, y, z)$, establishing that a single deterministic, rank-adaptive quadtree algorithm with zero-block pruning computes the Dumas--Pernet--Sultan rank-profile matrix $\mathcal{R}_A$, compact $\mathsf{PLUQ}$, Generalized Bruhat factorization, $\RREF$, canonical nullspace basis, and reflexive $\{1,2\}$-inverse of any $N^a \times N^b$ matrix of unknown rank $r = \Theta(N^\rho)$ in $O_\varepsilon(N^{\mathcal{W}(a, b, \rho) + \varepsilon})$ field operations ($\mathcal{W} := \omega$), reaching optimal input-linear $\widetilde{O}(mn)$ time across the entire harmonic zone $\rho \le ab/(a+b)$ and strictly improving $O(m n r^{\omega - 2})$ for all $0 < \rho < \max(a,b)$. Second, we prove a three-line unitary sandwich bound $|T_{i,j}| = |-y_i^* Q_{i+1\cdots j-1} y_j| \le 2$ ($\|T\|_F < \sqrt{2}\,r$, independent of $\kappa_2(A)$) for recursive Compact-WY reflectors, yielding fixed-precision normwise backward-stable rectangular $\mathsf{QR}$ in $O_\varepsilon(N^{a + b + b^2/(4a) + \varepsilon})$ ($a \ge b$) with a matching $C^2$/border-rank lower bound $\Omega(N^{a + b + b^2/(4a) - o(1)})$ even when outputting only $R$ at $\kappa_2(A) \le 1 + \eta$, an $O_\varepsilon(n^{5/2 + \varepsilon})$ panel-unblocked partial-pivoting $\mathsf{LU}$ bound attaining the $\omega = 2$ ceiling at panel width $\sqrt{n}$, and an unsquared-condition-number Double-WY $\mathsf{URV}$ factorization in $O_\varepsilon(N^{\mathcal{W}(a, b, \rho) + \varepsilon})$. Third, we determine the exact complexity $\Theta^*(N^{\mathcal{W}(a, b, \rho)})$ of dense Moore--Penrose pseudoinversion $A^+ \in \K^{n \times m}$ on well-conditioned rank-$\Theta(N^\rho)$ manifolds via an affine-linear constant-rank-$2R$ jet gadget, derive the four-parameter multi-target least-squares law for $A^+ B$, and characterize positive-characteristic $\F_p$ existence via double-Gram rank invariance. Fourth, we prove a pivot-invariant \emph{Volume-Squared Clearing Law} $\Vol_r(A)^2 A^+ \in \Z^{n \times m}$ and introduce smaller-side radix digit slicing and degree-$d$ polynomial slicing, achieving quasi-optimal output-bit-linear rational pseudoinversion $O_\varepsilon(N^{a+b+\rho+\varepsilon} B)$ up to the inverse golden ratio $\rho \le (\sqrt{5}-1)/2$ on square integer matrices and deterministic/certified rectangular Hermite Normal Forms over $\F[x]$ in $O_\varepsilon(d N^{\omega(2a, a, b) + \varepsilon})$, reaching exact output-size optimality $\widetilde{O}(m^2 n d)$ for all $b \ge 2a$.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Decomposing an arbitrary matrix into canonical triangular, echelon, orthogonal, or unimodular factors---and computing its Moore--Penrose or reflexive generalized inverse---forms the algorithmic backbone of scientific computing, optimization, coding theory, and computer algebra~\cite{Pen55,Str69,BH74,IMH82,DDH07,JPS13,DPS17}. Historically, reductions from linear algebra to fast matrix multiplication were formulated in terms of the unknown square exponent $\omega \in [2, 2.38)$, approximating every rectangular product $\mathrm{MM}(p, q, r)$ by partitioning into $\lceil p/q\rceil\lceil r/q\rceil$ square $q \times q$ blocks in $O(p r q^{\omega - 2})$ operations (where $q = \min(p, q, r)$). Under that square-blocking paradigm:
+\begin{itemize}
+  \item \emph{Deterministic rank-profile decompositions} ($\mathsf{PLUQ}$, $\mathsf{CUP}$, $\mathsf{LSP}$, Rank-Profile Matrix $\mathcal{R}_A$, Generalized Bruhat, and $\RREF$) of an $m \times n$ matrix of actual rank $r$ require $O(m n r^{\omega - 2})$ field operations~\cite{IMH82,Sto00,JPS13,DPS17};
+  \item \emph{Tall-skinny orthogonal factorizations} ($\mathsf{QR}$ of an $m \times n$ matrix with $m \ge n$) and full-column-rank least-squares solvers require $O(m n^{\omega - 1})$ operations~\cite{EG00,DDH07}, while conventional fixed-precision panel-unblocked $\mathsf{LU}$ and $\mathsf{QR}$ require $O(n^{2 + 1/(4-\omega)})$ operations~\cite{DDH07};
+  \item \emph{General dense Moore--Penrose pseudoinversion} $A^+ \in \K^{n \times m}$ of rectangular, rank-deficient matrices ($m = N^a$, $n = N^b$, $r = \Theta(N^\rho)$) lacked an exact three-parameter $(a, b, \rho)$ upper-and-lower complexity law (prior exact sharp laws in the \texttt{ProveIt} collection~\cite{ProveIt} addressed structured Cauchy-like displacement generators of width $N^\rho$ or square Drazin inverses on $\rk(A^k) = \rk(A^{k+1}) \le N^\rho$); and
+  \item \emph{Exact integer Moore--Penrose bit complexity and rectangular polynomial Hermite Normal Forms} suffered an extra factor of $r$ or $m^{\omega - 2}$ from uniform coefficient/degree expansion, costing $\widetilde{O}(N^{\mathcal{W}(a,b,\rho)+\rho} B)$ via naive multi-modular CRT and $\widetilde{O}(m^\omega n d)$ for $m \times n$ degree-$d$ Hermite Normal Forms ($m \le n$)~\cite{LNZ17,NRS18}.
+\end{itemize}
+
+With the exact determination of $\omega(\F) = 9/4$, $\alpha(\F) = 1/2$, and the complete rectangular exponent function $\omega(\F; a, b, c)$ over every field in \texttt{OpenAI 379.6} and \texttt{OpenAI 107}~\cite{OAIMM}, alongside the $(\log N)^{1/2 + o(1)}$ complexity of finite Fourier, polynomial, and integer multiplication in \texttt{OpenAI 379.4--379.5}, \texttt{109}, and \texttt{130}~\cite{OAIFourier}, square-block approximations leave sharp polynomial suboptimality gaps across all four domains. For instance, on square $N \times N$ matrices of rank $r = \sqrt{N}$ ($\rho = 1/2$), square-block rank-sensitive $\mathsf{PLUQ}$ costs $O(N^2 r^{9/4 - 2}) = O(N^{17/8}) = O(N^{2.125})$, whereas the rectangular dual threshold $\alpha(\F) = 1/2$ suggests that exact deterministic elimination should collapse all the way to input-linear exponent $2$.
+
+\subsection{Statement of Main Theorems}
+
+Throughout, for positive exponents $a, b, c > 0$ ordered as $x \ge y \ge z > 0$, we write
+\begin{equation}\label{eq:W-def}
+  \mathcal{W}(a, b, c) \;:=\; \omega(\F; a, b, c) \;=\; x + y + \frac{\max\bigl\{0,\; (x + y)z - x y\bigr\}^2}{4 x y z}
+  \;=\;
+  \begin{cases}
+    x + y, & \dfrac{1}{z} \ge \dfrac{1}{x} + \dfrac{1}{y}, \\[8pt]
+    \dfrac{(ab + ac + bc)^2}{4 a b c}, & \dfrac{1}{z} < \dfrac{1}{x} + \dfrac{1}{y},
+  \end{cases}
+\end{equation}
+extended continuously to $z = 0$ by $\mathcal{W}(x, y, 0) := x + y$. Imported Theorems~\ref{imp:mm} and~\ref{imp:poly} record the exact Lean~4 formalization scopes of~\cite{OAIMM,OAIFourier} in Section~\ref{sec:prelim}.
+
+\begin{theorem}[Quadtree Rank-Convexity Law and Deterministic Rank-Adaptive Rank-Profile Decompositions]\label{thm:main-pluq}
+Assume Imported Theorem~\ref{imp:mm}. Let $\F$ be any field, fix shape exponents $a, b > 0$, and let $A \in \F^{m \times n}$ with $m = \lceil N^a \rceil$, $n = \lceil N^b \rceil$ have \emph{unknown} actual rank $r = \rk(A) \in \{0, 1, \dots, \min(m, n)\}$, writing $\rho := \log_N \max(1, r) \in [0, \min(a, b)]$.
+\begin{enumerate}
+  \item \textbf{Exact Quadtree Rank-Convexity Identity:} Along any quadtree halving path $(x, y, z) = (a - \theta, b - \theta, \rho - 2\theta)$ in the curved interior $x \ge y \ge z > 0$, $(x + y)z > x y$, the multi-quadrant exponent $\phi(\theta) := 2\theta + \mathcal{W}(a - \theta, b - \theta, \rho - 2\theta)$ satisfies the exact factored negativity identity
+  \begin{equation}\label{eq:phi-prime}
+    \phi'(\theta) \;=\; -\frac{\bigl((x + y)z - x y\bigr)\,\Bigl(x^2(y^2 - z^2) + y^2(x^2 - z^2) + x y z(x + y + 2z)\Bigr)}{4 x^2 y^2 z^2} \;<\; 0.
+  \end{equation}
+  Consequently, across \emph{every} depth $d \ge 0$ and \emph{every} inhomogeneous rank partition $\sum_{j=1}^{k_d} r_j \le r$ over $k_d \le 4^d$ active subblocks of size $\lceil m/2^d \rceil \times \lceil n/2^d \rceil$, the total multiplication cost is bounded by $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$.
+  \item \textbf{Deterministic Rank-Adaptive $\mathcal{R}_A$, $\mathsf{PLUQ}$, Generalized Bruhat, $\RREF$, and $\{1,2\}$-Inversion:} Without any rank promise or generic-rank-profile assumption, a uniform deterministic quadtree algorithm with zero-block pruning computes in $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$ field operations (uniformly over all actual ranks $r$):
+  \begin{enumerate}
+    \item[\textup{(i)}] the unique Dumas--Pernet--Sultan rank-profile matrix $\mathcal{R}_A \in \{0, 1\}^{m \times n}$ (determining $\rk(A_{1..i, 1..j})$ simultaneously for all $1 \le i \le m$, $1 \le j \le n$);
+    \item[\textup{(ii)}] the compact rank-profile revealing factorization $A = P L U Q$ ($L \in \F^{m \times r}$ unit lower-trapezoidal, $U \in \F^{r \times n}$ upper-trapezoidal) and Generalized Bruhat factorization $A = \mathcal{L}\,\mathcal{R}_A\,\mathcal{U}$; and
+    \item[\textup{(iii)}] the compact Reduced Row Echelon Form $\RREF(A)$, canonical nullspace basis $K \in \F^{n \times (n - r)}$ ($A K = 0$, $\rk K = n - r$), and reflexive $\{1,2\}$-generalized inverse $G \in \F^{n \times m}$ ($A G A = A$, $G A G = G$).
+  \end{enumerate}
+  \item \textbf{Harmonic Input-Linear Zone and Separation From Square-Blocked and Randomized Regimes:}
+  \begin{enumerate}
+    \item[\textup{(i)}] Whenever $0 \le \rho \le \frac{a b}{a + b}$ (half the harmonic mean of $a$ and $b$; in particular $r \le \sqrt{N}$ for square matrices), deterministic rank-profile $\mathsf{PLUQ}$ and $\RREF$ run in optimal input-linear exponent $O_\varepsilon\bigl(N^{a + b + \varepsilon}\bigr) = \widetilde{O}(m n)$.
+    \item[\textup{(ii)}] For every $0 < \rho < \max(a, b)$, $\mathcal{W}(a, b, \rho) < a + b + \frac{1}{4}\rho$, strictly improving the $O(m n r^{\omega - 2})$ deterministic bound of~\cite{JPS13,DPS17} (saving up to $N^{1/8}$ on square matrices at $\rho \in \{1/2, 2/3\}$).
+    \item[\textup{(iii)}] Allowing Monte Carlo randomization (two-sided sparse superconcentrator / Vandermonde sketching~\cite{CKL13} paired with rectangular $\mathsf{PLUQ}$) lowers exact rank certification to $O_\varepsilon\bigl(N^{\max(a+b,\, \frac{9}{4}\rho) + \varepsilon}\bigr)$ ($O_\varepsilon(N^{2+\varepsilon})$ up to $\rho \le 8/9$ for $a=b=1$) and full-rank skeleton extraction $A = C R$ to $O_\varepsilon\bigl(N^{\max(a+b,\, \min(a,b) + \rho + \rho^2/(4\min(a,b))) + \varepsilon}\bigr)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Rectangular $\mathsf{QR}$, Unconditional Compact-WY Stability, $n^{5/2}$ Panel-Blocked $\mathsf{LU}$, and Unsquared-$\kappa_2$ $\mathsf{URV}$]\label{thm:main-qr}
+Assume Imported Theorem~\ref{imp:mm}. Fix $a \ge b > 0$ and $\K \in \{\R, \C\}$.
+\begin{enumerate}
+  \item \textbf{Unconditional Compact-WY Unitary Sandwich Bound:} For \emph{every} sequence of $r \ge 1$ reflector vectors $Y = [y_1, \dots, y_r] \in \C^{m \times r}$ satisfying $\|y_j\|_2 = \sqrt{2}$ (with no zero-pattern or conditioning restriction), the upper-triangular Compact-WY factor $T := (I_r + \triu(Y^* Y, 1))^{-1}$ satisfies for all $1 \le i < j \le r$:
+  \begin{equation}\label{eq:wy-sandwich}
+    T_{i, j} = -y_i^*\, Q_{i+1 \cdots j-1}\, y_j \;\;\Longrightarrow\;\;
+    |T_{i, j}| \le 2, \;\; \|T\|_F \le \sqrt{2 r^2 - r} < \sqrt{2}\,r, \;\; \|Y T\|_2 \le 2^{3/4}\sqrt{r},
+  \end{equation}
+  where $Q_{i+1 \cdots j-1} := \prod_{t=i+1}^{j-1}(I_m - y_t y_t^*) \in \mathrm{U}(m)$.
+  \item \textbf{Exact Exponent and Fixed-Precision Backward Stability of Rectangular $\mathsf{QR}$:} Let $A \in \K^{m \times n}$ have dimensions $m = \lceil N^a \rceil \ge n = \lceil N^b \rceil$.
+  \begin{enumerate}
+    \item[\textup{(i)}] Recursive column-halving Compact-WY Householder $\mathsf{QR}$ using normwise-stable fast rectangular matrix multiplication~\cite{DDHK07} computes $(Y, T, R)$ and thin isometric $Q_1 \in \K^{m \times n}$ ($Q_1^* Q_1 = I_n$, $A = Q_1 R$) in
+    \[
+      O_\varepsilon\!\left(N^{a + b + \frac{b^2}{4 a} + \varepsilon}\right) \;=\; O_\varepsilon\!\left(N^{\mathcal{W}(a, b, b) + \varepsilon}\right)
+    \]
+    floating-point operations, strictly improving square-blocked fast $\mathsf{QR}$ ($O(m n^{\omega - 1}) = O(N^{a + \frac{5}{4} b})$~\cite{DDH07}) by $N^{b(a-b)/(4a)}$ for all $0 < b < a$, and achieving \emph{conventional fixed-precision normwise backward stability} $\|\widehat{Q}_1 \widehat{R} - A\|_F \le \poly(m,n)\,\varepsilon_{\mathrm{mach}}\|A\|_F + O(\varepsilon_{\mathrm{mach}}^2)$ and $\|\widehat{Q}_1^* \widehat{Q}_1 - I_n\|_F \le \poly(m,n)\,\varepsilon_{\mathrm{mach}}$ with \emph{zero} $\log\kappa_2(A)$ precision overhead.
+    \item[\textup{(ii)}] Conversely, for every $\eta \in (0, 1)$, even on full-column-rank matrices whose singular values all lie in $[1 - \eta, 1 + \eta]$ and even if \emph{only} the $n \times n$ upper-triangular factor $R$ is output, every bounded-arity $C^2$ real computation tree with comparisons on any nonempty relatively open domain requires $\Omega\bigl(N^{a + b + \frac{b^2}{4a} - o(1)}\bigr)$ operations.
+  \end{enumerate}
+  \item \textbf{Panel-Blocked Partial-Pivoting $\mathsf{LU}$ Ceiling and Unsquared-$\kappa_2$ Double-WY $\mathsf{URV}$:}
+  \begin{enumerate}
+    \item[\textup{(i)}] On $n \times n$ matrices, conventional fixed-precision panel-unblocked partial-pivoting $\mathsf{LU}$ (factoring width-$b$ panels columnwise in $O(n b^2)$ and updating trailing submatrices via rectangular $\mathrm{MM}(n, b, n)$) achieves $O_\varepsilon(n^{5/2 + \varepsilon})$ at optimal panel width $b = \lceil n^\alpha \rceil = \lceil \sqrt{n} \rceil$, beating square-blocked $O(n^{18/7})$ ($18/7 \approx 2.5714$) and matching the theoretical $\omega = 2$ ceiling of all panel-unblocked elimination schemes.
+    \item[\textup{(ii)}] On $N^a \times N^b$ matrices of rank $r = \Theta(N^\rho)$, Double-Rectangular-WY Complete Orthogonal Decomposition computes $A = U_1 \widehat{T} V_1^*$ ($U_1^* U_1 = V_1^* V_1 = I_r$, $\widehat{T} \in \K^{r \times r}$ upper triangular with \emph{unsquared} condition number $\kappa_2(\widehat{T}) = \kappa_2(A)$) in $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$ operations, reducing Polar Decomposition $A = W H$ and $\varepsilon_{\mathrm{tol}}$-approximate $\mathsf{SVD}$ to the $r \times r$ core $\widehat{T}$ in $O_\varepsilon\bigl((N^{\mathcal{W}(a,b,\rho)} + N^{\frac{9}{4}\rho}\polylog(\kappa_2(A)/\varepsilon_{\mathrm{tol}})) N^\varepsilon\bigr)$ operations.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Three-Parameter Law for Dense Moore--Penrose Pseudoinversion, Multi-Target Least Squares, and the $\F_p$ Isotropic Dichotomy]\label{thm:main-mp}
+Assume Imported Theorem~\ref{imp:mm}. Fix $a, b > 0$, $0 < \rho \le \min(a, b)$, and $\K \in \{\R, \C\}$.
+\begin{enumerate}
+  \item \textbf{Exact Deterministic and $C^2$/Border-Rank Complexity of Dense $A^+$:}
+  \begin{enumerate}
+    \item[\textup{(i)}] Given $A \in \K^{m \times n}$ ($m = \lceil N^a \rceil$, $n = \lceil N^b \rceil$) of unknown actual rank $r = \Theta(N^\rho)$, combining Theorem~\ref{thm:main-pluq} ($A = C_0 A_{I_0, J_0}^{-1} R_0$) with the pivot-skeleton double-Gram identity
+    \begin{equation}\label{eq:skeleton-mp}
+      A^+ \;=\; R_0^*\,(R_0 R_0^*)^{-1}\, A_{I_0, J_0}\, (C_0^* C_0)^{-1}\, C_0^*
+    \end{equation}
+    (exact over $\Q$ and $\Q(i)$, avoiding irrational singular values) or Double-WY $\mathsf{URV}$ ($A^+ = V_1 \widehat{T}^{-1} U_1^*$, unsquared $\kappa_2(A)$) computes all $n m$ entries of $A^+ \in \K^{n \times m}$ deterministically in $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$ operations.
+    \item[\textup{(ii)}] Fix any $\eta \in (0, 1/2)$. On the affine-linear constant-rank-$2R$ matrix family $A_\eta(s U, t V) \in \R^{m \times n}$ ($R = \lfloor \frac{1}{3}N^\rho\rfloor$, $\rk A_\eta \equiv 2R$, all $2R$ nonzero singular values in $[1 - \eta, 1 + \eta]$ near $(0,0)$), the mixed second differential of the bottom-right block satisfies $\frac{\partial^2}{\partial s\,\partial t}[A_\eta(s U, t V)^+]_{3,3}\big|_{s=t=0} = -\eta\,(U V)^\top$. Consequently, every bounded-arity $C^2$ computation tree with comparisons on any nonempty relatively open subset of the fixed-rank-$2R$ manifold (and every rational arithmetic circuit over any field with $1 + \eta^2 \neq 0$) requires $\Omega\bigl(N^{\mathcal{W}(a, b, \rho) - o(1)}\bigr)$ operations.
+  \end{enumerate}
+  \item \textbf{Multi-Target Minimum-Norm Least-Squares Law ($X^* = A^+ B$):} For $B \in \K^{m \times p}$ with $p = \lceil N^c \rceil$ ($c \ge 0$), factored low-rank parenthesization $\widetilde{R}(\widetilde{C}^* B)$ computes $X^* = A^+ B = \arg\min_{X}\{\|X\|_F : X \in \arg\min \|A X - B\|_F\}$ deterministically in exponent
+  \begin{align*}
+    \mathcal{L}_{\mathrm{det}}(a, b, \rho, c) &\;=\; \max\bigl\{\mathcal{W}(a, b, \rho),\; \mathcal{W}(a, \rho, c),\; \mathcal{W}(b, \rho, c)\bigr\}, \\
+    \mathcal{L}_{\mathrm{rand}}(a, b, \rho, c) &\;=\; \max\bigl\{a + b,\; \mathcal{W}(a, \rho, \rho),\; \mathcal{W}(b, \rho, \rho),\; \mathcal{W}(a, \rho, c),\; \mathcal{W}(b, \rho, c)\bigr\} \quad\text{(Monte Carlo)},
+  \end{align*}
+  while every $C^2$/rational solver requires $\Omega\bigl(N^{\max\{\mathcal{W}(a,\rho,c),\, \mathcal{W}(b,\rho,c)\} - o(1)}\bigr)$ operations (matching $\mathcal{L}_{\mathrm{det}}$ whenever $c \ge \max(a, b)$, or whenever $\rho = \min(a,b)$ and $c \ge \rho$).
+  \item \textbf{Arbitrary-Field Existence Criterion and Positive-Characteristic Isotropic Dichotomy:} Over any field $\F$ equipped with an involution $*$, a matrix $A \in \F^{m \times n}$ of rank $r$ admits a Moore--Penrose inverse $A^+ \in \F^{n \times m}$ if and only if $\rk(C_0^* C_0) = r = \rk(R_0 R_0^*)$ for one (equivalently every) rank-$r$ pivot pair $(I_0, J_0)$; this criterion is decided---and the unique $A^+$ constructed via~\eqref{eq:skeleton-mp} when it exists---deterministically in $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$ operations.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Volume-Squared Denominator Law, Golden-Ratio Bit Complexity of Rational $A^+$, and Degree-Sliced Rectangular Polynomial Hermite Normal Forms]\label{thm:main-bit-poly}
+Assume Imported Theorems~\ref{imp:mm} and~\ref{imp:poly}.
+\begin{enumerate}
+  \item \textbf{Volume-Squared Clearing Law and Balanced Radix Digit-Sliced Rational Pseudoinversion:} Let $A \in \Z^{m \times n}$ ($m = \lceil N^a \rceil$, $n = \lceil N^b \rceil$, ordered $a \ge b > 0$ by transposing if $a < b$) have entries $\|A\|_{\max} \le 2^B$ ($B \ge 1$) and actual rank $r = \Theta(N^\rho)$ ($0 < \rho \le b \le a$).
+  \begin{enumerate}
+    \item[\textup{(i)}] Define the Cauchy--Binet $r$-volume square $\Vol_r(A)^2 := \sum_{|I|=|J|=r} (\det A_{I, J})^2 \in \Z_{\ge 1}$. For every rank-$r$ pivot pair $(I_0, J_0)$, $\det(C_0^\top C_0)\det(R_0 R_0^\top) = (\det A_{I_0, J_0})^2\,\Vol_r(A)^2$, the integer $(\det A_{I_0, J_0})^2$ divides every entry of $R_0^\top \adj(R_0 R_0^\top) A_{I_0, J_0} \adj(C_0^\top C_0) C_0^\top$, and
+    \begin{equation}\label{eq:vol-clearing}
+      \Vol_r(A)^2 \cdot A^+ \;\in\; \Z^{n \times m}, \qquad \log_2 \Vol_r(A)^2 \;=\; O\bigl(r(B + \log N)\bigr).
+    \end{equation}
+    \item[\textup{(ii)}] Slicing the $O(r(B+\log N))$-bit integer product $W = R_0^\top \adj(R_0 R_0^\top) A_{I_0, J_0} \adj(C_0^\top C_0) \in \Z^{n \times r}$ along the smaller dimension $b$ in radix $2^{B'}$ ($B' = \Theta(B + \log N)$) computes the exact reduced rational matrix $A^+ \in \Q^{n \times m}$ with zero-error certified rank check $(\det U_0) A = C_0 \adj(U_0) R_0$ in Las Vegas (and known/generic-pivot deterministic) bit complexity
+    \[
+      O_\varepsilon\!\left(N^{\max\bigl\{\mathcal{W}(b + \rho,\, \rho,\, a),\; \frac{13}{4}\rho\bigr\} + \varepsilon}\, B\right)
+      \quad\Bigl(\text{and } O_\varepsilon(N^{3a + \varepsilon} B) \text{ when } a = b = \rho\Bigr).
+    \]
+    Whenever $\rho^2 + b\rho \le a b$ and $\rho \le \frac{4}{9}(a + b)$---in particular on square $N \times N$ matrices for all ranks up to the \emph{inverse golden ratio} $\rho \le \varphi^{-1} = \frac{\sqrt{5} - 1}{2} \approx 0.618034$, and on full-column-rank $N^a \times N^b$ matrices whenever $a \ge 2b$---this simplifies to \emph{quasi-optimal output-bit-linear time} $O_\varepsilon\bigl(N^{a + b + \rho + \varepsilon} B\bigr)$ (matching the $\Theta(N^{a+b+\rho} B)$-bit generic output size of $A^+$).
+  \end{enumerate}
+  \item \textbf{Degree-Sliced Rectangular Polynomial-Matrix Multiplication and Hermite Normal Form:} Over any field $\F$:
+  \begin{enumerate}
+    \item[\textup{(i)}] Multiplying degree-$\le d$ rectangular polynomial matrices in $\F[x]^{\lceil N^a\rceil \times \lceil N^b\rceil} \times \F[x]^{\lceil N^b\rceil \times \lceil N^c\rceil}$ runs deterministically in $O_\varepsilon\bigl(d\, N^{\mathcal{W}(a, b, c) + \varepsilon} + (N^{a+b} + N^{b+c} + N^{a+c})\, d (\log(d+2))^{1/2 + \varepsilon}\bigr)$ operations in $\F$.
+    \item[\textup{(ii)}] Given a full-row-rank rectangular polynomial matrix $M(x) \in \F[x]^{m \times n}$ with $m = \lceil N^a \rceil \le n = \lceil N^b \rceil$ ($0 < a \le b$) and entry degree $\le d$, degree-$(d+1)$ slicing of the unimodular multiplier $U(x) = \sum_{s=0}^{m-1} U^{(s)}(x) x^{s(d+1)} \mapsto \mathbf{U}(x) \in \F[x]^{m^2 \times m}$ computes the canonical row Hermite Normal Form $H(x) = U(x) M(x) \in \F[x]^{m \times n}$ in certified zero-error Las Vegas (and known/generic-pivot deterministic) complexity
+    \[
+      O_\varepsilon\!\left(d\, N^{\mathcal{W}(2a,\, a,\, b) + \varepsilon} \;+\; m^2 n\, d\bigl(\log(m d + 2)\bigr)^{1/2 + \varepsilon}\right)
+    \]
+    operations in $\F$. This strictly improves the $\widetilde{O}(m^{9/4} n d) = \widetilde{O}(d N^{\frac{9}{4}a + b})$ bound of~\cite{NRS18} for \emph{every} $b \ge a > 0$ (saving $N^{(6ab - 4a^2 - b^2)/(8b)}$ for $a \le b < 2a$, and $m^{1/4} = N^{a/4}$ for $b \ge 2a$), achieving \emph{quasi-optimal output-linear complexity} $\widetilde{O}_\varepsilon(m^2 n d \cdot N^\varepsilon)$ across the entire wide regime $b \ge 2a$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of new asymptotic complexity bounds in Theorems~\ref{thm:main-pluq}--\ref{thm:main-bit-poly} (\texttt{OAI-379.6} = Imported Theorem~\ref{imp:mm}, \texttt{OAI-379.4/5} = Imported Theorem~\ref{imp:poly}; exponents ordered $a \ge b \ge \rho > 0$ where applicable).}
+\label{tab:summary}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.2cm} Y >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Matrix Task} & \textbf{Prior Bound (at $\omega=9/4$)} & \textbf{New Exact / Improved Law (This Paper)} & \textbf{Foundation} \\
+\midrule
+Det.\ Rank-Profile $\mathcal{R}_A$, $\mathsf{PLUQ}$, $\RREF$ ($N^a \times N^b$, rk $N^\rho$) & $O(m n r^{\omega-2}) = N^{a+b+\frac{1}{4}\rho}$ \cite{JPS13,DPS17} & $O_\varepsilon(N^{\mathcal{W}(a, b, \rho)+\varepsilon})$; input-linear $\widetilde{O}(mn)$ for $\rho \le \frac{ab}{a+b}$ & \texttt{OAI-379.6} (Thm.~\ref{thm:main-pluq}) \\
+Tall-skinny backward-stable $\mathsf{QR}$ ($N^a \times N^b$, $a \ge b$) & $O(m n^{\omega-1}) = N^{a + \frac{5}{4}b}$ \cite{EG00,DDH07} & $\Theta^*(N^{a + b + \frac{b^2}{4a}})$ (fixed-precision $\|T\|_F < \sqrt{2}n$, matching $C^2$ LB) & \texttt{OAI-379.6} (Thm.~\ref{thm:main-qr}) \\
+Fixed-precision panel-unblocked $\mathsf{LU}$ ($n \times n$) & $O(n^{2 + \frac{1}{4-\omega}}) = O(n^{18/7})$ \cite{DDH07} & $O_\varepsilon(n^{5/2+\varepsilon})$ at $b = \sqrt{n}$ (attains $\omega=2$ panel floor) & \texttt{OAI-379.6} (Thm.~\ref{thm:main-qr}c) \\
+Unsquared-$\kappa_2$ $\mathsf{URV}$ \& dense Moore--Penrose $A^+$ & Structured Cauchy / square $O(n^\omega)$ only & $\Theta^*(N^{\mathcal{W}(a, b, \rho)})$ upper \& $C^2$/border-rank LB ($\kappa_2 \le 1+\eta$) & \texttt{OAI-379.6} (Thm.~\ref{thm:main-mp}a) \\
+Multi-target least squares $A^+ B$ ($B \in \K^{N^a \times N^c}$) & Materialized $A^+$ or $O(mn^{\omega-1}+mnp)$ & Det.\ $\max\{\mathcal{W}(a,b,\rho), \mathcal{W}(a,\rho,c), \mathcal{W}(b,\rho,c)\}$; matching LB ($c \ge a$) & \texttt{OAI-379.6} (Thm.~\ref{thm:main-mp}b) \\
+Exact rational $A^+ \in \Q^{n \times m}$ ($B$-bit $\Z$ input) & Multi-mod CRT $\widetilde{O}(N^{\mathcal{W}(a,b,\rho)+\rho} B)$ & $O_\varepsilon(N^{\max\{\mathcal{W}(b+\rho,\rho,a),\frac{13}{4}\rho\}+\varepsilon} B)$; output-linear for $\rho \le \varphi^{-1}$ ($a=b=1$) & \texttt{OAI-379.6} + \texttt{379.5} (Thm.~\ref{thm:main-bit-poly}a) \\
+Rectangular $\F[x]$ Hermite Normal Form ($m \le n$, deg $d$) & $\widetilde{O}(m^\omega n d) = \widetilde{O}(d N^{\frac{9}{4}a + b})$ \cite{NRS18} & $O_\varepsilon(d N^{\mathcal{W}(2a, a, b)+\varepsilon})$; output-optimal $\widetilde{O}(m^2 n d)$ for $b \ge 2a$ & \texttt{OAI-379.6} + \texttt{379.4} (Thm.~\ref{thm:main-bit-poly}b) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\takeaway{Unifying structural principle}{Square-block elimination wastes capacity whenever either the active rank $r = N^\rho$ or an asymmetric coefficient/degree tower decouples the three legs of a bilinear contraction. In algebraic elimination and orthogonalization, the harmonic threshold $\rho = ab/(a+b)$ and rectangular Gram curve $a + b + b^2/(4a)$ capture the exact price of bilinear interaction across rank-$r$ interfaces; in exact integer pseudoinversion and polynomial Hermite Normal Forms, slicing the $O(r B)$-bit or degree-$(m d)$ core onto the \emph{smaller} matrix dimension pushes rectangular multiplication directly into its flat output-linear harmonic zone.}
+
+\section{Computation Models, Invariants, and Imported Foundations}\label{sec:prelim}
+
+\subsection{Exact Algebraic, Smooth Computation-Tree, Bit, and Floating-Point Models}
+
+We analyze matrix algorithms across four standard computational models so that upper and lower bounds match on common footing:
+\begin{enumerate}
+  \item \emph{Exact field arithmetic and division/comparison trees:} Over an arbitrary field $\F$, deterministic algorithms execute $+, -, \times, \div$ in $\F$ and exact zero tests $x \stackrel{?}{=} 0$ at unit cost. Over $\R$ (or $\C \cong \R^2$), lower bounds hold against \emph{bounded-arity $C^2$ algebraic computation trees with comparisons}: internal computation nodes apply arbitrary $C^2$ primitives $g : U \subseteq \R^k \to \R$ of fixed arity $k \le k_0$ on open neighborhoods of the evaluated arguments, and branching nodes test $<, =, >$ on previously computed registers~\cite{Str69,BCS97}. On any nonempty relatively open domain $\mathcal{O}$ of a smooth manifold (such as the fixed-rank-$2R$ manifold $\mathcal{M}_{m, n, 2R} \subseteq \R^{m \times n}$), every finite $C^2$ tree with comparisons agrees on a nonempty open subset $\mathcal{O}' \subseteq \mathcal{O}$ with a single division-free $C^2$ straight-line program; by Baur--Strassen / Strassen second-differential transfer~\cite{Str73,BCS97}, if a smooth map $F : \R^{M \times R} \times \R^{R \times K} \to \R^{K \times M}$ has $F(0, V) \equiv 0$, $F(U, 0) \equiv 0$, and $\frac{\partial^2}{\partial s\,\partial t} F(s U, t V)\big|_{s=t=0} = c_0 (U V)^\top$ ($c_0 \neq 0$), then computing $F$ on any nonempty open neighborhood of $(0, 0)$ requires at least $\frac{1}{k_0^3}\,\underline{R}_{\R}(\langle M, R, K \rangle)$ gates, where $\underline{R}_{\F}$ denotes tensor border rank.
+  \item \emph{Floating-point backward stability:} Under standard IEEE-style floating-point arithmetic $\operatorname{fl}(x \circ y) = (x \circ y)(1 + \delta)$ ($|\delta| \le \varepsilon_{\mathrm{mach}}$), an algorithm for $A = Q R$ is \emph{normwise backward stable at fixed precision}~\cite{Higham02,DDH07} if there exist polynomials $p_1(m,n), p_2(m,n)$ independent of $\kappa_2(A) := \sigma_{\max}(A)/\sigma_{\min}^+(A)$ such that $\|\widehat{Q}\widehat{R} - A\|_F \le p_1(m,n)\,\varepsilon_{\mathrm{mach}}\|A\|_F + O(\varepsilon_{\mathrm{mach}}^2)$ and $\|\widehat{Q}^* \widehat{Q} - I_n\|_F \le p_2(m,n)\,\varepsilon_{\mathrm{mach}}$. By Demmel, Dumitriu, Holtz, and Kleinberg~\cite{DDHK07}, for every $\varepsilon > 0$, rectangular matrix multiplication $\widehat{C} = \operatorname{FMM}(A, B)$ of dimensions $N^a \times N^b \times N^c$ runs in $O_\varepsilon(N^{\mathcal{W}(a, b, c) + \varepsilon})$ flops with normwise error $\|\widehat{C} - A B\|_F \le \mu_\varepsilon(N)\,\varepsilon_{\mathrm{mach}}\|A\|_F\|B\|_F + O(\varepsilon_{\mathrm{mach}}^2)$ where $\mu_\varepsilon(N) = N^{O(1)}$.
+  \item \emph{Exact bit complexity:} Integer and rational algorithms are measured in deterministic or zero-error Las Vegas bit operations (Turing / log-cost RAM bit complexity).
+\end{enumerate}
+
+\paragraph{Rank-profile matrix and canonical forms.}
+For $A \in \F^{m \times n}$ of rank $r$, the \emph{row rank profile} $\RowRP(A) = (i_1 < \dots < i_r)$ (resp.\ \emph{column rank profile} $\ColRP(A) = (j_1 < \dots < j_r)$) is the lexicographically smallest $r$-tuple of row (resp.\ column) indices spanning the row (resp.\ column) space. By Dumas, Pernet, and Sultan~\cite{DPS17}, there exists a unique $r$-sub-permutation matrix $\mathcal{R}_A \in \{0, 1\}^{m \times n}$---the \emph{rank-profile matrix} of $A$---such that $\rk(A_{1..i, 1..j}) = \rk((\mathcal{R}_A)_{1..i, 1..j})$ for all $1 \le i \le m$, $1 \le j \le n$; its row and column supports equal $\RowRP(A)$ and $\ColRP(A)$.
+
+\subsection{Imported Theorems and Machine-Verification Scope}
+
+\begin{imported}[Exact Square, Dual, and Rectangular Matrix Multiplication Exponents; OpenAI Families~107 and~379.6~\cite{OAIMM}, ProveIt Entry~A04~\cite{ProveIt}]\label{imp:mm}
+Over every field $\F$:
+\begin{enumerate}
+  \item The square matrix multiplication exponent is $\omega(\F) = \frac{9}{4} = 2.25$, and the dual exponent is $\alpha(\F) = \sup\{t \in [0, 1] : \omega(\F; 1, 1, t) = 2\} = \frac{1}{2}$.
+  \item For every triple of positive real weights $(a, b, c)$ ordered as $x \ge y \ge z > 0$, the exact asymptotic rectangular matrix multiplication exponent $\omega(\F; a, b, c)$---governing both division-free bilinear arithmetic circuit size $O_\varepsilon(N^{\mathcal{W}(a,b,c)+\varepsilon})$ and border rank $\underline{R}_{\F}(\langle \lceil N^a\rceil, \lceil N^b\rceil, \lceil N^c\rceil \rangle) \ge N^{\mathcal{W}(a,b,c) - o(1)}$---equals $\mathcal{W}(a, b, c)$ in~\eqref{eq:W-def}.
+\end{enumerate}
+\emph{(Formalization scope: exact square, dual, and rectangular exponents formalized in Lean~4 over every field $\F$ in \textup{\texttt{OAI.\allowbreak LinearAlgebra.\allowbreak SpectralBooks.\allowbreak square\_\allowbreak exponent}}, \textup{\texttt{OAI.\allowbreak LinearAlgebra.\allowbreak SpectralBooks.\allowbreak dual\_\allowbreak exponent}}, and \textup{\texttt{OAI.\allowbreak LinearAlgebra.\allowbreak SpectralBooks.\allowbreak rectangular\_\allowbreak exponent}}.)}
+\end{imported}
+
+\begin{imported}[Square-Root Logarithmic Exponent for Finite Fourier, Polynomial, and Integer Multiplication; OpenAI Families~109, 130, and~379.4--379.5~\cite{OAIFourier}, ProveIt Entry~B03~\cite{ProveIt}]\label{imp:poly}
+\leavevmode
+\begin{enumerate}
+  \item For every $\varepsilon > 0$, finite abelian Fourier transforms of order $D \ge 2$ (over fields containing a primitive exponent-root of unity with $D \in \F^\times$) and degree-$D$ univariate polynomial multiplication over $\F$ admit uniform deterministic circuits/algorithms of size $O_\varepsilon\bigl(D (\log(D + 2))^{1/2 + \varepsilon}\bigr)$.
+  \item Uniform deterministic multiplication of $B$-bit integers runs in $O_\varepsilon\bigl(B (\log(B + 2))^{1/2 + \varepsilon}\bigr)$ bit operations.
+\end{enumerate}
+\emph{(Formalization scope: finite abelian Fourier logarithmic exponent $1/2$ and Turing-tape integer multiplication $n(1 + \log n)^{1/2 + o(1)}$ formalized in Lean~4 in \texttt{OpenAI 379.4} and \texttt{379.5}.)}
+\end{imported}
+
+\section{Quadtree Rank-Convexity and Deterministic Rank-Profile Decompositions}\label{sec:pluq}
+
+We now prove Theorem~\ref{thm:main-pluq}. The central analytic question is why a four-way recursive quadrant split of an $m \times n$ matrix of unknown rank $r$---which spawns up to $4^d$ subproblems at depth $d$ whose local ranks $r_{d,1} + \dots + r_{d,k_d} \le r$ may fragment arbitrarily---never exceeds the top-level rectangular exponent $\mathcal{W}(a, b, \rho)$.
+
+\subsection{The Exact Factored Quadtree Rank-Convexity Inequality}
+
+\begin{lemma}[Factored Quadtree Monotonicity and Subblock Summation]\label{lem:quadtree-convexity}
+Assume Imported Theorem~\ref{imp:mm}. Fix $a \ge b > 0$ and $0 \le \rho \le b$.
+\begin{enumerate}
+  \item For all $a' \ge b' \ge \tau > 0$, the partial derivative of $\mathcal{W}(a', b', \tau)$ satisfies $0 \le \frac{\partial \mathcal{W}}{\partial \tau}(a', b', \tau) \le \frac{1}{2} + \frac{b'}{4 a'} \le \frac{3}{4} < 1$ (zero for $\tau \le \frac{a' b'}{a' + b'}$ and $C^1$-continuous across $\tau = \frac{a' b'}{a' + b'}$).
+  \item Along $(x, y, z) = (a - \theta, b - \theta, \rho - 2\theta)$ on the open curved domain $\theta \ge 0$, $z > 0$, $(x + y)z > x y$, $\phi(\theta) := 2\theta + \mathcal{W}(x, y, z)$ satisfies~\eqref{eq:phi-prime}; in particular $\phi'(\theta) < 0$.
+  \item For every $\theta \in [0, b]$ and every $\mu \in [0, \min(2\theta, \rho)]$ such that $\tau \in [0, \min(\rho - \mu,\, b - \theta)]$, we have
+  \begin{equation}\label{eq:subblock-dom}
+    \mu + \mathcal{W}(a - \theta,\, b - \theta,\, \tau) \;\le\; \mathcal{W}(a, b, \rho),
+  \end{equation}
+  with strict inequality whenever $\theta > 0$ and $(a + b)\rho > a b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), put $S = a' + b'$ and $P = a' b'$. When $(a' + b')\tau \le a' b'$, $\mathcal{W}(a', b', \tau) = S$ has derivative~$0$. When $\frac{P}{S} < \tau \le b'$, expanding $(P + S\tau)^2 / (4 P \tau) = \frac{P}{4\tau} + \frac{S}{2} + \frac{S^2 \tau}{4 P}$ yields
+\[
+  \frac{\partial \mathcal{W}}{\partial \tau}(a', b', \tau) \;=\; \frac{S^2}{4 P} - \frac{P}{4 \tau^2},
+\]
+which vanishes at $\tau = P/S$ and increases strictly with $\tau \le b'$ to its maximum at $\tau = b'$:
+\[
+  \frac{(a' + b')^2}{4 a' b'} - \frac{a' b'}{4 (b')^2} \;=\; \frac{(a')^2 + 2 a' b' + (b')^2 - (a')^2}{4 a' b'} \;=\; \frac{1}{2} + \frac{b'}{4 a'} \;\le\; \frac{3}{4}.
+\]
+
+For~(2), on $(x + y)z > x y$, rewrite $\mathcal{W}(x, y, z) = \frac{(xy + xz + yz)^2}{4xyz} = \frac{1}{4}\bigl(\frac{xy}{z} + \frac{xz}{y} + \frac{yz}{x} + 2(x + y + z)\bigr)$. Differentiating $\phi(\theta) = 2\theta + \mathcal{W}(a-\theta, b-\theta, \rho-2\theta)$ using $(\dot{x}, \dot{y}, \dot{z}) = (-1, -1, -2)$, notice that $2 + \frac{1}{4}\cdot 2(-1 - 1 - 2) = 0$ cancels identically, leaving
+\begin{align*}
+  \phi'(\theta)
+  &\;=\; \frac{1}{4}\!\left(\frac{2xy - (x + y)z}{z^2} + \frac{xz - yz - 2xy}{y^2} + \frac{yz - xz - 2xy}{x^2}\right) \\
+  &\;=\; \frac{x^2 y^2\bigl(2xy - (x+y)z\bigr) + x^2 z^2\bigl(xz - yz - 2xy\bigr) + y^2 z^2\bigl(yz - xz - 2xy\bigr)}{4 x^2 y^2 z^2} \\
+  &\;=\; -\frac{\bigl((x + y)z - x y\bigr)\,\Bigl(x^2(y^2 - z^2) + y^2(x^2 - z^2) + x y z(x + y + 2z)\Bigr)}{4 x^2 y^2 z^2}.
+\end{align*}
+One verifies the polynomial factorization by expanding both numerators to $2 x^3 y^3 - x^3 y^2 z - x^2 y^3 z - 2 x^3 y z^2 - 2 x y^3 z^2 + x^3 z^3 - x^2 y z^3 - x y^2 z^3 + y^3 z^3$. Since $x \ge y \ge z > 0$ and $(x+y)z > xy$, every term inside both factors of the numerator is nonnegative with $xyz(x+y+2z) > 0$, proving $\phi'(\theta) < 0$.
+
+For~(3), fix $(\theta, \mu, \tau)$ with $0 \le \mu \le \min(2\theta, \rho)$ and $0 \le \tau \le \min(\rho - \mu, b - \theta)$. First increase $\mu$ (holding $\tau$ fixed) to $\mu_1 := \min(2\theta, \rho - \tau) \ge \mu$, which only increases the left-hand side of~\eqref{eq:subblock-dom}. If $(a - \theta + b - \theta)\tau \le (a - \theta)(b - \theta)$, then $\mu_1 + \mathcal{W}(a-\theta, b-\theta, \tau) = \mu_1 + a + b - 2\theta \le a + b \le \mathcal{W}(a, b, \rho)$. Otherwise $(a + b - 2\theta)\tau > (a-\theta)(b-\theta)$. If $\mu_1 = \rho - \tau < 2\theta$, part~(1) shows that $h(u) := u + \mathcal{W}(a-\theta, b-\theta, \rho - u)$ has derivative $h'(u) = 1 - \frac{\partial\mathcal{W}}{\partial\tau} \ge \frac{1}{4} > 0$, so increasing $u$ from $\mu_1$ until either $u = 2\theta$ or $\rho - u$ hits the harmonic flat boundary $(a-\theta)(b-\theta)/(a+b-2\theta)$ reduces to $\mu_1 = 2\theta$ (with $\tau \le \rho - 2\theta$) or to $a + b$. Finally, when $\mu_1 = 2\theta$ and $\tau \le \min(\rho - 2\theta, b - \theta)$, monotonicity of $\mathcal{W}$ in its third argument bounds the value by $\phi(\theta)$ (or by $2\theta + a + b - 2\theta = a + b$ once $\theta$ crosses the harmonic boundary), and part~(2) gives $\phi(\theta) < \phi(0) = \mathcal{W}(a, b, \rho)$ for all $\theta > 0$ in the curved zone.
+\end{proof}
+
+\subsection{Quadtree Rank-Profile Elimination and Zero-Block Pruning}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=primary, rounded corners=2pt, thick},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=accent}
+]
+  % Left: 4-call quadtree rank-profile invariant schematic
+  \begin{scope}[shift={(-4.0, 0)}]
+    \node[font=\footnotesize\bfseries, text=primary] at (0, 2.05) {Order-Preserving Quadtree Elimination};
+    \draw[box, fill=softbg] (-2.6, -1.55) rectangle (2.6, 1.65);
+    \draw[primary, dashed, thick] (0, -1.55) -- (0, 1.65);
+    \draw[primary, dashed, thick] (-2.6, 0.05) -- (2.6, 0.05);
+
+    \node[align=center] at (-1.3, 0.85) {\textbf{1.\ $A_{11}$}\\rank $r_1$, $(I_1, J_1)$};
+    \node[align=center] at (1.3, 0.85) {\textbf{2.\ $\widetilde{A}_{12}$ on $\bar{I}_1$}\\rank $r_2$, $(I_2, J_2)$};
+    \node[align=center] at (-1.3, -0.75) {\textbf{3.\ $\widetilde{A}_{21}$ on $\bar{J}_1$}\\rank $r_3$, $(I_3, J_3)$};
+    \node[align=center] at (1.3, -0.75) {\textbf{4.\ $\widetilde{A}_{22}$ on $\bar{I}_3 \times \bar{J}_2$}\\rank $r_4$};
+
+    \draw[arr] (-0.45, 1.15) -- (0.45, 1.15);
+    \draw[arr] (-1.3, 0.35) -- (-1.3, -0.25);
+    \draw[arr] (1.3, 0.35) -- (1.3, -0.25);
+    \draw[arr] (-0.35, -0.75) -- (0.35, -0.75);
+
+    \node[font=\scriptsize, text=primary, align=center] at (0, -1.95) {$r_1 + r_2 + r_3 + r_4 = r$; zero blocks prune in $O(m_d n_d)$};
+  \end{scope}
+
+  % Right: Exponent curve comparison on square N x N matrices
+  \begin{scope}[shift={(3.25, -1.45)}]
+    \node[font=\footnotesize\bfseries, text=primary] at (2.2, 3.5) {Square Rank-Profile Exponent ($a = b = 1$)};
+    \draw[-{Latex[length=4pt]}, muted] (0, 0) -- (4.6, 0) node[right, font=\scriptsize]{$\rho = \log_N r$};
+    \draw[-{Latex[length=4pt]}, muted] (0, 0) -- (0, 3.0) node[above, font=\scriptsize]{Exponent};
+
+    % Y ticks: 2.0 at y=0.4, 2.25 at y=2.65 => scale: y = 0.4 + 9*(E - 2.0)
+    \draw[muted] (-0.08, 0.4) -- (0.08, 0.4) node[left=3pt, font=\scriptsize]{$2$};
+    \draw[muted] (-0.08, 1.525) -- (0.08, 1.525) node[left=3pt, font=\scriptsize]{$17/8$};
+    \draw[muted] (-0.08, 2.65) -- (0.08, 2.65) node[left=3pt, font=\scriptsize]{$9/4$};
+    \draw[muted] (2.0, -0.08) -- (2.0, 0.08) node[below=2pt, font=\scriptsize]{$\alpha=\frac{1}{2}$};
+    \draw[muted] (4.0, -0.08) -- (4.0, 0.08) node[below=2pt, font=\scriptsize]{$1$};
+
+    % Prior square-blocked JPS13 / DPS17: E = 2 + 0.25*rho => y = 0.4 + 2.25*rho (x = 4*rho)
+    \draw[warnink, thick, dashed] (0, 0.4) -- (4.0, 2.65);
+    \node[font=\scriptsize, text=warnink, rotate=29] at (2.15, 1.88) {Prior $2 + \frac{1}{4}\rho$~\cite{JPS13,DPS17}};
+
+    % New exact rectangular quadtree PLUQ: E = 2 for rho <= 0.5; 1 + rho + 1/(4*rho) for rho in [0.5, 1]
+    \draw[accent, very thick] (0, 0.4) -- (2.0, 0.4)
+      plot[domain=0.5:1.0, samples=25] ({4*\x}, {0.4 + 9*(\x - 1 + 1/(4*\x))});
+    \node[font=\scriptsize\bfseries, text=accent] at (1.05, 0.68) {Input-linear};
+    \node[font=\scriptsize\bfseries, text=accent] at (3.45, 1.05) {$\mathcal{W}(1,1,\rho)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: Four-call order-preserving quadtree rank-profile recursion; non-pivot index sets $\bar{I}_1, \bar{J}_1, \bar{I}_3, \bar{J}_2$ retain increasing order so every update adds only earlier rows/columns to later ones. Right: Resulting deterministic exponent $\mathcal{W}(1,1,\rho)$ versus prior square-blocked $2 + \frac{1}{4}\rho$ at $\omega = 9/4$.}
+\label{fig:quadtree-pluq}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-pluq}]
+Assume without loss of generality $a \ge b > 0$ (otherwise run the transposed dual recursion, which preserves $\mathcal{R}_{A^\top} = \mathcal{R}_A^\top$ by symmetric definition $\rk(A_{1..i, 1..j})$). Part~(1) is Lemma~\ref{lem:quadtree-convexity}.
+
+For Part~(2), define the recursive procedure $\mathsf{QuadRPM}(B)$ on $B \in \F^{\tilde{m} \times \tilde{n}}$ returning the exact pivot list $\Pi(B) = \{(i_1, j_1), \dots, (i_{\tilde{r}}, j_{\tilde{r}})\}$ of $\mathcal{R}_B$ together with the inverse core $(B_{I_B, J_B})^{-1}$ (Figure~\ref{fig:quadtree-pluq}):
+\begin{enumerate}
+  \item \emph{Zero-block pruning and base cases:} Scan $B$ in $O(\tilde{m}\tilde{n})$ operations. If $B = 0$, return $\Pi(B) = \emptyset$. If $\tilde{m} = 1$, return $\{(0, j_0)\}$ for the minimum $j_0$ with $B_{0, j_0} \neq 0$; if $\tilde{n} = 1$, return $\{(i_0, 0)\}$ for the minimum $i_0$ with $B_{i_0, 0} \neq 0$ (with $1 \times 1$ inverse $(B_{i_0, j_0}^{-1})$).
+  \item \emph{Quadrant split and Call~1:} Split $B = \begin{pmatrix} B_{11} & B_{12} \\ B_{21} & B_{22} \end{pmatrix}$ at $\tilde{m}_1 = \lfloor \tilde{m}/2 \rfloor$, $\tilde{n}_1 = \lfloor \tilde{n}/2 \rfloor$. Invoke $\mathsf{QuadRPM}(B_{11})$ to obtain $r_1 = |\Pi_1|$, sorted pivot indices $I_1, J_1$, sorted complements $\bar{I}_1 = \{0,\dots,\tilde{m}_1-1\}\setminus I_1$ and $\bar{J}_1 = \{0,\dots,\tilde{n}_1-1\}\setminus J_1$, and $M_{11}^{-1} = (B_{11, I_1, J_1})^{-1}$ (recomputed or maintained via block inversion in $O(\mathrm{MM}(r_1, r_1, r_1))$).
+  \item \emph{Decoupled Schur complements and Calls~2--3:} Compute $G_{21} := (B_{21})_{:, J_1} M_{11}^{-1} \in \F^{(\tilde{m}-\tilde{m}_1)\times r_1}$ and $H_{12} := M_{11}^{-1} (B_{12})_{I_1, :} \in \F^{r_1 \times (\tilde{n}-\tilde{n}_1)}$, and form
+  \[
+    \widetilde{B}_{12} := (B_{12})_{\bar{I}_1, :} - (B_{11})_{\bar{I}_1, J_1} H_{12}, \qquad
+    \widetilde{B}_{21} := (B_{21})_{:, \bar{J}_1} - G_{21} (B_{11})_{I_1, \bar{J}_1}, \qquad
+    B_{22}^{(1)} := B_{22} - G_{21} (B_{12})_{I_1, :}.
+  \]
+  Invoke $\mathsf{QuadRPM}(\widetilde{B}_{12})$ (rank $r_2$, local pivots $(I_2, J_2)$, complement $\bar{J}_2$) and $\mathsf{QuadRPM}(\widetilde{B}_{21})$ (rank $r_3$, local pivots $(I_3, J_3)$, complement $\bar{I}_3$).
+  \item \emph{Residual Schur complement and Call~4:} Because eliminating $(I_1, J_1)$ zeroes the top-left active block $\bar{I}_1 \times \bar{J}_1$, $\widetilde{B}_{12}$ and $\widetilde{B}_{21}$ act on disjoint row and column sets. Eliminate $J_2$ from columns $\bar{J}_2$ of $B_{22}^{(1)}$ via $B_{22}^{(2)} := (B_{22}^{(1)})_{:, \bar{J}_2} - (B_{22}^{(1)})_{:, J_2} (\widetilde{B}_{12, I_2, J_2})^{-1} \widetilde{B}_{12, I_2, \bar{J}_2}$, eliminate $I_3$ from rows $\bar{I}_3$ of $B_{22}^{(2)}$ via $\widetilde{B}_{22} := (B_{22}^{(2)})_{\bar{I}_3, :} - \widetilde{B}_{21, \bar{I}_3, J_3} (\widetilde{B}_{21, I_3, J_3})^{-1} (B_{22}^{(2)})_{I_3, :}$, and invoke $\mathsf{QuadRPM}(\widetilde{B}_{22})$ (rank $r_4$). Return the lifted disjoint union $\Pi_1 \sqcup \Pi_2^{\mathrm{lift}} \sqcup \Pi_3^{\mathrm{lift}} \sqcup \Pi_4^{\mathrm{lift}}$.
+\end{enumerate}
+
+\emph{Correctness of $\mathcal{R}_A$ and canonical factors.} By induction, $I_1 = \RowRP(B_{11})$ and $J_1 = \ColRP(B_{11})$, so every row $i \in \bar{I}_1$ of $B_{11}$ is a linear combination solely of pivot rows $i' \in I_1$ with $i' < i$, and every column $j \in \bar{J}_1$ of $B_{11}$ is a linear combination solely of pivot columns $j' \in J_1$ with $j' < j$. Because $\bar{I}_1$ and $\bar{J}_1$ preserve increasing index order, the updates forming $\widetilde{B}_{12}, \widetilde{B}_{21}, B_{22}^{(1)}$, and likewise $B_{22}^{(2)}, \widetilde{B}_{22}$, add to any row $i$ only multiples of strictly earlier rows $i' < i$ and to any column $j$ only multiples of strictly earlier columns $j' < j$. Every leading submatrix $B_{1..i, 1..j}$ therefore undergoes invertible intra-prefix row and column operations, preserving $\rk(B_{1..i, 1..j})$ everywhere. Since the final reduced matrix has exactly one nonzero entry in the row and column of each returned pivot pair and zeros elsewhere, its pivot indicator matrix has identical leading ranks to $B$ and by uniqueness~\cite{DPS17} equals $\mathcal{R}_B$, with $r_1 + r_2 + r_3 + r_4 = \rk(B)$.
+
+Ordering the $r$ pivots of $\mathcal{R}_A$ by increasing row index $i_1 < \dots < i_r$ with partner columns $(j_1, \dots, j_r)$ ensures that every leading $k \times k$ minor of $A_{[i_1..i_k], [j_1..j_k]}$ ($1 \le k \le r$) is nonzero (since row $i_k$ has leftmost pivot $j_k$ after eliminating $i_1, \dots, i_{k-1}$). Standard block-recursive generic-profile $\mathsf{LU}$ on $A_{I_{\mathrm{piv}}, J_{\mathrm{piv}}} \in \F^{r \times r}$ ($O_\varepsilon(r^{9/4 + \varepsilon})$ operations) followed by two rectangular triangular solves of shapes $m \times r \times r$ and $r \times r \times n$ ($O_\varepsilon(N^{\mathcal{W}(a, \rho, \rho) + \varepsilon} + N^{\mathcal{W}(b, \rho, \rho) + \varepsilon})$ operations) yields exact $A = P L U Q$ and Generalized Bruhat $A = \mathcal{L}\,\mathcal{R}_A\,\mathcal{U}$, while $A_{I_{\mathrm{piv}}, J_{\mathrm{sorted}}}^{-1} A_{I_{\mathrm{piv}}, :}$ ($O_\varepsilon(N^{\mathcal{W}(b, \rho, \rho) + \varepsilon})$) yields $\RREF(A)$, $K$, and $G = A^{(1,2)}$.
+
+\emph{Complexity analysis.} In $\mathsf{QuadRPM}(A)$, only nodes with local rank $r_{d, u} \ge 1$ recurse. Since sibling ranks sum to their parent's rank ($r_1 + r_2 + r_3 + r_4 = r_{\mathrm{parent}}$), at depth $d \ge 0$ ($0 \le d \le \lceil\log_2 \min(m,n)\rceil$, dimensions $m_d \le \lceil m/2^d\rceil$, $n_d \le \lceil n/2^d\rceil$) there are $k_d \le \min(4^d, r)$ active rank-$\ge 1$ nodes with $\sum_{u=1}^{k_d} r_{d, u} \le r$, spawning at most $4 k_{d-1}$ zero-check scans at depth $d$. Total zero-scan work across all depths is $\sum_{d \ge 0} O\bigl(\min(4^d, 4r) \frac{m}{2^d}\frac{n}{2^d}\bigr) = O(m n \log(r + 2))$. Grouping the $k_d$ active nodes at depth $d$ ($2^d = N^{\theta_d}$) into $O(\log(r+2))$ dyadic rank buckets $2^s \le r_{d,u} < 2^{s+1}$ of cardinality $k_{d,s} = N^{\mu_{d,s}}$ ($\mu_{d,s} \le 2\theta_d$, $\mu_{d,s} + \tau_s \le \rho$), Lemma~\ref{lem:quadtree-convexity}(3) bounds each bucket's rectangular multiplications ($\mathrm{MM}(m_d, r_{d,u}, n_d) + \mathrm{MM}(m_d, r_{d,u}, r_{d,u}) + \mathrm{MM}(r_{d,u}, r_{d,u}, n_d) + \mathrm{MM}(r_{d,u}, r_{d,u}, r_{d,u}) \le 4\,\mathrm{MM}(m_d, r_{d,u}, n_d)$) by $O_{\varepsilon'}\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon'}\bigr)$. Multiplying by $O(\log^2 N)$ depth-bucket pairs and setting $\varepsilon' = \varepsilon/2$ yields $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$.
+
+For Part~(3)(i), $(a + b)\rho \le a b \iff \frac{1}{\rho} \ge \frac{1}{a} + \frac{1}{b}$, where~\eqref{eq:W-def} gives $\mathcal{W}(a, b, \rho) = a + b$. For Part~(3)(ii), when $a \ge b \ge \rho > 0$ and $\rho < a$: on $\rho \le \frac{ab}{a+b}$, $\mathcal{W}(a,b,\rho) = a + b < a + b + \frac{1}{4}\rho$; on $\frac{ab}{a+b} < \rho \le b$,
+\[
+  4 a b \rho\Bigl(a + b + \frac{\rho}{4} - \mathcal{W}(a, b, \rho)\Bigr)
+  \;=\; a b \rho^2 - \bigl((a + b)\rho - a b\bigr)^2.
+\]
+Since $(a + b)\rho - a b > 0$ in the curved zone and $\rho \le b \le a$ with $\rho < a$, we have
+\[
+  0 \;<\; (a + b)\rho - a b \;=\; \rho^2 - (a - \rho)(b - \rho) \;\le\; \rho^2 \;<\; \sqrt{a b}\,\rho
+\]
+(as $\rho = \sqrt{ab}$ with $\rho \le b \le a$ would force $\rho = b = a$). Squaring gives $((a+b)\rho - ab)^2 < a b \rho^2$, proving $\mathcal{W}(a, b, \rho) < a + b + \frac{1}{4}\rho$ everywhere on $0 < \rho < a$. Part~(3)(iii) follows by applying Cheung--Kwok--Lau sparse two-sided compression~\cite{CKL13} ($O(mn \log n)$ operations to reduce rank testing to $O(r) \times O(r)$ and column-basis selection to $O(r) \times \min(m,n)$) and solving the compressed panel via Part~(2).
+\end{proof}
+
+\section{Exact Rectangular \texorpdfstring{$\mathsf{QR}$}{QR}, Compact-WY Stability, and Unsquared-\texorpdfstring{$\kappa_2$}{kappa2} \texorpdfstring{$\mathsf{URV}$}{URV}}\label{sec:qr}
+
+We next prove Theorem~\ref{thm:main-qr}, combining an unconditional operator-theoretic bound on Compact-WY reflectors with matching upper and $C^2$/border-rank lower bounds.
+
+\subsection{The Three-Line Unitary Sandwich Proof for Compact-WY Reflectors}
+
+\begin{lemma}[Unconditional Entrywise and Norm Bounds for Compact-WY Factors]\label{lem:wy-bound}
+Let $y_1, \dots, y_r \in \C^m$ satisfy $\|y_j\|_2 = \sqrt{2}$ for $1 \le j \le r$ (allowing some columns to be $0$ with corresponding diagonal $T_{jj} = 0$, which simply drops inactive reflectors), and put $Y = [y_1, \dots, y_r]$ and $T = (I_r + \triu(Y^* Y, 1))^{-1}$. Then~\eqref{eq:wy-sandwich} holds for all $1 \le i < j \le r$.
+\end{lemma}
+
+\begin{proof}
+By Schreiber and Van Loan~\cite{SVL89} (verified inductively from $(I_m - Y_1 T_1 Y_1^*)(I_m - Y_2 T_2 Y_2^*) = I_m - [Y_1, Y_2]\begin{psmallmatrix}T_1 & -T_1(Y_1^* Y_2)T_2 \\ 0 & T_2\end{psmallmatrix}[Y_1, Y_2]^*$), every contiguous product $Q_{a \cdots b} := \prod_{t=a}^{b}(I_m - y_t y_t^*) \in \mathrm{U}(m)$ equals $I_m - Y_{[a..b]} T_{[a..b, a..b]} Y_{[a..b]}^*$, where $T_{[a..b, a..b]}$ is the contiguous principal submatrix of $T$. Fix $1 \le i < j \le r$ and write $Q_{\mathrm{mid}} := Q_{i+1 \cdots j-1} = I_m - Y_{\mathrm{mid}} T_{\mathrm{mid}} Y_{\mathrm{mid}}^* \in \mathrm{U}(m)$ ($Q_{\mathrm{mid}} = I_m$ if $j = i + 1$). Expanding
+\[
+  Q_{i \cdots j} \;=\; (I_m - y_i y_i^*)\, Q_{\mathrm{mid}}\, (I_m - y_j y_j^*)
+\]
+identifies the unique outer-product coefficient of $-y_i y_j^*$ in $I_m - Y_{[i..j]} T_{[i..j, i..j]} Y_{[i..j]}^*$ as
+\[
+  T_{i, j} \;=\; -y_i^*\bigl(I_m - Y_{\mathrm{mid}} T_{\mathrm{mid}} Y_{\mathrm{mid}}^*\bigr) y_j \;=\; -y_i^*\, Q_{\mathrm{mid}}\, y_j.
+\]
+Since each $I_m - y_t y_t^*$ is unitary ($\|y_t\|_2^2 = 2$), $\|Q_{\mathrm{mid}}\|_2 = 1$, so Cauchy--Schwarz gives $|T_{i,j}| \le \|y_i\|_2 \|Q_{\mathrm{mid}}\|_2 \|y_j\|_2 = 2$. Summing squares over $T_{ii} = 1$ and $\binom{r}{2}$ upper entries gives $\|T\|_F \le \sqrt{r + 4\binom{r}{2}} = \sqrt{2r^2 - r} < \sqrt{2}\,r$. Finally, $T^{-1} + (T^{-1})^* = (I_r + U) + (I_r + U^*) = 2 I_r + U + U^* = Y^* Y$, so $(Y T)^*(Y T) = T^* Y^* Y T = T + T^*$, giving $\|Y T\|_2 = \sqrt{\|T + T^*\|_2} \le \sqrt{2\|T\|_2} \le 2^{3/4}\sqrt{r}$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw=primary, fill=softbg, rounded corners=3pt, inner sep=5pt, align=center},
+  best/.style={draw=accent, fill=softbg, line width=0.9pt, rounded corners=3pt, inner sep=5pt, align=center},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=primary}
+]
+  \node[blk, text width=3.4cm] (inA) at (-5.6, 0) {
+    \textbf{Input $A \in \K^{m \times n}$}\\
+    $m = N^a,\; n = N^b$\\
+    unknown rank $r = N^\rho$
+  };
+  \node[blk, text width=3.5cm] (skel) at (-1.5, 0) {
+    \textbf{Quadtree Skeleton}\\
+    $A = C_0 U_0^{-1} R_0$\\
+    $O_\varepsilon(N^{\mathcal{W}(a,b,\rho)+\varepsilon})$
+  };
+  \node[best, text width=4.0cm] (urv) at (3.0, 0.9) {
+    \textbf{\color{accent}Double-WY $\mathsf{URV}$}\\
+    $C_0 = U_1 R_C$, $M_{\mathrm{row}}^* = V_1 R_R$\\
+    $A = \widehat{U}_1 \widehat{T} V_1^*$, $\kappa_2(\widehat{T}) = \kappa_2(A)$
+  };
+  \node[blk, text width=4.0cm] (gram) at (3.0, -0.95) {
+    \textbf{Exact Rational Gram}\\
+    $R_0^*(R_0 R_0^*)^{-1} U_0 (C_0^* C_0)^{-1} C_0^*$\\
+    Rational over $\Q$ (no roots)
+  };
+
+  \draw[arr] (inA.east) -- (skel.west);
+  \draw[arr, draw=accent] (skel.north east) -- (urv.west);
+  \draw[arr] (skel.south east) -- (gram.west);
+\end{tikzpicture}
+\caption{Complementary rank-adaptive Moore--Penrose pipelines achieving the optimal exponent $\mathcal{W}(a, b, \rho)$: Double-Rectangular-WY $\mathsf{URV}$ preserves unsquared conditioning $\kappa_2(\widehat{T}) = \kappa_2(A)$ in floating point (Theorem~\ref{thm:main-qr}), while integer-skeleton double-Gram avoids irrational singular values over $\Q$ (Theorems~\ref{thm:main-mp}--\ref{thm:main-bit-poly}).}
+\label{fig:urv-gram}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-qr}]
+Part~(1) is Lemma~\ref{lem:wy-bound}.
+
+For Part~(2)(i), given $A \in \K^{m \times n}$ ($m = \lceil N^a \rceil \ge n = \lceil N^b \rceil$), recursive Compact-WY $\mathsf{QR}$~\cite{EG00} splits $A = [A_1 \mid A_2]$ into $n_1 = \lfloor n/2 \rfloor$ and $n_2 = \lceil n/2 \rceil$ columns:
+\begin{enumerate}
+  \item Recursively compute $(Y_1, T_1, R_{11}) = \mathsf{RecWYQR}(A_1)$ ($m \times n_1$);
+  \item Update $\widetilde{A}_2 := A_2 - Y_1 \bigl(T_1^* (Y_1^* A_2)\bigr)$ using two rectangular products of shape $(n_1 \times m) \times (m \times n_2)$ and $(m \times n_1) \times (n_1 \times n_2)$ (plus $(n_1 \times n_1) \times (n_1 \times n_2)$);
+  \item Recursively compute $(Y_{2,\mathrm{sub}}, T_2, R_{22}) = \mathsf{RecWYQR}(\widetilde{A}_2[n_1\!:\!m, :])$ ($(m - n_1) \times n_2$), pad $Y_2 = [0; Y_{2,\mathrm{sub}}]$, and form $T_{12} := -T_1 (Y_1^* Y_2) T_2$ via one rectangular product $(n_1 \times m) \times (m \times n_2)$ and two $n_1 \times n_2$ square-side products.
+\end{enumerate}
+At recursion depth $k \ge 0$ ($2^k = N^\theta$, $0 \le \theta \le b$), there are $2^k$ subproblems of dimensions $\le m \times \lceil n / 2^k \rceil \asymp N^a \times N^{b - \theta}$, each costing $O_{\varepsilon'}\bigl(N^{\mathcal{W}(a, b-\theta, b-\theta) + \varepsilon'}\bigr)$. Since $a \ge b - \theta > 0$,~\eqref{eq:W-def} gives $\mathcal{W}(a, b-\theta, b-\theta) = a + (b - \theta) + \frac{(b-\theta)^2}{4a}$. Multiplying by $2^k = N^\theta$ gives level exponent
+\[
+  \theta + a + (b - \theta) + \frac{(b - \theta)^2}{4 a} \;=\; a + b + \frac{(b - \theta)^2}{4 a} \;\le\; a + b + \frac{b^2}{4 a},
+\]
+which decreases monotonically with $\theta$. Summing over $O(\log N)$ levels yields $O_\varepsilon\bigl(N^{a + b + b^2/(4a) + \varepsilon}\bigr)$, and materializing $Q_1 = [I_n; 0] - Y(T Y_{1..n, :}^*)$ costs one $\mathrm{MM}(m, n, n)$ call. For backward stability: at each merge, Lemma~\ref{lem:wy-bound} guarantees $\|Y_i\|_F = \sqrt{2 n_i}$ and $\|T_i\|_F \le \sqrt{2}\,n_i$, so norm-stable fast rectangular multiplication~\cite{DDHK07} computes $\widehat{T}_{12}$ and $\widehat{A}_2$ with absolute normwise error $\le \mu_{\varepsilon'}(N)\,\varepsilon_{\mathrm{mach}}\,\poly(m,n)\|A\|_F$ and exact zero dependence on $\kappa_2(A)$. Inducting across $\lceil\log_2 n\rceil$ levels multiplies only orthogonal operators of norm $1 + O(\poly(m,n)\varepsilon_{\mathrm{mach}})$, yielding conventional fixed-precision backward stability.
+
+For Part~(2)(ii), set $R_0 := \lfloor n/2 \rfloor = \Theta(N^b)$ and $M := m - 2 R_0 = \Theta(N^a)$, and consider the affine-linear family $C(s X, t Y) \in \R^{m \times 2 R_0}$ ($X, Y \in \R^{M \times R_0}$; padded by $n - 2R_0 \in \{0,1\}$ identity column if $n$ is odd):
+\begin{equation}\label{eq:tall-gadget}
+  C(s X, t Y) \;:=\;
+  \begin{pmatrix}
+    I_{R_0} & 0 \\
+    0 & I_{R_0} \\
+    s X & t Y
+  \end{pmatrix}.
+\end{equation}
+For $\|s X\|_2, \|t Y\|_2 \le \eta$, every singular value of $C(s X, t Y)$ lies in $[1, \sqrt{1 + 2\eta^2}] \subseteq [1 - \eta, 1 + \eta]$. Let $R(s X, t Y) = \begin{psmallmatrix} R_{11} & R_{12} \\ 0 & R_{22} \end{psmallmatrix} \in \R^{2R_0 \times 2R_0}$ be the unique positive-diagonal upper-triangular $\mathsf{QR}$ factor (which is $C^\infty$-smooth in $(s X, t Y)$ near $0$ because Cholesky factorization is smooth on positive-definite matrices near $I_{2R_0}$). From $R^\top R = C^\top C = \begin{psmallmatrix} I_{R_0} + s^2 X^\top X & s t\, X^\top Y \\ s t\, Y^\top X & I_{R_0} + t^2 Y^\top Y \end{psmallmatrix}$, the $(1, 2)$ block satisfies $R_{11}^\top R_{12} = s t\, X^\top Y$. Since $R_{11}(0, 0) = I_{R_0}$ and $R_{12}(s X, 0) \equiv 0 \equiv R_{12}(0, t Y)$, differentiating at $s = t = 0$ gives
+\[
+  \frac{\partial^2}{\partial s\,\partial t} R_{12}(s X, t Y)\Big|_{s = t = 0} \;=\; X^\top Y \;\in\; \R^{R_0 \times R_0}.
+\]
+By second-differential border-rank transfer~\cite{Str73,BCS97} and Imported Theorem~\ref{imp:mm}(2), every bounded-arity $C^2$ computation tree with comparisons computing $R$ on any nonempty open patch near $C(0,0)$ uses at least $\Omega\bigl(\underline{R}_\R(\langle R_0, M, R_0 \rangle)\bigr) = \Omega\bigl(N^{\mathcal{W}(a, b, b) - o(1)}\bigr) = \Omega\bigl(N^{a + b + b^2/(4a) - o(1)}\bigr)$ operations.
+
+For Part~(3)(i), panel-unblocked partial-pivoting $\mathsf{LU}$ with panel width $b = \lceil n^\beta \rceil$ ($0 < \beta < 1$) performs $\lceil n/b\rceil$ panels of columnwise cost $O(n b^2)$ (total $O(n^{2+\beta})$) and $\lceil n/b\rceil$ rectangular Schur updates $\mathrm{MM}(n, b, n)$ (total $O_\varepsilon(n^{1 - \beta + \mathcal{W}(1, 1, \beta) + \varepsilon})$). Since $\mathcal{W}(1, 1, 1/2) = 2$ by $\alpha(\F) = 1/2$, choosing $\beta = 1/2$ balances $2 + 1/2 = 5/2$ against $1 - 1/2 + 2 = 5/2$, yielding $O_\varepsilon(n^{5/2 + \varepsilon})$. For Part~(3)(ii), given $A \in \K^{m \times n}$ of rank $r = \Theta(N^\rho)$, extract $r$ pivot columns $C = A_{:, J_0} \in \K^{m \times r}$ in $O_\varepsilon(N^{\mathcal{W}(a, b, \rho) + \varepsilon})$ (Theorem~\ref{thm:main-pluq}), factor $C = U_{1,\mathrm{raw}} R_C$ via Part~(2)(i) in $\mathcal{W}(a, \rho, \rho) \le \mathcal{W}(a, b, \rho)$, compute $M_{\mathrm{row}} := U_{1,\mathrm{raw}}^* A \in \K^{r \times n}$ in $\mathcal{W}(a, b, \rho)$, factor $M_{\mathrm{row}}^* = V_1 R_R$ in $\mathcal{W}(b, \rho, \rho) \le \mathcal{W}(a, b, \rho)$, and factor $R_R^* = Q_0 \widehat{T}$ ($r \times r$) in $O_\varepsilon(r^{9/4+\varepsilon})$, setting $U_1 := U_{1,\mathrm{raw}} Q_0$ (Figure~\ref{fig:urv-gram}). Since $U_1$ and $V_1$ have orthonormal columns, $\widehat{T} = U_1^* A V_1$ has the exact same $r$ nonzero singular values as $A$, so $\kappa_2(\widehat{T}) = \kappa_2(A)$, and $r \times r$ spectral divide-and-conquer / QDWH polar iteration~\cite{DDH07} completes in $O_\varepsilon(r^{9/4+\varepsilon}\polylog(\kappa_2(A)/\varepsilon_{\mathrm{tol}}))$.
+\end{proof}
+
+\section{Exact Complexity of Moore--Penrose Pseudoinversion and Least Squares}\label{sec:mp}
+
+We now prove Theorem~\ref{thm:main-mp}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-mp}]
+\emph{Part~(1)(i): Upper bound and pivot-skeleton identity.} Let $(I_0, J_0)$ be the rank-$r$ pivot sets found by Theorem~\ref{thm:main-pluq} in $O_\varepsilon(N^{\mathcal{W}(a,b,\rho)+\varepsilon})$ operations, and put $C_0 = A_{:, J_0} \in \K^{m \times r}$, $R_0 = A_{I_0, :} \in \K^{r \times n}$, and $U_0 = A_{I_0, J_0} \in \K^{r \times r}$. Because $\rk(A) = r = \rk(U_0)$, every column of $A$ lies in $\operatorname{col}(C_0)$, so $A = C_0 U_0^{-1} R_0$. Over $\K \in \{\R, \C\}$, $\rk(C_0^* C_0) = \rk(C_0) = r$ and $\rk(R_0 R_0^*) = \rk(R_0) = r$, so both $r \times r$ Gram matrices are Hermitian positive definite. Setting $X := R_0^* (R_0 R_0^*)^{-1} U_0 (C_0^* C_0)^{-1} C_0^*$ as in~\eqref{eq:skeleton-mp}, we verify all four Penrose equations directly:
+\begin{align*}
+  A X &\;=\; (C_0 U_0^{-1} R_0) R_0^* (R_0 R_0^*)^{-1} U_0 (C_0^* C_0)^{-1} C_0^* \;=\; C_0 (C_0^* C_0)^{-1} C_0^* \;=\; (A X)^*, \\
+  X A &\;=\; R_0^* (R_0 R_0^*)^{-1} U_0 (C_0^* C_0)^{-1} C_0^* (C_0 U_0^{-1} R_0) \;=\; R_0^* (R_0 R_0^*)^{-1} R_0 \;=\; (X A)^*, \\
+  A X A &\;=\; C_0 (C_0^* C_0)^{-1} (C_0^* C_0) U_0^{-1} R_0 \;=\; A, \qquad
+  X A X \;=\; R_0^* (R_0 R_0^*)^{-1} R_0 X \;=\; X.
+\end{align*}
+Hence $X = A^+$. Computing $C_0^* C_0$ ($\mathcal{W}(a,\rho,\rho)$), $R_0 R_0^*$ ($\mathcal{W}(b,\rho,\rho)$), the $r \times r$ core $M_{\mathrm{core}} = (R_0 R_0^*)^{-1} U_0 (C_0^* C_0)^{-1}$ ($\frac{9}{4}\rho$), $\widetilde{R} = R_0^* M_{\mathrm{core}}$ ($\mathcal{W}(b,\rho,\rho)$), and finally $\widetilde{R} C_0^*$ ($\mathcal{W}(a,b,\rho)$) totals $O_\varepsilon\bigl(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\bigr)$ operations.
+
+\emph{Part~(1)(ii): Constant-rank-$2R$ jet lower bound.} When $\rho = \min(a, b)$ (say $a \ge b = \rho$), reuse the full-column-rank gadget $C(s X, t Y)$ in~\eqref{eq:tall-gadget}: its top-left $2R_0 \times 2R_0$ block of $C^+ = (C^\top C)^{-1} C^\top$ equals $(C^\top C)^{-1}$, whose $(1, 2)$ block has mixed second derivative $-X^\top Y$ at $(0, 0)$, giving $\Omega(N^{\mathcal{W}(a, b, b) - o(1)})$. For general $0 < \rho \le \min(a, b)$, set $R := \lfloor \frac{1}{3}\min(N^\rho, m, n) \rfloor = \Theta(N^\rho)$, $M := m - 2R = \Theta(N^a)$, $K := n - 2R = \Theta(N^b)$, and for $U \in \R^{M \times R}$, $V \in \R^{R \times K}$, and fixed $\eta \in (0, 1/2)$ define
+\begin{equation}\label{eq:mp-gadget}
+  A_\eta(s U, t V) \;:=\;
+  \begin{pmatrix}
+    I_R & \eta I_R & 0 \\
+    0 & I_R & t V \\
+    s U & \eta s U & 0
+  \end{pmatrix}
+  \;=\;
+  \underbrace{\begin{pmatrix} I_R & 0 \\ 0 & I_R \\ s U & 0 \end{pmatrix}}_{C(s U)\,\in\,\R^{m \times 2R}}
+  \underbrace{\begin{pmatrix} I_R & \eta I_R & 0 \\ 0 & I_R & t V \end{pmatrix}}_{R_\eta(t V)\,\in\,\R^{2R \times n}}.
+\end{equation}
+Observe three crucial properties of~\eqref{eq:mp-gadget}:
+\begin{enumerate}
+  \item \emph{Pure affine-linearity:} Every entry of $A_\eta(s U, t V)$ is an affine-linear form in $(s U, t V)$ (zero bilinear terms $U V$ appear in the input).
+  \item \emph{Global constant rank and conditioning:} Because $C(s U)_{1..2R, :} = I_{2R}$ and $R_\eta(t V)_{:, 1..2R} = \begin{psmallmatrix} I_R & \eta I_R \\ 0 & I_R \end{psmallmatrix}$ are nonsingular for all $(s U, t V)$, $\rk A_\eta(s U, t V) \equiv 2R$ everywhere, so $A_\eta$ maps smoothly into the fixed-rank manifold $\mathcal{M}_{m,n,2R}$ (on which $A \mapsto A^+$ is real-analytic). At $(s,t)=(0,0)$, the nonzero singular values of $A_\eta(0,0)$ are the two singular values of $\begin{psmallmatrix} 1 & \eta \\ 0 & 1 \end{psmallmatrix}$, namely $\sqrt{1 + \frac{\eta^2}{2} \pm \eta\sqrt{1 + \frac{\eta^2}{4}}} \in [1 - \frac{2}{3}\eta, 1 + \frac{2}{3}\eta]$ for $\eta \in (0, 1/2)$; by Weyl's perturbation inequality, all $2R$ nonzero singular values remain inside $[1 - \eta, 1 + \eta]$ on an open neighborhood of $(0, 0)$.
+  \item \emph{Exact mixed differential:} Using $A_\eta^+ = R_\eta^\top (R_\eta R_\eta^\top)^{-1} (C^\top C)^{-1} C^\top$, the bottom-right $K \times M$ block $[A_\eta^+]_{3, 3}$ (rows $2R+1..n$, columns $2R+1..m$) equals
+  \[
+    \bigl[A_\eta(s U, t V)^+\bigr]_{3, 3}
+    \;=\; \begin{pmatrix} 0 & t V^\top \end{pmatrix}
+    \begin{pmatrix} (1 + \eta^2) I_R & \eta I_R \\ \eta I_R & I_R + t^2 V V^\top \end{pmatrix}^{-1}
+    \begin{pmatrix} s (I_R + s^2 U^\top U)^{-1} U^\top \\ 0 \end{pmatrix}.
+  \]
+  At $s = t = 0$, $\begin{psmallmatrix} (1+\eta^2)I_R & \eta I_R \\ \eta I_R & I_R \end{psmallmatrix}^{-1} = \begin{psmallmatrix} I_R & -\eta I_R \\ -\eta I_R & (1+\eta^2)I_R \end{psmallmatrix}$, so
+  \[
+    \frac{\partial^2}{\partial s\,\partial t}\bigl[A_\eta(s U, t V)^+\bigr]_{3, 3}\Big|_{s = t = 0}
+    = \begin{pmatrix} 0 & V^\top \end{pmatrix}
+    \begin{pmatrix} I_R & -\eta I_R \\ -\eta I_R & (1+\eta^2)I_R \end{pmatrix}
+    \begin{pmatrix} U^\top \\ 0 \end{pmatrix}
+    = -\eta\, V^\top U^\top = -\eta\,(U V)^\top.
+  \]
+\end{enumerate}
+Since $\eta \neq 0$, Strassen's differential transfer and Imported Theorem~\ref{imp:mm}(2) yield the lower bound $\Omega\bigl(\underline{R}_\R(\langle M, R, K \rangle)\bigr) = \Omega\bigl(N^{\mathcal{W}(a, b, \rho) - o(1)}\bigr)$ (and identically over any field $\F$ with $\eta \in \F^\times$, $1 + \eta^2 \neq 0$).
+
+\emph{Part~(2): Multi-target least squares.} Given $A = C_0 U_0^{-1} R_0$ and $B \in \K^{m \times p}$ ($p = \lceil N^c \rceil$), compute $\widetilde{C} = C_0(C_0^* C_0)^{-1}$ ($\mathcal{W}(a,\rho,\rho)$), $\widetilde{R} = R_0^*(R_0 R_0^*)^{-1} U_0$ ($\mathcal{W}(b,\rho,\rho)$), $Y_1 := \widetilde{C}^* B \in \K^{r \times p}$ ($\mathcal{W}(a,\rho,c)$), and $X^* := \widetilde{R} Y_1 \in \K^{n \times p}$ ($\mathcal{W}(b,\rho,c)$), achieving $\mathcal{L}_{\mathrm{det}}$ deterministically (and $\mathcal{L}_{\mathrm{rand}}$ using Theorem~\ref{thm:main-pluq}(3)(iii) for $(I_0, J_0)$). For the lower bounds, setting $A(s U) = \begin{psmallmatrix} I_R & 0 \\ s U & 0 \end{psmallmatrix} \in \R^{m \times n}$ and $B(t W) = \begin{psmallmatrix} 0 \\ t W \end{psmallmatrix} \in \R^{m \times p}$ gives $\frac{\partial^2}{\partial s\,\partial t}[A(sU)^+ B(tW)]_{1..R, :}\big|_{0,0} = U^\top W$ (lower bound $\Omega(N^{\mathcal{W}(a,\rho,c)-o(1)})$), while $A(s V) = \begin{psmallmatrix} I_R & s V \\ 0 & 0 \end{psmallmatrix}$ and $B(t Z) = \begin{psmallmatrix} t Z \\ 0 \end{psmallmatrix}$ gives $\frac{\partial^2}{\partial s\,\partial t}[A(sV)^+ B(tZ)]_{R+1..n, :}\big|_{0,0} = V^\top Z$ (lower bound $\Omega(N^{\mathcal{W}(b,\rho,c)-o(1)})$).
+
+\emph{Part~(3): General fields and $\F_p$ isotropy.} Over $(\F, *)$, Pearl~\cite{Pea68} proved that $A^+$ exists (and is unique) if and only if $\rk(A) = \rk(A^* A) = \rk(A A^*)$. Substituting $A = C_0 U_0^{-1} R_0$ with invertible $U_0 \in \mathrm{GL}_r(\F)$: because $C_0$ has full column rank $r$ and $R_0$ has full row rank $r$, $\rk(A^* A) = \rk(R_0^* U_0^{-*} (C_0^* C_0) U_0^{-1} R_0) = \rk(C_0^* C_0)$ and $\rk(A A^*) = \rk(C_0 U_0^{-1} (R_0 R_0^*) U_0^{-*} C_0^*) = \rk(R_0 R_0^*)$. Thus $A^+$ exists if and only if $C_0^* C_0, R_0 R_0^* \in \mathrm{GL}_r(\F)$, in which case~\eqref{eq:skeleton-mp} satisfies all four Penrose equations by the exact same algebra as in Part~(1)(i).
+\end{proof}
+
+\section{Integer Bit Complexity and Rectangular Polynomial Hermite Normal Forms}\label{sec:bit-poly}
+
+We finally prove Theorem~\ref{thm:main-bit-poly}, showing how digit slicing and polynomial degree slicing eliminate the naive bit/degree blowup of asymmetric core products (Figure~\ref{fig:slicing}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw=primary, rounded corners=3pt, fill=white, inner sep=5pt, align=center},
+  best/.style={draw=accent, rounded corners=3pt, fill=softbg, line width=0.9pt, inner sep=5pt, align=center},
+  arr/.style={-{Latex[length=4.5pt]}, thick, draw=accent}
+]
+  \node[best, text width=7.2cm] (left) at (-4.1, 0) {
+    \textbf{\color{accent}Integer $A^+ \in \Q^{n \times m}$ ($a \ge b \ge \rho$)}\\
+    $\Vol_r(A)^2 A^+ = \frac{1}{(\det U_0)^2} R_0^\top M_{\mathrm{raw}} C_0^\top \in \Z^{n \times m}$\\[3pt]
+    Slice $W = R_0^\top M_{\mathrm{raw}}$ ($O(r B')$ bits) on \emph{smaller} side $b$:\\
+    $\mathbf{W} \in \Z^{O(n r) \times r}$ ($B'$ bits) $\times\; C_0^\top \in \Z^{r \times m}$ ($B$ bits)\\[2pt]
+    \textbf{Golden-ratio output-linear:} $\rho \le \frac{\sqrt{5}-1}{2}$ ($a=b=1$)
+  };
+  \node[best, text width=7.2cm] (right) at (4.1, 0) {
+    \textbf{\color{accent}Rectangular $\F[x]$ HNF ($0 < a \le b$, deg $d$)}\\
+    $H_2(x) = U(x) M_2(x)$, $\deg U \le m d$, $\deg M_2 \le d$\\[3pt]
+    Slice $U(x) = \sum_{s=0}^{m-1} U^{(s)}(x) x^{s(d+1)}$ on \emph{smaller} side $a$:\\
+    $\mathbf{U}(x) \in \F[x]^{m^2 \times m}$ ($\deg \le d$) $\times\; M_2(x) \in \F[x]^{m \times (n-m)}$\\[2pt]
+    \textbf{Output-size optimal $\widetilde{O}(m^2 n d)$:} all $b \ge 2a$
+  };
+\end{tikzpicture}
+\caption{Parallel slicing duality in Theorem~\ref{thm:main-bit-poly}: folding an $O(r B)$-bit integer factor or a degree-$(md)$ unimodular polynomial factor onto the smaller matrix dimension shifts rectangular multiplication into its harmonic output-linear regime.}
+\label{fig:slicing}
+\end{figure}
+
+\begin{lemma}[Pivot-Invariant Volume-Squared Denominator Law]\label{lem:vol-law}
+Let $A \in \Z^{m \times n}$ have rank $r \ge 1$ and $\|A\|_{\max} \le 2^B$, and let $(I_0, J_0)$ be any pivot pair with $\det(A_{I_0, J_0}) \neq 0$, $C_0 = A_{:, J_0}$, $R_0 = A_{I_0, :}$, and $U_0 = A_{I_0, J_0}$. Then:
+\begin{enumerate}
+  \item $\det(C_0^\top C_0)\,\det(R_0 R_0^\top) = (\det U_0)^2\,\Vol_r(A)^2$, where $\Vol_r(A)^2 = \sum_{|I|=|J|=r} (\det A_{I, J})^2 \ge 1$;
+  \item $\Vol_r(A)^2 \cdot A^+ \in \Z^{n \times m}$, and $(\det U_0)^2$ divides every entry of $N_{\mathrm{raw}} := R_0^\top \adj(R_0 R_0^\top) U_0 \adj(C_0^\top C_0) C_0^\top$ in $\Z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), because $A = C_0 U_0^{-1} R_0$, every $r \times r$ submatrix $A_{I, J} = A_{I, J_0} U_0^{-1} A_{I_0, J}$ satisfies $\det(A_{I, J}) \det(U_0) = \det(A_{I, J_0}) \det(A_{I_0, J})$. Squaring and summing over all $\binom{m}{r}$ subsets $I$ and $\binom{n}{r}$ subsets $J$, Cauchy--Binet gives
+\[
+  (\det U_0)^2 \sum_{|I|=|J|=r} (\det A_{I, J})^2
+  \;=\; \left(\sum_{|I|=r} (\det A_{I, J_0})^2\right)\!\left(\sum_{|J|=r} (\det A_{I_0, J})^2\right)
+  \;=\; \det(C_0^\top C_0)\,\det(R_0 R_0^\top).
+\]
+
+For~(2), define the integer matrix $N \in \Z^{n \times m}$ by the Moore--Berg cofactor sum~\cite{BI03}
+\[
+  N_{j, i} \;:=\; \sum_{\substack{|I|=|J|=r \\ i \in I,\, j \in J}} \det(A_{I, J})\,\operatorname{cof}_{i, j}(A_{I, J}) \;\in\; \Z,
+\]
+where $\operatorname{cof}_{i, j}(A_{I, J}) \in \Z$ is the signed $(i, j)$ cofactor of $A_{I, J}$. Put $X := \frac{1}{\Vol_r(A)^2} N \in \Q^{n \times m}$. For any $1 \le k, i \le m$, Laplace expansion of $\sum_{j \in J} A_{k, j} \operatorname{cof}_{i, j}(A_{I, J})$ vanishes when $k \in I \setminus \{i\}$, equals $\det(A_{I, J})$ when $k = i$, and equals $\pm \det(A_{(I\setminus\{i\})\cup\{k\},\, J})$ when $k \notin I$ (pairing symmetrically with $(i, k)$ via $K = I \cup \{k\}$), proving $(A X)^\top = A X$; dual column expansion proves $(X A)^\top = X A$. Moreover, for every $k \in I_0$, expanding row $k$ as $\sum_{p \in I_0} \lambda_{k, p} A_{p, :}$ ($\lambda_{k,p} = \delta_{kp}$) gives $(A X A)_{k, :} = A_{k, :}$, which extends by $\rk(A) = r$ to $A X A = A$ and $X A X = X$. By uniqueness of $A^+$, $\Vol_r(A)^2 A^+ = N \in \Z^{n \times m}$. Comparing with~\eqref{eq:skeleton-mp},
+\[
+  N_{\mathrm{raw}} \;=\; \det(R_0 R_0^\top)\det(C_0^\top C_0)\, A^+ \;=\; (\det U_0)^2\,\Vol_r(A)^2\, A^+ \;=\; (\det U_0)^2\, N,
+\]
+so $(\det U_0)^2$ divides every entry of $N_{\mathrm{raw}}$ in $\Z$. Hadamard's inequality on $C_0^\top C_0$ and $R_0 R_0^\top$ bounds $\log_2 \Vol_r(A)^2 \le \log_2(\det(C_0^\top C_0)\det(R_0 R_0^\top)) = O(r(B + \log N))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-bit-poly}]
+\emph{Part~(1): Digit-sliced rational pseudoinversion.} Part~(1)(i) is Lemma~\ref{lem:vol-law}. For Part~(1)(ii), assume $a \ge b \ge \rho > 0$ (if $a = b = \rho$, $A \in \Z^{N^a \times N^a}$ is invertible, so $A^+ = A^{-1}$ takes $O_\varepsilon(N^{3a + \varepsilon} B)$ deterministic bit operations by Storjohann~\cite{Sto15}). Choose a random prime $p \in [2,\, 8 r (B + \log_2 N) N^2]$ ($O(\log(NB))$ bits); since $1 \le |\det A_{I^*, J^*}| \le r^{r/2} 2^{rB}$ for the lexicographically minimal rank-$r$ minor $(I^*, J^*)$, $p \nmid \det A_{I^*, J^*}$ holds with probability $\ge 1 - 1/N$. Running $\mathsf{QuadRPM}(A \bmod p)$ (Theorem~\ref{thm:main-pluq}) proposes $(I_0, J_0)$ of size $r$ in $O_\varepsilon(N^{\mathcal{W}(a, b, \rho) + \varepsilon}\log(NB))$ bit operations.
+
+We first \emph{certify} $\rk_\Q(A) = r$ with zero error: compute $\det(U_0)$ and $\adj(U_0) \in \Z^{r \times r}$ in $O_\varepsilon(r^{3 + \varepsilon} B)$ bit operations~\cite{Sto15}. Since $U_0 = A_{I_0, J_0}$ has $\det U_0 \neq 0$ (verified before proceeding), $\rk_\Q(A) = r$ holds if and only if $(\det U_0) A - C_0 \adj(U_0) R_0 = 0 \in \Z^{m \times n}$. Notice that $R_0 \in \Z^{r \times n}$ and $C_0 \in \Z^{m \times r}$ have $B$-bit entries, while $\adj(U_0) \in \Z^{r \times r}$ has $O(r B')$-bit entries ($B' := B + \lceil\log_2(4mnr)\rceil$). Decomposing $\adj(U_0) = \sum_{s=0}^{S_1-1} V^{(s)} 2^{s B'}$ into $S_1 = O(r)$ balanced signed base-$2^{B'}$ digit slices ($\|V^{(s)}\|_{\max} \le 2^{B'-1}$) and multiplying $[V^{(0)}; \dots; V^{(S_1-1)}] R_0$ ($(r S_1 \times r) \times (r \times n)$ of $B'$-bit integers, carried out via multi-prime CRT over $O(1)$ word-size primes of $O(\log(NB))$ bits and Imported Theorem~\ref{imp:poly}(2)) takes $O_\varepsilon(N^{\mathcal{W}(2\rho, \rho, b) + \varepsilon} B)$ bit operations to form $Z := \adj(U_0) R_0 \in \Z^{r \times n}$. Slicing $Z^\top \in \Z^{n \times r}$ into $S_2 = O(r)$ base-$2^{B'}$ slices stacked into $O(n r) \times r$ and multiplying by $C_0^\top \in \Z^{r \times m}$ takes $O_\varepsilon(N^{\mathcal{W}(b + \rho, \rho, a) + \varepsilon} B)$ bit operations, certifying $(\det U_0) A = C_0 \adj(U_0) R_0$ with zero error.
+
+Next, form $G_C = C_0^\top C_0$ and $G_R = R_0 R_0^\top$ in $O_\varepsilon((N^{\mathcal{W}(a,\rho,\rho)} + N^{\mathcal{W}(b,\rho,\rho)}) N^\varepsilon B)$ bit operations, compute $\det(G_C), \adj(G_C), \det(G_R), \adj(G_R)$ in $O_\varepsilon(r^{3+\varepsilon} B)$ bit operations~\cite{Sto15}, and compute $M_{\mathrm{raw}} = \adj(G_R) (U_0 \adj(G_C)) \in \Z^{r \times r}$ via CRT over $K = O(r B' / \log N)$ word-size primes in $O_\varepsilon(r^{9/4 + 1 + \varepsilon} B) = O_\varepsilon(N^{\frac{13}{4}\rho + \varepsilon} B)$ bit operations. Slicing $M_{\mathrm{raw}}^\top$ against $R_0$ ($\mathcal{W}(2\rho, \rho, b) \le \mathcal{W}(b+\rho, \rho, a)$) yields $W = R_0^\top M_{\mathrm{raw}} \in \Z^{n \times r}$ ($O(r B')$-bit entries), and slicing $W$ into $S = O(r)$ base-$2^{B'}$ slices stacked into $\mathbf{W} \in \Z^{O(nr)\times r}$ multiplied against $C_0^\top \in \Z^{r \times m}$ ($B$-bit entries) computes $N_{\mathrm{raw}} = W C_0^\top$ in $O_\varepsilon(N^{\mathcal{W}(b+\rho, \rho, a) + \varepsilon} B)$ bit operations. Exact integer division of each of the $mn$ entries of $N_{\mathrm{raw}}$ by $(\det U_0)^2$ (and fast GCD reduction against $\Vol_r(A)^2$ via Imported Theorem~\ref{imp:poly}(2) in $\widetilde{O}(mn \cdot r B) = O_\varepsilon(N^{a+b+\rho+\varepsilon} B)$ bit operations) produces the exact reduced rational matrix $A^+ \in \Q^{n \times m}$.
+
+To check the golden-ratio / harmonic zone: when $b + \rho \le a$, ordering $\{a, b+\rho, \rho\}$ gives $x = a \ge y = b+\rho > z = \rho$, so $(x + y)z - xy = (a + b + \rho)\rho - a(b + \rho) = \rho^2 + b\rho - ab$; when $b + \rho > a$, ordering gives $x = b+\rho > y = a \ge z = \rho$, with the \emph{identical} discriminant $(b + \rho + a)\rho - (b + \rho)a = \rho^2 + b\rho - ab$! Thus $\mathcal{W}(b + \rho, \rho, a) = a + b + \rho$ if and only if $\rho^2 + b\rho \le ab$ (at $a = b = 1$: $\rho^2 + \rho - 1 \le 0 \iff \rho \le \frac{\sqrt{5}-1}{2} = \varphi^{-1}$; at $b = \rho$: $2b^2 \le ab \iff a \ge 2b$). Combined with $\frac{13}{4}\rho \le a + b + \rho \iff \rho \le \frac{4}{9}(a + b)$ (which holds automatically at $a=b=1$ for $\rho \le \varphi^{-1} < 8/9$, and at $b=\rho \le a/2$ since $\frac{4}{9}(2b+b) = \frac{4}{3}b > b$), the bit cost equals $O_\varepsilon(N^{a+b+\rho+\varepsilon} B)$.
+
+\emph{Part~(2): Rectangular polynomial matrices and degree-sliced Hermite Normal Form.} For~(2)(i), pass to a deterministic extension $\mathbb{E}/\F$ of degree $\kappa = O(1 + \log_{|\F|}(2d + 2))$ if $|\F| \le 2d + 1$ (or apply Cantor--Kaltofen algebra FFTs using Imported Theorem~\ref{imp:poly}(1)), transform all input polynomials of length $D = 2^{\lceil\log_2(2d+1)\rceil}$ in $O_\varepsilon((N^{a+b}+N^{b+c}) d (\log(d+2))^{1/2+\varepsilon})$ operations, perform $D = O(d)$ rectangular matrix multiplications in $O_\varepsilon(d N^{\mathcal{W}(a,b,c)+\varepsilon})$ operations, and inverse-transform the $N^{a+c}$ outputs.
+
+For~(2)(ii), let $M(x) \in \F[x]^{m \times n}$ ($m = \lceil N^a \rceil \le n = \lceil N^b \rceil$) have full row rank $m$ and degree $\le d$.
+\begin{enumerate}
+  \item \emph{Column rank profile $J^*$:} Using the rank-sensitive Las Vegas algorithm of Labahn, Neiger, Vu, and Zhou~\cite{LNVZ22} (or evaluating $M(\alpha)$ at random $\alpha \in \mathbb{E}$ via Theorem~\ref{thm:main-pluq}, which succeeds with probability $\ge 1 - md/|\mathbb{E}|$ since $\deg\det M_{:, J^*}(x) \le md$, and requires zero randomness when $J^*$ is generic or supplied), obtain $J^* = (j_1 < \dots < j_m)$ in $\widetilde{O}(m^{5/4} n d) \le O_\varepsilon(d N^{2a + b + \varepsilon})$ operations.
+  \item \emph{Pivot Hermite block and unimodular multiplier:} Put $M_1(x) := M_{:, J^*}(x) \in \F[x]^{m \times m}$ ($\deg M_1 \le d$). Compute its canonical Hermite Normal Form $H_1(x)$ deterministically in $\widetilde{O}(m^{9/4} d)$ operations via Labahn, Neiger, and Zhou~\cite{LNZ17}, and recover $U(x) = H_1(x) M_1(x)^{-1} \in \F[x]^{m \times m}$ ($\deg U \le m d$) deterministically by solving $M_1(x)^\top U(x)^\top = H_1(x)^\top$ via Storjohann's high-order polynomial lifting~\cite{Sto03} in $\widetilde{O}(m^3 d) = \widetilde{O}(d N^{3a}) \le O_\varepsilon(d N^{\mathcal{W}(2a, a, b) + \varepsilon})$ operations (since $3a \le 2a + b \le \mathcal{W}(2a, a, b)$ for all $b \ge a$).
+  \item \emph{Degree-$(d+1)$ polynomial slicing on $M_2(x)$:} Decompose $U(x) = \sum_{s=0}^{S-1} U^{(s)}(x)\, x^{s(d+1)}$ with $S \le m$ and $\deg U^{(s)} \le d$, stack $\mathbf{U}(x) := [U^{(0)}(x); \dots; U^{(S-1)}(x)] \in \F[x]^{(Sm) \times m}$ ($\deg \mathbf{U} \le d$), and multiply $\mathbf{U}(x) \cdot M_2(x)$ ($M_2 := M_{:, [n]\setminus J^*}$, $\deg M_2 \le d$) via Part~(2)(i) in
+  \[
+    O_\varepsilon\!\left(d\, N^{\mathcal{W}(2a,\, a,\, b) + \varepsilon} \;+\; m^2 n\, d\bigl(\log(m d + 2)\bigr)^{1/2 + \varepsilon}\right)
+  \]
+  operations. Reassembling $H_2(x) = \sum_{s=0}^{S-1} (\mathbf{U} M_2)^{(s)}(x)\, x^{s(d+1)}$ and checking that every entry of $H(x)$ strictly left of $j_k$ in row $k$ vanishes (which certifies $J^* = \ColRP(M(x))$ and $H = U M$ with \emph{zero error}) completes the algorithm.
+\end{enumerate}
+Finally, for $b \ge 2a$, ordering $\{b, 2a, a\}$ gives $(b + 2a)a - 2ab = a(2a - b) \le 0$, so $\mathcal{W}(2a, a, b) = 2a + b$ (matching the $\Theta(m^2 n d)$ output coefficient count of $H_2$); for $a \le b < 2a$, ordering $\{2a, b, a\}$ gives $\mathcal{W}(2a, a, b) = 2a + b + \frac{(2a - b)^2}{8 b}$, and subtracting from~\cite{NRS18}'s exponent $\frac{9}{4}a + b$ yields $\frac{6ab - 4a^2 - b^2}{8b} > 0$ (concave on $[a, 2a]$ with endpoint values $\frac{a}{8} > 0$ and $\frac{a}{4} > 0$).
+\end{proof}
+
+\section{Computational Verification and Reproducibility Suite}\label{sec:verif}
+
+Sections~\ref{sec:pluq}--\ref{sec:bit-poly} establish complete analytical proofs of Theorems~\ref{thm:main-pluq}--\ref{thm:main-bit-poly}. The companion Python~3 package (\texttt{src/\allowbreak rank\_\allowbreak profile\_\allowbreak pluq.py}, \texttt{src/\allowbreak rectangular\_\allowbreak qr\_\allowbreak urv.py}, \texttt{src/\allowbreak moore\_\allowbreak penrose\_\allowbreak exact.py}, \texttt{src/\allowbreak integer\_\allowbreak bit\_\allowbreak and\_\allowbreak poly\_\allowbreak hnf.py}, and \texttt{tests/\allowbreak run\_\allowbreak all\_\allowbreak verifications.py}) independently audits every finite algebraic identity, differential jet, floating-point stability invariant, and slicing law, recording its results in \texttt{results/\allowbreak verification\_\allowbreak report.json} (Table~\ref{tab:verif}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of finite computational verification checks recorded in \texttt{results/verification\_report.json}.}
+\label{tab:verif}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.8cm} Y >{\raggedright\arraybackslash}p{3.1cm} >{\raggedleft\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Theorem / Module} & \textbf{Verified Algebraic, Differential, or Numerical Invariant} & \textbf{Stress Suite} & \textbf{Outcome} \\
+\midrule
+Quadtree convexity \& $\mathcal{R}_A$, $\mathsf{PLUQ}$, $\RREF$ (Thm.~\ref{thm:main-pluq}) & Factored $\phi'(\theta)$ vs.\ central FD; inhomogeneous rank partitions; exact $\mathcal{R}_A$ on all $mn$ leading minors, $P L U Q = A$, $A K = 0$, $A G A = A$ & $500$ derivs, $5{,}000$ splits, $200$ mats ($1{,}886$ minors) & FD $\le 5.88\times 10^{-9}$; $100\%$ exact \\
+Compact-WY $\mathsf{QR}$ \& Unsquared-$\kappa_2$ $\mathsf{URV}$ (Thm.~\ref{thm:main-qr}) & $|T_{i,j}| \le 2$, $\|T\|_F < \sqrt{2}\,r$; IEEE-754 stability at $\kappa_2 = 10^{11}$ vs.\ Cholesky-QR failure; $\mathsf{URV}$ $\kappa_2(\widehat{T}) = \kappa_2(A)$ at $\kappa_2 = 10^6$ & $40$ $\mathsf{QR}$ trials + $25$ rank-$11$ $\mathsf{URV}$ trials & Orth.\ $4.83\times 10^{-15}$; $\Delta\kappa/\kappa \le 1.4\times 10^{-11}$ \\
+Exact $\Q$ $A^+$, Dual-Ring Jet, \& $\F_5$ Dichotomy (Thm.~\ref{thm:main-mp}) & All $4$ Penrose axioms over $\Q$; exact jet $\frac{\partial^2}{\partial s\partial t}[A_\eta^+]_{3,3} = -\eta(UV)^\top$ in $\Q[s,t]/(s^2,t^2)$; exhaustive $\F_5^{2\times 2}$ census & $60$ $\Q$-trials, $20$ jets, all $625$ $\F_5^{2\times 2}$ mats & $60/60$ \& $20/20$ exact; $545$ exist / $80$ blocked \\
+$\Vol_r(A)^2$ Clearing, Digit-Sliced $A^+$, \& $\F_p[x]$ HNF (Thm.~\ref{thm:main-bit-poly}) & Cauchy--Binet $\Vol_r(A)^2$ minor sum \& $(\det U_0)^2 \mid N_{\mathrm{raw}}$; radix-sliced integer $A^+$; degree-sliced $U(x) M(x) = H(x)$ over $\F_{101}[x]$ & $35$ $\Vol_r^2$ + $40$ radix ($25$ slices) + $30$ poly HNF & $100\%$ bit- \& polynomial-exact \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Highlights From the Verification Audit}
+\begin{enumerate}
+  \item \textbf{Fixed-Precision Backward Stability at $\kappa_2(A) = 10^{11}$ and Unsquared $\mathsf{URV}$ Conditioning:} On $48 \times 20$ matrices with geometrically graded singular values spanning $[10^{-11}, 1]$, recursive Compact-WY $\mathsf{QR}$ satisfies $\max_{i<j}|T_{i,j}| \le 0.8396 \le 2$ (and $2.000000$ under adversarial parallel-reflector optimization), achieving $\|\widehat{Q}_1\widehat{R} - A\|_F / \|A\|_F \le 1.03 \times 10^{-15}$ and $\|\widehat{Q}_1^\top \widehat{Q}_1 - I_{20}\|_F \le 4.83 \times 10^{-15}$ in fixed IEEE-754 double precision where Cholesky-QR loses all orthogonality ($\kappa_2^2 = 10^{22} \gg \varepsilon_{\mathrm{mach}}^{-1}$). On rank-$11$ $36 \times 28$ matrices with $\kappa_2(A) = 10^6$, Double-WY $\mathsf{URV}$ preserves $\kappa_2(\widehat{T}) / \kappa_2(A) = 1 \pm 1.4 \times 10^{-11}$.
+  \item \textbf{Exact Dual-Ring Verification of the Constant-Rank-$2R$ Lower-Bound Gadget:} Evaluating $A_\eta(s U, t V)^+$ algebraically over the commutative artinian ring $\Q[s, t]/(s^2, t^2)$ confirms both $\rk A_\eta \equiv 2R$ and $[A_\eta(s U, t V)^+]_{3,3} \equiv -\eta\,(U V)^\top s t \pmod{(s^2, t^2)}$ identically across $20/20$ random dimensions.
+  \item \textbf{Exhaustive $\F_5^{2\times 2}$ Isotropic Census and Two-Stage Slicing:} Among all $5^4 = 625$ matrices in $\F_5^{2\times 2}$, our double-Gram rank test partitions $\F_5^{2\times 2}$ into $545$ matrices admitting unique Moore--Penrose inverses and $80$ isotropic matrices (such as $\begin{psmallmatrix}1 & 0 \\ 2 & 0\end{psmallmatrix}$, where $1^2 + 2^2 \equiv 0 \pmod 5$) certified by exhaustive $625$-candidate search to admit no Moore--Penrose inverse while still admitting reflexive $\{1,2\}$-inverses via Theorem~\ref{thm:main-pluq}. Meanwhile, balanced radix slicing (up to $25$ slices) and degree-$(d+1)$ polynomial slicing over $\F_{101}[x]$ match exact rational and polynomial normal forms across $105/105$ trials.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{OAIMM}
+OpenAI Math Project,
+\emph{Matrix Multiplication With Exponent at Most $9/4$ and The Matrix Multiplication Exponent Is Nine Fourths (Families~107 and~379.6, Lean~4 formalizations \textup{\texttt{OAI.\allowbreak LinearAlgebra.\allowbreak SpectralBooks.\allowbreak square\_\allowbreak exponent}}, \textup{\texttt{dual\_\allowbreak exponent}}, and \textup{\texttt{rectangular\_\allowbreak exponent}})},
+September--November 2026. Repository: \url{https://github.com/openai/math}.
+
+\bibitem{OAIFourier}
+OpenAI Math Project,
+\emph{Integer Multiplication Below $n\log n$, Exact Fourier Transforms Below $n\log n$, and The Logarithmic Exponent of Finite Fourier Transforms and Integer Multiplication on Tapes (Families~109, 130, and~379.4--379.5)},
+September--November 2026. Repository: \url{https://github.com/openai/math}.
+
+\bibitem{ProveIt}
+V.~Reshetnikov,
+\emph{ProveIt: Catalog of AI-Assisted Mathematical and Algorithmic Complexity Theorems},
+2026. Web catalog: \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+
+\bibitem{BI03}
+A.~Ben-Israel and T.~N.~E. Greville,
+\emph{Generalized Inverses: Theory and Applications},
+2nd~ed., Springer, New York, 2003.
+
+\bibitem{BH74}
+J.~R. Bunch and J.~E. Hopcroft,
+``Triangular factorization and inversion by fast matrix multiplication,''
+\emph{Mathematics of Computation}, vol.~28, no.~125, pp.~231--236, 1974.
+
+\bibitem{BCS97}
+P.~B\"urgisser, M.~Clausen, and M.~A. Shokrollahi,
+\emph{Algebraic Complexity Theory},
+Grundlehren der mathematischen Wissenschaften, vol.~315, Springer, Berlin, 1997.
+
+\bibitem{CKL13}
+H.~Y. Cheung, T.~C. Kwok, and L.~C. Lau,
+``Fast matrix rank algorithms and applications,''
+\emph{Journal of the ACM}, vol.~60, no.~5, Art.~31, 2013. Preprint: \url{https://arxiv.org/abs/1203.6705}.
+
+\bibitem{DDH07}
+J.~Demmel, I.~Dumitriu, and O.~Holtz,
+``Fast linear algebra is stable,''
+\emph{Numerische Mathematik}, vol.~108, no.~1, pp.~59--91, 2007. Preprint: \url{https://arxiv.org/abs/math/0612264}.
+
+\bibitem{DDHK07}
+J.~Demmel, I.~Dumitriu, O.~Holtz, and R.~Kleinberg,
+``Fast matrix multiplication is stable,''
+\emph{Numerische Mathematik}, vol.~106, no.~2, pp.~199--224, 2007. Preprint: \url{https://arxiv.org/abs/math/0603207}.
+
+\bibitem{DPS17}
+J.-G. Dumas, C.~Pernet, and Z.~Sultan,
+``Fast computation of the rank profile matrix and the generalized Bruhat decomposition,''
+\emph{Journal of Symbolic Computation}, vol.~83, pp.~187--210, 2017. Preprint: \url{https://arxiv.org/abs/1601.01798}.
+
+\bibitem{EG00}
+E.~Elmroth and F.~G. Gustavson,
+``Applying recursion to serial and parallel QR factorization leads to better performance,''
+\emph{IBM Journal of Research and Development}, vol.~44, no.~4, pp.~605--624, 2000.
+
+\bibitem{Higham02}
+N.~J. Higham,
+\emph{Accuracy and Stability of Numerical Algorithms},
+2nd~ed., SIAM, Philadelphia, 2002.
+
+\bibitem{IMH82}
+O.~H. Ibarra, S.~Moran, and R.~Hui,
+``A generalization of the fast LUP matrix decomposition algorithm and applications,''
+\emph{Journal of Algorithms}, vol.~3, no.~1, pp.~45--56, 1982.
+
+\bibitem{JPS13}
+C.-P. Jeannerod, C.~Pernet, and A.~Storjohann,
+``Rank-profile revealing Gaussian elimination and the CUP matrix decomposition,''
+\emph{Journal of Symbolic Computation}, vol.~56, pp.~46--68, 2013. Preprint: \url{https://arxiv.org/abs/1112.5717}.
+
+\bibitem{LNVZ22}
+G.~Labahn, V.~Neiger, T.~X. Vu, and W.~Zhou,
+``Rank-sensitive computation of the rank profile of a polynomial matrix,''
+in \emph{Proc.\ 47th ACM ISSAC}, pp.~289--297, 2022. Preprint: \url{https://arxiv.org/abs/2202.09329}.
+
+\bibitem{LNZ17}
+G.~Labahn, V.~Neiger, and W.~Zhou,
+``Fast, deterministic computation of the Hermite normal form and determinant of a polynomial matrix,''
+\emph{Journal of Complexity}, vol.~42, pp.~44--71, 2017.
+
+\bibitem{NRS18}
+V.~Neiger, J.~Rosenkilde, and G.~Solomatov,
+``Computing Popov and Hermite forms of rectangular polynomial matrices,''
+in \emph{Proc.\ 43rd ACM ISSAC}, pp.~295--302, 2018. Preprint: \url{https://arxiv.org/abs/1802.01928}.
+
+\bibitem{Pea68}
+M.~H. Pearl,
+``Generalized inverses of matrices with entries taken from an arbitrary field,''
+\emph{Linear Algebra and its Applications}, vol.~1, no.~4, pp.~571--587, 1968.
+
+\bibitem{Pen55}
+R.~Penrose,
+``A generalized inverse for matrices,''
+\emph{Mathematical Proceedings of the Cambridge Philosophical Society}, vol.~51, no.~3, pp.~406--413, 1955.
+
+\bibitem{SVL89}
+R.~Schreiber and C.~Van~Loan,
+``A storage-efficient WY representation for products of Householder transformations,''
+\emph{SIAM Journal on Scientific and Statistical Computing}, vol.~10, no.~1, pp.~53--57, 1989.
+
+\bibitem{Sto00}
+A.~Storjohann,
+\emph{Algorithms for Matrix Canonical Forms},
+Ph.D.\ thesis, ETH Z\"urich, 2000.
+
+\bibitem{Sto03}
+A.~Storjohann,
+``High-order lifting and integrality certification,''
+\emph{Journal of Symbolic Computation}, vol.~36, no.~3--4, pp.~613--648, 2003.
+
+\bibitem{Sto15}
+A.~Storjohann,
+``On the complexity of inverting integer matrices,''
+\emph{Computational Complexity}, vol.~24, no.~4, pp.~777--821, 2015.
+
+\bibitem{SV05}
+A.~Storjohann and G.~Villard,
+``Computing the rank and a small nullspace basis of a polynomial matrix,''
+in \emph{Proc.\ 30th ACM ISSAC}, pp.~309--316, 2005. Preprint: \url{https://arxiv.org/abs/cs/0505030}.
+
+\bibitem{Str69}
+V.~Strassen,
+``Gaussian elimination is not optimal,''
+\emph{Numerische Mathematik}, vol.~13, no.~4, pp.~354--356, 1969.
+
+\bibitem{Str73}
+V.~Strassen,
+``Vermeidung von Divisionen,''
+\emph{Journal f\"ur die reine und angewandte Mathematik}, vol.~264, pp.~184--202, 1973.
+
+\end{thebibliography}
+
+\end{document}

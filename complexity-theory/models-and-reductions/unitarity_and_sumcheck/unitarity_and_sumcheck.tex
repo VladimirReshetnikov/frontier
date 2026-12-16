@@ -1,0 +1,251 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.02in,right=1.02in,top=.86in,bottom=.9in,headheight=16pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Can unitarity derandomize sum-check?},pdfauthor={OpenAI ChatGPT},pdfsubject={A reconstruction and tests of a proposed classical simulation of quantum circuits}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\BQP}{\mathsf{BQP}}
+\newcommand{\PPclass}{\mathsf{P}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\link}[2]{\href{#1}{#2}}
+\definecolor{ink}{RGB}{22,49,65}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.3pt plus .7pt minus .4pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small\sffamily Can unitarity derandomize sum-check?}
+\begin{document}
+\thispagestyle{plain}
+{\color{ink}\sffamily\bfseries\fontsize{25}{29}\selectfont Can unitarity derandomize sum-check?\par}
+{\large Testing a proposed classical simulation of quantum circuits\par}
+{\small OpenAI ChatGPT \quad $\cdot$ \quad December 5, 2026\par}
+\vspace{2pt}\hrule height .55pt\vspace{6pt}
+\textbf{Abstract.}
+An unattributed passage proposes to approximate the acceptance probability of every quantum circuit in deterministic polynomial time. Its crucial assertion is that unitarity turns consecutive sum-check messages into a constant-dimensional recurrence independent of earlier verifier challenges. For a three-qubit circuit, an honest message is zero at a legal challenge although its predecessor is nonzero. A second example gives two different predecessors of the same message at a common non-Boolean challenge. For the interpretation as a gate-by-gate linear estimator, we prove a dimension bound of $(8/9)2^n-1$ at additive error $1/6$, already on reversible circuits with $2n$ gate slots. We identify a valid deterministic midpoint formula and the missing complexity bound needed to use it. Recent work gives a related subexponential probability algorithm and an average-case query simulation. Neither establishes the claimed universal estimator.
+
+\section{What the sources establish}
+The passage makes two claims of quite different strengths. The first is an algorithmic conclusion about every circuit. The second specifies how to get there, via a matrix determined by the next gate alone. One can test this second claim without first settling the relationship between classical and quantum computing.
+
+Two official statements establish the immediate public context. On December 2 the US National Security Agency reported disclosures affecting some cryptography in use and urged owners of National Security Systems to accelerate migration. On December 5 Anthropic and OpenAI described mathematical weaknesses they had discovered separately. They said they were withholding the methods and that the findings leave NIST's post-quantum standards unaffected. Neither release states an algorithm for simulating quantum circuits, names a sum-check construction, or claims a complexity-class equality. Scott Aaronson separately documented the circulating $\PPclass=\BQP$ rumor and the public denial from OpenAI. Searches for distinctive combinations of phrases in the supplied passage did not identify its author or a matching technical publication.\cite{nsa,statement,aaronson}
+
+A classical speedup for a particular mathematical problem could be important for cryptography even if other quantum computations resist efficient classical simulation. The official statements do not specify the affected algorithms or enough mathematics to infer a simulation theorem.
+
+The closest match in the supplied Hexagon catalog is entry C24, by Alexandru Gheorghiu and Aparna Gupte. Its proof really does compute a designated output probability deterministically by inserting an operation between a circuit and its adjoint. The cost of the remaining count is given explicitly. Two further matches concern polynomially many queries on most inputs and the checking of local matrices with a prover. Their scope is set out below. No source identified here connects any of these authors to the unattributed paragraph.\cite{catalog,gg,turturean,ag}
+\newpage
+\section{An exact path sum and its normalization}
+Fix a circuit on $w$ qubits initially in $\ket{0^w}$, with unitary $U=U_T\cdots U_1$. If $\Pi$ projects onto basis strings having designated output bit one, its acceptance probability is
+\begin{equation}
+       p(C)=\bra{0^w}U^\dagger\Pi U\ket{0^w}.
+       \label{eq:accept}
+\end{equation}
+A uniform circuit family has a classical polynomial-time description generator. We assume the advertised simulator itself is one uniform algorithm on the resulting gate descriptions, with a finite gate alphabet or a specified effective precision convention.
+
+For the exact counting formula, use Hadamards and reversible Boolean gates, and let $h$ be the number of Hadamards. This real-amplitude basis suffices for bounded-error quantum computation with the usual real encoding and approximation conventions.\cite{ah,dh} At each Hadamard a path chooses an output bit $v$ and acquires the factor $2^{-1/2}(-1)^{uv}$, where $u$ was the bit entering the gate. All other transitions are deterministic. A path string $s\in\{0,1\}^h$ determines a final word $b(s)$ and a sign $\sigma(s)\in\{1,-1\}$ in polynomial time. Write $A(b)$ for the predicate that the output bit is one. Squaring each final amplitude before adding over accepted words gives
+\begin{equation}
+ p(C)=2^{-h}\!\sum_{s,t\in\{0,1\}^h}
+       \sigma(s)\sigma(t)\,[b(s)=b(t)]\,A(b(s)).
+ \label{eq:gap}
+\end{equation}
+Let $f(C)$ and $g(C)$ count the eligible ordered pairs with sign product $+1$ and $-1$, respectively. Both are $\#\mathsf P$ functions, since a pair can be guessed and checked in polynomial time. Thus the numerator $f-g$ is in $\mathsf{GapP}$. For this basis a denominator $2^T$ can also be used by multiplying both counts by $2^{T-h}$. The natural exponent is $h$. Fortnow and Rogers develop the general counting-complexity connection and obtain $\BQP\subseteq\mathsf{AWPP}$.\cite{fr}
+
+Exact dyadic normalization depends on the gate convention. With $D=\operatorname{diag}(1,e^{i\pi/4})$, the one-qubit circuit $HDH$ has output-one probability
+\[
+       \left|\frac{1-e^{i\pi/4}}2\right|^2
+          =\frac{2-\sqrt{2}}4 .
+\]
+An integer divided by a power of two cannot equal this value. A bounded-error algorithm may compile gates to a convenient basis with a controlled loss in accuracy. The exact identity should be stated for the compiled circuit.
+
+\textbf{Where unitarity acts.} For basis inputs $a,b$, summing over a complete basis gives $\sum_z\overline{U_{za}}U_{zb}=\delta_{ab}$. Restricting $z$ to accepted strings gives $(U^\dagger\Pi U)_{ab}$. For $U=H$ and $\Pi=\ket1\bra1$, this matrix is $\tfrac12\bigl(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\bigr)$. The off-diagonal entries record interference. The genuine gate-local update for an observable is $E_{j-1}=U_j^\dagger E_j U_j$ with $E_T=\Pi$. It acts on operators on the entire register, a space of dimension $4^w$. A compressed representation can exist in a particular circuit family. Local unitarity alone supplies no bound on its width.
+\newpage
+\section{What an honest sum-check message contains}
+Let $F$ be a polynomial in $m$ variables over a finite field and let $S=\sum_{b\in\{0,1\}^m}F(b)$. For challenges $r_1,\ldots,r_{i-1}$ already issued, the honest round-$i$ message is the polynomial
+\begin{equation}
+ Q_i^{r_{<i}}(t)=\sum_{b\in\{0,1\}^{m-i}} F(r_1,\ldots,r_{i-1},t,b).
+ \label{eq:honest}
+\end{equation}
+The verifier tests $S=Q_1(0)+Q_1(1)$ and then
+\[
+ Q_i^{r_{<i}}(r_i)=Q_{i+1}^{r_{\le i}}(0)+Q_{i+1}^{r_{\le i}}(1).
+\]
+At the end it checks a value of $F$ directly. These are scalar consistency tests. The honest prover's coefficients are determined by $F$ and the previous challenges. The verifier also enforces the stated degree bound on every message. Its fresh randomness makes a false low-degree message unlikely to survive. For individual degree at most $D$ the usual soundness bound is $mD/|\F|$. Efficient verification assumes access to a suitable evaluation of $F$ at the final point. It does not pay the prover's cost of forming the partial sums.\cite{lfkn,thaler}
+
+\textbf{A three-qubit counterexample.} Apply $H$ to each of the first two qubits of $\ket{000}$, then apply a Toffoli into the third qubit and measure that qubit. The final state is $\tfrac12\sum_{x,y}\ket{x,y,xy}$. The two data wires preserve the path labels, so distinct paths are orthogonal and $p=1/4$. Over any field of odd characteristic the unique multilinear extension of the contribution of $(x,y)$ is $F(x,y)=xy/4$. Equation~\eqref{eq:honest} gives
+\begin{equation}
+     Q_1(t)=t/4,\qquad Q_2^{r}(t)=rt/4.
+     \label{eq:and}
+\end{equation}
+At $r=0$, $Q_2$ is the zero polynomial and $Q_1$ is nonzero. No linear map of the coefficient vector of $Q_2$ recovers that of $Q_1$ on this transcript. The gates and the choice of basis for the coefficients are fixed. Each univariate is already of degree at most one. Keeping all four path bits of~\eqref{eq:gap} gives the same test. Only the ordered pair $(11,11)$ contributes, so the unreduced multilinear summand is $xyx'y'/4$. Its first two messages again equal~\eqref{eq:and}, in any variable order.
+
+\textbf{A collision away from Boolean challenges.} Prepare three Hadamard bits $(x,y,z)$ and reversibly compute $(x\mathbin\oplus y)\land z$ into a clean output, retaining the inputs. For example, XOR $x$ into $y$, use the updated $y$ and $z$ as Toffoli controls, and undo the first XOR. Its multilinear summand is $F(x,y,z)=z(x+y-2xy)/8$. After challenges $a,b$,
+\[
+ Q_2^a(t)=\frac{a+(1-2a)t}{8},\qquad
+ Q_3^{a,b}(t)=\frac{t\,[a+(1-2a)b]}{8}.
+\]
+For $b=1/2$ the child is always $t/16$. In $\mathbb F_{101}$, the parents for $a=2,3$ have coefficient pairs $(76,88)$ and $(13,12)$, while both child pairs are $(0,19)$. Even an arbitrary function of the child, the current challenge, and the fixed circuit would have to return two different answers. These counterexamples target ordinary honest messages in the displayed encodings. A different encoding needs its own definition and theorem. Sum-check rounds count variables, which need not be in one-to-one correspondence with gates.
+
+For an example with genuine interference, measure $H^2\ket0$ and accept on output one. Fix this final output on both paths, leaving their intermediate bits $x,y$. Equation~\eqref{eq:gap} has summand $(1-2x)(1-2y)/4$. The total probability is zero, yet $Q_2^r(t)=(1-2r)(1-2t)/4$ still depends on the first challenge. Even exact cancellation of a physical amplitude need not cancel the history of its honest messages.
+\newpage
+\section{When midpoint evaluation gives the Boolean sum}
+There is a precise meaning one can give to the proposed last step. For a table $f:\{0,1\}^m\to K$ over a field $K$ of characteristic different from two, its multilinear extension is
+\[
+ \widetilde f(z)=\sum_{b\in\{0,1\}^m} f(b)
+      \prod_{j:b_j=1} z_j\prod_{j:b_j=0}(1-z_j).
+\]
+At the center of the cube every term has the same weight. Consequently
+\begin{equation}
+     \sum_b f(b)=2^m\widetilde f(1/2,\ldots,1/2).
+     \label{eq:mid}
+\end{equation}
+Thus deterministic evaluation at one canonical point suffices \emph{if an efficient evaluator for the multilinear extension is already available}. For individual degree one, the verifier can even set every challenge to $1/2$: the true sum is determined by the terminal value using $q(0)+q(1)=2q(1/2)$ at each round. Computing the terminal value is the substantive condition here.
+
+A small circuit for some polynomial agreeing with $f$ on the cube does not supply such an evaluator. The polynomials $t$ and $t^2$ agree on both Boolean inputs, but twice their midpoint values are $1$ and $1/2$. Replacing $t^2$ by $t$ is valid for the Boolean table. Evaluating a general arithmetic expression after reduction modulo all $z_j^2-z_j$ can be difficult. This matters even for a succinct Boolean predicate $B$ on $m$ bits. Prepare $m$ Hadamard bits, compute $B$ reversibly into an output, and keep the input. The exact acceptance probability is $\#\{b:B(b)=1\}/2^m$. An exact rational evaluator for $\widetilde B$ at the midpoint therefore computes $\#\mathsf{SAT}$ when $B$ evaluates a formula. The output of a constant-additive-error estimator carries a much coarser count; this reduction gives no hardness claim at that error.
+
+There is also a legitimate version based on matrices. Suppose the summand is supplied as
+\[
+       F(z)=u^\mathsf{T} A_1(z_1)\cdots A_m(z_m)v,
+\]
+where each variable occurs in a single matrix. By distributivity its Boolean sum is
+\begin{equation}
+       u^\mathsf{T}\prod_{i=1}^m\bigl(A_i(0)+A_i(1)\bigr)v.
+       \label{eq:ro}
+\end{equation}
+Matrix order is preserved. Width $d$ and efficiently evaluable entries give $O(md^2)$ additional scalar operations by successive matrix--vector multiplication. Bit complexity requires bounds on representations and their sizes. The identity applies at any individual degree. Entry C14 of the catalog reports a related identity-testing theorem for polynomials promised to admit a bounded-width read-once oblivious algebraic branching program after a hidden affine change. Testing whether a promised polynomial vanishes and obtaining the factorization in~\eqref{eq:ro} for an arbitrary circuit are different tasks.\cite{catalog,pit}
+
+A straight-line program may also have a fixed instruction list and still take $r_1,\ldots,r_{i-1}$ as inputs. For example, $rt/4$ is such a short formula. Independence of a program's instructions is compatible with substantial dependence of its output on the challenges. A proof following this interpretation must bound the cost of constructing and evaluating the program for the desired sum.
+\newpage
+\section{How many coordinates must cross a circuit cut?}
+\label{sec:cut}
+
+Suppose that the coefficient vector at the right boundary is fixed, each gate acts on it by a local matrix, and the answer is a fixed linear evaluation at the left boundary. Exact sum-check naturally supplies such a readout. If $Q_1(t)=\sum_{j=0}^k c_jt^j$, its Boolean sum is
+$Q_1(0)+Q_1(1)=2c_0+\sum_{j=1}^k c_j$.
+Any common nonzero normalization can be included in the evaluation. We allow the two boundaries to depend on the circuit width and length. At a given slot, the matrix may depend on the slot number, the gate and its wire addresses. In particular, gates on different wires can receive different matrices.
+
+Split the gate sequence into a prefix specified by $x$ and a suffix specified by $y$, keeping the cut position fixed. Write $A_x$ and $B_y$ for the two matrix products, in the order used to propagate the suffix vector backwards. If the vector at the cut has $d$ coordinates, the table of outputs has entries
+\begin{equation}
+  S_{xy}=\ell^{\mathsf T} A_x B_y b
+        =\sum_{j=1}^d (\ell^{\mathsf T} A_x)_j (B_y b)_j,
+  \qquad \operatorname{rank} S\le d.
+  \label{eq:cutrank}
+\end{equation}
+This factorization holds over any field. It also holds for varying dimensions away from the cut. Its force comes from requiring the suffix summary to work for every prefix of the same architecture.
+
+\begin{proposition}[Exact acceptance]
+For each $n\ge 1$ there is a uniformly constructible collection of reversible circuits of length $O(n)$ on which an exact linear readout requires $d\ge 2^n$ over any field.
+\end{proposition}
+\begin{proof}
+For $x,y\in\{0,1\}^n$, the prefix applies $X$ or identity in each of $n$ slots to prepare $|x\rangle$. The suffix uses the same construction to XOR $y$ into the data. A common final circuit flips each resulting data bit and computes their AND into a clean output bit. A chain of Toffoli gates with clean ancillas suffices for $n\ge2$, and a single copy suffices for $n=1$. The acceptance table is $S_{xy}=[x=y]$, the identity of order $2^n$. Its rank and \eqref{eq:cutrank} give the claim.
+\end{proof}
+
+If the root sum encodes a fixed multiple of acceptance, the conclusion holds whenever that multiple is nonzero in the chosen field. The circuits have equal slot counts for every $x,y$, and all answers are already zero or one. The next construction controls the effect of allowing error in the output.
+
+\begin{theorem}[Additive approximation]
+\label{thm:cutapprox}
+For each $n\ge1$ there is a uniformly constructible family of circuits with $2n$ gate slots such that a real or complex linear readout giving additive error at most $\varepsilon<1/2$ on every member requires
+\[
+   d\ \ge\ (1-4\varepsilon^2)2^n-1.
+\]
+In particular, error $1/6$ requires $d\ge(8/9)2^n-1$.
+\end{theorem}
+\begin{proof}
+Use $n$ data bits and one clean output bit. As above, the first $n$ slots prepare $|x\rangle$. Suffix slot $i$ contains a CNOT from data bit $i$ to the output if $y_i=1$, and identity otherwise. Thus
+$p_{xy}=\sum_i x_i y_i\pmod 2$, viewed as a number in $\{0,1\}$.
+Let $N=2^n$, $J$ be the all-ones matrix, and $H_{xy}=1-2p_{xy}=(-1)^{\sum_i x_i y_i}$. Distinct columns of $H$ are orthogonal because pairing $x$ with $x$ flipped at a coordinate where the column indices differ cancels their contributions. Hence $H^*H=NI$.
+
+\pagebreak
+Let $S$ be the table of estimates and put $K=J-2S$. Equation~\eqref{eq:cutrank} gives $\operatorname{rank}K\le d+1$. Entrywise error gives $\|K-H\|_F^2\le 4\varepsilon^2N^2$, where $\|\cdot\|_F$ is the Frobenius norm. For every unit vector $u$ in $\ker K$ one has $\|(K-H)u\|^2=\|Hu\|^2=N$. Extend an orthonormal basis of the kernel to one of the whole space. Summing the squared norms over this basis gives
+\[
+  4\varepsilon^2N^2\ \ge\ \|K-H\|_F^2
+     \ \ge\ N\dim\ker K\ \ge\ N(N-d-1).
+\]
+Rearranging proves the theorem.
+\end{proof}
+
+These circuits can be printed gate by gate from $x,y$ in polynomial time. Both their exact answers and their threshold decisions are elementary classical computations. The lower bound measures how much a single linear factorization can compress all the answers across the same cut. The additive estimate proof allows arbitrarily large matrix entries and exact arithmetic.
+
+Even a real linear score whose strict threshold merely gives the correct decision has an exponential dimension bound. The sign rank of $H$ is the least real rank of a matrix with that strict sign pattern. Subtracting a fixed threshold from a score raises its rank by at most one. Forster's lower bound for a Hadamard matrix gives sign rank at least $\sqrt N$, as discussed for these Sylvester matrices by Amano~\cite{amano}. Therefore $d+1\ge 2^{n/2}$ under this weaker output requirement. For an equality tie assigned to one side, on this finite family one can move the threshold slightly to make the signs strict while preserving all decisions.
+
+\subsection{What changes with a nonlinear readout?}
+
+Suppose that the output is a polynomial of total degree at most $k$ in the final $d$ coordinates of a fixed-width product. For fixed $x$, this is a polynomial of degree at most $k$ in the entries of $v_y=B_yb$, since the prefix applies a linear map to $v_y$. Expanding each row in the same list of monomials factors its table through $\binom{d+k}{k}$ coordinates. The argument of Theorem~\ref{thm:cutapprox} therefore gives
+$\binom{d+k}{k}\ge(1-4\varepsilon^2)2^n-1$.
+For real coordinates this covers a fixed quadratic readout, including a sum of squares. Complex amplitudes and their conjugates can be treated by using real and imaginary parts as separate coordinates.
+
+Over a finite field of order $q$, even an arbitrary final decoder requires $q^d\ge 2^n$ on the parity family. Indeed, if $v_y=v_{y'}$ for distinct suffix strings, choose a coordinate $i$ where they differ. The same prefix $x=e_i$ must then produce the same decoded value for two true probabilities differing by one. Error below $1/2$ makes this impossible. This counting argument allows an exponentially large field if its elements carry enough bits. It also avoids interpreting finite-field distance as real approximation error.
+
+Finally, an unrestricted decoder can hide the entire simulation. Number the gate tokens for a fixed width by distinct digits $a_g$ between $1$ and $B-1$. Starting from $(0,1)^{\mathsf T}$, the matrix
+\[
+  \begin{pmatrix}B&a_g\\0&1\end{pmatrix}
+\]
+appends a digit by the update $z\mapsto Bz+a_g$. The first resulting coordinate encodes the whole gate string in its processing order and uses $O(T\log B)$ bits for $T$ slots. A decoder could recover the string and run a quantum-circuit simulation. The cost of that simulation would still need a proof. Likewise, if an initial vector, a gate matrix or a readout is allowed to depend on gates from both sides of the cut, \eqref{eq:cutrank} need no longer hold. The rank bounds identify precisely which gate-local linear explanation fails. A general deterministic algorithm can process both blocks jointly.
+\section{The closest published constructions}
+\textbf{A probability as a single amplitude.}
+Gheorghiu and Gupte give an identity especially close to the language of the passage. Move the designated output to the first position and let $W$ copy that bit by CNOT into a clean ancilla. Define
+\[
+ V=(I\otimes X)(U^\dagger\otimes I)\,W\,(U\otimes I).
+\]
+Then $\bra{0^{w+1}}V\ket{0^{w+1}}=p(C)$. Indeed, if $U\ket{0^w}=\sum_z\alpha_z\ket z$, the ancilla selects the terms with $z_1=1$ and the return amplitude on the data register supplies $\overline{\alpha_z}$. This leaves exactly $\sum_{z:z_1=1}|\alpha_z|^2$. The copying operation between $U$ and $U^\dagger$ is what retains the output event. This is the one-bit instance of Lemma~4 of their manuscript.\cite{gg}
+
+For $n$ qubits and $O(n)$ gates of bounded arity from a fixed finite algebraic gate set, their counting inputs give a deterministic exact prefix-probability computation in
+\begin{equation}
+           n^{O(1)}2^{O(n/\sqrt{\log n})}
+           \quad\text{bit operations}.\label{eq:c24}
+\end{equation}
+The same manuscript uses these probabilities for exact randomized sampling in that expected time. One can also state a gate-count bound. Discard unused wires, retaining the measured wire, then pad with idle wires to $n'=\Theta(T+1)$ qubits. Bounded arity ensures there were only $O(T+1)$ active wires. Formula~\eqref{eq:c24} now gives $T^{O(1)}2^{O(T/\sqrt{\log T})}$ for large $T$, in addition to reading the description. This is a subexponential upper bound in gate count. It provides no polynomial upper bound in the underlying input length when $T$ is polynomial in that length. These rates are the authors' reported consequences of the quantitative counting theorems they cite.\cite{gg}
+
+\textbf{Interactive checking with small matrices.} Aharonov and Green's quantum-inspired protocol for $\mathsf P^{\#\mathsf P}\subseteq\mathsf{IP}$ goes gate by gate. For gates on at most three qubits, the prover can send reduced matrices of dimension at most eight. The verifier compares the trace of the new reduction with a scalar calculated from the previous one, the gate, and a newly sampled product unitary. The reduced operator is obtained from a global expression containing the earlier random unitaries; consecutive reductions can even refer to different wires. The comparison authenticates information supplied by the prover. It gives no algorithm for manufacturing those reductions from the gate list.\cite[Sec.~4]{ag}
+
+\textbf{Classical queries on most inputs.} Turturean's November 2026 proof of the Aaronson--Ambainis influential-variable conjecture gives perhaps the closest match to the wording about approximating an acceptance probability. For fixed error and exceptional fraction, a quantum algorithm using $q$ oracle queries has a classical approximation using $\operatorname{poly}(q)$ queries on most uniformly distributed oracle inputs. A decision tree is charged for accessing input bits. Its construction and inter-query computation are separate resources. Exceptional inputs are permitted. The proof concerns influences of bounded low-degree polynomials on the Boolean cube. The original paper and a subsequent exposition describe these quantifiers.\cite{turturean,exposition}
+
+An established positive result with polynomial \emph{time} is Markov and Shi's deterministic contraction of circuits of treewidth $k$ in $T^{O(1)}\exp(O(k))$ time. A logarithmic bound on the circuit graph's treewidth gives polynomial time. It supplies precisely the type of extra structural hypothesis that is absent from the passage.\cite{ms}
+
+\newpage
+\section{What the promised approximation would imply}
+Suppose a deterministic polynomial-bit-time algorithm takes an explicitly described circuit $C$ and returns a number $a(C)$ with $|a(C)-p(C)|\le1/6$. A BQP computation has a yes probability at least $2/3$ and a no probability at most $1/3$. At these endpoint bounds, both estimates can equal $1/2$. A tie convention alone cannot resolve this from the numerical guarantee. In the dyadic basis of Section~2 these exact endpoints are impossible and direct thresholding suffices. Other finite algebraic gate sets allow them. Amplification handles either convention.
+
+Run three independent copies of the circuit and compute the majority of their output bits reversibly. This changes acceptance to $m(p)=3p^2-2p^3$, which is increasing on $[0,1]$. Since $m(1/3)=7/27$ and $m(2/3)=20/27$, the assumed estimates obey
+\[
+  a_{\rm no}\le\frac7{27}+\frac16=\frac{23}{54}
+   <\frac12< \frac{31}{54}=\frac{20}{27}-\frac16\le a_{\rm yes}.
+\]
+The circuit printer and majority construction are polynomial-time. Thresholding the estimate for this amplified circuit gives a classical deterministic decider. Since reversible classical computation is available to a quantum circuit, the estimator would imply $\PPclass=\mathsf{BPP}=\BQP$. The same argument decides every bounded-error quantum promise problem on its promised inputs.
+
+\textbf{Why the all-circuits guarantee is naturally a promise-class statement.}
+There is also a converse at this level of generality. Suppose every problem in $\mathsf{PromiseBQP}$ has a deterministic polynomial-time separator that may answer arbitrarily outside the promise. Put $\delta=1/24$. For $t\in\{1/12,\ldots,12/12\}$, the promise problem on $(C,t)$ with yes instances $p(C)\ge t+\delta$ and no instances $p(C)\le t-\delta$ is in $\mathsf{PromiseBQP}$. A fixed number of independent runs estimates the mean within $\delta/2$ with success at least $2/3$, uniformly for this grid, by a standard bounded-variable tail bound. Obtain a deterministic separator by the assumption. Let $a$ be the largest accepted threshold, including $0$ as a default. Any accepted threshold satisfies $t<p(C)+\delta$, and every positive grid threshold at most $p(C)-\delta$ is accepted. Hence
+\[
+        p(C)-\delta-1/12\ \le\ a\ \le\ p(C)+\delta.
+\]
+This estimates $p(C)$ to accuracy $1/8$, which suffices. Thus the claimed estimator is equivalent, for explicit circuits in this model, to $\mathsf{PromiseP}=\mathsf{PromiseBQP}$. The implication to ordinary language equality is immediate. The converse argument uses the stronger promise-class hypothesis.
+
+\textbf{Assessment.} The missing result would have to define the residual polynomial and its boundary data, give a uniform procedure that constructs the representation from the circuit, and prove a polynomial bit-time bound for reading a real probability with the claimed error. An exact reduction to field arithmetic, for example, must specify how residues determine the normalized real answer. In~\eqref{eq:gap} the integer numerator lies between $0$ and $2^h$, so exact computation modulo a known prime larger than $2^h$ would suffice. Constructing or evaluating the residue efficiently remains the issue. The midpoint identity locates that issue in a single evaluation. The small-circuit collisions and cut bounds rule out the literal coefficient recurrence and its fixed-width linear interpretation. The relationship between P and BQP remains open.
+
+\newpage
+\section*{Reproducibility}
+The archive includes the passage as supplied, this paper's standalone LaTeX source, and \texttt{checks.py}, a Python 3 script using integer and rational arithmetic. It constructs exact state vectors for the AND and XOR--AND circuits, interpolates their honest messages, enumerates the parity and equality circuits through $n=6$, checks Walsh orthogonality through order $64$, and checks the amplification fractions, and verifies the adjoint-and-copy identity on 341 two-qubit gate sequences. It also enumerates the affine midpoint identity over $\mathbb F_{101}$ and exhibits a quadratic perturbation passing a single midpoint check. The tests are finite illustrations of the algebra. The proofs above apply for all stated sizes.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\small
+\bibitem{nsa} US National Security Agency. \emph{NSA advises immediate transition to post-quantum cryptography to protect National Security Systems}. December 2, 2026. \link{https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/}{NSA press release 4662430}.
+\bibitem{statement} Anthropic and OpenAI. \emph{Joint statement from Anthropic and OpenAI on recent advances in cryptography}. December 5, 2026. \link{https://www.anthropic.com/news/joint-statement-cryptography}{Joint statement}.
+\bibitem{aaronson} S. Aaronson. \emph{BQP lives another day!} Shtetl-Optimized, December 5, 2026. \link{https://scottaaronson.blog/?p=10454}{Author's article}.
+\bibitem{catalog} \emph{Important Results in Asymptotic Complexity From Hexagon}. User-supplied research catalog, snapshot of December 2, 2026. Entries C07, C14 and C24, printed pp.~6, 9 and 13. Versioned records are listed below.
+\bibitem{gg} A. Gheorghiu and A. Gupte. \emph{Subexponential-Time Classical Sampling of Quantum Circuits from Not ETH}. Hexagon, November 2026, Theorem~1, Lemma~4 and Proposition~5. \link{https://hexagonmath.org/2611.01287v1}{Versioned record and paper}.
+\bibitem{turturean} D. Turturean. \emph{A proof of the Aaronson--Ambainis conjecture}. November 2026. \link{https://arxiv.org/abs/2611.09773}{arXiv:2611.09773}.
+\bibitem{ag} D. Aharonov and A. Green. \emph{A quantum inspired proof of $\mathsf P^{\#\mathsf P}\subseteq\mathsf{IP}$}. 2017, revised 2018. \link{https://arxiv.org/abs/1710.09078}{arXiv:1710.09078}.
+\bibitem{ah} D. Aharonov. \emph{A simple proof that Toffoli and Hadamard are quantum universal}. 2003. \link{https://arxiv.org/abs/quant-ph/0301040}{arXiv:quant-ph/0301040}.
+\bibitem{dh} C. M. Dawson, H. L. Haselgrove, A. P. Hines, D. Mortimer, M. A. Nielsen and T. J. Osborne. Quantum computing and polynomial equations over the finite field $\mathbb Z_2$. \emph{Quantum Information and Computation} 5 (2005), 102--112. \link{https://arxiv.org/abs/quant-ph/0408129}{Preprint}.
+\bibitem{fr} L. Fortnow and J. D. Rogers. Complexity limitations on quantum computation. \emph{Journal of Computer and System Sciences} 59 (1999), 240--252. \link{https://doi.org/10.1006/jcss.1999.1651}{DOI}.
+\bibitem{lfkn} C. Lund, L. Fortnow, H. Karloff and N. Nisan. Algebraic methods for interactive proof systems. \emph{Journal of the ACM} 39 (1992), 859--868. \link{https://doi.org/10.1145/146585.146605}{DOI}.
+\bibitem{thaler} J. Thaler. \emph{Proofs, Arguments, and Zero-Knowledge}. Chapter 4, Section 4.1. \link{https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.html}{Author's edition}.
+\bibitem{pit} Y. Liu. \emph{Black-box identity testing for affine orbits of read-once oblivious algebraic branching programs}. Hexagon, November 2026. \link{https://hexagonmath.org/2611.00634v1}{Versioned record}.
+\bibitem{amano} K. Amano. \emph{The sign-rank of Sylvester Hadamard matrices is $\Theta(\sqrt{N})$}. Hexagon, December 2026. \link{https://hexagonmath.org/2612.00218v1}{Versioned record}. The lower bound used here is due to J. Forster, \emph{Journal of Computer and System Sciences} 65 (2002), 612--625. \link{https://doi.org/10.1016/S0022-0000(02)00019-3}{DOI}.
+\bibitem{exposition} G. Blanc, J. Docter, C. Strassle and L.-Y. Tan. \emph{Proof of the Aaronson--Ambainis conjecture: an exposition}. November 2026. \link{https://arxiv.org/abs/2611.11626}{arXiv:2611.11626}.
+\bibitem{ms} I. L. Markov and Y. Shi. Simulating quantum computation by contracting tensor networks. \emph{SIAM Journal on Computing} 38 (2008), 963--981. \link{https://arxiv.org/abs/quant-ph/0511069}{Preprint}.
+\end{thebibliography}
+\end{document}

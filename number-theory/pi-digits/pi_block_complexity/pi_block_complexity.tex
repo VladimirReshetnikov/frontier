@@ -1,0 +1,1405 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,array,longtable,xcolor,enumitem,fancyhdr,xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{173449}
+\definecolor{accent}{HTML}{076D70}
+\definecolor{muted}{HTML}{526373}
+\definecolor{pale}{HTML}{EFF6F6}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Superlinear block complexity and repeated factors in the digits of pi},
+ pdfauthor={OpenAI ChatGPT, research manuscript for Vladimir Reshetnikov}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.7ex plus .5ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus .3ex}{.8ex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Block complexity and repeated factors in $\pi$}
+\fancyhead[R]{\small\sffamily\color{muted}Research manuscript}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.6em}
+\allowdisplaybreaks[2]\raggedbottom
+\newtheoremstyle{research}{8pt}{8pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{research}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{inputtheorem}[theorem]{Imported theorem}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dist}[1]{\left\|#1\right\|_{\R/\Z}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\e}[1]{\exp(2\pi\mathrm i #1)}
+\newcommand{\norm}[1]{\left\|#1\right\|_\infty}
+\newcommand{\bbpR}{\mathcal R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\CPST}{\textup{(CPST)}}
+\newcommand{\QE}{\textup{(QE)}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{\color{accent}#1}\enspace}
+\newcommand{\sourcepath}[1]{\texttt{\path{#1}}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent} DIOPHANTINE APPROXIMATION\quad /\quad DIGITAL COMPLEXITY}
+\hfill{\small\sffamily 13 December 2026}\par
+\vspace{7pt}\hrule height .6pt\vspace{13pt}
+\noindent{\huge\bfseries\color{ink}Superlinear block complexity\\[3pt]
+and repeated factors\\[3pt]in the digits of $\boldsymbol\pi$\par}
+\vspace{11pt}
+\noindent{\large Consequences of the curve-period Subspace Theorem,\\
+with an all-order correction of the BBP orbit\par}
+\vspace{9pt}
+\noindent{\small\color{muted}Prepared with OpenAI ChatGPT for Vladimir Reshetnikov\par}
+\vspace{10pt}
+\begin{abstract}
+\noindent
+We derive a new application of the recently released Subspace Theorem
+with curve-period coefficients. For every fixed integer base $b\ge2$,
+the number $p_b(n)$ of distinct length-$n$ factors in the fractional
+digits of $\pi$ satisfies $p_b(n)/n\to\infty$. More precisely, the
+second starting position of the first repeated length-$n$ factor,
+divided by $n$, tends to infinity. Equivalently, the longest repeated
+substring within the first $N$ digits has length $o(N)$. The deductions
+hold for every irrational real member of the curve-period field.
+
+The arithmetic step gives optimal approximation exponent one along
+denominators with a bounded number of nonzero digits or digit runs.
+It also treats signed sparse combinations of base powers. We use it
+to obtain robust Hamming separation of early blocks, exclusion of
+automatic digit sequences, and an asymptotically sharp state-count
+bound: producing the first $N$ digits with a fixed number of prediction
+errors requires $N-o(N)$ states. A separate extension of the supplied
+digit-change manuscript gives an explicit error bound for every
+sublinear state budget.
+
+For the BBP approach, we construct explicit rational tail corrections
+of every order. They give Fourier-sum transfer error
+$O_L(|h|^{1/(L+2)})$ and discrepancy transfer error
+$O_L(N^{-(L+2)/(L+3)})$. Neither estimate supplies the cancellation
+needed for normality. We prove that nonnormal numbers can satisfy
+all of our sparse-multiplier inequalities, simultaneously in every
+base. Exact-arithmetic code certifies a finite digit prefix and checks
+the finite combinatorial and BBP identities.
+\end{abstract}
+
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small
+\textbf{Status and dependency.} This paper does not prove normality of
+$\pi$. Its principal infinite digit theorems are proved from the exact
+recent input \CPST\ stated in Section~\ref{sec:input}. We inspected the
+exported theorem, its proof interface, and reported independent checks;
+we did not rebuild the upstream proof. The new deductions here have
+human-readable proofs and have not been formalized in Lean. The BBP
+analysis and finite-word lemmas are independent of \CPST.}}
+
+\tableofcontents
+
+\section{The results and the mathematical dependency}\label{sec:results}
+
+\subsection{The requested normality problem}
+Fix an integer $b\ge2$ and write
+\[
+ \alpha=\{\pi\}=\pi-3=\sum_{k\ge1}d_kb^{-k},
+ \qquad d_k\in\{0,1,\ldots,b-1\}.
+\]
+Normality in base $b$ says that each word $w$ of each fixed length $r$
+appears with limiting frequency $b^{-r}$, counting overlapping starts.
+It would imply that all $b^r$ words appear. The conclusion
+$p_b(r)/r\to\infty$ below is a genuine weakening of this last
+consequence: it forces a growing diversity of words, without giving
+the frequency of any one word.
+
+The first repeated factor contains more information than the total
+number of factors. We use zero-based shift indices:
+\begin{align*}
+ W_i^{(r)}&=(d_{i+1},\ldots,d_{i+r}),\qquad i\ge0,\\
+ R_b(r)&=\min\{j\ge1:\exists\,0\le i<j,\ W_i^{(r)}=W_j^{(r)}\},\\
+ p_b(r)&=\#\{W_i^{(r)}:i\ge0\}.
+\end{align*}
+Thus $R_b(r)$ is a \emph{starting index}, rather than the ending
+position of the prefix containing a repetition. It is finite by the
+pigeonhole principle, and $p_b(r)\ge R_b(r)$.
+
+Let $\ell_b(N)$ denote the greatest length of a repeated substring
+wholly contained in $d_1\cdots d_N$. Occurrences may overlap. If no
+nonempty substring repeats, set $\ell_b(N)=0$.
+
+\begin{theorem}[Digit structure of $\pi$, using \CPST]\label{thm:headline}
+For every fixed integer base $b\ge2$,
+\begin{equation}\label{eq:headline}
+ \frac{R_b(r)}r\longrightarrow\infty,
+ \qquad \frac{p_b(r)}r\longrightarrow\infty,
+ \qquad \frac{\ell_b(N)}N\longrightarrow0.
+\end{equation}
+Consequently:
+\begin{enumerate}[label=(\roman*)]
+\item For each fixed $C>0$, the first $\lfloor Cr\rfloor$ length-$r$
+blocks are pairwise different for all sufficiently large $r$.
+Their minimum pairwise Hamming distance tends to infinity.
+\item For any integer $k\ge2$, no finite automaton reading the
+base-$k$ representation of the index can output the base-$b$ digits
+of $\pi$.
+\item If $s_{E,b}(N)$ is the minimum number of states in a
+time-independent deterministic predictor that makes at most $E$
+errors on the first $N$ digits, then, for every fixed $E\ge0$,
+\[
+                 s_{E,b}(N)=N-o(N).
+\]
+The predictor and its initial state may be chosen separately for
+each $N$, after the word is known.
+\end{enumerate}
+\end{theorem}
+
+All statements in this theorem are deduced below. No effective rate
+for the limits in \eqref{eq:headline} is obtained. Thresholds may
+depend on the base; ``every base'' does not assert a common threshold
+over all bases.
+
+\subsection{Why a recent theorem changes the available argument}
+The supplied manuscript \cite{prior} proves quantitative changes and
+prediction errors through logarithmic interpolation. Its reported
+error scale is
+\[
+                  G(N)=\frac{(\log N)^{3/2}}{\log\log N}.
+\]
+We retain that result as a separate input when extending its state
+range in Section~\ref{sec:prior}. The central result here uses a
+different ingredient found by following the user's theorem catalog
+to its current upstream sources.
+
+The December release of family 382 contains a Subspace Theorem
+whose archimedean coefficients may lie in the field of curve periods
+\cite{scope,cpst}. This field contains $\pi$. In a three-coordinate
+application one can keep the two powers $b^j,b^i$ separate, instead
+of replacing their difference by a single unrestricted denominator.
+The theorem then forces a rational linear relation among a sequence
+of exceptionally good approximations. The irrational coefficient
+survives in the limit of this relation and gives a contradiction.
+Section~\ref{sec:sparse} carries out this argument for any fixed
+number of sparse terms, including cancellation between nearby powers.
+
+The use of a subspace conclusion for digit complexity follows the
+strategy introduced for algebraic irrational numbers by Adamczewski
+and Bugeaud \cite{AB}. Here we give the transfer argument explicitly.
+Their algebraicity hypothesis is replaced by the precisely stated
+curve-period input; it cannot simply be omitted from their theorem.
+We make no claim of priority over other applications of the new release.
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 9mm,
+ box/.style={draw=accent,rounded corners=2pt,fill=pale,align=center,
+ text width=4.4cm,inner sep=6pt,font=\small},
+ arr/.style={-{Latex[length=2mm]},draw=accent,thick}]
+\node[box] (input) {Curve-period Subspace Theorem\\\emph{imported input}};
+\node[box,below=of input] (sparse) {Sparse-multiplier lower bounds\\Theorem~\ref{thm:sparse}};
+\node[box,below=of sparse] (orbit) {Separation of radix orbits\\and sublinear longest repeats};
+\node[box,below left=of orbit,text width=3.7cm] (words) {Superlinear block complexity\\and exclusion of automata};
+\node[box,below right=of orbit,text width=3.7cm] (states) {Hamming separation\\and predictor state bounds};
+\draw[arr] (input)--(sparse);\draw[arr] (sparse)--(orbit);
+\draw[arr] (orbit)--(words);\draw[arr] (orbit)--(states);
+\end{tikzpicture}
+\end{center}
+
+\heading{Scope.}
+Theorem~\ref{thm:headline} does not prove that every word occurs,
+that zeros and ones have frequency $1/2$, or that any digit has a
+positive limiting frequency. Its repeated-substring conclusion is
+a further randomness-like property; we do not claim that every
+normal number must satisfy that additional property. The block
+complexity conclusion itself is a weakening of normality.
+
+\section{The precise imported theorem}\label{sec:input}
+
+Let $\F$ be the subfield of $\C$ generated over $\overline\Q$ by
+iterated integrals of regular algebraic one-forms on smooth affine algebraic
+curves over $\overline\Q$, along piecewise $C^1$ paths with algebraic
+endpoints. This is the coefficient field in the inspected exported
+interface \cite{cpst}. We need only the following special case,
+with coordinate forms at the finite places.
+
+\begin{inputtheorem}[Curve-period Subspace Theorem, restricted form]
+\label{input:cpst}
+Let $d\ge2$, let $S$ be a finite set of rational primes, and let
+$L_1,\ldots,L_d$ be linearly independent complex linear forms in
+$d$ variables, with coefficients in $\F$. For every $\eta>0$,
+the nonzero integer vectors $\mathbf x=(x_1,\ldots,x_d)$ satisfying
+\begin{equation}\label{eq:cpst}
+ \left(\prod_{i=1}^d|L_i(\mathbf x)|\right)
+ \left(\prod_{p\in S}\prod_{i=1}^d|x_i|_p\right)
+                   \le \norm{\mathbf x}^{-\eta}
+\end{equation}
+lie in finitely many proper rational linear subspaces of $\Q^d$.
+Here $|p|_p=p^{-1}$, $|0|_p=0$, and
+$\norm{\mathbf x}=\max_i|x_i|$.
+We refer to this input as \CPST.
+\end{inputtheorem}
+
+The actual exported theorem also allows independent algebraic
+linear forms at the finite places. Choosing the identity matrices
+there gives exactly \eqref{eq:cpst}. The exported rational-subspace
+conclusion supplies a nonzero rational annihilating functional directly.
+This is the relation used in our limiting argument below.
+
+\subsection{The inclusion of $\pi$ is concrete}
+Consider the smooth affine curve
+\[
+       C=\operatorname{Spec}\overline\Q[t,(1+t^2)^{-1}].
+\]
+Its points $t=0,1$ are algebraic, the real segment between them stays
+in $C$, and the one-form $dt/(1+t^2)$ is regular on $C$. Thus
+\begin{equation}\label{eq:piperiod}
+               \pi=4\int_0^1\frac{dt}{1+t^2}\in\F.
+\end{equation}
+Since $\F$ is a field containing $\Q$, it also contains
+$\alpha=\pi-3$, $\pi^2$, $1/\pi$, and rational functions of $\pi$
+with algebraic coefficients. Our theorem applies whenever the
+resulting value is real and irrational. A nonconstant rational
+function of the transcendental number $\pi$, with algebraic
+coefficients, is transcendental whenever defined.
+
+\subsection{Source and verification boundary}
+The source used in this report is pinned to
+\begin{center}\small\ttfamily
+0a7d702ba75db81ba09de7600adeefcd637588c1.
+\end{center}
+The proof interface is
+\begin{center}\small
+\path{lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean},
+\end{center}
+and the theorem is
+\begin{center}\small
+\path{OAI.NumberTheory.Transcendence.CurvePeriods.integer_subspace}.
+\end{center}
+Its implementation invokes the lower-level proved result
+\path{curve_period_subspace_theorem_int}. The separate comparator
+file contains statements ending in \texttt{sorry}, as expected for
+challenge statements; it is not the proof module.
+
+The independent report by Sutherland \cite{verification}, at its
+recorded update, reports successful challenge/solution comparisons
+and several kernel checks for this exact commit. It also identifies
+checks still running and an export-format limitation in one
+\texttt{lean4lean} route. We did not rerun its large proof closure.
+This manuscript therefore imports the exact theorem as a recent
+research input and proves its applications. Its new digit theorems
+are not included in the upstream comparator checks. A detailed
+source audit is supplied with the archive.
+
+\section{Sparse multipliers and rational approximation}\label{sec:sparse}
+
+We first isolate the arithmetic conclusion that makes the digit
+argument short. It is uniform over all placements of a fixed number
+of nonzero terms, including terms that almost cancel or cancel
+exactly within a group.
+
+\begin{theorem}[Sparse multipliers]\label{thm:sparse}
+Assume \CPST. Let $\xi\in\F\cap\R$ be irrational. Fix integers
+$b\ge2$, $K,A\ge1$ and a real $\eps>0$. There exists
+$M_0=M_0(\xi,b,K,A,\eps)$ such that, whenever
+\[
+ Q=\sum_{i=1}^r c_i b^{n_i}\ne0,\qquad
+ 1\le r\le K,\quad 0\le n_1<\cdots<n_r=M,\quad
+ c_i\in\Z,\quad 1\le|c_i|\le A,
+\]
+and $M\ge M_0$, one has
+\begin{equation}\label{eq:sparse}
+                         \dist{\xi Q}>b^{-\eps M}.
+\end{equation}
+\end{theorem}
+
+The coefficients are integers from a fixed finite set. Permitting
+arbitrary varying real coefficients would make the statement false.
+The restriction $Q\ne0$ is also necessary.
+
+\subsection{Separating exponent clusters}
+\begin{lemma}[Cluster extraction]\label{lem:clusters}
+Given an infinite sequence of sums as in Theorem~\ref{thm:sparse},
+with $M\to\infty$, pass to a subsequence. Each sum can then be
+written
+\begin{equation}\label{eq:cluster}
+                   Q=\sum_{j=1}^s C_j b^{m_j},
+\end{equation}
+where $1\le s\le K$, the $C_j$ are fixed nonzero integers,
+$0\le m_1<\cdots<m_s\le M$, and every difference
+$m_{j+1}-m_j$ tends to infinity. Moreover, either $m_s$ stays
+bounded or it tends to infinity on a further subsequence.
+\end{lemma}
+\begin{proof}
+First fix $r$ and the tuple $(c_1,\ldots,c_r)$ by passing to an
+infinite subsequence. Each of the finitely many nonnegative integer
+gaps $n_{i+1}-n_i$ can, on successive subsequences, be made either
+constant or tending to infinity. Group indices connected by constant
+gaps. Inside a group, factor out its least power of $b$; the remaining
+coefficient is a fixed integer because all internal gaps and original
+coefficients are fixed. Discard a group if that integer is zero.
+At least one group remains since $Q\ne0$. Gaps between the remaining
+groups tend to infinity. Finally extract the stated alternative for
+the largest remaining exponent.
+\end{proof}
+
+Discarding zero groups matters. For example, coefficients allowed
+to include $b$ can produce $b^M-b\,b^{M-1}+1=1$ even as $M$ grows.
+One must not assume that the largest displayed exponent measures
+the size of the surviving sum.
+
+\subsection{Proof of the sparse-multiplier theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+Suppose that infinitely many exceptions exist with $M\to\infty$.
+Choose an integer $p$ nearest to $\xi Q$, so
+\begin{equation}\label{eq:bad-small}
+                    |\xi Q-p|\le b^{-\eps M}.
+\end{equation}
+Apply Lemma~\ref{lem:clusters}. If the largest surviving exponent
+$t=m_s$ is bounded, the sums $Q$ belong to a fixed finite set of
+nonzero integers. Irrationality gives a positive lower bound for
+$\dist{\xi Q}$ on that set, contradicting \eqref{eq:bad-small}.
+We may therefore suppose $t\to\infty$.
+
+Use the integer vector and fixed linear forms
+\begin{align}
+ \mathbf x&=(b^{m_1},\ldots,b^{m_s},p),\label{eq:vector}\\
+ L_i(\mathbf X)&=X_i\quad(1\le i\le s),\notag\\
+ L_{s+1}(\mathbf X)&=\xi\sum_{i=1}^s C_iX_i-X_{s+1}.\label{eq:forms}
+\end{align}
+The forms are independent: the coefficient matrix has determinant
+$-1$. They have coefficients in $\F$. Let $S$ consist of the prime
+divisors of $b$, using coordinate forms at those places. Since
+\[
+             \prod_{p_0\mid b}|b^m|_{p_0}=b^{-m},
+\]
+the first $s$ finite-place factors cancel their archimedean coordinate
+factors exactly. The remaining finite-place product is at most one,
+because $p$ is an integer. Therefore
+\begin{equation}\label{eq:cancel}
+ \left(\prod_{i=1}^{s+1}|L_i(\mathbf x)|\right)
+ \left(\prod_{p_0\mid b}\prod_{i=1}^{s+1}|x_i|_{p_0}\right)
+       \le |\xi Q-p|\le b^{-\eps M}\le b^{-\eps t}.
+\end{equation}
+This remains valid when $p=0$.
+
+There is a fixed $C\ge1$ with
+\[
+          b^t\le\norm{\mathbf x}\le Cb^t,
+\]
+since the $C_i$ and $\xi$ are fixed and $p$ is a nearest integer.
+For large $t$, $b^{-\eps t}\le\norm{\mathbf x}^{-\eps/2}$.
+Thus \CPST\ places all these vectors in finitely many proper
+rational subspaces. One subspace contains infinitely many vectors,
+so a nonzero rational functional gives
+\begin{equation}\label{eq:hyperplane}
+              a_1b^{m_1}+\cdots+a_sb^{m_s}+d p=0
+\end{equation}
+on an infinite subsequence.
+
+Divide by $b^t=b^{m_s}$. The exponent gaps tend to infinity, and
+\eqref{eq:bad-small} implies
+\[
+                     \frac{p}{b^t}\longrightarrow\xi C_s.
+\]
+Taking limits in \eqref{eq:hyperplane} gives
+$a_s+d\xi C_s=0$. Here $a_s,d\in\Q$, $C_s$ is a nonzero integer,
+and $\xi$ is irrational. Hence $a_s=d=0$.
+The remaining relation is an exact rational relation among separated
+powers of $b$. Divide by the largest remaining power and take the
+limit again; this gives $a_{s-1}=0$. Repetition gives all $a_i=0$,
+contrary to the choice of the functional. This proves the theorem.
+\end{proof}
+
+\heading{Where the new input is used.}
+The only application of \CPST\ is to the fixed forms
+\eqref{eq:forms}, after the subsequence and its coefficients have been
+chosen. This avoids an unjustified application to moving forms.
+The argument also explains why a scalar irrationality exponent does
+not replace the finite-subspace conclusion.
+
+\subsection{Denominators with few digits or runs}
+\begin{corollary}[Sparse denominators]\label{cor:sparseq}
+Under the assumptions on $\xi$ and a fixed base $b$, fix $K\ge1$.
+For every $\eps>0$ and every sufficiently large positive integer $q$
+with at most $K$ nonzero base-$b$ digits,
+\[
+                    \left|\xi-\frac pq\right|>q^{-1-\eps}
+                    \qquad(p\in\Z).
+\]
+The same conclusion holds if $q$ has at most $K$ runs of equal
+base-$b$ digits in its usual finite expansion.
+\end{corollary}
+\begin{proof}
+For the first assertion, write $q$ in its usual sparse expansion
+and put $M=\lfloor\log_bq\rfloor$. Apply
+Theorem~\ref{thm:sparse} with $A=b-1$. Since $b^M\le q$,
+\[
+             |\xi q-p|\ge\dist{\xi q}>b^{-\eps M}\ge q^{-\eps}.
+\]
+For the second assertion write $q=\sum_{i=0}^M d_i b^i$. Then
+\begin{equation}\label{eq:run-difference}
+ (b-1)q=d_Mb^{M+1}-d_0+
+                \sum_{i=1}^M(d_{i-1}-d_i)b^i.
+\end{equation}
+If there are at most $K$ digit runs, this has at most $K+1$ nonzero
+terms, with coefficients of absolute value at most $b-1$.
+Apply Theorem~\ref{thm:sparse} to $\xi/(b-1)$ with exponent
+$\eps/2$. The bounded difference between $M+1$ and $\log_bq$
+is absorbed for all sufficiently large $q$.
+\end{proof}
+
+These bounds have limiting exponent one. Nearest-integer rounding
+rules out a stronger uniform lower bound $q^{-\theta}$ with
+$\theta<1$ along such infinite denominator families: for every $q$ some $p$ satisfies
+$|\xi-p/q|\le1/(2q)$.
+
+\begin{corollary}[Periodic denominators]\label{cor:periodic}
+For every $\eps>0$, for all sufficiently large $u+v$, uniformly over
+integers $u\ge0$, $v\ge1$ and $p\in\Z$,
+\begin{equation}\label{eq:periodic-approx}
+ \left|\xi-\frac{p}{b^u(b^v-1)}\right|
+                    >b^{-(1+\eps)(u+v)}.
+\end{equation}
+Thus the approximation exponent measured by the preperiod-plus-period
+length $u+v$ is exactly one.
+\end{corollary}
+\begin{proof}
+The denominator is $b^{u+v}-b^u$, so
+Theorem~\ref{thm:sparse} with $K=2$, $A=1$ bounds
+$|\xi b^u(b^v-1)-p|$ below by $b^{-\eps(u+v)}$.
+Divide by a denominator strictly smaller than $b^{u+v}$.
+For sharpness, take $u=0$, $v\to\infty$, and round
+$(b^v-1)\xi$ to the nearest integer.
+\end{proof}
+
+In digital terms, an ultimately periodic word with preperiod $u$
+and period $v$ cannot agree with the initial digits of $\xi$ for
+more than $(1+o(1))(u+v)$ positions as $u+v\to\infty$.
+This statement concerns the approximation by the specified periodic
+extension; it imposes no effective value on the $o(1)$.
+
+\section{Radix orbits, repeated factors, and automata}\label{sec:words}
+
+Put $x_j=\{b^j\xi\}$, with the fractional digits of an irrational
+$\xi\in\F\cap\R$. Define the minimum circular spacing
+\[
+        \Delta_b(N)=\min_{0\le i<j\le N}\dist{(b^j-b^i)\xi}.
+\]
+It is positive, since $\xi$ is irrational.
+
+\begin{corollary}[Subexponential minimum spacing]\label{cor:spacing}
+For every $\eps>0$, for all sufficiently large $N$,
+\begin{equation}\label{eq:spacing}
+                         \Delta_b(N)>b^{-\eps N}.
+\end{equation}
+Equivalently, $-\log\Delta_b(N)=o(N)$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:sparse} bounds each
+$\dist{(b^j-b^i)\xi}$ below by $b^{-\eps j}$ for all sufficiently
+large $j$, uniformly in $0\le i<j$. This is at least $b^{-\eps N}$
+when $j\le N$. The finitely many pairs with smaller $j$ have a
+positive minimum distance, which eventually exceeds $b^{-\eps N}$.
+\end{proof}
+
+This is a lower bound on minimum spacing. Equidistribution asks how
+the orbit fills intervals. These are distinct questions: points can
+remain in a biased distribution without being exponentially close.
+Section~\ref{sec:barrier} proves that distinction for all the sparse
+estimates simultaneously.
+
+\begin{lemma}[Cylinder comparison]\label{lem:cylinder}
+If length-$r$ digit blocks starting after positions $i<j$ agree,
+then
+\begin{equation}\label{eq:cylinder}
+                  \dist{(b^j-b^i)\xi}<b^{-r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The numbers $x_i,x_j$ have the same first $r$ digits, hence belong
+to one half-open interval $[a/b^r,(a+1)/b^r)$. Their ordinary
+distance is less than $b^{-r}$, and circular distance is no greater.
+\end{proof}
+
+\begin{theorem}[Repeated factors and complexity]\label{thm:repeats}
+For every irrational real $\xi\in\F$ and each fixed $b\ge2$,
+\[
+ \ell_b(N)=o(N),\qquad R_b(r)/r\to\infty,
+                         \qquad p_b(r)/r\to\infty.
+\]
+\end{theorem}
+\begin{proof}
+A repeated length-$r$ substring in the first $N$ digits has two
+starting shifts between $0$ and $N$. Equations \eqref{eq:spacing}
+and \eqref{eq:cylinder} force $r<\eps N$ for every sufficiently
+large $N$. As $\eps$ was arbitrary, $\ell_b(N)=o(N)$.
+
+If $R_b(r)\le Cr$ for an unbounded sequence of $r$, the repeated
+blocks lie in the first $R_b(r)+r\le(C+1)r$ digits. Thus
+$\ell_b(R_b(r)+r)\ge r$, contradicting the preceding limit.
+Finally, the factors starting at $0,\ldots,R_b(r)-1$ are pairwise
+different, so $p_b(r)\ge R_b(r)$.
+\end{proof}
+
+Conversely, $R_b(r)/r\to\infty$ implies $\ell_b(N)=o(N)$ by the
+same containment argument. We do not assert the converse from
+superlinear complexity alone.
+
+\subsection{Robust separation under digit errors}
+The Hamming distance of two words of equal length is the number of
+aligned positions at which their digits differ.
+
+\begin{proposition}[Hamming separation]\label{prop:hamming}
+Fix $C>0$, put $m_r=\lfloor Cr\rfloor$ and $M_r=m_r+r-1$.
+For distinct $0\le i<j<m_r$,
+\begin{equation}\label{eq:hamming}
+ d_H(W_i^{(r)},W_j^{(r)})
+              \ge\left\lfloor\frac{r}{\ell_b(M_r)+1}\right\rfloor.
+\end{equation}
+In particular, the minimum pairwise Hamming distance among these
+$m_r$ blocks tends to infinity.
+\end{proposition}
+\begin{proof}
+All blocks are contained in the first $M_r$ digits. Set
+$t=\ell_b(M_r)+1$. Partition their aligned positions into
+$\lfloor r/t\rfloor$ disjoint length-$t$ pieces, ignoring a
+possible final short piece. Each piece contains a mismatch;
+otherwise it would be a repeated substring of length $t$ in that
+prefix. This gives \eqref{eq:hamming}. Since $M_r\sim(C+1)r$
+and $\ell_b(M_r)=o(M_r)$, its right side tends to infinity.
+\end{proof}
+
+Thus a bounded number of digit substitutions cannot make two early
+blocks equal, once their length is sufficiently large. We do not
+obtain a positive relative Hamming distance. An edit-distance
+analogue would be false: consecutive overlapping blocks have edit
+distance at most two.
+
+\subsection{Automata reading the index}
+An index automaton has finitely many states, reads the base-$k$
+digits of $n$ from most significant to least significant, and outputs
+one symbol $a_n$. A sequence produced
+this way is $k$-automatic. The input base $k$ and the output digit
+base $b$ need not agree.
+
+\begin{lemma}[Linear factor complexity of index automata]
+\label{lem:automatic}
+Every $k$-automatic sequence over a finite alphabet has
+$p(r)=O(r)$.
+\end{lemma}
+\begin{proof}
+We recall the finite-state construction to make the relevant bound
+explicit. Add an initial state if necessary so that leading zeroes
+can be read without changing the output for an index. If $Q$ is
+the resulting finite state set and $\delta$ the transition, replace
+each state $q$ by the word
+\[
+                 \sigma(q)=\delta(q,0)\delta(q,1)\cdots\delta(q,k-1).
+\]
+The added initial state loops on zero, outputs $a_0$, and follows
+the old initial state's transitions on nonzero digits. The infinite
+list of states associated to successive indices is the resulting
+fixed state word, followed by the output map. This is
+the usual constant-length substitution presentation of an automatic
+sequence, also used in \cite{AB}.
+
+Choose $m$ with $r\le k^m<kr$, allowing equality at the upper end
+when $r=1$. Every length-$r$ factor of the fixed word lies inside
+the images under $\sigma^m$ of two consecutive states, with one
+of $k^m$ starting offsets. There are at most $|Q|^2$ ordered pairs,
+so $p(r)\le k|Q|^2r$. Applying an output map can only identify
+factors and cannot increase their count.
+\end{proof}
+
+\begin{corollary}\label{cor:nonautomatic}
+For every pair of integers $b,k\ge2$, the base-$b$ fractional digit
+sequence of $\pi$ is not $k$-automatic. More generally, the same
+holds for every irrational real member of $\F$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:automatic} contradicts
+Theorem~\ref{thm:repeats}.
+\end{proof}
+
+This excludes a fixed finite automaton reading the index. It is not
+a lower bound on the running time of general algorithms computing
+$\pi$, and it does not conflict with BBP digit extraction. General
+nonuniform substitution systems may have superlinear complexity;
+we do not exclude all such systems by this corollary.
+
+\section{A sharp state-count consequence}\label{sec:states}
+
+A deterministic predictor consists of a finite state set $\mathcal S$,
+an output map $a:\mathcal S\to\{0,\ldots,b-1\}$, and an update map
+$U:\mathcal S\times\{0,\ldots,b-1\}\to\mathcal S$. Before digit
+$d_i$ it is in state $s_i$, predicts $a(s_i)$, observes $d_i$, and
+updates to $s_{i+1}=U(s_i,d_i)$. Its rule is time independent; a
+clock, if used, is part of the state.
+
+\begin{lemma}[Finite-word state/error inequality]\label{lem:states}
+For every finite word of length $N$, let $\ell$ be its longest
+repeated substring length, allowing overlap. If a predictor uses
+$S$ states and makes $E$ errors, then
+\begin{equation}\label{eq:states}
+                    S\ge N-(E+1)(\ell+1)+1.
+\end{equation}
+At least the right-hand side distinct states actually occur before
+the digits, whenever that quantity is positive.
+\end{lemma}
+\begin{proof}
+Set $t=\ell+1$. There are $N-t+1$ starts of length-$t$ windows
+wholly contained in the word. Each prediction error belongs to at
+most $t$ windows, so at least $N-t+1-Et$ starts have an error-free
+length-$t$ future.
+
+On an error-free window the machine follows the deterministic map
+$s\mapsto U(s,a(s))$. Therefore its next $t$ output digits depend
+only on the starting state. Two good starts in the same state would
+give identical length-$t$ factors, contradicting $t=\ell+1$.
+Their starting states must be distinct. This argument also covers
+overlapping windows.
+\end{proof}
+
+\begin{corollary}[Almost $N$ states for a bounded error budget]
+\label{cor:states}
+For the base-$b$ digits of an irrational real curve period, and any
+fixed integer $E_0\ge0$, the minimum state count with at most $E_0$
+errors is $N-o(N)$. A predictor with
+$S\le(1-\delta)N$, for fixed $\delta>0$, must make a number of
+errors tending to infinity.
+\end{corollary}
+\begin{proof}
+Use $\ell_b(N)=o(N)$ in \eqref{eq:states}. An $N$-state machine
+always suffices to output a specified length-$N$ word, using a
+chain of states with the prescribed outputs and any terminal update.
+This gives the matching upper bound for the minimum. Rearranging
+\eqref{eq:states} also gives
+\begin{equation}\label{eq:error-inverse}
+ E\ge\left\lceil\frac{N+1-S}{\ell_b(N)+1}\right\rceil-1,
+\end{equation}
+which diverges under the stated fixed fractional saving.
+\end{proof}
+
+The result is uniform over all machines selected after the word is
+known. It is a bound on the \emph{number of states}; encoding one of
+$S$ states takes $\lceil\log_2S\rceil$ bits. The transition and
+output tables are not charged separately in this model. Accordingly,
+$S\asymp N$ is not a linear bit-space lower bound.
+
+The same argument allows an increasing error budget $E(N)$ whenever
+$(E(N)+1)(\ell_b(N)+1)=o(N)$. We have no effective rate for this
+condition from \CPST\ alone.
+
+\section{An explicit extension of the attached manuscript}\label{sec:prior}
+
+The quantitative theorem in this section has a different dependency.
+It uses the exceptional-scale theorem proved in the supplied
+manuscript \cite{prior}, referred to here as \QE. The preceding
+subspace deductions do not depend on \QE, and the result in this
+section does not require \CPST.
+
+\begin{inputtheorem}[Exceptional scales from the attachment]
+\label{input:qe}
+For rational $0<\eps\le1/8$ set $\delta=\eps^2/512$ and
+\[
+ \mathcal B_b(\eps)=
+ \{n\ge1:\exists\,1\le q\le b^{\delta n},\ q\in\Z,
+                       \ \dist{q b^n\pi}\le b^{-\eps n}\}.
+\]
+The set of logarithms of these integers has a cover by
+$O(\eps^{-2}\log(2/\eps))$ bounded intervals with total length
+$O(\eps^{-2}\log^2(2/\eps))$. The constants are absolute and
+effective, uniformly in $b\ge2$. The positions of the last
+exceptional intervals need not be effectively located.
+\end{inputtheorem}
+
+The supplied proof and its finite checks were reviewed; no definite
+fatal flaw was found. This does not amount to a formal verification
+of its algebraic geometry. We state the dependency explicitly
+instead of treating its computational checks as a proof certificate.
+
+\begin{theorem}[Every sublinear state budget]\label{thm:tradeoff}
+Assume \QE. There are absolute constants $c>0$ and $R_0>\ee^\ee$
+with the following property. Let $b\ge2$, $N\ge1$, $A_0\ge0$,
+$S\ge1$ be integers, let $H\ge0$ be real, and put
+\[
+       T=A_0+S+H,\qquad R=N/T,\qquad
+       \Phi(R)=\frac{(\log R)^{3/2}}{\log\log R}\quad(R>\ee^\ee).
+\]
+If $R\ge R_0$, every $S$-state predictor makes at least
+$c\Phi(R)$ errors on positions $A_0+1,\ldots,N$ of $h\pi$,
+simultaneously for all integers $1\le h\le b^H$. One family of
+disjoint test intervals witnesses the conclusion for all the
+predictors and multipliers.
+\end{theorem}
+\begin{proof}
+Write $L=\log R$. Choose a rational $\eps$ between
+$D\log L/\sqrt L$ and $2D\log L/\sqrt L$, where $D$ is a
+sufficiently large absolute constant. Increasing $R_0$ makes
+$\eps\le1/8$. Set $\delta=\eps^2/512$ and
+\[
+ M=\left\lceil\max\left\{A_0+1,\frac{512(S+H)}{\eps^2}\right\}\right\rceil.
+\]
+Since $S\ge1$, $M\ll\eps^{-2}T$ and
+\[
+                \log(N/M)\ge L-O(\log L).
+\]
+Consider the geometric grid
+\[
+ n_j=\lceil2M(1+4\eps)^j\rceil,\qquad n_j\le N/2.
+\]
+Rounding changes its logarithmic spacings by $O(1/M)=O(\eps^2)$;
+for large $R$ they lie between $3\eps$ and $5\eps$. It contains
+$\gg L/\eps$ points.
+
+The total logarithmic length of the exceptional cover in \QE\ is
+at most $L/100$ if $D$ is large enough. Each cover component
+removes at most its length divided by $3\eps$, plus one, grid point.
+The number of components is
+\[
+ O(\eps^{-2}\log(2/\eps))=O(L/\log L)=o(L/\eps).
+\]
+Thus $\gg L/\eps$ nonexceptional grid points remain. Their intervals
+\[
+                   I_n=[n+1,n+\lceil2\eps n\rceil]
+\]
+are disjoint and lie in $[A_0+1,N]$.
+
+Suppose a permitted predictor makes no error on one such interval.
+Continuing the map $s\mapsto U(s,a(s))$ gives an infinite word
+with preperiod $u$, period $v\ge1$, and $u+v\le S$. Its value is
+rational with a denominator $D_n=b^u(b^v-1)\le b^S$.
+Agreement on $I_n$ implies
+\[
+ \dist{hD_n b^n\pi}\le D_n b^{-|I_n|}
+          \le b^{S-2\eps n}\le b^{-\eps n},
+ \qquad 1\le hD_n\le b^{H+S}\le b^{\delta n}.
+\]
+Here $S+H\le\delta n\le\eps n$. This contradicts the choice of
+$n$. Every interval costs an error, and
+$L/\eps\asymp L^{3/2}/\log L=\Phi(R)$.
+\end{proof}
+
+For example, with $A_0=H=0$ and $S=N/\log N$, this gives
+\[
+            E\gg\frac{(\log\log N)^{3/2}}{\log\log\log N}.
+\]
+The extension covers every $S=o(N)$, beyond a fixed power $N^\gamma$.
+After adjusting an absolute constant, inversion also gives
+\[
+ A_0+S+H\ge
+ N\exp\!\left[-C\big((E+1)\log(E+2)\big)^{2/3}\right].
+\]
+The subspace result of Section~\ref{sec:states} supplies a different
+improvement: it forces $E\to\infty$ even for any fixed fractional
+saving $S\le(1-\delta)N$, but without an explicit divergence rate.
+The two conclusions should therefore be retained separately.
+
+\section{An all-order BBP correction}\label{sec:bbp}
+
+The following analysis uses only the classical BBP identity
+\cite{BBP} and elementary estimates. Its role is to make the
+equidistribution question precise and improve the error in its
+rational recurrence formulation.
+
+\subsection{An exact positive integral for the tail}
+Write
+\begin{align}
+ \pi&=\sum_{k\ge0}16^{-k}\bbpR(k),\label{eq:bbp}\\
+ \bbpR(k)&=\frac4{8k+1}-\frac2{8k+4}
+                         -\frac1{8k+5}-\frac1{8k+6},\notag\\
+ x_n&=\left\{\sum_{k=0}^n16^{n-k}\bbpR(k)\right\},
+       \qquad y_n=\{16^n\pi\},\notag\\
+ T_n&=\sum_{j\ge1}16^{-j}\bbpR(n+j).
+ \label{eq:bbptail}
+\end{align}
+Then $y_n=x_n+T_n\pmod1$, and
+$x_{n+1}=16x_n+\bbpR(n+1)\pmod1$.
+
+\begin{lemma}[Exact tail integral]\label{lem:tail}
+For $n\ge0$,
+\begin{equation}\label{eq:tailintegral}
+ T_n=\int_0^1
+     \frac{t^{8n+8}(1-t)}{(2-t^2)(t^2-2t+2)}\,dt,
+\end{equation}
+and
+\begin{equation}\label{eq:tailbound}
+       0<T_n\le\frac1{(8n+9)(8n+10)}
+                         \le\frac1{64(n+1)^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Represent the reciprocals in $\bbpR(k)$ by integrals. The numerator
+of the resulting integrand factors as
+\[
+ 4-2t^3-t^4-t^5=(1-t)(t^2+2)(t^2+2t+2).
+\]
+Summing the geometric series in \eqref{eq:bbptail} introduces
+$t^{8n+8}/(16-t^8)$. Now use
+\[
+ 16-t^8=(2-t^2)(t^2+2)(t^2+2t+2)(t^2-2t+2).
+\]
+All operations are justified by positivity and convergence on
+$0\le t\le1$. With $u=1-t$, the remaining denominator is
+\begin{equation}\label{eq:D}
+ D(u)=(1+2u-u^2)(1+u^2)=1+2u+2u^3-u^4\ge1.
+\end{equation}
+The beta integral of $t^{8n+8}(1-t)$ gives
+\eqref{eq:tailbound}.
+\end{proof}
+
+\subsection{Rational corrections without an unjustified Taylor limit}
+Set $a_j=0$ for $j<0$, $a_0=1$, and
+\begin{equation}\label{eq:arecurrence}
+              a_j=-2a_{j-1}-2a_{j-3}+a_{j-4}\quad(j\ge1).
+\end{equation}
+The first values are $1,-2,4,-10,25,-60,\ldots$. For $L\ge0$,
+put $P_L(u)=\sum_{j=0}^{L-1}a_j u^j$, with $P_0=0$, and
+\[
+ B_L(u)=\frac{1-D(u)P_L(u)}{u^L},\qquad
+ K_L=\sum_j|[u^j]B_L(u)|.
+\]
+The recurrence ensures that $B_L$ is a polynomial of degree at most
+three; $B_0=1$. The identity is finite. We do not assume that the
+infinite Taylor expansion of $D(u)^{-1}$ converges on all of $[0,1]$.
+
+For the rising factorial $(v)_r=v(v+1)\cdots(v+r-1)$, define
+\begin{equation}\label{eq:AL}
+ A_L(n)=\sum_{j=0}^{L-1}\frac{a_j(j+1)!}{(8n+9)_{j+2}},
+ \qquad C_L=\frac{K_L(L+1)!}{8^{L+2}}.
+\end{equation}
+
+\begin{theorem}[All-order rational BBP correction]\label{thm:correction}
+For every fixed integer $L\ge0$ and all $n\ge0$,
+\begin{equation}\label{eq:allorder}
+ |T_n-A_L(n)|\le
+ \frac{K_L(L+1)!}{(8n+9)_{L+2}}
+                    \le C_L(n+1)^{-L-2}.
+\end{equation}
+Consequently the rationally corrected orbit
+$z_n^{(L)}=\{x_n+A_L(n)\}$ satisfies
+\[
+                   \dist{y_n-z_n^{(L)}}\le C_L(n+1)^{-L-2}.
+\]
+\end{theorem}
+\begin{proof}
+By \eqref{eq:D} and the exact remainder identity,
+\[
+        |D(u)^{-1}-P_L(u)|\le K_Lu^L\quad(0\le u\le1).
+\]
+Insert this estimate in \eqref{eq:tailintegral}. Integrating each
+monomial uses
+\[
+ \int_0^1t^{8n+8}(1-t)^{j+1}\,dt
+                         =\frac{(j+1)!}{(8n+9)_{j+2}}.
+\]
+The integrated polynomial is $A_L(n)$ and the remaining beta
+integral gives \eqref{eq:allorder}.
+\end{proof}
+
+For example,
+\begin{align*}
+ A_0(n)&=0,\\
+ A_1(n)&=\frac1{(8n+9)(8n+10)},\\
+ A_2(n)&=A_1(n)-\frac4{(8n+9)(8n+10)(8n+11)},\\
+ A_3(n)&=A_2(n)+\frac{24}{(8n+9)(8n+10)(8n+11)(8n+12)}.
+\end{align*}
+The small constants below are computed from the finite polynomial
+identity, not fitted to numerical values.
+\begin{center}
+\begin{tabular}{rcc}
+\toprule
+$L$&$K_L$&$C_L$\\\midrule
+0&1&$1/64$\\
+1&5&$5/256$\\
+2&13&$39/2048$\\
+3&29&$87/4096$\\
+4&69&$1035/32768$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Uniform transfer of Fourier sums and discrepancy}
+For points on the circle define
+\[
+ S_w(h;N)=\sum_{n=0}^{N-1}\e{h w_n},\qquad
+ D_N(w)=\sup_I\left|\frac1N\#\{n<N:w_n\in I\}-|I|\right|,
+\]
+where $I$ ranges over circular half-open arcs. This is equivalent
+to taking ordinary subintervals of $[0,1)$: a wrapping arc has a
+nonwrapping complementary arc with the opposite discrepancy.
+
+\begin{lemma}[Transfer from a decaying displacement]\label{lem:transfer}
+Suppose $\dist{v_n-w_n}\le C(n+1)^{-s}$ with $s>1$. For integer
+$h\ne0$,
+\begin{equation}\label{eq:fourier-transfer}
+ |S_v(h;N)-S_w(h;N)|
+       \le\min\left\{2N,\frac{2s}{s-1}(\pi C|h|)^{1/s}\right\}.
+\end{equation}
+Furthermore, for every integer $0\le M<N$,
+\begin{equation}\label{eq:discrep-transfer}
+ |D_N(v)-D_N(w)|\le\frac MN+2C(M+1)^{-s}.
+\end{equation}
+In particular, the discrepancy difference is $O_C(N^{-s/(s+1)})$.
+\end{lemma}
+\begin{proof}
+Each Fourier summand changes by at most
+$\min\{2,2\pi C|h|(n+1)^{-s}\}$. Bound its sum by the integral
+over $t>0$ of the decreasing function
+$\min\{2,2\pi C|h|t^{-s}\}$. Splitting at
+$t=(\pi C|h|)^{1/s}$ gives \eqref{eq:fourier-transfer}.
+
+For discrepancy, discard the first $M$ indices and put
+$\delta=C(M+1)^{-s}$. Every remaining point moves by at most
+$\delta$. Enlarge or shrink a test arc by $\delta$ at its two
+endpoints, at a cost of at most $2\delta$ in length. The discarded
+points cost at most $M/N$. Apply this in both directions to obtain
+\eqref{eq:discrep-transfer}. Taking $M$ of order
+$N^{1/(s+1)}$ proves the final estimate.
+\end{proof}
+
+\begin{corollary}[Corrected BBP transfer]\label{cor:bbp-transfer}
+For each fixed $L\ge0$,
+\begin{align}
+ |S_y(h;N)-S_{z^{(L)}}(h;N)|&\ll_L |h|^{1/(L+2)},
+       \label{eq:bbp-fourier}\\
+ |D_N(y)-D_N(z^{(L)})|&\ll_L N^{-(L+2)/(L+3)}.
+       \label{eq:bbp-discrep}
+\end{align}
+Thus any prescribed exponent $-1+\eta$, $\eta>0$, is attainable
+in the discrepancy transfer by choosing a sufficiently large fixed
+correction order.
+\end{corollary}
+
+Even the uncorrected orbit, $L=0$, has Fourier transfer error
+$O(\sqrt{|h|})$, improving the $O(|h|)$ estimate in the attachment.
+These are bounds on the \emph{difference} of sums or discrepancies.
+They do not prove that either sum or discrepancy is small. In
+particular, closeness on the circle alone does not justify
+density-one agreement of individual digit symbols near cylinder
+boundaries, a point also emphasized by Lagarias \cite{Lagarias}.
+
+\subsection{Why faster rational forcing is not the missing step}
+The corrected orbit still obeys an explicit rational recurrence:
+\begin{equation}\label{eq:newforcing}
+ z_{n+1}^{(L)}=
+ \{16z_n^{(L)}+\bbpR(n+1)+A_L(n+1)-16A_L(n)\}.
+\end{equation}
+The combined rational forcing is $O_L(n^{-L-2})$. Indeed
+$T_{n+1}=16T_n-\bbpR(n+1)$, so it equals
+$16(T_n-A_L(n))-(T_{n+1}-A_L(n+1))$.
+
+Define the rational function
+\[
+       \bbpR_L(n)=\bbpR(n)+A_L(n)-16A_L(n-1).
+\]
+Its values are defined for all integers $n\ge0$, since the smallest
+rising-factorial argument in $A_L(-1)$ is $1$. Finite telescoping
+and passage to the limit give
+\begin{equation}\label{eq:telescope}
+          \sum_{n\ge0}16^{-n}\bbpR_L(n)=\pi-16A_L(-1).
+\end{equation}
+Thus rational BBP series with forcing of any prescribed polynomial
+decay order present the same normality problem, up to rational
+translation. The orbit in \eqref{eq:newforcing} starts at
+$\{\bbpR(0)+A_L(0)\}$; confusing this with the initial summand of
+\eqref{eq:telescope} would lose the rational constant.
+
+The general relation between BBP recurrences and radix orbits is
+classical \cite{Lagarias,BC}. The useful conclusion here is the
+explicit arbitrary-order correction with a finite error certificate.
+For each fixed nonzero integer $h$, normality in base $16$ still
+requires
+\begin{equation}\label{eq:missing}
+                        S_{z^{(L)}}(h;N)=o_h(N).
+\end{equation}
+No instance of \eqref{eq:missing} is proved here. Normality in
+bases $2$ and $16$ is equivalent, by the usual equivalence of
+normality in a base and any positive integer power of that base.
+
+\section{The precise boundary before normality}\label{sec:barrier}
+
+\subsection{Nonnormal numbers satisfying every sparse bound}
+The following result applies to the full family of sparse-multiplier
+consequences, even when all bases are required simultaneously.
+It proves that the stated fixed-parameter inequalities do not imply
+normality. A quantitative theorem with growing parameters would be
+a different input.
+
+\begin{theorem}[A simultaneous biased counterexample]\label{thm:barrier}
+There are continuum many transcendental $X\in(0,1)$ such that:
+\begin{enumerate}[label=(\roman*)]
+\item The frequency of $1$ in the binary expansion of $X$ is $1/4$,
+so $X$ is not binary normal. Every finite binary word occurs.
+\item For every fixed $b\ge2$, $K,A\ge1$, and $\eps>0$, there
+exists $M_0(X,b,K,A,\eps)$ such that all nonzero sums
+\[
+ Q=\sum_{i=1}^r c_ib^{n_i},\quad
+ 1\le r\le K,\quad 0\le n_1<\cdots<n_r=M,\quad
+ c_i\in\Z,\quad 1\le|c_i|\le A,\quad M\ge M_0
+\]
+satisfy $\dist{QX}>b^{-\eps M}$.
+\end{enumerate}
+In particular, the repeated-factor, superlinear-complexity, and
+fixed-error state-count conclusions proved above can all hold in
+every base for a number that is not binary normal.
+\end{theorem}
+\begin{proof}
+Choose independent binary digits with probabilities $3/4$ for $0$
+and $1/4$ for $1$. Let $\mu$ be their law on $[0,1]$, and put
+$\tau=-\log_2(3/4)>0$.
+
+Condition on any dyadic cylinder $J$. Within $J$, an interval of
+relative length $v\le1$ has conditional mass at most $4v^\tau$:
+take subcylinders at depth $\lfloor\log_2(1/v)\rfloor$ below $J$.
+At most two are needed up to endpoints, and each has mass at most
+$(3/4)$ to that depth. The measure has no atoms, so endpoints have
+no effect.
+
+For a nonzero integer $Q$, condition at depth
+$m=\lfloor\log_2|Q|\rfloor$. Each cylinder $J$ now satisfies
+$1\le|Q||J|<2$. The event $\dist{QX}\le\rho$, with
+$0<\rho\le1/2$, meets $J$ in at most four intervals, each of
+relative length at most $2\rho$. Applying the conditional bound
+and averaging over $J$ gives the estimate uniform in $Q$:
+\begin{equation}\label{eq:smallball}
+                   \mu\{X:\dist{QX}\le\rho\}\le32\rho^\tau.
+\end{equation}
+
+For fixed $b,K,A$, the number of displayed sparse representations
+at maximal exponent $M$ is $O_{K,A}((M+1)^K)$. The union bound
+with $\rho=b^{-\eps M}$ gives
+\[
+ \mu\{\text{some nonzero such }Q\text{ is exceptional at }M\}
+       \ll_{K,A}(M+1)^K b^{-\tau\eps M}.
+\]
+Its sum over $M$ converges. Borel--Cantelli proves (ii) for the
+fixed parameters. Intersect the full-measure sets over the countable
+integer parameters and positive rational $\eps$. A smaller positive
+rational exponent gives the assertion for every real $\eps>0$.
+
+The strong law gives frequency $1/4$ for ones. Each finite word
+has positive probability; applying the law to disjoint blocks
+shows that every word occurs, simultaneously for all words. The
+measure is nonatomic. Removing the countably many algebraic numbers
+leaves a full-measure Borel set, which has continuum cardinality.
+The digital consequences follow from (ii) by the same proofs as
+before, without assuming membership in $\F$.
+\end{proof}
+
+This theorem does \emph{not} assert that the examples belong to the
+curve-period field, or that they satisfy the full coefficient-field
+Subspace Theorem. It shows that the sparse estimates extracted here
+are insufficient by themselves. Yu's separate construction
+\cite{YuRidout} gives a related barrier for the full collection of
+finite-prime Ridout inequalities; the two hypotheses should not be
+identified.
+
+\subsection{A sufficient upper-frequency target}
+One need not prove the correct frequency of each word directly.
+The following criterion identifies a weaker-looking upper bound
+that would nevertheless finish the normality problem.
+
+For a word $w$ of length $r$, let $f_N(w)$ be its frequency among
+the first $N$ starting positions of an infinite digit sequence.
+
+\begin{proposition}[Subexponential excess over uniform cylinder mass]
+\label{prop:entropy}
+Suppose constants $C_r\ge1$ satisfy $\log C_r=o(r)$ and
+\begin{equation}\label{eq:entropy-target}
+           \limsup_{N\to\infty}\max_{|w|=r}f_N(w)
+                              \le C_rb^{-r}
+\end{equation}
+for every fixed $r$. Then the digit sequence is normal in base $b$.
+\end{proposition}
+\begin{proof}
+Take any subsequential weak limit $\mu$ of the empirical measures
+on the compact one-sided full shift. A telescoping difference of
+orbit averages shows that $\mu$ is shift invariant. Cylinder sets
+are clopen, so \eqref{eq:entropy-target} passes to the limit:
+$\mu([w])\le C_rb^{-r}$.
+
+Let $H_\mu(r)$ be the Shannon entropy of the length-$r$ marginal,
+with natural logarithms. Then
+\[
+ H_\mu(r)=-\sum_{|w|=r}\mu([w])\log\mu([w])
+                          \ge r\log b-\log C_r.
+\]
+Consequently its entropy rate is $\log b$, the largest possible.
+For a stationary process the conditional entropies
+$H_\mu(r)-H_\mu(r-1)$ are nonincreasing and at most $\log b$.
+Since their Cesaro limit is $\log b$, each equals $\log b$.
+Thus $H_\mu(r)=r\log b$ for all $r$, forcing each length-$r$
+marginal to be uniform. Every empirical limit is therefore the
+uniform Bernoulli measure. Compactness now implies convergence of
+the full sequence of empirical measures, which is normality.
+\end{proof}
+
+Our lower bound on the number of distinct blocks supplies no upper
+bound of the form \eqref{eq:entropy-target}. Neither does the
+divergence of prediction errors supplied by \QE. A biased Bernoulli
+law has every word, yet a fixed nonuniform one-digit distribution.
+This is why word diversity, even the maximal value $p_b(r)=b^r$,
+cannot replace a frequency estimate.
+
+\subsection{What the other inspected results supply}
+The catalog and its web collection \cite{catalog} were screened
+for a bridge to the single orbit $\{b^n\pi\}$. The useful input
+was the full period-coefficient subspace result. The following
+distinctions prevent several attractive but unjustified deductions.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Candidate input & What remains to be supplied for normality \\\midrule
+Irrationality exponent $2$ and polynomial approximation &
+A bound for rational or polynomial approximation does not estimate
+the lacunary Fourier sums in \eqref{eq:missing}.\\[5pt]
+Finite-prime Ridout inequalities &
+They give restrictions on repetitions and prime factors. They admit
+the nonnormal examples in \cite{YuRidout}.\\[5pt]
+Schanuel and algebraic independence &
+An exact algebraic nonrelation does not bound the modulus of a sum
+with $N$ terms. The useful additional theorem in the same release
+is \CPST.\\[5pt]
+Mixing and pointwise ergodic theorems &
+Their measure-theoretic hypotheses do not identify the named point
+$\pi$ as generic for Lebesgue measure.\\[5pt]
+Multiplicative-function correlations &
+The BBP phases have not been reduced to the multiplicative functions
+appearing in those estimates.\\[5pt]
+Two-base dynamics &
+Density or averaging under both multiplications is a different
+statement from frequencies along one base.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are scope checks, not claims that no future connection can
+exist. In particular, extending a fixed-dimensional theorem to
+growing dimension, with a controlled count of exceptional subspaces,
+would require new uniform estimates. We have not inferred such
+estimates from the qualitative interface of \CPST.
+
+\section{Exact finite certificates and illustrative data}\label{sec:computation}
+
+The archive contains a fully reproducible finite computation using
+the standard library of Python. It certifies 8,192 hexadecimal
+fractional digits, equivalent to 32,768 binary digits, directly from
+BBP. No floating-point digits or downloaded digit tables enter the
+certificate.
+
+\subsection{Integer enclosure of the prefix}
+Let $K=8192$, choose $g=12$ guard hexadecimal digits, and set
+$n=K+g=8204$. Compute
+\[
+      L=\sum_{k=0}^n
+         \left\lfloor16^{n-k}\bbpR(k)\right\rfloor.
+\]
+Each rational coefficient is evaluated exactly. The rounding loss
+is less than $n+1$, and Lemma~\ref{lem:tail} bounds the positive
+scaled tail by less than $1$. Hence
+\begin{equation}\label{eq:certified-interval}
+                   L<16^n\pi<L+n+2.
+\end{equation}
+The program checks that the two integer endpoint quotients by
+$16^g$ coincide. Their common value is $\lfloor16^K\pi\rfloor$,
+certifying every reported digit. The output receipt includes a
+SHA-256 hash of the fractional hexadecimal string and the final
+enclosure parameters.
+
+An exact suffix-array algorithm computes the longest repeated
+substring, including overlaps. All comparisons use actual integer
+rank pairs and characters; there are no collision-prone rolling
+hashes. Its small-word output is checked against exhaustive
+substring comparison.
+
+\subsection{The finite results}
+For the indicated binary prefixes, the computation returns:
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & ones & changes & $\ell_2(N)$ & $S$ if $E=0$ & $S$ if $E\le1$\\
+\midrule
+512   &232   &255   &15&497&481\\
+2048  &993   &1047  &18&2030&2011\\
+8192  &4087  &4086  &23&8169&8145\\
+32768 &16405 &16334 &30&32738&32707\\
+\bottomrule
+\end{tabular}
+\end{center}
+The final two columns are rigorous lower bounds from
+Lemma~\ref{lem:states}, rather than minimum-state computations.
+For example, any time-independent deterministic predictor making
+at most $100$ errors on the certified 32,768-bit prefix needs at
+least
+\[
+             32768-101(30+1)+1=29638
+\]
+states. This finite conclusion is independent of \CPST.
+
+All 1,024 binary words of length ten occur in this prefix; their
+counts range from 16 to 47 among 32,759 starts. Of the 4,096
+length-twelve words, 4,095 occur. These are finite observations,
+not asymptotic distribution claims. The repeated length-30 witness
+begins at zero-based positions 7,266 and 9,508.
+
+\subsection{Other exact checks}
+The companion programs record the following successful checks:
+\begin{itemize}
+\item 267 symbolic and rational BBP checks, including the finite
+remainder identities for $L=0,\ldots,6$, forcing decay, beta
+integrals, exact tail enclosures and the initial-term correction.
+\item 4,094 binary words and 712,708 aligned block comparisons
+for the finite Hamming and repeated-substring inequalities.
+\item 5,898 finite machines and 1,498,092 prediction runs for
+the exact state/error inequality.
+\item 88,769 exact cylinder/orbit comparisons, and 1,022 additional
+suffix-array comparisons against brute force.
+\end{itemize}
+These checks exercise finite identities and indexing. They do not
+verify the imported subspace theorem, the prior interpolation
+geometry, or an assertion about infinitely many digits. The
+general proofs, rather than the finite tests, justify those
+asymptotic implications.
+
+\section{Conclusions, dependencies, and reproducibility}\label{sec:status}
+
+The main outcome is a proof, from the explicitly imported recent
+curve-period Subspace Theorem, of
+\[
+                        p_b(r)/r\longrightarrow\infty
+\]
+for every fixed integer base. The proof establishes the stronger
+first-repeat separation and state-count consequences on the way.
+It also proves an optimal exponent-one approximation statement for
+bounded sparse or bounded-run denominators.
+
+The new all-order BBP corrections improve the exact connection
+between a rational recurrence and the radix orbit. They identify
+the remaining task sharply: one still needs the cancellation
+$S_h(N)=o_h(N)$, or a cylinder upper-frequency estimate such as
+Proposition~\ref{prop:entropy}. Neither normality, simple normality,
+nor the occurrence of every prescribed word in $\pi$ is established
+by this paper.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.38\linewidth}p{.54\linewidth}@{}}
+\toprule
+Statement & Dependency and verification status\\\midrule
+Sparse multipliers and infinite digit structure &
+New proofs here from \CPST; no new Lean formalization.\\[4pt]
+Explicit sublinear-state error bound &
+New proof here from the attachment's \QE.\\[4pt]
+All-order BBP correction &
+Elementary proof from BBP; finite rational identities checked.\\[4pt]
+Finite-word state and Hamming inequalities &
+Elementary proofs for all words; exhaustive small cases checked.\\[4pt]
+32,768-bit certificate and finite state bounds &
+Exact-arithmetic computation, independent of \CPST\ and \QE.\\[4pt]
+Full normality &
+Not proved; the missing estimate is stated explicitly.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ZIP contains this source and PDF, a source/dependency audit,
+three executable verification programs, their output, the certified
+hexadecimal prefix, and build instructions. The digital certificate
+and the finite combinatorial tests use only Python's standard
+library; the BBP symbolic checks additionally use SymPy. Build the
+paper with \texttt{bash build.sh}; the helper prefers Tectonic,
+then \texttt{latexmk}, then two runs of \texttt{pdflatex}.
+The source audit pins the upstream commit and distinguishes actual
+proof modules from comparator statements. No upstream repository
+was modified.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{catalog}
+V. Reshetnikov, \emph{ProveIt theorem catalog and web collection}.
+Inspected at commit
+\texttt{734ca6d57353663146439e54b2dacb56b54c7079}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems}{Theorem packages};
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems/web}{web collection}.
+
+\bibitem{scope}
+OpenAI, \emph{Arithmetic tensor geometry, periods and transcendence},
+family 382 formalization scope, December 2026.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md}{Pinned scope document}.
+
+\bibitem{cpst}
+OpenAI, \emph{The Subspace Theorem with curve-period coefficients},
+exported Lean theorem
+\path{OAI.NumberTheory.Transcendence.CurvePeriods.integer_subspace},
+in \path{ApproximationAndSubspace.lean}, December 2026.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}{Pinned proof interface};
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/CurvePeriodSubspace.lean}{comparator statements};
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/CurvePeriodSubspace.json}{comparator configuration}.
+The particular exported theorem, rather than an inferred printed
+theorem number, is the input used in this report.
+
+\bibitem{verification}
+A. Sutherland, \emph{$p$-adic Schanuel, Leopoldt, zeta values and
+periods: verification status}, MIT, reported update
+12 December 2026, 23:36 UTC.
+\url{https://math.mit.edu/~drew/leopoldt/}.
+The report attributes the checks to runs with Claude Code; our
+description concerns its recorded results and is not a local rerun.
+
+\bibitem{AB}
+B. Adamczewski and Y. Bugeaud, \emph{On the complexity of algebraic
+numbers I. Expansions in integer bases}, Annals of Mathematics
+\textbf{165} (2007), 547--565.
+\href{https://doi.org/10.4007/annals.2007.165.547}{DOI};
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v165-n2-p04.pdf}{article}.
+
+\bibitem{YuBase}
+Y.-K. Yu, \emph{The base-$b$ irrationality exponent of $\pi$ is one},
+3 December 2026, \href{https://arxiv.org/abs/2612.06532}{arXiv:2612.06532}.
+
+\bibitem{YuRidout}
+Y.-K. Yu, \emph{Ridout's theorem for $\pi$},
+7 December 2026, \href{https://arxiv.org/abs/2612.11441v1}{arXiv:2612.11441v1}.
+In particular, Theorem 1.6 treats nonnormal examples satisfying the
+finite-prime approximation bounds.
+
+\bibitem{prior}
+OpenAI ChatGPT, \emph{Digit changes and prediction in the expansions
+of $\pi$: A quantitative logarithmic interpolation argument},
+research manuscript dated 12 December 2026, supplied by the user
+in \texttt{pi\_digit\_changes(3).zip}. The source
+\texttt{pi\_digit\_changes.tex} and companion checks were inspected.
+Its exceptional-scale theorem is the separate input \QE\ in
+Section~\ref{sec:prior}.
+
+\bibitem{BBP}
+D. H. Bailey, P. B. Borwein and S. Plouffe,
+\emph{On the rapid computation of various polylogarithmic constants},
+Mathematics of Computation \textbf{66} (1997), 903--913.
+\href{https://doi.org/10.1090/S0025-5718-97-00856-9}{DOI}.
+
+\bibitem{Lagarias}
+J. C. Lagarias, \emph{On the normality of arithmetical constants},
+Experimental Mathematics \textbf{10} (2001), 355--368;
+\href{https://arxiv.org/abs/math/0101055v2}{arXiv:math/0101055v2}.
+
+\bibitem{BC}
+D. H. Bailey and R. E. Crandall, \emph{Random generators and normal
+numbers}, Experimental Mathematics \textbf{11} (2002), 527--546.
+\href{https://www.davidhbailey.com/dhbpapers/bcnormal.pdf}{Author-hosted version dated 20 March 2003}.
+
+\end{thebibliography}
+\end{document}

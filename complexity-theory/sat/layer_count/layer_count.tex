@@ -1,0 +1,1621 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{lmodern}
+\usepackage[margin=1in,top=0.98in,bottom=0.98in,headheight=15pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1B2A48}
+\definecolor{sea}{HTML}{5A3888}
+\definecolor{blue}{HTML}{006D79}
+\definecolor{graytext}{HTML}{465B68}
+\definecolor{pale}{HTML}{F3F0F8}
+\definecolor{red}{HTML}{A44528}
+\hypersetup{colorlinks=true,citecolor=sea,linkcolor=sea,urlcolor=blue,
+pdftitle={Counting satisfying assignments of shallow circuits},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Unbounded fan-in, growing domains and sparse parity tests}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{graytext}ALGORITHMS\quad\color{sea} / \quad SHALLOW CIRCUITS}
+\fancyhead[R]{\small\sffamily\color{graytext}\thepage}
+\fancyfoot[L]{\scriptsize\sffamily\color{graytext}Research manuscript\enspace\textbullet\enspace 13 December 2026}
+\fancyfoot[R]{\scriptsize\sffamily\color{graytext}Algorithms and complexity}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{sea}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{1.7em}
+\renewcommand{\arraystretch}{1.14}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Input}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\hcy}{\operatorname{hc}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\lab}[1]{\smallskip\par\noindent\textbf{\color{ink}#1}\enspace}
+\newcommand{\noteBox}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\cost}{2^{O(n/\sqrt{\log n})}}
+\newcommand{\figcap}[1]{\par\smallskip\noindent{\small\color{graytext}#1}\par}
+\newcommand{\Oc}{\mathcal O}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Sat}{\#\mathrm{SAT}}
+\newcommand{\AC}{\mathsf{AC}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\Mod}{\mathsf{MOD}}
+\newcommand{\mask}{\mathcal Y}
+\newcommand{\scl}{\mathcal S}
+\newcommand{\Tier}{\mathcal T}
+\newcommand{\Rq}{\mathbb Z/p^P\mathbb Z}
+\newcommand{\Work}[2]{2^{O(#1/\sqrt{\log #2})}}
+\newcommand{\inputs}{\mathcal X}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{sea}RESEARCH MANUSCRIPT\hfill 13 DECEMBER 2026}\par
+\vspace{17pt}
+\noindent{\fontsize{25}{29}\selectfont\bfseries\color{ink}Counting satisfying assignments\\[4pt]of shallow circuits\par}
+\vspace{7pt}
+\noindent{\large\color{sea}Subexponential time with unrestricted AND and OR wiring}\par
+\vspace{9pt}
+\noindent{\color{graytext}OpenAI ChatGPT}\par
+\noindent{\color{sea}\rule{\linewidth}{1.2pt}}\par
+\medskip
+\noindent\textbf{Abstract.}
+We give a deterministic reduction from exact counting for shallow
+circuits to Boolean tensor contraction. For depth $d\ge1$, $n$ inputs
+and $g$ unbounded fan-in AND and OR gates, put
+$h=\log(2+g/n)+\log\log(n+4)$. Using two quantitative results from
+OpenAI's work on the Exponential Time Hypothesis, our algorithm takes
+\[
+  \boxed{\quad 2^{\,O(n(Ch)^d/\sqrt{\log n})}\,L^{O(1)}
+             \quad\text{time and polynomial space.}\quad}
+\]
+Here $C$ is absolute, $L$ is the input length, and negations are free.
+There is no sparsity condition on the wires. For every fixed $d$ this
+is subexponential even for $n\,2^{o((\log n)^{1/(2d)})}$ gates.
+For $n\,\mathrm{polylog}(n)$ gates the depth can grow almost as fast
+as $\tfrac12\log\log n/\log\log\log n$.
+
+In particular, we count assignments of \emph{arbitrary-width} CNFs
+with $n\,2^{o((\log n)^{1/4})}$ clauses in subexponential time.
+A related bound counts solutions of fixed-arity constraint problems
+with growing domains and unrestricted interactions. The algorithm also
+permits modular gates for one fixed prime power when their total
+number of input occurrences is charged to the gate budget.
+
+The reduction asks which signals a term of an expansion needs. At
+one layer, a sparse set of requests imposes an arbitrarily dense
+system of implications. We compress the system simultaneously for
+every permitted request set and every original input. Derandomizing
+this compression calls a counting problem one layer lower. A separate
+precision budget for each layer prevents the additional request sets
+in these calls from invalidating the count.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex]
+\foreach \i in {0,...,4}{
+ \foreach \j in {0,...,6}{\draw[graytext!26,line width=.42pt] (0,\i*.43)--(2.6,\j*.29);}}
+\foreach \i in {0,...,4}{\fill[sea] (0,\i*.43) circle (2pt);}
+\foreach \i in {0,...,6}{\fill[blue] (2.6,\i*.29) circle (2pt);}
+\draw[->,thick,ink] (3.12,.86)--(4.22,.86);
+\foreach \i in {0,...,3}{\draw[rounded corners=1pt,draw=sea,fill=pale] (4.7,\i*.46) rectangle (7.35,\i*.46+.34);}
+\foreach \i/\j in {0/0,0/3,1/4,2/2,2/5,3/1,3/2}{\fill[sea] (4.93+.426*\j,.17+.46*\i) circle (2.1pt);}
+\draw[->,thick,ink] (7.85,.86)--(8.95,.86);
+\foreach \i in {0,...,6}{\draw[blue!60] (9.5+.42*\i,.86) circle (3pt);}
+\foreach \i in {1,4}{\fill[blue] (9.5+.42*\i,.86) circle (3pt);}
+\node[ink] at (1.3,-.46){Dense implications};
+\node[ink] at (6.025,-.46){Sparse tests};
+\node[ink] at (10.76,-.46){Next requests};
+\end{tikzpicture}
+\end{center}
+\vfill
+\noindent{\small\color{graytext}\textbf{Status.} Proposed research result with mathematical proofs and finite checks.
+Section~\ref{sec:input} states the external theorems used.
+The reductions have not been formally verified or peer reviewed.}
+
+\clearpage
+\section{Results}\label{sec:results}
+A circuit with $n$ input bits and $n\log^3 n$ gates can have more than
+$n^2$ wires. Introducing a Boolean variable for every gate already costs
+more variables than the saving in a direct application of recent
+bounded-width satisfiability algorithms. Replacing the gates by
+binary trees can cost much more. Our bound depends logarithmically
+on the gate density, with an exponent depending on the depth.
+
+All logarithms are binary unless indicated. In estimates we raise small
+arguments to at least four. The input is explicit, of bit length $L\ge n$.
+Depth counts gates along a longest input-output path. An input to a
+gate can be any earlier signal or its complement. Constant signals
+and nullary gates have their usual values. A signed output designates
+the Boolean function to be counted. Indices on inputs distinguish
+assignments even when some inputs are unused.
+
+\begin{theorem}[Circuits]\label{th:circ}
+Under Inputs~\ref{hyp:sparse} and~\ref{hyp:tc}, there is a uniform
+deterministic algorithm for a circuit of AND and OR gates of arbitrarily
+large fan-in, with $n$ inputs, $g$ gates and depth at most $d\ge1$.
+It returns the number of satisfying inputs of each Hamming weight.
+For an absolute constant $C$ it uses polynomial space and bit time
+\begin{equation}\label{eq:main}
+ L^{O(1)}2^{\,O(n(Ch)^d/\sqrt{\log n})},
+ \qquad h=\log(2+g/n)+\log\log(n+4).
+\end{equation}
+One may also allow gates testing whether the number of true input
+occurrences belongs to a specified set of residues modulo a fixed
+prime power $q$. In this case add the total fan-in of these gates to
+$g$ in the definition of $h$. Constants may depend on $q$.
+\end{theorem}
+
+\begin{corollary}[Two growth regimes]\label{cor:depth}
+For fixed $d$, the running time is $2^{o(n)}L^{O(1)}$ whenever
+$g/n\le 2^{o((\log n)^{1/(2d)})}$, with the additional charge above
+if applicable. For $g\le n(\log n)^c$ and fixed $\epsilon>0$ it is
+also subexponential for
+\[
+              d\le(\tfrac12-\epsilon)
+                       \frac{\log\log n}{\log\log\log n}.
+\]
+\end{corollary}
+\begin{proof}
+In the first regime $h^d=o(\sqrt{\log n})$. In the second,
+$\log(Ch)\le\log\log\log n+O_c(1)$ for fixed gate basis, so
+$(Ch)^d\le(\log n)^{1/2-\epsilon+o(1)}$.
+\end{proof}
+
+\lab{Finding and sampling inputs.}
+Fix input bits one by one, using counts of the two continuations
+at the desired weight. A nonempty branch always gives a witness.
+Choosing branches in proportion to the two counts samples uniformly.
+An exact integer draw by rejection from the next power of two has
+expected cost polynomial in $n$. The expected sampling time has
+the same asymptotic bound. The counting algorithm itself uses no
+randomness.
+
+\lab{What the size measure counts.}
+For example, a depth-three circuit may have $n\log n$ first-layer
+gates reading all inputs, $n\log n$ second-layer gates reading arbitrary
+subsets of the first layer, and one final AND. The cost in the
+exponent is $O(n(\log\log n)^3/\sqrt{\log n})$. Replacing the
+second layer by parity gates reading the entire first layer would
+charge their quadratic number of input occurrences. The subexponential
+conclusion would then no longer follow.
+
+\clearpage
+\subsection{Consequences for formulas and constraints}
+\begin{corollary}[Arbitrary-width CNF]\label{cor:cnf}
+For an $n$-variable formula with $m$ clauses, with no width restriction,
+one can count satisfying assignments by Hamming weight in polynomial
+space and deterministic time
+\[
+      2^{\,O\left(n(\log(2+m/n)+\log\log(n+4))^2/\sqrt{\log n}\right)}
+           L^{O(1)} .
+\]
+The same bound holds if, in addition to those $m$ clauses, there
+are arbitrarily many clauses of any one fixed maximum width $r$.
+The constant can then depend on $r$.
+\end{corollary}
+The first statement follows by taking $d=2$. For the second we will
+allow a gate to be an entire fixed-width CNF on previous signals.
+The root can require all $m$ wide clauses to hold by testing the $m$
+signals computed by the preceding layer. It can simultaneously impose
+the additional bounded-width clauses on input copies.
+
+For example, $m=n(\log n)^{100}$ gives exponent
+$O(n(\log\log n)^2/\sqrt{\log n})$. Taking
+$m=n\,2^{(\log n)^{1/5}}$ gives $O(n/(\log n)^{1/10})$.
+The bound becomes inconclusive for $m=n^{1+\delta}$ with fixed
+$\delta>0$. We make no claim to resolve unrestricted CNF-SAT.
+
+\begin{theorem}[Growing alphabets]\label{th:csp}
+Let $v$ variables have domains of size at most $D\ge2$. Allow any
+number of explicitly given relations of arity at most a fixed $r$.
+There is no degree condition. The number of satisfying assignments
+can be computed in polynomial space and bit time
+\begin{equation}\label{eq:csp}
+  L^{O_r(1)}
+   2^{\,O_r\left(
+   v\log D\,(\log D+\log\log(v+4))/\sqrt{\log v}\right)}.
+\end{equation}
+In particular the time is $D^{o(v)}L^{O_r(1)}$ for
+$\log D=o(\sqrt{\log v})$, and $2^{o(v)}L^{O_r(1)}$ for
+$\log D=o((\log v)^{1/4})$.
+\end{theorem}
+
+The distinction between the two exponents matters. With $D=\log^{10}v$
+the result is subexponential even in the number of variables.
+With $\log D=(\log v)^{1/3}$ it still saves an unbounded factor in the
+exponent relative to searching $D^v$ assignments. Applications include
+list colorings of arbitrary graphs, homomorphisms to a growing target,
+and counting assignments in complete systems of pairwise constraints.
+
+\lab{Parameter conventions.}
+A domain is supplied explicitly, including the list of values if
+the relation descriptions are sparse. One may list permitted or
+forbidden tuples, or give full truth tables. For fixed arity the
+conversion is polynomial. A relation given by a succinct circuit on
+a possibly exponentially large implicit domain is outside this convention.
+
+\clearpage
+\subsection{What changes relative to earlier algorithms}
+Impagliazzo, Matthews and Paturi~\cite{IMP} partition the inputs of
+a shallow circuit by restrictions. Their running time has the form
+$2^{n(1-\mu)}$ times a polynomial, with a saving depending on depth
+and gate density. The present proof uses a more recent computational
+input and aims for a vanishing coefficient of $n$ in the exponent.
+
+OpenAI~\cite{OAI} and Claude~\cite{Claude} give subexponential algorithms
+for counting fixed-width CNF solutions. A short route to arbitrary
+width with a \emph{linear} number of clauses is to introduce one
+indicator per clause and use inclusion--exclusion. Li~\cite[Proposition
+6.1]{Li} discusses linear clause density. Kundu et al.~\cite[Theorem
+9.1]{KPSXZ} use an analogous reduction for Set Cover in the sum of
+the two side sizes. At larger densities, charging even a bit per
+clause becomes expensive. The logarithmic dependence in
+Corollary~\ref{cor:cnf} allows superlinear clause counts well beyond
+the range of this direct substitution.
+
+Nguyen~\cite{Nguyen} studies binary constraints of bounded primal
+degree, obtaining a bound uniform in the domain size. In
+Theorem~\ref{th:csp} the graph can be complete. We pay an extra
+domain-dependent factor in the exponent. These bounds are useful
+in different ranges. Section~\ref{sec:apps} spells out the resulting
+parameter restrictions for clique counting.
+
+The supplied manuscripts~\cite{notes} treat low output weights
+of short polynomial lists, and exact counts using structured linear
+maps. We reuse the idea of indexing sparse sets of incidences.
+The main new step proposed here is to repeat sparse tests across
+depth while retaining only a sparse set of \emph{requests}. This
+requires a deterministic way to obtain tests that are valid even
+for requests created by an algebraic expansion. The scope of the
+novelty claim is the stated reductions and bounds. A literature
+search cannot certify priority.
+
+\subsection{Why the proof needs two kinds of counts}
+Suppose an intermediate gate outputs $z$. A term of an expansion
+might contain $z$ repeatedly, or it might contain only its complement.
+On Boolean values these powers collapse. A request for $1-z$ may
+be expanded as the difference between no request and a request for
+$z$. Thus even at a gate of enormous fan-out we can communicate one
+bit saying whether its positive value is needed.
+
+A difficulty is that a hash test correct only for actual circuit outputs
+might be wrong for some choice of those request bits. In a signed
+sum, minimizing the sum itself would also be unsafe. We design the
+tests with a separate, unsigned count over all pairs of an original
+input and an allowed request set. These design queries descend through
+strictly fewer circuit layers. Only after constructing a correct test
+do we use it in a signed sum.
+
+\lab{Reading order.}
+Sections~\ref{sec:input}--\ref{sec:period} give the computational
+tools. Sections~\ref{sec:layer}--\ref{sec:proof} construct the
+algorithm and audit its resources. Sections~\ref{sec:apps}
+and~\ref{sec:low} give applications and a further low-weight result.
+Section~\ref{sec:tests} describes the accompanying finite checks.
+
+\clearpage
+\section{Two computational inputs}\label{sec:input}
+
+We state the precise interfaces needed from the October 25 manuscript
+of OpenAI~\cite{OAI}. The ProveIt catalog~\cite{catalog} gives context
+on the two SAT programs. The scope statement in~\cite{scope} concerns
+a formal SAT guarantee. We use the quantitative paper statements
+below and do not assume that a SAT decision algorithm alone implies
+them.
+
+\begin{hypothesis}[Disjoint sparsification]\label{hyp:sparse}
+For fixed $k\ge2$ and $0<\sigma\le1$ rational, a $k$-CNF on $v$
+variables has a deterministically enumerable tree of $k$-CNFs on
+those same variables. The solution sets at the leaves partition the
+solution set at the root. Each variable occurs at most
+$O_k((\sigma^{-1}\log(2/\sigma))^{k-1})$ times in a leaf. With a
+short binary encoding of $\sigma$, the time is
+$2^{\sigma v}\poly_k(v,\sigma^{-1},L)$ and the space polynomial
+in the same numerical parameters.
+\end{hypothesis}
+This is the lemma tagged \texttt{lem:sparsify} in~\cite{OAI} with
+depth-first traversal. We apply the partition pointwise, even when
+the variables denote highly dependent signals.
+
+\begin{hypothesis}[Boolean contraction]\label{hyp:tc}
+Let $s\ge2$ be an integer. A bipartite multigraph has $O(s)$ edges,
+$s^{O(1)}$ vertices and maximum degree at most $\ceil{s^{9/10}}$.
+An edge carries one Boolean variable. Each vertex has a table on
+its ordered list of incident bits, valued in $\Z/2^b\Z$ with
+$1\le b=O(s)$. Given descriptions of total length $\mathcal L$,
+suppose a uniform algorithm returns any one entry in
+$2^{O(s^{9/10})}(s+\mathcal L)^{O(1)}$ time and polynomial space.
+Then the contraction
+\[
+       \sum_{x\in\bits^{E}}\prod_{v} T_v(x|_{\delta(v)})
+\]
+is computable deterministically in
+$2^{O(s/\sqrt{\log s})}(s+\mathcal L)^{O(1)}$ bit operations and
+polynomial space.
+\end{hypothesis}
+This is the scalar case $\ell=1$ of the theorem tagged
+\texttt{thm:tensor-contraction} in~\cite{OAI}. Table entries are
+evaluated on demand. The description length does not include an
+exhaustive list of their values.
+
+\lab{From a count to an identity.}
+Suppose a Boolean signal $z_i$ is a conjunction of constraints and
+$y_i$ is a request bit. The product of all requested signals is the
+indicator of the implications from $y_i$ to each constraint defining
+$z_i$. We apply Input~\ref{hyp:sparse} to those implications, then
+count using Input~\ref{hyp:tc}. A more literal substitution of the
+expanded formulas into one another could create an enormous product
+of occurrences. Our next two tools control its size.
+
+\clearpage
+\subsection{Changing the modulus at a grouped network}
+The next observation will let us choose the same prime as the
+modular gates, even if it is odd. It also handles negative signs.
+
+\begin{lemma}[Digit reduction]\label{lem:digits}
+Suppose a network meets the size, degree and entry-cost conditions
+of Input~\ref{hyp:tc}, and all but $v=O(s^{1/3})$ vertices have
+entries zero or one. The entries at the other vertices may be
+residues modulo any $M\ge2$ with $O(s)$ bits. The contraction modulo
+$M$ has the time and space bound of Input~\ref{hyp:tc}.
+\end{lemma}
+\begin{proof}
+Use nonnegative integer representatives. If $v=0$ use the input
+with precision $|E|+1$. Otherwise choose $b=\ceil{s/v}$.
+Expand each of the $v$ tables in base $2^b$ with $O(1+v)$ digits.
+A choice of one digit index per table gives a smaller contraction
+and a known power of $2^b$. There are at most
+$2^{O(v\log(2+v))}$ choices. Every digit contraction is nonnegative
+and bounded by $2^{|E|+bv}$, so precision $|E|+bv+1=O(s)$ recovers
+it exactly via Input~\ref{hyp:tc}. Multiply by the corresponding
+base power and add modulo $M$. Digit choices can be processed
+sequentially and their enumeration fits the claimed bound.
+\end{proof}
+
+\lab{Example.}
+Two tables on one bit take values $(12,3)$ and $(7,11)$ modulo
+$25$. In base four their low digits are $(0,3),(3,3)$ and their
+high digits $(3,0),(1,2)$. The four contractions are
+$9,6,9,3$ in low--low, low--high, high--low and high--high order.
+Their sum with multipliers $1,4,4,16$ is $117$, giving $17\bmod25$.
+All products before reconstruction used small nonnegative entries.
+
+\lab{Bipartiteness.}
+In our constructions a bit may connect vertices of any two types.
+Subdivide every such edge once by an equality vertex of degree two.
+Every old assignment extends uniquely to an assignment with nonzero
+equality factors. The number of edges doubles and the equality
+vertices do not spend any of the budget for nonbinary tables.
+We evaluate any wires internal to a group locally, so no loops are
+needed in the final graph.
+
+\lab{Where the precision is used.}
+Later we compute a count known to be less than $p^P$ by a signed sum
+modulo $p^P$. This works with no bound on the absolute integer size
+of that signed sum. The last lemma deals with a different issue,
+namely the powers of two required by the contraction input.
+
+\clearpage
+\section{Sparse linear tests on an implicit family}\label{sec:hash}
+Let $\Omega$ be a finite set of configurations and let
+$w(\omega)\in\bits^m$ be a list of failures. We want a sparse
+matrix $A$ over a fixed prime field $\F_p$ for which
+\[
+          A w(\omega)=0\quad\Longleftrightarrow\quad
+          w(\omega)=0\qquad(\omega\in\Omega).
+\]
+More configurations than distinct words can occur. We will know how
+to count the configurations passing a proposed matrix, without
+already knowing the number of configurations with no failures.
+
+\begin{lemma}[Test selection]\label{lem:test}
+Suppose $|\Omega|<2^P$, $P\ge1$, and $m\le BP$ with $B\ge1$ integral.
+There is a deterministic construction of $A$ with at most $6P$ rows
+and row support at most $(B\log(m+2))^{O_p(1)}$ up to a fixed factor.
+It uses $\exp((B\log(m+2))^{O_p(1)})\poly(P)$ time and calls to
+an oracle for the count
+\begin{equation}\label{eq:test}
+          N(A')=\#\{\omega\in\Omega:A'w(\omega)=0\},
+\end{equation}
+with the same row and support bounds for $A'$. Outside the oracle it
+uses polynomial space in $P,m,B$.
+\end{lemma}
+This is the sparse-check and greedy-hash construction of~\cite{OAI}
+adapted to a prime field. We give details to control its dependence
+on $B$, which need not be polylogarithmic.
+
+\begin{proof}
+For $m=0$ use no rows. Put
+\[
+ \mu=\ceil{\log(4p(m+1))},\quad
+ \delta=(128B\mu)^{-1},\quad
+ \epsilon=\delta/2,\quad
+ D_0=2^{21}B^2\mu^3,\qquad
+ J=32768B^2\mu^2.
+\]
+First construct at most $3P$ checks so that every nonzero kernel word
+has weight at least $m/J$. If $m\le D_0$ and $m\le 3P$, we can use
+the identity. The following construction handles all cases.
+
+Take $a=\min(D_0,m)$ and the smallest power of two $Q$ with $Qa\ge m$.
+On two copies of $\F_2^{\log Q}$ take $a$ matchings
+$u\mapsto u+s_j$ with possibly repeated shifts. We require
+\begin{equation}\label{eq:mixing}
+      e(U,V)\le a|U||V|/Q+\epsilon a\sqrt{|U||V|}
+\end{equation}
+for all subsets of the two sides. For $Q=1$ this is automatic.
+Otherwise $a=D_0$. Choose shifts so that every nontrivial character
+has sum of its values on the shifts of absolute value at most
+$\epsilon a$. Independent uniform shifts fail with probability
+at most $2Q\exp(-\epsilon^2a/2)<1$ by the random-sign tail bound
+and the union bound. Enumerate shifts and test all characters.
+The normalized character vectors diagonalize the adjacency matrix
+between the two copies, with constant eigenvalue $a$ and the other
+eigenvalues bounded in magnitude by $\epsilon a$. Applying this to
+the two indicator vectors and using Cauchy--Schwarz proves
+\eqref{eq:mixing}.
+
+\newpage
+At each vertex impose the same matrix of $c=\ceil{a/(8B)}$ checks
+over $\F_p$ on its $a$ incident edges, in matching order. Choose the
+matrix so every nonzero kernel vector has weight at least $\delta a$.
+If $\delta a\le1$ this is automatic. Otherwise the number of nonzero
+vectors of weight below $\delta a$ is at most
+$(2pa)^{2\delta a}\le 2^{a/(64B)}$ by listing supports and entries.
+Each survives uniform independent checks with probability $p^{-c}$.
+A union bound gives existence. Exhaustive search takes
+$\exp((B\mu)^{O_p(1)})$ time including verification.
+The shift search fits the same bound.
+
+For a nonzero accepted edge word of weight $w$, let $U,V$ be its
+touched vertices. Then
+\[
+     \delta a\max(|U|,|V|)\le w\le e(U,V).
+\]
+By \eqref{eq:mixing}, $\sqrt{|U||V|}\ge(\delta-\epsilon)Q$,
+hence $w\ge\delta(\delta-\epsilon)Qa\ge m/J$.
+Keep $m$ of the edge positions and set all others to zero.
+The number of checks is $2Qc$. For $Q=1$ this is at most
+$m/(4B)+2\le3P$. Otherwise $a\ge8B$ and $2Qc\le Qa/(2B)<m/B$.
+The checks have support at most $a$.
+
+\lab{Greedy completion.}
+A candidate row draws $J$ independent uniform coordinates with
+replacement, with independent uniform coefficients in $\F_p$.
+Repeated positions are added in the field. A nonzero word still
+accepted has at least $m/J$ nonzero coordinates. The probability
+to hit its support is at least $1-e^{-1}$. Conditional on a hit,
+one uniform coefficient makes the sum uniform. The rejection
+probability is therefore at least $(1-e^{-1})(1-1/p)>1/4$.
+
+At each step enumerate all $(pm)^J$ candidate lists and append a row
+minimizing \eqref{eq:test}. Every zero word always passes, so minimizing
+the total count minimizes the number of false positives. Averaging
+over the lists bounds the new false-positive count by $3/4$ times
+the previous one. After $3P$ steps at most
+$2^P(3/4)^{3P}<1$ remain. All searches use sequential counters.
+\end{proof}
+
+\lab{Why an unsigned count is indispensable here.}
+Suppose there are three bad configurations of weights $-10,1,1$.
+Minimizing a signed sum can favor a row retaining just the first one.
+Its contribution may persist indefinitely even though each step has
+a row that removes it. In the algorithm the set $\Omega$ deliberately
+forgets upper-layer coefficients. It even includes request sets
+whose coefficient happens to vanish. This harmless overcount makes
+the averaging argument valid.
+
+\clearpage
+\section{A bound on how many occurrences matter}\label{sec:period}
+A selected row in Lemma~\ref{lem:test} tests a sum modulo $p$.
+Repeated summands implement a coefficient in $\F_p$ using at most
+$p-1$ copies. The following calculation also works for the modular
+gates of the circuit.
+
+\begin{lemma}[Periodic Boolean tests]\label{lem:period}
+Let $q=p^a$ be a fixed prime power and $f:\N\to\bits$ have period
+dividing $q$. Let $c_j=\Delta^j f(0)$, where
+$\Delta f(i)=f(i+1)-f(i)$. For Boolean $b_1,\ldots,b_t$,
+\begin{equation}\label{eq:period}
+ f\left(\sum_{i=1}^t b_i\right)=
+       \sum_{S\subseteq[t]} c_{|S|}\prod_{i\in S}b_i,
+ \qquad p^{\lfloor j/q\rfloor}\mid c_j .
+\end{equation}
+For the product of $R$ such tests, calculations modulo $p^P$ may
+discard all choices with more than $q(P+R)$ selected occurrences.
+\end{lemma}
+\begin{proof}
+If $b$ has weight $w$, the right side equals
+$\sum_j\binom wj\Delta^j f(0)=f(w)$ by the binomial theorem for
+the shift operator $E=1+\Delta$. On $q$-periodic integer sequences
+$\Delta^q=(E-1)^q$ maps into multiples of $p$, since modulo $p$
+it equals $E^q-1$ and $E^q=1$. The quotient is again an integer
+$q$-periodic sequence. Iterate this observation and apply the remaining
+differences. In a product the sum of the floors is at least
+$\sum j_i/q-R$. This proves the truncation, including when some
+coefficients vanish.
+\end{proof}
+
+The $b_i$ may be products of literals, and different positions may
+use the same bit. Occurrences in the formula are indexed before any
+identifications. The coefficient $c_j$ can be computed by the signed
+binomial sum in polynomial time. When $p=2$ the indicator of an even
+sum has $c_0=1$ and $c_j=(-1)^j2^{j-1}$ for $j\ge1$.
+
+\lab{Conditional tests.}
+If the output of a modular gate is requested only when $y=1$, its
+factor is $1-y+y f(\sum b_i)$. Use the empty choice of weight
+$1-y+yc_0$, and weight $yc_j$ for nonempty choices of size $j$.
+For a mask with at most $K$ active entries only $K$ conditional tests
+can contribute nontrivially, even if their number is much larger.
+With $6P$ ordinary row tests and $K\le P$ active modular gates,
+it is safe to keep at most $8qP$ selected positions in total.
+The precision, not the number of listed occurrences, controls this
+cutoff.
+
+
+\lab{A prime-power example.}
+For $q=4$ and $f(w)=[w\equiv0\bmod4]$, the first nine coefficients
+are
+\[
+               1,-1,1,-1,2,-6,16,-36,72.
+\]
+At weight four the first five coefficients give
+$1-4+6-4+2=1$. At order eight the guaranteed divisor is $2^2$.
+Some larger divisibilities occur, but we use only the uniform bound.
+A simultaneous use of a different prime in the same expansion would
+need another argument, since the shift identity lives in characteristic
+$p$.
+
+\clearpage
+\section{Counting by requests}\label{sec:layer}
+\subsection{The layered problem}
+We specify a slightly more general input. Write $N\ge4$ for the
+entropy budget and let $\mathcal X$ be a set of possible inputs with
+$|\mathcal X|\le2^N$. The default case is $\mathcal X=\bits^n$,
+$N=\max(4,n)$. We also allow the following two choices.
+\begin{itemize}
+\item A product of explicit finite domains, with the sum of their
+rounded-up binary lengths at most $N$. Each bottom signal is a
+Boolean predicate of a single domain variable. We use at most $NB$
+variables and bound each domain size by $NB$.
+\item At most $NB$ independent Boolean positions restricted to
+a given interval of Hamming weights with at most $2^N$ permitted
+words. The bottom signals are those positions or constants. The
+bound on the number of words can be checked by binomial sums.
+\end{itemize}
+In all cases we can additionally prescribe an additive statistic
+of the input with nonnegative local integer scores bounded by
+$N^{O(1)}$. We use unit scores to obtain the Hamming weight distribution.
+We take $N\le L^{O(1)}$, and may enlarge the explicit length to
+include $N$ in unary. Throughout, $B\ge2$ is an integer density
+bound.
+
+Number the layers from $1$ at the top to $d$ at the bottom. Level
+$d+1$ consists of the input signals. Let $z_{ij}(x)$ be the positive
+output of the $j$th gate at level $i$. Each signal list has size
+$G_i\le NB$, with $G_1=1$. For fixed $r\ge1$
+and $q=p^a$ we allow two gate types.
+\begin{enumerate}
+\item A CNF of width at most $r$ on the signals of the next level,
+using either polarity. Its number of clauses is unrestricted.
+\item A test of a sum modulo $q$ as in Lemma~\ref{lem:period}.
+Each summand is a product of at most $r$ signed signals of the
+next level. At each layer there are at most $NB$ such summands
+in total over gates of this second type.
+\end{enumerate}
+All lists are explicit. For ordinary circuits put $r=1$, express
+an OR as a complemented AND of complemented signals, and carry the
+complement on its uses. To implement skips, copy a needed signal by
+one identity gate per intervening layer, sharing its copy among
+all uses. A layer then has at most $n+g+O(1)$ signals. A complemented
+output can be handled by subtracting the positive count from the
+full count at each input weight.
+
+\lab{Parameters.}
+Let $\lambda=\ceil{\log N}$ and
+\[
+ H=\ceil{\log(8B\lambda^2)},\qquad
+ b_*=8q(r+1),\qquad A=64(b_*+1),\qquad
+ \scl=N(AH)^d .
+\]
+For the applications to circuits $H=O(h)$ with $B$ chosen as small
+as allowed, up to an absolute factor.
+
+\newpage
+\begin{theorem}[Layered counting]\label{th:layer}
+For the layered problem, one can return the exact count by input
+score in deterministic bit time
+\[
+           2^{O_{r,q}(\scl/\sqrt{\log N})} L^{O_{r,q}(1)}
+\]
+and polynomial space. Constants other than the displayed dependence
+on $d$ are independent of the depth.
+\end{theorem}
+
+We need only prove the estimate when $\scl\le N\sqrt{\lambda}$.
+Above this threshold enumerate $\mathcal X$ directly. In the second
+input model, enumerate subsets of each allowed cardinality by
+successive combinations. Comparisons of the budget to the threshold
+can be stopped as soon as it is exceeded. In the nontrivial regime
+\begin{equation}\label{eq:reg}
+ d=O(\log\log N),\qquad
+ H=O(\sqrt{\log N}),\qquad
+ 2^{O_{r,q}(H)}=N^{o(1)} .
+\end{equation}
+For integers in width bounds we use the appropriate rounding.
+
+\subsection{Requests and precision}
+For a mask $y\in\bits^{G_i}$ define the product
+\[
+       R_i(x,y)=\prod_{j:y_j=1} z_{ij}(x).
+\]
+The empty mask gives one. We will compute only expansions with
+$|y|\le K_i$, where $|y|$ denotes its number of ones. Use the
+following allowances at successive levels,
+\begin{equation}\label{eq:budget}
+ K_1=1,\quad P_1=4N,\qquad
+ K_{i+1}=b_*P_i,\qquad P_{i+1}=AH P_i.
+\end{equation}
+At the input level no further test design is needed. A count begun
+at level $i$ will be recovered modulo $p^{P_i}$.
+
+\begin{lemma}[Room for all masks]\label{lem:room}
+For $i\le d$ let $\mask_i$ consist of all masks of size at most $K_i$.
+Then $K_i\le P_i$ and
+$|\inputs\times\mask_i|<2^{P_i}$.
+\end{lemma}
+\begin{proof}
+The size bound on $K_i$ follows from \eqref{eq:budget}. At the root
+there are at most two masks. For $i\ge2$ use the injection that pads
+a subset with dummy indices to size $K_i$. It gives
+\[
+   \log|\mask_i|\le\log\binom{G_i+K_i}{K_i}
+     \le K_i\log(e(1+G_i/K_i))\le 2H K_i
+\]
+since $K_i\ge N$. Adding $N$ yields less than $P_i$.
+\end{proof}
+If some lower layer is reached inside a design query, it has to count
+more possibilities than were present at the root. This is the source
+of the factor $H$ in the recurrence.
+
+\clearpage
+\subsection{One layer as a sum of products}\label{sec:onelayer}
+Fix $i$, abbreviate $P=P_i$, and use $z$ to denote the next signals
+$z_{i+1}(x)$. For a gate of CNF type and each of its clauses $C$ form
+the clause
+\[
+                         \neg y_j\ \lor\ C(z).
+\]
+Take their conjunction $F_i(y,z)$ over the whole layer. For the
+modular gates form the separate product
+\[
+       U_i(y,z)=\prod_{j\ {\rm modular}}
+                   (1-y_j+y_j f_j(\textstyle\sum_t b_{jt}(z))).
+\]
+Thus $R_i=[F_i]\,U_i$. No variable is introduced for individual
+input wires of a CNF gate.
+
+\lab{Step 1. Partition the implications.}
+Apply Input~\ref{hyp:sparse} to $F_i$ on the $G_i+G_{i+1}\le2NB$
+formal bits with width $r+1$ and
+$\sigma=1/(4B\lambda^2)$. This costs
+\[
+      2^{O(N/\lambda^2)}\poly_{r,q}(N,B,L)
+\]
+and leaves a disjoint partition. Each leaf has at most
+$N2^{O_r(H)}$ clauses after constants have been simplified.
+Indeed the occurrence bound is polynomial in $B\lambda^2$ for fixed
+$r$, and an empty clause discards its leaf. In the absence of CNF
+gates use one empty conjunction. The disjointness identity holds
+for each formal $(y,z)$, hence also for $(y,z_{i+1}(x))$.
+
+\lab{Step 2. Select sparse tests.}
+For one leaf let $w$ be its word of clause failures. A coordinate
+is a product of at most $r+1$ literals on $y,z$, including possible
+negative $y$ literals. Use Lemma~\ref{lem:test} on the space
+\[
+              \Omega_i=\inputs\times\mask_i .
+\]
+The number of coordinates is at most $N2^{O_r(H)}$.
+Since $P\ge N$, the density parameter of that lemma can be taken
+to be $2^{O_r(H)}$. There are at most $6P$ tests. After replacing
+field coefficients by repeated occurrences, each is a sum of at
+most $2^{O_{r,q}(H)}$ failure indicators, required to vanish modulo
+$p$. This is a $q$-periodic test. The selection cost in oracle calls
+is $2^{N^{o(1)}}\poly(N)$ by \eqref{eq:reg}.
+
+The mask space in this step is independent of the upper-level
+history. For all $x,y$ in that space the indicator of this leaf is
+the product of the selected tests. The statement need not hold
+outside the mask cap. We enforce the cap in every sum where the
+identity is used.
+
+\lab{Step 3. Expand.}
+Multiply the tests by $U_i$ and apply Lemma~\ref{lem:period} to each
+factor. A mark is the selection of one indexed occurrence in the
+subset in \eqref{eq:period}. Reject a selection if the total number
+of marks is greater than $8qP$. Each survivor contributes the local
+coefficients, literal factors in $y$, and a product of literals of $z$.
+All coefficients here and below can be reduced modulo $p^P$.
+
+\newpage
+\lab{Step 4. Combine repeated requests.}
+For each next signal $z_j$ let $a_j,b_j$ indicate whether any marked
+product uses $z_j,1-z_j$, respectively. On a Boolean signal their
+combined factor is $D_j(0)+D_j(1)z_j$, given by
+\begin{center}
+\begin{tabular}{@{}cclrr@{}}
+\toprule
+$a_j$ & $b_j$ & Combined factor & $D_j(0)$ & $D_j(1)$\\
+\midrule
+0&0&$1$&1&0\\
+1&0&$z_j$&0&1\\
+0&1&$1-z_j$&1&$-1$\\
+1&1&$0$&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Choose the next mask $y'$ with factor $\prod_j D_j(y'_j)$.
+Every nonzero contribution has
+$|y'|\le(r+1)8qP=K_{i+1}$. If $i=d$, one may instead evaluate
+the combined factors directly on the input signals.
+
+\begin{proposition}[Layer identity]\label{prop:layer}
+For $x\in\inputs$, $y\in\mask_i$, there is the pointwise congruence
+\begin{equation}\label{eq:layer}
+ R_i(x,y)\equiv\sum_{\ell}\sum_{M}\sum_{y'\in\mask_{i+1}}
+        W_{i,\ell}(y,M,y')\,R_{i+1}(x,y')
+                   \pmod{p^{P_i}} .
+\end{equation}
+Here $\ell$ ranges over leaves, $M$ over the retained mark choices,
+and $W$ is the product of the coefficients in Step 3, the selected
+mask literals and the entries $D_j(y'_j)$ of Step 4. In the last
+layer the same notation uses the input signals for $R_{d+1}$.
+\end{proposition}
+\begin{proof}
+Step 1 sums disjoint indicators. Step 2 replaces each by an equal
+indicator on the permitted arguments. Conditional factors for inactive
+modular gates contribute only the empty choice. Step 3 therefore
+removes only multiples of $p^{P_i}$. Expanding the product of the
+two-term expressions in Step 4 gives exactly the last sum, with zero
+contribution from masks beyond its cap.
+\end{proof}
+
+\lab{Example.}
+Marks requiring $z_2(1-z_5)^3z_2$ produce two masks,
+$\{2\}$ with weight one and $\{2,5\}$ with weight minus one.
+If a further mark requires $z_5$, both contributions disappear.
+Duplicated uses incur neither a factorial nor an independent choice
+of a gate value. Notice that a request bit describes a monomial.
+It is not a guess of the true output of a gate.
+
+\lab{What happens to an unused signal.}
+If a signal has no selected uses then its row in the table is
+$(1,0)$. It has exactly one continuation, namely no request. This
+prevents a factor of two per unused internal gate. In contrast,
+an input bit with no selected uses still ranges independently
+over its two values on the full Boolean cube. This distinction
+is essential to counting assignments when different inputs have
+identical gate outputs.
+
+\clearpage
+\subsection{Breaking the apparent circularity}\label{sec:oracle}
+The matrix-selection procedure must compare $N(A')$ for partial
+matrices, including bad ones. For one such matrix the exact question is
+\begin{equation}\label{eq:query}
+ \sum_{x\in\inputs}\ \sum_{y\in\mask_i}
+    \prod_{\rho\ {\rm row\ of}\ A'}
+             [\,\rho\,w(y,z_{i+1}(x))=0\ \text{in }\F_p\,].
+\end{equation}
+No clause conditions other than the proposed rows are imposed here.
+In particular the product $U_i$ and all coefficients from upper
+layers are absent. The initial mask $y$ in this computation is free,
+subject only to its size cap. For the main count the initial mask
+at level 1 is fixed to the single output.
+
+\begin{lemma}[Descending queries]\label{lem:query}
+Assume the sum of the fully expanded terms for specified leaves and
+matrices can be evaluated with the masks and mark caps enforced.
+Then every query needed in Step 2 is computable by the same method,
+using new test-selection calls only at indices strictly larger than $i$.
+\end{lemma}
+\begin{proof}
+The rows of $A'$ are explicit. Apply Steps 3 and 4 to those rows
+alone, with $U_i$ omitted. This requires no correctness property of
+$A'$. The resulting sum needs $R_{i+1}$ only on masks permitted at
+$i+1$. Apply \eqref{eq:layer} successively below this point.
+We can design the needed lower matrices by this same argument,
+inducting from the input layer where there is no next selection.
+
+Compute the query modulo $p^{P_i}$. Every identity constructed at a
+lower level $j>i$ holds modulo $p^{P_j}$, hence modulo $p^{P_i}$.
+Its masks and truncation bounds are still those for $j$.
+The actual integer \eqref{eq:query} is nonnegative and less than
+$2^{P_i}\le p^{P_i}$ by Lemma~\ref{lem:room}. Its representative is
+therefore the exact count needed for the greedy comparison.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex,
+ node distance=.7cm, b/.style={draw=sea,fill=pale,rounded corners,minimum height=.85cm,minimum width=2.97cm,align=center}]
+\node[b] (u) at (0,0) {Choose tests\\at level $i$};
+\node[b] (v) at (4.5,0) {Count a candidate\\on all $x,y$};
+\node[b] (w) at (9,0) {Use expansions\\below $i$};
+\node[b,draw=blue,fill=blue!5] (z) at (9,-1.65) {Choose tests\\at level $i+1$};
+\node[b,draw=blue,fill=blue!5] (c) at (0,-1.65) {Use winning tests\\in signed sum};
+\draw[->,ink] (u)--(v);
+\draw[->,ink] (v)--(w);
+\draw[->,ink] (w)--(z);
+\draw[->,ink] (u)--(c);
+\end{tikzpicture}
+\end{center}
+\figcap{\textbf{Figure 1.} The design query starts with given rows. It skips the selection being performed at its own level. Calls for new tests move strictly closer to the inputs.}
+
+A depth-first implementation recomputes lower tests as needed. It need
+never store all leaves, all matrices, or all candidate counts. The
+next section supplies the evaluator required by the lemma.
+
+
+\clearpage
+\section{Evaluating all terms without listing them}\label{sec:network}
+\subsection{The local calculation}
+Fix one summand in the outer enumeration of leaves, one leaf at each
+relevant layer, and fix the matrices for these leaves. For a design
+query start with its explicit rows at the initial layer. We must sum
+over masks, marks, and inputs subject to upper bounds on the number
+of marks and masks in each layer. Those sets are much too large to
+enumerate. We first describe a network with one bit for each
+occurrence of a relevant literal. We then compress the bits that
+cross groups of vertices.
+
+Use a vertex for every row test. For an ordinary hash row put a mark
+bit on each of its occurrences and copy it to the literals of that
+occurrence. All copies agree locally. The tensor returns $c_j$ for
+$j$ marked occurrences as in \eqref{eq:period}. For a modular gate
+do the same with its listed summands, using the conditional coefficient
+of Section~\ref{sec:period}. Include its controlling bit $y_g$ at this
+gate, at the same vertex that determines its mask value.
+A selected empty product carries no literal bits. Sum its possibilities
+locally, counting its mark toward the correct total.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{3.7cm}X@{}}
+\toprule
+Local data & Action\\
+\midrule
+Occurrence with $t$ literals & Copy one mark to all $t$ literal positions. Count the mark once.\\
+Mask position $g$ & Read incoming next-signal signs. Use the row of the table in Step 4, sum over $y_g$ and test all marked uses of $y_g$ or $1-y_g$.\\
+Initial mask & Fix the root request in the main sum. In a design query omit the incoming table and sum both choices with weight one.\\
+Input variable & Sum once over its values. Check every selected bottom literal and record any requested statistic.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+At a mask vertex a marked use as a current mask literal in a row
+is a direct test of $y_g$. A marked use from the preceding layer
+is a positive or negative request on $z_g$ and contributes to the
+incoming flags. This distinction is needed even when the two
+occurrences refer to identically named positions. For constants just
+test the stated value. A free input variable contributes even if it
+is never mentioned.
+
+For each fixed selection of marks and initial inputs these operations
+give the factors of \eqref{eq:layer} exactly. Summing the internal
+choices of a vertex before multiplying by other vertices is valid by
+distributivity. Keep the numerical totals for caps as local tallies
+until the grouping described below.
+
+\newpage
+\subsection{Splitting large local sums}
+Let $T$ bound the combined number of elementary positions in this
+description, including the literal ports, one position per row, gate
+and input variable, and the listed terms. The preceding estimates
+give
+\begin{equation}\label{eq:size}
+ T\le N2^{O_{r,q}(H)}=N^{1+o(1)},\qquad
+ J_{\rm lit}\le8q(r+1)\sum_{i\le d}P_i=O_{r,q}(\scl/H),
+\end{equation}
+where $J_{\rm lit}$ is an upper bound on the number of literal
+links carrying a one. Count each link between the occurrence
+and its literal endpoint once. The estimates use $P_d=4\scl/(AH)$,
+the geometric growth of the $P_i$, and \eqref{eq:reg}. A query
+beginning farther down only decreases the bound.
+
+A single vertex need not fit into the allowed degree. Set
+$u=\ceil{N^{1/2}}$. Split any list with more than $u$ positions
+into chunks of size at most $u$ and use a central vertex. There
+are $O(T/u)$ chunks made in this way, since we only split large
+lists. Use the following deterministic summaries on the links
+from chunks to centers.
+\begin{itemize}
+\item A chunk of a test or of a modular gate reports the number of
+marks. Keep each whole occurrence with all its literal ports in
+one chunk. For the row coefficient use the sum of reported counts
+at the center. Only the chunks count these marks in the global tally.
+\item For incoming requests report two presence bits for the two signs.
+For current mask tests also report two bits indicating which bit
+values are required. At the center combine flags by Boolean OR.
+\item For a domain variable, copy its chosen value from the center
+to each chunk. The chunk knows the predicates and checks the selected
+literals. Use a unique binary representation and reject invalid
+codes. The center alone records the input score.
+\end{itemize}
+These links require $O((T/u)\log(NB+2))=N^{1/2+o(1)}$ ordinary
+bits altogether. Each compatible choice has a unique set of summaries.
+Empty terms, where present, are chosen at just one place. Unsplit
+lists use the original rule. A center that receives all the
+summaries for one vertex uses at most $N^{1/2+o(1)}$ additional
+positions. Count actual summary bits and their ports toward sizes
+when forming groups.
+
+\lab{Local work.}
+A group of $O(N^{4/5})$ such elementary positions admits a direct
+entry algorithm. Enumerate its internal bits, marks, mask values and
+domain values, using at most $O(N^{4/5}\log N)$ bits of guesses.
+Check signals, weights and tallies as above and sum products modulo
+the count modulus. Each trial costs polynomial time and space.
+No group needs to enumerate $2^{\Theta(N)}$ possibilities.
+
+\clearpage
+\subsection{Ranks and profiles}
+Greedily pack the small vertices into groups, closing a group when
+its size reaches $N^{4/5}$. Each group has $O(N^{4/5})$ positions
+and the number of groups is at most $N^{1/5+o(1)}$.
+Leave summary bits crossing groups unchanged. For each unordered
+pair of distinct groups order its crossing literal links in an
+agreed way. If the pair has $m_c$ such links, guess their number
+$e_c$ of ones. Require $\sum_c e_c\le J_{\rm lit}$.
+Use
+\[
+                       \ceil{\log\binom{m_c}{e_c}}
+\]
+bit edges for the rank of the selected subset. The two ends can
+decode the rank by the binomial counts of prefix completions.
+A single choice costs no bits. Give every unused code weight zero.
+Different copies of a mark lying in different groups are checked
+for consistency at the occurrence endpoint.
+
+Also guess each group's contribution to each layer's count of
+active masks and marks, and to the input statistics. Test global
+caps and requested values by adding these contributions. A local
+entry includes exactly those choices attaining its tallies.
+All guessed integers have $O(\log N)$ bits in the present regime
+for polynomially bounded scores in $N$. The number of complete
+profiles, enumerated one at a time, is at most
+\[
+                    2^{N^{2/5+o(1)}} .
+\]
+For unrestricted binary inputs there is no additional global condition.
+For inputs in a weight interval use one further tally.
+
+\begin{lemma}[Network size]\label{lem:net}
+For any fixed profile the grouped network uses $O_{r,q}(\scl)$
+bit edges. It has maximum degree $O(N^{4/5}\log N)$ and at most
+$N^{1/5+o(1)}$ nonbinary vertices, also after equality subdivision.
+\end{lemma}
+\begin{proof}
+Writing $J=J_{\rm lit}$, the product of the binomial counts is at
+most $\binom{T+J}{J}$ by taking their union and padding to $J$.
+For $J>0$ the logarithm is at most
+$J\log(e(1+T/J))$. Use monotonicity in $J$ to replace $J$ by
+$C_{r,q}\scl/H\ge N$ with a sufficiently large constant.
+Now \eqref{eq:size} bounds the logarithmic factor by $O_{r,q}(H)$.
+Rounding and the summary bits cost $o(N)$ in total. The case $J=0$
+requires no literal bits. At a group, no rank requires more bits
+than the number of original links it represents, since
+$\binom{m_c}{e_c}\le2^{m_c}$. The remaining claims follow from
+the group sizes and the equality construction.
+\end{proof}
+
+Every full choice has exactly one profile and one set of decoded
+subsets. Summing the contractions therefore evaluates precisely
+the desired signed expansion. For $s=\scl$ the degree and the local
+entry time meet Input~\ref{hyp:tc} for sufficiently large $N$, since
+$N^{4/5}\log N=o(s^{9/10})$. The modulus has $O_q(P_d)=O_q(s)$
+bits. Lemma~\ref{lem:digits} applies.
+
+\clearpage
+\section{Algorithm and complexity audit}\label{sec:proof}
+We assemble the preceding steps to prove Theorem~\ref{th:layer}.
+Write $\operatorname{Evaluate}(i,\text{start})$ for a calculation
+starting at layer $i$. Its two possible starting conditions are a fixed
+root request and a candidate test matrix as in \eqref{eq:query}.
+
+\begin{center}
+\setlength{\fboxsep}{10pt}
+\colorbox{pale}{\begin{minipage}{.93\linewidth}
+\textbf{\color{ink}Evaluation at starting level $i$}\par
+\smallskip
+\textbf{1.} Set the accumulator to zero modulo $p^{P_i}$. For a
+candidate put its explicit rows first, with the allowed free mask,
+and start the leaf traversal at $i+1$. For the main computation
+start at $i=1$ with the single output requested.\par
+\smallskip
+\textbf{2.} At each remaining level $j$, visit the leaves from
+Step 1 of Section~\ref{sec:onelayer}. At a leaf append the initial
+checks from Lemma~\ref{lem:test}. For each greedy round compare
+the values of $\operatorname{Evaluate}(j,\text{candidate})$ and
+retain a minimizing row. Record the completed matrix along this
+path and continue to level $j+1$.\par
+\smallskip
+\textbf{3.} At the end of a path build the local description of
+Section~\ref{sec:network}. Enumerate its profiles, contract each
+network, and add to the accumulator. Backtrack to the next leaf.\par
+\smallskip
+\textbf{4.} Return the nonnegative representative. Repeat for any
+other requested input scores at the root.
+\end{minipage}}
+\end{center}
+
+In step 2, the call indexed by $j$ starts with the supplied rows
+at $j$. Its first new matrix design is at $j+1$. A candidate at
+$d$ requires only step 3. There is no call to select the candidate
+currently being evaluated.
+
+\begin{proof}[Proof of Theorem~\ref{th:layer}]
+For correctness use descending induction on the starting level.
+A candidate with no levels below it computes \eqref{eq:query}
+by the periodic expansion and grouped calculation. At a higher
+candidate the induction is Lemma~\ref{lem:query}, since every
+selection it invokes is already valid by induction. For the root
+calculation, apply Proposition~\ref{prop:layer} repeatedly modulo
+$p^{P_1}$, distribute the sums over leaves, and use the evaluator
+of Section~\ref{sec:network}. Each root answer is at most $2^N$
+and is therefore recovered uniquely.
+
+\lab{Cost of repeated design.}
+A path in the computation tree can advance through at most $d$
+new layer selections. At a selection it may continue with the chosen
+matrix or descend to count one particular candidate. Both alternatives
+advance by a layer. The number of leaf visits, candidate calls and
+subsequent continuations generated per selection is bounded by
+\[
+    F=2^{O_{r,q}(N/\lambda^2)+N^{o(1)}}N^{O_{r,q}(1)} .
+\]
+All the initial checks, the matrices and their uniform descriptions
+fit this allowance. Here we may normalize the original data once.
+Repeated clauses disappear, and there are at most $(2NB+1)^{O(r)}$
+different clauses per gate. Predicates of single inputs have explicit
+tables of length at most $NB$ per signal after tabulation. This leaves
+polynomial size in $N$ in the nontrivial regime. Thus traversing
+depth does not raise the original input length to a depth-dependent
+exponent.
+
+\newpage
+It follows that the number of terminal calculations, including those
+inside all design calls, is at most $(2+F)^{O(d)}$.
+Its logarithm is $O_{r,q}(dN/\lambda^2)+N^{o(1)}$.
+At a terminal calculation, profile enumeration adds
+$N^{2/5+o(1)}$ to the logarithm. Lemma~\ref{lem:net}, digit reduction
+and Input~\ref{hyp:tc} bound the remaining cost by
+\[
+              2^{O_{r,q}(\scl/\sqrt{\log \scl})}
+                 L^{O_{r,q}(1)} .
+\]
+In view of \eqref{eq:reg} all the overheads are absorbed in the
+claimed bound. Polynomially many root scores are harmless. Bounded
+exceptional sizes can be handled by enumeration.
+
+Store one path in each active traversal, together with the best
+candidate so far, the matrices on this path and a polynomial-size
+counter per enumeration. There are only $O(d)$ pending calls,
+each with at most $O(d)$ layer descriptions in addition to the
+sparsification traversal. The contractions run sequentially with
+polynomial workspace. This proves the space bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:circ} and Corollary~\ref{cor:cnf}]
+Use the copying and complement conventions of
+Section~\ref{sec:layer}, with $N=\max(4,n)$ and
+$B=\ceil{4+(g+1)/N}$ counting the stated modular charge.
+The theorem follows from $H=O(h)$, absorbing the constant into $C$.
+For the extra bounded-width clauses in the corollary put their
+conjunction in the root gate as described after its statement.
+This uses the fixed-arity form of Theorem~\ref{th:layer}.
+\end{proof}
+
+\subsection{Where the logarithms enter}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Operation & Cost in the exponent or in the representation\\
+\midrule
+Partitioning a dense layer & $O(N/\log^2 N)$ per depth step, by choosing a smaller sparsification parameter when $B$ is large.\\
+Designing a test & At most $2^{O(H)}$ positions per row, hence a search whose logarithm is $N^{o(1)}$ for fixed basis.\\
+Counting the next masks & An allowance of $O(P_i H)$ bits for all masks of cardinality $O(P_i)$ out of at most $NB$ sites.\\
+Representing marked links & $O(H)$ bits amortized per retained link. These are contracted in the last step.\\
+Boolean contraction & A factor $\sqrt{\log N}$ saved in the exponent on the resulting total number of bits.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The first design sees only the two masks of a single root. This saves one growth
+factor in \eqref{eq:budget}. There are $d-1$ subsequent increases
+of the precision and a final factor $H$ in the rank encoding.
+This accounts for the power $d$ in \eqref{eq:main}.
+
+
+\clearpage
+\section{Constraint problems and graph applications}\label{sec:apps}
+\subsection{Many possible values at a variable}
+\begin{proof}[Proof of Theorem~\ref{th:csp}]
+An empty domain gives zero. Put $b=\ceil{\log D}$ and
+$N=\max(4,vb)$. Give variable $i$ one signal $x_{i,a}$ per value
+$a$ of its domain. The bottom vertex for $i$ chooses a single value
+and thereby determines all its signals. A relation on $i_1,\ldots,i_t$
+with $t\le r$ is the conjunction over its forbidden tuples of the clauses
+\[
+                \neg x_{i_1,a_1}\lor\cdots\lor\neg x_{i_t,a_t}.
+\]
+Repeated variable indices either give tautologies or shorter clauses
+after simplification on the domain. One can also keep the clauses as
+written. Use one CNF gate for the entire instance. Its formal input
+variables need not be independent. The bottom vertices implement the
+one-value rule at evaluation.
+
+Take $B=\max(2,D)$ so $G_2\le vD\le NB$.
+Theorem~\ref{th:layer} with $d=1$ costs
+$2^{O_r(NH/\sqrt{\log N})}L^{O_r(1)}$. Here $H$ is at most a constant
+times $\log D+\log\log(v+4)$ since $N=O(v\log D+1)$.
+This gives \eqref{eq:csp}. The conclusions for each range of $D$
+follow by division of the exponent by $v\log D$ and by $v$, respectively.
+\end{proof}
+
+\lab{Why one-hot expansion can help.}
+In a direct Boolean encoding, $vD$ one-hot positions can be
+expensive even when the actual domain choices carry just $v\log D$
+bits. Here the disjoint leaf partition is constructed on the large
+formal space. The test matrix is designed only on consistent domain
+assignments. This is precisely the point at which the proof switches
+from the formal variable count to the smaller entropy budget.
+
+\subsection{Colorings and homomorphisms}
+For each vertex take its list of colors as a domain. An edge forbids
+each equal color pair. More generally each edge may have its own list
+of allowed pairs. This counts all list colorings of an arbitrary
+graph on $v$ vertices with maximum list size $D$. Large color names
+can be indexed within each list. With a target graph on $D$ vertices
+and allowed pairs given by adjacency we count graph homomorphisms.
+Unary restrictions, loops, edge directions and a bounded number of
+distinguished vertex classes can be included directly.
+
+For example, with $D=\ceil{(\log v)^c}$ for fixed $c>0$, even a
+complete constraint graph with a different relation on every pair
+has the bit bound
+\[
+              2^{O_c(v(\log\log v)^2/\sqrt{\log v})} L^{O(1)} .
+\]
+The bound concerns the number of vertices. It makes no assumption
+that the total length of the pair tables is near linear.
+
+\clearpage
+\subsection{Cliques and independent sets}
+There is also a useful sparse-input consequence. Define
+$z=\log(2+t/k)$ for $1\le k\le t$.
+\begin{corollary}\label{cor:cl}
+In an explicitly given $t$-vertex graph, the number of $k$-cliques
+can be computed in bit time
+\[
+  2^{O(kz(z+\log\log(k+4))/\sqrt{\log k})} L^{O(1)}
+\]
+and polynomial space. The same bound holds for $k$-vertex independent
+sets in a hypergraph of fixed rank, with rank-dependent constants.
+\end{corollary}
+\begin{proof}
+Use the $t$ membership bits with weight exactly $k$. There are
+$\binom tk\le(et/k)^k$ such inputs. Choose
+$N=\max(4,k\ceil{\log(4t/k)})$, $B=\ceil{2+t/k}$.
+One width-two CNF forbids simultaneous membership of the ends of
+each nonedge. For a hypergraph forbid inclusion of each edge.
+Apply Theorem~\ref{th:layer} at depth one. We have
+$N=O(kz)$ and $H=O(z+\log\log(k+4))$.
+\end{proof}
+Thus when $t/k=2^{o(\sqrt{\log k})}$, the exponent is
+$o(k\log(2+t/k))$. This is a restricted size regime. The formula
+gives no $f(k)t^{o(k)}$ guarantee uniform in arbitrarily large $t$.
+For $k$ close to $t$ one may of course enumerate complements or
+use the smaller membership side and reverse the literals.
+
+\subsection{Set systems with unequal side sizes}
+Take a family of $v$ indexed sets on a universe of size $m$. Use
+one variable per set and one clause per element requiring membership
+in the union of the selected sets. Corollary~\ref{cor:cnf} counts
+covers of each size, including when different indices name equal
+sets. Dually, use one variable per element and one clause per set
+to count hitting sets. The roles of $v,m$ are interchanged.
+
+At $m=v\,2^{(\log v)^{1/5}}$ the direct complexity parameter $v+m$
+is already too large for a saving of just a power of its logarithm
+to give a subexponential exponent in $v$. The clause-density
+bound here still gives $2^{O(v/(\log v)^{1/10})} L^{O(1)}$.
+A set may contain every element. No bound on its cardinality is
+used.
+
+\lab{A second level of constraints.}
+Suppose, in addition, that some pairs of sets cannot be selected
+together, a selected set implies selection of another, or specific
+triples of choices are forbidden. Their conjunction is a fixed-width
+CNF on the original choices, so the same bound holds.
+One may also impose a fixed-width CNF on the coverage indicators
+themselves. For instance a pair of elements can be required to have
+opposite coverage status. The coverage bits are lower-level OR
+signals. These conditions only change the root CNF.
+
+\clearpage
+\section{Counting a low number of failures}\label{sec:low}
+We give an extra result for the ordinary Boolean basis and for
+moduli that are powers of two. It extends the interval construction
+in the supplied low-output manuscript~\cite{notes} to long clauses
+and to outputs of shallow circuits. The extra point is that the
+interval tests themselves can be compiled by the request method.
+
+\begin{theorem}[Low weights of many outputs]\label{th:low}
+Let $f_1,\ldots,f_m$ be designated outputs in one layer of a circuit
+with $d-1$ computational layers below a new top test, $d\ge2$.
+Use the bounds of Section~\ref{sec:layer} with $p=2$, $m\le NB$
+and $|\inputs|\le 2^N$. One can count the inputs at every level
+\[
+                 \sum_{i=1}^m f_i(x)=j,\qquad 0\le j\le N,
+\]
+also by input score, with the bound of Theorem~\ref{th:layer}
+after increasing the fixed constant $A$. In particular the
+arbitrary-width bound of Corollary~\ref{cor:cnf} counts assignments
+violating exactly $j$ clauses for every $0\le j\le n$.
+\end{theorem}
+An indexed occurrence of a repeated clause is counted separately.
+For the last assertion take one AND of complemented literals per
+clause. The promise on the requested $j$ puts no restriction on
+the true minimum or maximum number of violations.
+
+\subsection{A top calculation with moments}
+For an interval $I$ let $w_I=\sum_{i\in I} f_i(x)$.
+For $0\le a\le b$ put
+\[
+ D_{b,a}(w)=\sum_{j=a}^{b}(-1)^{j-a}\binom ja\binom wj.
+\]
+For $0\le w\le b$ this is $[w=a]$ by the binomial theorem.
+For larger $w$ the expression need not be an indicator.
+
+\begin{lemma}\label{lem:mom}
+With the bound of Theorem~\ref{th:low}, one can sum over inputs
+a product of a fixed number of the following factors.
+\begin{enumerate}
+\item A binomial $\binom{w_I}j$ with $j=O(N)$, for an interval of
+any length.
+\item A specified weight condition on a list of $O(N)$ parities
+of the $f_i$, each involving at most $2^{O(H)}$ indexed occurrences.
+\end{enumerate}
+The resulting sum is computed modulo $2^{4N}$, sufficient whenever
+a final combination represents an ordinary count. The constants
+in this lemma can depend on the fixed bounds in the two items.
+\end{lemma}
+\begin{proof}
+For the first factor select $j$ positions of $I$, attach their
+output literals and impose a total on the marks. This gives exactly
+the binomial. For the second use the displayed inversion with $b$
+the list length. A binomial moment of these parity values chooses
+that many rows. Unchosen rows contribute one. Expand each chosen
+odd-sum predicate by Lemma~\ref{lem:period}. There are $O(N)$
+rows, so $O(N)$ marked occurrences suffice modulo $2^{4N}$.
+
+\newpage
+All these choices form an explicit first step with no matrix to
+design at this step. There are $N2^{O(H)}$ listed positions.
+Track the number of selected rows and the required mark totals in
+the profiles. Combine repeated output requests as in Step 4 of
+Section~\ref{sec:onelayer}. This uses at most $O(N)$ requests at
+layer 2. Enlarge $b_*$ and $A$ by fixed factors to cover them.
+All lower steps now proceed unchanged. Only polynomially many moment
+indices occur. Signed binomial multipliers have polynomial bit length
+and the operations are valid modulo the stated precision.
+\end{proof}
+
+\subsection{A cutoff valid for every input}
+For every interval $I$ build a predicate $G_I$ from a short list
+of parities with the following guarantees,
+\[
+      w_I\le N\ \Longrightarrow\ G_I=1,\qquad
+      w_I>2N\ \Longrightarrow\ G_I=0 .
+\]
+For length at most $2N$ use the constant one. For a longer interval
+of length $m'$, put $l=\ceil{m'/(8N)}$ and $M=8Nl$. Pad with
+zero positions to length $2M$. Take the parity of $2l$ independent
+uniform draws with replacement. On a word of weight $w$ it returns
+one with probability
+\[
+                 \tfrac12(1-(1-w/M)^{2l}).
+\]
+This is at most $1/8$ for $w\le N$ by a union bound and exceeds
+$19/100$ for $w>2N$ by $1-x\le e^{-x}$. Each row uses $O(B+1)$
+draws. The number of possible lists of draws is $2^{N^{o(1)}}$
+in the nontrivial regime.
+
+For $t$ chosen rows let $u$ be the number returning one. Use
+$\alpha=5/4$ and $\beta=30/29$. Score these rows by
+\[
+   \Phi_t=
+   \sum_{x:w_I\le N}\alpha^u\beta^{-t}
+        +\sum_{x:w_I>2N}\alpha^{-u}\beta^t.
+\]
+The expected multiplier is at most $(1+1/32)29/30=319/320$
+in the first sum and at most $(1-19/500)30/29<319/320$ in
+the second. A row minimizing the next potential gives
+$\Phi_{320(N+1)}<1$ since $\Phi_0\le2^N$. Accept if
+$\alpha^u\le\beta^t$ at this last step. Any wrong classification
+in either promised range would contribute at least one. Scores
+can be compared with integer arithmetic after clearing denominators.
+The comparisons use the exact counts stratified by $u$ described
+next.
+
+\lab{Why a middle range is useful.}
+On completion, for every $a\le N$ we have the exact pointwise identity
+\begin{equation}\label{eq:cert}
+                  [w_I=a]=G_I D_{2N,a}(w_I).
+\end{equation}
+In the middle range the binomial factor vanishes, so it does not
+matter how the classifier answers. Above $2N$ the classifier kills
+every spurious extrapolated value.
+
+\clearpage
+\subsection{Scoring a proposed parity without knowing the answer}
+\begin{proof}[Proof of Theorem~\ref{th:low}]
+Process all intervals in order of increasing length. During a
+candidate comparison for $I$ fix the condition $Q$ that the current
+rows including the proposed row have a given number of ones.
+Lemma~\ref{lem:mom} handles $Q$.
+
+To count $Q$ together with $w_I\le N$, split $I$ into two proper
+halves and sum over their weights with total at most $N$. Use
+\eqref{eq:cert} on each half with its already constructed classifier.
+To find the high count, subtract this low count and the count with
+$N<w_I\le 2N$ from the unrestricted count at $Q$. A split in half
+need not work in that middle range. Instead, for $1\le j\le N$
+use the exact identity
+\begin{equation}\label{eq:pivot}
+ [w_I=N+j]=\sum_{a\in I}
+     [w_{I_{<a}}=N-1]\,f_a(x)\,[w_{I_{>a}}=j] .
+\end{equation}
+Indeed the unique contributing $a$ is the position of the $N$th
+one. Both remaining interval weights are at most $N$, so both
+are available by \eqref{eq:cert}. Empty intervals have weight zero.
+All calls use a bounded number of factors in Lemma~\ref{lem:mom}.
+Individual levels are signed combinations modulo $2^{4N}$, and
+their true values are at most $2^N$. Recover them exactly before
+forming the rational potential.
+
+After constructing the full-interval predicate use \eqref{eq:cert}
+once more for each requested weight. The stored parities refer to
+the original outputs and do not include the classifiers used to
+construct them. There are polynomially many intervals, weight
+levels, pivots and construction steps, and each candidate list is
+enumerated sequentially. This proves the time and space bounds.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=.78cm,y=.72cm,>=Latex]
+\foreach \i/\j in {0/1,1/0,2/0,3/1,4/0,5/0,6/1,7/1,8/0,9/1,10/1,11/0}{
+\ifnum\i=6 \fill[red] (\i,0) rectangle (\i+1,1);
+\else\ifnum\i<6 \fill[sea] (\i,0) rectangle (\i+1,1);
+\else \fill[blue] (\i,0) rectangle (\i+1,1);\fi\fi
+\draw[white] (\i,0) rectangle (\i+1,1);
+\node[white,font=\sffamily\bfseries] at (\i+.5,.5){\j};}
+\draw[->,red,thick] (6.5,1.83)--(6.5,1.06);
+\node[above,ink,font=\small] at (6.5,1.78){Third one};
+\node[below,sea,font=\small] at (3,-.06){Two earlier ones};
+\node[below,blue,font=\small] at (9.5,-.06){Three later ones};
+\end{tikzpicture}
+\end{center}
+\figcap{\textbf{Figure 2.} With $N=3$ the middle-range calculation needs $j=3$ at weight six. The prefix and suffix in \eqref{eq:pivot} exclude the pivot.}
+
+\lab{Scope of the low-weight result.}
+This computes the full optimum and its multiplicity whenever the
+minimum number of violations is at most $n$. If all returned levels
+are zero, it certifies that the minimum exceeds $n$. It does not
+give unrestricted Max-SAT on dense formulas. A fixed multiple of
+$n$ in place of $n$ is possible by increasing $N$ by that multiple.
+
+\lab{Example.}
+For the formula $(x)\land(x)\land(\neg x)\land(y)$ the four
+assignments in order $00,01,10,11$ violate $3,2,2,1$ clauses.
+With the cutoff $n=2$ the algorithm returns counts $0,1,2$ at
+levels $0,1,2$, respectively. This identifies the unique optimum
+even though the levels returned do not cover all assignments.
+
+
+\clearpage
+\section{Finite checks and a worked circuit}\label{sec:tests}
+
+Consider the three-input formula
+\[
+  (x_1\lor x_2\lor\neg x_3)\land
+  (\neg x_1\lor x_3)\land(x_2\lor x_3).
+\]
+Use three lower AND gates for the falsifying patterns, with outputs
+$z_1,z_2,z_3$, and a root AND of their complements.
+The input $010$ satisfies all clauses. Of the three weight-two
+inputs, $011$ and $101$ satisfy the formula. The all-one input
+also satisfies it, giving the histogram $(0,1,2,1)$.
+
+There is a concrete compression at the root. Since $z_1=1$ requires
+$x_1=0$ and $z_2=1$ requires $x_1=1$, the two failures never occur
+together. Testing $z_1+z_2=0$ modulo two and $z_3=0$ suffices.
+The parity factor is $1-z_1-z_2+2z_1z_2$.
+Using only one parity on all three gates would be wrong. At $100$
+the word is $(0,1,1)$, which has even weight. The greedy test
+procedure detects a false positive through a count, without asking
+for a particular counterexample.
+
+\subsection{Layer tests}
+The archive includes \texttt{circuit.py}, a small exact model of
+\eqref{eq:layer} and \eqref{eq:query}. It retains all masks and
+uses directly listed rows of support one or two on the tiny examples.
+Singletons guarantee progress until every bad word is eliminated.
+Each proposed matrix is scored by the next-level expansions and
+independently by ordinary truth-table evaluation. In this model the
+matrices can be cached from the bottom up since every lower input
+table is explicitly available. The proof uses the depth-first
+strategy for polynomial space on growing instances.
+
+\begin{center}
+\begin{tabular}{@{}cccrrr@{}}
+\toprule
+Depth & $p$ & $q$ & Counts at weights $0,1,2,3$ & Scored & Rows kept\\
+\midrule
+2&2&2&$(0,1,2,1)$&160&6\\
+3&2&2&$(1,3,2,1)$&57&5\\
+3&2&4&$(0,1,2,1)$&57&5\\
+3&3&3&$(0,3,2,1)$&77&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+\figcap{\textbf{Table 1.} Each row describes a run. The last two columns aggregate across all layers. The three depth-three cases use the same lists of signed inputs and different modular tests.}
+
+The seeded cases in \texttt{stress.py} add eighty mixed circuits of
+depths two through six, including repeated and complemented factors,
+empty products and constants. Across the two programs there are
+1,354 comparisons of candidate counts and 4,992 final comparisons
+of individual mask values at individual inputs. The code checks
+every layer, including gates whose value the root may ignore.
+
+\clearpage
+\subsection{Testing the identities separately}
+The program \texttt{checks.py} tests components for which a small
+end-to-end run might never exercise the asymptotic cutoff.
+\begin{itemize}
+\item For periods $2,3,4,5,8,9$ it checks the finite-difference
+identity and valuation bound. In products of three factors, 57,161
+discarded terms are nonzero over the integers. Each is checked to
+vanish at the prescribed modular precision.
+\item For two small tests with repeated and opposite literal signs
+it enumerates link-count profiles and every string of rank bits.
+Across the test cases there are 1,536 profiles, 60,000 rank strings
+and 384 choices surviving rank and copy checks. Reassembling all
+signed requests gives the direct predicates on every allowed mask
+and child word.
+\item The digit reduction is compared with 80 direct contractions of
+signed tables, including prime powers and a composite modulus with
+two distinct prime factors. Twenty-three small clique counts are
+compared with the counts of ordered distinct assignments divided
+by the appropriate factorial.
+\item The pivot identity is checked 20,460 times on binary words of
+lengths one through ten. The separate interval calculation in
+\texttt{stress.py} builds all 91 intervals including the empty ones
+on a list of twelve Boolean signals of three variables. It evaluates
+11,082 candidate scores using exact rational arithmetic,
+accepting a classifier only after its potential drops
+below one. The full list takes weights $3,6,6,7,5,6,7,6$.
+\end{itemize}
+These experiments test finite identities. The programs do not implement
+the external contraction or sparsification algorithms. They do not
+measure the asymptotic performance, and they are not a formal proof.
+
+\subsection{What remains open}
+\lab{The clause-density boundary.}
+For unrestricted width we save a factor $\sqrt{\log n}$ in the
+exponent and pay two powers of the logarithmic density. One power
+comes from the number of possible clause requests. The other comes
+from encoding their marked incidences. Removing either factor would
+extend the range even if the contraction theorem stayed unchanged.
+
+\lab{Mixed moduli.}
+The argument for periodic predicates uses one common prime.
+For example, a parity constraint and a modulus-three constraint do
+not both enjoy the required divisibility over the same residue ring.
+Digit reduction changes the final contraction modulus but cannot
+justify throwing away terms earlier in the proof.
+
+\lab{Substantially deeper circuits.}
+The procedure treats every sparse request as possible. In a particular
+circuit many requests might cancel or never be generated. Designing
+tests only on reachable requests would be valuable if reachability
+could be checked without first solving the upper-layer counting
+problem. No unrestricted-depth bound follows here.
+
+\clearpage
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{9pt plus 1pt}
+\bibitem{OAI}
+OpenAI. \emph{The Exponential Time Hypothesis Is False}. Manuscript,
+25 October 2026. The
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/main_full_version.tex}{full source}
+contains \texttt{lem:sparsify}, \texttt{lem:sparse-checks} and
+\texttt{lem:greedy-hashes}. The
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{quantitative reduction}
+states \texttt{thm:tensor-contraction}. See also its
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex}{proof}.
+\bibitem{scope}
+OpenAI.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/378.md}{Scope of the Lean formalization for problem 378},
+2026. Documents the fixed-width SAT result and the sharper manuscript
+rates.
+\bibitem{Claude}
+Claude (Anthropic). \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/paper.pdf}{Manuscript}
+and
+\href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/proof/PaperIndex.lean}{index of formal statements},
+2026.
+\bibitem{catalog}
+V. Reshetnikov.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{ProveIt web theorem catalog}, including the
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{A3 overview of the counting and ETH results}.
+Consulted 13 December 2026.
+\bibitem{IMP}
+R. Impagliazzo, W. Matthews and R. Paturi.
+\emph{A Satisfiability Algorithm for $\AC^0$}.
+SODA 2012. \href{https://doi.org/10.1137/1.9781611973099.77}{doi:10.1137/1.9781611973099.77}.
+Preprint \href{https://arxiv.org/abs/1107.3127}{arXiv:1107.3127}.
+\bibitem{Li}
+X. Li. \emph{What Does the Refutation of the Exponential Time
+Hypothesis Mean for Learning Theory?}
+\href{https://hexagonmath.org/2610.00613v2}{Hexagon 2610.00613v2},
+29 October 2026. See Proposition 6.1.
+\bibitem{KPSXZ}
+M. Kundu, F. Panolan, S. Saurabh, J. Xue and M. Zehavi.
+\emph{After ETH: Foundations of Subexponential Parameterized Algorithms}.
+\href{https://arxiv.org/abs/2612.03668}{arXiv:2612.03668},
+2 December 2026. See Section 9 for counting set covers.
+\bibitem{Nguyen}
+T. T. Nguyen.
+\emph{A Sublinear Treewidth Exponent for Binary Constraint Satisfaction}.
+\href{https://hexagonmath.org/2611.00004v1}{Hexagon 2611.00004v1},
+2 November 2026.
+\bibitem{notes}
+Supplied research manuscripts, December 2026.
+\emph{Hitting Set at the SAT rate and the low end of the Max-SAT
+distribution}, especially the section on learning a cutoff from
+shorter intervals, and
+\emph{Subexponential exact counting for dense structured matrices},
+especially the sections on Boolean precision and multiplicity encoding.
+The arguments required here are included in the present paper.
+\end{thebibliography}
+
+\vfill
+\noindent\textcolor{sea}{\rule{\linewidth}{.8pt}}\par
+\noindent{\small\color{graytext}The archive includes the complete \LaTeX{}
+source, small-instance models, a test transcript, source notes and
+reproduction instructions. The results are stated relative to the two
+computational inputs in Section~\ref{sec:input}.}
+\end{document}

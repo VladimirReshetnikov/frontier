@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,enumitem,xcolor,xurl,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,pdftitle={The selected-cutoff determinant inequality in iPRA},pdfauthor={Research report}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}
+\newcommand{\PR}{\mathrm{PR}}
+\newcommand{\PRA}{\mathrm{iPRA}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\vp}{v_+}\newcommand{\vm}{v_-}
+\newcommand{\gp}{g_+}\newcommand{\gm}{g_-}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\src}[1]{\code{#1}}
+\title{The selected-cutoff determinant inequality in iPRA\\[4pt]\large A sharper terminal comparison and a finite-interface obstruction audit}
+\author{Research report for the RH repository}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The determinant branch of the RH completion is audited at commit
+\code{161683ec208cf08df64e35d3e159e0d74dd7407f}. We distinguish the explicit natural-number inequality from its proposed determinant witnesses. Two improvements are obtained: the ordinary reference comparison can retain its codimension term to attain coefficient ten, and a further tightening of the long-side level allowance gives coefficient nine before arithmetic readback. A corresponding finite comparison with eight long-side loss units and the existing rounding reserve implies the requested coefficient ten. We also identify a direct coefficient-eleven scalar interface to the already implemented one-sided transfer. The principal remaining obstruction is the production, with primitive-recursive bounds, of simultaneous finite-level projection-denominator and height certificates from the reference Selmer/twisting and Galois-representation constructions. A statement-level frontier graph and exact iPRA interfaces are supplied. This is an obstruction report with a conditional finitary blueprint, not a derivation of the scalar inequality or of RH. No Lean build was available in this environment; the included Lean sources are proposed patches, not certified developments.
+\end{abstract}
+\setcounter{tocdepth}{1}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.8em}}
+\makeatother
+\tableofcontents
+\endgroup
+\newpage
+\section{Scope and conclusions}
+The target is the judgment in the syntax of the existing iPRA development, not a theorem about its standard model. Throughout, ``finite'' means expressible by a fixed collection of primitive-recursive programs and bounded arithmetic checks, with their correctness proved using the derivation calculus. The finite check of an instance is not the uniform derivation of the sentence. The ordinary reference source is used only for mathematical reconstruction; neither toolchain is changed.
+
+This report has four concrete conclusions.
+\begin{enumerate}
+\item The current terminal rows do not imply coefficient ten for arbitrary terms. The converse reduction in \code{TerminalScalarReduction} is genuinely weaker than its forward reduction.
+\item The loss of a factor $11/10$ in \code{New.star_inequality} is unnecessary. Retaining the main amount yields ten using existing reference bounds. Retaining the exact auxiliary completion cost gives nine in the reference, leaving one whole loss unit for readback. The tighter iPRA comparison has a particularly small conditional proof.
+\item A coefficient-eleven scalar result already fits \code{near_remainder_of_selected_far}. One can remove the artificial need to construct rank, volume and gain terms at the near-bound interface. This is a simplification for the larger RH goal, not an answer to the stricter ten-unit task.
+\item At the proof-producing frontier the missing work is not the product formula, Hadamard, greedy iteration, or prime-sum cancellation. It is (a) generating a genuinely common algebraic packet with short-column, rank and valuation certificates, and (b) deriving the finite-place budget of that packet. In particular the existing proof of \code{exists_twistPolynomials} has no supplied primitive-recursive uniform construction bound. The finite consequences and required coverage are specified below.
+\end{enumerate}
+
+\textbf{Audit scope.} Source inspection used the GitHub connector at the above pinned commit, including the status rows of \code{pra/Derivations/GRH-CLAIMS.md}, the reference root and the principal paths of its proof, and the iPRA terminal, short-side and spread interfaces. The accompanying TSV files record the inspected statement-level frontier, not the full elaborated dependency closure of approximately 720 files. A separate read-only Lean dependency extractor and import inventory script are included to obtain the complete machine graph locally. The reference's mathematical correctness and its exact axiom closure are not independently certified here. I select the obstruction alternative of the task, with a sharper conditional comparison and a finite target for a future replacement of the obstructing theorem.
+
+\section{Literal arithmetic target and notation}
+Write $q_0=18480q$ (including $q=1$), with the reference prime $d\equiv q_0/2-1\pmod{q_0}$. In the reference $x=n$, $x_1=N$ are near and far cutoffs, $b$ is the weight base, $a=nb$, $m$ the number of lifts, $c=\#\Phi_a$, $u=\#\Phi_b$, and $f=\varphi(q_0)c$. Here $v$ denotes target dimension and $r$ the rank of the chosen columns; these are \emph{not} the reference hermitian rank $D.r$, or its number of lifts $D.m$. Reference $D.N$ denotes a level prime, not $N=x_1$. Reference $D.M$ is a level product, not the iPRA log mesh $M$. The conductor \code{conductor s.leftModulus n} is the enlarged field modulus, not the modulus of the near remainder.
+
+The following are the exact terms at the boundary, with $s$ a configuration, $x_*=\code{var 0}$, $f_0,g_0$ the original left and right sources, and $y=\code{pairT N x_*}$. At the near source, let $A,C$ be the positive and negative parts with the opposite center halves passed as arguments. At the far left source let $P,Q$ be the positive and negative halves; at the far right let $R,S$ be the positive and negative halves. Here $Q$ denotes the far negative numerator (called \code{M} locally in the source), not a modulus. Let $D,F,G$ be the near, far left and far right denominators, respectively, $L_d=\code{logDen}$ and $L_n=\code{logB}$. Then, literally in the definitions of \code{leftAmount}, \code{rightAmount}, \code{lossUnit},
+\begin{align}
+ J&=u m L_d^4,\
+ T&=J\bigl(uFG A+D(uGQ+cFR)\bigr),\\
+ W&=J\bigl(uFG C+D(uGP+cFS)\bigr),\\
+ U&=\varphi(q_0)c L_n^4 D uFG. \label{eq:scalar}
+\end{align}
+The symbol $q_0$ in (\ref{eq:scalar}) denotes \code{scalarAt near.modulus x_*}; at the intended instance it is the left modulus. No standard-model reasoning is needed to derive the following algebraic readback after the denominator positivity lemmas: put $R_n=(A-C)/D$, $R_F=(P-Q)/F$, $R_G=(R-S)/G$. Then the desired inequality is the integer clearing of
+\begin{equation}
+ m\left(R_n-R_F+\frac cu R_G\right)\le 10\varphi(q_0)\frac cu (L_n/L_d)^4.\label{eq:signed}
+\end{equation}
+The equations are explanatory identities; a proof inside iPRA uses signed numerator pairs, \code{ipra_ring}, positive denominator cancellation, not rational division of terms.
+
+\paragraph{Actual cofinal specialization.} The arguments of \code{near_bound_of_scalar} are not arbitrary far cutoffs. With $t$ the requested near-power exponent and $M\ge1$ the mesh, set
+\begin{align*}
+ s'&=\code{atNear s n t},\qquad u=\code{length (fixedPlaces s n t)},\\
+ c&=\code{totalPlaceCount n},\qquad N=\code{selectedCutoff s' u c},\\
+ q_1&=\code{conductor s.leftModulus n},\qquad m=\code{nearRank n},\\
+ b&=\code{weightBase q1 N},\qquad L_d=\code{logDenominator M N},\\
+ L_n&=\code{logNumerator M q1 N}.
+\end{align*}
+The existing public guards are \code{source s.leftModulus s.twist}, \code{source s.rightModulus s.twist}, $n\ge\code{cutoffWithPlaces s t}$, and $M\ge1$. The bounded rank/field program uses $e=\min\{j\le n+1:4^j\ge n\}$, $m=2^e$, field exponent $22e$, and auxiliary rank a power of three covering $n^5$. The conductor uses the place period and tower factor. The weight base is computed by a least-multiple program, with a dyadic exponential lower target and the divisibility by $q_1 N$. The log denominator is a factorial at the mesh horizon. See \code{PrimeRemainderAdmissibleRanks}, \code{PrimeRemainderAdmissibleConductor}, \code{PrimeRemainderAdmissibleMultiple}, \code{PrimeRemainderCofinalWeightBase}.
+
+The input $n$ remains free, and all these programs can grow unboundedly. Selected-cutoff specialization eliminates a universal quantifier over the far window, not over the near input. The fixed places must be chosen before the cutoff; recomputing them to suit each far test invalidates cancellation. The source guards for $q_0$ and $1$ are not established by replacing the character table by its principal character.
+
+\section{The terminal comparison: sharpen it before porting}
+The source \code{TerminalSignedComparison} gives the two natural-number rows
+\begin{align}
+ \vp+rT+2r\gm &\le \vm+rH+rW+rU+2r\gp+e_u,\label{eq:upper}\\
+ vH+2r\gp+\vm &\le \vp+9vU+2r\gm+e_l.\label{eq:lower}
+\end{align}
+It also requires $1\le r\le v$, $Ev\le(E+1)r$, $E=2N^2 b$, $1\le N$, $5\le b$, and $10(e_u+e_l)\le rU$. The last three inequalities imply $10v\le11r$ and the rounding budget. All variables here are natural terms, not assumed to represent an actual lattice.
+
+\begin{proposition}[Exact cancellation and insufficiency of the current rows]
+Under the displayed rows,
+\begin{equation}
+ rT+vH\le rW+rH+rU+9vU+e_u+e_l.\label{eq:retained}
+\end{equation}
+Consequently the sufficient extra payment for coefficient ten is
+\begin{equation}
+ 9vU+rH+e_u+e_l\le9rU+vH.\label{eq:codim}
+\end{equation}
+Without such a payment or tighter rows, coefficient ten does not follow, even with zero rounding.
+\end{proposition}
+\begin{proof}
+Add the two rows, cancel the common volume and gain halves, and add (\ref{eq:codim}). Cancel $vH$ and then $r>0$. For insufficiency take $N=1,b=5,r=10,v=11,U=10,H=W=0$, $e_u=e_l=\gp=\gm=0$, $T=109,\vp=100,\vm=1090$. The rank and both rows hold with equality, but $109>100$. More generally for any $E=2N^2b\ge10$, use $r=E,v=E+1,U=E,T=10E+9,\vp=rU,\vm=rT$. Thus large separation alone is not a cure. This is an abstract counterexample to the comparator, not to the concrete prime-remainder statement.
+\end{proof}
+In signed notation (\ref{eq:codim}) says $(v-r)(H-9U)\ge e_u+e_l$. At full rank no positive error can be paid by codimension. In particular even $H\ge9U$ alone is not sufficient for rounded rows. The existing \code{retained} already proves (\ref{eq:retained}); the proposed lemma in \code{lean/TerminalTightAudit.lean} only adds a certificate and cancels. It uses the same derivation primitives as the existing comparator.
+
+\subsection{Retain the main amount in the ordinary reference}
+Write $L=f a(\log b)^4$, $H=D.\mathrm{mainAmount}$, $Z=mD.\mathrm{totalRemainder}$, and $g=D.\mathrm{gainBudget}$. These are real numbers, and we use the reference's own bounds. Let $v=D.\mathrm{targetDim}$, $r$ be the selected family size. The source \code{MainInequality.lean} obtains
+\begin{align}
+ C&\le r(H-Z+L+2g),& I&\le3vL,\\
+ v(H-3L)+2rg&\le C+2I,& 0&<r\le v.\label{eq:ref}
+\end{align}
+Here $C$ is the squared-covolume logarithmic bound, $I$ the index allowance. Combining gives
+\begin{equation}
+ rZ\le10rL-(v-r)(H-9L).\label{eq:ten}
+\end{equation}
+\code{PrimeSums.lean}, \code{Data.le_mainAmount}, proves $H\ge x^4fa$. The scale guard $(\log b)^{100}\le x$ with $\log b\ge2$ gives $x^4\ge9(\log b)^4$, so $H\ge9L$. The positivity of $r$ then proves $Z\le10L$. This uses no new determinant theorem. It replaces the original final comparison, which uses only the sign of $H$ and multiplies the loss by a rank-ratio bound.
+
+\begin{theorem}[Nine units in the reference before readback]
+In the exact reference argument, preserving the auxiliary-form and twist level contributions yields $Z\le9L$, provided the existing admissible scale inequalities $2b\le L$ and $H\ge8L$ are retained explicitly.
+\end{theorem}
+\begin{proof}
+In \code{New.Data.integral_forms_long} (\code{Determinant/Twist/LongForms.lean}) the intermediate inequality is
+\[
+0\le C+2I-2rg+(v-r)(2x_1^2 b^2+b)+v(b+L-H).
+\]
+The rank threshold pays the completion term: $(v-r)(2x_1^2b+1)\le v$, hence $(v-r)(2x_1^2 b^2+b)\le vb$. It follows that
+\[
+v(H-L-2b)+2rg\le C+2I.
+\]
+In the source, each of the two $b$ charges is separately inflated to $L$, yielding $H-3L$. Instead $2b\le L$ gives $H-2L$. This guard follows from $a=xb$, $f\ge1$, $x\ge1$, and $\log b\ge2$. Combine with the short and index bounds of (\ref{eq:ref}):
+\[
+ rZ\le rL+8vL-(v-r)H=9rL-(v-r)(H-8L)\le9rL.
+\]
+The reference's lower bound for $H$ establishes the last guard. Divide by $r$.
+\end{proof}
+\textbf{Status.} This is an exact mathematical strengthening conditional on the reference results, not a claim of new kernel verification. It leaves one unit for the passage from real to rational-coded remainders. The appendix file \code{lean/ReferenceNine.patch.txt} gives the localized changes to the reference (not to be imported by iPRA).
+
+\subsection{A tighter comparison that uses the existing rounding reserve}
+For iPRA the natural version of the second improvement is stronger than using $H$ alone. Define \code{lowerVolume8} by replacing $9vU$ by $8vU$ in (\ref{eq:lower}). The following uses no new signed real argument.
+\begin{theorem}[Finite tightened terminal comparator]\label{thm:tight}
+Suppose $1\le r\le v$, $10v\le11r$, $10(e_u+e_l)\le rU$, (\ref{eq:upper}) and \code{lowerVolume8}. Then $T\le W+10U$.
+\end{theorem}
+\begin{proof}
+Adding the volume rows gives $rT+vH\le rW+rH+rU+8vU+e_u+e_l$. Multiplying the rank inequality by $8U$ gives $80vU\le88rU$. Add $10(e_u+e_l)\le rU$ and $0\le rU$ to obtain $80vU+10(e_u+e_l)\le90rU$. Cancel ten and use $rH\le vH$. The result is $rT\le rW+10rU$. Cancel $r$.
+\end{proof}
+The certificate of this proof is linear in the supplied inequalities, using multiplication of an inequality by a nonnegative term and positive cancellation. It therefore has a direct translation to the iPRA certificate tactics; see the proposed proof. It is independent of any model interpretation.
+
+The tighter lower row follows in the existing height-budget format. Put $\ell=\code{levelNumerator}$, $i=\code{idx}$, $K=(E+1)(v\mathbin{\dot-}r)\ell$. The exact \code{TerminalLongFormBudget.heightBudget} is
+\begin{equation}
+ vH+2r\gp+\vm\le\vp+2i+K+v(\ell+U)+2r\gm+e_l.\label{eq:height}
+\end{equation}
+The checked \code{completion_budget} gives $K\le v\ell$. If $i\le3vU$ and the strengthened guard $2\ell\le U$ is proved at the same scale, then the right-hand allowance is at most $6vU+vU+2v\ell\le8vU$. This is the exact analog of the nine-unit reference argument. The present theorem assumes only $\ell\le U$, so its conclusion is nine on the lower side. The stronger level guard is a concrete new obligation and must not be inferred from the old one. It is easy for a genuine reference level readback; it does not follow for arbitrary supplied $\ell$.
+
+\section{Direct scalar consumer: no terminal witnesses needed}
+The checked theorem \code{near_remainder_of_selected_far} in \code{PrimeRemainderOneSidedTransfer} already accepts the determinant estimate directly. Let $B$ be the tolerance scale (\code{pw s.geometry.scale s.exponent}), $J_0=mL_d^4$ and $H_0=11\varphi(q_0)cL_n^4$. The far window supplies
+\[
+ B(uGP+cFS)\le B(uGQ+cFR)+(3u+2c)FG.
+\]
+Supply $T\le W+11U$ as its determinant premise using $(U_{\rm arg},V_{\rm arg},H,J)=(u,c,H_0,uJ_0)$. Multiply the determinant premise by $B$, the far premise by $uJ_0D$, add, cancel the far terms and positive $FG$, and then cancel $u\ge1$. The result is exactly the existing conclusion of \code{paired_near_bound}:
+\[
+ BJ_0u A\le BJ_0u C+D\{BH_0+J_0(3u+2c)\}.
+\]
+This is an interface-level improvement: \code{lean/Scalar11TransferAudit.lean} gives a candidate sibling to \code{paired_near_bound}. The source proof of \code{near_remainder_of_terminal_volumes} already performs the same substitution and cancellation; only the origin of \code{comparison} changes. To propagate the sibling, copy the near-bound consumers with the determinant premise replaced by the scalar premise, leaving their existing guard proofs and concluding polynomial loss estimates unchanged. See \code{tools/scalar11_route.md}. No increase of the downstream loss constant is required. If the ten-unit scalar is available, use the existing checked \code{near_bound_of_scalar} instead. This does not by itself establish the other two mathematical inputs to strip continuation.
+
+\section{Reference statement graph and classification}
+The graph is a dependency \emph{frontier}: an edge goes from a consumed mathematical statement to a producer or a prerequisite; intermediate administrative lemmas are contracted. Labels I, II and III mean respectively finite algebra/combinatorics, quantitative analysis with an explicit rate (mixed labels mark the still-needed rate obligation), and unbounded existence or an infinite-object argument not yet replaced by a uniform finite bound. A mixed node is classified at the strongest outstanding requirement. A finite theorem over a field is class I \emph{conditional on a bounded exact field presentation}; obtaining that presentation can be class III. The full statement inventory and adjacency list are in \code{frontier_nodes.tsv} and \code{frontier_edges.tsv}; the table below describes the most consequential nodes. Source paths in this section are relative to \code{grh/Lean/grh/src/}. All theorem names are source names; mathematical signatures are summarized rather than copied verbatim.
+
+\begin{longtable}{@{}P{.37\linewidth}P{.09\linewidth}P{.47\linewidth}@{}}
+\toprule Statement / source & Class & Mathematical output or requirement\\\midrule\endhead
+\code{star_inequality} / Reduction/MainInequality & I & Combines short, index, selected rank and long rows; $Z\le 11L$, sharpened above.\\
+\code{totalRemainder_eq}, \code{le_mainAmount} / Reduction/PrimeSums & I/II & $\mathrm{rem}=a[u(R_{q_0}(x)-R_{q_0}(x_1))+cR_1(x_1)]$; $H\ge x^4fa$. Finite prime sums; constants and logs need certified readback.\\
+\code{Data.signed_primeRemainder_bound} / Reduction/OneSidedBound & I & $Z\le CL\Rightarrow$ signed mixture $\le C\varphi(q_0)c(\log b)^4/(um)$.\\
+\code{eventually_exists_fixed_ratio} / same; \code{exists_fixed_places_for_cutoffs} / Data/Existence & III & Selects admissible data with fixed places and prime/level choices for each far log parameter. Threshold and witnesses not a supplied PR program.\\
+\code{span_short_integralRamified_eq_top} / Reduction/ShortAndEnough & III & Integral source vectors with squared norm $\le\exp(H-Z+L+2g)$ under all translates and conjugates span. Need finite common field and generator packet.\\
+\code{indexLe_projectedPoincare} / same & III & Index allowance $\#t\dim_R\,\mathrm{errorUnit}$; simultaneous local certificates and prime support.\\
+\code{enough_forms} / same & I & From spread, count $\#t\dim_R\le3v\log b$ and rank $\ge Ev/(E+1)$. Greedy finite stage once matrices are supplied.\\
+\code{covolumeLe_of_normSqAt_le} / TwistedLattice (called at root) & I & Hadamard: the same Gram determinant is capped by the product of column squared-norm caps.\\
+\code{seesaw_identity} / UpperBound/Seesaw/SeesawIdentity & III & A nonzero scalar and finitely supported chain datum giving a normalized lift identity for all source forms. Infinite automorphic periods must be replaced or eliminated.\\
+\code{isSpread_goodPoincare} / \code{Spanning/SecondMoment/SpanningTheorem} & I & Spread with parameter $\frac32(8b^2)^{-1}$, from unitary maps, projection, near-isometry and second moment. Requires matrix realization.\\
+\code{isNearIsometry_e0_comp_scaledPoincare} (source uses $e_0$) / same & I/II & Norm comparison with error $5b^{-4}$ from amplitude blocks and rare bad types.\\
+\code{targetDim_mul_sum_hilbertSchmidtNorm_sq_le} / same & I/II & Second-moment bound from finite group averages and Bessel/mass estimates. Need rates for amplitudes.\\
+\code{hasAmplitudeBlocks_scaledPoincare} / same; \code{SeriesPeriod} & III & Exact identification of amplitudes with a Poincare map defined by period/series; real choices and infinite sums.\\
+\code{bad_types_rare}, \code{targetDim_le_card_mul_besselDegree_mul_mass} / same & I/III & Finite group idempotent estimates; dimension and mass identification need bounded class enumeration.\\
+\code{integral_forms_long} / Determinant/Twist/LongForms & III & $v(H-3L)+2rg\le C+2I$. Formal arithmetic tail finite; inputs are twists and completions.\\
+\code{exists_hasSmallRatios_heightLe_liftDeterminant_div}, \code{heightLe_chainDeterminant_one_div} / same & III & Family of twists indexed by $p$-adic embeddings; ratio of chain determinants has height $\le v(b+L-H)$.\\
+\code{exists_span_isAuxiliaryForm_eq_top} / same; \code{exists_span_short_lifts_eq_top} / \code{Determinant/AuxiliaryForms/SpanningForms} & III & Auxiliaries complete the chosen family, have integral twisted lifts and short untwisted lifts at all embeddings.\\
+\code{covolume_add_index_nonneg} / TwistedLattice (called by LongForms) & I & Product-formula inequality for a nonzero determinant with common completion, conditional on finite place/archimedean certificates.\\
+\code{exists_isRegularFamily}, \code{exists_mFoldTwist_hasDenominatorsLe} / Congruences/FitTwistsExist & III & Simultaneous good local twists for every embedding, with projection denominators and inverse ratio bounds.\\
+\code{exists_mFoldTwist_hasDivisibleSelmerLengthLe} / Congruences/Selmer/TwistingTheorem & III & One tame character, its first $m$ powers, short divisible-coefficient Selmer groups, ramification and ratios.\\
+\code{exists_anticyclotomic_twist} / Congruences/Selmer/GeneralTheorem & III & Existence of a finite prime set and a character of the absolute Galois group.\\
+\code{exists_twistPolynomials} / Congruences/Selmer/Line & III & An eventual existence of finite polynomials, with no supplied effective threshold.\\
+\code{exists_rootsOfUnity_ellVal_eval_le} / Congruences/Selmer/GeneralTheorem & III & Uniform root-of-unity order exponent exists; no explicit PR bound provided by the theorem.\\
+\code{exists_isMainSummand_descentPair}, \code{exists_isMainSummand_of_isRepOfType} / \code{Congruences/GaloisRepresentations/RowsFromEigensystems} & III & Attached representation and limiting Frobenius traces supply a main summand. Need finite quotient or direct denominator certificate.\\
+\code{IsComparisonOperator.exists_normDet_sq_mul_det_eq} / OneLift/LiftVolumeHeight & I/III & Algebraic determinant identity with Hecke value ratios; need exact comparison matrices and bounded coefficient fields.\\
+\bottomrule
+\end{longtable}
+Classification is about the proof used here, not a logical lower bound on all possible proofs. A theorem asserting a finite consequence is not automatically an iPRA theorem. Likewise an assertion about all completions is not automatically non-finitary if a finite field norm can replace it with verified support.
+
+\section{A concrete obstruction in the long side}\label{sec:obstruction}
+\subsection{The critical quantified existence}
+The path from the reference long bound is through \code{exists_hasSmallRatios_heightLe_liftDeterminant_div}, \code{exists_isRegularFamily}, \code{exists_mFoldTwist_hasDenominatorsLe}, and the Selmer twisting theorem. In \code{Congruences/Selmer/Line.lean}, the result \code{exists_twistPolynomials} has the following essential quantifier structure (the Selmer data $\mathcal T$, systems $\mathcal Y$, prime $\ell$ and torsion level are inputs):
+\[
+ \begin{gathered}\exists s_0\ge1\;\forall \eta\in\Q_{\ge0},\quad 0<\eta,\ s_0\eta<1\ \Longrightarrow\\
+\forall^{\rm eventually} N\in\N,\quad \operatorname{Nonempty}(\operatorname{TwistPolynomials}(\mathcal T,\mathcal Y,s_0,\eta,N)).\end{gathered}
+\]
+The notation $N$ in this display is a twisting precision, not the far cutoff. It supplies neither a primitive-recursive threshold for the eventual statement nor a bounded coding of the underlying Selmer and representation objects. \code{GeneralTheorem.exists_anticyclotomic_twist} subsequently produces a character on $\operatorname{Gal}(\overline E/E)$ and a finite auxiliary prime set. The first $m$ powers must work simultaneously. The reference also invokes \code{exists_rootsOfUnity_ellVal_eval_le}; the existence of a root-of-unity order exponent is not a usable uniform PR bound by itself. Finally \code{RowsFromEigensystems.exists_isMainSummand_of_isRepOfType} reads traces from a limiting Frobenius filter, not an explicitly bounded list of Frobenius elements.
+
+This is a specific obstacle to the \emph{known route}. A fixed finite set of places or a fixed selected $N$ does not remove the character, ramification and coefficient-level existence problem: those still depend on the admissible data and on the embedding. The fact that individual local conditions on a Galois representation can be evaluated modulo $\ell^h$ is not a proof of the requisite global Selmer bound. No impossibility or independence result is asserted.
+
+\subsection{What a finite-level Selmer replacement would have to prove}
+Here is a sufficient, precise finite interface for a proposed replacement of the twisting step. All objects in the next paragraph are codes of lists of natural numbers, with signed entries represented by pairs. Fix an input packet $p$ of geometric and arithmetic data, and a prime $\ell$ in the support of the eventual scalar. Supply a finite coefficient ring $A=\mathcal O/\pi^h$, presented by its finite operations (or polynomial quotient), with residue size $\ell^f$ and ramification index $e$. Supply a finite quotient $\mathcal G$ by its multiplication table and inverse, and for each of the relevant representations a homomorphism $\rho:\mathcal G\to\mathrm{GL}_d(A)$ with finite matrix tables. Supply a character $\psi:\mathcal G\to A^\times$ and inertia subgroup lists $I_w$ with local relation matrices. The following are finite predicates:
+\begin{align*}
+ &\forall a,b<|\mathcal G|:\quad\rho(ab)=\rho(a)\rho(b),\quad\psi(ab)=\psi(a)\psi(b);\\
+ &\forall j\in[1,m],\ \forall a,b<|\mathcal G|:\quad
+ z(ab)=z(a)+\psi(a)^j\rho(a)z(b),\\
+ &\hspace{25mm}z|_{I_w}\ \text{satisfies the given local linear equations}.
+\end{align*}
+The second and third lines define the finite module $Z_j$ of admissible cocycles; the corresponding admissible coboundaries form a submodule $B_j$, generated by $z_a(g)=\psi(g)^j\rho(g)a-a$ with the same local restrictions. Count the two modules by finite search or Smith normal form. For a rational bound $\beta=\beta_n/\beta_d\ge0$ with $\beta_d>0$, the normalized length condition on the finite quotient Selmer module is the natural inequality
+\begin{equation}
+ |Z_j|^{\beta_d}\le |B_j|^{\beta_d}\ell^{fe\beta_n}.\label{eq:selmer}
+\end{equation}
+Indeed $|Z_j/B_j|=\ell^{f\lambda}$ for its integral length $\lambda$, and the length normalized at $\ell$ is $\lambda/e$. The formula applies when that normalization is the one certified by the ring presentation; other normalizations must be read explicitly. It is expressible by bounded arithmetic. This is not yet the desired theorem: a \emph{coverage} certificate must show that all relevant global cocycles at precision $h$ are represented (or inject into a module of at most this cardinality), and that the precision $h$ detects all valuations needed downstream. The finite quotient can omit global extensions and yield a spurious small module. For example, inflation from a finite quotient only gives a portion of the cohomology of the original group; an upper bound on that portion cannot bound the latter. One would need an effective presentation of the relevant global extension problem, or a PR degree/discriminant bound and a proof that bounded enumeration exhausts the relevant extensions. Neither was found in the inspected route.
+
+Uniformity requires programs $B_{\rm ring}(p,\ell),B_{\rm gal}(p,\ell),B_{\rm primes}(p,\ell),B_h(p,\ell)$ and a proof that the bounded search over the corresponding finite codes succeeds, together with finite ramification and ratio inequalities. Merely giving a verifier for (\ref{eq:selmer}) is insufficient. In particular a root-of-unity search must be bounded in its order, not just in precision after the root is selected.
+
+\subsection{A shorter downstream substitute: skip the Selmer objects}
+The consumer does not inspect a Selmer module. Its use is to produce integral projection denominators and a height of a quotient of determinants. It is reasonable to target this directly. Define a proposed \emph{projection certificate} at each finite local place $\lambda\mid\ell$ of a common exact number field $K$ as follows. A finite packet contains an exact matrix $P_{j,\tau}$ of the projection onto the good lift, a column matrix $X_{j,\tau}$ spanning the allowed integral tests, and a square correction matrix $C_{j,\lambda}$ on the projected space, for $1\le j\le m$ and a single allowed twist $\tau$ at $\lambda$. Require
+\begin{align}
+ &P_{j,\tau}^2=P_{j,\tau},\quad P_{j,\tau}X_{j,\tau}\text{ represented in the same coordinates},\\
+ &\det C_{j,\lambda}\ne0,\qquad
+ C_{j,\lambda}P_{j,\tau}X_{j,\tau}\ \text{integral at }\lambda,\label{eq:projection}\\
+ &v_\lambda(\det C_{j,\lambda})\le b_{j,\lambda},\qquad
+ v_\lambda(\mathcal L_{j,\tau}^{-1})\le a_{j,\lambda}.
+\end{align}
+Here the matrix domains are restricted to the subspace on which the reference denominator statement is used. The $\mathcal L$ are the actual normalized ratio factors needed by the determinant identity, not arbitrary numbers. The signed local cap derived from these data must pay the exact finite-place budget below. Every condition is a natural formula: e.g. in a DVR presentation with $v_\lambda(\pi)=1$, $v_\lambda(z)\le B$ for nonzero $z=a/\pi^h$ is witnessed by a nonzero residue of $a$ modulo $\pi^{B+h+1}$. Integrality is divisibility at sufficient precision, with a denominator guard. Determinants are finite permutation sums or fraction-free eliminations; inverse certificates can be checked by multiplication. This proposal avoids Selmer length only if the existence and the compatibility of these certificates are actually proved; it does not solve the obstacle by renaming it.
+
+The local certificates must be simultaneous in $j$ and tied to the same selected family and exact lift matrices. The reference equality \code{IsComparisonOperator.exists_normDet_sq_mul_det_eq} is the bridge: a determinant of a compressed comparison operator times the lift norm determinant equals a factor expressed through Hecke value ratios. The finite replacement must certify the exact identity with algebraic coefficients (or a proven interval version with enough one-sided slack). One cannot use independent upper/lower Gram determinants or replace the L-values by any convenient rational data. With a bounded field packet, a monic algebra multiplication matrix gives the scalar norm, and the existing rational product formula proves the terminal height budget; no quantification over all absolute Galois automorphisms remains.
+
+\section{Spread selection: the one missing finite recurrence}
+Let $d_R$ be the ramified source dimension, $E=2N^2b$, and $K=\floor{3vL_n/(d_R L_d)}$. The existing \code{SpreadSelection*} machinery works with a rank program $\rho:\{0,\ldots,K\}\to\N$ represented by a term. The necessary bounded formulas, in the notation of \code{SpreadSelectionShare}, \code{SpreadSelectionDecay}, and \code{SpreadSelectionCount}, are
+\begin{align}
+ &\rho_j\le v\quad(j\le K),\qquad \rho_j\le\rho_{j+1}\quad(j<K),\label{eq:rankseq}\\
+ &(E+1)\rho_j<Ev\Longrightarrow\\[-7pt]
+ &\quad 32(E+1)v(\rho_j+d_R)\le 32(E+1)v\rho_{j+1}
+       +\{16(E+1)(v+\rho_j)+3v\}d_R.\label{eq:spread}
+\end{align}
+The last inequality is the cleared preimage bound from spread parameter $3/[32(E+1)]$, with $\alpha=\rho_j/v$ and preimage dimension $\rho_j+d_R-\rho_{j+1}$. It gives the step contraction
+\[
+5v\rho_j+2d_Rv\le5v\rho_{j+1}+2d_R\rho_j.
+\]
+The strict guard and natural arithmetic avoid real division. Once $2d_R\le5v$ and the positivity/rate premises are supplied, the checked decay/count lemmas reduce success to $(E+1)(5v\mathbin{\dot-}2d_R)^K\le(5v)^K$; the spread weight/decay logarithm modules supply this at the selected scale. See \code{SpreadDecayLog*}, \code{SpreadWeightLog*}, and \code{SpreadSelectionFamily}. The output rank fraction and count are $E v\le(E+1)r$, $1\le r\le v$, $K d_R L_d\le3vL_n$ with $r=\rho_K$. Any first-step variant must separately verify its initial hypothesis and handle $K=0$ if applicable.
+
+\paragraph{Proposed finite construction.} Given the exact finite matrices $A_g$ of all admissible projected translates, each with $d_R$ columns and $v$ rows in a common coefficient field, start with the empty matrix $Y_0$ and $\rho_0=0$. At stage $j<K$ enumerate $g$ in the finite group and select the least index maximizing $\rk[Y_j\mid A_g]$. Append that block; if already above threshold, one may retain the list without increasing rank. Define $\rho_{j+1}$ as the computed rank. The number of selected blocks is at most $K$; compute a basis by bounded elimination, retaining provenance of columns. A nonzero minor certifies independence, and an elimination factorization certifies the upper bound on rank. All matrix and list operations are PR once bounds on their encoded coefficients and lengths are supplied. The only mathematical step for the authentic matrices is the existence of an index satisfying (\ref{eq:spread}). Given an exact finite Gram and group-action table, the near-isometry and second-moment inequalities of \code{SpanningTheorem} can be expressed by rational or algebraic matrix inequalities, and \code{isSpread_of_second_moment} is the intended finite linear-algebra lemma to reprove. The source realization of the Poincare map and the quantitative amplitude estimates remain separate obligations; approximation of a matrix alone does not certify rank or exact vanishing. If necessary, a strict lower bound for a minor can certify independence, and exact relations can certify a rank cap.
+
+A fake program $\rho_j=v$ can satisfy monotonicity and the guarded spread inequalities vacuously. That may be permissible for an arbitrary-term reduction but cannot certify that the short columns span a space of rank $v$. We therefore require the actual matrix provenance when using the determinant argument. This requirement explains why the spread stage, even though finite, cannot manufacture the missing short and long volume rows.
+
+\section{Exact iPRA closing interfaces}
+This section states the requested alternatives as formula obligations at the computed $s',u,c,N,q_1,b,L_n,L_d,m$; all terms must live in the same context. The short and long row quantities are scaled to one positive denominator $D_c$. A name for a real in this code is a program, not a real-valued constant admitted as an axiom.
+
+\subsection{Arithmetic height route (recommended for ten)}
+At the short exponent halves set $\vp=rH+rW+rU+2r\gp+e_u$, $\vm=rT+2r\gm$. The upper row becomes an identity. At these halves \code{TerminalJoinRows.retainedBudget} is precisely
+\begin{equation}
+ vH+rT\le rH+rW+rU+2i+(E+1)(v\dot-r)\ell+v(\ell+U)+e_u+e_l.\label{eq:retainedbudget}
+\end{equation}
+Thus gain cancels completely at the scalar join. The exact interface is:
+\begin{enumerate}
+\item $1\le r\le v$, $Ev\le(E+1)r$ (\code{rankFraction}), $k d_R L_d\le3vL_n$ (\code{translateCount}), $10(e_u+e_l)\le rU$ (\code{roundingReserve}). Use the checked spread selection and charge lemma for $i=\code{charge}$, $i\le3vU$.
+\item Strengthen \code{levelAllowance} from $\ell\le U$ to $2\ell\le U$. This is the two-level payment, at the same scale as the height and loss, not an inequality on the weight base in isolation.
+\item Prove \code{longHeightBudget} at the same halves: formula (\ref{eq:height}), equivalently (\ref{eq:retainedbudget}). The existing \code{near_bound_at_short_halves} yields the cofinal bound with eleven; using Theorem~\ref{thm:tight} and the tighter lower row yields the desired ten and then the already checked \code{near_bound_of_scalar}.
+\end{enumerate}
+The conjunction of these formulas implies the requested scalar result without requiring any intrinsic lattice properties of their arguments. It is an honest finite target because (\ref{eq:retainedbudget}) is where the real height content has to be established; choosing the short halves does not make that row true.
+
+\subsection{Named covolume and short caps route}
+For $r$ columns, put
+\begin{align*}
+ S_{\rm short}&=rH+rW+rU+2r\gp+e_u-rT-2r\gm,\\
+ S_{\rm long}&=vH+2r\gp-9vU-2r\gm-e_l.
+\end{align*}
+\code{TerminalJoinNamedCovolume.covolumeFloor/Cap} require the named order
+$\exp(S_{\rm long}/D_c)\le \mathrm{vol}(p)\le\exp(S_{\rm short}/D_c)$. To get ten by Theorem~\ref{thm:tight}, use eight instead of nine in the floor, or pay (\ref{eq:codim}) with the present floor. For the exact rational filling matrix $F_0$ and Weyl coordinate table $X_0$, \code{ShortSideCapClass.stackedDet} is the rational Gaussian determinant of the unit-weight Gram of the stacked rows. Its \code{classCaps} predicate is a bounded universal over selected columns, in the repository's named-real order format, capping the class-summed squared norm by $\exp(a_{\rm int}/D_c)$. Define the signed numerators
+\begin{align*}
+ a_{\rm int}&=h-\mathcal R+2g+2e+p_{\rm proj},\\
+ a_{\rm final}&=h-\mathcal R+L_{\rm num}+2(g-e-b_{\rm num}).
+\end{align*}
+The exact \code{lossCost} is the difference that makes $a_{\rm final}=a_{\rm int}$, namely $4e+2b_{\rm num}+p_{\rm proj}$. Its order $\mathrm{lossCost}\le L_{\rm num}$, the class caps and positivity of the row/class counts and $D_c$ imply the short upper cap when combined with \code{shortBudget}: $r a_{\rm final}\le S_{\rm short}$. The checked \code{columnIdentification} reduces this budget to
+\[
+ h\le H,\quad T-W\le\mathcal R,\quad L_{\rm num}\le U,\quad
+ g-e-b_{\rm num}\le\gp-\gm.
+\]
+The projected/native variants in \code{ShortSideCapProjected} and related files are alternative suppliers of the same cap; they do not supply the actual determinant floor. Crucially both named bounds must be for the identical term \code{stackedDet F X c b N r}, at the identical name and denominator. The named determinant route is longer than the scalar height route unless the exact column packet is already available. Its virtue is auditability of the common object.
+
+\subsection{Ceiling/product-formula route: the exact outstanding packet}
+\code{TerminalJoinCeiling.long_height_budget_of_ceiling} substitutes a rational norm certificate for the arithmetic height hypothesis. In the following table $F_0$ denotes the monic polynomial of the algebra, $G_0$ its scalar, $T_0,W_0$ local tables, $d_0$ the algebra degree, $C_0$ prime cutoff, $S_0$ power, and $p,p_{\rm cap}$ precisions. They are not the earlier $T,W,D,F,G$ or the twist prime. Write $Q_*=\operatorname{Norm}_{\Q[X]/F_0}(G_0)$, $A_*=r a_*+(k-r)e_*$ for the completion exponent; $k$ here is completion dimension, not translate count. Let $\Delta$ be the signed difference in (\ref{eq:height}) with the error excluded:
+\[
+\Delta=\vp+2i+(E+1)(v\dot-r)\ell+v(\ell+U)+2r\gm-(vH+2r\gp+\vm).
+\]
+\begin{longtable}{@{}P{.31\linewidth}P{.62\linewidth}@{}}
+\toprule Named premise & Formula / finite meaning\\\midrule\endhead
+\code{scalarFullRank} & $\rk(M_{G_0})=d_0$ for the rational multiplication matrix.\\
+\code{denominatorCoverage} & $\operatorname{den}(Q_*^{S_0})< C_0$. All negative rational norm valuations are covered; this is not a bound on every possible twist prime.\\
+\code{primeCertificates} & \code{RationalMonicFiniteHeight.primeCertificates F G T W C S deg}: bounded universal over primes $p'<C_0$, signed local cap with place table and two integral inverse certificates. Use the exact predicate in code, not a weaker valuation inequality on a different norm.\\
+\code{finiteCapsPositive} & Positive numerator/denominator products of the powered local caps: \code{source (numeratorProduct ...) (denominatorProduct ...)}.\\
+\code{archimedeanRootCap} & \code{rootProductBounds} on $M_{G_0}$, degree $d_0$, rational ceiling $U_c/V_c$ of $\exp(A_*/D_c)$ at $p_{\rm cap}$; numerator and denominator powers $U_c^{d_0},V_c^{d_0}$, with root error $K_0$.\\
+\code{finitePlaceBudget} & $\log(\mathrm{numCaps}/\mathrm{denCaps})\le[d_0S_0\Delta-S_0d_0(A_*+e_{\rm cap})]/D_c$, in named-order format at the short halves. This is the central missing global inequality.\\
+\code{ceilingPrecision} & $\mathrm{ceilingLogCost}(D_c,A_*)D_c\le e_{\rm cap}\mathrm{unit}(p_{\rm cap})$.\\
+\code{readingPrecision} & $2D_c\le e_{\rm read}\mathrm{unit}(p)$.\\
+\code{errorPrecision} & $D_c+e_{\rm read}\mathrm{unit}(p)\le d_0S_0 e_l\mathrm{unit}(p)$.\\\bottomrule
+\end{longtable}
+Positivity of $d_0,S_0,D_c$ is also required. The existing consumer at short halves has exactly these nine inputs plus rank, translate count, level allowance, reserve and public guards. The finite-place inequality contains the volume halves, so its proof must incorporate both the local colength estimates and the short-side/covolume readback. Producing arbitrary values satisfying the easier certificate checks does not prove this inequality. If a common norm is given as a nonzero rational, the cutoff $1+\operatorname{den}(Q_*^{S_0})$ pays denominator coverage (with the underlying denominator functions verified in iPRA). But choosing a cutoff from one norm does not give bounded local twist witnesses at all those primes; generating the packet and proving the finite budget is still the obstruction.
+
+\section{Selected-cutoff blueprint and explicit bounds}
+\subsection{What can be specialized and what must be uniform}
+The reference \code{eventually_exists_fixed_ratio} is stronger than needed for the determinant step. Once the iPRA construction selects the places and far cutoff by its PR programs, one only needs admissible witnesses at this tuple. In particular all finite tables, local twists and analytic estimates may depend on $(s,n,t,M,N)$, and there is no need to prove an all-$N$ determinant theorem or to make a twist work for all far cutoffs. Nevertheless the chosen $N$ is not the reference's arbitrary real $W$ converted to $\lfloor\exp W\rfloor$ by an unproved equality. A selected admissibility lemma must certify the reference guards or provide an adapted construction at the computed scales. It must include the actual prime $d$, chosen level primes, weight assignments, field, period normalization and the large-scale thresholds. The cofinal scale bounds already cover much of the separation; they do not certify all the level primes or automorphic objects of \code{Data}.
+
+The exact readback from the reference identity is as follows. Suppose $\mathcal R_q(x)$ denotes the reference remainder, and let $R_{\rm fin}$ be the rational signed combination in (\ref{eq:signed}). Let $\lambda=D uFG L_d^4/a>0$. If all arithmetic and real readings were exact then
+\[
+ T-W=\lambda Z,\qquad U=\lambda L.
+\]
+They need not be exact. The nine-unit result is useful because a sufficient signed readback is
+\begin{equation}
+ T-W\le\lambda Z+e_R,\qquad \lambda L\le U+e_L,
+ \qquad e_R+9e_L\le U.\label{eq:readback}
+\end{equation}
+Here $e_R,e_L\ge0$ are certified rational bounds in the common scale. Then $T-W\le10U$. This route uses only a scalar approximate transfer, and one can distribute the unit of reserve across logs, center constants and remainder readings. It does not authorize introducing $Z,L$ as oracle real numbers in iPRA: an actual proof supplies named programs with explicit moduli and a derivation of the analog of $Z\le9L$. If the weaker eleven-unit route is used, a separate numerical slack budget may still be necessary, since the original reference gives eleven before readback. Nine avoids this issue. If $U=0$, use an exact zero-error proof or prove $U\ge1$ on the intended guards; do not choose precisions by dividing by zero.
+
+\subsection{Ordered finite proof obligations}
+For the following proposed ledger, $p$ denotes the actual selected input tuple and $B(p)$ a PR bound on packet sizes; $\operatorname{Check}$ denotes a primitive-recursive boolean computed using the indicated explicit matrix/list predicates. The universal statement in iPRA is a derivation under the public guards of each stated formula with witnesses given by programs (or bounded existential followed by certified search). ``Size'' estimates count new proof-engineering lines, not proof-term bytes, and are broad estimates rather than guarantees. Packages 3--6 are research-level, so no credible fixed upper estimate is claimed.
+\begin{longtable}{@{}P{.09\linewidth}P{.51\linewidth}P{.32\linewidth}@{}}
+\toprule ID & Proposed lemma / exact success criterion & Reference and effort\\\midrule\endhead
+1 & \emph{Selected parameters.} $\operatorname{CheckAdm}(p,\operatorname{search}_{B_1(p)}\operatorname{CheckAdm})=1$, with exact equality to the chosen $u,c,N,b,m$, and every consumed level, field and positivity guard. & Data/Existence, Sizes; existing arithmetic partial; hundreds to thousands of lines, prime existence threshold open.\\
+2 & \emph{Prime readback.} Prove (\ref{eq:readback}) using signed pairs and rational logs/centers; or the four \code{columnIdentification} inequalities with common scale. Prove $2\ell\le U$. & PrimeSums, OneSidedBound; 200--800 lines conditional on center and scale rates.\\
+3 & \emph{Finite short packet.} Bounded tables of exact field, class reps and lifts; verify \code{classCaps}, \code{lossCost}$\le L_{\rm num}$ and \code{shortBudget}. At every selected column, its coordinates equal the same translated lift. & ShortAndEnough, seesaw, local divisibility. Research-level realization, not just code.\\
+4 & \emph{Spread packet.} Matrices with bounded entries, $\rho_0=0$, ranks given by elimination, (\ref{eq:rankseq})--(\ref{eq:spread}), rate guard and count. Then rank/count formulas in existing modules. & Spanning/SecondMoment; recurrence wrapper 50--200 lines; actual moment proof open.\\
+5 & \emph{Local height packet.} For the same family, at all certified places verify (\ref{eq:projection}), auxiliary completion, determinant identities, \code{primeCertificates}, and \code{finitePlaceBudget} with short halves. & FitTwistsExist, Selmer/Line, LiftVolumeHeight, LongForms. Principal research obstruction, no sound size estimate.\\
+6 & \emph{Global norm and archimedean packet.} \code{scalarFullRank}, \code{denominatorCoverage}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, with the same completion and precision. & LongForms product formula; 200--1000 lines given exact scalar and embeddings; generating scalar is research-level.\\
+7 & \emph{Numerical payment.} \code{ceilingPrecision}, \code{readingPrecision}, \code{errorPrecision}, $10(e_u+e_l)\le rU$, $D_c\ge1$, and degree/power positivity. & TerminalJoinCeiling; explicit PR precision selection once absolute cap/radii are bounded; 100--300 lines.\\
+8 & \emph{Terminal.} Obtain (\ref{eq:height}) at short halves and tighter level guard; apply \code{completion_budget}, \code{lowerVolume8}, Theorem~\ref{thm:tight}. Feed \code{near_bound_of_scalar}. & Checked consumers plus proposed small arithmetic patch; 50--100 new lines at generic level.\\\bottomrule
+\end{longtable}
+This ledger is a sufficient conjunction, not a claim that all eight statements have been proved or that their size is minimal. To be genuinely finite, no $B_i$ may be defined by an unbounded search for a witness. Bounds for stages 1,3,5,6 are exactly the missing data-production proofs. In stages 2 and 7, explicit rational approximation tools may already provide suitable rates, but their hypotheses at this tuple must be verified.
+
+\subsection{Generic finite replacements that do have explicit bounds}
+Several apparent infinite nodes can be removed after packet generation. For a matrix of size $d$ with integer entries bounded by $A$, the Leibniz expansion yields $|\det M|\le d!A^d$ and is a PR sum over at most $d!$ permutations; rational matrices reduce to this by multiplying by the product of denominators. The same method handles coefficient vectors in a monic algebra of fixed finite degree by polynomial reduction. If $Q_*=a/b\ne0$ with $a,b$ integers and $b\ge1$, all nontrivial rational prime valuations lie below $1+|a|+b$. A valuation of $a$ is found by bounded divisibility testing up to $|a|$, or more efficiently its binary length. Over an exact field with bounded integral basis and multiplication constants, local prime ideals can be checked by bounded algebra tables and residue data; the norm provides finite rational support. Do not conclude that all twist denominators lie there: use support of the actual chosen scalar and the exact product-formula inequality needed for it.
+
+For an analytic primitive with an explicit rate $\epsilon_j\le C2^{-j}$, a sufficient integer precision for a rational slack $\eta=a/b>0$ is $j\ge b\lceil C\rceil+1$ when $a\ge1$ and $C\ge1$ (since $2^j\ge j$). Tighter logarithmic bounds are unnecessary. If one reads a product of $k$ bounded numbers with absolute size $\le A$, $A\ge1$, and each factor approximated with error $\delta\le1$, then a telescoping sum bounds the product error by $k(A+1)^{k-1}\delta$. This yields a PR precision for finite determinant and root-product caps when root enclosures have verified rates. Root isolation of algebraic numbers can use finite rational certificates with a proven separation bound (for example a discriminant and coefficient-height bound); repeated roots require a multiplicity certificate. Arbitrary complex values or unbounded period integrals do not qualify. These observations justify replacing universal quantification over embeddings of a supplied finite field by finite root boxes, and over rational prime denominators by bounded lists, but do not provide the field presentation itself.
+
+\section{Why the obstruction is not just a large implementation}
+A finite checker for the determinant packet is not a proof of totality. For each input tuple $p$ the graph has the shape
+\[
+ \operatorname{Adm}(p)\ \Rightarrow\ \exists c\le B(p):\operatorname{Check}(p,c)
+ \ \Rightarrow\ T(p)\le W(p)+10U(p).
+\]
+The second implication is largely the existing project plus the comparison above. The first is exactly the missing theorem. Giving an arbitrarily huge but PR bound without proving existence within it is no improvement. The Selmer proof employs eventual existence, attached representations and auxiliary primes before it concludes local projection bounds. Even if all its numerical outputs happen to be finite, the inspected code does not provide a uniform bounded construction at the selected parameters. The shortest plausible new theorem is therefore not a port of the entire absolute Galois group or an unbounded representation theory library, but a direct proof of the bounded local denominator and finite-place inequality for the one common determinant. The alternative is to prove the scalar directly using new number theory; the present audit does not identify such an argument.
+
+It is also necessary to distinguish the proof of the exact rational harmonic remainder statement from an ordinary theorem about real analytic remainders. The real-to-named readback must be formalized with explicit bounds under the same center/source guards. Even a proof of the strengthened ordinary theorem is insufficient for a derivation in the existing syntax. Likewise the chosen common determinant cannot be fabricated from a hypothetical scalar result and then used to prove that same scalar result: the dummy arguments in \code{terminal_of_scalar} are a logical reduction, not a witness construction.
+
+\section{Implementation and verification plan}
+The archive includes two proposed Lean files importing only the existing iPRA modules, and a reference-only patch description. The generic comparison file contains no axioms, \code{sorry}, or reference imports. It is written against the pinned interfaces, but cannot be claimed to elaborate without a Lean 4.32 run. The scalar transfer file supplies the first new sibling consumer; the subsequent six wrappers are specified in the route note and are not implemented here. A standard test order in the separate iPRA project is: compile the comparison file; check its proof dependencies with \verb|#print axioms|; compile the scalar transfer sibling; then add propagation wrappers and check the final closed judgment's derivation constructor closure. Do not count a host-level theorem of truth in $\N$ as an object-language derivation. Run the reference patch in a separate Lean 4.35 project only.
+
+For a complete dependency map, \code{tools/AuditDependencies.lean} is a proposed reference-only elaborated-expression dependency extractor. It walks constant references in types and available declaration values from \code{New.star_inequality}; a declaration without an exposed value is marked as such. It emits raw expression signatures and direct edges. The independent Python import scanner outputs a lexical module closure and declaration inventory (not kernel dependencies). This latter script can run without Lean on a local clone. The hand-audited graph has deliberately marked mixed/open nodes and does not assign class I to uninspected declarations. Full closure and classification require the actual reference build and review of the generated graph, including mathlib and axioms. No source tree was altered by this report.
+
+\section{Source index}
+All source citations refer to the pinned repository commit below. Relative prefixes are \code{grh/Lean/grh/src/New/} (ordinary reference) and \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/} (iPRA). See the TSV for statement-level references and the README for direct links.\par
+\url{https://github.com/VladimirReshetnikov/RH/tree/161683ec208cf08df64e35d3e159e0d74dd7407f}
+\begin{itemize}
+\item Reference: \code{Reduction/MainInequality.lean}, \code{Reduction/PrimeSums.lean}, \code{Reduction/OneSidedBound.lean}, \code{Reduction/ShortAndEnough.lean}, \code{Reduction/Data/Sizes.lean}, \code{Determinant/Twist/LongForms.lean}, \code{Spanning/SecondMoment/SpanningTheorem.lean}, \code{Congruences/Selmer/Line.lean}, \code{Congruences/Selmer/GeneralTheorem.lean}, \code{Congruences/Selmer/TwistingTheorem.lean}, \code{Congruences/FitTwistsExist.lean}, \code{Congruences/GaloisRepresentations/RowsFromEigensystems.lean}, \code{OneLift/LiftVolumeHeight.lean}.
+\item iPRA: \code{Completion/TerminalScalarReduction.lean}, \code{Completion/TerminalJoinRows.lean}, \code{Completion/TerminalJoinCeiling.lean}, \code{Completion/TerminalJoinNamedCovolume.lean}, \code{Completion/ShortSideCapBudget.lean}, \code{Completion/ShortSideCapClass.lean}, \code{Completion/SpreadSelectionShare.lean}, \code{Completion/SpreadSelectionFamily.lean}, \code{Terminal/Comparison/TerminalSignedComparison.lean}, \code{Terminal/Comparison/TerminalLongFormBudget.lean}, \code{Primes/Windows/PrimeRemainderOneSidedTransfer.lean}, \code{Primes/Windows/PrimeRemainderPairedNearBound.lean}, \code{Primes/Windows/PrimeRemainderCofinalPlaces.lean}.
+\item Status ledger: \code{pra/Derivations/GRH-CLAIMS.md}, rows for the terminal, spread, and short-side completion modules.
+\end{itemize}
+\end{document}

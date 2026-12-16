@@ -1,0 +1,752 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.11in,top=.97in,bottom=1.02in,headheight=15pt,headsep=18pt,footskip=29pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,booktabs,array,tabularx,needspace,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{xurl,hyperref}
+\definecolor{ink}{HTML}{182F47}
+\definecolor{teal}{HTML}{006E69}
+\definecolor{blue}{HTML}{285982}
+\definecolor{grey}{HTML}{516174}
+\definecolor{pale}{HTML}{EDF6F4}
+\definecolor{amber}{HTML}{A24C28}
+\hypersetup{pdftitle={Fast box sums on grids of arbitrary shape},pdfauthor={OpenAI ChatGPT},
+pdfsubject={Linear circuits for Cartesian range queries, network matrices and quasiseparable systems},
+colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=blue}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{grey}LINEAR CIRCUITS\quad\color{teal} / \quad CARTESIAN RANGE QUERIES}
+\fancyhead[R]{\small\sffamily\color{grey}\thepage}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}Fast box sums on grids of arbitrary shape}
+\fancyfoot[R]{\footnotesize\sffamily\color{grey}14 December 2026}
+\renewcommand{\headrulewidth}{.33pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\raggedbottom
+\linespread{1.08}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\parindent}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\newtheoremstyle{title}{6pt}{5pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{title}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{inputthm}[theorem]{Input}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\labeltext}[1]{\par\smallskip\noindent\textbf{\color{teal}#1}\enspace}
+\newcommand{\band}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\legend}[1]{\par\noindent{\small\color{grey}#1}\par}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\cl}{\overline}
+\newcommand{\ct}{C_K}
+\newcommand{\Lw}{\Phi_{1/2}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{teal}ALGORITHMS AND COMPLEXITY\hfill RESEARCH PAPER\quad / \quad 14 DEC 2026}\par
+\vspace{19pt}
+\noindent{\fontsize{27}{31}\selectfont\bfseries\color{ink}Fast box sums on grids\\[3pt]of arbitrary shape\par}
+\vspace{8pt}
+\noindent{\large\color{teal}A square-root dependence on dimension in linear circuits}\par
+\vspace{9pt}
+\noindent{\color{grey}OpenAI ChatGPT}\par
+\noindent{\color{teal}\rule{\linewidth}{1.15pt}}
+\medskip
+
+\noindent\textbf{Abstract.}
+Give each axis of a $d$-dimensional array of shape $(n_i)$ its own list of $p_i$ intervals. We want the sum in every box obtained by choosing one interval per list. The lists may overlap, repeat intervals, or contain different numbers of queries. If the array has $N$ entries and the query grid has $P$ entries, we construct, over every field and for each fixed $\eps>0$, binary linear circuits of size
+\[
+             O_\eps\big((N+P)d^{1/2+\eps}\big).
+\]
+The constant is independent of all side lengths. When $p_i=n_i$ on each axis the exponent of $d$ is optimal in the worst case. In fact, every invertible family with an average fraction of nonsingleton intervals bounded below by a positive constant requires $\Omega(N\sqrt d)$ gates. This includes prefix transforms with all side lengths at least two and a broad class of sliding windows.
+
+The upper bound comes from eliminating a constant fraction of the coordinates of each sparse factor at a time. Aligning operations of equal scale across axes makes the total cost a convergent geometric sum. For the lower bound we turn simultaneous changes of tree coordinates into large collections of disjoint binary additions. The argument tolerates linear feedback, algebraic limits, and a low-rank correction shared across the entire calculation.
+
+\band{\textbf{\color{teal}A concrete separation.} On the grid with $d$ sides of length $2^d$, let $N=2^{d^2}$. All prefix sums require $\Theta(Nd)$ additions without cancellation. With arbitrary field coefficients their optimal gate count is
+\[
+                 N(\log_2 N)^{1/4+o(1)}
+                 \quad\text{as }d\longrightarrow\infty .
+\]
+Equivalently, the exponent of $d$ in the overhead drops from $1$ to $1/2$ as $d$ grows.}
+\vfill
+\legend{\textbf{Scope.} The proof uses the batched finite Fourier theorem of OpenAI \cite{fft} as an explicit external result. The new reductions are mathematical arguments with finite checks. They have not been formally verified or independently refereed. The bounds concern nonuniform arithmetic size.}
+\clearpage
+
+\section{The problem and the bounds}\label{sec:main}
+Write $[n]=\{1,\ldots,n\}$. For axis $i$ choose a list of $p_i$ intervals
+$B_{i,1},\ldots,B_{i,p_i}\subseteq[n_i]$. Empty intervals are allowed. The input is $x$ on $\prod_i[n_i]$ and the output is
+\begin{equation}\label{eq:query}
+ y_{a_1,\ldots,a_d}=\sum_{j_1\in B_{1,a_1}}\cdots
+                       \sum_{j_d\in B_{d,a_d}} x_{j_1,\ldots,j_d}.
+\end{equation}
+All sizes and $d$ are positive. Put $N=\prod_i n_i$, $P=\prod_i p_i$ and
+$A_i[a,j]=\one_{\{j\in B_{i,a}\}}$. Then $y=Ax$ with $A=\bigotimes_i A_i$.
+The lists are part of the circuit specification. The Cartesian product requirement matters. A list of unrelated boxes can have a much larger Cartesian completion.
+
+A binary linear gate forms $au+bv$ from previously available values over a field $K$. Each output may read a scalar multiple of any available value, or zero. Write $\ct(A)$ for the fewest gates. Throughout, $1/2<\alpha<1$ and
+\[
+             \Phi_s(t)=\min\{t,t^s\}\quad (0<s<1,\ t\ge0).
+\]
+Larger upper exponents follow by weakening the bounds. All logarithms are binary.
+
+\begin{theorem}[Cartesian interval queries]\label{th:boxes}
+For arbitrary lists, $\ct(A)\le C_\alpha(N+P)d^\alpha$. Suppose now that $p_i=n_i$ and each $A_i$ is invertible. Let $m_i$ count its nonsingleton intervals. Let $a_i$ be the number of positions belonging to at least one such interval, and set
+\[
+                   \mu=\sum_i m_i/n_i,\qquad \sigma=\sum_i a_i/n_i .
+\]
+Then, with absolute $c>0$ and field-independent $C_\alpha$,
+\begin{equation}\label{eq:main}
+       cN\Lw(\mu)\ \le\ \ct(A)\ \le\ C_\alpha N\Phi_\alpha(\sigma).
+\end{equation}
+The lower bound holds also for $A^{-1}$, and the upper bound in \eqref{eq:main} applies to $A^{-1}$ too. For either direction, $J$ independent copies multiply both bounds by $J$, even if gates are shared. The lower bound admits the stronger error model of Section~\ref{sec:gate}.
+\end{theorem}
+
+On any invertible axis, $m_i\le a_i$ by independence. Hence the bounds agree up to the exponent slack whenever $\sigma=O(\mu)$, in particular for bounded window lengths. If $\mu\ge c_1d$ with $c_1>0$ fixed, the answer is $Nd^{1/2+o(1)}$ as $d$ grows, uniformly in the lengths. For prefixes $B_{i,a}=[a]$ and $n_i\ge2$, we have $\mu\ge d/2$. This proves the worst-case assertion for \emph{each} square query shape with nontrivial axes.
+
+\labeltext{Why the parameters differ.}
+Replacing the final singleton by the entire interval in an identity matrix of order $n\ge2$ gives $m=1$ and $a=n$. Computing the last output alone takes $n-1$ gates by connectedness of its fan-in graph. A bound proportional just to $n\mu$ would give a constant in this example. The gap for many such axes will reappear in Section~\ref{sec:end}.
+\clearpage
+
+\section{Circuit inputs and comparison with prior work}\label{sec:gate}
+For square problems we also allow $g$ simultaneous state equations, each expressing its state as a weighted sum of at most two inputs or states. There must be a unique solution for every input. Outputs use the same readout convention. Write $\cC_g(h)$ for these $h$-input, $h$-output transfers with at most $g$ states and put
+\[
+ \cB_{g,b}(h)=
+ \overline{\{M+E:M\in\cC_g(h),\ \rank E\le b\}} .
+\]
+Here $M,E$ range over an algebraic closure of the base field and the bar denotes Zariski closure over that field. A real rank budget is rounded down. A lower bound for $\cB_{g,b}$ is stronger than one for exact acyclic circuits. Global rank errors can mix all copies. In Theorem~\ref{th:boxes} the permitted budget is $\beta JN\min(1,\mu)$ for an absolute $\beta>0$. The constant in the gate lower bound may decrease.
+
+\begin{inputthm}[Batched finite Fourier theorem, used part]\label{in:fft}
+Let $F$ be a finite abelian Fourier transform of order $m\ge2$ over a field in which $m$ is invertible and a primitive root of unity of order the group exponent exists. For $J\ge1$, the transform $I_J\otimes F$ has an acyclic circuit of size $O_\alpha(Jm(1+\log m)^\alpha)$. There are absolute $c_*,\beta_*>0$ such that
+\[
+ I_J\otimes F\in\cB_{g,\beta_*Jm}(Jm)
+           \quad\Longrightarrow\quad g\ge c_*Jm\sqrt{\log m}.
+\]
+\end{inputthm}
+
+This is a specialization of \cite{fft,lean}, with the entrywise error set to zero. We need only powers of cyclic groups of order three or four. The hypothesis on characteristic is always checked before use. We inspected the statement and formalization scope, without rebuilding the Lean project. Neither the SAT counting theorem of \cite{eth} nor the bit complexity of integer multiplication is a premise here.
+
+\labeltext{Prior bounds.}
+Xu, Fraser and Leiserson \cite{xu} give $\Theta(dN)$ algorithms for included and excluded box sums in a model allowing general associative aggregation. For prefixes on a product of chains, one operation per cover gives $N\sum_i(1-1/n_i)$ operations \cite{kaski}. In the field model the triangular Toeplitz theorem of \cite{fft} gives $O_\alpha(N(1+\log N)^\alpha)$ for square prefixes. For $\log N=d^2$ the scan costs $\Theta(Nd)$ and the Toeplitz estimate is $O_\alpha(Nd^{2\alpha})$. Our bound is $O_\alpha(Nd^\alpha)$.
+
+Tomar \cite[Section 5]{tomar} and the ProveIt notes \cite{binary,classification} treat binary and fixed-size products. The latter also handles a single elementary shear in a large identity. Their results already give the binary bound used below. We give a short derivation to make the dependence on Input~\ref{in:fft} transparent. The contributions here are the estimates uniform in unbounded sizes, the sparse factorizations, and the extraction of many simultaneous additions. The literature comparison is limited to the sources identified here.
+
+\labeltext{Reading guide.}
+Sections~\ref{sec:z}--\ref{sec:path} prove the upper bound. Sections~\ref{sec:extract} and~\ref{sec:bounded} prove the matching dimension exponent for interval queries. Readers interested mainly in applications can then go directly to Section~\ref{sec:app}. The intervening sections treat two generalizations.
+\clearpage
+\section{A binary operation on many axes}\label{sec:z}
+Let $U=I_2+E_{21}$ and $Z_k=U^{\otimes k}$, where $E_{ij}=e_i e_j^\tr$. The map $Z_k$ sums over subsets of a $k$-element set. Our proofs use both directions of the following comparison.
+\begin{lemma}[Binary transform]\label{lem:binary}
+For $k,J\ge1$ and $h=J2^k$ one has
+\[
+ \ct(Z_k)\le C_\alpha 2^k k^\alpha,\qquad
+ I_J\otimes Z_k\in\cB_{g,\beta_0 h}(h)
+          \ \Longrightarrow\ g\ge c_0 h\sqrt{k}
+\]
+with $\beta_0,c_0>0$ absolute.
+\end{lemma}
+
+\subsection{A four-coordinate construction for the upper bound}
+We detail a way to obtain the small word used in the synchronization argument of \cite{fft}, in its section on synchronized operations. A monomial matrix permutes and rescales coordinates by nonzero constants. Such matrices are free, even between gates.
+
+Take $l=3$ unless the characteristic is three, in which case take $l=4$. Work in an extension $E$ of uniformly bounded degree containing a primitive $l$th root of unity and at least nine elements. Adjoining the root costs degree at most two. A small finite field can then be extended by degree at most four. Let $F$ be the order-$l$ Fourier matrix. We construct $U\otimes U$ on four coordinates using constantly many monomial matrices and copies of $F$ or $F^{-1}$ acting on $l$ coordinates.
+
+Choose nonzero $z_1,\ldots,z_l$ with $\sum z_i=0$ and $\sum z_i^{-1}\ne0$.
+For $l=3$ take $(1,t,-1-t)$, avoiding $0,-1$ and the roots of $t^2+t+1$.
+For $l=4$ in characteristic three take $(1,1,t,-2-t)$ with $t\notin\F_3$.
+Here the reciprocal sum is $2(t+1)^2/(t(t+2))$.
+Put $G=F\diag(z_i)F^{-1}$, $u=Ge_1$, $v^\tr=e_1^\tr G^{-1}$.
+The diagonal entries of $G$ equal $(\sum_i z_i)/l=0$ and those of $G^{-1}$ equal $(\sum_i z_i^{-1})/l\ne0$, so $u_1=0$, $v_1\ne0$, and $v^\tr u=1$.
+
+For $\lambda\notin\{0,1\}$ form $M=I+(\lambda-1)uv^\tr$ by conjugating a diagonal. If $D$ scales coordinate $1$ by $a\notin\{0,1\}$, then
+\[
+                    DMD^{-1}M^{-1}=I+(\lambda-1)(a^{-1}-1)v_1u e_1^\tr.
+\]
+Indeed $e_1^\tr M^{-1}=e_1^\tr$. Conjugating this last shear by a scaling of a coordinate $i$ with $u_i\ne0$ and multiplying by the inverse of the original shear isolates $I+cE_{i1}$ with $c\ne0$. Monomial conjugations give any elementary addition. Four such additions implement $U\otimes U$.
+
+For $k=2r$ tensor this fixed-length word $r$ times, position by position. Every Fourier position splits into direct sums of transforms $F^{\otimes j}$ or their inverses with $j\le r$, by fixing the inactive labels. Their total dimension is $2^k$, so Input~\ref{in:fft} applies with cost $O_\alpha(2^k k^\alpha)$. Simulating extension scalars in a fixed basis containing $1$ costs a constant per gate and $O(2^k)$ for readouts. Odd $k$ costs one more ordinary binary pass.
+
+\labeltext{Finite check.}
+The script \texttt{check\_fourier.py} verifies the isolation of a single addition for 624 parameter choices over $\F_{16},\F_9,\F_{25}$. They cover both choices of $l$ and include characteristic two. The field argument above applies without enumerating characteristics.
+\clearpage
+
+\subsection{Replication gives the robust converse}
+We first record closure rules. Permuting or invertibly scaling inputs or outputs preserves both budgets. Setting unused inputs to zero and deleting the corresponding number of outputs never increases either budget. Products of two members of $\cB_{g_i,b_i}$ have budgets $g_1+g_2,b_1+b_2$. For actual sums this follows by cascading systems and writing
+\[
+ (M_1+E_1)(M_2+E_2)-M_1M_2
+      = E_1(M_2+E_2)+M_1E_2 .
+\]
+The rules pass to closures by continuity, one variable at a time. Taking $s$ disjoint copies multiplies both budgets by $s$. Limits obtained by a diagonal scaling in a parameter followed by specialization are legitimate whenever the resulting entries extend regularly to the specialization.
+
+\labeltext{Erasing coordinates.}
+The identity $\diag(1,t)U\diag(1,t^{-1})=I+tE_{21}$ lets us retain any $j$ of $k$ axes of $Z_k$ and erase the rest. This gives $2^{k-j}$ copies of $Z_j$, with $Z_0=(1)$. Masks may differ among blocks of a direct sum. This argument does not assume that a circuit separates the blocks.
+
+\begin{proof}[Proof of the lower bound in Lemma~\ref{lem:binary}]
+Work over the algebraic closure. Use $l$ and $F$ from the upper bound. By Gaussian elimination $F$ is a product of at most $b_0$ elementary additions and monomial matrices for an absolute $b_0$. A nonzero weighted addition on $l$ labels is monomially equivalent to $U\oplus I_{l-2}$.
+
+Replicate the proposed $J$-block zeta computation $l^k$ times. Our target is $J2^k$ copies of $F^{\otimes k}$, the same total dimension. Consider one position of the word for $F$, tensorized over the $k$ axes. An addition position splits into binary blocks $Z_j$ with multiplicities
+\[
+                 J2^k\binom{k}{j}(l-2)^{k-j},\qquad 0\le j\le k.
+\]
+Each multiplicity is divisible by $2^{k-j}$. Hence the erasure rule realizes that entire position from exactly $Jl^k$ copies of $Z_k$ after monomial rewiring. Indeed the number required is
+$J\sum_j2^j\binom{k}{j}(l-2)^{k-j}=Jl^k$.
+This integer accounting avoids any direct-sum assumption on optimal circuits.
+
+Starting from budgets $g,b$, the Fourier batch therefore has budgets at most $b_0 l^k g,b_0 l^k b$. Choose $\beta_0\le\beta_*/b_0$. For $b\le\beta_0 J2^k$ the Fourier lower bound gives
+\[
+             b_0 l^k g\ \ge\ c_* J2^k l^k \sqrt{k\log l}.
+\]
+Cancelling $l^k$ proves the assertion, including characteristic two.
+\end{proof}
+
+\band{\textbf{What replication buys.} The binary and ternary dimensions need not divide each other. Replication makes every multiplicity integral, and the global rank allowance scales by exactly the same factor as the number of states.}
+\clearpage
+
+\section{A cost rule for synchronized additions}\label{sec:sync}
+A \emph{layer} on an axis of length $q$ adds weighted sources to destinations on disjoint pairs of coordinates. Its activity is the fraction of coordinates in those pairs. The direction and nonzero weight on each pair can be chosen independently. Monomial operations and diagonal masks, including masks with zeros, may occur freely between layers.
+
+\begin{lemma}[Activity bound]\label{lem:activity}
+Suppose square maps on the axes are written in a common ordered schedule of layers, with inactive slots filled by identities. Let $p_{is}$ be the activity of axis $i$ in slot $s$. Their tensor product on $N$ entries costs at most
+\begin{equation}\label{eq:act}
+                     C_\alpha N\sum_s\Phi_\alpha\Big(\sum_i p_{is}\Big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At a single slot, each local layer is a direct sum of copies of $U$ and singleton identities up to monomial changes. The product splits into blocks $Z_j$. Choose a coordinate of the full grid uniformly and let $X$ count the active factors of its block. Its mean is $\sum_i p_{is}$. Lemma~\ref{lem:binary} charges at most $C_\alpha N\EE X^\alpha$ for the slot, with zero cost on singleton blocks. By concavity and $X^\alpha\le X$ for nonnegative integers, this is bounded by the corresponding term in \eqref{eq:act}. The tensor product of all free maps in a gap is still free. Summing proves the claim.
+\end{proof}
+
+\subsection{Broadcasting without auxiliary coordinates}
+Consider the update $x_j\gets x_j+c_jx_{f(j)}$ on a set of destinations, with all sources outside that set. A source may have arbitrarily many destinations. Ignore zero weights. In each group of destinations served by one source, pair the destinations, retaining one representative of each pair and carrying a leftover forward. Repeat until one representative remains.
+
+For a pair $(u,v)$ retaining $u$, the operation $x_v\gets x_v+(c_v/c_u)x_u$ propagates a weighted value from $u$ to $v$. Run these rounds from the final representative outwards, obtaining a map $R$ on the destinations. In a group with representative $w$, $Re_w$ has coordinates $c_j/c_w$. Run $R^{-1}$ first, add $c_w x_{f(w)}$ to each final representative in parallel, then run $R$. The old destination values are restored together with the desired increments.
+
+Number the pairing rounds from the outside, starting at $t=0$. A group of size $a$ has $\ceil{a/2^t}$ survivors before round $t$. The number of paired coordinates is at most $2a/2^t$, since only groups with $a>2^t$ participate. Thus on $q$ available coordinates each of the two copies of round $t$ uses at most $2q\,2^{-t}$ coordinates. There is one central layer. The inverse and transpose have the same activity bounds by reversing and changing signs or transposing the layers.
+
+\begin{center}
+\begin{tikzpicture}[x=.92cm,y=.55cm,font=\small,>=Latex]
+\foreach \x in {0,...,7}{\node[fill=blue,circle,inner sep=1.8pt] (a\x) at (\x,0) {};}
+\foreach \x in {0,2,4,6}{\node[fill=teal,circle,inner sep=1.9pt] (b\x) at (\x,1) {};
+  \pgfmathtruncatemacro{\y}{\x+1}\draw[blue!65] (a\x)--(b\x)--(a\y);}
+\foreach \x in {0,4}{\node[fill=teal,circle,inner sep=1.9pt] (c\x) at (\x,2) {};
+  \pgfmathtruncatemacro{\y}{\x+2}\draw[blue!65] (b\x)--(c\x)--(b\y);}
+\node[fill=amber,circle,inner sep=2pt] (r) at (0,3) {};\draw[blue!65] (c0)--(r)--(c4);
+\foreach \y/\v in {0/8,1/4,2/2,3/1}{\node[anchor=west,text=ink] at (7.6,\y) {$\v$};}
+\node[anchor=west,text=grey] at (8.1,3) {representative};
+\node[anchor=west,text=grey] at (8.1,0) {destinations};
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 1.} The retained coordinates for a broadcast to eight destinations. Only one representative receives the external increment. Reversing the preliminary operations spreads that increment without destroying the previous contents.}
+\clearpage
+
+\section{Matrices with at most two entries per row}\label{sec:sparse}
+\begin{theorem}[Sparse factors of arbitrary sizes]\label{th:sparse}
+Let $M_i$ be $p_i\times n_i$ matrices. Each has at most two nonzeros per row, or at most two per column, with the choice made separately on each axis. Then
+\[
+                \ct\Big(\bigotimes_{i=1}^d M_i\Big)
+                     \le C_\alpha(N+P)d^\alpha.
+\]
+For square invertible factors any of the $M_i$ may be replaced by $M_i^{-1}$. For square factors one may also use a fixed number of successive maps of these types, at a constant cost factor.
+\end{theorem}
+
+\subsection{The invertible case}
+A nonsingular $q\times q$ matrix with at most two nonzero entries per row has a nonzero term in its determinant expansion. Permute columns and scale rows to make that term the unit diagonal. The remaining entries describe a directed graph with outdegree at most one, ignoring diagonal entries. Every induced subgraph has at most as many undirected edges as vertices, so repeatedly choosing a vertex of degree at most two and deleting its closed neighborhood gives an independent set of at least $q/3$ vertices.
+
+Put these vertices first in both orders. The normalized matrix factors as
+\begin{equation}\label{eq:schur}
+ \begin{pmatrix} I&U_0\\ V_0&D_0\end{pmatrix}
+ =
+ \begin{pmatrix}I&0\\V_0&I\end{pmatrix}
+ \begin{pmatrix}I&0\\0&D_0-V_0U_0\end{pmatrix}
+ \begin{pmatrix}I&U_0\\0&I\end{pmatrix}.
+\end{equation}
+The first and last matrices are broadcasts. A nonzero row of $V_0$ leaves only its diagonal in the corresponding row of $D_0$. Right multiplication of $V_0$ by $U_0$ supplies at most one replacement off-diagonal entry. Thus the Schur complement is still two-sparse per row. It is invertible by \eqref{eq:schur}, even when a diagonal coefficient cancels. Choose a fresh matching at the next step.
+
+At recursion depth $j$ at most $q(2/3)^j$ coordinates remain. Execute the right broadcasts in increasing depth order, then the left broadcasts in decreasing order. For each broadcast align pairing rounds by their index $t$ on all axes, padding with identities. Each $(j,t)$ occurs constantly many times with activity at most $C(2/3)^j2^{-t}$, including central layers at $t=0$. Local permutations can be absorbed in the gaps. Inverting or transposing reverses the recursion and exchanges the two passes, so the same schedule suffices. Lemma~\ref{lem:activity} gives
+\[
+   O_\alpha\left(Nd^\alpha
+           \sum_{j,t\ge0}(2/3)^{\alpha j}2^{-\alpha t}\right)
+       = O_\alpha(Nd^\alpha).
+\]
+The same reasoning with $\Phi_\alpha(x)\le x$ gives $O(Nd)$. More generally, if the maps act on just $s_i$ of the $n_i$ coordinates, fixing the others, the bounds combine to give $O_\alpha(N\Phi_\alpha(\sum_i s_i/n_i))$.
+\clearpage
+
+\subsection{Singular matrices and rectangular arrays}\label{sec:rect}
+For a square matrix of rank $r$, move an invertible $r\times r$ minor $B$ to the leading position. Rank zero gives a zero mask. Otherwise
+\begin{equation}\label{eq:sing}
+ M=\begin{pmatrix}B&C\\D&DB^{-1}C\end{pmatrix}.
+\end{equation}
+The last block follows from rank. Each row of $C$ contains at most one nonzero since each row of $B$ is nonzero. To apply \eqref{eq:sing} to $(x,y)$ perform the following operations, using the same registers throughout.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item Apply $B$ to $x$, add $Cy$ by a broadcast, and apply $B^{-1}$. The first registers now hold $z=x+B^{-1}Cy$.
+\item Mask the last registers to zero. Form $Dz$ there with two broadcasts, one per possible nonzero in each row.
+\item Apply $B$ to the first registers. The result is $(Bz,Dz)=M(x,y)$.
+\end{enumerate}
+This is a fixed number of schedules of the previous type. The column version follows by transposing the whole word, including its mask. Different types may be processed in separate passes with identities on other axes. This is a constant number of passes.
+
+\labeltext{Why padding needs care.}
+Padding every axis to $\max(n_i,p_i)$ can increase the array size exponentially. Instead perform all contractions $p_i\le n_i$ first, then all expansions. Consider contractions, with shrink factors $n_i/p_i$. Greedily group consecutive factors into maximal batches of product at most two, taking any single factor greater than two alone. In a batch, pad each matrix with zero rows to size $n_i$, perform the simultaneous square transform, and keep the prescribed outputs. The padded volume is the incoming volume $V_j$ of that batch. Untouched dimensions just give independent repetitions.
+
+The product of any two consecutive batch ratios exceeds two. Thus $V_{j+2}\le V_j/2$ and $\sum V_j\le4N$. A batch of $k_j$ factors costs $O_\alpha(V_j k_j^\alpha)$, which sums to $O_\alpha(Nd^\alpha)$. Partition expansions by the same rule in reverse, padding with zero input coordinates to the outgoing dimensions. Their total padded volume is at most $4P$. This proves Theorem~\ref{th:sparse}.
+
+\labeltext{A sharper rectangular bound.}
+Keeping the estimates before replacing $k_j$ by $d$ gives $O_\alpha(\sum_j V_j k_j^\alpha)$, with $V_j$ the larger endpoint volume. If every axis expands or contracts by a factor at least $1+\eta$ for a fixed $\eta>0$, batch sizes are bounded in terms of $\eta$ alone. The cost is then $O_{\alpha,\eta}(N+P)$. The same refinement holds for any class with the square padded bound on each batch, including the path queries below.
+\clearpage
+\section{From intervals to changes of tree coordinates}\label{sec:path}
+For an oriented tree $S$ on $n+1$ vertices, its difference matrix $B_S$ sends a potential $z$ to the values $z_b-z_a$ on the directed edges $a\to b$. It is an isomorphism from potentials modulo constants to $K^n$, since one can integrate along unique paths. Equivalently set a chosen potential to zero and delete its column to obtain a square matrix. For a list $T$ of $p$ directed pairs of vertices, put
+\[
+                          A(T,S)=B_T B_S^{-1}.
+\]
+This matrix sums edge inputs with signs along the requested paths. It is a transpose of a network matrix in a common convention. No root choice affects it. Since $B_T$ and the reduced $B_S$ have at most two entries per row, applying the tensor product of the inverses first and then the rectangular product gives the upper bound of Theorem~\ref{th:boxes}. For the refined rectangular estimate, do this within each batch. Padding to the larger size uses a direct sum with identity for the inverse and zero padding for $B_T$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=.78cm,>=Latex,font=\small]
+\foreach \j in {0,...,5}{\coordinate (v\j) at (\j,0);}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4}{
+\draw[->,thick,blue,shorten >=5.5pt,shorten <=5.5pt] (v\i)--node[below=4pt]{$x_{\j}$}(v\j);}
+\draw[teal,thick,->,shorten >=5pt,shorten <=5pt] (v1) to[bend left=42] node[above]{$[2,4]$} (v4);
+\draw[amber,thick,->,shorten >=5pt,shorten <=5pt] (v0) to[bend left=65] node[above]{$[1,5]$} (v5);
+\foreach \j in {0,...,5}{\node[draw=ink,fill=white,circle,inner sep=1.6pt] at (v\j) {\j};}
+\node[anchor=west,align=left,text=ink] at (5.65,.75) {$z_0=0,\quad z_j=\sum_{h\le j}x_h$\\[4pt]
+\textcolor{teal}{$z_4-z_1=x_2+x_3+x_4$}\\[4pt]\textcolor{amber}{$z_5-z_0=x_1+\cdots+x_5$}};
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 2.} For a forward path, an interval $[l,r]$ becomes the directed pair $(l-1,r)$. Arbitrary endpoints require just two coefficients in potential coordinates.}
+
+\labeltext{Invertibility.}
+For $p=n$, $B_T$ is nonsingular on potentials modulo constants precisely when the underlying graph is connected, since its kernel consists of potentials constant on each component. With $n+1$ vertices and $n$ edges this says exactly that $T$ is a tree. Thus the criterion for square interval queries is independent of the field. The inverse simply interchanges the two trees.
+
+\labeltext{Localizing the upper bound.}
+For an invertible interval matrix, any position outside the union of nonsingleton intervals must have its own singleton row. This row and column split off as an identity coordinate. Upon deleting all such pairs the residual matrix on $a_i$ positions is still an invertible interval matrix in the inherited order. It too has a representation by two trees. Apply the localized estimate following \eqref{eq:schur} to its two factors, fixing the other positions. The same reasoning applies in reverse. This proves the upper estimates in \eqref{eq:main}.
+
+\labeltext{An irregular example.}
+On four positions take the list $[1,2],[2,4],[2,2],[3,3]$. Its pairs are $(0,2),(1,4),(1,2),(2,3)$, a tree. Here $m=2$ and $a=4$. On a product of $d$ such axes, $\mu=d/2$ and $\sigma=d$, so the lower and upper exponents agree. Neither triangular order nor a common window length is required.
+
+\clearpage
+\section{Extracting simultaneous binary additions}\label{sec:extract}
+For a square invertible matrix $A$, denote by $\rho(A)$ its minimum rank distance from a monomial matrix, over the algebraic closure. We shall prove the following broader lower bound. It measures how many independent coordinates actually change when a new tree is used.
+\begin{theorem}[Tree products]\label{th:tree}
+For arbitrary pairs of trees on $n_i+1$ vertices let $A_i=A(T_i,S_i)$, $A=\bigotimes_i A_i$, $N=\prod_i n_i$, and $\tau=\sum_i\rho(A_i)/n_i$. With absolute positive constants $c,\beta$, every $J\ge1$ satisfies
+\[
+ I_J\otimes A\in\cB_{g,\beta JN\min(1,\tau)}(JN)
+                  \quad\Longrightarrow\quad g\ge c JN\Lw(\tau).
+\]
+If $\Delta(S_i)\le\Delta$ on all axes, the statement also holds with $\tau$ replaced by $\mu=\sum_i |E(T_i)\setminus E(S_i)|/n_i$ and constants depending only on $\Delta$. Here edges are compared without orientations. The upper bound is $O_\alpha(JNd^\alpha)$ in all cases.
+\end{theorem}
+
+The bounded-degree assertion suffices for intervals with $\Delta=2$. We give that proof first. Section~\ref{sec:core} will remove the degree assumption by preserving two nonsingular minors on a smaller pair of trees.
+
+\subsection{Inverting a feedback computation at its original size}
+\begin{lemma}[Inversion]\label{lem:inverse}
+If $A$ is invertible and $A\in\cB_{g,b}(h)$, then $A^{-1}\in\cB_{g+b,2b}(h)$. In particular, exact feedback inversion requires no additional states.
+\end{lemma}
+\begin{proof}
+First consider an invertible transfer with $g$ states. Its $h$ readouts must be nonzero scalings of $h$ distinct variables among inputs and states. Substitute their known values into the state equations. There remain $g$ equations in $g$ unknowns. The coefficient matrix is nonsingular, since zero outputs imply zero inputs and then zero states. Match equations to unknowns via a nonzero determinant term. Solving each equation for its matched variable leaves at most two terms on the right, including any known readouts. The resulting system returns the original inputs. For example, if a known readout supplied an input variable, that variable needs no state in the inverse circuit. This substitution is what avoids paying one extra state for every coordinate.
+
+Next let $X=M+E$ be invertible, with $M\in\cC_g(h)$ and $\rank E\le b$. Then $M$ has corank $r\le b$. Choose a maximum nonsingular minor. Its complementary Schur block after elimination is zero. Adding a permutation matrix on the complementary rows and columns makes $M'$ invertible at cost at most $r$ gates, including when $M=0$. Now $\rank(X-M')\le2b$ and the same holds for their inverses by the difference-of-inverses identity. Finally inversion is regular on the open invertible locus. Intersecting a dense approximating set with this open locus suffices near every invertible target, proving the closure statement.
+\end{proof}
+\clearpage
+
+\subsection{From an off-diagonal block to disjoint pairs}
+Let $I$ be a set of rows and $J'$ its complement, with $|I|=k$. For a diagonal matrix $D$ define
+\[
+          B=(A D A^{-1})[I,J'],\qquad
+          L(B)=\begin{pmatrix}I_k&B\\0&I_{|J'|}\end{pmatrix}
+\]
+in the indicated order. If $Q(t)$ is $t^{-1}$ on $I$ and $t$ on $J'$, then
+\begin{equation}\label{eq:degen}
+     Q(t)A(I+t^2D)A^{-1}Q(t)^{-1}\ \longrightarrow\ L(B).
+\end{equation}
+Indeed the upper-right block has exponent zero after scaling, while the two diagonal perturbations have exponent two and the lower-left block exponent four. Arrows denote algebraic specialization at zero. This is the simultaneous form of the one-entry construction in \cite{classification}.
+
+\begin{lemma}[Sparse right inverse]\label{lem:right}
+Suppose $BH=I_k$ and every row and column of $H$ has at most $b_1$ nonzeros. A product of at most $b_1$ monomial conjugates of $L(B)$, allowing limits, yields $k$ disjoint binary additions and the identity on the other coordinates.
+\end{lemma}
+\begin{proof}
+Append zero columns to $H$ to make it square of side $|J'|$. Its support is a bipartite graph of maximum degree $b_1$ and splits into $b_1$ matchings. To see this, add edges allowing multiplicity to regularize the two equal sides. A regular bipartite graph of positive degree has a perfect matching by Hall's condition, and removal gives induction. Each resulting weighted partial permutation $P$ is a limit of invertible monomial matrices, completing missing entries with a parameter. Conjugating by $\diag(I_k,P^{-1})$ for invertible $P$ gives $L(BP)$, hence also its specialization for partial $P$. Since $L(X)L(Y)=L(X+Y)$, the product is $L([I_k\ 0])$.
+\end{proof}
+
+The same proof permits a left multiplier with sparse rows and columns, or both a left and a right multiplier, by expanding all pairs of partial permutations. Unused rows and columns can be set to zero by diagonal specializations.
+
+\labeltext{Accounting across factors.}
+Suppose each axis admits the construction with at most $b_1$ conjugates. Complete shorter lists with identities using $D=0$. Multiplying the tensor products position by position uses the \emph{whole} $A$ and its inverse only once each per position, since every other map is monomial or diagonal before specialization. In a batch the same is true of $I_J\otimes A$. Starting from $\cB_{g,b}$, Lemma~\ref{lem:inverse} and the closure rules give budgets at most
+\begin{equation}\label{eq:budget}
+                       b_1(2g+b),\qquad 3b_1b .
+\end{equation}
+One may specialize the parameters successively. No term proportional to the ambient dimension was added. This detail protects the lower bound when only a small fraction of coordinates change.
+\clearpage
+
+\subsection{Counting dimensions, including the small regime}\label{sec:mass}
+Suppose each axis has now yielded $k_i$ disjoint binary pairs on $n_i$ coordinates. Write $h=JN$ and
+\[
+                   \lambda=\sum_i 2k_i/n_i .
+\]
+After permutations the resulting product batch is a direct sum of $Z_j$ blocks. Choosing a coordinate uniformly from these $h$ coordinates, its block index $X$ is a sum of independent indicators with mean $\lambda$ and variance at most $\lambda$.
+
+If $\lambda\ge8$, at least half the dimension has $X\ge u=\floor{\lambda/2}$ by Chebyshev's inequality. For $0<\lambda<8$, use $u=1$. The retained fraction is
+\[
+    1-\prod_i(1-2k_i/n_i)\ge 1-e^{-\lambda}
+                       \ge (1-e^{-1})\min(1,\lambda).
+\]
+In both cases, the retained dimension $h'$ is at least $c_2 h\min(1,\lambda)$ and $h'\sqrt u\ge c_3h\Lw(\lambda)$ for absolute positive constants.
+
+Restrict to these blocks and erase all but $u$ active bits in each. This yields exactly $h'/2^u$ copies of $Z_u$. By Lemma~\ref{lem:binary} and \eqref{eq:budget},
+\[
+     3b_1 b\le\beta_0 h'
+        \quad\Longrightarrow\quad b_1(2g+b)\ge c_0h'\sqrt u .
+\]
+Taking the allowed $b$ at most a sufficiently small constant times $h\min(1,\lambda)/b_1$ absorbs the $b$ term. In particular we obtain the following rule.
+
+\begin{proposition}[Transfer to the original circuit]\label{prop:transfer}
+If the extraction uses at most a fixed number of positions on every axis and $\lambda\ge c_4 t$ for a fixed $c_4>0$, then the original batch requires $\Omega(h\Lw(t))$ states even with a correction of rank $\beta h\min(1,t)$ in the closure model. Constants depend only on $c_4$ and the number of positions.
+\end{proposition}
+
+\begin{proof}
+Apply the preceding calculation and use
+$\Phi_s(c_4 t)\ge\min(c_4,c_4^s)\Phi_s(t)$. For $t=0$ the assertion is vacuous.
+\end{proof}
+
+\labeltext{Why a direct sum is needed.}
+Retaining only the most frequent value of $X$ could discard nearly all coordinates. Erasing extra active bits combines all the upper tail into a single batch to which the robust theorem applies. This step is related to the block aggregation in \cite{classification}. The exact inversion lemma lets the same argument cover $\lambda$ arbitrarily close to zero.
+
+\labeltext{Example of the accounting.}
+Suppose four axes each have one binary pair and one singleton. The block counts and dimensions in the product are as follows.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Number of active pairs $j$ & 0 & 1 & 2 & 3 & 4\\
+\midrule
+Number of $Z_j$ blocks & 1 & 4 & 6 & 4 & 1\\
+Total dimension & 1 & 8 & 24 & 32 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+Keeping $j\ge2$ and erasing down to two bits produces $18$ copies of $Z_2$ on $72$ of the $81$ coordinates.
+\clearpage
+
+\section{The tree construction and the interval lower bound}\label{sec:bounded}
+Fix a source tree $S$ of maximum degree $\Delta$ and any target tree $T$. Write $A=A(T,S)$. Root $T$ and orient each target edge towards its child. Set $m=|E(T)\setminus E(S)|$. We produce $\Omega_\Delta(m)$ pairs in one application of Lemma~\ref{lem:right} with $b_1=O(\Delta^2)$.
+
+\labeltext{Step 1. Choose centers.}
+Each of the $m$ changed edges has a distinct child $u$ with parent $w(u)$ at $S$-distance at least two. Call a vertex heavy if it is incident with more than $4\Delta$ changed target edges. There are at most $m/(2\Delta)$ heavy vertices. Discard candidates having a heavy $S$-neighbor. At least $m/2$ candidates remain, and every $S$-neighbor of any remaining candidate has $T$-degree at most $5\Delta$.
+
+Declare two candidates in conflict if their closed $S$-neighborhoods intersect or either target parent lies in the other's closed $S$-neighborhood. In every subfamily of size $s$ the number of conflicts is at most $Cs$, where $C=\Delta^2+\Delta+2$. Indeed at most $\Delta^2$ other centers are within distance two of one center, and a parent lies in at most $\Delta+1$ closed neighborhoods. Repeatedly take a minimum-degree candidate and delete its closed conflict neighborhood. The surviving independent family $W$ has
+\[
+                     k=|W|\ \ge\ m/(2(2C+1)).
+\]
+
+\labeltext{Step 2. Isolate the chosen edges.}
+Use the target edges ending in $W$ as rows $I$, with complement $J'$. Let $D$ project onto all source edges touching $W$. With $e_v$ the potential equal to one at $v$ and zero elsewhere, considered modulo constants, put
+\[
+ x_u=-\sum_{v\in N_S(u)}e_v,\qquad
+ H[:,u]=(B_T x_u)_{J'}\quad (u\in W).
+\]
+The closed neighborhoods are disjoint. Along each selected source edge the difference of $x_u$ agrees with that of $e_u$, so $D B_S x_u=B_S e_u$. No endpoint of a selected target edge lies in $N_S(u)$, and no selected parent is itself a center. Therefore $(B_T x_u)_I=0$ and $(B_T e_u)_I$ is the unit vector of the row indexed by $u$. It follows that
+\begin{equation}\label{eq:witness}
+        (A D A^{-1})[I,J']\,H[:,u]
+          =(B_T B_S^{-1}D B_S x_u)_I=(B_T e_u)_I .
+\end{equation}
+Every column of $H$ has at most $5\Delta^2$ nonzeros. Each row has at most two because its endpoints meet at most two of the disjoint neighborhoods.
+
+\labeltext{Step 3. Apply the transfer.}
+Equation~\eqref{eq:witness} gives $BH=I_k$, also in characteristic two. Lemma~\ref{lem:right} and Proposition~\ref{prop:transfer} prove Theorem~\ref{th:tree} for bounded-degree sources. For intervals $S$ is a path, and the changed edges are precisely the nonsingletons. Lemma~\ref{lem:inverse} transfers the lower bound to the inverse, reducing the permitted constant $\beta$ if necessary. This completes Theorem~\ref{th:boxes}.
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm, y=.8cm,>=Latex,font=\small]
+\draw[grey!50,thick] (0,0)--(8,0);
+\foreach \i in {2,6}{
+\draw[very thick,teal] (\i-1,0)--(\i+1,0);
+\draw[->,amber,thick,shorten >=6pt,shorten <=6pt] (\i-2,0) to[bend left=48] (\i,0);}
+\foreach \i in {0,...,8}{\node[draw=ink,fill=white,circle,inner sep=2pt] at (\i,0) {\i};}
+\foreach \i in {2,6}{\node[draw=teal,fill=teal,text=white,circle,inner sep=2pt] at (\i,0) {\i};}
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 3.} The source is a path. Replace the edges entering 2 and 6 by the orange arcs. The green edges define $D$, and the potentials for the two centers are supported on $\{1,3\}$ and $\{5,7\}$.}
+\clearpage
+
+\section{Removing the degree assumption}\label{sec:core}
+Changing the center of a star from $a$ to $b$ changes $n-1$ edges on $n+1$ vertices. Yet after signing the common edge and aligning leaves, every other output equals its old value plus the same potential difference $z_a-z_b$. The rank distance from a monomial matrix is only one for $n\ge2$. Thus the extensive edge count can hide a one-dimensional correction. The next argument obtains a lower bound from the rank distance itself.
+
+
+\begin{center}
+\begin{tikzpicture}[x=.77cm, y=.60cm, font=\small,>=Latex]
+\foreach \dx/\c/\t in {0/0/{Source tree},7/1/{Target tree}}{
+\begin{scope}[xshift=\dx cm]
+\coordinate (n0) at (0,0);\coordinate (n1) at (2.6,0);
+\draw[very thick,amber] (n0)--(n1);
+\foreach \j in {0,1,2,3,4}{
+\draw[thick,teal] (n\c)--(-.7+\j,1.9);
+\fill[teal] (-.7+\j,1.9) circle (2.2pt);}
+\node[draw=ink,circle,fill=white,inner sep=2.2pt] at (n0) {$a$};
+\node[draw=ink,circle,fill=white,inner sep=2.2pt] at (n1) {$b$};
+\node[text=grey] at (1.3,-1) {\t};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\legend{\textbf{Figure 4.} The common orange edge supplies a single correction to every green coordinate. A changed edge need not supply an independent direction of change.}
+\subsection{Two disjoint column bases}
+For invertible $A$ of order $n$ let $r(A)$ be the largest $r$ for which there are $r$ rows $R$ and disjoint sets $K_0,K_1$ of $r$ columns each such that both $A[R,K_j]$ are invertible.
+\begin{lemma}\label{lem:bases}
+For every invertible $A$,
+\[
+                    r(A)/2\le \rho(A)\le 6r(A).
+\]
+\end{lemma}
+\begin{proof}
+A monomial matrix has at most $r$ entries altogether on the two indicated rectangles. On one of them it has rank at most $r/2$, proving the first inequality.
+
+Fix a largest witness of size $r$. For each $i\notin R$ subtract a linear combination of the selected rows so that the resulting row $u_i$ vanishes on $K_0$. Separately do the same to produce $v_i$ vanishing on $K_1$. Outside $K_0\cup K_1$, if $u_i(p)$ and $v_i(q)$ were nonzero for two distinct positions $p,q$, the two minors could be extended by row $i$ and columns $p,q$, respectively. This contradicts maximality. Hence one of the two rows has at most one outside nonzero. Choose such a row independently at each $i$ and zero the rows of $R$. This entire change has rank at most $r$ because every difference is in the span of the selected rows.
+
+Clear the $2r$ columns in $K_0\cup K_1$ at rank cost at most $2r$. We now have a matrix with at most one nonzero per row and rank at least $n-3r$. Keep a maximal independent set of nonzero rows. Their nonzero columns are distinct, so by replacing at most $3r$ other rows we get a monomial matrix. The sum of the rank costs is at most $6r$.
+\end{proof}
+
+\labeltext{Interpretation.}
+A large rank distance can be witnessed by two concrete minors instead of an optimization over all monomial matrices. We will preserve their entries while pruning the trees. The proof works over the algebraic closure, and the nonvanishing of the witness minors is unchanged by field extension.
+\clearpage
+
+\subsection{A core with linearly many vertices}\label{sec:prune}
+\begin{lemma}[Tree compression]\label{lem:compress}
+Let $A=A(T,S)$ with $r=r(A)>0$. By monomial operations and diagonal specializations, $A$ yields $A'\oplus I$ where $A'$ is a tree transition on $n'+1$ vertices with
+\[
+                  2r\le n'\le90r,\qquad r(A')\ge r.
+\]
+\end{lemma}
+\begin{proof}
+Use full incidence rows, with all vertex columns. Their row sums are zero, so deleting a fixed column preserves row rank. Choose a monomial $P_0$ attaining $\rho(A)$ and a row basis of $B_T-P_0 B_S$, whose rank is $\rho(A)$ by right multiplication on the potential quotient. Each basis row involves at most four vertices. Include these vertices and all endpoints of the edges $R,K_0,K_1$ from Lemma~\ref{lem:bases} in a set $H$. Then
+$|H|\le4\rho(A)+6r\le30r$.
+
+Outside $H$ every row of the difference vanishes. As undirected graphs, $S,T$ therefore induce the same forest on $V\setminus H$, and each outside vertex has the same number of edges to $H$ in both trees. Indeed the outside support of each edge row is preserved by the monomial matching. For each component $C$ of this common forest let $a_C$ be the number of attachments to $H$. Every $a_C\ge1$. Contracting each such component to one vertex in $S$ and counting edges gives
+\[
+                        \sum_C(a_C-1)\le |H|-1 .
+\]
+
+Delete each component with one attachment, together with that attachment in each tree. To see the matrix effect, orient and match internal edges identically and orient the attachment into the component. Paths between remaining vertices never enter it. The outside attachment vertex is the same in both trees. The internal rows are identities, and the attachment row uses its own source attachment with coefficient one plus a path among remaining vertices. Thus the transition is block triangular with an identity on the discarded coordinates. A diagonal conjugation scaling those coordinates by $t$ erases its off-diagonal block at zero.
+
+In a component with $a_C\ge2$ mark every outside vertex incident to $H$. Partition it into connected parts each containing exactly one mark, for instance by growing a forest simultaneously from those marks. Contract the edges internal to each part in both trees. Each contracted source edge is also a target edge, hence gives an identity row after orientation. With these edges last the matrix has form
+$\left(\begin{smallmatrix}A'&*\\0&I\end{smallmatrix}\right)$.
+Giving the last coordinates weight $t^{-1}$ erases the star. The retained matrix is the contracted tree transition, since projection of the unique source path merely deletes contracted edges.
+
+At most $\sum_{a_C\ge2}a_C\le2|H|$ outside vertices remain. No witness edge was lost and the retained entries are unchanged, up to harmless signs and permutations. Thus $r(A')\ge r$, and the vertex count proves the assertion.
+\end{proof}
+\clearpage
+
+\subsection{Extracting pairs from a core}
+\begin{lemma}\label{lem:extensive}
+If $\rho(A(T,S))\ge\eta n$ for a fixed $\eta>0$, the transition yields $\Omega_\eta(n)$ disjoint additions by the construction of Section~\ref{sec:extract} with a bounded number of positions depending only on $\eta$.
+\end{lemma}
+\begin{proof}
+Let $D_0=\ceil{24/\eta}$ and let $H_0$ now denote the vertices of degree greater than $D_0$ in either tree. We have $|H_0|\le4n/D_0$. Call the other vertices low. Match all common edges, up to signs. In $T$, at most $|H_0|$ edges have both ends high, and there are at most $|H_0|$ excess edges from low vertices to $H_0$ beyond the first at each such vertex. The latter follows by counting edges of the bipartite forest of high--low edges. Give priority to a common edge for each first position.
+
+For every remaining first high--low edge at $u$ low, if an $S$ edge from $u$ to $H_0$ exists, it is available for matching. Match with a sign that cancels the $u$ coordinate. These residual differences are supported on $H_0$. All still unmatched edges outside the two exceptional classes are of two kinds.
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item A changed target edge with two low endpoints.
+\item A changed target edge from a low $u$ to a high vertex with all $S$-neighbors of $u$ low, taking at most one such edge per $u$.
+\end{enumerate}
+If their total is $b$, complete the matching arbitrarily on unused edges. The difference of the incidence matrices has rank at most $3|H_0|+b$. Hence $b\ge\eta n/2$. One kind contributes at least $\eta n/4$ edges.
+
+For kind 1 select a constant fraction so that their endpoint pairs are disjoint and no source edge joins distinct pairs. Each candidate conflicts with at most $2(1+D_0)D_0$ others, by the degree bounds at low vertices. Only low neighbors can serve as endpoints of a conflicting candidate of this kind. Within a pair $(u,w)$ there is no source edge either. Orient each chosen edge towards $u$, take $x_u=e_u+e_w$, and project onto all source edges incident to the chosen $u$'s. Then $D B_S x_u=B_S e_u$ and $(B_T x_u)_I=0$ on the chosen rows. Equation~\eqref{eq:witness} holds. The columns of $H$ in that equation have at most $2D_0$ nonzeros and the rows at most two.
+
+For kind 2 choose a constant fraction of the low endpoints whose closed source neighborhoods are disjoint. At most $D_0^2$ other candidates are within distance two since their neighbors are low. All selected high endpoints are outside these neighborhoods. The construction in Section~\ref{sec:bounded} with $x_u=-\sum_{v\in N_S(u)}e_v$ gives column sparsity at most $D_0^2$ and row sparsity at most two. Lemma~\ref{lem:right} concludes both cases.
+\end{proof}
+\labeltext{Conclusion of Theorem~\ref{th:tree}.}
+In Lemma~\ref{lem:compress}, $\rho(A')\ge r/2\ge n'/180$. Thus Lemma~\ref{lem:extensive} gives $\Omega(r)=\Omega(\rho(A))$ pairs with absolute constants. Taking the product of the local core specializations is a global monomial operation followed by a limit. Thus the original budgets still apply when the extraction starts. Axes with $r=0$ are monomial. Apply Proposition~\ref{prop:transfer} with $t=\tau$.
+\clearpage
+
+\section{Matrices with bounded ranks across cuts}\label{sec:quasi}
+An ordered square matrix is \emph{$w$-quasiseparable} if across every prefix--suffix cut, the two off-diagonal rectangles each have rank at most $w$. This includes banded matrices of half-bandwidth $w$ and their inverses when defined. Indeed for an invertible block matrix the upper-right block of its inverse has the same rank as the original upper-right block. To see it, let $V$ be the suffix coordinate space. The kernel on $V$ of the upper-right block is $V\cap A^{-1}V$, carried by $A$ onto $AV\cap V$, the corresponding kernel for $A^{-1}$. The other direction is identical.
+
+\begin{theorem}[Bounded cut ranks]\label{th:quasi}
+For fixed $w\ge1$, let all $A_i$ be invertible $w$-quasiseparable matrices in their respective orders. Then with $N,\tau$ as in Theorem~\ref{th:tree},
+\[
+                c_w N\Lw(\tau)\ \le\ \ct\Big(\bigotimes_i A_i\Big)
+                            \le C_{w,\alpha}Nd^\alpha .
+\]
+The same batch and rank guarantees as in Theorem~\ref{th:tree} hold with constants depending on $w$. In particular the dimension exponent is $1/2$ whenever $\tau=\Omega(d)$.
+\end{theorem}
+
+\subsection{The upper bound by local elimination}
+Initially take individual indices as groups. Subsequently retain consecutive groups of size at most $4w$ with the cut condition at group boundaries. While the active size is at least $8w$, assemble whole consecutive groups into blocks of sizes between $8w$ and $20w$. Start a new block as soon as the current one reaches $8w$, merging the last short remainder into its predecessor. The two maps between a block $C$ of size $b$ and its complement have rank at most $2w$ each by the two bounding cuts.
+
+At least $b-2w$ input dimensions of $C$ map entirely into $C$. Their images have full dimension by invertibility. Modulo the image of all outside inputs inside $C$, at least $b-4w$ of these dimensions survive. Choose $b-4w$ input vectors with independent such images, and output functionals supported on $C$ dual to their images and annihilating the outside image. These pivot columns and rows already have zero interaction with the exterior.
+
+Complete the local bases by choosing remaining input vectors in the common kernel of the pivot readouts after applying the map, and remaining output functionals annihilating the pivot images. This splits off an identity of order $b-4w$. The choices on different blocks are simultaneous because their pivot columns and rows have no external interactions. The residual matrix is invertible. Its cut ranks at new group boundaries are still at most $w$ by block-local changes and restrictions. At most half the coordinates remain active.
+
+\labeltext{Why whole groups are kept.}
+At the next depth, a cut through the middle of a residual group need not have the original rank bound. A cut \emph{between} groups corresponds to an old cut and survives all the local changes of basis. This is why the construction merges consecutive groups and never splits them.
+\clearpage
+
+The basis changes are invertible maps of order at most $20w$. Gaussian elimination writes each as $O_w(1)$ elementary additions and monomial maps. Align the words on the disjoint blocks, then align corresponding recursion depths across all axes. A final block smaller than $8w$ uses the same budget. At depth $j$ each layer has activity at most $2^{-j}$ per axis. Reconstruct the original map by the inverse basis changes and the residual map. As in \eqref{eq:act}, the two passes cost at most $O_{w,\alpha}(Nd^\alpha\sum_{j\ge0}2^{-\alpha j})$.
+
+\subsection{The lower bound by canceling the exterior}
+Choose the two bases $R,K_0,K_1$ from Lemma~\ref{lem:bases}, let $D$ select $K_0$, and apply \eqref{eq:degen} with $I=R$. The block
+\[
+ B=A[R,K_0]\,(A^{-1})[K_0,R^c]
+\]
+has full row rank $r$. In fact, a linear combination of the rows of $A^{-1}$ indexed by $K_0$ that vanishes on $R^c$ is supported on $R$. Multiplying by $A$ yields a row supported on $K_0$ and thus zero on $K_1$. Invertibility of $A[R,K_1]$ forces the combination to be zero.
+
+The matrix $ADA^{-1}$ has cut ranks at most $2w$. This follows by the inverse identity above and block multiplication across each cut. Partition the ordered rows of $R$ into successive groups of $4w+1$, ignoring a terminal remainder. For each group take the interval between its extreme indices in the original order. The restriction of these rows of $B$ to columns outside the interval has rank at most $4w$, by the two cuts. Some nonzero combination therefore vanishes outside. It is nonzero inside by full row rank. Pick one such nonzero column per interval. Distinct intervals are disjoint, so the selected combinations and columns give a nonsingular diagonal.
+
+To implement this on the extracted shear, retain one output row per group containing the chosen linear combination. The left multiplier has at most $4w+1$ nonzeros per row and at most one per column. Mask away all other columns on the right and normalize the chosen diagonal. Lemma~\ref{lem:right} and its left-hand version implement the operation with $O_w(1)$ positions. If $0<r<4w+1$, retain one nonzero entry directly. In all cases we obtain $\Omega_w(r)$ pairs. Proposition~\ref{prop:transfer} proves Theorem~\ref{th:quasi}.
+
+\labeltext{Example.}
+For a lower triangular map with nonzero diagonal and first subdiagonal, the even rows have nonsingular restrictions to the even columns and to the preceding odd columns (using the same number of columns). Both restrictions are triangular. Hence $r\ge\floor{n/2}$. Fixed-order one-sided recurrences with these two diagonals and bounded cut ranks, as well as their inverse systems, have the sharp dimension exponent. Inversion preserves $\rho$ since $A^{-1}-P^{-1}=A^{-1}(P-A)P^{-1}$.
+
+For instance, consider vectors related by
+\[
+                  b_j=x_j-c_j x_{j-1}-e_j x_{j-2},
+             \qquad x_0=x_{-1}=0,\qquad c_j\ne0\quad(j>1).
+\]
+The forward matrix has half-bandwidth two. Its inverse can be dense but has the same cut-rank bound. Products of these maps allow different coefficients, lengths and directions on each axis.
+\clearpage
+\section{Applications and the role of cancellation}\label{sec:app}
+\subsection{Sliding windows and their complements}
+Consider any causal interval system $[\ell_i(j),j]$ with $\ell_i(1)=1$ and $\ell_i(j)<j$ for $j>1$. This includes windows of fixed length at least two clipped to the array. Every local matrix is unit lower triangular, and $m_i=n_i-1$. If all $n_i\ge2$, Theorem~\ref{th:boxes} gives
+\[
+                \Omega(N\sqrt d)\quad\text{and}\quad O_\alpha(Nd^\alpha).
+\]
+The excluded sum in each position is the total sum minus the included sum. Either transform can be obtained from the other at cost at most $2N-1$ additional gates. Hence for growing $d$ their exponents agree. This also follows from the fact that the all-ones matrix has rank one.
+
+\begin{proposition}[Support-monotone circuits]\label{prop:mono}
+Suppose the support of each computed linear form contains the supports of all its used arguments, with zero-weight arguments ignored. For the causal windows just described, every such circuit needs at least
+\[
+                          \sum_{i=1}^d N(1-1/n_i)
+\]
+gates. For prefixes this is attained. In particular the statement holds for addition-only circuits over the reals.
+\end{proposition}
+\begin{proof}
+Mark for each output $v$ its input $v$ and the inputs $v-e_i$ for all $v_i>1$. They are all in the window. In the subgraph feeding this output choose a single successor leading toward it for each vertex, and keep the paths from the marked inputs. This produces an in-tree rooted at the output readout. If there are $k+1$ marked inputs, there are at least $k$ binary branch gates. Each branch gate receives two distinct marked ancestors. The componentwise maximum of any two different marked positions is $v$. Support monotonicity shows that the maximum of its whole support is also $v$, because that support lies inside the window. Thus the same gate cannot be charged for a different output. Summing $k$ over all positions proves the bound.
+
+For prefixes, running the usual cumulative sum down every line of axis $i$ uses exactly $(N/n_i)(n_i-1)$ gates. Composing the passes attains the sum.
+\end{proof}
+
+This proof explains why cancellation matters even when every prescribed coefficient is zero or one. The nonnegative scan is already optimal under the stated support condition. The faster circuits are free to create intermediate dependencies that disappear later.
+
+\labeltext{Two simple regimes.}
+For a cube of constant side $b\ge2$, $d=\log_b N$ and the overhead has logarithmic exponent $1/2$, as in the fixed-size results. For side $2^{d^a}$ rounded up and fixed $a>0$, $\log N\sim d^{a+1}$, so the exponent becomes $1/(2a+2)$. The geometry of the array matters even when the total number of entries is the only size reported.
+\clearpage
+
+\subsection{Maximum, minimum, gcd and lcm convolutions}
+On the product of chains define
+\[
+     (x\star y)_v=\sum_{a\vee b=v}x_a y_b,\qquad
+                      (a\vee b)_i=\max(a_i,b_i).
+\]
+Write $Z$ for the prefix map. The identity $Z(x\star y)=(Zx)\cdot(Zy)$ follows by expanding at each $v$ and using $a\vee b\le v$ exactly when both $a,b\le v$. Here the dot denotes pointwise product.
+
+\begin{corollary}\label{cor:join}
+Over every field, for $n_i\ge2$ the formal arithmetic circuit size of this convolution is between $cN\sqrt d$ and $C_\alpha Nd^\alpha$. The same holds for coordinatewise minimum and for gcd and lcm convolutions on the divisors of an integer with $d$ distinct prime factors. The lower bound allows division in formal rational circuits.
+\end{corollary}
+\begin{proof}
+The upper bound applies two prefix transforms, $N$ products, and an inverse. Replacing each weighted linear gate by at most three arithmetic operations and paying for output scalings preserves the estimate.
+
+For the converse, work over an infinite extension and fix $y=\bigotimes_i y_i$. Choose each $y_i$ so that every entry and every nonempty prefix sum is nonzero, avoiding a finite union of proper hyperplanes. The linear action on a single axis is
+\[
+           x\longmapsto
+           \left(y_j\sum_{a<j}x_a+x_j\sum_{b\le j}y_b\right)_{j=1}^n .
+\]
+The full linear action is the product of these matrices because the constraints are coordinatewise and $y$ factors. Each local matrix is lower triangular with both required diagonals nonzero and cut ranks at most one. Theorem~\ref{th:quasi} gives the lower bound.
+
+For a division-free circuit retain the constant and linear parts in $x$ after substituting $y$. A product contributes one weighted linear addition. To handle division, take a generic regular base point $(a,b)$ in the extension and evaluate in the ring $K'[s,t]/(s^2,t^2)$ at $(a+sx,b+ty)$. All denominators have nonzero constant coefficient because there are finitely many gates and the original rational functions are well defined. The $st$ coefficient is $x\star y$. At each gate the four coefficients are constants or linear forms in $x$ for the fixed $y$. For division compute them in the order $1,s,t,st$ from denominator times quotient equals numerator. Only a constant number of linear gates is needed. The generic base point avoids any requirement that the original circuit be regular on rank-one choices of $y$.
+
+Reverse the chains for minimum. Prime exponent vectors identify the divisor lattice of $\prod_i p_i^{a_i}$ with sides $a_i+1$, and exchange lcm and gcd with maximum and minimum, respectively.
+\end{proof}
+
+Here the input is already indexed by the exponent grid. The bound does not charge for finding the prime factorization of an integer or for building a numerical index of its divisors.
+\clearpage
+
+\section{Checks, limitations and open problems}\label{sec:end}
+\subsection{Finite checks}
+The three Python files use the standard library. Run with assertions enabled. Section~\ref{sec:z} describes the Fourier check. The script \texttt{check\_paths.py} enumerates ordered pairs of labelled trees by Pr\"ufer codes. It checks the construction in Section~\ref{sec:bounded} over $\F_2,\F_3$ whenever there is a changed edge. It verifies the projection identities, the right inverse and the decomposition into partial permutations, then multiplies the resulting shears. Equal trees are checked separately.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Vertices & Ordered pairs & At least one pair extracted & At least two\\
+\midrule
+1 through 3 & 11 & 6 & 0\\
+4 & 256 & 240 & 0\\
+5 & 15,625 & 15,500 & 900\\
+12, 24 and 40, selected examples & 78 & 78 & 78\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script \texttt{check\_layers.py} constructs the sparse factorization and evaluates its elementary layers on the identity matrix. It exhausts the $3\times3$ row-two-sparse matrices over $\F_2$ and $\F_3$ and all $2\times2$ matrices over $\F_5$, a total of $343+6859+625=7827$ matrices. It also checks 500 larger examples and 1,000 rectangular schedules. These tests cover small and singular cases. The tests do not certify the asymptotic estimates or implement the imported fast Fourier circuits.
+
+\subsection{What remains open}
+\labeltext{Endpoint.}
+Even for powers of a binary addition the argument retains a fixed exponent slack. An $O(2^k\sqrt k)$ upper bound there would propagate to every upper estimate in this paper with $\alpha=1/2$. The sums in \eqref{eq:act} would still converge for our schedules.
+
+\labeltext{Few long intervals.}
+On each axis of length $q$ replace one singleton output by a sum over the whole line. Here $\mu=d/q$ and $\sigma=d$. Even the outputs replacing just one coordinate contain all the sums along axis-parallel lines. How close can one come to linear size when $q\ge d$? The single-axis example in Section~\ref{sec:main} shows why a pure changed-row fraction cannot be the full answer.
+
+\labeltext{Three nonzeros.}
+The elimination in \eqref{eq:schur} uses the fact that a pivot consumes the only available off-diagonal dependency. With three entries per row, substitutions can increase support. Does an analogous dimension-only upper bound hold for tensor products of three-sparse matrices with no cut-rank hypothesis?
+
+\labeltext{Uniformity and stability.}
+This is a gate-count theorem. It gives neither a uniform bit algorithm at the same bound nor stability for floating-point sums. The elementary layer descriptions can be constructed directly. Obtaining usable implementations of the fast binary transform, with controlled coefficients and memory access, is a separate question.
+\clearpage
+
+\section*{Sources and attribution}
+\addcontentsline{toc}{section}{Sources and attribution}
+\noindent The bounds are relative to Input~\ref{in:fft}. The first two entries identify the mathematical statement and its formal specification. The other references locate comparisons and antecedents. The supplied catalogs were used to find primary statements, in particular profile A05 in the ProveIt survey and profile B03 in the highlights. This paper does not require accepting the other catalog entries.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{6pt}
+\bibitem{fft}
+OpenAI. \emph{The logarithmic exponent of finite Fourier transforms}. 24 November 2026. Repository revision \texttt{3344da59991e}.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{Manuscript},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/intro.tex}{theorem statements},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/layers.tex}{synchronization and shear lemma},
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/grids.tex}{grid and Toeplitz theorem}.
+\bibitem{lean}
+OpenAI. \emph{Exact finite Fourier transforms}, Lean 4 comparator specification,
+\href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/ExactFourier.lean}{\texttt{ExactFourier.lean}},
+\texttt{BatchedFourierComplexityTheorem}.
+See also \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{the scope notes for family 379}. A comparator challenge states the target. Its placeholder is not the proof.
+\bibitem{binary}
+ProveIt research collection. \emph{The logarithmic exponent of binary tensor-product transforms}. 1 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/56e6db45775ae9f89aa70c3a2a6f68da11a805c8/docs/theorems/packages/theoretical-computer-science/binary_kernel_complexity/paper.tex}{Pinned source}. Binary zeta batches, characteristic two and Boolean convolution.
+\bibitem{classification}
+ProveIt research collection. \emph{Universal square-root complexity of tensor transforms}. 1 December 2026.
+\href{https://github.com/VladimirReshetnikov/ProveIt/blob/b7c18b99a3bc69fe8c3132143e0ee927d9954f2a/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/ProveIt_Asymptotic_Complexity_2026-12-01/tensor_transform_classification/paper.tex}{Pinned source}. In particular the two-use degeneration, heterogeneous aggregation and sparse shear discussion.
+\bibitem{tomar}
+T. S. Tomar. \emph{Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth}. \href{https://arxiv.org/abs/2612.00720v5}{arXiv:2612.00720v5}, 10 December 2026. Theorem 5.4, Corollary 5.11, Theorem 5.21 and Corollary 5.22. The fixed-size lower bound there assumes Hypothesis F. Its bibliography also points to C. Zhao, \href{https://doi.org/10.5281/zenodo.24544731}{\emph{Rank-sensitive tensor-product transforms and fast subset convolution}}. The latter record was identified through Tomar and was not independently inspected.
+\bibitem{xu}
+H. Xu, S. Fraser and C. E. Leiserson. \emph{Multidimensional included and excluded sums}. ACDA 2021, 182--192.
+\href{https://arxiv.org/abs/2106.00124}{arXiv:2106.00124}.
+\bibitem{kaski}
+P. Kaski, J. Kohonen and T. Westerb\"ack. \emph{Fast M\"obius inversion in semimodular lattices and U-labelable posets}. Electronic Journal of Combinatorics 23 (2016), P3.26.
+\href{https://arxiv.org/abs/1603.03889}{Preprint, arXiv:1603.03889}.
+\bibitem{eth}
+Claude (Anthropic). \emph{A $2^{o(n)}$ time algorithm for 3-SAT}.
+\href{https://github.com/anthropics/formal-math/tree/main/eth}{Project and theorem statements}. Context for the choice of research direction.
+\end{thebibliography}
+\endgroup
+\end{document}

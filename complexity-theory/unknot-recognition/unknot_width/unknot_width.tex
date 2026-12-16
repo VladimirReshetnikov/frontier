@@ -1,0 +1,1438 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx,enumitem,xcolor,fancyhdr,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173755}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{pale}{HTML}{EFF6F6}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Short products and unknot recognition},pdfauthor={Research note}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Short products and unknot recognition}
+\fancyhead[R]{\small\sffamily\color{teal}Research note}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Knot algorithms \enspace / \enspace December 2026}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Kh}{\operatorname{Kh}}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\unk}{\textsc{Unknot}}
+\newcommand{\knot}{\textsc{Knotted}}
+\newcommand{\runin}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\enspace}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\newcommand{\G}{G_2}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\bZ}{\mathbb Z}
+\newcommand{\bQ}{\mathbb Q}
+\newcommand{\bR}{\mathbb R}
+\newcommand{\raw}{\operatorname{red}}
+\newcommand{\Lp}{\mathsf L}
+\newcommand{\pc}{\chi_{\mathrm p}}
+\newcommand{\openq}{\textsc{Unresolved}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{teal}\sffamily\bfseries COMPUTATIONAL TOPOLOGY\hfill 12 DECEMBER 2026}\par
+\vspace{11pt}\hrule height 0.6pt\vspace{18pt}
+{\noindent\huge\bfseries\color{ink} Short products and unknot recognition\par}
+\vspace{9pt}
+{\noindent\large\itshape A quasipolynomial search, a one-sided width problem,\\
+and the cost of a topological hierarchy\par}
+\vspace{16pt}
+
+\noindent\textbf{Abstract.}
+We study the $2^{O(\log^3 n)}$ time target announced by Marc Lackenby,
+where $n$ counts crossings of the input diagram. We give an exact
+algorithm with this bound on an explicitly testable class, and a sufficient
+condition on \emph{unknot diagrams alone} for the same bound to hold
+universally. The condition remains unproved. The search saturates a finite
+multiplication table in the quotient of the knot group by meridian
+squares. The table can simulate an arbitrarily long sequence of
+Reidemeister moves provided its transported meridians stay short.
+A second procedure finds small generating sets in the table, minimizes
+the lengths needed to express the original letters and solves a system of
+real equations whose dimension depends only on the chosen generators.
+For two meridians, integer linear algebra suffices even for exponentially
+long expressions.
+
+\medskip\noindent
+We also examine the geometric route to the announcement. For a compact
+domain explicitly triangulated by $t$ straight tetrahedra in $\bR^3$,
+we construct in polynomial time a full independent family of surfaces,
+each of weight and pattern complexity $O(t^2)$. We give an exact accounting
+of pattern complexity under fragmentation, and a rank criterion for short
+hierarchies. We identify the additional geometric control required to
+combine these statements into a general time bound.
+
+\medskip\noindent
+The software finds checkable answers on ten supplied examples, including
+four determinant-one knots. On a separate set of 1,000 generated unknot
+trials, width two plus the two-meridian test misses one trial. Width three
+proves equality of all letters there. These data test the algorithms,
+without settling the asymptotic width question.
+
+\vfill
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\small\textbf{\color{ink}Scope of the result.}
+All positive and negative decisions reported here are unconditional.
+A bounded run can also report \openq. For a total algorithm, one may
+then increase the budget or run the full real decision procedure.
+The worst-case bound proved here for unrestricted diagrams remains
+singly exponential.}}
+\newpage
+\tableofcontents
+
+\section{The target and the main bounds}\label{s:target}
+
+The input is a spherical, one-component knot diagram $D$ with $n$ crossings.
+Labeling its edges in a planar diagram code costs $O(n\log(n+2))$ bits.
+We measure deterministic bit time and write $L=\lceil\log_2(n+2)\rceil$.
+The crossing-free input is always accepted. In the sequel $n\ge1$.
+
+There are two exponents in the public record. The Oxford announcement
+of March 2021 \cite{Oxford} gives $n^{O(\log n)}$. The Princeton announcement
+of April 2021 \cite{Princeton} gives $2^{O((\log n)^3)}$. Both are
+quasipolynomial. The latter allows a factor $n^{O(L^2)}$ and is our
+primary target. The Oxford slides \cite{Slides} give the strategy. The
+November 2026 revision of \cite{Lack} gives a terminating hierarchy algorithm,
+a bound on the number of iterations, and certification algorithms. Its
+introduction explicitly reserves the speedup for future work. We do not
+assume the announcement as a black box.
+
+\runin{Why change methods?}
+The ProveIt synthesis \cite{Repo} and the supplied December study
+\cite{Prior} develop several exact approaches, including the use of a
+small number of Wirtinger generators. In our previous paper \cite{Previous}
+the main cost was controlled by the spanning-tree count of the shadow.
+This count is blind to crossing changes. Even a sequence of alternating
+trefoil shadows can be made into an unknot by a suitable assignment of
+crossings on each summand. Its tree count is $3^m$ for $m$ summands.
+Here the equations themselves depend on which strand passes over at each
+crossing. We seek a proof whose \emph{intermediate products} are short,
+without bounding how many times one may use them.
+
+\subsection{Two parameters that can be searched}
+
+A letter will mean a meridian of a Wirtinger arc, with its square set
+equal to the identity. At width $w\ge2$ we give names to reduced words of
+length at most $w$. We merge names using a fixed set of sound rules
+(Section~\ref{s:table}). A seed is a class we allow as a generator.
+A product plan uses multiplication and inversion in this table to
+express the original letters in the seeds. Its cost is the largest
+number of seed leaves in any one output when the expression is expanded.
+Only the cost is expanded in the search.
+
+\begin{theorem}[Searchable bound]\label{th:main}
+Fix $w\ge2$, $k\ge1$, $d\ge1$. In
+\[
+ \boxed{\quad (n+2)^{O(w+k)}(d+1)^{O(k)}\quad}                       \tag{1}
+\]
+bit operations one can find a plan on at most $k$ original letters with
+cost at most $d$, or prove that none exists in this table. Whenever
+a plan is found one can decide the knot type against the unknot within
+the same bound. If arbitrary word seeds of aggregate name length at most
+$s$ are allowed, replace $w+k$ by $w+s$ in the first factor.
+For at most two original letters the dependence on $d$ can be dropped,
+including the need to prescribe $d$.
+\end{theorem}
+
+Here and below testing for a plan applies to the specified rules, not to
+all abstract generating sets in a group. The specialization
+$w,k=O(L^2)$ and $d\le(n+2)^{O(1)}$ gives the Princeton exponent.
+Taking $w,k=O(L)$ gives the Oxford exponent. For arbitrary word seeds
+one uses the corresponding bound on $s$. The parameter $k$ is always
+bounded by the seed description length.
+
+\begin{cor}[One-sided sufficient condition]\label{cor:one}
+Suppose that for some fixed $A$ every $n$-crossing diagram of the unknot
+has a plan on at most two original letters in the width
+$\max(2,\lceil A L^2\rceil)$ table. Then there is a deterministic
+$2^{O(L^3)}$ unknot recognition algorithm on \emph{all} diagrams.
+The same conclusion holds if the premise is replaced by the existence,
+on unknots, of plans with $k,w\le A L^2$ and $d\le(n+2)^A$.
+\end{cor}
+\begin{proof}
+Run the stated bounded search and use the exact decision when it
+succeeds. Under either premise failure implies knottedness. There is
+no requirement on a plan or a certificate for any nontrivial knot.
+\end{proof}
+
+The premise is a mathematical problem. Declaring a knot nontrivial
+on search failure would be unjustified in the software.
+Section~\ref{s:trace} gives a sufficient condition for the premise in
+terms of a move sequence. Sections~\ref{s:geo}--\ref{s:depth} treat
+the separate question of constructing shallow topological hierarchies.
+
+\section{A group in which the test is exact}\label{s:group}
+
+Orient the knot and label its $n$ arcs between undercrossings cyclically.
+At the gate from $i$ to $i+1$ let $o_i$ be the index of the overarc.
+The quotient by the squares of the meridians has presentation
+\[
+ \G(D)=\langle a_0,\ldots,a_{n-1}\mid a_i^2=1,\quad
+        a_i a_{o_i}=a_{o_i}a_{i+1}\ (i\bmod n)\rangle.             \tag{2}
+\]
+Indeed either sign of the conjugating meridian gives the same
+conjugation in this quotient. The parity map taking each generator to
+$1\in\bZ/2$ shows that no letter is the identity. All letters are
+conjugate by following the component. These facts depend on the input
+conventions. A multi-component or virtual diagram would require separate
+arguments.
+
+\begin{lemma}[Half turns]\label{lem:half}
+The following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item $D$ represents a nontrivial knot.
+\item At least two letters are distinct in $\G(D)$.
+\item There is a homomorphism $\G(D)\longrightarrow\SO(3)$ whose
+letter images are not all equal.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The unknot group is infinite cyclic with the meridian as generator,
+so its quotient (2) has order two. A nontrivial knot has an
+irreducible $\SU(2)$ representation with a chosen meridian mapped to
+the quaternion $\mathbf i$ by Kronheimer--Mrowka
+\cite[Corollary 7.17]{KM}. All meridians then square to $-1$.
+The action by conjugation on imaginary quaternions descends to
+$\SO(3)$ and factors through (2). If all the images there were equal,
+their lifts would lie in $\{\mathbf i,-\mathbf i\}$, making the
+representation reducible. Thus (i) implies (iii), which implies (ii).
+\end{proof}
+
+In particular, a nonconstant assignment into \emph{any} group satisfying
+(2) proves knottedness. No bound on the order of a finite quotient is
+needed. Nonidentity involutions in $\SO(3)$ are precisely the half
+turns
+\[
+ H(x)=2xx^{\mathsf T}-I_3,\qquad x\in\bR^3,\quad x^{\mathsf T}x=1.
+\]
+The use of rotations lets us evaluate words in (2) literally. No choice
+of signs of lifts has to remain consistent across different derivations.
+A representation with one letter equal to the identity has all letters
+equal to the identity by conjugacy.
+
+The connection between involutory quandles and equational reasoning for
+unknot detection was already explored by Fish and Lisitsa \cite{Fish}.
+We use a group presentation so that both left and right division are
+available, then use a costed finite closure in this presentation.
+
+
+\section{Finite multiplication at bounded width}\label{s:table}
+
+Reduce a word by removing adjacent equal letters until none remain.
+This is free reduction in the free product of $n$ copies of $\bZ/2$.
+Write $\raw(u)$ for the result and $\bar u$ for the reversal of a
+reduced word. The empty word is $e$. Let $\W_w$ be the list of
+reduced words of length at most $w$. Its size is
+\[
+ N=1+\sum_{i=1}^w n(n-1)^{i-1}\le (n+1)^w,
+\]
+with the first term equal to $n$ when $n=1$. We use the following rules.
+
+\begin{enumerate}[label=\arabic*.]
+\item For each $u,v$ with $|u|+|v|\le w$, enter the triangle
+$uv=z$ where $z=\raw(uv)$. Enter its six forms
+\[
+ uv=z,\quad \bar u z=v,\quad z\bar v=u,\quad
+ \bar v\bar u=\bar z,\quad \bar z u=\bar v,\quad v\bar z=\bar u.
+\]
+\item Identify the two names in each crossing relation (2), freely
+reducing each side. Maintain an equivalence relation on names.
+\item Identify reversals of equivalent names. If two triangles have
+equivalent first inputs and equivalent second inputs, identify the
+outputs. Repeat to a fixed point.
+\end{enumerate}
+
+Let $[u]$ be the resulting class. There is a partial product $xy=z$
+on classes wherever a triangle has these input classes. Inversion is
+total. The completed table need not be a group. An empty table entry
+makes no assertion about (2).
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\fill[pale] (0,0)--(4,0)--(2,1.9)--cycle;
+\draw[ink,thick,->] (0,0)--(1.96,1.86) node[midway,above left] {$u$};
+\draw[ink,thick,->] (2,1.9)--(3.96,.04) node[midway,above right] {$v$};
+\draw[teal,thick,->] (0,0)--(3.95,0) node[midway,below] {$z$};
+\foreach \x/\y in {0/0,4/0,2/1.9}{\fill[ink] (\x,\y) circle(2pt);}
+\node[anchor=west,align=left,text width=7.3cm] at (4.75,.92) {
+Each orientation of this triangle determines a product. Two known
+sides determine the third, even when the displayed answer would
+require a longer concatenation than the width allows.};
+\end{tikzpicture}
+\end{center}
+
+\begin{lemma}[Soundness and eventual completeness]\label{lem:sat}
+An identification is an equality in (2). Increasing the width preserves
+all old identifications. If two fixed words are equal in (2), they are
+identified at some finite width.
+\end{lemma}
+\begin{proof}
+All the triangle orientations and all rules are group identities.
+The finite sets of initial rules are nested. For completeness, take the
+monoid presentation with relations $a_i a_i=e$ and the crossing
+relations in (2). Every generator is invertible, so this monoid
+presents the group. Equality is a finite chain of substitutions in
+contexts. Let $w$ bound the raw lengths along such a chain and be at
+least two. A substitution preserves classes even after a common prefix
+and suffix are attached, by the multiplication rule, since free reduction
+does not increase length. Induction gives the result.
+\end{proof}
+
+\runin{Implementation bound.}
+There are $O((w+1)^2(n+1)^w)$ base triangles, using the crude count by
+the two lengths. A pass uses a dictionary indexed by pairs of current
+classes, plus an inversion pass. At most $N-1$ passes with successful
+merges and one final pass are required. A deterministic sorting or
+balanced-tree implementation, even a quadratic scan for each pass,
+costs $(n+2)^{O(w)}$ bits of work. Representatives and references have
+$O(w\log(n+2))$ bits. It is possible to record a justification at each
+merge and check it later against earlier merges. The reference code
+simply reruns the finite construction.
+
+\subsection{A negative certificate from a completed action}
+
+If every class can be multiplied on the right by every letter, form
+maps $R_i(x)=x[a_i]$. Test explicitly on every class that
+\[
+ R_i^2=1,\qquad R_{o_i}R_i=R_{i+1}R_{o_i}
+\]
+where composition acts right to left. A failure leaves this test
+undecided. Success gives a right action of (2). If any two letter classes
+differ, their actions on $[e]$ differ and we have proved knottedness.
+This check is necessary because conditional multiplication by itself
+does not guarantee associativity.
+
+There is a useful qualitative converse. When $\G(D)$ is finite, choose
+a representative word for every element. For the finitely many transitions
+by letters and for $e$, take a common width at which the chosen representatives
+and their one-letter extensions are identified correctly, using
+Lemma~\ref{lem:sat}. At any larger width every word in the dictionary
+is identified with its representative by successive prefix extension.
+Thus the action eventually closes. This argument gives no useful bound
+on the width of the identifications in terms of group order alone.
+
+\section{Optimal products and real feasibility}\label{s:seeds}
+
+Fix a set $S$ of seed classes. A derivation of $x$ is a rooted tree.
+Leaves are $[e]$ of cost zero or seeds of cost one. An inversion node
+has one child and keeps its cost. A product node with children $y,z$
+is allowed if the table contains $yz=x$. Its cost is the sum of the
+child costs. Write $\lambda_S(x)$ for the minimum cost or $\infty$.
+Define
+\[
+ d(S)=\max_i\lambda_S([a_i]).
+\]
+This controls the degree of every final expression. It can be much
+larger than the number of nodes in a shared computation.
+
+\begin{lemma}[Optimal derivations]\label{lem:optimal}
+The costs and minimizing derivations, stored with sharing, are computable
+in polynomial time in the table size. Every finite cost is at most
+$2^N$. Finiteness can be tested without integer arithmetic on the costs.
+\end{lemma}
+\begin{proof}
+Initialize seeds and identity and give all other entries cost $\infty$.
+Relax each inversion and product in turn by taking the lesser of the old
+and proposed costs. In a minimum-cost tree with fewest nodes, a class
+cannot occur twice on a branch. One could replace the higher subtree
+by the lower one with no greater cost and fewer nodes. The height is
+at most $N$ and there are at most $2^N$ leaves. Hence $N$ synchronous
+rounds suffice. In-place relaxation can only improve on a synchronous
+round and never undercuts a true minimum. Store derivations by round
+or by time of strict improvement. With synchronous rounds even a
+temporary finite cost has at most $N+1$ bits. For a prescribed $d$ one
+can discard larger proposals. Boolean closure is the same argument
+with all finite costs identified.
+\end{proof}
+
+The search over letter seeds costs at most $(n+1)^{O(k)}$ such runs.
+Enumerating arbitrary nonempty word seeds of total written length
+at most $s$ costs $(n+2)^{O(s)}$ by placing separators in a string.
+For clarity, the software searches original letters. The word-seed
+variant is useful in the proof about moves below.
+
+\subsection{Turning the plan into a decision}
+
+For each letter seed introduce three coordinates of a unit vector
+and use $H(x)$ as its matrix. For a general word seed one can instead
+use nine entries of an unknown matrix $U$, imposing
+$U^{\mathsf T}U=I_3$ and $\det U=1$. Inversion is transpose.
+Evaluate the chosen products to obtain matrices $A_i$. Impose
+\[
+ \begin{split}
+ A_i^2&=I_3,\qquad A_iA_{o_i}=A_{o_i}A_{i+1}\quad(0\le i<n),\\
+ \sum_i\|A_i-A_0\|_F^2&>0 .                                          
+ \end{split}\tag{3}
+\]
+If desired, add the equations equating each word seed to the
+corresponding product of the $A_i$. They are unnecessary and can
+increase the degree.
+
+\begin{prop}[Exact substitution]\label{prop:exact}
+The system (3), together with the seed constraints, is feasible over
+$\bR$ if and only if the input is knotted.
+\end{prop}
+\begin{proof}
+For a knotted input evaluate the seeds under the homomorphism in
+Lemma~\ref{lem:half}. Every table step is a true identity, so the
+chosen output formulas recover the homomorphism. Conversely, the $A_i$
+in any solution are rotations and satisfy every original defining
+relation, with two distinct images. The images already give the
+required representation irrespective of the values of auxiliary
+variables. In particular, an incomplete table cannot produce a false
+verdict by omitting relations between seeds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} for bounded cost]
+Assemble the equalities as a single sum of squares equal to zero.
+The strict inequality in (3) is the second polynomial test. With $k$
+seeds there are at most $9k$ scalar variables. Every matrix entry has
+degree at most $2d$ before the final tests, so the degree is $O(d+1)$.
+The maximum entrywise coefficient $\ell^1$ norm of a matrix product
+is at most three times the product of the corresponding norms.
+Seed norms are at most three. Cancel identity factors and double
+inversions. An output with $d$ seed leaves has coefficient bit lengths
+$O(d+1)$ and the collected tests have bit lengths $O(d+\log(n+2))$.
+Dense arithmetic on at most $(O(d+1))^{9k}$ monomials per polynomial
+fits (1). One may unfold a chosen derivation or memoize it.
+Use the singly exponential bit bound for existential real feasibility
+\cite[Proposition 7]{MP} with two polynomials, then the seed and table
+bounds above. This also proves the variant with a length budget $s$.
+\end{proof}
+
+\subsection{Two original meridians remove all degree costs}\label{s:two}
+
+Form the integer matrix of equations
+\[
+ x_i+x_{i+1}-2x_{o_i}=0,\quad x_0=0,
+\]
+deleting the column for $x_0$ after substitution. Let $\Delta$ be the
+gcd of absolute values of its $(n-1)$-row minors, with empty determinant
+one. Modulo two the first $n-1$ rows are an invertible path system,
+so $\Delta$ is positive and odd. There are only $n$ minors. The code
+uses fraction-free elimination and stops at gcd one.
+
+\begin{prop}[Dihedral shortcut]\label{prop:two}
+If $\Delta>1$, the knot is nontrivial. If $\Delta=1$ and at most two
+letter seeds generate all letters by the table rules, it is the unknot.
+\end{prop}
+\begin{proof}
+A prime divisor $p$ of $\Delta$ gives a nonconstant solution modulo $p$.
+The reflections $z\mapsto 2x_i-z$ on $\bZ/p$ satisfy (2) and are not
+all equal. Conversely, under the generation assumption $\G(D)$ is a
+quotient of the group generated by involutions $s,t$ with no other
+relations. Write $r=st$. Since $srs=r^{-1}$, every word is
+$r^j$ or $r^j s$. Parity separates these two cosets. The same
+description holds in the quotient, with $j$ in the cyclic group
+$C=\langle r\rangle$ written additively. Every letter is odd, hence
+has the form $r^{x_i}s$. Relation (2) gives exactly the displayed
+linear equations after subtracting the constant $x_0$. When
+$\Delta=1$ the integer matrix has a left inverse over $\bZ$, by
+Smith normal form or a B\'ezout combination of adjugates of maximal
+minors. Thus its kernel over \emph{any} abelian group is trivial.
+All letters coincide. Apply Lemma~\ref{lem:half}.
+\end{proof}
+
+This proves the two-letter claim in Theorem~\ref{th:main}. It extends
+the two-meridian mechanism of \cite{Repo} by allowing intermediate
+products that need not be individual arcs. At width two the triangle
+$a_i a_{o_i}=a_{o_i}a_{i+1}$ already propagates in either direction
+along the understrand when the overarc is known. Additional identifications
+can bring in remote crossings and merged products.
+
+
+\section{What a Reidemeister sequence actually supplies}\label{s:trace}
+
+The supplied paper \cite{Batch} studies how many ordinary moves are needed
+to undo an unknot. Here is a different statistic of \emph{the same
+sequence} that can be used without ever finding that sequence. The
+distinction matters even if the proposed $O(n^9)$ bound is granted in full.
+
+\subsection{Transporting words on the arcs}
+
+Use a label on each strand segment, with equal labels on the two
+segments of an overpass. Initially they are the letters of (2).
+Work in the free product of the original order-two groups, before
+imposing any crossing relation. A label is a reduced conjugate of
+a letter. It is an involution even in this free product. In a move disc
+keep the boundary segments and compute labels of new internal segments
+by the rule
+\[
+ x^y=y^{-1}xy .
+\]
+Where a continued arc has more than one available representative,
+choose one of the labels identified by the local move relations.
+One can retain separate equal labels on consecutive segments and
+transfer between them. Only the following operations are allowed when
+defining the statistic.
+\begin{itemize}
+\item Copy a label, freely reduce it, or use an equality of adjacent
+segments given by the local diagram.
+\item Propagate through one crossing by conjugation, in either direction.
+\item Replace the inside of the move disc by the standard local expressions
+from the same boundary labels. Identify the matching outputs as in the
+proof below.
+\end{itemize}
+In particular an arbitrary use of equality in $\G(D)$ is unavailable.
+Let $h$ be the maximum reduced length of a stored label, including the
+intermediate strand labels of the local moves. This depends on choices.
+Any bound for one such transport suffices.
+
+\begin{theorem}[Transport of bounded words]\label{th:movie}
+Suppose a sequence with transported length at most $h$ takes $D$ to
+a crossing-free circle. The width $16h$ table identifies all original
+letters. The number of moves is unrestricted. More generally, suppose
+the final diagram has $q\ge1$ meridian arcs. The same table has a plan
+on word seeds of total length at most $qh$. If each initial arc can be
+computed by reversing the local updates in at most $b$ nested
+conjugations along any dependency path, its plan cost is at most $3^b$.
+\end{theorem}
+\begin{proof}
+For expressions of raw length at most $16h$, the table computes
+their reduced-word classes by multiplying consecutive pieces. Any
+change to an equivalent subword is valid within this limit if both
+raw expressions fit. This follows from the triangle rule with the
+common context attached on the left and right in two steps.
+Every stored label squares to the identity by free reduction, so
+one crossing relation can be used in both directions. The crossing
+identity $xy=yz$ can be converted to $z=x^y$ and back within
+$4h$, for labels of length at most $h$.
+
+The first move uses $x^x=x$, including its inverse use when the
+overstrand meets the outgoing undersegment. For the second move
+$(x^y)^y=x$. In the third move order the strands by height. The top
+label $z$ is fixed, the middle one changes from $y$ to $y^z$, and
+the two descriptions of the bottom output agree by
+\[
+            (x^y)^z=(x^z)^{\,y^z}.
+\]
+This is an identity in every group. The two expansions use five and nine
+boundary labels respectively. Each substitution of an intermediate
+crossing expression can be done in this display with at most nine
+labels, and a single conversion back to a crossing equation fits the
+stated slack. Reversing the direction chosen on a strand uses the same
+conjugation because the labels are involutions. Thus one can choose
+the locally convenient direction on each strand independently. In
+particular, repeated labels caused by the exterior wiring do not
+require distinctness. The boundary equalities and all new crossing
+relations hold in the table by induction. When an exterior arc is
+merged, one substitutes its new representative in each incident
+relation separately.
+
+Each old internal label can also be obtained by a bounded product
+of boundary labels on the new side. In reversing a move, first use
+the surviving boundary segments, then process strands from highest
+to lowest. These are product and inversion steps already available
+in the table. The final labels therefore generate all the original
+letters. Inversion costs nothing and each conjugation at most
+triples the larger input cost. This proves the plan bound. When
+the final diagram is a circle its sole label $u$ is an involution.
+Backwards every conjugation of this label by itself gives $u$ in the
+table, since the raw product $u^{-1}uu$ fits. Induction backwards
+gives actual equality of the original letters.
+\end{proof}
+
+\begin{cor}[A geometric sufficient condition]\label{cor:geometric}
+If every $n$-crossing unknot has an untangling with $h=O(L^2)$, then
+unknot recognition takes $2^{O(L^3)}$ bit time. The condition $h=O(L)$
+gives $2^{O(L^2)}$. Without this universal premise the table and
+real test still decide, within $2^{O(L^3)}$, every diagram admitting
+a transport to a core with $qh=O(L^2)$ and $b=O(L)$. The core and
+the moves need not be supplied.
+\end{cor}
+\begin{proof}
+Apply Theorem~\ref{th:movie} and search the budgets in
+Theorem~\ref{th:main}. For the circle case a complete algorithm
+under the premise merely compares letter classes. For the core case
+$d\le 3^{O(L)}$ is polynomial. Budget constants can be set explicitly
+for a promised class. A general exact algorithm can also double
+budgets and stop when an actual decision is found.
+\end{proof}
+
+\runin{Length and transport are different bounds.}
+A trace of $m$ ordinary moves gives the elementary estimate
+$h\le 3^{O(m)}$, since a bounded number of propagations suffice per
+move. There is a specific source of the exponential loss. In the
+free product on three letters $a,b,c$, consider the simultaneous update
+\[
+ (u,v,z)\longmapsto (u^v,v^z,z^u).
+\]
+Beginning with $(a,b,c)$, the three outer letters remain different
+and rotate at each step. Each new length is exactly three times the
+old one. This is an example about the local expression operations.
+It gives no lower bound for the best move sequence on a knot.
+In particular neither the published $(236n)^{11}$ bound \cite{Moves}
+nor the interval accounting in Sections 8--11 of \cite{Batch} provides
+the required bound on transported words by mere substitution.
+
+\subsection{Filling a relation at short intrinsic radius}
+
+There is another sufficient condition without a movie. Use a
+van Kampen disc over (2) for $a_i a_j$. Give every edge its letter,
+with direction immaterial. Assume every vertex has graph distance at
+most $r$ from a boundary base vertex in the disc.
+
+\begin{prop}\label{prop:radius}
+Such a disc implies $[a_i]=[a_j]$ at width $2r+8$, independently of
+the number of faces.
+\end{prop}
+\begin{proof}
+Choose a shortest-path tree from the base vertex. For each directed
+edge $e$ take the loop from the root along the tree to its tail,
+across $e$, and back along the tree. Its word has length at most
+$2r+1$. Tree edges have trivial loops. To show that the remaining
+loops are trivial, take the planar dual tree of the nontree edges,
+rooted at the outside face. Process the interior faces from the leaves.
+For a face, the loops on all edges except the edge to its parent
+are already trivial. The loop on the parent edge is therefore trivial
+by the relator. For the length accounting, use paths from the root
+to the successive vertices around this face. Appending one letter
+to a tree path and comparing with the next tree path costs at most
+$2r+2$. Going around the face uses at most four new letters.
+The face relation and at most two tree paths fit in $2r+8$, including
+a cyclic rotation of the relation. This avoids concatenating four
+long based loops. At the outside face the same argument proves the
+length-two boundary relation, hence the desired identification.
+The argument allows repeated edges, counting occurrences on a face.
+Equivalently one may apply it to a planar disc diagram with spurs,
+whose bridge edges already lie in the tree.
+\end{proof}
+
+The tree argument uses that a disc diagram is planar and simply
+connected. It would fail for an arbitrary labelled surface of positive
+genus. Intrinsic radius refers to paths in this specified diagram,
+even though the image in the quotient of an unknot has only two vertices.
+
+\subsection{An infinite family with large shadow and many overarcs}
+
+Take a finite list of fixed one-strand tangle diagrams representing
+boundary-parallel arcs in balls. Make an arbitrary long concatenation
+and close it in the plane without extra crossings. There is a single
+constant width, depending on the list, which proves all letters equal.
+Indeed the exterior of a boundary-parallel arc in a ball is a solid
+torus. The usual Wirtinger presentation for the tangle, leaving its
+ends unjoined, has cyclic group generated by a meridian. This follows
+also by adjoining the exterior trivial closing arc. Its exterior is an
+annulus times an interval glued along one end annulus, so it does not
+change the fundamental group. In the quotient by meridian squares all
+the local meridians coincide. The finite-substitution proof in
+Lemma~\ref{lem:sat} works for the tangle presentation. Take the maximum
+of the finitely many resulting widths. Each proof maps to the
+concatenation by relabelling, with possible coincidences at the ends.
+The global table discovers the equalities without tangle markers.
+
+For a specific choice, open a three-crossing two-strand braid closure
+with word $\sigma_1\sigma_1^{-1}\sigma_1$ on a segment between successive undercrossings, choosing an incident face as the outside face.
+Cancellation leaves a trivial one-strand tangle after the remaining
+curl is removed. Use $m$ copies. The unsigned Tait graphs join at
+one vertex at each connected sum, so their tree counts multiply to
+$3^m$. One pass through each braid is entirely over and the other entirely under. The opening keeps an internal overarc per copy, so their number is linear. This family illustrates a difference between
+parameters. It is also easy for direct diagram simplification.
+
+
+\section{A quadratic surface bound in a fixed embedding}\label{s:geo}
+
+We turn to the geometric construction behind the announcement. This
+section is independent of the rotation test. It matters which input
+structure is available at an intermediate cut.
+
+Let $M\subset\bR^3$ be a compact connected piecewise linear
+three-manifold with boundary. A boundary pattern $P$ consists of a
+disjoint union of simple closed curves and trivalent graphs on
+$\partial M$. Following \cite[Definitions 2.2 and 3.4]{Lack}, cutting
+along a transverse properly embedded surface $S$ retains the old
+pattern and adds both copies of $\partial S$. Use
+\[
+                  \pc(S)=-4\chi(S)+|\partial S\cap P|.
+\]
+The pattern is essential when every properly embedded disc meeting
+it transversely at most three times bounds a disc on the boundary with
+the same boundary curve and with pattern there empty, a single arc or
+a tripod. A counterexample is a violating disc. With empty pattern on
+a knot exterior this asks for incompressibility of the boundary torus,
+equivalent to knottedness. For instance a compression yields a sphere
+in the irreducible exterior, and reversing compression of the ball
+gives a solid torus. Equivalently the compression slope is the longitude
+and gives a spanning disc. A central fact is that essentiality after
+cutting pulls back through the hierarchy \cite[Lemma 3.2]{Lack}.
+
+\begin{theorem}[Simultaneous construction in a straight triangulation]
+\label{th:geo}
+Suppose $M$ is given as a geometric simplicial complex with $t$ straight
+tetrahedra of rational coordinates of bit length at most $B$, with
+$P$ a subcomplex. Write $g=b_1(M;\bQ)$. In time $\poly(t,B)$ one
+can construct $g$ connected oriented properly embedded normal surfaces
+$S_1,\ldots,S_g$ whose classes form a basis over $\bQ$ of
+$H_2(M,\partial M;\bQ)$. Each is nonseparating and has
+\[
+ w(S_i)=|S_i\cap M^{(1)}|=O(t^2),\qquad |\pc(S_i)|=O(t^2).
+\]
+They can be put in simultaneous general position with a polynomial
+size description of all the cut pieces. Pairwise disjointness is not
+claimed.
+\end{theorem}
+
+\begin{proof}
+We separate the proof into four constructions.
+
+\runin{Complementary curves.}
+Compactify space to the three-sphere and put
+$N=\overline{S^3\setminus M}$. The Mayer--Vietoris map
+\[
+ H_1(\partial M;\bQ)\longrightarrow
+ H_1(M;\bQ)\oplus H_1(N;\bQ)
+\]
+is an isomorphism, since the adjacent homology groups of $S^3$ vanish.
+By Alexander duality the linking pairing between $H_1(M;\bQ)$ and
+$H_1(N;\bQ)$ is perfect \cite{Topology}. Collars allow all the
+curves on either side to be pushed into the respective interiors.
+This holds also for disconnected $N$. In particular the total genus
+of $\partial M$ equals $g$.
+
+Take the dual graph of the boundary triangulation with arcs running
+from face barycentres to edge midpoints. Its first homology surjects
+onto that of the boundary by the dual cell decomposition. A spanning
+forest gives $O(t)$ simple fundamental cycles of $O(t)$ straight
+segments each. Push each cycle slightly to the $N$ side. The push
+can be made with $O(t)$ segments. In a face interior use a small
+constant outward displacement. At each crossed edge use a transverse
+plane in its open star. Join the displaced ends around the edge in
+the exterior sector by a polygonal detour of a bounded number of
+segments. There are only two boundary faces at the edge. The paths
+can be taken in pairwise disjoint small neighbourhoods of consecutive
+joins along a given simple cycle. No push through a vertex is needed.
+
+For precision, the displacements may be chosen along rational
+unnormalized normals. In the transverse plane a reflex sector can
+be divided into at most three smaller convex sectors by rational
+rays, using opposite rays and an interior ray if needed. Scale
+a local polygonal join toward the midpoint until it avoids all
+nonincident simplices. Simultaneously shrink face displacements
+and join neighbourhoods along this fixed template. The required
+positive clearances and angular tests have inverse exponential lower
+bounds in a polynomial in $B+\log(t+2)$, since they are determined by
+fixed-dimensional rational linear systems for pairs of simplices and
+signs of fixed-size determinants. Equivalently one can halve scales
+and check simplex disjointness exactly. The number of bits needed
+is polynomial. Only the individual curves need be embedded, since
+we will use them one at a time.
+
+\runin{Cocycles by crossing counts.}
+For each resulting exterior loop $\gamma$, choose a generic projection
+and take the signed crossings of $\gamma$ over an oriented edge $e$
+of the triangulation, always counting the same strand as upper.
+Denote this integer by $z_\gamma(e)$. Reverse orientations by negation.
+Each projected segment pair crosses at most once and hence
+\[
+                          |z_\gamma(e)|=O(t).
+\]
+One may use the usual linking-number crossing convention or its
+global negative. Its sum around a closed edge path is the linking
+number with $\gamma$ up to this one sign. For example, sweep $\gamma$
+in the projection direction to a plane past the entire complex and
+cap the far translate there. Algebraic intersection with this chain
+counts exactly the selected crossings. The sum on the boundary of
+any triangle vanishes since $\gamma$ misses the triangle. Thus
+$z_\gamma$ is an integral one-cocycle. Degeneracies can be avoided by
+a small rational perturbation of the exterior loop and projection.
+The forbidden collinearities and incidence tests are a polynomial
+list of bounded-degree conditions. One may choose the vertices in
+small open boxes successively, avoiding identically zero specializations
+of these polynomials, then choose a direction on a polynomial grid.
+The same signed counts work for cycles with repeated edges by additivity.
+
+\runin{Surfaces.}
+Within each tetrahedron take integer heights on its four vertices
+with successive differences prescribed by $z_\gamma$. They exist by
+the triangle equations and are unique up to an additive integer.
+Affine interpolation modulo one gives a global map to
+$\bR/\bZ$. The inverse image of a nonintegral value is a properly
+embedded cooriented normal surface. In a tetrahedron it is a stack
+of planar triangles and quadrilaterals. Its oriented intersection
+number with an edge is the prescribed height difference, so its
+relative class is dual to $[z_\gamma]$. There are $O(t)$ slices in
+a tetrahedron, hence $O(t^2)$ polygons in all, and $O(t^2)$ edge
+intersections. These bounds give $O(t^2)$ for absolute Euler
+characteristic and for the pattern count, also for any one component.
+
+\runin{Rank and simultaneous placement.}
+The complementary cycles span, so the constructed relative classes
+span. List all connected components and take independent columns by
+evaluating their signed edge counts on graph cycles and using rational
+elimination. Their span still has rank $g$ because each entire level
+surface is the sum of its components. Nonzero relative class implies
+nonseparation for each chosen connected surface.
+
+To place the different level systems together choose distinct generic
+phases in $(0,1)$ before the component selection. On each simplex
+avoid dependent systems of simultaneous level equations with a common
+solution. For each minimally dependent set of gradients this excludes
+an affine hyperplane in phase space for each possible integer shift.
+The simplex dimensions are at most three, so sets of at most four
+gradients and $O(t)$ shifts per equation suffice. A polynomial grid
+and successive choices avoiding the last free coordinate of each
+forbidden equation suffice. This argument includes edges and faces.
+It makes all the intersections transverse in the piecewise linear
+sense, with no quadruple points. There are $O(t^2)$ planes per
+tetrahedron across all systems. A three-dimensional arrangement of
+$m$ planes has $O((m+1)^3)$ cells of all dimensions, by adding one
+plane at a time. Thus even $O(t^7)$ cells suffice overall. The
+polyhedra can be subdivided compatibly by flags of faces, using
+rational arithmetic of polynomial bit size. Keeping only the chosen
+components does not increase the required refinement. All constructions
+take polynomial time.
+\end{proof}
+
+\runin{Why the geometry is a real hypothesis.}
+An abstract tetrahedral gluing with a binary vector for a previous
+normal surface does not supply the straight tetrahedra of this theorem.
+Even with an explicit initial embedding, iterating a polynomial
+subdivision bound may be prohibitively costly. For instance the
+recurrence $t_{i+1}\le t_i^7$ permits $t_i=t_0^{7^i}$.
+A logarithmic number of such steps does not give a quasipolynomial
+bound. Theorem~\ref{th:geo} supplies a construction at a controlled
+stage. Reusing it with the \emph{original} crossing count in the bound
+requires additional work. In particular, uniform local handle types in
+\cite[Theorem 11.3 and Remark 11.4]{Lack} do not themselves specify
+the spatial position of the remaining two-handles.
+
+\section{Fragmentation, rank and repair}\label{s:frag}
+
+The slides use a family of properly embedded oriented surfaces with
+independent relative classes and cut along them in order, using only the
+pieces left after earlier cuts. For such a family the following accounting
+is useful.
+
+\begin{lemma}[Conservation of the signed pattern sum]\label{lem:sum}
+Let $S,F$ be properly embedded transverse surfaces in $(M,P)$ with
+$\partial F\cap\partial S$ disjoint from $P$. Write $P'$ for the
+pattern after cutting along $S$. Then
+\[
+ \sum_{U\in\pi_0(F\setminus\!\setminus S)}
+       \bigl(-4\chi(U)+|\partial U\cap P'|\bigr)
+      =-4\chi(F)+|\partial F\cap P| .                               \tag{4}
+\]
+Here the double slash indicates the completed cut. The formula iterates
+for surfaces in general position, with corners rounded locally.
+\end{lemma}
+\begin{proof}
+An intersection circle changes neither term. An intersection arc
+increases total Euler characteristic by one on cutting $F$. At each
+endpoint there are two new encounters with the copies of $\partial S$,
+one from each side of the split. Thus the change is $-4+2+2=0$.
+The original pattern intersections survive. At later stages the same
+argument applies in the cut manifold, including where intersection
+curves have ended on an earlier face. A generic arrangement misses
+vertices at the next cut and avoids simultaneous boundary events.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[scale=.95,font=\small]
+\fill[pale] (0,0) rectangle (3,1.65);
+\draw[ink,thick] (0,0) rectangle (3,1.65);
+\draw[teal,very thick,dashed] (1.5,0)--(1.5,1.65);
+\node at (1.5,-.39) {one intersection arc};
+\draw[->,thick,ink] (3.45,.82)--(4.65,.82);
+\foreach \a/\b in {5.1/6.6,7.15/8.65}{
+\fill[pale] (\a,0) rectangle (\b,1.65);
+\draw[ink,thick] (\a,0) rectangle (\b,1.65);}
+\foreach \x in {6.6,7.15}{
+\draw[teal,very thick] (\x,0)--(\x,1.65);
+\foreach \y in {0,1.65}{\fill[teal] (\x,\y) circle (2.5pt);}}
+\node at (6.875,-.39) {four new pattern encounters};
+\node[anchor=west,align=left] at (9.3,.82) {$\Delta\chi=1$\\[4pt]$\Delta\pc=0$};
+\end{tikzpicture}
+\end{center}
+
+Formula (4) gives an aggregate $O(gt^2)$ bound for the signed
+complexities of the whole constructed batch. It controls the sum of
+positive parts when all parts are nonnegative. In general one must
+add the absolute contributions from negative discs and spheres.
+For example, cutting a disc into $m+1$ strips by $m$ parallel arcs
+produces two outer discs meeting the added pattern twice each and
+intermediate squares of complexity zero. The signed sum stays $-4$
+regardless of the number of strips. The signed sum alone cannot pay
+for a full list of components.
+
+\begin{lemma}[Loss of homology in a full cut]\label{lem:loss}
+For a full family as in Theorem~\ref{th:geo}, the inclusion followed
+by regluing from every component $M'$ of the completed cut to $M$
+induces the zero map on $H_1(-;\bQ)$.
+\end{lemma}
+\begin{proof}
+Push a cycle off the cut boundary into the interior. Its image misses
+all cutting surfaces and hence pairs trivially with a basis of
+$H^1(M;\bQ)$. The universal coefficient theorem over $\bQ$ gives
+the assertion.
+\end{proof}
+
+A zero map here does not say that $H_1(M';\bQ)$ is zero. For example,
+cutting a knot exterior along a connected Seifert surface of genus $p$
+leaves a connected domain with boundary of genus $2p$, with first
+Betti number $2p$. Every one of those classes dies on regluing to
+the exterior. This is why the first Betti number alone has no useful
+monotonicity.
+
+\begin{prop}[Repair for a disjoint family]\label{prop:repair}
+Let $F_1,\ldots,F_k$ be disjoint connected oriented properly embedded
+surfaces, independent over $\bQ$ in relative homology, with nonnegative
+pattern complexities. Suppose a compression or a pattern-compression of
+$F_j$ is given by a disc missing all the other members, including on its
+boundary. One may replace $F_j$ by one component of the surgery,
+preserving independence and disjointness, with strictly smaller
+$\pc(F_j)$. If the new value is negative, a violating disc is obtained.
+Thus at most $1+\sum_j\pc(F_j)$ such repairs are needed before a
+violation or exhaustion of this type of repair.
+\end{prop}
+\begin{proof}
+Surgery preserves the sum of the relative classes, so one component
+has class outside the span of the other members. A small push gives
+the asserted disjointness. For ordinary compression Euler characteristic
+increases by two and no new pattern intersections are introduced.
+A lost sphere would have come from a disc bounded by the compressing
+curve, excluded by essentiality of that curve. A discarded disc has
+complexity at least $-4$, hence a strict decrease remains.
+
+For pattern-compression use the definition of \cite[Section 3]{Lack}.
+The boundary arc on $\partial M$ meets the old pattern at most once,
+and the arc in $F_j$ cannot cut off a disc meeting the pattern at most
+once. Euler characteristic increases by one while the boundary count
+increases by zero or two. If the surface splits, a discarded disc
+has at least two old pattern points and also one new point if the
+boundary arc met the pattern. Its complexity is therefore at least
+$-2$ in the first case and $-1$ in the second. The retained component
+strictly improves in either case. A nonzero relative class excludes
+a sphere in a domain of $S^3$ and excludes a boundary-parallel disc.
+Indeed each embedded sphere separates in $S^3$, so every loop in the
+domain has algebraic intersection zero with it. A negative retained
+component is consequently a violating disc. The integer sum now
+gives the bound.
+\end{proof}
+
+For intersecting surfaces the disc can miss the later fragments on
+one exposed copy of $F_j$ but encounter their attaching data on the
+other. Proposition~\ref{prop:repair} deliberately requires disjointness.
+It cannot be applied silently to that situation. In particular (4)
+does not justify discarding all the later surfaces for free.
+
+
+\section{From rank loss to hierarchy depth}\label{s:depth}
+
+We give a test for progress in an ambient surface, allowing homology
+classes to disappear even before a cut is performed. This is useful
+when assessing a proposed implementation of the Cheeger-region
+strategy. It does not assume that the restricted Morse functions are
+automatically Heegaard Morse functions.
+
+Fix a surface $H$ in the ambient manifold. On a nested branch of full
+cuts take subsurfaces $H_i\subset M_i\cap H$ with compatible inclusions
+$H_{i+1}\subset H_i$ after rounding collars. Use rational homology and
+put
+\[
+ V_i=H_1(H_i),\quad a_i:V_i\to H_1(H),\quad b_i:V_i\to H_1(M_i),
+ \qquad R=\dim H_1(H).
+\]
+Define
+\[
+ p_i=\rank a_i,\qquad
+ \delta_i=\rank b_i-\dim b_i(\ker a_i).
+\]
+The subtraction is necessary. A loop nonzero in the current manifold
+may already be invisible in the ambient surface.
+
+\begin{prop}[Rank loss and a depth test]\label{prop:depth}
+For every full cut,
+\[
+                  p_i-p_{i+1}\ \ge\ \delta_i.                      \tag{5}
+\]
+For $0<\alpha\le1$ suppose all but $E$ transitions satisfy
+\[
+         \delta_i\ge\alpha\max\{1,\min(p_i,R-p_i)\}.                \tag{6}
+\]
+Then the branch has length $O(E+\alpha^{-1}\log(R+2))$.
+All quantities in (5) and (6) are computable by linear algebra given
+the chain maps.
+\end{prop}
+\begin{proof}
+By Lemma~\ref{lem:loss}, the image of $V_{i+1}$ in $V_i$ lies in
+$\ker b_i$. Hence $p_{i+1}\le\dim a_i(\ker b_i)$. The quotient
+$a_i(V_i)/a_i(\ker b_i)$ is naturally isomorphic to
+$V_i/(\ker a_i+\ker b_i)$ of dimension $\delta_i$.
+This proves (5). While $p_i>R/2$ the deficit $R-p_i$ increases from
+zero to at least one on the first good step, then grows by a factor
+at least $1+\alpha$ on each good step staying in this half.
+While $0<p_i\le R/2$, good steps reduce $p_i$ by a factor at most
+$1-\alpha$. At zero no good step remains. Exceptional steps cannot
+increase $p_i$. These geometric estimates give the asserted bound.
+\end{proof}
+
+For example, if $b_i$ is surjective, $\ker a_i\subset\ker b_i$ and
+the total boundary genus of $M_i$ is at least a fixed positive
+fraction of $\min(p_i,R-p_i)$, then (6) holds away from the endpoints.
+The ambient rank need not be twice the genus of $H_i$. In particular
+nonseparating boundary curves in $H$ affect it. This test is a
+sufficient condition different from the genus test in
+\cite[slides 96--109]{Slides}. No implication from a failed test to
+a weakly reducing pair is assumed.
+
+\subsection{The restart calculation}
+
+For the unaccelerated algorithm compare \cite[Propositions 9.1 and
+10.3]{Lack}. Proposition 9.1 bounds visits to an algorithmic step by
+$(\ell+1)(g_*+2)^\ell$, where $\ell$ is maximum length and $g_*$
+maximum surface pattern complexity. The refined algorithm bounds the
+length by $4c_q(\mathcal H)+3$ for initial handle structure $\mathcal H$.
+The latter is linear for bounded local types and linearly many initial
+handles. A linear bound alone is insufficient. The paper also distinguishes
+counting visits from bit time. Section 14 describes polynomial operations
+for checking certificates. A verified final hierarchy is only one path
+through a possible construction.
+
+Here is a version of the bookkeeping which allows costs to vary with
+depth. It makes explicit what an improvement in geometric depth must
+achieve. Think of an attempt at a level as creating one batch of
+surfaces, then running a recursive computation on the next level.
+All bit costs include the production of data, even if the attempt fails.
+
+\begin{lemma}[Variable restart costs]\label{lem:restart}
+Consider a terminating, correct hierarchy algorithm. Split the
+computation into $J$ epochs, each with a rooted tree of recursive calls.
+Let each node $v$ incur at most $C$ local work and have at most $r(v)$
+recursive calls, including unsuccessful repeats. Allow variable heights
+up to $l$. Then its total work is at most
+\[
+ J C(l+1) \max_{\pi}
+       \prod_{v\in\pi}\max\{1,r(v)\},                               \tag{7}
+\]
+where the maximum ranges over root-to-leaf paths.
+\end{lemma}
+\begin{proof}
+Assign unit mass to a root and divide each node's mass equally over
+its actual children. At a fixed depth the total mass is at most one,
+and each node has at least the reciprocal of the maximum product.
+Sum the resulting count over depths and epochs.
+\end{proof}
+
+In particular, if $J,C$ are at most $2^{O(L^3)}$ and
+$\sum_{v\in\pi}\log_2(1+r(v))=O(L^3)$ on every path, the total bit time
+is $2^{O(L^3)}$. For polynomial costs per restart and polynomially many
+repeats per node, $O(L^2)$ levels suffice. With $O(L)$ levels and
+polynomial $J,C$, the tighter Oxford exponent follows. At a disjoint
+batch the sum in Proposition~\ref{prop:repair} can pay for repeated
+strict repairs if those are the only reason to repeat. Theorem~\ref{th:geo}
+bounds the initial credit for an explicitly embedded stage. For an
+intersecting batch one needs a repair operation preserving the other
+required data or another bound on the total cost.
+
+\runin{What remains on the hierarchy route.}
+An implementation would need a representation of intermediate pieces
+that supports cheap new full cuts or a substitute for them, with bit
+growth controlled after many restarts. It would need to charge repairs
+of intersecting surfaces, including changes on a second copy of a
+surface. Finally it would need to handle long intervals where (6) fails
+or to prove a suitable alternative depth theorem. The last slides of
+\cite{Slides} propose changing a generalized Heegaard splitting and
+using weak reductions for the difficult regions. Neither the rank
+calculation nor the quadratic weight estimate proves those operations
+have the needed cost. These are specific missing implications, not
+lower bounds on the method.
+
+\section{An exact algorithm with a bounded first stage}\label{s:algorithm}
+
+For concreteness fix an integer $A\ge1$. The following procedure has
+a deterministic first stage of cost $2^{O_A(L^3)}$. Every return
+before line 6 is exact without any hypothesis on the input other than
+validity of the diagram.
+
+\begin{center}
+\fbox{\begin{minipage}{.93\linewidth}
+\textbf{\color{ink}Decision procedure for $D$}
+\begin{enumerate}[label=\arabic*.]
+\item Validate the spherical one-component input. Accept a circle.
+Compute the cyclic overarc list. If $\Delta>1$, return \knot.
+\item At increasing widths from $2$ through $\max(2,A L^2)$, saturate
+the product table. Return \unk\ for one letter class. Return
+\knot\ for a verified action separating two letters.
+\item Run Boolean closure for one- and two-letter seeds. If successful,
+return \unk, since $\Delta=1$.
+\item Search plans on at most $A L^2$ original letters or word seeds
+of total length at most $A L^2$, of cost at most $(n+2)^A$.
+If a plan exists, evaluate (3) by existential real feasibility.
+Return \knot\ for feasibility and \unk\ otherwise.
+\item On exhaustion return \openq\ from the bounded stage.
+\item For a total decision use (3) on all original letters, with
+the identity plan. Return the resulting decision.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+Lines 3 and 4 may run at each width or just the last. They are
+monotone in width. Line 6 costs $2^{O(n)}$ by constant degree and
+$O(n)$ variables. One can run the last line concurrently to avoid
+waiting for a large width on modest inputs. The previous paper's
+deterministic tree procedure is another valid fallback.
+The real feasibility algorithm is the mathematical subroutine in this
+statement. The included Python code implements finite saturation,
+cost minimization for original letters, finite group certificates and
+a formula exporter. It does not include a general real-algebraic
+decision engine or the accelerated hierarchy algorithm.
+
+\subsection{Finite field certificates without a number-theoretic assumption}
+
+For an odd prime $p$, search a selection of matrices in
+$\PSL_2(\mathbb F_p)$. A trace-zero determinant-one matrix squares
+to $-I$ by Cayley--Hamilton. For each seed it is therefore convenient
+to try these matrices modulo sign. Evaluate the shared plan by ordinary
+matrix multiplication and inversion modulo sign. Check the following
+on the entire output from scratch.
+\[
+ \det B_i=1,\qquad \tr B_i=0,\qquad
+ B_i B_{o_i}=\pm B_{o_i} B_{i+1},\qquad
+ B_i\ne\pm B_j\text{ for some }i,j.                               \tag{8}
+\]
+These conditions give a nonconstant assignment into the projective
+group. The check only needs the diagram and the list of matrices. There
+is no requirement that a particular prime or search method succeed.
+Trying primes bounded by a fixed polynomial in $n$ and at most
+$O(L^2)$ seeds costs at most $2^{O(L^3)}$ by brute force. The study
+fixes the first seed to one representative to accelerate discovery.
+This restriction cannot invalidate a positive witness. An unsuccessful
+trial has no logical consequence.
+
+
+\section{Two economical ways to find equalities}\label{s:sparse}
+
+Enumerating even the width-four dictionary is costly on large diagrams.
+We give two alternatives with their own explicit limits. Both seek only
+identifications and can be used before the exhaustive table. They help
+separate the mathematical width of a proof from the cost of discovering
+it by brute force.
+
+\subsection{Completing squares in a partial Cayley graph}
+
+Store formal positions $u$ and undirected edges $u\overset{x}{\longleftrightarrow}v$.
+The invariant is that each vertex has a word $P_u$ with $P_u x=P_v$
+in (2). Start with the empty word at a centre and all $n$ one-letter
+neighbours. Carry out the following deductions until stable.
+
+\begin{itemize}
+\item Two edges of equal label at the same position identify their
+other endpoints. Two labels connecting the same endpoints coincide by
+left cancellation. Propagate both types of identifications globally.
+\item Use (2) and reversals to list all equalities $xy=zt$ obtained by
+reading the two sides of a crossing square between opposite corners.
+Given a path $u\xrightarrow{x}v\xrightarrow{y}q$, the path with labels
+$z,t$ must connect $u$ to $q$. If either edge of that path is known,
+insert the missing edge. If the two middle positions are both known,
+identify them.
+\end{itemize}
+
+When neither edge is known, record a request $(u,z,q,t)$ up to reversal.
+In one expansion round, create the missing middle position of every
+pending request and repeat the deductions. Optionally add a missing
+neighbour of a position when the desired label and some incident label
+form a side of a crossing square. This last operation assigns an
+additional name and asserts no equality between old names.
+
+\begin{prop}[Simulation of sparse search]\label{prop:star}
+After $r$ expansion rounds starting from the star, all letter
+identifications obtained this way hold in the width $2r+6$ table.
+At fixed vertex budget $B_*$ the procedure takes polynomial time in
+$n,B_*$ and the number of rounds. Without a vertex cap,
+$r=O(L^2)$ rounds still take $2^{O(L^3)}$ time.
+\end{prop}
+\begin{proof}
+Keep an original word for each newly created vertex. A round adds just
+one letter to a word available at the start of the round, so
+$|P_u|\le r+1$. Maintain the stronger invariant that $P_u x$ and $P_v$
+are table-equivalent for each edge, with equivalent words for merged
+positions. An equal-label fold uses the common product. A parallel-edge
+deduction cancels $P_u$ by prefixing $\bar P_u$, costing at most
+$2(r+1)+1$ letters. A square deduction compares $P_u xy$ with $P_u zt$
+and, if necessary, appends one involution to obtain the required edge.
+A fresh vertex is named $P_u z$. All these expressions fit within
+$2r+6$. Representatives can be exchanged using their proved equivalences
+without extending their lengths.
+
+At a fixed number of vertices there are polynomially many possible
+edge facts and merges. Between two merges, a strict change adds an edge.
+With $B$ current vertices, at most $n$ distinct incident labels survive
+at a position after folding. Paths of length two number at most $Bn^2$.
+There are at most $4n$ rules from the crossing squares for any such
+path, so the next expansion creates at most $4Bn^3+Bn$ vertices.
+This gives $(n+2)^{O(r+1)}$ vertex names in total. Ordinary finite
+scans and deduplication give the stated time bounds.
+\end{proof}
+
+If one deduces equality of all letters, the sparse calculation proves
+unknottedness. A nontrivial partial graph gives no converse. In particular,
+the vertices used here are permitted to coincide in the actual group.
+
+\subsection{Products along the cyclic traversal}
+
+For a complementary search, set $P_0=1$, $P_{i+1}=P_i a_{o_i}$, and
+$Q_i=a_0P_i$ for $0\le i\le n$, using the recurrence for $i<n$.
+Inductively $Q_i=P_i a_{i\bmod n}$. The $2(n+1)$ formal positions give
+a ladder. Both rails have the same edge labels and the rungs have
+successive letters. In particular, one should not impose $P_n=1$.
+
+\begin{center}
+\begin{tikzpicture}[x=2.1cm,y=1.45cm,font=\small]
+\foreach \x/\lab in {0/0,1/1,2/2,3/3}{
+ \draw[teal,thick] (\x,0)--(\x,1) node[midway,right] {$a_{\lab}$};
+ \fill[ink] (\x,0) circle(1.9pt) node[below] {$Q_{\lab}$};
+ \fill[ink] (\x,1) circle(1.9pt) node[above] {$P_{\lab}$};}
+\foreach \x in {0,1,2}{
+ \draw[ink,thick] (\x,1)--(\x+1,1) node[midway,above] {$a_{o_{\x}}$};
+ \draw[ink,thick] (\x,0)--(\x+1,0) node[midway,below] {$a_{o_{\x}}$};}
+\draw[densely dotted,ink,thick] (3,0)--(3.55,0);
+\draw[densely dotted,ink,thick] (3,1)--(3.55,1);
+\end{tikzpicture}
+\end{center}
+
+For each ordered pair of positions let $D_{uv}=P_u^{-1}P_v$, now
+using $P_u$ generically for either rail. Identify diagonal entries,
+corresponding rungs and rails with their letters in either direction,
+and close under reversal and $D_{uv}D_{vz}=D_{uz}$. The identities
+are literal group identities, so a collapse again suffices. There
+are $O(n^2)$ names and $O(n^3)$ triangles. A full scan after every
+merge is polynomial. This dictionary can contain long products in
+terms of the original letters. It spends its effort on intervals
+aligned with the diagram.
+
+\section{Experiments and counterchecks}\label{s:data}
+
+\subsection{The ten supplied examples}
+
+The code reads validated planar diagrams and constructs the cyclic
+overarc list. It tries $\Delta$, the width-two table, one or two
+generators, then three-letter plans with a finite field search. None
+of the following decisions relies on a numerical tolerance or a
+timeout. The table reports the successful route.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Input & $n$ & $\Delta$ & Verdict & Evidence\\
+\midrule
+Circle & 0 & 1 & Unknot & No crossings\\
+Scrambled grid & 6 & 1 & Unknot & Letter equality\\
+Eight-crossing braid & 8 & 1 & Unknot & Letter equality\\
+Forty-crossing braid & 40 & 1 & Unknot & Letter equality\\
+Trefoil & 3 & 3 & Knotted & Linear system mod 3\\
+Figure eight & 4 & 5 & Knotted & Linear system mod 5\\
+Grid with determinant one & 10 & 1 & Knotted & (8), $p=5$\\
+Torus $T(3,5)$ & 10 & 1 & Knotted & (8), $p=5$\\
+Conway & 11 & 1 & Knotted & (8), $p=13$\\
+Kinoshita--Terasaka & 11 & 1 & Knotted & (8), $p=13$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the last four rows the optimal three-letter costs at width two,
+in the order shown, are $5,9,19,17$. At width three they are
+$5,5,17,15$. The costs concern the defined table. The software
+exports four SMT-LIB instances of (3) and checks the four projective
+witnesses with a second traversal and independent matrix routines.
+It also verifies complete right actions of degrees $6,10,240$ on
+the trefoil, figure eight and determinant-one grid at widths $2,3,4$,
+respectively. A search over a few primes can be substantially cheaper
+than waiting for a complete action.
+
+\subsection{Generated braids}
+
+We used Python's deterministic random stream with seed $9401$. Each
+trial grows the one-strand circle by positive or negative Markov
+stabilizations and cyclic rotations to between three and seven strands.
+It then performs 160 randomized attempts at cyclic permutation,
+insertion of an inverse pair, distant commutation or a signed
+three-strand braid relation, followed by cyclic free reduction.
+The signed identity used, for $|i-j|=1$, is
+\[
+ \sigma_i^s\sigma_j^t\sigma_i^u
+       =\sigma_j^u\sigma_i^t\sigma_j^s
+ \quad\text{when }s,t,u\in\{-1,1\},\quad s=t\ \text{or}\ t=u.
+\]
+It follows from the braid relation by inversion and multiplying on
+either side by inverses. These operations preserve the closed unknot.
+The result is a biased sample of short presentations, with repetitions.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Outcome & Trials\\
+\midrule
+All generated trials, 2--24 crossings & 1,000\\
+Distinct pairs of strand count and literal braid word & 881\\
+All letters equal at width two & 982\\
+Additional trials proved by two seeds at width two & 17\\
+Still unresolved by both width-two tests & 1\\
+All letters equal at width three among the 18 missed by equality & 18\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The single failure of both first tests has index 363, starting at zero.
+In signed braid notation on six strands it is
+\[
+\begin{split}
+(&5,-3,-3,-2,4,2,-3,-3,-4,1,-3,-1,\\
+ &4,4,3,3,3,-5,1,-3,-5,4,-2).
+\end{split}
+\]
+It has twelve overarcs. Sixteen letter classes survive at width two.
+No pair of them generates all the others by the given rules. Width
+three merges them all. This is a counterexample to a universal
+width-two version of the sufficient condition in
+Corollary~\ref{cor:one}. It is not a counterexample to a growing bound.
+
+\subsection{Published hard diagrams}
+
+As a separate test, we converted the numerical Gauss data in the
+appendix of Burton et al.\ \cite{Hard}, arXiv version 1, figures 8--28,
+to spherical planar diagram codes. We used the over/under signs
+specified by the authors. To recover rotations, one may start with
+any cyclic order respecting opposite strands, then solve over $\mathbb F_2$
+for local reversals making the cycle intersection form zero. Reversing
+a vertex changes the intersection parity of two cycles by the parity
+of the number of incident darts they share. Indeed, it swaps the order
+of every pair of distinct darts, and both cycle degrees are even.
+The independent check is direct. The rotation system must have $n+2$
+faces, with the prescribed traversal and overpasses. The current packet includes the converted
+diagrams, so every computation starts from a validated diagram.
+A global mirror convention is immaterial to triviality.
+
+The first sparse run starts with the star, uses at most ten expansion
+rounds and a nominal budget of 10,000 vertices. If it fails, the next
+run starts again at the star, allows nine rounds and a budget of
+38,000, adding missing incident labels at every fourth expansion as
+in Section~\ref{s:sparse}. For unresolved diagrams with at most 45
+crossings we also try the ladder. The bounds are experimental settings,
+not parameters in a conjectured theorem. A round can be skipped when
+the next list of requests exceeds the budget. The optional extensions
+are checked separately from the pending requests.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+First successful procedure & Count & Diagrams\\
+\midrule
+Star alone & 13 & $D_{28}$, H, J, Culprit, Monster, Goeritz,
+Thistlethwaite, Ochiai I, Tuzun--Sikora, fake FHW, FHW, Haken, PZ31\\
+With extensions & 3 & PZ78, Ochiai IV, PZ138\\
+Ladder & 1 & $D_{43}$\\
+Unresolved & 4 & Ochiai II, reduced Ochiai II, Ochiai III, PZ120\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+On Haken's 141-crossing example the number of distinct letter classes
+after the initial closure and the nine expansions is
+\[
+             141,\ 141,\ 141,\ 141,\ 141,\ 141,\ 141,\ 139,\ 139,\ 1.
+\]
+Immediately before the final expansion there were 4,742 live positions
+and 1,716 pending requests. Proposition~\ref{prop:star} thus gives an
+upper bound of 24 on the width needed by the exhaustive table on
+this particular input, without constructing that table. The four
+unresolved cases are unknots according to the source. They provide
+test cases for improving discovery. They give no lower bound on
+the exhaustive width beyond the direct tests actually performed.
+
+\section{Conclusions and open obligations}
+
+The two routes expose different quantitative questions.
+For the short-product algorithm the clearest target is a theorem
+on unknots alone. Show that sufficiently short identities generate all
+meridians from two of them, or control the lengths of words transported
+by some simplification. Either theorem with the bounds of
+Corollary~\ref{cor:one} or \ref{cor:geometric} would imply the desired
+general decision bound and would not require constructing the move
+sequence. One can disprove individual proposed small budgets by a
+finite calculation, as trial 363 illustrates.
+
+For the hierarchy algorithm the relevant sum is the logarithm of
+the product in (7). The embedding calculation controls a full family
+in a single geometric chart and (4) controls how the signed complexity
+changes when it is cut into pieces. The missing part is simultaneous
+control over successive charts, repairs and depth. In particular the
+existence of a small final certificate cannot be substituted for a
+bound on the failed attempts needed to reach it.
+
+The algorithms here reach the announced time scale under precise
+conditions. A proof that it holds on every knot diagram remains open
+in this work.
+
+
+\clearpage
+\begingroup\small
+\begin{thebibliography}{99}
+\bibitem{Oxford} M. Lackenby.
+\href{https://www.maths.ox.ac.uk/node/60914}{Unknot recognition in quasi-polynomial time}.
+Oxford Topology Seminar, 15 March 2021. Announcement.
+\bibitem{Princeton} M. Lackenby.
+\href{https://www.math.princeton.edu/events/unknot-recognition-quasi-polynomial-time-2021-04-15t193000}{Unknot recognition in quasi-polynomial time}.
+Princeton Topology Seminar, 15 April 2021. Announcement.
+\bibitem{Slides} M. Lackenby.
+\href{https://people.maths.ox.ac.uk/lackenby/quasipolynomial-talk.pdf}{Unknot recognition in quasi-polynomial time}.
+Oxford talk slides, 109 pages, 2021. See especially slides 68--89 and 96--109.
+\bibitem{Lack} M. Lackenby.
+\href{https://people.maths.ox.ac.uk/lackenby/algorithm-incompressible-091126.pdf}{Incompressible surfaces, hierarchies and unknot recognition}.
+Author's revision of 9 November 2026, 61 pages.
+See also \href{https://arxiv.org/abs/2607.23350v2}{arXiv:2607.23350v2}.
+\bibitem{Repo} V. Reshetnikov and ProveIt contributors.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/Topology/UnknotRecognition}{ProveIt, Topology/UnknotRecognition}.
+See the synthesis report, the two-meridian section, and the planar diagram
+adapter. Versions and file identities are in \texttt{sources.json} and
+the vendor manifest.
+\bibitem{Prior} \emph{Unknot detection: exact algorithms and the meaning of a short untangling}.
+Supplied research archive, 2 December 2026.
+\bibitem{Previous} \emph{Unknot recognition by counting open resolutions}.
+Preceding research manuscript in this exchange, 12 December 2026.
+\bibitem{KM} P. B. Kronheimer and T. S. Mrowka.
+\href{https://arxiv.org/abs/0807.4891}{Knots, sutures, and excision}.
+\emph{J. Differential Geom.} 84 (2010), 301--364. Corollary 7.17.
+\bibitem{Fish} A. Fish and A. Lisitsa.
+\href{https://arxiv.org/abs/1405.4211}{Detecting unknots via equational reasoning, I: Exploration}.
+arXiv:1405.4211 (2014).
+\bibitem{MP} S. M. Meesum and T. V. H. Prathamesh.
+\href{https://arxiv.org/abs/1803.00413}{Unknot recognition through quantifier elimination}.
+SC$^2$ 2018, CEUR 2189, 77--87.
+\bibitem{Batch} \emph{An interval bound for unknotting by Reidemeister moves}.
+Supplied manuscript dated 24 November 2026. Sections 8--11.
+\bibitem{Moves} M. Lackenby.
+\href{https://doi.org/10.4007/annals.2015.182.2.3}{A polynomial upper bound on Reidemeister moves}.
+\emph{Ann. of Math.} 182 (2015), 491--564.
+\bibitem{Topology} A. Hatcher.
+\href{https://pi.math.cornell.edu/~hatcher/AT/AT.pdf}{Algebraic topology}.
+Cambridge University Press, 2002. Sections 2.2 and 3.3.
+\bibitem{Hard} B. A. Burton, H.-C. Chang, M. L\"offler, A. de Mesmay,
+C. Maria, S. Schleimer, E. Sedgwick and J. Spreer.
+\href{https://arxiv.org/abs/2104.14076v1}{Hard diagrams of the unknot}.
+arXiv:2104.14076v1, 2021. Appendix A, numerical diagram data.
+\end{thebibliography}
+\endgroup
+\end{document}

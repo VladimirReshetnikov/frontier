@@ -1,0 +1,2435 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,longtable,array,enumitem,xcolor,xurl,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{17384C}
+\definecolor{accent}{HTML}{096B65}
+\definecolor{muted}{HTML}{536575}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Additive structure and Gaussian fluctuations in the digits of pi},
+ pdfauthor={OpenAI ChatGPT}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Additive structure and Gaussian fluctuations in the digits of $\pi$}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\setlist{nosep,leftmargin=1.6em}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputtheorem}[theorem]{Imported theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ee}[1]{\exp(2\pi i #1)}
+\newcommand{\normone}[1]{\left\|#1\right\|_{\R/\Z}}
+\newcommand{\supnorm}[1]{\left\|#1\right\|_\infty}
+\newcommand{\CPST}{\textup{(CPST)}}
+\newcommand{\Ed}{d_{\mathrm{edit}}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{\color{accent}#1}\enspace}
+\newcommand{\pathcode}[1]{\texttt{\path{#1}}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}DIOPHANTINE APPROXIMATION / DIGITAL STRUCTURE}
+\hfill{\small\sffamily 13 December 2026}\par
+\vspace{8pt}\hrule height .6pt\vspace{14pt}
+\noindent{\huge\bfseries\color{ink}Additive structure and Gaussian\\[3pt]
+fluctuations in the digits of $\boldsymbol\pi$\par}
+\vspace{10pt}
+\noindent{\large Smooth multipliers, arbitrary radix switching,\\
+and distance from every fixed linear-complexity class\par}
+\vspace{10pt}
+\noindent{\small\color{muted}OpenAI ChatGPT\quad $\cdot$\quad Research manuscript prepared for Vladimir Reshetnikov\par}
+\vspace{9pt}
+\begin{abstract}
+We derive further digit-structure theorems from the curve-period
+Subspace Theorem in the linked OpenAI development. The eight supplied
+manuscripts already establish superlinear factor complexity, absence of
+macroscopic early repetitions, weighted separation for smooth multipliers,
+joint motif laws over subexponential multiplier windows, and common
+denominator and scalar statistical laws for digit windows. We derive
+the optimal restricted approximation exponent one in the denominator's
+own size, with no bound on the summands in a signed smooth representation.
+
+For each fixed $C>0$, the first $\lfloor Cn\rfloor+1$ binary
+length-$n$ blocks of $\pi$, interpreted modulo $2^n$, eventually
+form a Sidon set. Sampling every $d$ positions in base $b$ gives
+unique sums of $h$ blocks whenever $h\le b^d$; a carry identity
+shows that this threshold is sharp. We also prove a circular Gaussian
+limit for $N^{-1/2}\sum_{j<N}\exp(2\pi i h b^j\pi)$ when $h$
+is averaged over any consecutive interval of a suitable length
+$H_N=b^{o(N)}$. One sequence of lengths works for every fixed
+moment, uniformly in the interval's starting point. From the supplied
+joint digit comparison we also obtain convergence of the entire
+centered digit-count path to a Brownian vector, with its exact
+multinomial covariance.
+
+Further consequences are uniform nonrepetition under arbitrary
+switching among finitely many radices, with radix labels retained,
+and edit distance $\omega(\log N)$ from every finite target whose
+factor complexity is at most $Cn$ for any fixed $C$. A biased
+measure satisfies the same sparse separation laws and Gaussian
+Fourier and Brownian averaging conclusions, explaining why these results still do not imply
+normality. We give an exact BBP formulation of the remaining gap and
+integer-arithmetic certificates, including a small-block collision.
+\end{abstract}
+
+\heading{Status.}
+This is a proof of partial digit-structure results from the precisely
+stated imported theorem \CPST, not a proof of normality or simple
+normality of $\pi$. We inspected the upstream statement and proof
+interface at the requested commit; we did not rebuild its full Lean
+dependency closure. The new deductions are paper proofs, not a new Lean
+formalization. Numerical checks certify only their stated finite facts.
+
+\clearpage
+\setcounter{tocdepth}{2}\tableofcontents
+
+\section{Results and their relation to the supplied papers}\label{sec:intro}
+
+Fix an integer base $b\ge2$ and write
+\[
+ \{\pi\}=\sum_{j\ge0} d_j b^{-j-1},\qquad 0\le d_j<b.
+\]
+All digit positions in this paper are zero-based. A length-$n$ factor
+starting at $a$ is $d_a\cdots d_{a+n-1}$. Normality in base $b$ means
+that each fixed length-$n$ word has limiting frequency $b^{-n}$.
+We use $p_u(n)$ for the number of distinct length-$n$ factors of a
+word $u$, and $\ell_u(N)$ for the longest factor occurring at two
+distinct starts wholly inside its first $N$ symbols. Occurrences may
+overlap. For a finite word, $p_u(n)=0$ if $n>|u|$.
+
+The recent transcendence developments help through a Diophantine
+approximation theorem substantially more specific than transcendence
+or Schanuel's inequality. They still do not supply the required
+frequencies for a fixed orbit. The contributions here identify an intrinsic denominator bound, sharp
+additive-order constraints for growing families of overlapping blocks,
+explicit fluctuation laws, and larger comparison classes excluded by
+edit bounds.
+
+\subsection{The prior baseline}
+
+We reviewed all eight supplied LaTeX manuscripts and their check
+descriptions. The table records their relevant baseline; it does not
+claim independent certification of every upstream proof.
+
+\begin{longtable}{p{.24\textwidth}p{.69\textwidth}}
+\toprule
+Supplied manuscript & Relevant conclusions\\
+\midrule\endhead
+\emph{Digit changes and prediction} \cite{priorchanges}&
+Quantitative interpolation; digit changes and prediction errors of
+order $(\log N)^{3/2}/\log\log N$; averages of sums of shifts.\\[5pt]
+\emph{Superlinear block complexity} \cite{priorblock}&
+The curve-period Subspace Theorem; sparse one-base multipliers;
+$p_b(n)/n\to\infty$ and $\ell_b(N)=o(N)$; Hamming and state bounds;
+all-order BBP tail corrections.\\[5pt]
+\emph{Sparse complexity} \cite{priorsparsecomplexity}&
+Signed sparse denominators; joint separation for powers of $\pi$;
+nonautomaticity; digit-series transcendence; copying bounds and a
+biased counterexample.\\[5pt]
+\emph{Sparse blocks} \cite{priorsparseblocks}&
+Joint period separation; early block diversity; a finite BBP
+collision criterion and an explicit unresolved normality target.\\[5pt]
+\emph{Beyond digit changes} \cite{priorhierarchy}&
+Quantitative separation from every two-template constant-length
+hierarchy, with phases varying by scale; exact selection laws.\\[5pt]
+\emph{Local blocks} \cite{priorlocal}&
+Local vocabulary approaching $3n$; averaging over moving ranges of
+multiples; typical-multiplier frequencies; edit bounds for specified
+smaller complexity classes and an averaging barrier.\\[5pt]
+\emph{Weighted sparse separation} \cite{priorweighted}&
+Weighted integer-coordinate separation, including arbitrary smooth
+parts; exponential packing for a fixed number of disjoint macroscopic
+blocks; joint motif comparison and concentration over subexponential
+multiplier windows.\\[5pt]
+\emph{Common denominators for blocks} \cite{priorcommon}&
+An overlap-sensitive common-denominator law; joint box counts;
+scalar digit-count central limits and Poisson run laws over
+multiplier windows; a full-field arithmetic barrier not used here.\\
+\bottomrule
+\end{longtable}
+
+Neither $p_b(n)/n\to\infty$ nor $\ell_b(N)=o(N)$ is presented
+as a new finding. Our arithmetic, additive, Gaussian Fourier, mixed-radix, and edit
+proofs use \CPST\ and elementary arguments. The additional functional
+digit-count limit uses the joint comparison theorem of the newly supplied
+weighted manuscript. The eighth input already contains scalar
+digit-count central limits and a Poisson law for long runs.
+We do not present smooth-multiplier separation, multiplier ensembles,
+or scalar digit-count central limits themselves as new.
+
+\subsection{Concrete advances}
+
+\heading{Unique sums of long blocks.}
+Put
+\[
+ A_i(n)=\left\lfloor b^n\{b^{di}\pi\}\right\rfloor,
+ \qquad 0\le i\le\lfloor Cn/d\rfloor.
+\]
+For fixed $C>0$, $d\ge1$, and $1\le h\le b^d$, sufficiently large
+$n$ has the property
+\begin{equation}\label{eq:intro-bh}
+ \sum_{a=1}^h A_{i_a}(n)\equiv\sum_{a=1}^h A_{j_a}(n)\pmod{b^n}
+ \ \Longrightarrow\ 
+ \{i_1,\ldots,i_h\}_{\rm multi}=\{j_1,\ldots,j_h\}_{\rm multi}.
+\end{equation}
+Thus all early consecutive binary blocks form a Sidon set for
+$h=2,d=1$. Pairwise distinctness alone would not imply this.
+
+\heading{Gaussian averages over ranges of multiples.}
+For every fixed $b$, a sequence of positive integers $H_N$ exists with
+$\log H_N=o(N)$ such that, uniformly for $A\in\Z$,
+\begin{equation}\label{eq:intro-gaussian}
+ \frac1{H_N}\sum_{h=A+1}^{A+H_N}f\left(
+  \frac1{\sqrt N}\sum_{j=0}^{N-1}\ee{h b^j\pi}\right)
+ \longrightarrow
+ \frac1\pi\int_{\C}f(z)e^{-|z|^2}\,d\Re z\,d\Im z
+\end{equation}
+for every bounded continuous $f$. This concerns the distribution over
+$h$, not the limit at a fixed $h$. The window is subexponential in
+$N$; no polynomial upper bound is proved.
+
+\heading{A Brownian limit for the entire digit-count path.}
+Let $D_j(h)$ be the $j$th binary fractional digit of $h\pi$. On the
+mesh $t=k/N$ define
+\[
+ B_{N,h}(k/N)=\frac2{\sqrt N}
+             \sum_{j<k}\bigl(D_j(h)-\tfrac12\bigr),
+\]
+and interpolate linearly. For $h$ uniform in any interval of the
+chosen length $H_N$, these random continuous paths converge in
+distribution to standard Brownian motion, uniformly in the interval
+start. The theorem includes tightness in the uniform path norm and
+has a vector version for all digits in any fixed base. It extends
+the scalar central limit conclusions of \cite{priorcommon}.
+
+\heading{Arbitrary switching among finitely many bases.}
+If $b_j$ is any schedule in a fixed finite set of integer radices,
+record each digit together with its radix. Uniformly in the schedule,
+this labeled expansion of $\pi$ has $\ell(N)=o(N)$ and
+$p(n)/n\to\infty$. Labels matter because a raw digit string with
+different radix schedules describes different real intervals.
+
+\heading{Every fixed linear-complexity class.}
+For fixed $C\ge1$, $k_0\ge1$, $0<\alpha<1$, and fixed $b$,
+\begin{equation}\label{eq:intro-edit}
+ \inf_{\substack{v\text{ finite}\\p_v(k)\le Ck\ (k\ge k_0)}}
+ \frac{\Ed(d[\lceil N^\alpha\rceil,N),v)}{\log N}
+ \longrightarrow\infty.
+\end{equation}
+The target may depend on $N$ and have any length. Insertions,
+deletions, and substitutions cost one. This covers every fixed
+complexity coefficient $C$, but with an ineffective rate. Normality
+would imply a positive linear lower bound, so this particular
+conclusion is a genuine weakening of normality.
+
+\section{The exact arithmetic input and source boundary}\label{sec:input}
+
+Let $\FF$ be the subfield of $\C$ generated over $\overline\Q$ by
+iterated integrals of regular algebraic one-forms on smooth affine
+curves over $\overline\Q$, along piecewise $C^1$ paths with algebraic
+endpoints. We use the following coordinate specialization of the
+linked theorem \cite{CPSTsource,OAI382}.
+
+\begin{inputtheorem}[Curve-period Subspace Theorem]\label{input:cpst}
+Let $d\ge2$, let $S$ be a finite set of rational primes, and let
+$L_1,\ldots,L_d$ be linearly independent complex linear forms with
+coefficients in $\FF$. For every $\eta>0$, the nonzero integer
+vectors $x\in\Z^d$ satisfying
+\begin{equation}\label{eq:cpst}
+ \prod_{i=1}^d |L_i(x)|\,
+ \prod_{p\in S}\prod_{i=1}^d |x_i|_p
+ \le \supnorm{x}^{-\eta}
+\end{equation}
+lie in finitely many proper rational linear subspaces of $\Q^d$.
+Here $|p|_p=p^{-1}$ and $|0|_p=0$; the integer vectors need not be primitive.
+\end{inputtheorem}
+
+We abbreviate this input by \CPST. The actual theorem also permits
+independent algebraic forms at the finite places; identity matrices
+give \eqref{eq:cpst}. Each proper rational subspace has a nonzero
+rational annihilating functional. Our arguments use this fact, not
+an effective bound on exceptional subspaces.
+
+\subsection{Why it applies to \texorpdfstring{$\pi$}{pi}}
+
+The curve $\operatorname{Spec}\overline\Q[t,(1+t^2)^{-1}]$ is
+smooth and affine. The real path from $0$ to $1$ lies on it, its
+endpoints are algebraic, and $dt/(1+t^2)$ is regular. Therefore
+\[
+ \pi=4\int_0^1\frac{dt}{1+t^2}\in\FF.
+\]
+This membership argument needs no Schanuel theorem. The inspected
+implementation also proves membership through logarithmic periods
+and $e^{i\pi}=-1$. Since $\FF$ is a field, it contains powers
+and rational functions of $\pi$ with algebraic coefficients. The
+classical transcendence of $\pi$ implies rational independence of
+$1,\pi,\ldots,\pi^D$ for every fixed $D$.
+
+\subsection{What was inspected}
+
+The requested commit is
+\begin{center}\small\ttfamily
+2c4c41bc28c6b9ea621a8ca587988cfff55c269c.
+\end{center}
+The source is
+\begin{center}\small
+\pathcode{lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}.
+\end{center}
+Its declaration
+\pathcode{OAI.NumberTheory.Transcendence.CurvePeriods.integer_subspace}
+has a proof body calling
+\pathcode{curve_period_subspace_theorem_int}. We inspected the
+coefficient-field definition, wrapper, selected assembly and membership
+sources, and Comparator configuration. The separate challenge file's
+\texttt{sorry} is in a target statement, not the solution. No
+\texttt{sorry} or explicit \texttt{axiom} was found in the selected
+solution and assembly files examined. This is source inspection, not
+a fresh kernel verification of the full transitive dependency closure.
+
+ProveIt's web catalog \cite{ProveIt} describes a 1 December snapshot
+and distinguishes its inventory from independent verification. We
+used the requested newer OpenAI commit for the operative theorem.
+The inspected default-branch CPST wrapper, $\pi$-approximation
+wrapper, and family scope file had the same blob hashes as at that
+commit. Exact paths, hashes, and attachment checksums are in the archive.
+
+\subsection{The role of other recent results}
+
+The family scope states sharp polynomial and simultaneous
+approximation results for real curve periods, including $\pi$, and
+irrationality exponent two \cite{OAI382,PiApprox}. None of those
+interfaces directly supplies digit frequencies. Schanuel and algebraic
+independence exclude exact algebraic relations, while normality
+requires cancellation in a sequence whose exponents grow with $N$.
+We use \CPST\ because its finite-place factors retain the prime
+structure of the multipliers.
+
+The inspected catalogs did not provide
+\(
+\sum_{j<N}\ee{h b^j\pi}=o(N)
+\)
+for each fixed nonzero $h$. We do not infer this from equidistribution
+of other arithmetic families or from efficient digit computation.
+The source audit records the search's scope, rather than claiming an
+exhaustive search through every internal lemma.
+
+
+
+\section{Sparse sums of integers supported on finitely many primes}
+\label{sec:arithmetic}
+
+Fix a finite set $S$ of rational primes, and write
+\[
+ \UU_S=\left\{\prod_{p\in S}p^{a_p}:a_p\in\Z_{\ge0}\right\}.
+\]
+Thus $1\in\UU_S$, and our units are positive integers. Negative signs
+will be carried by their coefficients. The identity
+\begin{equation}\label{eq:unit-product-formula}
+             \prod_{p\in S}|u|_p=u^{-1}\qquad(u\in\UU_S)
+\end{equation}
+is the arithmetic feature used throughout this section.
+
+The supplied \texttt{pi\_weighted\_blocks} manuscript \cite{priorweighted} proves a stronger
+weighted coordinate inequality. The absolute and fractional height
+bounds below are its fixed-coefficient, $S$-smooth specializations.
+We give short self-contained proofs to expose exactly what the later
+applications use. The subsequent descent in
+Theorem~\ref{thm:intrinsic} additionally replaces the height of a
+representation by the absolute value of its sum.
+
+All coefficient lists are fixed before the height tends to infinity.
+The bounds use an \emph{ambient height} $H$: every displayed unit is at
+most $H$, but their actual maximum may be much smaller. This formulation
+handles cancellations and disappearing coefficients without requiring a
+lower bound for the height of a shortened representation.
+
+\subsection{Absolute and fractional linear forms}
+
+\begin{lemma}[An absolute bound for a nonzero linear form]
+\label{lem:absolute}
+Assume Input~\ref{input:cpst}. Fix real coefficients
+$\beta_1,\ldots,\beta_t\in\FF$ and $\eps>0$.
+There is $H_0$ such that, for every $H\ge H_0$ and
+$u_1,\ldots,u_t\in\UU_S$ with $u_i\le H$,
+\[
+ L=\sum_{i=1}^t\beta_i u_i\ne0
+                 \quad\Longrightarrow\quad |L|>H^{-\eps}.
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on the number of coefficients. A zero coefficient can be
+dropped; if every coefficient is zero, there are no admissible tuples.
+For a single nonzero coefficient,
+$|\beta_1u_1|\ge|\beta_1|$, which proves the assertion.
+
+Suppose $t\ge2$, all coefficients are nonzero, and the assertion fails.
+There are ambient heights $H\to\infty$ and tuples with
+\begin{equation}\label{eq:absolute-counterexample}
+          0<|L|\le H^{-\eps}.
+\end{equation}
+If the actual maximum $M=\max_i u_i$ stays bounded along an infinite
+subsequence, the units, and therefore the nonzero values of $L$, range
+over a finite set. This contradicts \eqref{eq:absolute-counterexample}.
+We may consequently pass to a subsequence with $M\to\infty$.
+
+At the archimedean place use the independent forms
+\[
+       \sum_{i=1}^t\beta_iX_i,\quad X_2,\ldots,X_t;
+\]
+their independence follows from $\beta_1\ne0$. At every prime in $S$
+use all the coordinate forms. For the integer vector
+$\mathbf u=(u_1,\ldots,u_t)$, the product in \CPST\ equals
+\[
+ |L|\prod_{i=2}^t u_i
+        \prod_{p\in S}\prod_{i=1}^t|u_i|_p
+       =\frac{|L|}{u_1}
+       \le H^{-\eps}\le M^{-\eps}.
+\]
+Input~\ref{input:cpst} puts these vectors in finitely many proper
+rational subspaces. An infinite subsequence therefore satisfies one
+fixed nonzero rational relation
+\begin{equation}\label{eq:absolute-hyperplane}
+                    a_1u_1+\cdots+a_tu_t=0.
+\end{equation}
+Here a proper rational subspace has been placed inside the kernel of a
+nonzero rational linear functional.
+
+Choose $a_j\ne0$ and eliminate $u_j$. The same value $L$ is now
+\[
+ L=\sum_{i\ne j}
+        \left(\beta_i-\frac{\beta_j a_i}{a_j}\right)u_i.
+\]
+The new coefficients are fixed real members of $\FF$, there are at most
+$t-1$ of them, and all remaining units are still at most the original
+ambient height $H$. The value remains nonzero. The induction hypothesis
+with this same $H$ and $\eps$ contradicts
+\eqref{eq:absolute-counterexample}. It also covers any newly zero
+coefficients and any bounded maximum of the remaining active units.
+\end{proof}
+
+\begin{theorem}[Fractional separation for sparse unit sums]
+\label{thm:fractional}
+Assume Input~\ref{input:cpst}. Fix real coefficients
+$\beta_1,\ldots,\beta_t\in\FF$ and $\eps>0$.
+For all sufficiently large $H$, uniformly over
+$u_1,\ldots,u_t\in\UU_S$ with $u_i\le H$,
+\begin{equation}\label{eq:fractional-unit-bound}
+ L=\sum_{i=1}^t\beta_i u_i\notin\Z
+                  \quad\Longrightarrow\quad
+                  \normone{L}>H^{-\eps}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We again induct on the number of active coefficients. A list with no
+active coefficients has no nonintegral value, and zero coefficients may
+be omitted. Suppose a counterexample sequence has $H\to\infty$.
+Choose a nearest integer $P$ to $L$, so that
+\begin{equation}\label{eq:fractional-counterexample}
+                0<|L-P|=\normone{L}\le H^{-\eps}.
+\end{equation}
+If $M=\max_i u_i$ stays bounded, $L$ ranges over a finite set of
+nonintegral values and their distances from $\Z$ have a positive
+minimum. We may therefore assume $M\to\infty$.
+
+The vector $\mathbf x=(u_1,\ldots,u_t,P)$ is integral, and
+\[
+ M\le\supnorm{\mathbf x}\le C M,
+ \qquad C=\max\left(1,1+\sum_i|\beta_i|\right).
+\]
+At infinity take $X_1,\ldots,X_t$ and
+$\sum_i\beta_iX_i-Y$, an independent collection regardless of
+relations among the $\beta_i$. At primes in $S$ take the coordinate
+forms. Their product at $\mathbf x$ is
+\[
+ |L-P|\prod_i u_i
+       \prod_{p\in S}\left(|P|_p\prod_i|u_i|_p\right)
+       =|L-P|\prod_{p\in S}|P|_p
+       \le H^{-\eps}.
+\]
+The estimate remains valid when $P=0$. Since $H\ge M$ and
+$\supnorm{\mathbf x}\le CM$, this is at most
+$\supnorm{\mathbf x}^{-\eps/2}$ once $M$ is large.
+Input~\ref{input:cpst} gives, along an infinite subsequence, a fixed
+nonzero rational relation
+\begin{equation}\label{eq:fractional-hyperplane}
+                  a_1u_1+\cdots+a_tu_t+cP=0.
+\end{equation}
+
+If $c\ne0$, substitute for $P$ to obtain
+\[
+       L-P=\sum_i\left(\beta_i+\frac{a_i}{c}\right)u_i.
+\]
+This value is nonzero. Lemma~\ref{lem:absolute}, applied to its fixed
+coefficient list and the original ambient height $H$, contradicts
+\eqref{eq:fractional-counterexample}.
+
+If $c=0$, the coefficients $a_i$ are not all zero. Eliminate one unit
+as in \eqref{eq:absolute-hyperplane}. This expresses the unchanged
+nonintegral value $L$ with at most $t-1$ fixed coefficients and units
+bounded by the same $H$. The fractional induction hypothesis gives
+the contradiction. For $t=1$ this second case is impossible, because
+a nonzero rational multiple of the positive integer $u_1$ cannot be
+zero. This also supplies the induction base.
+\end{proof}
+
+Nonzero and nonintegral are necessary hypotheses. For example, identical
+units with opposite coefficients can cancel exactly. The proofs retain
+such degeneracies rather than assuming that the terms have distinct
+sizes or widely separated logarithms. They also show that the
+conclusions are uniform over any fixed finite collection of coefficient
+lists, by taking the largest of their finitely many thresholds.
+
+\subsection{Integer multipliers and several periods}
+
+\begin{corollary}[Bounded signed sums of units]\label{cor:sparse}
+Let $\xi\in\FF\cap\R$ be irrational, and fix integers $K,A\ge1$
+and $\eps>0$. For all sufficiently large $H$,
+\begin{equation}\label{eq:sparse-unit-height}
+                         \normone{\xi Q}>H^{-\eps}
+\end{equation}
+simultaneously for every nonzero integer
+\[
+ Q=\sum_{i=1}^{r}c_i u_i,\qquad
+ 1\le r\le K,\quad 0<|c_i|\le A,\quad
+ c_i\in\Z,\quad u_i\in\UU_S,\quad u_i\le H.
+\]
+Repeated units and arbitrary exact cancellations among subsets of terms
+are allowed.
+\end{corollary}
+
+\begin{proof}
+There are only finitely many possible coefficient lists
+$(c_1,\ldots,c_r)$. Apply Theorem~\ref{thm:fractional} to
+$\beta_i=\xi c_i$ for each list. Since $Q$ is a nonzero integer and
+$\xi$ is irrational, $\xi Q$ is not an integer.
+\end{proof}
+
+Taking $S$ to be the primes dividing one base recovers the sparse-power
+estimates used in the earlier manuscripts. As already permitted by the
+supplied weighted result, a term here can independently be
+$2^a3^c5^d$, for example. In
+particular, distinct $u,v\in\UU_S\cap[1,H]$ satisfy
+\[
+                    \normone{\xi(u-v)}>H^{-\eps}
+\]
+eventually. Two different descriptions of the same integer multiplier
+must not be treated as different orbit points.
+
+\begin{corollary}[Joint separation of periods]\label{cor:joint-sparse}
+Let $1,\xi_1,\ldots,\xi_m$ be linearly independent over $\Q$, where
+$\xi_a\in\FF\cap\R$. Fix $K,A\ge1$ and $\eps>0$.
+For all sufficiently large $H$,
+\[
+       \normone{\sum_{a=1}^m\xi_a Q_a}>H^{-\eps}
+\]
+whenever $(Q_1,\ldots,Q_m)\ne\mathbf0$ and each $Q_a$ is a sum of
+at most $K$ terms $c u$ with $c\in\Z$, $|c|\le A$, and
+$u\in\UU_S\cap[1,H]$. An empty sum is allowed.
+\end{corollary}
+
+\begin{proof}
+Expand the displayed expression into at most $mK$ unit terms. Its
+coefficient list belongs to a fixed finite family with entries
+$c\xi_a$. Rational independence implies that its value is nonintegral
+unless every $Q_a$ is zero. Theorem~\ref{thm:fractional} applies.
+\end{proof}
+
+For example, one may take $\xi_a=\pi^a$ for distinct positive integer
+exponents: these are in the field $\FF$, and their rational independence
+together with $1$ follows from the transcendence of $\pi$.
+The corollary is an arithmetic separation statement, not a claim of
+joint digit independence.
+
+\subsection{Removing the height of the representation}
+
+A sparse representation can contain very large terms which almost
+cancel. Corollary~\ref{cor:sparse} measures those terms by $H$.
+The next theorem measures only the value of their sum.
+
+\begin{theorem}[Separation in the intrinsic size of a sparse sum]
+\label{thm:intrinsic}
+Let $\xi\in\FF\cap\R$ be irrational. Fix rational coefficients
+$c_1,\ldots,c_t$ and $\eps>0$. There is $Q_0>1$ such that every choice
+$u_i\in\UU_S$ with
+\[
+                  Q=\sum_{i=1}^t c_i u_i,
+                  \qquad |Q|\ge Q_0,
+\]
+satisfies
+\begin{equation}\label{eq:intrinsic-unit-bound}
+                          \normone{\xi Q}>|Q|^{-\eps}.
+\end{equation}
+There is no restriction on $\max_i u_i$ in terms of $|Q|$.
+\end{theorem}
+
+\begin{proof}
+Induct on the number of nonzero coefficients, omitting zero coefficients
+whenever they occur. A counterexample sequence has $|Q|\to\infty$.
+Put $H=\max_i u_i$; necessarily $H\to\infty$.
+
+First suppose that $|Q|\ge H^{1/2}$ along an infinite subsequence.
+Apply Theorem~\ref{thm:fractional} to the fixed coefficients
+$\xi c_i$, with exponent $\eps/4$. The value $\xi Q$ is irrational
+because $Q$ is a nonzero rational number. For large $H$ we obtain
+\[
+ \normone{\xi Q}>H^{-\eps/4}
+       \ge |Q|^{-\eps/2}>|Q|^{-\eps},
+\]
+a contradiction.
+
+It remains to consider a subsequence with
+\begin{equation}\label{eq:large-cancellation}
+                         0<|Q|<H^{1/2}.
+\end{equation}
+With one active coefficient, $|Q|=|c_1|H$, so this cannot persist as
+$H\to\infty$. Thus there are at least two active coefficients.
+Pass to a fixed index $j$ attaining $u_j=H$. At infinity use
+$\sum_i c_iX_i$ and all coordinate forms except $X_j$; they are
+independent because $c_j\ne0$. At primes in $S$ use all coordinates.
+Their product at $\mathbf u$ is
+\[
+                         \frac{|Q|}{u_j}<H^{-1/2}.
+\]
+Input~\ref{input:cpst} again places an infinite subsequence in a fixed
+rational hyperplane $\sum_i a_i u_i=0$. Choose $a_k\ne0$ and eliminate
+$u_k$, obtaining
+\[
+ Q=\sum_{i\ne k}
+          \left(c_i-\frac{c_k a_i}{a_k}\right)u_i.
+\]
+This is the \emph{same} rational number $Q$, with fewer fixed rational
+coefficients. It still has $|Q|\to\infty$. The induction hypothesis
+therefore contradicts the assumed failure of
+\eqref{eq:intrinsic-unit-bound}.
+
+Allowing rational coefficient lists throughout the induction is what
+preserves $Q$ without multiplication by a new denominator. Notice also
+that the large-cancellation step uses the Subspace Theorem only with
+rational archimedean coefficients.
+\end{proof}
+
+\subsection{Restricted approximation exponents and convergents}
+
+For $K,A\ge1$, let $\mathcal D_{S,K,A}$ be the positive integers
+representable by at most $K$ terms $c u$, where
+$u\in\UU_S$ and $c\in\Z$ satisfies $0<|c|\le A$.
+Theorem~\ref{thm:intrinsic}, followed by a finite union over coefficient
+lists, gives, for every $\eps>0$,
+\begin{equation}\label{eq:restricted-rational-approximation}
+ \left|\xi-\frac pq\right|>q^{-1-\eps}
+ \qquad(p\in\Z,\ q\in\mathcal D_{S,K,A})
+\end{equation}
+once $q$ is sufficiently large.
+
+If $S$ is nonempty, $\mathcal D_{S,K,A}$ is unbounded. With the
+denominator understood as displayed, define
+\[
+ \mu_{\mathcal D}(\xi)=\sup\left\{\rho:
+ \begin{gathered}
+  0<\left|\xi-\frac pq\right|<q^{-\rho}\\
+  \text{for infinitely many }p\in\Z,\ q\in\mathcal D_{S,K,A}
+ \end{gathered}\right\}.
+\]
+No coprimality condition is imposed in this restricted-denominator
+definition. Then
+\begin{equation}\label{eq:restricted-exponent-one}
+                         \mu_{\mathcal D}(\xi)=1.
+\end{equation}
+Indeed, \eqref{eq:restricted-rational-approximation} gives the upper
+bound. For each $q$ in any unbounded subsequence of $\mathcal D$,
+choose a nearest integer to $q\xi$; the resulting nonzero error is at
+most $1/(2q)<q^{-1}$, proving the lower bound.
+
+There is also a structural consequence for unrestricted continued
+fractions. For a positive integer $q$, let $\lambda_{S,A}(q)$ be the
+least number of terms in a representation
+\[
+                     q=\sum_i c_i u_i,
+       \qquad c_i\in\Z,\quad 0<|c_i|\le A,\quad u_i\in\UU_S.
+\]
+This minimum is finite, since $q$ can be represented by $q$ copies of
+$1$. If $q_\nu$ are the denominators of the simple continued-fraction
+convergents of $\xi$, then
+\begin{equation}\label{eq:convergent-complexity}
+                         \lambda_{S,A}(q_\nu)\longrightarrow\infty.
+\end{equation}
+Otherwise some fixed $K$ would suffice along an infinite subsequence.
+Theorem~\ref{thm:intrinsic} with $\eps=1/2$ would give
+$\normone{q_\nu\xi}>q_\nu^{-1/2}$ there, contradicting the convergent
+estimate $\normone{q_\nu\xi}<q_\nu^{-1}$.
+This conclusion permits representations with arbitrarily large
+intermediate terms; it has no hidden height restriction.
+
+
+\section{Additive uniqueness of long digit blocks}\label{sec:additive}
+
+\subsection{A finite rounding identity}
+
+For an integer $M\ge2$, define
+\[
+ D_M(u)=\lfloor M\{u\xi\}\rfloor,\qquad
+ |z|_M=\min_{a\in\Z}|z-aM|.
+\]
+Thus $|z|_M/M=\normone{z/M}$. When $M=b^n$ and $u=b^j$,
+$D_M(u)$ is the integer encoded by the length-$n$ digit block
+starting at $j$.
+
+\begin{lemma}[Rounding and additive relations]\label{lem:rounding}
+For positive integers $u_1,\ldots,u_h,v_1,\ldots,v_h$, put
+$Q=\sum_a u_a-\sum_a v_a$ and
+$T=\sum_aD_M(u_a)-\sum_aD_M(v_a)$. Then
+\begin{equation}\label{eq:rounding}
+ |T|_M\ge M\normone{\xi Q}-h.
+\end{equation}
+If $Q=0$, then $|T|_M<h$, hence $|T|_M\le h-1$.
+\end{lemma}
+\begin{proof}
+Write $D_M(u)/M=\{u\xi\}-\theta_u/M$, where
+$0\le\theta_u<1$. Modulo integers, $T/M$ differs from $\xi Q$
+by a number of absolute value less than $h/M$. Distance to $\Z$
+is 1-Lipschitz, which proves both claims.
+\end{proof}
+
+By Corollary~\ref{cor:sparse}, bounded sums of blocks from smooth
+multipliers cannot nearly coincide unless the integer multipliers
+satisfy the corresponding exact additive relation. Specifically, for
+fixed $S,h,\eta>0$ and sufficiently large $H$, units $u_a,v_a\le H$
+with $Q\ne0$ satisfy
+\[
+ |T|_M>M H^{-\eta}-h.
+\]
+Rounding can perturb a true relation by up to $h-1$ units. We
+therefore do not claim that this digit map preserves all additive
+relations exactly.
+
+\subsection{Uniqueness of bounded sums of powers}
+
+\begin{lemma}\label{lem:radix}
+Let $B\ge2$ and $1\le h\le B$. If
+\[
+ B^{i_1}+\cdots+B^{i_h}=B^{j_1}+\cdots+B^{j_h},
+ \qquad i_a,j_a\ge0,
+\]
+the two multisets of exponents are equal.
+\end{lemma}
+\begin{proof}
+If $h<B$, all multiplicities are smaller than $B$, so ordinary
+base-$B$ uniqueness applies. If $h=B$, this still works unless
+some multiplicity is $B$. In that case all terms are equal and
+the sum is the pure power $B^{i+1}$. A different multiset with
+every multiplicity less than $B$ has canonical digit sum $B$,
+and cannot equal a number of canonical digit sum one. The other
+multiset must also have $B$ identical terms, at the same exponent.
+\end{proof}
+
+\begin{theorem}[Unique block sums]\label{thm:bh}
+Assume \CPST. Fix $b\ge2$, $d\ge1$, $C>0$, and an integer
+$1\le h\le b^d$. Define
+\[
+ m_n=\lfloor Cn/d\rfloor+1,\qquad
+ A_i=\lfloor b^n\{b^{di}\pi\}\rfloor\quad(0\le i<m_n).
+\]
+For all sufficiently large $n$, the residues $A_i$ form a $B_h$
+set in $\Z/b^n\Z$: equality of two $h$-term sums forces equality
+of their index multisets. Furthermore, for every $\eps>0$, every
+two different such multisets eventually satisfy
+\begin{equation}\label{eq:sumgap}
+ \left|\sum_a A_{i_a}-\sum_a A_{j_a}\right|_{b^n}
+       >b^{(1-\eps)n}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:radix} makes
+$Q=\sum_ab^{di_a}-\sum_ab^{dj_a}$ nonzero. This is a signed
+sum of $2h$ units supported on the primes dividing $b$, with
+each unit at most $b^{Cn}$. Choose
+$0<\rho<\min(\eps,1)$. Corollary~\ref{cor:sparse}, with
+exponent $\rho/C$, gives
+$\normone{\pi Q}>b^{-\rho n}$ for sufficiently large $n$,
+uniformly over all these indices. By Lemma~\ref{lem:rounding},
+\[
+ \left|\sum_a A_{i_a}-\sum_a A_{j_a}\right|_{b^n}
+       >b^{(1-\rho)n}-h>b^{(1-\eps)n}
+\]
+eventually. This proves the assertions.
+\end{proof}
+
+\heading{The binary Sidon statement.}
+Taking $b=2,d=1,h=2$, the first $\lfloor Cn\rfloor+1$
+consecutive binary length-$n$ factors are eventually a Sidon set
+modulo $2^n$. They can overlap almost completely as words. The
+theorem still excludes every accidental equality between two pair
+sums. For $h=3$ in binary, stride $d=2$ suffices.
+
+\heading{Joint powers of $\pi$.}
+The same result holds for the union of sampled blocks from
+$\pi,\ldots,\pi^D$, with $D$ fixed, under the strict condition
+$h<b^d$. In a purported collision, the coefficient of each
+$\pi^a$ is a signed sum of $b^{di}$, using at most $h$ terms
+on either side. Canonical base-$b^d$ representations force equal
+multisets within each power separately unless some coefficient is
+nonzero. Rational independence of $1,\pi,\ldots,\pi^D$ and the
+joint form of Corollary~\ref{cor:sparse} exclude that case. The
+strict condition avoids a carry from $b^d$ terms to one when
+the numbers of terms assigned to a particular power differ. The
+scalar endpoint $h=b^d$ has no such issue: both scalar sums
+contain exactly $h$ terms.
+
+\subsection{The additive-order threshold is sharp}\label{sec:sharp}
+
+There is a universal carry obstruction at the next order, for every
+real number, independent of any Diophantine theorem.
+
+\begin{proposition}[Failure at order $B+1$]\label{prop:sharp}
+Let $B,M\ge2$, $x\in\R$, and
+$A_i=\lfloor M\{B^i x\}\rfloor$. Among the first $B+2$
+indexed blocks there is an equality modulo $M$ between two
+different multisets of $B+1$ indices. If those $B+2$ values are
+distinct, their set is not a $B_{B+1}$ set.
+\end{proposition}
+\begin{proof}
+Writing $\theta_i=\{M\{B^i x\}\}$ gives
+\begin{equation}\label{eq:carry}
+ A_{i+1}\equiv B A_i+e_i\pmod M,
+ \qquad e_i=\lfloor B\theta_i\rfloor\in\{0,\ldots,B-1\}.
+\end{equation}
+Among $e_0,\ldots,e_B$, two are equal, at $i<j$. Subtraction
+of their two recurrences yields
+\[
+ B A_i+A_{j+1}\equiv A_{i+1}+B A_j\pmod M.
+\]
+Both sides use $B+1$ terms. Their index multisets differ: the
+smallest left index is $i$, which does not occur on the right.
+All indices are at most $B+1$. If all values are distinct, the
+corresponding value multisets differ as well.
+\end{proof}
+
+For $B=b^d$, $M=b^n$, Theorem~\ref{thm:bh} and
+Proposition~\ref{prop:sharp} match. Once enough blocks are present,
+the early sampled block set is eventually $B_h$ for all $h\le B$
+and is not $B_{B+1}$. Consecutive long binary blocks are eventually
+Sidon but, with four or more distinct blocks, cannot be $B_3$.
+Thus an order-two assertion cannot be extrapolated to every order.
+
+\subsection{Exact energy and information content}
+
+For $m=m_n$, let
+\[
+ E_h=\#\{(i_1,\ldots,i_h,j_1,\ldots,j_h):
+       \textstyle\sum_a A_{i_a}\equiv\sum_a A_{j_a}\pmod{b^n}\}.
+\]
+For sufficiently large $n$, the theorem gives exactly
+\begin{align}
+ |h\{A_0,\ldots,A_{m-1}\}|&=\binom{m+h-1}{h},\label{eq:sumset}\\
+ E_h&=\sum_{r_0+\cdots+r_{m-1}=h}
+           \left(\frac{h!}{r_0!\cdots r_{m-1}!}\right)^2
+       =h!m^h+O_h(m^{h-1}).\label{eq:energy}
+\end{align}
+These are the minimum collision counts permitted by permutations.
+The leading term comes from multisets of $h$ distinct indices;
+other multiplicity patterns use at most $h-1$ different indices.
+For example,
+\[
+ E_2=2m^2-m,\qquad E_3=6m^3-9m^2+4m.
+\]
+If $h$ block indices are independent and uniform, their modular
+sum has collision probability $E_h/m^{2h}$. Its R\'enyi entropy
+of order two is $h\log m-\log(h!)+O_h(m^{-1})$. This concerns
+additive diversity of long blocks, not the frequency of a fixed
+short word in the original expansion.
+
+
+
+% Standalone section draft for incorporation into the parent manuscript.
+% Assumes amsmath, amssymb, amsthm and theorem/lemma/corollary environments.
+\section{Gaussian fluctuations on subexponential multiplier windows}
+\label{sec:gaussian}
+
+Write $e(x)=\exp(2\pi i x)$.  For a fixed base $b\ge2$ and an irrational
+real number $\xi$, put
+\[
+ S_N(h)=\sum_{j=0}^{N-1}e(hb^j\xi),\qquad
+ Z_N(h)=N^{-1/2}S_N(h).
+\]
+The relevant randomness below is a uniformly chosen integer multiplier
+$h$.  The number $\xi$ and its radix orbit remain fixed.
+
+\begin{theorem}[Gaussian multiplier fluctuations]
+\label{thm:gaussian-multipliers}
+Suppose that for every fixed positive integer $k$ and every $\varepsilon>0$,
+all sufficiently large $N$ satisfy
+\[
+ \|\xi q\|>b^{-\varepsilon N}
+\]
+for every nonzero sum $q$ of at most $k$ signed powers $b^j$, $0\le j<N$.
+There is a sequence of positive integers $H_N$ with
+\[
+ H_N\longrightarrow\infty,\qquad \log H_N=o(N),
+\]
+such that, uniformly over $A\in\mathbb Z$, the distribution of
+$Z_N(U)$ for $U$ uniform on $\{A+1,\ldots,A+H_N\}$ tends to the
+standard circular complex Gaussian, of density
+$\pi^{-1}\exp(-|z|^2)$ on $\mathbb C$.
+More precisely, for every fixed pair of nonnegative integers $r,s$,
+\begin{equation}\label{eq:gaussian-mixed-moments}
+ \sup_{A\in\mathbb Z}\left|
+ \frac1{H_N}\sum_{h=A+1}^{A+H_N}
+ Z_N(h)^r\overline{Z_N(h)}^{s}
+       -\mathbf1_{r=s}r!\right|\longrightarrow0.
+\end{equation}
+Corollary~\ref{cor:sparse} supplies the hypothesis for $\xi=\pi$.
+\end{theorem}
+
+The same window sequence works for every fixed moment order. This
+identifies an explicit limiting fluctuation law beyond the concentration
+statements in the supplied papers; the geometric averaging mechanism
+itself is already present in \cite{priorweighted,priorcommon}. Classical
+Gaussian laws for lacunary trigonometric sums are exemplified by
+\cite{SalemZygmund}; the assertion here transfers that law to discrete
+multiplier windows for a fixed arithmetic seed. Its growth
+rate is not made explicit.  Uniformity in $A$ allows the interval to move
+arbitrarily with $N$.
+
+\subsection{Counting the exact resonances}
+
+Let $R_{r,s}(N)$ count ordered tuples satisfying
+\[
+ b^{i_1}+\cdots+b^{i_r}=b^{j_1}+\cdots+b^{j_s},
+ \qquad 0\le i_a,j_c<N.
+\]
+An equality with $r=s$ is called trivial when the two multisets of
+indices coincide.
+
+\begin{lemma}[Resonance count]\label{lem:resonance-count}
+For every fixed positive integer $r$,
+\[
+ R_{r,r}(N)=r!N^r+O_{b,r}(N^{r-1}).
+\]
+If $r\ne s$ and $r+s>0$, then
+\[
+ R_{r,s}(N)=O_{b,r,s}
+       \bigl(N^{\lfloor(r+s-1)/2\rfloor}\bigr).
+\]
+If exactly one of $r,s$ is zero, the count is zero.
+\end{lemma}
+
+\begin{proof}
+Put $t=r+s$ and choose an integer $D\ge1$ with $b^D>t$.
+Sort the $t$ signed terms by exponent, retaining repetitions, and split
+them into clusters at gaps of at least $D$.  Every cluster sums to zero.
+Indeed, at any split the sum of the lower terms is divisible by the
+smallest power $b^{e'}$ occurring above the split.  If $e$ is the largest
+lower exponent, that sum has absolute value at most $t b^e<b^{e'}$;
+therefore it is zero.  Successive splits prove the assertion.
+
+Each cluster has at least two terms.  Its exponent span is at most
+$(t-1)D$, so it has only finitely many relative patterns, with
+$O_{b,t}(N)$ possible placements.  A two-term zero cluster consists of
+the same power with opposite signs.  A nontrivial relation therefore
+contains a cluster of at least three terms and has at most
+$\lfloor(t-1)/2\rfloor$ clusters.  Counting their minimum exponents,
+relative patterns, and assignments to the ordered tuple gives
+$O_{b,t}(N^{\lfloor(t-1)/2\rfloor})$ nontrivial relations.
+
+When $r=s$, the number of trivial relations is
+\[
+ \sum_{m_0+\cdots+m_{N-1}=r}
+      \left(\frac{r!}{m_0!\cdots m_{N-1}!}\right)^2
+   =r!N^r+O_r(N^{r-1}).
+\]
+The leading contribution comes from $r$ distinct indices; tuples with a
+repeated index contribute only $O_r(N^{r-1})$.  Nontrivial relations
+have at most $r-1$ clusters.  If $r\ne s$, a union of two-term opposite
+pairs is impossible, so every relation belongs to the smaller-cluster
+count.  Positive terms cannot sum to zero, which handles a zero side.
+\end{proof}
+
+\subsection{One subexponential window for every fixed moment}
+
+Let $\delta_k(N)$ be the minimum of $\|\xi q\|$ over the nonzero
+integers representable by at most $k$ signed powers $b^j$ with
+$0\le j<N$.  This is a positive minimum over a finite nonempty set.
+The hypothesis says
+\begin{equation}\label{eq:delta-subexponential}
+ -\log_b\delta_k(N)=o(N)
+ \qquad\text{for every fixed }k.
+\end{equation}
+Also $\delta_k(N)$ is nonincreasing in $k$.
+
+For sufficiently large $N$, let $k(N)$ be the largest positive integer
+$k\le\lfloor\sqrt N\rfloor$ such that
+\[
+ \delta_k(N)\ge b^{-N/k},\qquad k^2\log_b N\le N.
+\]
+Every fixed $k$ eventually qualifies, so $k(N)\to\infty$.  Set
+\[
+ H_N=\left\lceil\frac{N^{k(N)}}{\delta_{k(N)}(N)}\right\rceil.
+\]
+Arbitrary positive choices at the finitely many initial exceptional
+values do not affect the argument.  The defining inequalities imply
+\[
+ \log_b H_N\le\frac{2N}{k(N)}+o(1)=o(N).
+\]
+For every fixed $t$, once $k(N)\ge t$,
+\begin{equation}\label{eq:window-diagonal}
+ \frac{N^{t/2}}{H_N\delta_t(N)}
+ \le N^{t/2-k(N)}
+       \frac{\delta_{k(N)}(N)}{\delta_t(N)}
+ \le N^{t/2-k(N)}\longrightarrow0.
+\end{equation}
+Replacing $H_N$ by $\max_{M\le N}H_M$ makes it increasing, preserves
+\eqref{eq:window-diagonal}, and still gives $\log H_N=o(N)$.
+
+\subsection{Moment transfer and the limiting distribution}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gaussian-multipliers}]
+Expand the mixed moment of order $(r,s)$, with $t=r+s>0$.
+Each term is $e(h\xi q)$ for a signed sum $q$ of $t$ radix powers.
+For $q\ne0$, the geometric-sum bound gives
+\[
+ \left|\frac1H\sum_{h=A+1}^{A+H}e(h\xi q)\right|
+       \le\frac1{H\|\xi q\|},
+\]
+independently of $A$.  Terms with $q=0$ average to one.  Thus
+\[
+ \sup_A\left|
+ \frac1{H_N}\sum_{h=A+1}^{A+H_N}
+       Z_N(h)^r\overline{Z_N(h)}^{s}
+       -N^{-t/2}R_{r,s}(N)\right|
+ \le\frac{N^{t/2}}{H_N\delta_t(N)}\longrightarrow0.
+\]
+Lemma~\ref{lem:resonance-count} gives exactly
+\eqref{eq:gaussian-mixed-moments}; the empty moment is one.
+
+The second absolute moment tends to one, giving tightness uniformly in
+$A$.  Every fixed real linear combination of the real and imaginary
+parts has moments converging to those of the corresponding centered
+Gaussian.  Gaussian moment sequences satisfy Carleman's criterion, so
+the method of moments gives convergence of every such real projection;
+the Cram\'er--Wold theorem gives the claimed joint limit.  This reasoning
+works for every sequence $A=A_N$, which is equivalent to uniformity
+over interval starts for bounded continuous test functions.
+\end{proof}
+
+\begin{corollary}[An exponential law for the Fourier energy]
+For every fixed $z\ge0$,
+\[
+ \sup_{A\in\mathbb Z}\left|
+ \frac1{H_N}\#\left\{A<h\le A+H_N:
+                  \frac{|S_N(h)|^2}{N}\le z\right\}
+                -(1-e^{-z})\right|\longrightarrow0.
+\]
+\end{corollary}
+
+\subsection{The exact gap between multiplier averages and normality}
+
+The theorem describes an entire distribution of Fourier sums, but it
+does not estimate any fixed nonzero multiplier.  An exceptional value
+of $h$ has weight $1/H_N$ and can disappear from every fixed moment.
+The windows above grow faster than every fixed power of $N$.
+
+A suitable polynomial-window strengthening would settle the remaining
+normality question.  For example, suppose that for one fixed $a>0$,
+$H_N\le N^a$, and every positive integer $k$,
+\[
+ \frac1{H_N}\sum_{h=1}^{H_N}
+          |S_N(h)/\sqrt N|^{2k}=O_k(1),
+ \qquad H_N\longrightarrow\infty.
+\]
+For any fixed $h\ge1$, its individual term then gives
+\[
+ |S_N(h)|\ll_k N^{1/2+a/(2k)}.
+\]
+Choosing $k>a$ makes this $o(N)$, and Weyl's criterion yields normality
+in base $b$.  The positive-frequency window excludes $h=0$; uniform
+polynomial-window bounds including zero would be impossible in all
+moments, because $S_N(0)=N$.
+
+No polynomial window is obtained from the qualitative sparse-separation
+input.  The biased examples satisfying all those scalar separation laws
+also satisfy Theorem~\ref{thm:gaussian-multipliers}, so the distinction
+is substantive.
+
+
+\section{Brownian limits for digit-count paths}
+\label{sec:brownian}
+
+The supplied weighted-block manuscript establishes a joint comparison
+with independent uniform reference digits, for every fixed number of
+observations and over subexponential multiplier windows
+\cite{priorweighted}. We now extract a functional fluctuation law from
+that comparison. At the scale $\sqrt N$, the entire centered digit-count
+path converges to a Brownian vector. The multiplier comparison is the
+previously established input; the path limit is the additional
+conclusion proved here. The additional common-denominator manuscript
+already proves scalar digit-count central limit and Poisson run laws
+\cite{priorcommon}. Our conclusion concerns convergence of the entire
+continuous path, including a uniform tightness argument. We use the
+standard weak-convergence framework in \cite{Billingsley}.
+
+Fix an integer base $b\ge2$, and index fractional digits from zero:
+\[
+ D_j(h)=\left\lfloor b\{b^j h\pi\}\right\rfloor
+       \in\{0,\ldots,b-1\},\qquad j\ge0,\quad h\in\Z.
+\]
+This convention uses terminating zero digits when $h=0$. For
+$a\in\{0,\ldots,b-1\}$ put
+\[
+                    Y_{j,a}(h)=\mathbf1_{D_j(h)=a}-\frac1b.
+\]
+On a separate reference probability space, let $D_j^*$ be independent
+uniform digits in $\{0,\ldots,b-1\}$ and define
+$Y_{j,a}^*=\mathbf1_{D_j^*=a}-1/b$.
+
+\begin{inputtheorem}[Joint digit comparison from the supplied paper]
+\label{input:jointcomparison}
+Under \CPST, there is a sequence of integers $M_N$ such that
+\[
+ \lceil\sqrt N\rceil\le M_N\le N,\qquad M_N/N\longrightarrow0,
+ \qquad H_N=b^{M_N},
+\]
+with the following property. For every fixed $r\ge1$ there are constants
+$C_r,c_r>0$ such that, for every sufficiently large $N$,
+\begin{equation}\label{eq:brownian-digit-comparison}
+ \begin{split}
+ \left|
+ \frac1{H_N}\#\{A<h\le A+H_N:
+           D_{j_\ell}(h)=a_\ell\ (1\le\ell\le r)\}\right.\\
+ \left.{}-\Pr\{D_{j_\ell}^*=a_\ell\ (1\le\ell\le r)\}
+ \right|\le C_r H_N^{-c_r}
+ \end{split}
+\end{equation}
+uniformly in $A\in\Z$, in $j_1,\ldots,j_r\in\{0,\ldots,N-1\}$,
+and in the prescribed digits $a_1,\ldots,a_r$.
+The same sequence $H_N$ works for every fixed $r$.
+Repeated positions are allowed: incompatible assignments have reference
+probability zero, and compatible repetitions impose only one constraint
+at that position.
+\end{inputtheorem}
+
+This is the one-period, one-base specialization of the joint multiplier
+comparison in \cite{priorweighted}. Each digit condition is the
+half-open circle interval $[a/b,(a+1)/b)$. The reference digits are
+independent because prescribing any $r$ distinct positions in a uniform
+radix expansion selects the corresponding fraction $b^{-r}$ of equal
+radix cylinders. Thus the input is itself a consequence of \CPST,
+not an additional distribution conjecture. We may decrease $c_r$ and
+increase $C_r$ so that the estimate of order $r$ also controls every
+smaller positive order.
+
+\subsection{The path and its limiting covariance}
+
+Define continuous polygonal paths by their values at the mesh points:
+\begin{equation}\label{eq:brownian-grid-path}
+ X_{N,a,h}(k/N)=\frac1{\sqrt N}
+                       \sum_{j=0}^{k-1}Y_{j,a}(h),
+ \qquad 0\le k\le N,
+\end{equation}
+and interpolate linearly between adjacent mesh points. Equivalently,
+with
+\[
+ \theta_{N,j}(t)=\min\bigl(1,\max(0,Nt-j)\bigr),
+                  \qquad 0\le j<N,
+\]
+we have
+\[
+ X_{N,a,h}(t)=\frac1{\sqrt N}\sum_{j=0}^{N-1}
+                    \theta_{N,j}(t)Y_{j,a}(h).
+\]
+Let $X_{N,h}$ denote the vector of its $b$ coordinates. It belongs to
+$C([0,1],\R^b)$ with the uniform norm, starts at zero, and satisfies
+$\sum_aX_{N,a,h}(t)=0$ identically.
+
+Let $W=(W_0,\ldots,W_{b-1})$ be the centered continuous Gaussian process
+with covariance
+\begin{equation}\label{eq:brownian-covariance}
+ \mathbb E[W_a(s)W_c(t)]
+      =\min(s,t)\left(\frac{\delta_{ac}}b-\frac1{b^2}\right).
+\end{equation}
+For example, if $B_0,\ldots,B_{b-1}$ are independent standard real
+Brownian motions, then
+\[
+ W_a(t)=\frac1{\sqrt b}
+             \left(B_a(t)-\frac1b\sum_{c=0}^{b-1}B_c(t)\right)
+\]
+has this law. The sum of its coordinates is zero, as required by the
+digit-count constraint.
+
+\begin{theorem}[Functional digit fluctuations]\label{thm:brownian}
+Use the windows $H_N$ of Input~\ref{input:jointcomparison}. When $h$
+is chosen uniformly from any interval of $H_N$ consecutive integers,
+the paths $X_{N,h}$ converge in distribution in $C([0,1],\R^b)$ to $W$.
+The convergence is uniform in the interval's starting point: for every
+bounded continuous functional $F$ on this path space,
+\begin{equation}\label{eq:brownian-uniform-weak}
+ \sup_{A\in\Z}\left|
+    \frac1{H_N}\sum_{h=A+1}^{A+H_N}F(X_{N,h})
+                       -\mathbb E F(W)\right|\longrightarrow0.
+\end{equation}
+\end{theorem}
+
+The theorem describes fluctuations under a changing integer multiplier.
+It does not assert that the single path with $h=1$ is typical in these
+ensembles.
+
+\subsection{Moment comparison and finite-dimensional limits}
+
+For an interval $J=\{A+1,\ldots,A+H_N\}$, write $\mathbb E_J$ for
+the uniform average over $h\in J$. Expanding centered indicators in
+\eqref{eq:brownian-digit-comparison} gives, for every fixed $r$,
+\begin{equation}\label{eq:brownian-centered-comparison}
+ \left|\mathbb E_J\prod_{\ell=1}^rY_{j_\ell,a_\ell}(h)
+       -\mathbb E\prod_{\ell=1}^rY_{j_\ell,a_\ell}^*\right|
+       \le C'_r H_N^{-c_r}.
+\end{equation}
+Indeed, the expansion has at most $2^r$ terms. The constant term agrees
+exactly, and each other term is a digit event of order at most $r$.
+This argument also handles repeated positions and coordinates.
+
+Consider any bounded deterministic weights $w_{N,j,a}$, with
+$|w_{N,j,a}|\le K$, and the real variables
+\[
+ \begin{aligned}
+ T_N(h)&=\frac1{\sqrt N}\sum_{j<N}\sum_{a<b}w_{N,j,a}Y_{j,a}(h),\\
+ T_N^*&=\frac1{\sqrt N}\sum_{j<N}\sum_{a<b}w_{N,j,a}Y_{j,a}^*.
+ \end{aligned}
+\]
+Expansion into at most $(bN)^r$ terms in
+\eqref{eq:brownian-centered-comparison} yields
+\begin{equation}\label{eq:brownian-weighted-moments}
+ \left|\mathbb E_J T_N(h)^r-\mathbb E(T_N^*)^r\right|
+       \le C_{r,b,K}N^{r/2}H_N^{-c_r}=o(1).
+\end{equation}
+The last equality follows from $H_N\ge b^{\sqrt N}$. It is uniform
+over $J$ and over all such bounded weight arrays.
+
+To obtain a finite-dimensional limit, fix times $t_1,\ldots,t_m$ and
+real vectors $\lambda_1,\ldots,\lambda_m\in\R^b$, and take
+\[
+ w_{N,j,a}=\sum_{\ell=1}^m\lambda_{\ell,a}
+                                     \theta_{N,j}(t_\ell).
+\]
+Then $T_N=\sum_\ell\lambda_\ell\cdot X_{N,h}(t_\ell)$, and the
+weights are bounded independently of $N$. Put
+$\Sigma_{ac}=\delta_{ac}/b-1/b^2$. The independent reference summands
+are centered and bounded, and their normalized total variance is
+\begin{align*}
+ v_N&=\mathbb E(T_N^*)^2\\
+ &=\sum_{\ell,q=1}^m\lambda_\ell^{\mathsf T}\Sigma\lambda_q
+      \frac1N\sum_{j<N}\theta_{N,j}(t_\ell)\theta_{N,j}(t_q)\\
+ &\longrightarrow
+ v=\sum_{\ell,q=1}^m\lambda_\ell^{\mathsf T}\Sigma\lambda_q
+                                      \min(t_\ell,t_q).
+\end{align*}
+The mesh average differs from $\min(t_\ell,t_q)$ by $O(1/N)$.
+
+For completeness, the Gaussian reference moments follow directly from
+independence. Write $T_N^*=N^{-1/2}\sum_j V_{N,j}$, where the
+$V_{N,j}$ are independent, centered, and uniformly bounded. In the
+expansion of a moment, every tuple containing an index only once has
+zero expectation. For order $2k$, the leading tuples consist of $k$
+distinct pairs of equal indices. Summing over the $(2k-1)!!$ pairings
+and replacing distinct indices by unrestricted ones gives
+\[
+ \mathbb E(T_N^*)^{2k}=(2k-1)!!\,v_N^k+O_{k,b,K}(N^{-1}).
+\]
+The discarded tuples have at most $k-1$ distinct indices. For order
+$2k+1$, every surviving tuple has at most $k$ distinct indices, giving
+$\mathbb E(T_N^*)^{2k+1}=O_{k,b,K}(N^{-1/2})$.
+Thus all reference moments tend to those of a centered Gaussian with
+variance $v$. Equation~\eqref{eq:brownian-weighted-moments} transfers
+these limits to $T_N(h)$ uniformly in $J$.
+
+Gaussian moments determine the distribution: for positive variance
+their even moments satisfy Carleman's condition, and for zero variance
+the second moment already forces convergence to zero. The method of
+moments and the Cram\'er--Wold criterion therefore give all the asserted
+finite-dimensional Gaussian limits, with covariance
+\eqref{eq:brownian-covariance}, for every sequence of moving intervals.
+
+\subsection{A uniform fourth-moment bound for increments}
+
+We next prove tightness in the continuous-path space. Fix a coordinate
+$a$ and $0\le s<t\le1$, and put $\delta=t-s$. If $\delta\ge1/N$,
+the increment has the form
+\[
+ X_{N,a,h}(t)-X_{N,a,h}(s)
+        =N^{-1/2}\sum_{j\in I}v_jY_{j,a}(h),
+ \qquad 0\le v_j\le1,
+\]
+where $I$ contains at most $L\le N\delta+2\le3N\delta$ indices
+and also $L\le N$. For the independent reference variables,
+\[
+ \mathbb E\left(\sum_{j\in I}v_jY_{j,a}^*\right)^4\le C_bL^2.
+\]
+This follows by expanding: only a single index repeated four times or
+two indices repeated twice can contribute, and $|Y_{j,a}^*|\le1$.
+Using \eqref{eq:brownian-centered-comparison} on the $L^4$ terms gives
+\begin{align*}
+ \mathbb E_J|X_{N,a,h}(t)-X_{N,a,h}(s)|^4
+ &\le C_b\frac{L^2}{N^2}
+                  +C_b\frac{L^4}{N^2}H_N^{-c_4}\\
+ &\le C'_b\left(\frac LN\right)^2
+ \le C''_b\delta^2
+\end{align*}
+for all sufficiently large $N$, because $N^2H_N^{-c_4}\le1$ then.
+The estimate is uniform over all intervals $J$.
+
+If $0<\delta<1/N$, the polygonal coordinate has absolute slope at
+most $\sqrt N$, including across mesh boundaries. Consequently
+\[
+ |X_{N,a,h}(t)-X_{N,a,h}(s)|^4
+       \le N^2\delta^4\le\delta^2
+\]
+deterministically. Combining the two cases and the inequality
+$(\sum_a z_a^2)^2\le b\sum_a z_a^4$ gives
+\begin{equation}\label{eq:brownian-increment-fourth}
+ \mathbb E_J\|X_{N,h}(t)-X_{N,h}(s)\|_2^4
+                         \le C_b|t-s|^2.
+\end{equation}
+
+This bound proves tightness uniformly over the starting point of $J$.
+For example, fix $0<\gamma<1/4$ and apply Markov's inequality to the
+$2^m$ adjacent increments on the dyadic mesh of width $2^{-m}$.
+The probability that any one exceeds $R2^{-\gamma m}$ is at most
+\[
+                    C_bR^{-4}2^{-(1-4\gamma)m}.
+\]
+Summing over $m\ge m_0$ and chaining along dyadic approximations
+controls the modulus of continuity by a constant times
+$R2^{-\gamma m_0}$ outside an event of probability tending to zero
+as $m_0\to\infty$, uniformly in $N$ and $J$.
+The paths all start at zero. The finitely many initial $N$ omitted
+from \eqref{eq:brownian-increment-fourth} cause no difficulty: for each
+such $N$ there are only finitely many possible digit words and hence
+finitely many polygonal paths. This establishes uniform tightness.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:brownian}]
+For any sequence of starting points $A=A_N$, uniform tightness and the
+finite-dimensional limits imply convergence in the continuous-path
+space to the continuous Gaussian process $W$. Its finite-dimensional
+laws determine its law on that space. If
+\eqref{eq:brownian-uniform-weak} failed for a bounded continuous $F$,
+one could choose a sequence $A_N$ witnessing a fixed discrepancy,
+contradicting the convergence just proved. This gives the stated
+uniformity.
+\end{proof}
+
+\subsection{The binary path and joint period versions}
+
+In base two, $Y_{j,1}(h)=D_j(h)-1/2$. The polygonal path with mesh values
+\[
+ B_{N,h}(k/N)=\frac2{\sqrt N}
+                   \sum_{j=0}^{k-1}\left(D_j(h)-\frac12\right)
+\]
+is $2X_{N,1,h}$. It therefore converges, under the same uniform
+multiplier averaging, to standard real Brownian motion. This describes
+the joint fluctuations of all prefix counts, rather than only the
+number of ones at the final position.
+
+The proof also extends to any fixed list of real periods
+$\xi_1,\ldots,\xi_m\in\FF$ for which $1,\xi_1,\ldots,\xi_m$ are
+linearly independent over $\Q$, assigning one fixed base $b_a$ to
+each period. The joint comparison in \cite{priorweighted} uses
+independent uniform reference seeds for different periods. Applying the
+same moment and increment arguments to the combined coordinate vector
+gives independent Brownian blocks across the periods, with covariance
+\eqref{eq:brownian-covariance} inside each block after replacing $b$
+by its assigned base. In particular, a finite list of distinct positive
+powers of $\pi$ is permitted. The independence concerns the limiting
+multiplier ensemble; it is not an assertion about the digit frequencies
+of any fixed multiplier.
+
+\subsection{A common window for the two fluctuation laws}
+
+The windows from \cite{priorweighted} can also be used in
+Theorem~\ref{thm:gaussian-multipliers}. Its width construction tests all
+fixed-order Fourier combinations and, for a nonzero signed sum $q$ of
+a fixed number of the powers $b^j$, eventually guarantees
+\[
+                   \normone{\pi q}\ge b^{-\lfloor M_N/4\rfloor}
+                                            \ge H_N^{-1/4}.
+\]
+The geometric average over any interval of length $H_N$ is then
+$O(H_N^{-3/4})$. A mixed moment of total order $t$ has normalized
+transfer error $O_t(N^{t/2}H_N^{-3/4})=o(1)$. Thus a single window
+sequence supports both the Brownian digit-count theorem and the
+circular Gaussian Fourier theorem.
+
+The Brownian proof uses the quantitative finite-digit comparison
+\eqref{eq:brownian-digit-comparison}. A qualitative separation statement
+for fixed-coefficient sparse forms alone has not been substituted for
+that input: controlling digit indicators requires the additional
+finite Fourier comparison supplied in \cite{priorweighted}.
+
+
+\section{Uniform nonrepetition under changes of radix}
+\label{sec:mixed}
+
+The finite-prime form of the arithmetic result permits the base to
+change at every step. Fix a nonempty finite set
+$\mathcal B\subset\{2,3,\ldots\}$, let $B=\max\mathcal B$, and let
+$S$ contain the prime divisors of its elements. A radix schedule is
+an arbitrary sequence $b_1,b_2,\ldots$ with $b_n\in\mathcal B$.
+No periodicity, recurrence, or computability of this schedule is assumed.
+
+For $\xi\in\FF\cap\R$ irrational, define
+\[
+ P_0=1,\qquad P_n=\prod_{j=1}^n b_j,\qquad
+ x_n=\{P_n\xi\},\qquad a_n=\lfloor b_nx_{n-1}\rfloor.
+\]
+Then $0\le a_n<b_n$ and $x_n=b_nx_{n-1}-a_n$. Iteration gives
+\[
+ \{\xi\}=\sum_{n=1}^M\frac{a_n}{P_n}+\frac{x_M}{P_M},
+ \qquad
+ \{\xi\}=\sum_{n\ge1}\frac{a_n}{P_n},
+\]
+because $P_M\ge2^M$ and $0\le x_M<1$.
+
+Record both the radix and the digit in the symbol
+\[
+ w_n=(b_n,a_n)\in
+ \mathcal A_{\mathcal B}
+   =\{(r,a):r\in\mathcal B, 0\le a<r\}.
+\]
+This is a word over a fixed finite alphabet. Keeping the radix in the
+symbol is essential: identical digit strings in two different radix
+patterns do not describe the same interval of real numbers.
+
+Let $\ell_w(N)$ be the largest length of two equal blocks wholly
+contained in $w_1\cdots w_N$, with distinct starting positions;
+overlap is allowed. Set it to zero if there is no nonempty repeat.
+For a block length $n$, define the first repeated starting index by
+\[
+ R_w(n)=\min\{j\ge1:\text{there is }0\le i<j
+       \text{ with }w_{i+1}\cdots w_{i+n}
+                    =w_{j+1}\cdots w_{j+n}\},
+\]
+and let $p_w(n)$ denote the number of distinct length-$n$ factors in
+the entire word. Finiteness of the alphabet ensures that $R_w(n)$
+exists, and $p_w(n)\ge R_w(n)$.
+
+\begin{theorem}[Mixed-radix nonrepetition]\label{thm:mixed}
+Assume Input~\ref{input:cpst}. For every irrational
+$\xi\in\FF\cap\R$ and every fixed finite radix set $\mathcal B$,
+\begin{align}
+ \sup_{(b_j)\in\mathcal B^{\N}}
+                  \frac{\ell_w(N)}N&\longrightarrow0,
+                       \label{eq:mixed-longest}\\
+ \inf_{(b_j)\in\mathcal B^{\N}}
+                  \frac{R_w(n)}n&\longrightarrow\infty,
+                       \label{eq:mixed-first-repeat}\\
+ \inf_{(b_j)\in\mathcal B^{\N}}
+                  \frac{p_w(n)}n&\longrightarrow\infty.
+                       \label{eq:mixed-complexity}
+\end{align}
+In particular the assertions hold for $\xi=\pi$.
+The thresholds are uniform over all radix schedules, including schedules
+chosen separately for each prefix length.
+\end{theorem}
+
+\begin{proof}
+Suppose that two decorated blocks of length $\ell$, at zero-based
+starts $i<j$, coincide. Write their common radix pattern as
+$r_1,\ldots,r_\ell$, their common digits as $v_1,\ldots,v_\ell$, and
+$Q_k=r_1\cdots r_k$. Iterating the digit recurrence at the two starts
+gives
+\[
+ x_i=\sum_{k=1}^{\ell}\frac{v_k}{Q_k}
+                  +\frac{x_{i+\ell}}{Q_\ell},\qquad
+ x_j=\sum_{k=1}^{\ell}\frac{v_k}{Q_k}
+                  +\frac{x_{j+\ell}}{Q_\ell}.
+\]
+Consequently
+\begin{equation}\label{eq:mixed-cylinder}
+ |x_i-x_j|<Q_\ell^{-1}\le2^{-\ell},
+ \qquad
+ \normone{\xi(P_j-P_i)}\le|x_j-x_i|.
+\end{equation}
+Since each radix is at least two, $P_i<P_j$. Both integers are in
+$\UU_S$, and if the two blocks lie in the first $N$ symbols, both are
+at most $B^N$.
+
+Fix $\delta>0$ and take
+\[
+                  \eps=\frac{\delta\log2}{2\log B}.
+\]
+Corollary~\ref{cor:sparse}, with two terms and coefficients $1,-1$,
+gives, for all sufficiently large $N$,
+\[
+          \normone{\xi(P_j-P_i)}>(B^N)^{-\eps}
+                                     =2^{-\delta N/2}.
+\]
+The threshold depends only on $\xi$, $\mathcal B$, and $\delta$.
+It contradicts \eqref{eq:mixed-cylinder} whenever $\ell\ge\delta N$.
+This proves \eqref{eq:mixed-longest} with the stated uniformity.
+
+Now fix $C>0$. A repeated length-$n$ block with both starts at most
+$\lfloor Cn\rfloor$ would lie in a prefix of length at most
+$\lfloor Cn\rfloor+n$, with repeated length a fixed positive fraction
+of that prefix. The uniform assertion just proved excludes such a
+repeat once $n$ is large. Since $C$ was arbitrary, this yields
+\eqref{eq:mixed-first-repeat}. Finally $p_w(n)\ge R_w(n)$ gives
+\eqref{eq:mixed-complexity}.
+\end{proof}
+
+\subsection{Resistance to a fixed number of symbol errors}
+
+There is a uniform Hamming version. Here Hamming distance counts
+positions at which the decorated symbols differ; a different radix
+therefore counts as a different symbol even if the numerical digits
+agree.
+
+\begin{corollary}[Hamming separation of early mixed-radix blocks]
+\label{cor:mixed-hamming}
+For every fixed $C>0$, the minimum Hamming distance between two
+distinct length-$n$ blocks starting in $\{0,\ldots,\lfloor Cn\rfloor\}$
+tends to infinity, uniformly over all schedules in $\mathcal B^{\N}$.
+\end{corollary}
+
+\begin{proof}
+Put $M=\lfloor Cn\rfloor+n$ and let two such blocks have Hamming
+distance $e$. Their matching positions split into at most $e+1$
+consecutive agreement runs. Each run is a repeated block inside the
+first $M$ symbols, because the two original starts are distinct.
+Thus
+\begin{equation}\label{eq:mixed-hamming-finite}
+                  n\le e+(e+1)\ell_w(M).
+\end{equation}
+If $e\le E$ for a fixed integer $E$, the right-hand side is
+$E+(E+1)o(M)=o(n)$ uniformly in the schedule, contradicting the
+inequality for large $n$.
+\end{proof}
+
+More explicitly, the finite-word argument always gives
+\[
+ e\ge
+ \max\left(0,
+       \left\lceil\frac{n-\ell_w(M)}{\ell_w(M)+1}\right\rceil\right).
+\]
+The asymptotic arithmetic input is used only to show that this lower
+bound diverges. The finite inequality itself holds for every word.
+
+\subsection{Scope of the extension}
+
+A constant radix schedule recovers the fixed-base nonrepetition and
+superlinear-complexity conclusions of the supplied papers. The new
+uniformity permits arbitrary changes among finitely many bases, since
+all resulting prefix products remain supported on one finite prime
+set. For instance, the schedule may alternate bases $2$ and $3$, or
+select them by any rule depending on the preceding digits; the theorem
+holds simultaneously for every resulting schedule.
+
+These conclusions concern repeated finite configurations. They do not
+give digit frequencies in a fixed base, and the theorem makes no claim
+about repetitions of the numerical digit string after radix labels have
+been discarded. In a mixed-radix setting the allowed digit alphabet
+changes with position, so a frequency notion would require a separate
+definition and additional estimates.
+
+
+\section{Edit distance from classes of linear factor complexity}\label{sec:edit}
+
+The absence of long early repetitions has a consequence that is robust
+under insertions and deletions, and applies to every fixed linear
+complexity coefficient. It extends the comparison class beyond the
+coefficient below three in the supplied local-block manuscript. The
+price is that the conclusion here has no explicit rate beyond
+superlogarithmic growth.
+
+Let $u=u_0u_1\cdots$ be a word over a finite alphabet. Write
+$u[a,t)=u_a\cdots u_{t-1}$, and let $\ell_u(t)$ be the greatest
+length of a factor occurring at two distinct starts entirely inside
+$u[0,t)$, with overlap allowed. Set $\ell_u(t)=0$ when there is no
+nonempty repeated factor. For a finite word $v$, let $p_v(k)$ be
+the number of its distinct contiguous factors of length $k$, with
+$p_v(k)=0$ when $k>|v|$. For fixed $C\ge1$ and $k_0\ge1$, put
+\[
+ \mathcal V(C,k_0)=
+ \{v:\ v\text{ is finite and }p_v(k)\le Ck
+                      \text{ for every integer }k\ge k_0\}.
+\]
+The target length is unrestricted. We use ordinary Levenshtein
+distance $\Ed$, assigning cost one to each insertion,
+deletion, or substitution.
+
+\begin{lemma}[Disjoint cells certify edits]\label{lem:cells}
+Let $U=u[a_0,N)$. Suppose that $J$ pairwise disjoint integer intervals
+$[a_j,t_j)\subseteq[a_0,N)$ admit integers $k_j$ satisfying
+\[
+ k_j\ge k_0,\qquad k_j>\ell_u(t_j),\qquad
+       t_j-a_j+1>(C+1)k_j.
+\]
+Then
+\[
+            \Ed(U,v)\ge J
+              \qquad\text{for every }v\in\mathcal V(C,k_0).
+\]
+\end{lemma}
+
+\begin{proof}
+The $t_j-a_j-k_j+1$ factors of length $k_j$ starting inside the
+$j$th cell and ending there are pairwise distinct: an equality would
+give a repeated factor of length greater than $\ell_u(t_j)$.
+There are more than $Ck_j$ of them. Thus the entire cell word
+$u[a_j,t_j)$ cannot be a contiguous factor of a permissible target.
+
+Take an optimal monotone alignment between $U$ and $v$. If a source
+cell contains no deleted or substituted source character, and there
+is no insertion strictly between two consecutive characters of that
+cell, the cell is copied verbatim onto a contiguous target factor.
+This is impossible. Each cell therefore contains a source-character
+edit or an insertion at an interior source cut. A source-character
+edit belongs to at most one of the disjoint cells, as does an interior
+cut. An insertion at a boundary between cells obstructs neither
+cell and is not charged. Consequently at least $J$ distinct edits
+are required; no factor of two is lost at the boundaries.
+\end{proof}
+
+\begin{theorem}[Uniform superlogarithmic edit distance]\label{thm:edit}
+Suppose that $\ell_u(t)=o(t)$. For every fixed $C\ge1$,
+$k_0\ge1$, and $0<\alpha<1$,
+\[
+ \lim_{N\to\infty}\frac1{\log N}
+   \inf_{v\in\mathcal V(C,k_0)}
+    \Ed\bigl(u[\lceil N^\alpha\rceil,N),v\bigr)
+       =+\infty.
+\]
+The target may depend on $N$ and may have any finite length.
+The same conclusion holds for the complete source prefix $u[0,N)$.
+\end{theorem}
+
+\begin{proof}
+Fix $0<\delta<1$ independently of $N$. Starting at
+$t_0=A=\lceil N^\alpha\rceil$, define
+\[
+             t_{j+1}=\lceil(1+\delta)t_j\rceil.
+\]
+Retain the $K$ complete cells $[t_j,t_{j+1})$ whose endpoints do not
+exceed $N$. The elementary bounds
+\[
+ A(1+\delta)^j\le t_j
+       \le(A+\delta^{-1})(1+\delta)^j-\delta^{-1}
+\]
+give
+\begin{equation}\label{eq:edit-cell-count}
+ K\ge
+ \left\lfloor
+  \frac{\log\bigl((N+\delta^{-1})/(A+\delta^{-1})\bigr)}
+       {\log(1+\delta)}
+ \right\rfloor
+   =\frac{1-\alpha}{\log(1+\delta)}\log N+O_\delta(1).
+\end{equation}
+Put $L_j=t_{j+1}-t_j$ and
+\[
+                       k_j=\left\lfloor\frac{L_j}{C+1}\right\rfloor.
+\]
+Then $L_j+1>(C+1)k_j$. Moreover,
+$L_j\ge\delta t_j$ and $t_{j+1}\le(1+\delta)t_j+1$, so, uniformly
+over the retained cells, for all sufficiently large $N$,
+\[
+ \frac{k_j}{t_{j+1}}
+       \ge\frac{\delta}{2(C+1)(1+\delta)}>0,
+       \qquad k_j\ge k_0.
+\]
+Since every $t_j\ge A\to\infty$ and $\ell_u(t)=o(t)$, this also
+ensures $k_j>\ell_u(t_{j+1})$ throughout the family. Lemma~\ref{lem:cells}
+therefore bounds every target distance below by $K$. It follows that
+\[
+ \liminf_{N\to\infty}\frac1{\log N}
+  \inf_{v\in\mathcal V(C,k_0)}
+    \Ed\bigl(u[A,N),v\bigr)
+       \ge\frac{1-\alpha}{\log(1+\delta)}.
+\]
+The right side tends to infinity as the fixed $\delta$ tends to zero.
+Each $\delta$ has its own threshold in $N$, uniform over all targets;
+no effective rate for these thresholds is asserted.
+
+For the complete prefix, restrict an optimal alignment to the source
+positions $[A,N)$. The retained target is a contiguous subword of the
+original target and still belongs to $\mathcal V(C,k_0)$, while the
+retained cost is no larger. Thus the same lower bound applies.
+\end{proof}
+
+For the base-$b$ expansion of $\pi$, the hypothesis follows from
+Theorem~\ref{thm:mixed} by taking the constant radix schedule.
+Consequently, the displayed infimum divided by $\log N$ tends to
+infinity in every fixed base. The argument applies to any other
+constant for which that nonrepetition theorem holds. Its input is
+qualitative; it does not replace the explicit rate in the earlier
+paper for the smaller comparison class.
+
+\subsection{Arbitrary fixed numbers of hierarchical templates}
+
+The edit theorem includes template classes with any fixed number of
+hidden symbols. Fix integers $r\ge1$ and $k\ge2$. Suppose an infinite
+comparison word $v$ has the following property: for each $t=k^j$ there
+are a phase $0\le\rho_t<t$ and at most $r$ words of length $t$ such
+that every aligned block
+\[
+                  v[\rho_t+mt,\rho_t+(m+1)t),\qquad m\ge0,
+\]
+is one of those words. No compatibility between phases or templates
+at different scales is assumed.
+
+\begin{corollary}[Edit separation from fixed template hierarchies]
+\label{cor:hierarchy-edit}
+Such a word satisfies
+\[
+                          p_v(n)\le k(r^2+1)n\qquad(n\ge1).
+\]
+Hence Theorem~\ref{thm:edit} applies uniformly to all finite factors
+of all these comparison words, with $C=k(r^2+1)$ and $k_0=1$.
+\end{corollary}
+
+\begin{proof}
+Choose the smallest power $t=k^j$ with $t\ge n$, so $t<kn$.
+A factor of length $n$ starting at or after $\rho_t$ meets at most
+two consecutive aligned $t$-blocks. It is determined by its residue
+inside the first block and by an ordered pair of templates. These
+data give at most $r^2t$ possibilities. The starts before $\rho_t$
+contribute fewer than $t$ additional possibilities. Thus
+$p_v(n)\le(r^2+1)t<k(r^2+1)n$. Taking a finite factor cannot increase
+factor complexity.
+\end{proof}
+
+In particular, this covers fixed constant-length substitutions on
+any fixed finite hidden alphabet, their digit codings, and their
+shifts. It also covers a fixed $s$-state automaton that outputs the
+$n$th digit after reading the base-$k$ representation of $n$.
+After adding at most one initial state to handle leading zeroes,
+each aligned block of length $k^j$ is determined by the state reached
+after the digits preceding its final $j$ input digits. Thus there
+are at most $s+1$ templates at each scale. The state bound remains
+fixed as $N$ grows; the theorem does not constrain arbitrary automata
+whose sizes are allowed to grow without restriction.
+
+The comparison with normality is precise. Proposition~\ref{prop:normal-edit}
+below shows that every normal sequence has a \emph{linear} edit
+lower bound against each fixed class $\mathcal V(C,k_0)$. Conversely,
+the nonnormal examples described there satisfy the hypothesis of
+Theorem~\ref{thm:edit}. Thus this edit conclusion is a genuine weaker
+property and supplies no prescribed limiting digit frequency.
+
+\subsection{Exact finite certificates}
+
+Lemma~\ref{lem:cells} can be used without an asymptotic arithmetic
+input. The companion program \texttt{edit\_certificate.py} reads the
+independently certified $65\,536$-bit prefix, which agrees exactly
+with the prefix supplied in the sparse-block archive.
+It computes candidate cells and then independently checks each cell
+by direct enumeration of all its length-$k_j$ factors. Every retained
+cell has strictly more than $Ck_j$ distinct factors. The recorded
+cell endpoints and factor lengths therefore give a finite certificate
+against \emph{every} target in $\mathcal V(C,1)$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$C$ & Source $u[0,65\,536)$ & Source $u[256,65\,536)$\\
+\midrule
+1  & 1122 & 1109\\
+2  & 747  & 739\\
+3  & 560  & 554\\
+10 & 203  & 201\\
+\bottomrule
+\end{tabular}
+\caption{Certified lower bounds on the number of insertions,
+deletions, and substitutions required to obtain any finite word
+with $p_v(k)\le Ck$ for every $k\ge1$. These are certificate bounds,
+not asserted optimal distances.}\label{tab:edit-certificates}
+\end{table}
+
+The verification also checks the repetition calculation on $4097$
+small prefixes and the cell-to-edit inequality in $10\,166$ exact
+alignment comparisons. The complete cells are recorded in
+\texttt{edit\_certificates.json}. The arithmetic certification of
+the input digits and these new combinatorial checks are distinct
+steps. Table~\ref{tab:edit-certificates} is a statement about a
+finite prefix; it neither verifies CPST nor supplies a rate in
+Theorem~\ref{thm:edit}.
+
+
+\subsection{The edit conclusion is strictly weaker than normality}
+\label{subsec:normal-edit}
+
+\begin{proposition}[Normal sequences have a linear edit bound]
+\label{prop:normal-edit}
+Let $u$ be normal in base $b$, and fix $C\ge1$ and $k_0\ge1$.
+For any fixed integer $r\ge k_0$ with $b^r>Cr$,
+\[
+ \inf_{v\in\mathcal V(C,k_0)}
+     \Ed(u[0,N),v)
+ \ge
+   \frac{1-\lfloor Cr\rfloor/b^r}{r}\,N-o(N).
+\]
+The error term is uniform over the finite target $v$, including its
+length. For fixed $0<\alpha<1$, the same conclusion holds with
+$u[\lceil N^\alpha\rceil,N)$ in place of $u[0,N)$.
+\end{proposition}
+
+\begin{proof}
+A permissible target contains at most $\lfloor Cr\rfloor$ of the
+$b^r$ possible length-$r$ digit words. It therefore omits at least
+$b^r-\lfloor Cr\rfloor$ of them. Normality gives
+$N/b^r+o(N)$ occurrences of every such word in the source prefix.
+There are only finitely many words of this fixed length, so the
+estimate is uniform over the omitted subset, even when that subset
+depends on the target and on $N$. Consequently at least
+\[
+                     (1-\lfloor Cr\rfloor/b^r)N-o(N)
+\]
+source windows have a word absent from the target.
+
+In a monotone edit alignment, a source window is reproduced as a
+contiguous target factor if all its characters are matched unchanged
+and there is no insertion between them. Every source window just
+counted must therefore contain a deleted or substituted source
+position, or an insertion at an internal cut. A source position
+belongs to at most $r$ windows and an internal cut to at most $r-1$.
+Thus $E$ edits can spoil at most $rE$ source windows. The displayed
+inequality follows.
+
+Removing the first $\lceil N^\alpha\rceil=o(N)$ source positions
+changes every fixed-word count by $o(N)$, including the bounded
+endpoint terms. The same proof therefore applies to the moving
+source interval.
+\end{proof}
+
+The coefficient is positive, and an admissible $r$ exists because
+$b^r/r\to\infty$. Hence normality implies the superlogarithmic edit
+conclusion of Theorem~\ref{thm:edit} for every fixed comparison class.
+The converse fails even when the comparison property is much stronger.
+For a concrete example, let $u_{2j}=0$ and $u_{2j+1}=X_j$, where the
+$X_j$ are independent fair bits and $j\ge0$. The word $11$ never
+occurs, and the frequency of ones is almost surely $1/4$.
+
+For two prescribed starts, the probability of equality of their
+length-$l$ words is at most $2^{-\lfloor l/2\rfloor}$. At equal
+parities the equality constraints on the random bits form disjoint
+chains, with one independent constraint for each bit of the earlier
+block, even when the blocks overlap. At opposite parities, at least
+$\lfloor l/2\rfloor$ distinct random bits must equal fixed zeroes.
+A union bound over fewer than $N^2$ pairs, with
+$l=\lceil8\log_2 N\rceil$, is summable in $N$. Borel--Cantelli
+therefore gives $\ell_u(N)=O(\log N)$ almost surely. These nonnormal
+words satisfy the hypothesis of Theorem~\ref{thm:edit}. In fact,
+using $k=\max\{k_0,\ell_u(N)+1\}$ in disjoint cells of length
+$\lfloor(C+1)k\rfloor$ in Lemma~\ref{lem:cells} gives an
+$\Omega_{C,k_0}(N/\log N)$ edit bound against $\mathcal V(C,k_0)$.
+
+This example establishes the logical distinction directly: the edit
+property is forced by normality, but it does not force even the
+occurrence of every binary word or the correct single-digit frequency.
+
+
+\section{The BBP formula and the remaining fixed-frequency problem}\label{sec:bbp}
+
+The Bailey--Borwein--Plouffe identity \cite{BBP} is
+\begin{align}
+ \pi&=\sum_{k\ge0}16^{-k}R(k),\label{eq:bbp-formula}\\
+ R(k)&=\frac4{8k+1}-\frac2{8k+4}-\frac1{8k+5}-\frac1{8k+6}.
+ \notag
+\end{align}
+Set
+\[
+ x_n=\left\{\sum_{k=0}^n16^{n-k}R(k)\right\},\quad
+ y_n=\{16^n\pi\},\quad
+ T_n=\sum_{j\ge1}16^{-j}R(n+j).
+\]
+Then $x_{n+1}=\{16x_n+R(n+1)\}$ and
+$y_n=x_n+T_n\pmod1$. The relation between these two individual
+orbits is the classical BBP normality mechanism
+\cite{BaileyCrandall,Lagarias}. We give the error explicitly so
+that the difference between averaging in $h$ and cancellation in
+$n$ cannot disappear in an asymptotic notation.
+
+\subsection{A positive summable tail}
+
+The following useful identity is already in the supplied block
+complexity manuscript \cite{priorblock}.
+
+\begin{lemma}\label{lem:bbptail}
+For $n\ge0$,
+\[
+ T_n=\int_0^1\frac{t^{8n+8}(1-t)}{(2-t^2)(t^2-2t+2)}\,dt,
+ \qquad
+ 0<T_n\le\frac1{(8n+9)(8n+10)}
+           \le\frac1{64(n+1)^2}.
+\]
+\end{lemma}
+\begin{proof}
+Write the four reciprocal terms in $R(k)$ as integrals and use
+\[
+ 4-2t^3-t^4-t^5=(1-t)(t^2+2)(t^2+2t+2).
+\]
+Summing the geometric series contributes $t^{8n+8}/(16-t^8)$,
+and
+\[
+ 16-t^8=(2-t^2)(t^2+2)(t^2+2t+2)(t^2-2t+2).
+\]
+Cancellation gives the identity. With $u=1-t$, the remaining
+denominator is
+$(1+2u-u^2)(1+u^2)=1+2u+2u^3-u^4\ge1$ on $[0,1]$.
+The integral of $t^{8n+8}(1-t)$ gives the bound. Positivity
+justifies the summation and integration.
+\end{proof}
+
+For each fixed integer $h\ne0$,
+\begin{equation}\label{eq:bbp-fourier-transfer}
+ \left|\sum_{n<N}\ee{h x_n}-\sum_{n<N}\ee{h16^n\pi}\right|
+ \le\sum_{n<N}\min(2,2\pi|h|T_n)
+ \ll\sqrt{|h|}.
+\end{equation}
+Split the sum at $n+1\asymp\sqrt{|h|}$ to see the last bound.
+Thus Weyl's criterion gives the exact equivalence
+\begin{equation}\label{eq:bbp-target}
+ \pi\text{ is normal in base }16
+ \quad\Longleftrightarrow\quad
+ \sum_{n<N}\ee{h x_n}=o(N)
+ \quad\text{for each fixed }h\ne0.
+\end{equation}
+Normality in base $16$ implies binary normality by grouping binary
+words according to their four possible offsets in hexadecimal blocks;
+the full equivalence is the classical base-power invariance of normality.
+The supplied papers include still more accurate fixed-order rational
+tail corrections. Those corrections do not prove
+\eqref{eq:bbp-target}.
+
+\subsection{A rational BBP realization of the Gaussian ensemble}
+
+The Gaussian theorem does transfer to exact rational BBP heads if
+their precision grows with the multiplier range. This is a
+fluctuation consequence of the growing-correction mechanism already
+used in the new weighted manuscript \cite{priorweighted}.
+
+For $s\ge0$, define the rational number modulo one
+\[
+ x_{n,s}=\left\{\sum_{k=0}^{n+s}16^{n-k}R(k)\right\}.
+\]
+The omitted tail is exactly $16^{-s}T_{n+s}$. Consequently
+\begin{equation}\label{eq:padded-tail}
+ \normone{y_n-x_{n,s}}
+       \le\frac{16^{-s}}{64(n+s+1)^2}.
+\end{equation}
+Take the $H_N$ in Theorem~\ref{thm:gaussian-multipliers} for
+$b=16$, and put $s_N=\lceil\log_{16}H_N\rceil$. Then
+$s_N=o(N)$ and
+\begin{align}
+ \sup_{1\le h\le H_N}
+ \left|\frac1{\sqrt N}\sum_{n<N}\ee{h x_{n,s_N}}
+             -\frac1{\sqrt N}\sum_{n<N}\ee{h16^n\pi}\right|
+ &\le \frac{2\pi H_N16^{-s_N}}{64\sqrt N}
+             \sum_{n\ge0}\frac1{(n+s_N+1)^2}\notag\\
+ &\ll N^{-1/2}.\label{eq:padded-gaussian}
+\end{align}
+The circular Gaussian distributional limit therefore holds for these
+entirely rational heads over $1\le h\le H_N$ as well. Adding
+$\lceil\sqrt N\rceil$ to $s_N$ makes the error smaller than
+every fixed negative power of $N$, and transfers every fixed moment.
+The number of extra forcing terms remains $o(N)$.
+
+The multiplier restriction in this paragraph matters. A correction
+chosen from $H_N$ alone need not survive multiplication by an
+arbitrarily large interval start $A$. The uncorrected period theorem
+is uniform in $A$; the displayed rational realization is explicitly
+for $1\le h\le H_N$.
+
+\subsection{What a further estimate must accomplish}
+
+The Gaussian and Brownian laws quantify fluctuations in a multiplier
+ensemble. They permit a small exceptional set that contains every
+fixed integer. To prove normality, one needs control that reaches
+$h=1$ and every other fixed Fourier character.
+
+Section~\ref{sec:gaussian} gives a concrete sufficient strengthening:
+bounded high moments on a polynomial-size positive-frequency window.
+If $H_N\le N^a$ and the normalized $2k$-th moment is bounded for
+some fixed $k>a$, then every fixed $h\ge1$ in that window satisfies
+$|S_N(h)|\ll N^{1/2+a/(2k)}=o(N)$. At present the available
+windows are subexponential, without a polynomial bound. The finite
+Fourier tests in the weighted manuscript also do not supply one.
+
+An alternative is cancellation directly in the rational recurrence
+\eqref{eq:bbp-target}, or the growing-resolution collision estimate
+in the supplied sparse-block manuscript. Small tail error, exact
+nonvanishing, and a dense collection of good multipliers each leave
+that fixed-frequency assertion unproved.
+
+\section{A precise barrier before normality}\label{sec:barrier}
+
+We show that the scalar separation underlying the new results is
+compatible with unequal digit frequencies and even a missing word.
+The examples are not asserted to be curve periods, and the claim
+does not replace the exact BBP formula by an arbitrary forcing.
+It isolates what cannot be inferred from the separation laws alone.
+
+The common-denominator manuscript \cite{priorcommon} makes a stronger
+field-level assertion: it constructs sparse transcendental generators
+$x$ for which the entire integer Subspace Theorem holds over
+$\overline{\Q}(x)$. Its proof uses a tree nondivergence argument and
+specialization of polynomial matrices. We do not import that construction
+or claim to reproduce its full verification. The elementary examples
+proved below establish only the scalar separation and multiplier laws
+specified here. Their narrower conclusions already exhibit the obstruction
+relevant to our own fluctuation theorems.
+
+\subsection{A uniform small-ball estimate}
+
+Let
+\[
+ X=\sum_{j\ge1}\epsilon_j2^{-j},\qquad
+ \mathbb P(\epsilon_j=1)=\tfrac25,
+\]
+with independent digits, and write $\mu$ for its distribution.
+Set $\tau=\log_2(5/3)>2/3$. Every dyadic cylinder of depth $m$
+has mass at most $(3/5)^m$. Covering an interval by at most two
+dyadic intervals of comparable length gives
+\begin{equation}\label{eq:frostman}
+ \mu(I)\le C|I|^\tau
+\end{equation}
+for all intervals $I$, with an absolute constant $C$.
+
+\begin{lemma}\label{lem:smallball}
+Uniformly for every nonzero integer $q$ and $0<\delta\le1/4$,
+\begin{equation}\label{eq:smallball}
+ \mathbb P(\normone{qX}\le\delta)\le C'\delta^\tau.
+\end{equation}
+\end{lemma}
+\begin{proof}
+It suffices to take $q>0$. Put $m=\lfloor\log_2 q\rfloor$ and
+condition on the first $m$ digits. Then
+$X=x_0+2^{-m}Y$, where $Y$ has law $\mu$, independently of
+the prefix, and $1\le q2^{-m}<2$. The preimage of the
+$\delta$-neighborhood of the integers is a union of at most four
+intervals in $Y\in[0,1]$, each of length at most $2\delta$.
+Apply \eqref{eq:frostman} conditionally, then average over the prefix.
+\end{proof}
+
+This conditioning argument is essential. A direct sum of $q$ small
+intervals would introduce a spurious factor depending on $q$ and
+would not prove the needed uniform estimate.
+
+\subsection{All finite prime sets at once}
+
+\begin{theorem}[Nonnormal numbers with the same scalar separation]\label{thm:barrier}
+There are uncountably many transcendental real numbers $x$ such that
+their binary digit-one frequency is $2/5$ and the following holds
+simultaneously for every finite $S$, positive integers $K,A$, and
+$\eps>0$: for all sufficiently large $H$,
+\begin{equation}\label{eq:barrier-separation}
+ \normone{xQ}>H^{-\eps}
+\end{equation}
+for every nonzero $Q$ represented by at most $K$ signed terms
+$c_i u_i$, with $1\le|c_i|\le A$ and
+$u_i\in\UU_S\cap[1,H]$.
+They consequently satisfy the scalar block-sum, Gaussian Fourier,
+mixed-radix, and edit conclusions proved from that separation.
+\end{theorem}
+\begin{proof}
+For $H=2^n$,
+\[
+ \#(\UU_S\cap[1,2^n])
+ \le\prod_{p\in S}\left(1+\frac{n\log2}{\log p}\right)
+ \ll_S(n+1)^{|S|}.
+\]
+The number of bounded-term, bounded-coefficient presentations is
+$O_{S,K,A}((n+1)^{K|S|})$. Each nonzero resulting $Q$ has,
+by Lemma~\ref{lem:smallball}, probability at most
+$C'2^{-\eps\tau n}$ of violating the required threshold.
+The union bound is summable in $n$. Borel--Cantelli gives the
+inequality eventually, almost surely, for the fixed parameters.
+Intersect over the countably many $S,K,A$ and positive rational
+$\eps$. Using a smaller exponent and neighboring dyadic heights
+extends the result to every real $\eps>0$ and every sufficiently
+large $H$.
+
+The strong law gives binary one-frequency $2/5$. The measure is
+nonatomic, so removing the countable set of algebraic numbers still
+leaves a set of full measure and hence uncountably many numbers.
+All listed consequences used only the scalar separation law, not
+additional period membership.
+\end{proof}
+
+The intrinsic-denominator conclusion also holds for these examples.
+First extend \eqref{eq:barrier-separation} to a fixed rational
+coefficient list: if $D$ clears its denominators, then
+$\normone{DxQ}\le D\normone{xQ}$, and the integer-coefficient
+bound with exponent $\eps/2$ gives the required rational-list
+bound for large $H$. Now repeat the descent in
+Theorem~\ref{thm:intrinsic}. Its small-sum branch uses only
+rational-coefficient forms, so the classical rational-coefficient
+Subspace Theorem suffices there. No period assertion about these
+random numbers is being assumed.
+
+\subsection{The functional Gaussian law is compatible with bias}
+
+The scalar barrier in the weighted manuscript \cite{priorweighted}
+proves more for the choice $p=2/5$: its joint digit comparison holds
+almost surely with the explicit window $H=b^{\lceil\sqrt N\rceil}$.
+Here is the relevant summability calculation. For a fixed number $s$
+of observations, put $K=\lfloor H^{1/(2s)}\rfloor$ and
+$\Lambda=H^{-1/4}$. Failure of a nonresonant Fourier test
+\[
+ \normone{X\textstyle\sum_j k_j b^{n_j}}
+                  \prod_{j:k_j\ne0}|k_j|\ge\Lambda
+\]
+has probability at most
+$C\Lambda^\tau\prod_{j:k_j\ne0}|k_j|^{-\tau}$.
+Sum over the $O_s(N^s)$ offset tuples and use
+$\sum_{|k|\le K}\max(1,|k|)^{-\tau}=O(K^{1-\tau})$.
+The probability that any test fails is at most
+\[
+ C_s N^s H^{-\tau/4}K^{s(1-\tau)}
+       \le C_s N^s H^{1/2-3\tau/4}.
+\]
+This is summable because $\tau>2/3$. Borel--Cantelli, followed
+by the finite Fourier comparison in \cite{priorweighted}, supplies
+its joint digit law for every fixed order, almost surely. The proof
+of Theorem~\ref{thm:brownian} therefore applies to these numbers as
+well. Their binary frequency remains $2/5$. Thus even a Brownian
+functional limit over a growing multiplier ensemble does not force
+normality of the original seed.
+
+\subsection{Even a missing binary word is compatible}
+
+A variant strengthens the obstruction. Let
+\[
+ X=\sum_{j\ge1}\eta_j2^{-2j},
+ \qquad \mathbb P(\eta_j=0)=\mathbb P(\eta_j=1)=\tfrac12,
+\]
+with independent $\eta_j$. Its binary expansion has the form
+$0\eta_1 0\eta_2 0\eta_3\cdots$. The word $11$ never occurs,
+and the one-frequency is $1/4$ almost surely.
+
+After conditioning on any binary prefix, the tail has one of two
+phases. In either phase a dyadic cylinder of depth $m$ has
+conditional mass at most $2^{-\lfloor m/2\rfloor}$. Hence
+every conditional interval has mass at most $C|I|^{1/2}$,
+uniformly in the prefix and phase. The proof of
+Lemma~\ref{lem:smallball} therefore works with exponent $1/2$.
+The same countable Borel--Cantelli argument supplies every law in
+\eqref{eq:barrier-separation}, and thus the same scalar conclusions.
+This missing-word variant is asserted here for the scalar arithmetic,
+block-sum, Fourier-Gaussian, mixed-radix, and edit conclusions. The
+functional digit-count barrier above uses the preceding Bernoulli
+measure with parameter $2/5$.
+
+This does not prove that the exact BBP structure is incapable of
+settling normality. It proves that the separation and ensemble
+statements isolated here do not, by themselves, settle even the
+occurrence of a prescribed binary word. Normality, early
+nonrepetition, and additive uniqueness should not be identified:
+the latter two concern growing block lengths and can be logically
+incomparable with normality. The edit bound has the separate
+necessary-condition relationship proved in Section~\ref{sec:edit}.
+
+
+
+\section{Exact finite verification and reproducibility}\label{sec:checks}
+
+The proofs above are asymptotic mathematical arguments. The archive
+also contains independently reproducible finite certificates, made
+with Python's standard library and integer arithmetic. No floating
+approximation to $\pi$ is used to decide a digit or a collision.
+
+\subsection{Certifying the input digits}
+
+Machin's identity
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239)
+\]
+and the alternating series
+\[
+ \arctan(1/q)=\sum_{k\ge0}\frac{(-1)^k}{(2k+1)q^{2k+1}}
+\]
+give rational enclosures. At precision $P$, enclose each summand
+between integer multiples of $2^{-P}$, retaining its sign. Stop
+before the first term smaller than one scaled unit, and bound the
+remaining alternating tail by that term. Combining the two intervals
+with the signs in Machin's formula gives explicit endpoints
+$L/2^P\le\pi\le U/2^P$.
+
+Every claimed value of $\lfloor q\pi\rfloor$ is accepted only
+when both endpoints give the same floor. At $P=2048$, the main
+finite checks use an interval of width $7560/2^{2048}$ and
+certify $6622$ such floors. Mixed-radix digits are additionally
+checked by interval propagation through their digit recurrence.
+
+The larger edit certificates use a separately generated
+$65\,536$-bit prefix. Precision $65\,664$ gives an enclosure
+of width $242832/2^{65664}$. Its endpoints agree on
+$\lfloor2^{65536}\pi\rfloor$, certifying all fractional bits.
+The file is byte-for-byte identical to the supplied sparse-block
+prefix. Its SHA256, including one final newline, is
+\begin{center}\small\ttfamily
+7b37d46f57e7d0c2b77e95f40d6b09131042e689b9492db2e2a1c0b1f9d02801.
+\end{center}
+The new certificate can be regenerated without any attachment.
+
+\subsection{A small collision is retained}
+
+For the following experiment take $m=n$ and
+$A_i=\lfloor2^n\{2^i\pi\}\rfloor$, $0\le i<m$. Enumerate
+all unordered pairs with repetition, reduce their sums modulo $2^n$,
+and weight each pair by its number of orderings.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n=m$ & Distinct pair sums & Nontrivial collisions & $E_2$ & $2m^2-m$\\
+\midrule
+16 & 135 & 1 & 504 & 496\\
+32 & 528 & 0 & 2016 & 2016\\
+64 & 2080 & 0 & 8128 & 8128\\
+128 & 8256 & 0 & 32640 & 32640\\
+256 & 32896 & 0 & 130816 & 130816\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $n=16$ case is not Sidon. The exact witness is
+\[
+ A_0+A_6=9279+4058=13337,
+\]
+\[
+ A_9+A_{15}=32469+46404=78873
+                       \equiv13337\pmod{65536}.
+\]
+Each multiset has two orderings, so their merger adds
+$4^2-2^2-2^2=8$ to the energy. This finite exception is compatible
+with an eventual theorem. The successful larger rows do not
+establish that every $n\ge32$ works, or give an effective threshold.
+
+For stride two and $h=3$, every tested size
+$n=16,32,64,128,256$, with $m=n/2$, is collision-free. In that
+case the exact energies are respectively
+\[
+ 2528,\quad22336,\quad187520,\quad1536256,\quad12435968,
+\]
+as predicted by $6m^3-9m^2+4m$.
+
+\subsection{Smooth shifts and changing radices}
+
+The first $T$ binary digits of $\{u\pi\}$ distinguish all
+$u=2^a3^c\le2^T$ in the following finite tests. The same is
+true for signatures of length $2T$.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$T$ & Number of distinct multipliers & Collision pairs\\
+\midrule
+16 & 95 & 0\\
+32 & 350 & 0\\
+64 & 1345 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $1024$ mixed-radix symbols, exact suffix comparison gives a
+longest labeled repeat of length $12$ for the alternating $2,3$
+schedule, at zero-based starts $719,781$. For the schedule
+$b_{i+1}=2+\operatorname{parity}(\operatorname{bitcount}(i))$,
+the longest repeat is $11$, at starts $773,853$. Complete digits,
+radices, signatures, and witnesses are in the JSON output.
+
+\subsection{Checking the resonance combinatorics}
+
+The moment proof retains all exact carry relations; it does not
+pretend that every zero relation is a permutation. For example,
+\[
+ 1+1+4=2+2+2,
+ \qquad 1+1+1+9=3+3+3+3.
+\]
+The first is a base-two relation of order $(3,3)$; the second
+is a base-three relation of order $(4,4)$. Integer convolution
+counts every ordered resonance for $b=2,3$, $N=4,8,16$, and
+$0\le r,s\le4$.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$b$ & $N$ & $R_{2,2}$ & $R_{3,3}$ & $R_{4,4}$\\
+\midrule
+2 & 4 & 28 & 286 & 3596\\
+2 & 8 & 120 & 2834 & 96520\\
+2 & 16 & 496 & 24058 & 1695680\\
+3 & 4 & 28 & 256 & 2764\\
+3 & 8 & 120 & 2528 & 66952\\
+3 & 16 & 496 & 22336 & 1301440\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are exact finite counts, not a numerical proof of Gaussian
+convergence. The combinatorial proof establishes the limiting
+orders independently of this table.
+
+\subsection{What can be reproduced}
+
+The archive contains a complete single-file LaTeX source and its
+compiled PDF, an input/source manifest, and four Python programs:
+\begin{itemize}
+\item \pathcode{code/verify.py}: exact block sums, smooth-multiplier
+signatures, and labeled mixed-radix repetitions;
+\item \pathcode{code/certify_prefix.py}: the independently enclosed
+$65\,536$-bit prefix;
+\item \pathcode{code/edit_certificate.py}: the disjoint-cell edit
+certificates, including direct factor enumeration;
+\item \pathcode{code/resonances.py}: finite ordered resonance counts.
+\end{itemize}
+Run \pathcode{verify.sh} to regenerate the finite data and
+\pathcode{build.sh} to compile the manuscript. Verification needs
+no network access or third-party Python packages; PDF compilation
+uses the standard LaTeX packages listed in the preamble. The source
+audit and checks report distinguish input proof inspection, paper
+deductions, and finite computations.
+
+\section{What has been established and what remains}\label{sec:conclusion}
+
+The late-supplied weighted manuscript materially changes the
+attribution of the arithmetic ingredient. Arbitrary smooth parts
+and high-order multiplier comparison are already available there.
+The representation-height lemmas in this paper are streamlined
+specializations, not a competing new weighted theorem.
+The common-denominator manuscript also supplies scalar digit-count
+central limits and a Poisson law for long runs. Those are prior
+results; the path-space convergence proved here includes all prefix
+times jointly and controls the modulus of continuity.
+
+The additional conclusions are the intrinsic-denominator descent,
+the exact maximal additive order of growing overlapping-block
+families, explicit Gaussian Fourier and Brownian digit-count
+fluctuations, arbitrary finite-radix switching, and edit resistance
+against every fixed linear-complexity class. Their hypotheses,
+uniformity, and proof dependencies are stated separately. No claim
+of historical priority beyond the inspected sources is made.
+
+For the original normality problem, the decisive unresolved
+statement remains cancellation at each fixed character of the
+single radix orbit. Averaging gives a complete limiting
+distribution while allowing every fixed character to remain
+exceptional. The positive-frequency polynomial-window criterion
+in Section~\ref{sec:gaussian} makes one possible next step precise.
+The exact BBP recurrence gives another target, but the estimates
+proved here do not achieve it.
+
+\begin{thebibliography}{99}
+
+\bibitem{CPSTsource}
+OpenAI, \emph{Curve periods: approximation and the Subspace Theorem},
+actual Lean solution interface, requested commit
+\texttt{2c4c41bc28c6b9ea621a8ca587988cfff55c269c}.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/OAI/NumberTheory/Transcendence/CurvePeriods/ApproximationAndSubspace.lean}.
+
+\bibitem{OAI382}
+OpenAI, \emph{Arithmetic tensor geometry, periods and transcendence},
+family 382 formalization scope, same commit.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/docs/382.md}.
+
+\bibitem{PiApprox}
+OpenAI, \emph{Approximation to $\pi$ and its powers},
+Lean proof interface, same commit.
+\url{https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/lean/OAI/NumberTheory/Transcendence/CurvePeriods/PiApproximation.lean}.
+
+\bibitem{ProveIt}
+V.~Reshetnikov, \emph{ProveIt theorem catalogs}, inspected during
+preparation of this manuscript.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems};
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
+
+\bibitem{BBP}
+D.~H.~Bailey, P.~B.~Borwein, and S.~Plouffe,
+\emph{On the rapid computation of various polylogarithmic constants},
+Mathematics of Computation \textbf{66} (1997), 903--913.
+\url{https://doi.org/10.1090/S0025-5718-97-00856-9}.
+
+\bibitem{BaileyCrandall}
+D.~H.~Bailey and R.~E.~Crandall,
+\emph{On the random character of fundamental constant expansions},
+Experimental Mathematics \textbf{10} (2001).
+Author's preprint:
+\url{https://www.davidhbailey.com/dhbpapers/baicran.pdf}.
+
+\bibitem{Lagarias}
+J.~C.~Lagarias, \emph{On the normality of arithmetical constants},
+Experimental Mathematics \textbf{10} (2001), 355--368.
+\url{https://arxiv.org/abs/math/0101055}.
+
+\bibitem{SalemZygmund}
+R.~Salem and A.~Zygmund, \emph{On lacunary trigonometric series},
+Proceedings of the National Academy of Sciences USA
+\textbf{33} (1947), 333--338.
+\url{https://doi.org/10.1073/pnas.33.11.333}.
+
+\bibitem{Billingsley}
+P.~Billingsley, \emph{Convergence of Probability Measures},
+second edition, Wiley, 1999.
+\url{https://doi.org/10.1002/9780470316962}.
+
+\bibitem{priorchanges}
+Supplied manuscript, \emph{Digit changes and prediction in the
+expansions of $\pi$: a quantitative logarithmic interpolation argument},
+12 December 2026. Attachment \pathcode{pi_digit_changes(6).zip}.
+
+\bibitem{priorblock}
+Supplied manuscript, \emph{Superlinear block complexity and repeated
+factors in the digits of $\pi$}, 13 December 2026.
+Attachment \pathcode{pi_block_complexity(3).zip}.
+
+\bibitem{priorsparsecomplexity}
+Supplied manuscript, \emph{Superlinear digit complexity of $\pi$},
+13 December 2026. Attachment \pathcode{pi_sparse_complexity(3).zip}.
+
+\bibitem{priorsparseblocks}
+Supplied manuscript, \emph{Sparse multipliers and block complexity
+of $\pi$}, 13 December 2026.
+Attachment \pathcode{pi_sparse_blocks(3).zip}.
+
+\bibitem{priorhierarchy}
+Supplied manuscript, \emph{Beyond digit changes: quantitative
+separation of $\pi$ from binary substitution sequences},
+13 December 2026. Attachment \pathcode{pi_hierarchical_digits(2).zip}.
+
+\bibitem{priorlocal}
+Supplied manuscript, \emph{Block complexity in $\pi$ and digit
+frequencies in its multiples}, 13 December 2026.
+Attachment \pathcode{pi_local_blocks(2).zip}.
+
+\bibitem{priorweighted}
+Supplied manuscript, \emph{Weighted sparse separation and joint
+digit statistics of $\pi$: macroscopic block packing, affine-model
+obstructions, and subexponential multiplier ensembles from a
+curve-period subspace theorem}, 13 December 2026.
+Attachment \pathcode{pi_weighted_blocks(2).zip}, received during
+the present investigation. In particular, its weighted elimination
+and joint multiplier comparison theorems are credited as prior input.
+
+\bibitem{priorcommon}
+Supplied manuscript, \emph{Common denominators for blocks of $\pi$:
+a digit law for overlapping windows and a limit of the Subspace
+Theorem approach to normality}, December 2026.
+Attachment \pathcode{pi_common_denominators(2).zip}, received during
+the present investigation. In particular, its common-denominator,
+joint box-counting, scalar central limit, and Poisson run results
+are credited as prior work.
+
+\end{thebibliography}
+\end{document}

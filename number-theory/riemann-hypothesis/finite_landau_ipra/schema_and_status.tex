@@ -1,0 +1,254 @@
+\section{The exact output contract for the strip grid}
+\label{sec:output}
+
+Let \(n=\code{cutoff}\), and for each \(y\in\{n,2n\}\) put
+\[
+q_0=18480,\quad J_y=\code{reportJT}\,1\,y,\quad
+k_{p,y}(L)=\code{reportSplitStage}\,q_0\,J_y\,L.
+\]
+The eventual producer must construct terms
+\[
+L_{0,y},\ \kappa_y,\ S_y,\ lo_y,\ hi_y,\ m_y,\ D_y:\code{PTm 1},
+\]
+depending only on the outer cutoff variable. In particular these terms do not read the later principal length \(L\). Set
+\[
+N_{j,y}=(J_y+2)S_y,\qquad
+P_{y,L}=\code{characterTable}\,q_0\,J_y\,\kappa_y\,k_{p,y}(L).
+\]
+
+The requested bounded formulas are exactly
+\begin{align*}
+\code{gridMargin}\ q_0\ J_y\ \kappa_y\ k_{p,y}(L)\ S_y\ lo_y\ hi_y\ N_{j,y}\ m_y\ D_y,\\
+\code{gridMarginMirror}\ q_0\ J_y\ \kappa_y\ k_{p,y}(L)\ S_y\ lo_y\ hi_y\ N_{j,y}\ m_y\ D_y.
+\end{align*}
+By \filecite{GridCoverSchema}, the first is \code{gridLower} of \(P_{y,L}\): under bounded column and row binders,
+\begin{equation}
+\forall i\le hi_y\;\bigl(lo_y\le i\ \Longrightarrow
+\forall j\le N_{j,y}\;
+\code{lower}(P_{y,L}(\code{centeredVertex}\ J_y\ S_y\ 0\ i\ j),m_y,D_y)\bigr).
+\label{eq:gridformula}
+\end{equation}
+The mirror formula uses \code{mirrorVertex}\(\ J_y\ S_y\ i\ j\). These coded vertices represent physical locations \(i/S_y\pm i_{\!\C}j/S_y\) in the level-\(J_y\) chart. Formula~\eqref{eq:gridformula} is mathematical notation for the actual bounded syntax; its inequalities and evaluations are PRA terms.
+
+For each of the two cutoffs, the required Lean-level family of proof objects is
+\begin{quote}\small
+\begin{verbatim}
+forall L : PTm 1,
+  (unitContext |- [PRAAx] le L0 L) ->
+  (unitContext |- [PRAAx]
+    gridMargin towerLevel J kappa
+      (reportSplitStage towerLevel J L)
+      S lo hi ((J + two) * S) m D)
+\end{verbatim}
+\end{quote}
+and the same with \code{gridMarginMirror}. The ASCII judgment above is only a readable display of Lean's \(\vdash[\PRA]\) notation. The quantifier over \(L:\code{PTm 1}\) is a meta-level family of derivations. Each supplied grid formula is itself an object-language bounded formula.
+
+This is the interface of \src{StripGridFinal}{rh_of_strip_grid_eventually}. It is more convenient than demanding the schemas for every \(L\), including tiny stages. The version \code{rh_of_strip_grid} is recovered if \(L_0=0\).
+
+\subsection{The side conditions must be carried to the endpoint}
+
+For each cutoff, write
+\[
+\begin{aligned}
+T_0&=\code{reportLT}\,n,& Q&=\code{gapDenominator}\,T_0,\\
+W&=\code{stripWidth}\,1\,J_y\,(J_y+8),& M&=\code{charCap}\,q_0\,J_y.
+\end{aligned}
+\]
+The same \(T_0\) is used in the left-edge condition for both cutoffs. In \code{unitContext}, the consumer requires derivations of
+\begin{align}
+40&\le S_y,&1&\le D_y,\\
+(16T_0)(Qlo_y+15S_y)&\le(8T_0+1)(QS_y)+(16T_0)Q,\\
+WS_y&\le Whi_y+S_y,\\
+320M^{c+1}D_y&\le m_yS_y,&&c=\code{count}\,q_0.
+\label{eq:consumer-room}
+\end{align}
+The last condition implies positivity of the margin numerator. These are part of the deliverable contract; proving a margin on a geometrically different grid would not suffice.
+
+There is no requirement to include the column \(\operatorname{Re}s=1\). A useful choice, when \(W\ge1\) and \(S_y\ge2W\), is
+\begin{equation}
+hi_y=\left\lfloor\frac{(2W-1)S_y}{2W}\right\rfloor.
+\label{eq:rightchoice}
+\end{equation}
+If \((2W-1)S_y=2Whi_y+r\), \(0\le r<2W\), then
+\(2W(S_y-hi_y)=S_y+r\le2S_y\), proving the required right-edge inequality. At the same time,
+\[
+hi_y/S_y\le1-1/(2W).
+\]
+Thus all output real feet have a gap from one fixed before the mesh. This permits uniform endpoint regular-part and factor bounds on the relevant strict strip, without bounding a singular displayed term at \(s=1\). The source path farther to the right still needs its own regularized local model cap. The left-edge choice and its barrier gap remain in the geometry supplier.
+
+The final principal length is then chosen by the existing endpoint proof:
+\begin{align}
+L_y&=\code{stripLength}(y,D_y)+L_{0,y},\\
+\code{stripLength}(y,D_y)
+&=\code{stageLength}(y)+4779\,C_y(2D_yM^c),\\
+\code{stageLength}(y)
+&=T_0+\code{cost}(1,J_y)\,\code{floorBound}(1,J_y,J_y+8),\\
+C_y&=\code{costCap}(18480,J_y).
+\end{align}
+The endpoint already proves the length inequalities. A producer with an eventual floor should use this theorem rather than attempt a new fixed point between \(L\) and its margin denominator.
+
+\subsection{From the local schema to both grid formulas}
+
+For the vertical implementation the intended chain is
+\[
+\begin{aligned}
+\text{new domination-based stage schema}
+&\ \Longrightarrow\ \code{twoSidedSchema}\\
+&\ \Longrightarrow\ \text{fine vertical column margins}\\
+&\ \Longrightarrow\ \code{gridMargin},\ \code{gridMarginMirror}.
+\end{aligned}
+\]
+\src{VerticalSchemaLift}{two_sided_schema_of_vertical} and its mirror version already identify the conditional root-bound schema. \code{fine_vertical_margin_of_schema} and \code{fine_mirror_margin_of_schema} lift it to margins. The replacement stage format has to preserve their antecedent, substitutions, actual untwisted root list, and the closed margin programs. Its current count-form hypotheses do not accept the new cap merely by renaming a term.
+
+For horizontal continuation, first derive bounded row margins from right to left. Then interchange the two bounded index binders using the introduction rules represented by \code{GridCoverSchema.column_of_rows} and \code{grid_of_columns}. This is finite syntactic proof manipulation. The uncompiled \code{HorizontalGridAdapter.lean} records that intended last step; it does not prove the row margins.
+
+\section{Named hypotheses that remain}
+\label{sec:contracts}
+
+The following registry is the boundary of the proposed construction. The labels are report-level contracts for modules to implement, not newly introduced Lean axioms. Each contract is to be replaced by an actual bounded PRA formula and its derivation. No contract below is the desired whole grid-margin schema disguised under a new name.
+
+\begin{longtable}{Y{0.16\textwidth}Y{0.75\textwidth}}
+\toprule
+Contract & Required content and current status\\
+\midrule
+\endhead
+\(H_{\rm real}\) & The actual real source supplies its completed segment margin, uniformly at the later source/split stages used here. Retain its real start, source, head, twist, and positivity assumptions. The conditional real engine exists; this report does not discharge its analytic inputs.\\
+\(H_{\rm env}\) & Factor margins and uniform derivative/split comparisons give the real model bound. The normalized pool agrees with \(\Germ_r+H_{-,r}\), has nonnegative node decomposition, and admits a fixed positive-displacement cap. The negative head has a uniform cap. The new algebraic cap is checked; construction of this actual pool and neighborhood agreement remains open.\\
+\(H_{\rm anchor}\) & The \code{lam} program agrees with the fixed physical anchor, has an upper ceiling before the mesh, and supports normalized error payment. Off-axis lower ratio is at least one-half and upper ratio at most three in the vertical design. Distinguish the fixed physical anchor rate from the retained-node argument bound. The new lower-ratio and calibration wrappers are open.\\
+\(H_{\rm twist}\) & A specific twist and its exact root lists, compatible character data, margins or separations, and uniform root-sum bound \(B_t\) on the required points and disks. This is an inherited input; neither candidate constructs the twist.\\
+\(H_{\rm regular}\) & Actual weighted-pole dictionary, reference normalization \(\kappa=G(1)\) where used, bounds for barrier/reference coefficients, nonzero reference denominators, and the factor lower bound. Endpoint caps must be uniform on the chosen strict output strip. Local paths meeting one require a regularized bound. The finite dictionary theorems are conditional on these inputs.\\
+\(H_{\rm geometry}\) & The actual point programs and source/chart coordinates match, and all fine-position, barrier-gap, separation, source-support, and radius conditions hold. It includes \eqref{eq:meshchoice}, the local-disk and turn refinements, the consumer conditions \eqref{eq:consumer-room}, and bounded coverage through \(J+2\). Existing mesh facts are extensive; the complete selected instantiation is open.\\
+\(H_{\rm local}\) & From the inductive \code{allBelow} margins, obtain the common margin floor and stage-independent exact-model caps on enlarged disks. Supply finite prefix identities, Cauchy tails, and short-germ overlap caps. Existing factor caps, local derivative estimates, and split comparisons support this route. The combined uniform model wrapper of Lemma~\ref{lem:uniform-short} is new and uncompiled.\\
+\(H_{\rm late}\) & At each fixed demanded accuracy, the real or complex starting-disk/source agreements hold above explicit primitive-recursive source/split floors, with transfer to the exact nonprincipal stage and every prescribed principal stage \(k_p(L)\), \(L\ge L_0\). This is not arbitrary precision at fixed tables. The present literal far-right suppliers do not yet establish this uniform contract.\\
+\(H_{\rm schedule}\) & The new window/model/anchor stage wrappers satisfy the stated backward-clock majorant and all addition-law, coefficient, tail, and endpoint error payments. Real precision and each earlier stage are constrained by lower bounds only. The compiled arithmetic lemmas support these payments; the full wrapper reduction remains open.\\
+\(H_{\rm vertical}\) & For truncated vertical: the actual retained nodes obey the argument floor and upper bound; real/full and retained sources are related by the rescaled tail; exact foot product prefixes and dilation hold; charts use domination caps; normalized errors are paid; the new stage schema matches the existing vertical consumer. All new polynomial and schema assemblies remain to be built.\\
+\(H_{\rm horizontal}\) & For horizontal: correctly scaled physical phases, their accuracy and stage independence, real companion coefficient rows, phased source/head/anchor agreement, the start at the actual right-hand location on a generic disk, and the coordinate instantiation of the horizontal fine-position induction rule. Row margins themselves are not assumed. Contractive phase and model components exist; the phased real-engine and start suppliers are open.\\
+\(H_{\rm right}\) & Horizontal only: a uniform starting margin on the fixed right-strip band \([1-1/W,1-1/(2W)]\) through the permitted heights, and right-corridor margin/separation suppliers connecting the analytic source start to that band. Its constants must precede the macro mesh. Neither a local model cap nor a vertex identity supplies this input. It does not assume margins in the remaining output strip.\\
+\(H_{\rm package}\) & Actual program, list, centre, and table identities; uniform object-language substitution and bounded-index bookkeeping; canonicality, denominator positivity, split success tags, and stage floors; consumer side-condition proofs; and coordinate identifications for both signs and cutoffs. Some pieces are existing syntactic lifts; the complete instantiation is open. The grid-margin conclusions themselves are not assumed here.\\
+\bottomrule
+\end{longtable}
+
+The inherited assumptions have not disappeared into the new names. For the real headed engine, the source interface still includes \code{srcF}, \code{srcG}, \code{clock}, \code{unitAtNodes}, and \code{scalar}; the pole and geometry interface retains \code{he}, \code{hF}, \code{hV}, \code{bnd}, \code{hmu}, \code{reach}, \code{hJ}, \code{reachJ}, and \code{steps}; the path, cap, start, and endpoint conditions retain their respective \code{path}, \code{hA}, \code{overlap}, \code{hu}, \code{hv}, \code{hw}, \code{final}, \code{room}, \code{hT}, \code{margin}, and \code{hc1} roles. See the complete named signature in \src{HeadGermAgreement}{headed_pole_sum_agreement}. The original identifier \code{hmu} here denotes the displayed source hypothesis \(h\mu\).
+
+For vertical continuation the corresponding retained interfaces include \code{start}, \code{window}, \code{rowsA}, \code{model}, \code{clocks}, \code{posW}, \code{imagA}, \code{h0}, \code{lamLower}, the actual dictionary guards, and the twisted bound; see \src{VerticalAgreementCentre}{two_sided_at_vertical_stage}. In the repaired version their count-based cap and centre-remainder fields are replaced by the specified new proofs. Every unchanged field must still be discharged by a supplier.
+
+\subsection{A conditional construction statement}
+
+\begin{theorem}[Conditional finite architecture; not a compiled integration]
+\label{thm:conditional}
+Assume the common contracts \(H_{\rm real}\) through \(H_{\rm schedule}\), the packaging contract, and either \(H_{\rm vertical}\) or both \(H_{\rm horizontal}\) and \(H_{\rm right}\), in the quantitative form stated above. Assume they are supplied as compatible bounded PRA derivations for the actual terms and source stages. Then the displayed parameter choices use no upper bound on the final real precision, and the existing margin and grid consumers can be supplied with the eventual \code{gridMargin} and \code{gridMarginMirror} families of Section~\ref{sec:output}. Applying \code{rh_of_strip_grid_eventually} then yields the target closed judgment.
+\end{theorem}
+\begin{proof}[Construction argument]
+Complete the auxiliary real margin and its normalized envelope. Choose \(G_*\), then the common off-axis margin floor, local disks, mesh, and fixed stage count. Establish local caps from prior margins and compute the backward demands. For vertical continuation use the repaired tail and Proposition~\ref{prop:allocation}; for horizontal continuation use real-step recentering and the geometric-gap payment. Realize the fixed demands at sufficiently late source stages and choose the auxiliary proof degrees afterwards. Apply the finite agreement chains and Theorem~\ref{thm:rootbound} at the already-margined current index. The existing fine-position propagation advances the margin. Package the bounded column or row inductions, take a common margin for any constituent regions, and apply the endpoint at the specified late length.
+\end{proof}
+
+The theorem records a proposed finite proof architecture under concrete suppliers. The entire construction argument has not been compiled, and the open contracts have not been established for the actual programs. It therefore does not constitute a completed finite Landau theorem or an RH derivation.
+
+\section{New iPRA lemmas and verification evidence}
+\label{sec:checked}
+
+Three new modules were compiled with Lean \textbf{4.32.0} against the pinned PRA source. The exact compiler and dependency revisions are:
+\begin{quote}\small
+Compiler: \code{8c9756b28d64dab099da31a4c09229a9e6a2ef35}.\par
+Mathlib: \code{81a5d257c8e410db227a6665ed08f64fea08e997}.
+\end{quote}
+The combined local import closure contains \textbf{371 repository modules and three companions}. The original repository's tracked worktree remained clean. No file of the separate Lean 4.35 blueprint was built or imported.
+
+\subsection{Arithmetic schedule and tail module}
+
+\code{LowerBoundSchedule.lean} defines a primitive-recursive finite sum
+\(s(N)=\sum_{j<N}2^j\) and proves, by the project's quantifier-free PRA induction,
+\[
+\der{[]}{s(N)+1=2^N}
+\]
+in the open formula context, then its instantiated and universally closed versions. Its tail consequence is
+\[
+\der{\Gamma}{2^K s(N)\le2^{K+N}}.
+\]
+This is the cleared bound \(\sum_{j=1}^{N}2^{-K-j}\le2^{-K}\), without a factor \(N\). The proof applies to a variable-length coded sum; it is not a computation of selected numerals.
+
+For \(B_r=b^r(F+1)\), it proves
+\[
+b\ge513\quad\Longrightarrow\quad
+\der{\Gamma}{512B_r+F\le B_{r+1}}.
+\]
+The module also proves the geometric-gap statements used in \eqref{eq:horizontal-guard}, and the lower-bound and strict-join properties of
+\[
+P=F+1+b^T d.
+\]
+If any later \(P'\ge P\) is chosen, the proved floor and join requirements remain true. A final-length lemma pays two independent already-fixed floors.
+
+\subsection{Normalized root-bound module}
+
+\code{NormalizedRootBound.lean} proves three object-language bounds.
+\begin{enumerate}
+\item From canonical \(V\), \(|\Germ_r|\le C_r\), \(|H_{-,r}|\le B_m\), and \(|V-(\Germ_r+H_{-,r})|\le e_r\), it derives \(|V|\le C_r+B_m+e_r\).
+\item From canonical \(\Germ\), \(|V|\le B_v\), \(|H_-|\le B_m\), and \(|\Germ-(V-H_-)|\le e_o\), it derives \(|\Germ|\le B_v+B_m+e_o\).
+\item With the pole-model agreement, \(|C|\le B_c\), \(|\Sigma_t|\le B_t\), canonical \(\Sigma_u\), and a factor lower bound \(k_l/k_v\), with \(k_l,k_v\ge1\), it derives the exact cleared conclusion displayed after Theorem~\ref{thm:rootbound}.
+\end{enumerate}
+All these hypotheses are proof objects in the same context. The file neither divides by an unspecified anchor nor assumes a separate cap for the positive head. The construction and positivity of the actual normalized pool are outside these algebraic lemmas.
+
+\subsection{Positive scalar ceiling and domination}
+
+\code{PositiveWindowCap.lean} proves that a one-sided scalar upper bound of a nonnegative real comparator bounds its Gaussian modulus, and consequently bounds any Gaussian value dominated by that comparator. It accepts both \code{rationalLE} and the existing \code{RationalValueBounds.upper} format. It formalizes the distinction between an actual ceiling on the positive window and the different one-sided ceiling on \(\operatorname{Re}\Sigma_u\).
+
+\subsection{What was checked and what was not}
+
+The theorem-level \code{\#print axioms} output for the new modules contains only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, the ambient Lean foundational dependencies. There is no \code{sorryAx} and no newly declared axiom. These ambient dependencies are not added arithmetic axioms of \(\PRA\); the theorem conclusions are the actual embedded derivation judgments.
+
+The build record includes the exact source hashes and all 374 local module logs. It does not reverify every completion module in the repository. In particular:
+\begin{itemize}
+\item \code{HorizontalGridAdapter.lean} is an \textbf{uncompiled draft}, supplied only as an explicit interface proposal.
+\item Lemma~\ref{lem:positive-tail}, the complete polynomial Cauchy-tail wrapper, Lemma~\ref{lem:uniform-short}, the anchor lower-bound wrapper, the exact polar-centre identity, the actual phased/vertical source joins, and the full schedule integration are \textbf{finite mathematical proofs or implementation proposals}, not newly compiled PRA theorems.
+\item The exact regression script checks 4,252 finite rational instances, including positive tails, rescaled node tails, domination, clock inequalities, and counterexamples. These computations are supplementary evidence only.
+\item The source audit records pinned source URLs and hashes. The dependency script validates the declared conditional graphs and separately records the old feedback loops. It does not infer the dependency structure of Lean programs automatically.
+\end{itemize}
+
+\section{Implementation verdict and next proof batch}
+\label{sec:verdict}
+
+The two candidates have different integration costs.
+
+\begin{center}\small
+\begin{tabular}{Y{0.25\textwidth}Y{0.32\textwidth}Y{0.32\textwidth}}
+\toprule
+Issue & Repaired truncated vertical & Horizontal\\
+\midrule
+Window transport & Constant-degree imaginary transport on a retained head & Real-step transport with fixed node phases\\
+Degree coupling & Needs tail, anchor-rate, and logarithmic-clock repairs & Avoids the full-window quadratic addition law\\
+Start supplier & Reuses a conditional real-foot agreement, with a new exact-prefix/tail join & Needs a phased generic-disk start at the engine's actual right-hand location\\
+Margin consumer & Existing vertical mesh and schema lifts & Generic fine-position theorem exists; new horizontal row schema and lift needed\\
+Shared major obstacle & Stage-independent local model caps and fixed-accuracy late-stage realization & Same\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Build the shared uniform-cap layer first, then repaired truncated vertical.} This is the smallest coherent next batch that preserves the existing model and vertical consumer. Its order should be:
+\begin{enumerate}
+\item Prove exact low-prefix, truncated-product/dilation, and polar-centre identities.
+\item Package the finite Cauchy geometric tail and the positive-quadrature degree tail. Implement the auxiliary-long-chart proof of the uniform short polar cap and overlap.
+\item Assemble the local table-margin, logarithmic-derivative, weighted-model, and real-neighborhood envelope suppliers. Establish the fixed-accuracy late-stage transfer before claiming a complete parameter schedule.
+\item Implement the radius-\(1/128\) foot join, domination caps for the window and head pools, the imaginary-anchor lower ratio, and separate anchor/addition argument bounds.
+\item Replace the relevant vertical stage records, prove their clock majorant, and instantiate the bounded schema through \code{StripGridFinal} at both cutoffs.
+\end{enumerate}
+
+Horizontal continuation remains attractive as a subsequent design: it removes much of the vertical exponential-addition bookkeeping and expresses the intended phase domination directly. It should be preferred if a uniform complex starting-disk theorem and phased source engine are developed independently. The present source tree does not yet provide those suppliers, so selecting horizontal transport alone does not close the proof.
+
+The research result is therefore a concrete repair architecture and a checked finite arithmetic/algebraic core, with the remaining frontier localized. It is not evidence that a PRA derivation of the missing analytic schemas exists. No claim of the target closed RH judgment is made.
+
+\appendix
+\section{Archive map and reproduction}
+
+The archive contains:
+\begin{itemize}
+\item \code{finite_landau_ipra.pdf}, the complete report, and the main \code{.tex} file with its three input files.
+\item \code{companion/lean/}: the three checked modules and the clearly marked draft adapter.
+\item \code{companion/scripts/build_lean.py}: a targeted import-closure builder; it reads the pinned source tree without modifying it.
+\item \code{companion/build_evidence/}: compiler and source manifest, build report, and per-module logs.
+\item \code{scripts/}: exact regression checks, source audit, dependency-graph check, and the PDF build helper.
+\item \code{verification/}: check results, source anchors and hashes, dependency data, and the final artifact manifest.
+\item \code{README.md}: reproduction commands, toolchain pins, and evidence limitations.
+\end{itemize}
+
+The source checkout and Mathlib caches are not bundled. Reproduction requires the pinned repository, Lean 4.32.0, and the stated Mathlib revision with the imports built or cached. The archive's build script keeps this work separate from the ordinary Lean 4.35 blueprint. The PDF can be rebuilt with a standard LaTeX installation using the supplied helper or two \code{pdflatex} passes.
+

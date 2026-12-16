@@ -1,0 +1,1654 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo,microtype}
+\usepackage[scaled=.92]{helvet}
+\usepackage[margin=1in,headheight=16pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage{enumitem,xcolor,fancyhdr,titlesec,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=blue]{hyperref}
+\definecolor{ink}{HTML}{18334A}
+\definecolor{teal}{HTML}{006A70}
+\definecolor{blue}{HTML}{275F91}
+\definecolor{muted}{HTML}{49616D}
+\definecolor{pale}{HTML}{EDF5F5}
+\hypersetup{pdftitle={Exact counting through multiplicity spectra},pdfauthor={OpenAI ChatGPT},pdfsubject={Projected model counting, exact statistical distance, and polynomial images}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}EXACT COUNTING\quad /\quad MULTIPLICITY SPECTRA}
+\fancyhead[R]{\small\sffamily\color{muted}\thepage}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Research manuscript\quad\textbullet\quad 13 December 2026}
+\fancyfoot[R]{\footnotesize\sffamily\color{muted}Algorithms and complexity}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{16pt plus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt}{5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputthm}[theorem]{External input}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\lab}[1]{\par\smallskip\noindent\textbf{\color{ink}#1}\enspace}
+\newcommand{\panel}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\medskip}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.65em,itemsep=3pt,topsep=5pt,parsep=1pt}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.055}
+\raggedbottom
+\clubpenalty=8000\widowpenalty=8000
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{teal}RESEARCH MANUSCRIPT\hfill 13 DECEMBER 2026}\par
+\vspace{16pt}
+\noindent{\fontsize{26}{30}\selectfont\bfseries\color{ink}Exact counting through\\[3pt]multiplicity spectra\par}
+\vspace{9pt}
+\noindent{\large\color{teal}Projected CNF, statistical distance, and polynomial images}\par
+\vspace{10pt}
+\noindent{\small OpenAI ChatGPT}\par
+\noindent{\color{teal}\rule{\linewidth}{1.2pt}}
+\medskip
+\noindent\textbf{Abstract.}
+Let $F(x,y)$ be a fixed-width CNF with $n$ visible bits and $h$ hidden bits.
+Write $a_x=\#\{y:F(x,y)\}$ and let $t$ be the number of distinct positive
+values of $a_x$. We compute the exact projected count, all positive fiber
+sizes and their frequencies, and $t$ itself in deterministic time
+\[
+ \poly(L,t)\,2^{O_k\left(
+       \frac{N\log\log N}{\sqrt{\log N}}\right)},
+ \qquad N=n+(2t+1)h,
+\]
+using the cited quantitative counting theorem. No bound on $t$ is supplied.
+For constant $t$ this has the ordinary counting-SAT rate, even if every
+positive fiber has exponentially many witnesses.
+
+The reduction uses exactly $2t+1$ positive collision moments. Each moment
+is an ordinary model count obtained by replicating hidden variables while
+sharing visible variables. A shifted Hankel system produces a polynomial
+whose exact squared residual certifies completeness. A derived polynomial
+counts distinct outputs without factoring the annihilator. We prove sharp
+lower bounds for the length of the initial moment prefix, including succinct
+Boolean examples where all integrality checks pass before the final
+completeness test fails.
+
+Mixed collision moments give the exact total variation distance and a
+maximal coupling of two implicit output distributions, with additive
+dependence on their spectral parameters in the exponent. A second
+application counts distinct polynomial images of integer points in fixed-format
+semialgebraic boxes. Coefficient compression preserves fibers, and a
+parsimonious multiplication encoding makes the $j$th moment use $O(jb)$
+Boolean wires. The resulting bound is
+$\poly(H,t)2^{O((t+1)b/\sqrt{\log((t+1)b)})}$, where $b$ measures box widths;
+arbitrary coefficient heights and box translations enter only polynomially.
+
+\panel{\textbf{Contribution and dependencies.}
+The contribution is a parameter-sensitive exact reduction and its
+applications. Prony reconstruction, coefficient compression, and the
+external counting and multiplication encodings are credited separately.
+The new arguments are paper proofs with exact finite checks; they have
+not been formally verified or independently refereed. The supplied code
+implements the reduction with a small exhaustive counter for validation.}
+\clearpage
+\begingroup
+\small\setlength{\parskip}{0pt}\linespread{1}\selectfont
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{The result and the parameter}\label{sec:results}
+
+An ordinary model counter counts witnesses. A projected counter counts
+visible assignments that have at least one witness. These quantities can
+differ by an exponential factor. The distinction persists even when an
+ordinary counter is extremely fast: a general projection changes each
+positive multiplicity to one, and this operation is nonlinear.
+
+We exploit a different measure of the difficulty of that operation.
+If the positive multiplicities take only a few distinct values, a low-degree
+polynomial can perform the change exactly on those values. The values
+need not be known in advance, need not be small, and need not be equal.
+The main task is to discover them, or an annihilating polynomial for them,
+and certify that no other multiplicities were missed.
+
+\begin{definition}[Multiplicity spectrum]
+For a finite relation $F\subseteq X\times Y$, put
+\[
+ a_x=\#\{y:(x,y)\in F\},\qquad
+ A(F)=\{a_x:a_x>0\},\qquad t(F)=|A(F)|.
+\]
+The projected count is $M(F)=\#\{x:a_x>0\}$. Its positive multiplicity
+histogram is the list $(a,c_a)$, $a\in A(F)$, where
+$c_a=\#\{x:a_x=a\}$. Zero is excluded from the spectrum.
+\end{definition}
+
+The parameter $t$ differs from both $M$ and the maximum multiplicity.
+A relation can have $2^{n-1}$ visible solutions, each with $2^{h-1}$
+witnesses, and still have $t=1$. A relation with nonzero multiplicities
+$2^{100}$, $2^{100}+1$, and $2^{300}$ has $t=3$ regardless of the numbers
+of visible assignments at those three levels.
+
+Write
+\[
+ \lambda(u)=\log_2\max\{16,u\},\qquad
+ R(u)=\frac{u\log_2\lambda(u)}{\sqrt{\lambda(u)}},\qquad
+ S(u)=\frac{u}{\sqrt{\lambda(u)}}.
+\]
+This convention removes small-argument exceptions from displayed rates.
+The input length $L$ includes the declared Boolean variables. Polynomial
+factors may depend on the fixed clause width $k$.
+
+\begin{theorem}[Exact projected counting]\label{th:cnf-main}
+Let $F(x,y)$ be a width-$k$ CNF with $n$ visible variables, $h$ hidden
+variables, and length $L$. Let $m_0$ be its number of clauses using only
+visible variables and $m_1$ its number of other clauses. Put $t=t(F)$ and
+\[
+ N=n+(2t+1)h,\qquad C=m_0+(2t+1)m_1.
+\]
+Using External Input~\ref{in:sat}, a deterministic algorithm computes
+$t$, $M(F)$ and its complete positive multiplicity histogram in
+\begin{equation}\label{eq:cnf-time}
+ \poly(L,t)\,2^{O_k(\min\{R(N),S(C)\})}
+\end{equation}
+bit operations. The algorithm does not require $t$ or the spectrum as
+input. Apart from polynomial algebra, it uses only the first $2t+1$
+positive collision moments. The empty case uses just the first moment.
+\end{theorem}
+
+The explicit $2t+1$ also handles $t=0$: determining emptiness still
+requires a count on the original $n+h$ variables. For nonempty relations,
+one may replace $N$ by $n+th$ inside an asymptotic $O$ bound.
+For fixed $t$, the variable rate is $2^{O_k(R(n+h))}\poly(L)$.
+This does not assert that $t$ is small on every formula.
+
+\begin{theorem}[Further outputs]\label{th:outputs-main}
+The same learned polynomial supports exact counts under visible prefixes,
+lexicographic ranking and unranking, and exact uniform sampling from the
+projected solution set, with polynomially many additional ordinary counts
+of no greater asymptotic size. For two relations sharing $n$ visible bits,
+with hidden sizes $h_1,h_2$ and positive spectrum sizes $t_1,t_2$, it also
+gives their complete joint multiplicity histogram and, when both relation
+counts are positive, the exact total variation distance of their normalized
+output distributions in
+\[
+ \poly(L,t_1,t_2)\,
+ 2^{O_k(R(n+(t_1+1)h_1+(t_2+1)h_2))}.
+\]
+After the marginal spectra are known, $t_1t_2$ additional mixed counts
+suffice. An exact maximal coupling has the same expected asymptotic cost.
+\end{theorem}
+
+The normalized distribution of a relation is obtained by choosing a
+uniform satisfying pair and reporting its visible part. In the circuit
+case this is the usual output law on uniformly random input bits. The
+word ``exact'' includes the rational value of the distance and an exact
+sampling law. It does not mean that an entire exponential output table
+is materialized.
+
+\begin{theorem}[Polynomial images]\label{th:arithmetic-main}
+Fix a dimension $d$, degree bound $D$, number of polynomial tests, and
+output dimension. Let $\mathcal S$ be the integer points satisfying a
+Boolean combination of those tests in
+$\prod_{i=1}^d[L_i,U_i]$, with integer endpoints $L_i\le U_i$, and let
+$f$ be a polynomial map of that format.
+Coefficients and endpoints are supplied in binary; rational coefficients
+are allowed. Define
+\[
+ b=2+\sum_{i=1}^d\ceil{\log_2(U_i-L_i+1)}.
+\]
+Let $H$ be the input bit length and $t$ the number of distinct positive
+fiber sizes of $f|_{\mathcal S}$. Using the external inputs specified in
+Section~\ref{sec:arithmetic}, the cardinality $|f(\mathcal S)|$, its positive
+fiber histogram, and $t$ can be computed without a promise on $t$ in
+\begin{equation}\label{eq:arith-time}
+ \poly(H,t)\,2^{O(S((t+1)b))}
+\end{equation}
+deterministic bit operations and $\poly(H,t)$ space. Constants depend only
+on the fixed format. The same bound counts classes of a fixed-format
+semialgebraic equivalence relation on $\mathcal S$; equivalence can first
+be checked algorithmically.
+\end{theorem}
+
+For fixed $t$ the exponential factor is $V^{o(1)}$, where
+$V=\prod_i(U_i-L_i+1)$ is the number of grid points in the box.
+The full time retains the necessary polynomial dependence on $H$.
+Arbitrarily long coefficients and offsets do not enter the exponential
+factor. Section~\ref{sec:examples} gives a concrete polynomial family
+with $t\le6$, and a family with $t=5$ and unbounded fiber sizes.
+
+\subsection{What is new here and what is classical}
+
+Prony's method recovers finitely supported measures from moment data;
+Hankel formulations are classical and appear in the general algebraic
+framework of Kunis, R\"omer and von der Ohe~\cite{Prony}.
+The present algebra uses that framework over exact rational numbers.
+We do not claim a new general Prony algorithm. The proposed contribution
+is the combination of a width-preserving replica reduction, adaptive
+completeness without a spectrum promise, explicit bit-complexity bounds,
+shared projectors for restrictions and joint distributions, and arithmetic
+applications whose exponent is independent of coefficient heights.
+
+Projected model counting is an established problem. For example,
+Lagniez and Marquis~\cite{LM} use a recursive disjunctive decomposition
+and ordinary model counting. Our parameter measures the number of
+different completion counts, rather than graph width or the number of
+projected solutions. The source search conducted for this manuscript did
+not locate these specific parameter-dependent guarantees. This is a
+bounded novelty assessment, not a certification of priority.
+
+The supplied sampling manuscript~\cite{PriorProjection} already gives
+exact projected sampling and randomized approximate counting without the
+present small-spectrum condition. We therefore emphasize deterministic
+exact counts and indexing here. The supplied dense-matrix
+manuscript~\cite{PriorDense}, especially its cost-histogram construction,
+uses a positive variance certificate to establish completeness of output
+bins. That is related motivation. Its parameter counts distinct output
+values; ours counts distinct positive multiplicities of those values.
+The two parameters can differ exponentially.
+
+\section{Computational inputs and exact encodings}\label{sec:inputs}
+
+\begin{inputthm}[Quantitative fixed-width counting]\label{in:sat}
+There is a deterministic uniform algorithm counting solutions of width-$k$
+CNF formulas on $v$ occurring variables and $m$ distinct clauses in time
+\[
+ 2^{O\left(\min\left\{
+ \frac{k^2v\log\log v}{\sqrt{\log v}},
+ \frac{km}{\sqrt{\log m}}\right\}\right)}.
+\]
+The constant is uniform in the parameters in the source statement.
+Input reading, removal of repetitions, unused variables and bounded
+degenerate cases can be included by polynomial work.
+\end{inputthm}
+
+We use the precise counting statement in Anthropic's
+\texttt{eth/MainResults.lean}, not merely the assertion that ETH is
+false~\cite{Anthropic}. Unused declared variables multiply the answer
+by a known power of two. Empty clauses, no clauses, and very small
+formulas are handled directly. In subsequent theorems $k$ is fixed.
+No external Lean build was replayed for this manuscript.
+
+\subsection{The model of computation}
+
+All counts are binary integers; all linear algebra is exact over $\Q$.
+Time bounds count bit operations, with a polynomial input factor.
+Calling an ordinary counter is an algorithmic subroutine, not a unit-cost
+oracle in the final bound. The number and sizes of all such calls are
+accounted for. The reconstruction stage uses polynomial space in the
+expanded instance parameters. The Boolean theorems inherit the space
+usage of the selected external counter; no unmentioned space bound is
+inferred from its time statement.
+
+A CNF with declared variable set may contain variables that do not occur.
+We retain them when describing a relation: adding a free hidden bit
+doubles every positive multiplicity, and adding a free visible bit doubles
+the number of visible assignments at every level. This distinction matters
+in both the proof and the code.
+
+\section{Recovering the number of nonzero fibers}\label{sec:moments}
+
+This section is independent of SAT and tensor contraction. Let
+$a:X\to\N$ be a function on a finite set. Write its distinct positive
+values as $a_1<\cdots<a_t$, with frequencies $c_1,\ldots,c_t>0$.
+For $j\ge1$ define
+\begin{equation}\label{eq:moments}
+ p_j=\sum_{x\in X}a_x^j=\sum_{\ell=1}^t c_\ell a_\ell^j.
+\end{equation}
+Only positive moments are initially supplied. In particular we do not
+assume knowledge of the number of nonzero fibers, which would be the
+zeroth moment of the positive atomic measure.
+
+\subsection{The shifted Gram matrix}
+
+\begin{lemma}[Rank and positivity]\label{lem:gram}
+For $r\ge1$, define $H_r=(p_{i+j+1})_{0\le i,j<r}$. Then
+$\rank H_r=\min\{r,t\}$. If $r\le t$, $H_r$ is positive definite.
+\end{lemma}
+\begin{proof}
+Let $V_r$ have $(i,\ell)$ entry $a_\ell^i$ for $0\le i<r$.
+Then
+\[
+ H_r=V_r\diag(c_1a_1,\ldots,c_ta_t)V_r^{\mathsf T}.
+\]
+Every diagonal entry is positive. Distinct nodes give the Vandermonde
+matrix rank $\min\{r,t\}$. Equivalently, for a coefficient vector $u$,
+\[
+ u^{\mathsf T}H_ru=\sum_{\ell=1}^t c_\ell a_\ell
+       \left(\sum_{i=0}^{r-1}u_i a_\ell^i\right)^2.
+\]
+When $r\le t$, a nonzero polynomial of degree at most $r-1$ cannot
+vanish at all $t$ distinct nodes. This proves positivity and the rank
+statement.
+\end{proof}
+
+The shift by one is essential to this presentation: it removes zero
+fibers from the atomic measure while retaining positive masses.
+An unshifted matrix would require the unknown positive-support count in
+its top-left entry if one worked only with positive fibers.
+
+\subsection{An adaptive exact stopping rule}
+
+For $1\le r\le t$, put
+\[
+ v_r=(p_{r+1},\ldots,p_{2r})^{\mathsf T},\qquad
+ q^{(r)}=-H_r^{-1}v_r,
+\]
+and define
+\[
+ Q_r(z)=z^r+\sum_{j=0}^{r-1}q^{(r)}_jz^j,
+ \qquad E_r=p_{2r+1}+(q^{(r)})^{\mathsf T}v_r.
+\]
+
+\begin{lemma}[Completeness certificate]\label{lem:certificate}
+For $1\le r\le t$,
+\begin{equation}\label{eq:residual}
+ E_r=\sum_{x\in X}a_xQ_r(a_x)^2.
+\end{equation}
+It is positive for $r<t$ and zero for $r=t$. In the latter case
+\begin{equation}\label{eq:annihilator}
+ Q_t(z)=\prod_{\ell=1}^t(z-a_\ell).
+\end{equation}
+Moreover $\det H_{r+1}=\det H_r\,E_r$.
+\end{lemma}
+\begin{proof}
+Expanding the right side of~\eqref{eq:residual} gives
+$p_{2r+1}+2q^{\mathsf T}v_r+q^{\mathsf T}H_rq$.
+Since $H_rq=-v_r$, this equals $E_r$. All summands are nonnegative.
+For $r<t$, a monic degree-$r$ polynomial cannot vanish at $t$ distinct
+points, so at least one summand is positive.
+
+For $r=t$, the monic product in~\eqref{eq:annihilator} satisfies
+$\sum_x a_x^{i+1}Q_t(a_x)=0$ for $0\le i<t$. These are exactly the
+linear equations defining $q^{(t)}$. Their solution is unique by
+Lemma~\ref{lem:gram}. Thus the computed polynomial is the product,
+and its residual vanishes. The determinant identity is the Schur
+complement formula for
+$H_{r+1}=\left(\begin{smallmatrix}H_r&v_r\\v_r^{\mathsf T}&p_{2r+1}\end{smallmatrix}\right)$.
+\end{proof}
+
+\lab{Algorithm.}
+Query $p_1$. If it is zero, return the empty histogram and count zero.
+Otherwise, for $r=1,2,\ldots$, obtain the moments through $p_{2r+1}$,
+solve the displayed system, and stop at the first exact equality $E_r=0$.
+Every earlier residual is positive, so every system solved before stopping
+is nonsingular. The algorithm stops at $r=t$ and uses exactly $2t+1$
+distinct moment queries. Testing approximate numerical rank would not
+give this conclusion.
+
+\subsection{Counting without finding roots}
+
+Write $Q(z)=q_0+q_1z+\cdots+q_tz^t$, where $q_t=1$ is the recovered
+polynomial. Its constant term is
+$q_0=(-1)^t\prod_\ell a_\ell\ne0$. Define
+\begin{equation}\label{eq:projector}
+ P(z)=1-\frac{Q(z)}{q_0}
+     =-\frac1{q_0}\sum_{j=1}^t q_jz^j.
+\end{equation}
+Then $P(0)=0$ and $P(a_\ell)=1$ for each positive node.
+
+\begin{theorem}[Root-free projected count]\label{th:rootfree}
+The number $M$ of nonzero values of $a$, counted with their visible
+frequencies, is
+\begin{equation}\label{eq:count}
+ \boxed{\displaystyle M=-\frac{\sum_{j=1}^tq_jp_j}{q_0}.}
+\end{equation}
+More generally, for any $B\subseteq X$,
+\begin{equation}\label{eq:filtered}
+ \#\{x\in B:a_x>0\}
+   =-\frac1{q_0}\sum_{j=1}^tq_j
+                        \sum_{x\in B}a_x^j.
+\end{equation}
+The global polynomial $P$ works for every such $B$.
+\end{theorem}
+\begin{proof}
+Sum the pointwise identity $P(a_x)=\one_{a_x>0}$ over $X$, or over
+$B$. Restricting $B$ removes visible points; it does not change any
+retained value $a_x$.
+\end{proof}
+
+This is an exact rational expression whose value is an integer. Its
+coefficients may have different signs. Positivity is needed to learn and
+certify the spectrum, not to evaluate the final expression. No numerical
+approximation or assumption about cancellation is used.
+
+\begin{example}[One or two positive sizes]\label{ex:small}
+For a nonempty one-size spectrum,
+\[
+ p_1p_3=p_2^2,\qquad a=p_2/p_1,\qquad M=p_1^2/p_2.
+\]
+The equality of three moments certifies the one-size property. Two
+moments alone do not certify it without a promise.
+For a spectrum known to have exactly two positive sizes,
+\[
+ M=\frac{p_1^2p_4-2p_1p_2p_3+p_2^3}{p_2p_4-p_3^2}.
+\]
+The denominator is positive. A fifth moment supplies the adaptive
+completeness certificate when the two-size property is not promised.
+\end{example}
+
+\subsection{Bit complexity and the full histogram}\label{subsec:bits}
+
+Suppose $|X|\le2^n$ and $a_x\le2^h$. Then
+\[
+ 0\le p_j\le2^{n+jh},\qquad
+ |q_j|\le\binom tj2^{h(t-j)}.
+\]
+All moments through $2t+1$ therefore have $O(n+th+1)$ bits,
+and the final coefficients have $O(t(h+1))$ bits.
+Hadamard's determinant bound shows that numerators and denominators
+in solving any $r\le t$ system have
+$O(t(n+th+\log(t+1)))$ bits. Fraction-free elimination, or rational
+elimination with reduced fractions, has polynomial bit complexity.
+Solving separately at every stage remains polynomial in $n,h,t$.
+
+The full histogram can also be recovered in polynomial bit time.
+The roots of $Q$ are distinct positive integers at most $2^h$.
+An exact Sturm sequence counts roots in intervals with half-integer
+endpoints. Bisect the integer range, retaining only intervals containing
+roots. There are $O(t(h+1))$ nonempty intervals over all levels and
+at most a constant multiple as many examined intervals. Using a signed
+subresultant implementation, the Sturm computation and its rational
+evaluations have polynomial bit complexity in the degree and coefficient
+length. This isolates
+each integer root without enumerating the range $[1,2^h]$.
+
+Once the roots are known, solve the nonsingular system
+\[
+ p_j=\sum_{\ell=1}^tc_\ell a_\ell^j,\qquad 1\le j\le t.
+\]
+Its determinant is a nonzero Vandermonde determinant times
+$\prod_\ell a_\ell$. This yields the integer frequencies $c_\ell$.
+If the ambient visible domain size is known, the zero frequency is
+$|X|-M$. These operations finish the algebraic part of
+Theorem~\ref{th:cnf-main}.
+
+\section{Replicated formulas and the subexponential bound}\label{sec:replicas}
+
+For $j\ge1$, introduce independent copies $y^{(1)},\ldots,y^{(j)}$ of
+the hidden variables and form
+\begin{equation}\label{eq:replica}
+ F^{[j]}(x,y^{(1)},\ldots,y^{(j)})
+      =\bigwedge_{\ell=1}^jF(x,y^{(\ell)}).
+\end{equation}
+The visible block $x$ is shared. The witnesses are ordered and repetitions
+are permitted.
+
+\begin{lemma}[Width-preserving moment compiler]\label{lem:compiler}
+The number of satisfying assignments of $F^{[j]}$ is $p_j$.
+It has $n+jh$ declared variables, width at most $k$, and can be written
+with at most $m_0+jm_1$ clauses.
+\end{lemma}
+\begin{proof}
+For each fixed $x$, the $j$ hidden blocks can independently take any
+of its $a_x$ satisfying values, giving $a_x^j$ assignments. Sum over $x$.
+No clause becomes wider when variables are renamed. A clause involving
+only $x$ is identical in every copy and is retained once; each remaining
+clause contributes one renamed copy per hidden block.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small\sffamily,
+ bx/.style={draw=teal,fill=pale,rounded corners=2pt,text width=3.25cm,
+ align=center,minimum height=1.1cm}]
+ \node[bx] (f) at (0,0) {Relation $F(x,y)$\\Visible block stays shared};
+ \node[bx] (m) at (4.45,0) {Replicated ordinary counts\\$p_1,\ldots,p_{2t+1}$};
+ \node[bx] (q) at (4.45,-1.8) {Exact Hankel certificate\\$Q$, $E_t=0$};
+ \node[bx] (p) at (0,-1.8) {Universal fiber indicator\\$P=1-Q/Q(0)$};
+ \draw[->,thick,teal] (f)--(m);
+ \draw[->,thick,teal] (m)--(q);
+ \draw[->,thick,teal] (q)--(p);
+\end{tikzpicture}
+\end{center}
+
+\begin{proof}[Proof of Theorem~\ref{th:cnf-main}]
+Use Lemma~\ref{lem:compiler} for every moment requested by the adaptive
+algorithm. All queried orders satisfy $j\le2t+1$. Apply
+Input~\ref{in:sat} after routine duplicate removal, tracking any unused
+declared variables. The variable and clause resources are at most $N$
+and $C$ from the theorem. The rate functions are nondecreasing up to
+an absolute constant under our small-argument convention. Thus every
+query costs the exponential factor in~\eqref{eq:cnf-time}, times a
+polynomial in its explicit length. The $2t+1$ queries, their construction,
+their binary answers, the linear algebra, and histogram recovery introduce
+only $\poly(L,t)$ work. If there are no solutions, $p_1=0$ terminates the
+algorithm after one ordinary count. The moment theorem proves all
+returned values exactly.
+\end{proof}
+
+\subsection{Quantitative regimes}
+
+Let $v=n+h$. For a nonempty relation and fixed $t$, $N=O(v)$, giving
+the ordinary variable-count rate. A sufficient condition for an
+exponent $o(v)$ when $t$ grows is
+\[
+ t=o\!\left(\frac{\sqrt{\log v}}{\log\log v}\right),
+\]
+uniformly for $h\le v$. The more accurate condition uses $n+th$
+directly: when the hidden block is short, substantially larger $t$ can
+still be affordable. On sparse replicated formulas the clause bound can
+be stronger and has no numerator $\log\log$ factor.
+
+If $t$ is enormous, the theorem may be worse than explicit enumeration.
+One may run the spectral method and a conventional exact method in
+parallel, obtaining the smaller time up to a constant scheduling overhead.
+This optional scheduling does not improve a space guarantee for the
+conventional method. The theorem is a structural improvement, not a
+uniform subexponential bound for every projected formula.
+
+\subsection{Circuit images}
+
+Let a deterministic Boolean circuit $C$ take $u$ input bits and produce
+$n$ output bits. Construct a relation $F_C(x,y,z)$ saying that $y$ is
+the input, $z$ contains the gate values, and the output equals $x$.
+Use full equivalences for gate clauses. Each input $y$ has a unique gate
+assignment and a unique output. Hence its fiber over $x$ has exactly
+$\#\{y:C(y)=x\}$ witnesses, not a multiple introduced by a one-way
+Tseitin encoding.
+
+If $s$ charges the inputs, outputs and bounded-fan-in gates, this uses
+$O(s)$ variables and clauses. The replicated formula has $O(js)$ clauses.
+The exact image size and positive preimage histogram follow in
+\begin{equation}\label{eq:circuit-time}
+ \poly(s,t)\,2^{O(S((t+1)s))}.
+\end{equation}
+The number of original random inputs is $2^u$; the additional gate
+variables do not change that normalizer. This will be important in
+Section~\ref{sec:joint}.
+
+% The complete manuscript is contained in this standalone source.
+\section{Exact access to the projected set}\label{sec:access}
+
+Once the global polynomial $P$ is known, it need not be learned again
+for every query. A visible prefix $u\in\bit^\ell$ selects
+$B_u=\{x:x_1\cdots x_\ell=u\}$. Substituting these fixed bits into a
+replica formula and simplifying gives
+\[
+ p_j(u)=\sum_{x\in B_u}a_x^j.
+\]
+Substitution increases neither the width nor the clause count and removes
+the fixed variables from the counted assignment space. This preserves
+both terms in the bound~\eqref{eq:cnf-time}, even when many declared
+visible variables are unused.
+Theorem~\ref{th:rootfree} gives the exact number $M(u)$ of projected
+solutions extending $u$ from $t$ such counts.
+
+\begin{proposition}[Indexing and sampling]\label{prop:indexing}
+For a nonempty projected set, one can compute the zero-based
+lexicographic rank of any member, or recover the member of any valid
+rank, using $O(nt)$ further ordinary counts. An exact uniform sample
+uses the same deterministic work after drawing a uniform rank in
+$\{0,\ldots,M-1\}$.
+\end{proposition}
+\begin{proof}
+For unranking, start with the empty prefix and a rank $r<M$.
+Compute $M(u0)$. If $r<M(u0)$ append zero; otherwise append one and
+replace $r$ by $r-M(u0)$. The invariant is that the remaining rank
+indexes the solutions under the current prefix. After $n$ steps the
+prefix is the unique required solution. Ranking adds $M(u0)$ each time
+the specified solution takes a one-branch, with an optional final
+membership check. Each prefix count uses at most $t$ moment calls.
+The rank map is a bijection, so a uniform rank gives a uniform distinct
+solution. Rejection sampling from $\ceil{\log_2M}$ fair bits uses fewer
+than two trials on average; $M=1$ requires no random bits.
+\end{proof}
+
+The sampler is exactly uniform on visible assignments, irrespective of
+their fiber sizes. Its randomization is confined to generating the rank.
+Counts and index operations are deterministic. Iterating ranks also
+gives enumeration with the corresponding delay; its total time must
+still be at least the output size.
+
+\subsection{Other functions of multiplicity}
+
+Let $A_0=\{0\}\cup A(F)$, with $t+1$ nodes. For each $a\in A_0$ let
+\[
+ L_a(z)=\prod_{c\in A_0\setminus\{a\}}\frac{z-c}{a-c}.
+\]
+These are degree-$t$ rational polynomials satisfying $L_a(c)=\one_{a=c}$.
+Any prescribed function $g:A_0\to\Q$ is represented exactly on the
+fiber values by $G(z)=\sum_ag(a)L_a(z)$. Therefore
+\[
+ \sum_xg(a_x)=\sum_{j=0}^t[z^j]G(z)\,p_j^{\rm amb},
+ \qquad p_0^{\rm amb}=|X|,
+\]
+where $p_j^{\rm amb}=p_j$ for $j>0$. The ambient zeroth moment is
+known and includes zero fibers. This gives, for example, the number of
+outputs whose fiber size is at least a supplied threshold, the number
+with odd multiplicity, and counts within any selected spectrum levels.
+The same identity holds under visible prefixes.
+
+The full histogram also gives exact symbolic information measures.
+Writing $Z=p_1>0$ for the total number of pairs, the output distribution
+has probability $a/Z$ on each of its $c_a$ outputs of level $a$. Hence
+\[
+ H(X)=\log_2 Z-\frac1Z\sum_{a\in A(F)}c_a a\log_2a,
+ \qquad
+ H_{\min}(X)=\log_2Z-\log_2\max A(F).
+\]
+The displayed logarithmic expressions are exact symbolic outputs; they
+are not assertions that arbitrary real logarithms have finite binary
+representations. Rational collision probabilities are obtained directly
+from the positive moments.
+
+\subsection{Why visible restrictions matter}
+
+A restriction on hidden variables generally changes the retained
+numbers $a_x$. It is therefore not valid to reuse $P$ after imposing
+such a restriction. For example, take two visible values, each with
+two witnesses. Their global indicator is $P(z)=z/2$. Retaining just
+one witness in each fiber preserves the true support size of two,
+but reusing $P$ returns $P(1)+P(1)=1$. The wrong answer is an integer,
+so an integrality check does not detect this misuse. Every reuse in
+this paper either removes entire visible fibers or explicitly
+recomputes the relevant spectrum.
+
+Likewise, a general visible predicate represented by a large circuit
+can require extra variables and clauses. Prefix restrictions are
+particularly inexpensive because they can be imposed by substitution. The
+access bounds above use this fact explicitly.
+
+\section{Two relations and exact statistical distance}\label{sec:joint}
+
+Let $F_1(x,y)$ and $F_2(x,z)$ share the visible domain $X=\bit^n$.
+Write
+\[
+ a_x=\#\{y:F_1(x,y)\},\qquad
+ b_x=\#\{z:F_2(x,z)\}.
+\]
+Let $A$ and $B$ be their positive spectra, with sizes $t_1,t_2$.
+Use the preceding algorithm separately on each relation and add zero
+to both node sets, obtaining $A_0$ and $B_0$.
+
+\subsection{Mixed collision moments}
+
+For $i,j\ge0$ define
+\begin{equation}\label{eq:mixed}
+ M_{ij}=\sum_{x\in X}a_x^ib_x^j,
+\end{equation}
+where a zero exponent means the constant one, including at zero.
+Thus $M_{00}=2^n$, $M_{i0}$ is a moment of the first relation, and
+$M_{0j}$ is a moment of the second.
+For $i+j>0$, conjunction of $i$ replicas of $F_1$ and $j$ replicas of
+$F_2$, with every visible bit shared, has exactly $M_{ij}$ solutions.
+It uses $n+ih_1+jh_2$ declared variables and preserves the maximum
+clause width. A relation with exponent zero is omitted entirely;
+otherwise its visible-only clauses would incorrectly restrict the axis
+moments.
+
+\begin{theorem}[Joint histogram]\label{th:joint}
+The values $M_{ij}$ for $0\le i\le t_1$ and $0\le j\le t_2$
+determine all
+\[
+ C_{ab}=\#\{x:a_x=a,\ b_x=b\},\qquad (a,b)\in A_0\times B_0.
+\]
+They can be recovered with polynomial rational algebra. After the
+marginal spectra have been learned, only $t_1t_2$ new mixed counts
+are needed.
+\end{theorem}
+\begin{proof}
+Let $L_a$ and $K_b$ be the Lagrange polynomials on $A_0$ and $B_0$.
+Then
+\begin{equation}\label{eq:jointlagrange}
+ C_{ab}=\sum_{x\in X}L_a(a_x)K_b(b_x)
+       =\sum_{i=0}^{t_1}\sum_{j=0}^{t_2}
+           [z^i]L_a(z)\,[w^j]K_b(w)\,M_{ij}.
+\end{equation}
+This also follows by solving $M=V_A C V_B^{\mathsf T}$, where both
+square Vandermonde matrices are invertible. The axis moments are
+already known from the marginal reconstruction, and $M_{00}$ is known
+without a counter. Only the strictly positive pairs $(i,j)$ remain.
+All nodes and moments have polynomial bit length in the expanded
+parameters, so the linear algebra costs polynomial bit time.
+\end{proof}
+
+An empty marginal causes no problem: its node set is just $\{0\}$,
+and the corresponding axis is determined. The normalized probability
+statements below require both total masses to be nonzero.
+
+\subsection{Set operations and exact distances}
+
+The joint table immediately yields the intersection, union, and
+symmetric difference of the two projected sets. For instance
+\[
+ |\im F_1\cap\im F_2|=\sum_{a>0,b>0}C_{ab},\qquad
+ |\im F_1\setminus\im F_2|=\sum_{a>0}C_{a0}.
+\]
+These counts can be large even when the table has only a few entries.
+More generally, an indicator on any selected collection of node pairs
+has a bivariate interpolating polynomial of separate degrees at most
+$t_1,t_2$. It gives filtered prefix counts by the same mixed-moment
+identity. This supplies ranking and unranking within each class or
+within any specified union of classes.
+
+Put $Z_1=M_{10}$ and $Z_2=M_{01}$. Suppose both are positive. The
+normalized distributions are $p(x)=a_x/Z_1$ and $q(x)=b_x/Z_2$.
+
+\begin{corollary}[Exact total variation]\label{cor:tv}
+The total variation distance is the exact rational number
+\begin{equation}\label{eq:tv}
+ \TV(p,q)=\frac12\sum_{a\in A_0,b\in B_0}
+       C_{ab}\left|\frac a{Z_1}-\frac b{Z_2}\right|.
+\end{equation}
+Equivalently, for $D=Z_1Z_2$,
+\begin{equation}\label{eq:overlap}
+ \TV(p,q)=1-\frac{1}{D}\sum_{a,b}C_{ab}\min(aZ_2,bZ_1).
+\end{equation}
+The set of visible words with $a_xZ_2>b_xZ_1$ is an optimal
+distinguishing event. Its cardinality and exact prefix counts are
+computable at the same asymptotic scale.
+\end{corollary}
+\begin{proof}
+Group the defining sum $\frac12\sum_x|p(x)-q(x)|$ by the pair of
+multiplicities. For the second expression, use
+$|u-v|=u+v-2\min(u,v)$ and $\sum_xp(x)=\sum_xq(x)=1$.
+The event where $p(x)>q(x)$ attains the sum of positive differences,
+which equals half the absolute sum because the total signed difference
+is zero. Interpolate its indicator on $A_0\times B_0$ for prefix counts.
+\end{proof}
+
+For bounded-fan-in circuits of charged sizes $s_1,s_2$, the clause
+version of the replicated encoding gives
+\begin{equation}\label{eq:tv-circuit}
+ \poly(s_1+s_2,t_1,t_2)\,
+ 2^{O(S((t_1+1)s_1+(t_2+1)s_2))}.
+\end{equation}
+Thus constant positive spectrum sizes give subexponential exact
+statistical distance in the total circuit size. This remains a theorem
+about implicit distributions, and does not require listing their supports.
+
+\lab{A cheaper special case.}
+Testing whether the two laws are identical does not require a small
+spectrum. The nonnegative integer
+\begin{equation}\label{eq:l2}
+ \sum_x(Z_2a_x-Z_1b_x)^2
+       =Z_2^2M_{20}-2Z_1Z_2M_{11}+Z_1^2M_{02}
+\end{equation}
+vanishes exactly when the laws agree. Only second-order moments are
+needed. The spectral application here is the exact absolute distance,
+the full joint profile, and related output access, rather than equality
+testing alone.
+
+Nor does the joint histogram automatically give a small Boolean circuit
+for the distinguishing event. The event is characterized exactly and
+can be counted or sampled by the established subroutines. Pointwise
+classification of an arbitrary word still requires its fiber counts or
+other computation.
+
+\subsection{Exact maximal coupling}\label{subsec:coupling}
+
+A coupling is a joint distribution of $(X_1,X_2)$ with marginal laws
+$p$ and $q$. It is maximal when
+$\Pr[X_1=X_2]=1-\TV(p,q)$. The following construction turns the
+computed table into such a sampler.
+
+\begin{proposition}[Coupling algorithm]\label{prop:coupling}
+An exact maximal coupling of the two output laws can be sampled with
+polynomially many prefix mixed-moment queries, after the spectra are
+known, and exact integer-ticket randomness.
+\end{proposition}
+\begin{proof}
+Let $D=Z_1Z_2$ and
+\[
+ W_{ab}=C_{ab}\min(aZ_2,bZ_1),\qquad W=\sum_{a,b}W_{ab}.
+\]
+With probability $W/D$, select a class $(a,b)$ with weight $W_{ab}$,
+then select a uniform visible word in that class by its prefix counts,
+and return the word twice. Its unconditional probability of returning
+$(x,x)$ is $\min(p(x),q(x))$.
+
+With the remaining probability $(D-W)/D$, select the first output
+from classes weighted by $C_{ab}(aZ_2-bZ_1)_+$, uniformly within a
+selected class, and the second independently from classes weighted by
+$C_{ab}(bZ_1-aZ_2)_+$. Each total class weight is $D-W$.
+The unconditional residual first marginal is $(p-q)_+$; the second is
+$(q-p)_+$. Adding the common part gives the correct marginals.
+The two residual supports are disjoint, so the equality probability is
+exactly $W/D=1-\TV(p,q)$.
+
+Every branch and class choice can be made using a uniform integer in
+an explicitly known integer interval. Prefix rank sampling within a
+class is exact by the bivariate interpolation identity. The cases
+$W=0$ and $W=D$ simply omit a branch of probability zero.
+\end{proof}
+
+\section{Sharp bounds for consecutive moment prefixes}\label{sec:sharp}
+
+The adaptive theorem uses one more moment than the usual reconstruction
+count when the spectrum size is known. That extra moment serves a
+specific purpose: it certifies completeness. We now show that it cannot
+in general be omitted in the initial-positive-moments information model.
+The lower bound is about this information interface, not a running-time
+lower bound for every projected-counting algorithm.
+
+\begin{lemma}[Finite difference identity]\label{lem:finite-difference}
+For integers $m\ge1$ and $0\le j<m$,
+\[
+ \sum_{i=0}^m(-1)^i\binom mi i^j=0.
+\]
+For $j=m$, the sum is $(-1)^m m!$.
+\end{lemma}
+\begin{proof}
+The $m$th forward difference of a polynomial of degree less than $m$
+is zero. Applying it at zero gives the first identity, with the overall
+sign $(-1)^m$. Each difference lowers the degree by one and multiplies
+the leading coefficient by the old degree. Applying $m$ differences
+to $z^m$ therefore gives $m!$, proving the second statement.
+\end{proof}
+
+\begin{theorem}[Known spectral bound]\label{th:known-bound}
+Let $t\ge1$. If it is promised that there are at most $t$ distinct positive fiber
+sizes, the first $2t$ positive moments suffice to find the projected
+count. In general the first $2t-1$ do not suffice, even for succinct
+Boolean relations.
+\end{theorem}
+\begin{proof}
+For sufficiency, compute $H_t$ from moments through $2t-1$ and find
+its exact rank $r$. If $p_1=0$, the relation is empty. Otherwise
+$r$ is the actual spectrum size by Lemma~\ref{lem:gram}.
+The first $2r$ moments, all available, determine $Q_r$ and then the
+projected count. The promise justifies omitting the residual test at
+the final possible degree.
+
+For necessity, put $m=2t$. Consider a histogram with positive even
+nodes $2,4,\ldots,2t$ and frequency $\binom mi$ at node $i$;
+compare it with the histogram with positive odd nodes
+$1,3,\ldots,2t-1$ and the same binomial frequencies. Each has exactly
+$t$ positive nodes. Lemma~\ref{lem:finite-difference}, noting that the
+$i=0$ term is zero in every positive moment, makes their moments agree
+for $1\le j\le2t-1$. Their positive masses are respectively
+$2^{m-1}-1$ and $2^{m-1}$, so their projected counts differ.
+The succinct Boolean realizations are given below.
+\end{proof}
+
+\begin{theorem}[Adaptive completeness]\label{th:adaptive-lower}
+Let $t\ge1$. Without a supplied bound on the number of positive sizes, no method
+that knows only the first $2t$ positive moments can always certify
+the projected count on a relation with $t$ positive sizes. The
+$2t+1$ prefix used by the adaptive algorithm is sharp in this sense.
+\end{theorem}
+\begin{proof}
+Repeat the construction with $m=2t+1$. The even histogram has $t$
+positive nodes, and the odd histogram has $t+1$. Their moments agree
+through order $2t$, but their positive masses again differ by one.
+Both are consistent with the observed prefix, so a certificate based
+only on that prefix cannot distinguish them.
+\end{proof}
+
+There is a useful stronger view of the last example. The candidate
+\[
+ Q(z)=\prod_{i=1}^t(z-2i)
+\]
+has positive integer roots and gives a positive integral candidate
+histogram from either common prefix. Thus checking integrality of the
+candidate data does not repair the missing certificate. Since $zQ(z)^2$
+is monic of degree $2t+1$, Lemma~\ref{lem:finite-difference} gives
+\[
+ E_t^{\rm even}=0,\qquad E_t^{\rm odd}=(2t+1)!.
+\]
+The last moment reveals precisely the missing mass.
+
+\subsection{Succinct Boolean realizations}
+
+Take $m-1$ visible bits $x$. Complete them to a word of length $m$
+by appending their parity, obtaining an even-parity word, or by
+appending the complementary parity, obtaining an odd-parity word.
+Let $w(x)$ be its Hamming weight. Introduce a hidden binary integer
+$y$ of $\ceil{\log_2(m+1)}$ bits and accept exactly when $0\le y<w(x)$.
+The fiber size is $w(x)$. Every word of the selected parity has
+exactly one visible prefix, so the number of fibers of size $i$ is
+$\binom mi$ for the selected parity of $i$.
+
+Parity, population count and binary comparison have polynomial-size
+Boolean circuits. A functional width-three gate encoding preserves
+each fiber size, since the auxiliary gate variables extend uniquely.
+Both constructions have the same visible domain size $2^{m-1}$;
+forced dummy variables can equalize their declared hidden sizes if
+desired. The even example has one zero fiber and the odd example has
+none. These are Boolean relations; their pair counts need not be
+powers of two, so the construction is not automatically a pair of
+uniform-seed circuit distributions.
+
+The theorem does not rule out an algorithm that inspects additional
+structure of the formula, uses a different family of queries, or asks
+selected high-order moments. Query order also has a cost in our
+complexity model. The precise optimality statement concerns how much
+of the consecutive positive-moment prefix is enough.
+
+\subsection{Known nodes and changing zero conventions}
+
+If the positive node set itself is supplied and valid, only its first
+$t$ moments are needed in~\eqref{eq:count}. If the ambient visible
+domain includes zero fibers, its zeroth moment is $|X|$, while the
+positive measure's zeroth moment is $M$. Keeping these two conventions
+distinct avoids a circular reconstruction. The binomial examples have
+the same $|X|$ and the same positive moment prefix but different $M$,
+so knowing the ambient domain does not invalidate either lower bound.
+
+\section{Integer polynomial images with arbitrary heights}\label{sec:arithmetic}
+
+The moment reduction does not require a Boolean formula. It requires a
+way to count ordered witnesses with a common visible value. Polynomial
+maps on integer boxes provide an application in which a useful bit
+bound needs two additional ingredients: compression of large
+coefficients and a linear-wire representation of arithmetic relations.
+
+Throughout this section the dimension, degrees, number of tests and
+number of outputs are fixed. Their constants can be large. The input
+coefficients, endpoints and actual box widths vary. A semialgebraic
+condition here means a quantifier-free Boolean combination of polynomial
+sign tests, evaluated only on integer points of the specified box.
+No convexity assumption is made.
+
+\subsection{The two arithmetic inputs}
+
+\begin{inputthm}[Boolean tensor contraction]\label{in:btn}
+For fixed constants, a bipartite Boolean tensor network with $O(s)$
+edges, polynomially many vertices, maximum degree at most
+$\ceil{s^{9/10}}$, and entries in $\Z/2^P\Z$ for $1\le P=O(s)$,
+can be contracted in
+\[
+ \poly(s+\mathcal L)2^{O(S(s))}
+\]
+deterministic bit time and polynomial space. Here $\mathcal L$ is its
+description length; local entries must be uniformly computable in
+$\poly(s+\mathcal L)2^{O(s^{9/10})}$ time and polynomial space.
+\end{inputthm}
+
+This is the scalar case of OpenAI's quantitative Boolean tensor
+contraction theorem~\cite{OpenAI}. Its sum is over one bit per edge,
+with a product of local tensor entries. Polynomial-time local predicates
+are sufficient for our application. We use this manuscript theorem
+as a stated external algorithmic input; the repository's separate
+SAT formalization scope is not enlarged here.
+
+\begin{inputthm}[Parsimonious multiplication]\label{in:mul}
+The relation $ab=z$, with $a,b$ nonnegative $w$-bit integers and
+$z$ a $2w$-bit integer, has a uniformly constructible Boolean tensor
+encoding with $O(w)$ edges and maximum degree $O(w^{3/4})$.
+For fixed input and output words it has exactly one accepting internal
+assignment if the relation holds and none otherwise. Local predicates
+are uniformly polynomial-time computable.
+\end{inputthm}
+
+Theorem 3 of Akshima et al.~\cite{ECDL} supplies this input; its
+published constants are $550(w+1)$ edges and
+$136(w+1)^{3/4}$ for the degree. The same source composes arithmetic
+encodings and derives counting for parsimoniously represented languages.
+We use those established encodings rather than claim a new multiplier.
+The property needed here is the number of shared Boolean wires of the
+relation. A fast bit-time multiplication algorithm alone does not
+establish that property under an arbitrary circuit simulation.
+
+\begin{inputthm}[Frank--Tardos compression]\label{in:ft}
+Given $w\in\Q^r$ and a positive integer $N$, a deterministic
+polynomial-time algorithm produces $\bar w\in\Z^r$ with
+\[
+ \|\bar w\|_\infty\le2^{4r^3}N^{r(r+2)},
+\]
+such that $\sgn(w\cdot z)=\sgn(\bar w\cdot z)$ for every integer
+vector $z$ with $\|z\|_1\le N-1$.
+\end{inputthm}
+
+This theorem is due to Frank and Tardos~\cite{FT}. The stated form and
+its application to bounded polynomial integer programs are given by
+Etscheid, Kratsch, Mnich and R\"oglin~\cite[Theorem 1 and Section 6]{EKMR}.
+Preserving pairwise polynomial comparisons by lifting to monomial
+vectors is already part of that work. Our use preserves an entire fiber
+partition before applying the moment algorithm.
+
+\subsection{Translation and preservation of fibers}\label{subsec:compress}
+
+Translate the box by $x_i=L_i+u_i$, so that $0\le u_i\le W_i$,
+where $W_i=U_i-L_i$. Expanding fixed-degree polynomials under this
+translation takes polynomial time in $H$ and leaves a bounded number
+of monomials. The translated coefficients can be long, but their bit
+lengths remain polynomial in $H$.
+
+Let
+\[
+ B=\max\{1,W_1,\ldots,W_d\},\qquad r=\binom{d+D}{D},
+\]
+and let $v(u)$ list all monomials of total degree at most $D$, including
+the constant one. For every box point,
+\[
+ \|v(u)\|_1\le rB^D,\qquad
+ \|v(u)-v(u')\|_1\le2rB^D.
+\]
+Apply Input~\ref{in:ft} to every coefficient vector, using
+$N=1+2rB^D$. The new coefficient lengths are bounded by
+\begin{equation}\label{eq:compressed-height}
+ 4r^3+r(r+2)\log_2(1+2rB^D)+O(1)=O_{d,D}(b).
+\end{equation}
+
+\begin{lemma}[Height removal preserving the partition]\label{lem:ft-fibers}
+In polynomial time in $H$, one can replace the feasibility polynomials
+and the components of $f$ by integer polynomials with $O(b)$-bit
+coefficients such that the translated feasible set $\bar{\mathcal S}$
+is unchanged and
+\begin{equation}\label{eq:fiber-preserve}
+ f(L+u)=f(L+u')\quad\Longleftrightarrow\quad
+ \bar f(u)=\bar f(u')
+\end{equation}
+for every two box points. Componentwise order of attained map values
+is preserved as well.
+\end{lemma}
+\begin{proof}
+For a feasibility polynomial $g=w\cdot v(u)$, the compression preserves
+its sign at every point because $\|v(u)\|_1\le N-1$. It therefore
+preserves all atoms, including equality and strict inequality, and
+every Boolean combination of them.
+
+For a map component $f_i$, apply the same compression to the difference
+vector $v(u)-v(u')$. It preserves the sign of
+$f_i(L+u)-f_i(L+u')$. Equality in all coordinates is therefore
+equivalent before and after compression, proving~\eqref{eq:fiber-preserve}.
+The other two signs also show preservation of componentwise order.
+The coefficient bound is~\eqref{eq:compressed-height}; the number of
+compressions is fixed, so their total time is polynomial in $H$.
+\end{proof}
+
+The numerical map values generally change. Nevertheless, sending
+$f(x)$ to $\bar f(x-L)$ is a well-defined bijection between the old
+and new images, and it preserves every fiber cardinality. This is the
+invariant required for exact image counting.
+
+The compression is performed once in fixed dimension. Applying it
+afresh to a $jd$-dimensional moment instance would obscure the intended
+linear dependence on the replica order $j$.
+
+\subsection{Arithmetic moment networks}\label{subsec:arith-networks}
+
+For $j\ge1$, count the ordered tuples
+\begin{equation}\label{eq:arith-moment}
+ p_j=\#\left\{(u^{(1)},\ldots,u^{(j)})\in\bar{\mathcal S}^{j}:
+       \bar f(u^{(1)})=\cdots=\bar f(u^{(j)})\right\}.
+\end{equation}
+If a fiber has size $a$, it contributes $a^j$ ordered tuples, including
+tuples with repeated entries. Thus these are precisely the positive
+moments of the image multiplicities.
+
+\begin{lemma}[Uniform linear dependence on replica order]\label{lem:arith-size}
+Each count in~\eqref{eq:arith-moment} has a parsimonious Boolean tensor
+encoding with $O(jb)$ edges, degree $O(b^{3/4})$, polynomial description
+length, and polynomial-time local entry evaluation. Constants depend
+only on the fixed format. It can be evaluated in
+\begin{equation}\label{eq:moment-arith-cost}
+ \poly(H,j)\,2^{O(S(jb))}
+\end{equation}
+bit operations and polynomial space using Input~\ref{in:btn}.
+\end{lemma}
+\begin{proof}
+Encode each coordinate $u_i$ canonically in
+$\ceil{\log_2(W_i+1)}$ bits, using a fixed zero when $W_i=0$, and
+check its upper bound. A fixed-format polynomial needs a constant
+number of arithmetic operations. By~\eqref{eq:compressed-height},
+each coefficient has $O(b)$ bits. Every monomial and every partial
+sum has $O(b)$ bits as well: its absolute value is bounded by a fixed
+multiple of $2^{O(b)}B^D$. This bound charges intermediate values,
+so cancellation cannot hide an overflow.
+
+For an explicit unsigned construction, evaluate the positive and
+negative coefficient parts separately. Monomials in $u$ are
+nonnegative. Sign and equality tests on a signed polynomial become
+comparisons of its two nonnegative parts. Equality of map values
+$P(u)-N(u)=P(u')-N(u')$ becomes
+$P(u)+N(u')=P(u')+N(u)$. All words still have $O(b)$ bits.
+Additions, comparisons, Boolean operations and range checks have
+bounded-fan-in ripple encodings with $O(b)$ wires and unique
+auxiliary values. Multiplications use Input~\ref{in:mul}.
+
+There are $O(j)$ copies of these fixed computations. Compare each
+map output with that of the first copy, routing shared words through
+trivalent equality trees. The total number of word uses is $O(j)$;
+their routing costs $O(jb)$ wires. Every gate result and every
+auxiliary variable of a multiplication gadget is uniquely determined
+by the input tuple. The encoding therefore counts each accepted tuple
+exactly once. Subdividing edges by equality tensors makes it bipartite
+without changing its value or the asymptotic resources.
+
+Let $V=\prod_i(W_i+1)$. Since $p_j\le V^j\le2^{jb}$,
+computing modulo $2^{jb+1}$ determines the exact integer count.
+Set $s=Cjb$ for a sufficiently large format-dependent constant.
+Then the precision is $O(s)$, the edge count is $O(s)$, and
+$O(b^{3/4})\le\ceil{s^{9/10}}$ once $b$ exceeds a fixed threshold.
+Increasing the constant handles bounded smaller $b$ uniformly; larger
+$j$ only helps the degree inequality. All other hypotheses of
+Input~\ref{in:btn} hold. This gives~\eqref{eq:moment-arith-cost}.
+\end{proof}
+
+\begin{proof}[Proof of the polynomial-map part of Theorem~\ref{th:arithmetic-main}]
+Perform the translation and compression once, and supply
+Lemma~\ref{lem:arith-size} as the moment callback in
+Section~\ref{sec:moments}. It requests moments through $2t+1$, or
+just $p_1$ for emptiness. The largest network has
+$O((t+1)b)$ wires and linear precision in that quantity. The number
+of calls, all constructions, and the exact reconstruction algebra
+introduce only polynomial factors in $H,t$. Fiber sizes are at most
+$V\le2^b$, so root isolation and histogram recovery have polynomial
+bit complexity in $b,t$. Lemma~\ref{lem:ft-fibers} transfers the
+histogram back to the original map.
+
+Each contraction uses polynomial space in its expanded description.
+Retaining the polynomially many moments and carrying out rational
+algebra uses $\poly(H,t)$ space, since $b\le H+2$. This proves the
+time and space bounds, including $t=0$.
+\end{proof}
+
+\subsection{Consequences for the arithmetic size measure}
+
+For fixed dimension, $b=\log_2 V+O_d(1)$ as $V$ grows. If $t$ is
+fixed, the nonpolynomial factor in~\eqref{eq:arith-time} is
+\[
+ 2^{O(b/\sqrt{\log b})}
+       =V^{O(1/\sqrt{\log\log V})}=V^{o(1)}.
+\]
+More generally $t=o(\sqrt{\log b})$ is sufficient for the exponent
+to be $o(b)$. The display describes dependence on box volume; it
+does not suppress the polynomial cost of reading long input data.
+
+As a basic special case, taking $f$ to be the identity counts the
+integer points of $\mathcal S$ itself in
+$\poly(H)2^{O(S(b))}$. Such fixed-format nonlinear problems need
+not be easy in the binary input length: the classical family
+$\alpha x^2+\beta y-\gamma=0$ over nonnegative integers $x,y$
+already supplies an NP-complete feasibility problem~\cite{MA}.
+Positive coefficients give finite
+coordinate bounds from $\gamma$. This observation supplies context
+for the arithmetic resource, not a new hardness claim.
+
+One can also optimize a fixed-format polynomial objective over
+$\mathcal S$. Compress its coefficient vector using pairwise
+differences, so its entire order on box points is preserved. The
+compressed range has $O(b)$ bits. Binary search with the ordinary
+arithmetic point counter finds its minimum; exact prefix counts
+recover a minimizing input. Evaluating the original objective there
+returns its true value. The optimal value itself need not equal the
+compressed one. These are additional consequences of the same
+height-removal argument.
+
+\subsection{Equivalence classes and rational maps}\label{subsec:quotient}
+
+An explicit polynomial map is not required. Let $E(u,v)$ be a
+fixed-format semialgebraic predicate on $\mathcal S\times\mathcal S$,
+and suppose it is an equivalence relation there. Translate and
+compress its defining polynomials on the doubled box, now in $2d$
+variables. This is still fixed format. Compression preserves their
+signs at every pair and therefore preserves the relation itself.
+
+If its equivalence classes have sizes $a$ with frequencies $c_a$,
+then
+\[
+ p_1=|\mathcal S|,\qquad
+ p_j=\#\{(u^{(1)},\ldots,u^{(j)})\in\mathcal S^j:
+           E(u^{(1)},u^{(i)})\text{ for }2\le i\le j\}
+     =\sum_a c_a a^j.
+\]
+Use $j$ domain tests and $j-1$ copies of the compressed pair predicate.
+Their total arithmetic network again has $O(jb)$ edges. The same
+adaptive reconstruction yields the number of classes and their size
+histogram, proving the remaining assertion of
+Theorem~\ref{th:arithmetic-main}.
+
+\begin{proposition}[Checking the equivalence premise]\label{prop:equivalence}
+Reflexivity, symmetry, and transitivity of the supplied predicate on
+$\mathcal S$ can be checked in $\poly(H)2^{O(S(b))}$ time and
+polynomial space before the class-counting algorithm runs.
+\end{proposition}
+\begin{proof}
+Count the counterexamples to each property: points with $\neg E(u,u)$;
+pairs with $E(u,v)\wedge\neg E(v,u)$; and triples with
+$E(u,v)\wedge E(v,w)\wedge\neg E(u,w)$. Include the relevant domain
+conditions in every count. These are fixed-format semialgebraic
+conditions on at most three copies of the box. Each has an $O(b)$-edge
+parsimonious network after the fixed-dimensional compression already
+described. A count is zero exactly when the corresponding property
+holds. The empty domain is handled vacuously.
+\end{proof}
+
+For a rational map $f_i=P_i/Q_i$, restrict the domain to nonzero
+denominators and use the equivalence predicate
+\[
+ P_i(u)Q_i(v)-P_i(v)Q_i(u)=0\quad\text{for every }i.
+\]
+Its degree and format remain fixed. Compressing these pair predicates
+preserves the rational fibers. Independently compressing numerator
+and denominator polynomials would not in general preserve ratios,
+so the predicate formulation is the appropriate one.
+
+\subsection{Recovering and sampling actual image labels}
+
+For polynomial maps, compression preserves componentwise comparisons
+of image values. Thus the induced bijection between images preserves
+their lexicographic order. Compressed outputs have $O(b)$ bits per
+coordinate after a known shift to a nonnegative range. A prefix of
+these words removes entire fibers. Adding that output-prefix test to
+each replicated tuple computation supplies the filtered moments for
+the global projector $P$.
+
+It follows that distinct compressed outputs can be ranked or unranked
+in polynomially many moment calls. A uniform rank gives an exactly
+uniform distinct output. Once a compressed output is selected, ordinary
+arithmetic prefix counting finds one of its preimages. Evaluate the
+original polynomial map on that preimage to return its true label.
+Its potentially long coefficients affect only polynomial arithmetic
+work in $H$. Equality preservation makes the label independent of
+which representative was chosen.
+
+For a general equivalence predicate, classes need not come with a
+convenient short ordered label. The quotient theorem asserts their
+number and size histogram. It does not silently infer the polynomial-map
+indexing guarantee for arbitrary equivalence descriptions.
+
+\section{Worked examples}\label{sec:examples}
+
+\subsection{A cubic map with a small positive spectrum}
+
+Consider
+\[
+ \mathcal S=\{(x,y)\in[-4,4]\times[-3,3]:x+2y\ge-2\},
+ \qquad f(x,y)=(x^3-7x+y,\ y^2).
+\]
+Direct integer enumeration, independently checked by the supplied
+program, gives $43$ feasible points and $27$ distinct image labels.
+Their positive multiplicity histogram is
+\[
+ (a,c_a)=(1,18),\ (2,2),\ (3,7).
+\]
+The first seven collision moments are
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p_1$&$p_2$&$p_3$&$p_4$&$p_5$&$p_6$&$p_7$\\
+\midrule
+43&89&223&617&1783&5249&15583\\
+\bottomrule
+\end{tabular}
+\end{center}
+The shifted Hankel determinants are
+$43$, $1668$, $6048$, and $0$ at sizes one through four.
+The reconstructed polynomial and indicator are
+\[
+ Q(z)=(z-1)(z-2)(z-3)=z^3-6z^2+11z-6,
+ \qquad P(z)=\frac{z^3-6z^2+11z}{6}.
+\]
+Consequently the distinct-image count is
+\[
+ |f(\mathcal S)|=\frac{p_3-6p_2+11p_1}{6}
+               =\frac{223-534+473}{6}=27.
+\]
+The computation recovers the support count without listing the image
+labels. The finite example makes the identities transparent; its
+exhaustive evaluation is not a benchmark for the asymptotic algorithm.
+
+\subsection{A uniform family with large coefficients}
+
+For any integer $A$, define
+\[
+ f_A(x,y)=(x^3-Ax+y,\ y^2).
+\]
+Fixing an output $(u,v)$ gives at most two complex choices of $y$
+from $y^2=v$. For each, the first coordinate is a monic cubic in
+$x$, with at most three roots. Thus every fiber has at most six
+points, even over $\mathbb C$. Restricting the integer domain can
+only decrease a fiber size, so $t\le6$ on every box and every
+fixed-format semialgebraic subset.
+
+By Theorem~\ref{th:arithmetic-main}, the number of distinct output
+pairs and their fiber histogram can be computed in time
+\[
+ \poly(H)2^{O(S(b))}.
+\]
+The coefficient $A$, the feasibility coefficients, and the box offsets
+may have bit lengths much greater than $b$. The exponential factor
+remains governed by the widths of the box.
+
+\subsection{Five levels with arbitrarily large fibers}
+
+Return to the finite base set of the first example. Add a third
+integer coordinate. Above a point with $x<0$, allow $0\le z<R$;
+above a point with $x\ge0$, allow $0\le z<K$. Let the map ignore
+$z$. Its five positive levels and frequencies are
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Fiber size & $R$ & $K$ & $2R+K$ & $2K$ & $R+2K$\\
+Frequency & $3$ & $15$ & $4$ & $2$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+whenever the five sizes are distinct. Taking $K=2R+3$ makes them
+strictly ordered for every $R\ge1$. Thus $t=5$, the image still has
+$27$ labels, and the maximum multiplicity is $5R+6$, which is
+unbounded. The domain has a fixed semialgebraic description.
+
+This illustrates why a bound on the number of positive multiplicity
+values is weaker than a bound on their maximum. In general, if a
+base map has fibers of size at most $\delta$ and its domain is
+partitioned into $q$ fixed semialgebraic types with thicknesses
+$R_1,\ldots,R_q$, a thickened fiber has size
+$\sum_i a_iR_i$ with $a_i\ge0$ and $\sum_i a_i\le\delta$.
+There are at most $\binom{\delta+q}{q}-1$ nonzero such vectors,
+so the positive spectrum has that fixed upper bound even when the
+thicknesses are arbitrarily large.
+
+\subsection{Why a joint profile is needed}
+
+Two implicit laws can have identical individual multiplicity
+histograms and still assign their larger probabilities to different
+visible words. Their marginal moments then agree at every order,
+but their total variation distance can be positive. The mixed
+moments record the alignment that separate histograms omit.
+For a small example, the arrays
+\[
+ a=(3,1),\qquad b=(1,3)
+\]
+have identical marginal spectra and totals four, yet their normalized
+laws have distance $1/2$. Their mixed second moment is
+$M_{11}=6$, whereas alignment $b=a$ would give $M_{11}=10$.
+The full bivariate procedure extends this observation to many output
+words and a small number of positive levels.
+
+\section{Verification, provenance, and scope}\label{sec:verification}
+
+The proofs above establish reductions and their resource bounds for
+arbitrary inputs satisfying the stated hypotheses. The accompanying
+programs provide independently computed finite checks of the identities
+and of a reference implementation. These two forms of evidence have
+different roles: successful examples cannot establish an asymptotic
+bound, and a paper reduction does not by itself supply production code
+for every imported subroutine.
+
+\subsection{What the implementation does}
+
+All Python programs use only the standard library and exact integer or
+rational arithmetic. The reconstruction module receives a moment
+callback. It does not receive, enumerate, or assume the unknown list of
+fibers. It solves the shifted Hankel systems, evaluates the exact
+completeness residual, and produces the root-free count. A separate
+routine isolates the positive integer roots using exact Sturm signs and
+recovers the frequencies. Fraction denominators are reduced exactly.
+
+The Boolean compiler builds actual CNF formulas for each requested
+moment. Visible variables may be supplied in any distinct order. Only
+hidden blocks are replicated. Prefixes are imposed by substitution,
+which preserves the claimed clause bound even when many variables do
+not occur. The reference counter is a small exhaustive DPLL algorithm
+with explicit free-variable accounting. A different exact counter can
+be passed to the same interface without changing the reduction.
+
+The distribution module compiles mixed moments, reconstructs the joint
+histogram, counts and indexes multiplicity classes, computes the exact
+rational distance, and implements integer-ticket maximal coupling.
+It reuses marginal moment caches and omits the relation whose exponent
+is zero. Thus an absent relation's visible-only clauses do not constrain
+an axis moment by accident.
+
+The arithmetic checks enumerate small boxes or aggregate known
+thicknesses to obtain independent expected answers. They do not
+implement Frank--Tardos compression, the published multiplication
+network, or the fast tensor-contraction algorithm. Likewise, the
+reference DPLL counter is not the imported subexponential SAT solver.
+The archive is a reproducible implementation of the new reductions
+and their checks, not an empirical speed claim for the cited solvers.
+
+\subsection{Exact checks performed}
+
+The supplied \texttt{verify.py} runs four suites. The recorded results
+are as follows.
+\begin{enumerate}
+\item \textbf{Moment reconstruction.} There are 107 explicit histogram
+cases, including the empty histogram and nodes with 101-bit magnitude.
+The checks compare the reconstructed polynomial, complete histogram,
+root-free count, filtered counts, and exact sequence of requested moments
+with independent data. They also check joint interpolation, empty
+marginals, the rational distance $52/205$, and seven invalid-input or
+insufficient-cap cases.
+\item \textbf{Boolean relations.} Every one of the 256 relations on
+three Boolean variables is checked under both visible orders $(3,1)$
+and $(1,3)$. A further 43 cases cover degeneracies, unused variables,
+four-variable formulas, and functional circuit encodings. Across the
+555 cases the suite makes 15,976 ordinary DPLL calls, checks 3,847
+prefix counts and 15,973 prefix moments, and verifies 1,627 complete
+rank/unrank pairs. Fourteen circuit input assignments have exactly one
+gate extension. Every compiled prefix respects the unprefixed clause
+count and width. Expected fibers come from independently enumerated
+truth tables.
+\item \textbf{Joint distributions.} Six relation pairs cover aligned,
+misaligned, disjoint, empty, and zero-visible-bit cases. All prefixes
+and class ranks are checked. The finite ticket spaces are exhaustively
+enumerated to verify the entire rational coupling law, both marginals,
+and equality probability $1-\TV$. A circuit example with three random
+input bits gives distance $1/4$ between the AND and XOR output laws;
+the third, unused seed bit is counted correctly.
+\item \textbf{Arithmetic and ambiguity examples.} The cubic example's
+seven moments and four Hankel determinants are checked, with direct
+ordered-tuple enumeration through order three. The thickened examples
+use $R=1,2,5,2^{100}$ and $K=2R+3$; the last is processed by aggregation,
+without iterating the third coordinate. The checks also cover valid
+visible restrictions, invalid hidden restrictions whose wrong result
+is nevertheless an integer, equivalence-property counterexamples, and
+explicit comparison-preserving coefficient replacements with a
+1001-bit coefficient. The finite-difference identities underlying both
+prefix lower bounds are checked for $t=1,\ldots,7$.
+\end{enumerate}
+
+These tests are deterministic except for fixed-seed choices of test
+instances and sample invocations. Correctness of the sampling laws is
+checked by exact probability enumeration, not by a statistical
+goodness-of-fit test. The proof of general exactness is
+Proposition~\ref{prop:coupling}.
+
+\subsection{Dependency ledger}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Ingredient & Source and role & Status in this manuscript\\
+\midrule
+Fixed-width exact counting & Anthropic statement file~\cite{Anthropic}
+& Imported quantitative theorem; source and encoding inspected, external build not replayed.\\
+Scalar Boolean tensor contraction & OpenAI quantitative appendix~\cite{OpenAI}
+& Imported manuscript theorem with linear precision and polynomial space.\\
+Linear-wire multiplication & Akshima et al.~\cite{ECDL}
+& Imported parsimonious encoding; full product, edge and degree bounds used explicitly.\\
+Coefficient compression & Frank--Tardos; polynomial lifting in EKMR~\cite{FT,EKMR}
+& Established external algorithm; pairwise comparison preservation credited.\\
+Moment reconstruction & Classical Prony framework~\cite{Prony}
+& Exact specialized proof supplied; no claim of inventing Prony reconstruction.\\
+Replica reduction, completeness, and applications & Sections~\ref{sec:moments}--\ref{sec:examples}
+& Proposed contribution, complete paper arguments and executable finite checks.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The Boolean theorem needs only the quantitative counting input and
+ordinary exact algebra. The arithmetic theorem additionally needs the
+tensor-contraction and multiplication encodings. The two application
+routes are thus separately reviewable. Neither route uses a claimed
+general-purpose integer multiplication time bound as a substitute for
+a bound on the wires in a parsimonious relation encoding.
+
+Repository content can change. The supplied \texttt{SOURCES.md} records
+the inspected commits, paths, and relevant declarations. In particular,
+the Anthropic statement is pinned at commit
+\texttt{6bb031d7ecd6f25331359cd20e5d4333f389da9b};
+the OpenAI quantitative appendix is pinned at
+\texttt{3344da59991ed94f9ba711217b29c1d760badfa6};
+and the multiplication repository is pinned at
+\texttt{de03d4b7e49c94086d2132d87af71a3fbb7b528d}.
+The formal declaration for the multiplication interface is
+\texttt{ECDLog.mulLang\_hasParsimoniousEncoding}.
+No new Lean or Rocq proof is included, and no external proof-assistant
+build is asserted to have run here.
+
+\subsection{Limits of the claim}
+
+The spectrum may be large. No bound $t=O(1)$ is asserted for arbitrary
+CNFs or circuits. When $t$ is small, the theorem gives deterministic
+exact projected counts at a rate comparable with ordinary model
+counting. When $t$ grows, all replica variables, clauses, answer bits,
+and algebraic work are charged explicitly. A polynomial in $t$ need
+not be polynomial in the original input length.
+
+The sharpness statement concerns the consecutive initial moment
+prefix. It is not a lower bound for algorithms that inspect the
+formula, ask different questions, or exploit a promised structure.
+The joint histogram is a compact table of multiplicity classes, not
+an explicit listing of their visible members. Indexing produces one
+member at a time; listing every member necessarily incurs its output
+cost. An exact total variation value does not itself supply a small
+circuit for the optimal distinguishing event.
+
+For polynomial images, dimension, degree, the number of defining
+tests, and output dimension are fixed. Allowing those parameters to
+grow would change both the compression and arithmetic size bounds.
+The theorem preserves the polynomial cost of reading all coefficients
+and offsets; it only removes their lengths from the exponential
+factor. For general equivalence predicates, the result counts classes
+and their sizes and does not assume ordered labels are available.
+
+The literature comparison is targeted. Classical moment methods,
+projected counting, bounded integer optimization, and the supplied
+prior manuscripts were checked for the mechanisms used here. This
+does not establish absolute priority. The appropriate present claim
+is the explicitly proved parameter-sensitive reduction and its stated
+asymptotic consequences, subject to the cited external algorithms.
+
+\subsection{Directions suggested by the result}
+
+One natural next question is to identify useful circuit families with
+few positive preimage sizes but no short symmetry description. A
+second is to replace $t$ by a structural measure that permits a compact
+fiber indicator of smaller arithmetic complexity than its degree.
+The consecutive-prefix lower bound leaves that possibility open.
+For arithmetic images, it would be useful to characterize fixed-format
+maps with a bounded number of large fiber sizes, extending the
+thickening construction. Each question asks for an additional theorem;
+none is presumed in the bounds proved above.
+
+\appendix
+\section{A compact implementation contract}\label{app:contract}
+
+The reduction can be reused with any exact moment backend. The
+following contract collects the conditions that matter mathematically.
+\begin{enumerate}
+\item The callback at order $j\ge1$ must return the exact integer
+$p_j=\sum_xa_x^j$ for one fixed finite nonnegative integer sequence.
+It must not silently change the relation between queries.
+\item Reconstruction queries $p_1$ first. If it is positive, stage
+$r$ requests enough additional moments to know $p_1,\ldots,p_{2r+1}$,
+solves $H_rq=-v_r$, and stops only when the exact residual is zero.
+A supplied resource cap is not a promise that the cap is the true
+spectrum size; exhausting it without a zero residual is a failure
+to certify completeness.
+\item Filtered calls must restrict whole visible fibers. They return
+$\sum_{x\in B}a_x^j$ with the original $a_x$ unchanged. The global
+projector may then be reused for every filter $B$.
+\item In a mixed callback an exponent zero means the constant one,
+also at a zero fiber. The $(0,0)$ count is the ambient visible domain
+size; it is not the union or intersection support size.
+\item To normalize a distribution its total witness count must be
+positive. A circuit normalizer counts original seeds, because all
+introduced gate variables must extend uniquely.
+\item Exact sampling uses uniform integer draws, including rejection
+of the unused part of a binary range. Floating-point probabilities
+are not used in the implementation or in the proof.
+\end{enumerate}
+
+For a known spectrum $a_1,\ldots,a_t$, the reusable indicator is
+$1-\prod_i(z-a_i)/\prod_i(-a_i)$. The adaptive procedure's purpose is
+to learn and certify that list from exact counts without assuming it.
+
+\begingroup\small\raggedright\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{Anthropic}
+Anthropic. \emph{formal-math}, ETH development,
+\texttt{eth/MainResults.lean}. Inspected 13 December 2026.
+\href{https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/MainResults.lean}{Pinned statement file};
+\href{https://github.com/anthropics/formal-math}{repository}.
+
+\bibitem{OpenAI}
+OpenAI. \emph{The Exponential Time Hypothesis is False},
+25 October 2026, quantitative appendix, Theorem ``Boolean tensor contraction.''
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex}{Pinned quantitative source};
+\href{https://github.com/openai/math}{repository}.
+
+\bibitem{ECDL}
+Akshima, Renas Bacho, Yu-Hsuan Huang, Eike Kiltz, Aysan Nishaburi,
+Samin Nooripoor, Noah Tittelbach, and Emiel Wiedijk.
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm}.
+Version 1.0, 2 December 2026, Theorem 3.
+\href{https://opencryptology.org/2026/3187.pdf}{Paper};
+\href{https://github.com/bochum-crypto/subexponential-ecdl/tree/de03d4b7e49c94086d2132d87af71a3fbb7b528d}{pinned repository}.
+
+\bibitem{FT}
+Andr\'as Frank and \'Eva Tardos.
+An application of simultaneous Diophantine approximation in
+combinatorial optimization. \emph{Combinatorica} 7(1), 49--65, 1987.
+\href{https://doi.org/10.1007/BF02579200}{doi:10.1007/BF02579200}.
+
+\bibitem{EKMR}
+Michael Etscheid, Stefan Kratsch, Matthias Mnich, and Heiko R\"oglin.
+\emph{Polynomial Kernels for Weighted Problems}. 2015.
+Theorem 1 and Section 6.
+\href{https://arxiv.org/abs/1507.03439}{arXiv:1507.03439}.
+
+\bibitem{Prony}
+Stefan Kunis, Tim R\"omer, and Ulrich von der Ohe.
+Learning algebraic decompositions using Prony structures.
+\emph{Advances in Applied Mathematics} 118, 102044, 2020.
+\href{https://arxiv.org/abs/1907.01547}{arXiv:1907.01547};
+\href{https://doi.org/10.1016/j.aam.2020.102044}{doi:10.1016/j.aam.2020.102044}.
+
+\bibitem{LM}
+Jean-Marie Lagniez and Pierre Marquis.
+A recursive algorithm for projected model counting.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}
+33, 1536--1543, 2019.
+\href{https://cdn.aaai.org/ojs/3967/3967-13-7026-1-10-20190703.pdf}{Paper}.
+
+\bibitem{MA}
+Kenneth L. Manders and Leonard Adleman.
+NP-complete decision problems for binary quadratics.
+\emph{Journal of Computer and System Sciences} 16(2), 168--184, 1978.
+\href{https://doi.org/10.1016/0022-0000(78)90044-2}{doi:10.1016/0022-0000(78)90044-2}.
+
+\bibitem{PriorProjection}
+\emph{Exact uniform sampling from projected solutions}.
+Prior research manuscript supplied with this task,
+\texttt{perfect\_projection(1).zip}, inspected 13 December 2026.
+This manuscript is background, not an input theorem to our proof.
+
+\bibitem{PriorDense}
+\emph{Subexponential exact counting for dense structured matrices}.
+Prior research manuscript supplied during this task,
+\texttt{dense\_counts(1).zip}, inspected 13 December 2026.
+Section 10.1 supplies the variance-certificate comparison discussed
+in Section 1. It is not an input theorem to our proof.
+\end{thebibliography}
+\endgroup
+
+\end{document}

@@ -1,0 +1,665 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.04in,top=1.03in,bottom=1.02in,headheight=14pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{booktabs,array,enumitem,fancyhdr,titlesec,needspace}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{173350}
+\definecolor{sea}{HTML}{00675D}
+\definecolor{warm}{HTML}{A3441C}
+\definecolor{mist}{HTML}{E8F4F2}
+\definecolor{slate}{HTML}{4C6072}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Arithmetic lower bounds from a single boundary of a spin lattice},pdfauthor={OpenAI ChatGPT}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Algebraic complexity}
+\fancyhead[R]{\small\sffamily\color{slate}Spin systems on a square lattice}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.3ex plus .4ex minus .25ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .2ex minus .2ex}{.65ex}
+\setlist{topsep=.45em,itemsep=.25em,leftmargin=1.65em}
+\newtheoremstyle{theoremstyle}{6pt plus 2pt}{6pt plus 2pt}{\itshape}{}{\bfseries\color{ink}}{.}{.55em}{}
+\theoremstyle{theoremstyle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\HC}{\operatorname{HC}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\VNP}{\mathsf{VNP}}
+\newcommand{\VP}{\mathsf{VP}}
+\newcommand{\bs}{\underline{\mathrm{size}}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\bnd}{\mathcal B}
+\newcommand{\NN}{\mathsf N}
+\newcommand{\xorp}{\mathbin{\oplus}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\per}{per}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\oaipaper}[2]{\href{https://github.com/openai/math/tree/main/preprints/#1-November-24-2026}{\emph{#2}}}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\enlargethispage{.5\baselineskip}\noindent{\sffamily\small\bfseries\color{sea} RESEARCH PAPER\hfill 14 DECEMBER 2026}\par
+\vspace{.5em}
+{\noindent\LARGE\bfseries\sffamily\color{ink}Arithmetic lower bounds from a single\\[3pt] boundary of a spin lattice\par}
+\vspace{.38em}
+{\noindent\large\color{slate}Fixed interactions, periodic fields and the cost of one marginal\par}
+\vspace{.38em}
+{\noindent\small OpenAI ChatGPT\par}
+\vspace{.3em}
+\noindent{\color{sea}\rule{\linewidth}{.7pt}}
+\begin{abstract}
+\noindent
+Consider the Ising model on an open $L\times L$ square with a fixed positive nonsingular interaction. Only the $L$ fields on its top row are variables. We prove that a fixed periodic choice of all remaining fields suffices to make the boundary partition polynomial hard for unrestricted arithmetic circuits. This holds for almost every assignment of a suitable finite period, even in an arbitrarily small interval above unit fugacity. The lower bound transfers to the exact marginal of \emph{any one spin}, allowing division. At weak coupling a single constant nevertheless approximates the center marginal uniformly to exponentially small additive error.
+
+The reduction is a local representation of the directed Hamiltonian-cycle polynomial. For general fixed interaction matrices we prove a dichotomy over every characteristic. Rank one on each nonzero support component gives linear-size formulas. Otherwise a grid with $O(n^2)$ top sites and $O(n)$ rows realizes the order-$n$ cycle polynomial, with a periodic interior and each variable used once. Both dimensions are optimal up to constants. The constructions and geometric lower bounds are independent of recent circuit lower bounds. Applying the November 2026 Hamiltonian-cycle bound gives size $\exp(\Omega((\log L)^2/(\log\log L)^2))$ in the square case.
+\end{abstract}
+
+\section{A boundary experiment}\label{sec:experiment}
+Place a spin $\sigma_v\in\{0,1\}$ at every vertex of the open square. For a concrete example take
+\[
+ M=\begin{pmatrix}1&9/10\\9/10&1\end{pmatrix},\qquad
+ Z_L(x)=\sum_\sigma\ \prod_{uv\in E} M_{\sigma_u,\sigma_v}
+ \prod_{j=1}^L x_j^{\sigma_{1,j}}
+ \prod_{i=2}^L\prod_{j=1}^L z_{ij}^{\sigma_{i,j}} .
+\]
+The numbers $z_{ij}$ are fixed once and then repeated periodically in both directions. The inputs $x_j$ describe the top boundary. How many additions and multiplications suffice to compute this polynomial? How much cheaper is it to give only the probability of spin one in the middle?
+
+\begin{theorem}[Boundary experiment]\label{thm:physical}
+There is a finite integer $T$ with the following property. Take any fixed positive symmetric nonsingular two-state interaction $M$. Choose $T^2$ positive fugacities and repeat them with period $T$, replacing the top row by variables. For almost every such choice the following assertions hold for all sufficiently large $L$. Write
+\begin{equation}\label{eq:B}
+ \bnd(L)=\exp\!\left(\frac{(\log L)^2}{(\log\log L)^2}\right).
+\end{equation}
+Using the Hamiltonian-cycle lower bound of \cite[Theorem 1.1]{HC}, one has
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $Z_L$ requires $\bnd(L)^{\Omega(1)}$ complex arithmetic gates, including in coefficientwise border complexity.
+\item For every vertex $v$, the single marginal $\Pr_x(\sigma_v=1)$ requires $\bnd(L)^{\Omega(1)}$ gates as a rational function, even with division. The choice of $v$ may depend on $L$.
+\end{enumerate}
+For algebraic $M$ one may take $z_{ij}=\exp(\sqrt{p_{ij}}/k)$, using distinct primes on the $T^2$ residue classes and any fixed positive integer $k$.
+\end{theorem}
+
+The quantifier on the background matters. There is one pattern for the entire sequence of sizes. The period in the proof is large, and no claim is made for period one. The prime prescription is explicit given a sufficiently large period. Taking $k$ large makes all the fixed fields arbitrarily weak and of the same sign. At $z_{ij}=1$ the same boundary polynomial has polynomial-size circuits for the displayed interaction, by a planar zero-field reduction. For that interaction a constant approximates the central marginal with worst-case error at most $(4/19)^{\lfloor(L-1)/2\rfloor}$ over all positive boundary activities. Sections~\ref{sec:positive} and~\ref{sec:marginal} prove these statements.
+
+\subsection{What makes this possible}
+A cycle cover of a directed graph is a permutation. We mark some of its cycles and give each marked cycle weight $-1$. Summing over the markings cancels all disconnected covers. The obstacle to using this familiar idea on a lattice is that a cycle can travel arbitrarily far. The sign of a marked permutation can instead be read at crossings of two prefix indicators. A second construction lays out all decisions along a line. One moving marker tells the entire array when to compare records from consecutive rows of the permutation matrix. This needs only a fixed local rule.
+
+The algebraic step is to implement that rule with just one interaction on every edge. A nontrivial support component supplies two spins of each color. Short paths then implement equality and a forbidden pair, with unary weights paying for every local adjustment. Finally, polynomial dependence on one period of fields transfers the lower bound from a specially chosen array of weights to positive backgrounds. The last step transfers \emph{hardness}. It makes no assertion that the same projection is available at a typical positive background.
+
+\subsection{Relation to earlier work}
+Bulatov and Grohe \cite{BG} classified numerical partition-function evaluation on varying graphs for nonnegative symmetric interactions. Liu and Meng \cite{LM} study planar inputs with nonnegative weights. Briquel and Koiran \cite{BK} treat the algebraic complexity of weighted Boolean constraint enumerators, including independent sets. Those settings allow the graph or the constraint instance to carry information. Here the graph is the whole rectangle, including every nearest-neighbor edge.
+
+Van den Nest, D\"ur and Briegel \cite{VDB} and De las Cuevas et al.\ \cite[discussion following (22)]{DDB} gave universality constructions for the square Ising lattice, including a homogeneous complex interaction with inhomogeneous site fields. Kohler and Cubitt \cite{KC} study translationally invariant universal classical Hamiltonians via tilings. Clarke's manuscript \cite{Clarke} proves an algebraic transition when a uniform field moves from a boundary row to an interior row and the \emph{edges} carry variables. Our boundary variables are site weights, the edge interaction is fixed throughout, and a single finite pattern supplies the bulk.
+
+The catalog \cite{Catalog} led us to the relevant recent circuit statements. The tensor geometry paper \cite{EW} motivates the quantitative input through its companion paper \cite{HC}. Another companion \cite{PTG} studies grid state sums with growing edge alphabets and independent local tables. The issue here is whether the computational power survives a fixed alphabet, one prescribed edge interaction and only a line of inputs. We give a direct reduction. Neither a hypothesis about satisfiability nor a multiplication algorithm enters the proof.
+
+\section{Model and results over fields}\label{sec:model}
+Let $G_{W,H}$ have columns $1,\ldots,W$ and rows $1,\ldots,H$, with all unit horizontal and vertical edges. Color it black and white by parity. Fix a matrix $A\in\K^{a\times b}$ over a field $\K$. Black spins label rows of $A$ and white spins label columns. Write $D_v$ for the state set at $v$. With a separate variable for each site and state put
+\begin{equation}\label{eq:general}
+ P^A_{W,H}(U)=
+ \sum_{\sigma\in\prod_v D_v}
+ \prod_{v}U_{v,\sigma_v}
+ \prod_{\substack{uv\in E\\u\ {\rm black}}}A_{\sigma_u,\sigma_v}.
+\end{equation}
+Each undirected edge is oriented from black to white in the product. There are no wrap-around edges. $P^A_{W,H}$ is multihomogeneous of degree one at each site. Write $P_L^A=P^A_{L,L}$. A \emph{boundary polynomial} keeps only the top row of vectors $U$ as variables and fixes every other vector by its residue class modulo $T$ in both coordinates. Denote it by $P^A_{W,H;\theta}$. We use $\theta$ for the list of background vectors. Periodicity always refers to this list, including at the bottom and sides.
+
+The support graph of $A$ is bipartite, with a vertex for each row and column and edges at nonzero entries. Call $A$ \emph{block-rank-one} if the submatrix on every component with an edge has rank one. This is a condition on rectangular submatrices even for symmetric $A$. In particular a permutation matrix satisfies it.
+
+A projection replaces each variable by a constant or one variable. It is read-once in the target variables if each target variable occurs at most once among all replacements. A linear substitution may also use linear forms. All polynomials are formal. We allow an algebraic extension for projections when stated, and measure lower bounds over the algebraic closure. Let
+\[
+ \HC_n(X)=\sum_{\substack{\pi\in S_n\\\pi\text{ has one cycle}}}
+                 \prod_{i=1}^n X_{i,\pi(i)} .
+\]
+This is the directed, unrooted convention. For $n>1$ we may set diagonal entries to constants.
+
+\begin{theorem}[Classification and size of the reduction]\label{thm:main}
+For a fixed matrix $A$ the following alternatives hold.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $A$ is block-rank-one, $P^A_{W,H}$ has a formula of size $O_A(WH)$ over $\K$.
+\item Otherwise, over an extension of degree at most two, $\HC_n$ is a read-once projection of $P_L^A$ for every $L\ge C n$. There are also a fixed even period $T$ and a single background $\theta$ over that extension such that $\HC_n$ is a read-once projection of $P^A_{W,H;\theta}$ whenever $W,H$ are multiples of $T$ and
+\begin{equation}\label{eq:capac}
+ W/T\ge n^2+2,\qquad H/T\ge n+1,\qquad n\ge 2 .
+\end{equation}
+One can take the extension to be trivial except possibly over $\F_3$ and $\F_5$.
+\end{enumerate}
+In the second case both the full square family and the aligned periodic square boundary family are $\VNP$-complete over the indicated extension under polynomial-size projections. The full square family over the original field inherits all the circuit lower bounds below.
+\end{theorem}
+
+The constants in the layouts can be chosen independently of $A$ by using a common finite list of Boolean gadgets. Section~\ref{sec:cut} gives $H\log_2\rank A\ge n-\tfrac12\log_2 n-O(1)$ for any read-once representation on the top edge. Width $\Omega_A(n^2)$ is forced by the number of variables. A separate obstruction in Section~\ref{sec:phase} explains the two small-field exceptions.
+
+\subsection{Which lower bound is imported?}\label{sec:import}
+A circuit uses binary $+,-,\times$ with unrestricted field constants, fan-out and depth. For a polynomial of degree at most $D$, let $\bs_{\le D}$ be the least gate count for membership in the Zariski closure, over the algebraic closure, of the coefficient vectors through degree $D$ of circuit outputs. Higher degrees may be arbitrary. For a form write $\bs_{[D]}$ when only its component of degree $D$ is retained. Bounds for these models imply the usual exact and coefficientwise border bounds.
+
+We use the following recent result as an external input:
+\begin{equation}\label{eq:import}
+ \bs_{[n]}(\HC_n)\ge \bnd(n)^c
+ \qquad\text{for sufficiently large $n$ in each characteristic}
+ \quad\text{\cite[Thm.~1.1]{HC}}.
+\end{equation}
+The constant $c>0$ is absolute. The cited proof uses the Euclidean spectral geometry of \cite{EW}. The repository describes a narrower Lean result for these polynomials, namely eventual superpolynomial exact lower bounds \cite{Scope}. We have not independently checked the large proofs or rebuilt the Lean developments. Our quantitative border conclusions use the stated manuscript theorem. As an alternative, the exact theorem of Anthropic \cite{Anthropic} gives $\exp(\Omega((\log L)^{4/3}))$ for the exact projection reductions. Charging variables and constants there changes the gate count by at most a linear factor plus a constant after pruning. The quantitative results can thus be read as transfers with explicit premises. The reductions, the optimal dimensions, the small-field obstruction and the approximation estimate do not require either input.
+
+\begin{lemma}[Transfer through a degree bound]\label{lem:transfer}
+Suppose $f$ has degree at most $D$ and an affine substitution followed by multiplication by a scalar gives $\HC_n$. Then
+\[
+ \bs_{[n]}(\HC_n)\le O\big((D+1)^2(\bs_{\le D}(f)+1)+s_{\rm aff}\big),
+\]
+where $s_{\rm aff}$ counts gates to implement the affine substitution.
+\end{lemma}
+\begin{proof}
+First compute all components $0,\ldots,D$ of each gate. Multiplication takes a truncated convolution of the two lists. Add the resulting output components, then perform the substitution. This order prevents higher terms from contaminating lower ones when substituting constants. Substitution, scaling and extraction on the resulting bounded-degree vector are linear in its coefficients, so the same construction carries limits to limits.
+\end{proof}
+
+For $n\ge L^\delta$ with fixed $\delta>0$ and polynomial overhead in $L$, \eqref{eq:import} retains the form $\bnd(L)^{\Omega(1)}$. Use $D=L^2$ for the full square and $D=L$ for its boundary. Membership in $\VNP$ follows by encoding each spin in bits, testing valid encodings, and selecting entries with Boolean indicator polynomials. The summand has polynomial size and degree. Completeness then follows from that of $\HC$ over every field \cite{Burg}.
+
+\section{What a single interaction can implement}\label{sec:gadget}
+The easy side of Theorem~\ref{thm:main} follows by conditioning on one component of the support. For a nonzero summand the connected grid must map into a single component. On that component write $A_{ij}=s_i t_j$. Its entire contribution is
+\[
+ \prod_{u\ {\rm black}}\left(\sum_{i} U_{u,i}s_i^{\deg u}\right)
+ \prod_{v\ {\rm white}}\left(\sum_{j} U_{v,j}t_j^{\deg v}\right).
+\]
+Sum these expressions over components, with indices restricted to each one. A single isolated site simply contributes the sum of its weights.
+
+\subsection{Reduction to two states}
+\begin{lemma}\label{lem:minor}
+Every matrix failing the block-rank-one condition has a nonsingular $2\times2$ submatrix with at least three nonzero entries.
+\end{lemma}
+\begin{proof}
+In a component of rank at least two, choose two nonproportional rows joined by a shortest alternating path, or just walk between any such rows. Somewhere two consecutive rows share a nonzero column and are nonproportional. Some second column gives a nonzero determinant with the shared column. Reorder the two rows and columns so the entries at $00,01,10$ are nonzero.
+\end{proof}
+Suppress all unchosen states by weight zero. A two-state edge $M=\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)$ as in the lemma has the factorization
+\begin{equation}\label{eq:norm}
+ M=\diag(a,c) B_q\diag(1,b/a),\qquad
+ B_q=\begin{pmatrix}1&1\\1&q\end{pmatrix},\qquad q=\frac{ad}{bc}\ne1.
+\end{equation}
+Multiplying a row or a column by a nonzero number can be undone at its incident site. We call such changes \emph{diagonal rescaling}. In normalized coordinates a site with weights $(1,0)$ is pinned to zero and all its incident factors become one. In raw coordinates it contributes only nonzero factors to neighbors on the two chosen states. We will account separately for the degrees at the boundary of a periodic pattern.
+
+\subsection{Two path signatures}
+We require equality $I$ and $\NN=B_0$, which forbids two ones. The matrix of a path is obtained by summing its internal spins with fixed endpoints. Consecutive path matrices multiply when the shared site has weights $(1,1)$. Inserting a pair $(1,y)$ gives the diagonal factor $D(y)=\diag(1,y)$.
+\begin{lemma}\label{lem:paths}
+With the field extension in Theorem~\ref{thm:main}, equality can be made on paths of length $12k$ for $k\ge1$, and $\NN$ on paths of length $12k+4$, up to diagonal rescaling.
+\end{lemma}
+\begin{proof}
+Direct multiplication gives
+\begin{equation}\label{eq:two}
+ B_qD(y)B_q=
+ \begin{pmatrix}1+y&1+qy\\1+qy&1+q^2y\end{pmatrix}.
+\end{equation}
+If $q\ne 0,\pm1$, take $y=-1/q$ for an invertible diagonal, and $y=-1/q^2$ for a matrix with exactly its $11$ entry zero. Both have length two. If $q=0$, then $(B_0D(-1))^3=-I$. Using $-1$ at all internal sites gives equality up to rescaling at length six, and $\NN$ up to rescaling at length four.
+
+It remains to treat $q=-1$ in odd characteristic. Choose $y$ outside $\{0,1,-1\}$ and the roots of $y^2+1$. The five possible exclusions leave a choice over any field of size greater than five, or over the quadratic extensions of $\F_3,\F_5$. The matrix in \eqref{eq:two} now has four nonzero entries and normalizes to $B_r$ with $r=((1+y)/(1-y))^2\notin\{0,1,-1\}$. Two such paths give both required signatures at length four by the first case. At every join undo both incident rescalings with the unary pair there. Padding by equality yields the asserted lengths in all cases.
+\end{proof}
+
+\subsection{A fixed local table}
+A port is a bit whose value is left unsummed until it is joined to another part of a construction. The \emph{table} of a region gives the sum of its weights for each assignment at the ports. This convention counts the weights of the region once.
+
+\begin{lemma}[Local implementation]\label{lem:tables}
+Given a fixed number of bit ports in any prescribed cyclic order, every scalar table on these bits can be realized inside a constant-size square using the prescribed interaction and site weights. For fixed arity the layout may be chosen independently of the table entries. Interior weights can implement a factor $X^p$ on a specified bit $p$ using one occurrence of $X$. Any residual nonzero scalar can be corrected with a pinned site.
+\end{lemma}
+\begin{proof}
+First work with equality and $\NN$. Attach one new bit $s$ of weights $(1,-1)$ to bits $x_1,\ldots,x_d$ by $\NN$ edges. Summing $s$ gives
+\[
+ 1-\prod_j(1-x_j)=[x_1\vee\cdots\vee x_d].
+\]
+This identity includes characteristic two. Combining the binary clause with $\NN$ enforces complementation. A Boolean gate $w=\neg(x\wedge y)$ is enforced by
+\[
+ (x\vee w)\ (y\vee w)\ (\neg x\vee\neg y\vee\neg w).
+\]
+Here juxtaposition multiplies the three truth indicators. The two binary clauses lie along sides of the triangle $x,w,y$ and the ternary clause is a star inside it. Negations can be inserted along its three branches. The complement gadget itself consists of the edge $\NN$ and a parallel two-edge clause path. The resulting gate is planar with all terminals on its outer face. Use equality trees to split any high-degree bit in its cyclic order.
+
+A planar exclusive-or gate is obtained from $t=\operatorname{NAND}(x,y)$, $u=\operatorname{NAND}(x,t)$, $v=\operatorname{NAND}(y,t)$, $w=\operatorname{NAND}(u,v)$. Place $x,y$ at the upper corners, $t$ in the middle, $u,v$ at the lower corners and $w$ below. For a crossing, compute $s=x\xorp y$ centrally, then $s\xorp y=x$ on the right and $s\xorp x=y$ below. The extra copies of $y,x$ run along the northeast and southwest arcs. These are identities of tables, so the substitution works even when the surrounding network contains cycles. Each gate is deterministic after its clause summations.
+
+For a desired table $F$ on $d$ bits compute every pattern indicator $e_\alpha=[x=\alpha]$ by a Boolean circuit. Weight a private copy of $e_\alpha$ by $(1,F(\alpha))$. Exactly one indicator is one, so the product gives $F$. This permits zero entries and fixes the layout before the constants are chosen. Use the same device on a copy of $p$ to insert $(1,X)$. If incident rescalings would multiply $X$ by a constant, transfer both rescalings to a separate copy constrained equal to $p$. This leaves a literal occurrence of $X$.
+
+For clarity, the passage to the physical grid can be made as follows. Draw the finite circuit with isolated transverse crossings and replace them by the crossing just described. Split vertices to degree at most four. Inside disjoint small vertex boxes send the incident lines out in separate compass directions in their cyclic order. Outside the boxes choose disjoint narrow corridors about the arcs. A sufficiently fine square mesh gives a simple rectilinear path in each corridor, by following mesh boxes met by the arc and removing loops. Use a common integer dilation divisible by 12 and large enough to separate nonincident paths by at least two lattice spacings. All path lengths are then multiples of 12. On a long straight portion of each $\NN$ path, replace a horizontal or vertical segment of length at least four by the other three sides of a rectangle of height two. This adds four edges without creating a unit adjacency across the detour. Vertex neighborhoods are straight at the exits, so there are no unintended adjacencies there either. Apply Lemma~\ref{lem:paths}, pin all unused sites, and absorb the nonzero diagonal factors. Free scaling of a pinned site normalizes the table.
+\end{proof}
+
+This proof uses only finitely many bounded-arity tables. Choosing a larger square gives straight, widely separated leads to specified locations on its sides. When the endpoint of such a lead is a physical spin, the lead itself can have any length: its transfer matrix is invertible if all its internal weights are nonzero on both states. Composing the desired table with the inverse of that matrix on the corresponding index compensates for the lead. We will use this observation to join perfectly periodic copies.
+
+\section{A cycle test on a square}\label{sec:cell}
+For a set $S\subseteq[n]$ write $X_S$ for the principal submatrix. The classical identity
+\begin{equation}\label{eq:classic}
+ \HC_n(X)=\sum_{S\subseteq[n]\setminus\{1\}}
+             \det(-X_S)\,\per(X_{[n]\setminus S})
+\end{equation}
+holds integrally, with empty factors equal to one \cite{SG}. Its useful feature here is the sign. We localize it using just two prefix bits and two marks.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\filldraw[fill=mist,draw=sea,rounded corners=4pt,thick] (0,0) rectangle (3.3,1.65);
+\node[ink] at (1.65,1.18) {cell $(i,j)$, choice $p$};
+\node[ink] at (1.65,.57) {$X_{ij}^{p}(-1)^{rcRC+[i=j]r}$};
+\draw[->,thick,ink] (-1.6,.83) -- (0,.83) node[midway,above] {$(R,r)$};
+\draw[->,thick,ink] (3.3,.83) -- (5.3,.83) node[midway,above] {$(R+p,r)$};
+\draw[->,thick,ink] (1.65,2.5) -- (1.65,1.65) node[midway,right] {$(C,c)$};
+\draw[->,thick,ink] (1.65,0) -- (1.65,-.85) node[midway,right] {$(C+p,c)$};
+\begin{scope}[shift={(7.5,-.53)},x=.66cm,y=.66cm]
+\draw[step=1,slate!50] (0,0) grid (4,4);
+\fill[sea!18] (2,1) rectangle (3,2);
+\draw[->,warm,line width=1.1pt] (2.5,2.5) -- (2.5,1.55);
+\draw[->,warm,line width=1.1pt] (1.5,1.5) -- (2.42,1.5);
+\foreach \x/\y in {.5/3.5,2.5/2.5,1.5/1.5,3.5/.5}
+ \fill[ink] (\x,\y) circle (3.1pt);
+\node[sea,anchor=west] at (4.1,1.5) {$R=C=1$};
+\node[slate] at (2,-.52) {$\pi=(1,3,2,4)$ in one-line form};
+\end{scope}
+\end{tikzpicture}
+\caption{Mark the cycle $(2\ 3)$. Its inversion is charged at the intersection of two prefixes. At the highlighted cell $(3,3)$ the chosen column in row 3 lies to its left, and the chosen row in column 3 lies above it.}
+\label{fig:cross}
+\end{figure}
+
+\begin{proposition}[Local cycle table]\label{prop:cell}
+There is a fixed finite collection of local bit tables on an $n\times n$ array whose contraction equals $\HC_n$. The factor $X_{ij}$ is used at only one site in cell $(i,j)$.
+\end{proposition}
+\begin{proof}
+Choose a bit $p=p_{ij}$ in each cell. In its row the prefix count $R$ enters from the left and leaves as $R+p$. In its column $C$ enters from above and leaves as $C+p$. Reject a count greater than one, start both counts at zero, and require a final one at the far end of each row and column. These are integer tests on bits, even in characteristic two. The choices now describe a permutation $\pi$.
+
+Carry a constant bit $r$ along each row and $c$ down each column. At $i=j$ require $r=c$, giving marks $m_i$ on vertices. Require $m_1=0$. At any chosen cell require $r=c$ as well. Thus the marked vertices are a union of cycles excluding the root cycle. Use exactly the weight
+\begin{equation}\label{eq:weight}
+ X_{ij}^{p}(-1)^{rcRC+[i=j]r}
+\end{equation}
+in this cell. Indeed $R=C=1$ means $\pi(i)<j$ and $\pi^{-1}(j)<i$. This identifies one inversion $(\pi^{-1}(j),i)$, and every inversion occurs once. Since $m_j=m_{\pi^{-1}(j)}$, the first sign counts only inversions within the marked permutation. The diagonal sign supplies $(-1)^{|S|}$ for its marked set $S$. Their product is $(-1)^{\#\text{marked cycles}}$. All prefixes are forced. Summing the marks for a cover with $d$ cycles gives $(1-1)^{d-1}$, equal to one precisely for a single cycle. This proves the assertion and \eqref{eq:classic}.
+\end{proof}
+
+By Lemma~\ref{lem:tables} use a constant square per cell with matched equality wires. Boundary tests and diagonal flags use a fixed number of variants of the same layout. Extra rows and columns can be pinned, with the nonzero rescalings undone at the adjoining sites. A reserved pinned site absorbs the total scalar. This proves the $O(n)$ side assertion. Conversely the $n(n-1)$ off-diagonal variables are all essential for $n\ge2$. Even their partial derivatives are linearly independent, since a monomial with one edge removed determines the missing tail and head. The chain rule therefore forces at least $n(n-1)$ scalar slots even under affine substitutions. In particular the side bound is optimal for fixed $A$.
+
+\section{Moving every input to the top edge}\label{sec:program}
+We give the one-dimensional ordering explicitly. A horizontal line of the new array represents a time step. A column holds one finite record. The same finite table is used at every position. The first line is distinguished by the data fed to it from above.
+
+\subsection{The records and the clock}
+Put the $n^2$ cells in row-major order. In addition to $p,R,C,r,c$ from Figure~\ref{fig:cross}, the top data prescribe flags for the first and last row and column, the diagonal, the origin $(1,1)$ and the anchor $(2,1)$. We can prescribe these flags individually since inputs sit on the top edge. Each of the five proposed bits is independently summed over using $(1,1)$, except that $p$ has weights $(1,X_{ij})$. Every flag is fixed with a one-hot pair. A fixed tag specifies an initial record. The bit encoding uses separate coordinates for all these fields. The binary tags for left guard, right guard and dead states can also be set by independent pins.
+
+At time $0$ check the local tests of Proposition~\ref{prop:cell}, including the initial and final conditions for both counts. Across a horizontal link within a row of the original matrix require $(R+p,r)$ to equal the next $(R,r)$. At a row break use a dummy code on the link and check the two adjacent endpoints separately. Multiply by the sign in \eqref{eq:weight} once. The sole remaining tests are
+\[
+   (C_{ij}+p_{ij},c_{ij})=(C_{i+1,j},c_{i+1,j})
+       \qquad(1\le i<n,\ 1\le j\le n).
+\]
+Initialize a right-moving packet in each record,
+\[
+   Q_{ij}=(C_{ij}+p_{ij},c_{ij},[(i,j)=(1,1)]) .
+\]
+Its last bit is a marker. Keep $(C,c)$, the first-row flag and the anchor flag stationary. At the beginning of each time step $t$, starting with the initialized packets at $t=0$, all active records must agree on one bit $b_t$. A single equality wire along the line enforces this. At the anchor require $b_t$ to equal the marker in its present packet.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=.91cm,y=.54cm,>=Latex]
+\foreach \i in {0,1,2} {
+ \fill[ink!4] (3*\i,0) rectangle (3*\i+2.96,4);
+ \node[ink] at (3*\i+1.5,4.55) {row \the\numexpr\i+1\relax};
+}
+\fill[sea!14] (0,0) rectangle (9,1);
+\foreach \y in {0,1,2,3}{\node[slate,anchor=east] at (-.2,3.5-\y) {$t=\y$};}
+\draw[step=1,slate!45,thin] (0,0) grid (9,4);
+\foreach \i in {3,6}{\draw[ink] (\i,0)--(\i,4);}
+\foreach \i in {0,...,5}{\draw[->,slate!70] (\i+.5,3.5)--(\i+3.5,.5);}
+\draw[->,warm,very thick] (.5,3.5)--(3.5,.5);
+\foreach \i in {0,...,3}{\fill[warm] (\i+.5,3.5-\i) circle (2.3pt);}
+\draw[sea,very thick] (3,0) rectangle (4,1);
+\node[anchor=west,sea] at (9.2,.5) {compare};
+\node[anchor=west,slate] at (9.2,2.5) {shift};
+\node[anchor=north,sea] at (3.5,-.07) {anchor};
+\end{tikzpicture}
+\caption{For $n=3$ the marker reaches the fourth record after three shifts. At that instant all packets needed for the six vertical tests are aligned. Arrows depict packet trajectories across time.}
+\label{fig:time}
+\end{figure}
+
+\begin{itemize}
+\item If $b_t=0$, copy each packet one position to the right. Feed zeros from the left and discard the packet at the right. Advance the time tag from initial to running, or leave it running.
+\item If $b_t=1$, require the first two packet bits to equal the stationary pair at each record outside the first matrix row. Then reset every record and both guards to a common dead state. A dead state has only one continuation, with all horizontal bits zero and unit weight.
+\end{itemize}
+The marker forces $b_0=\cdots=b_{n-1}=0$ and $b_n=1$. When it reaches the anchor, every position after the first $n$ receives the output from exactly $n$ positions earlier. This proves all missing vertical equalities. The compare step is the $(n+1)$st line. Initial packets are computed within the first line, so no separate loading line is needed.
+
+\subsection{Why this is a fixed table}
+A tile takes its old record at the north ports and emits its next record at the south ports. The horizontal bundle carries the comparison bit, the right-moving packet and the initial horizontal check. Each record sends its \emph{old} packet and uses the incoming one only in its next state. On a comparison line one can still transmit these same old packets and ignore the received ones. The check bundle is zero outside the initial line. Only the comparison bit must be transmitted unchanged.
+
+Put a left guard before the records and a right guard after them. The exterior-facing bundle of each guard is zero. Its interior-facing comparison bit is left to the line. The left guard supplies a zero packet and the right one consumes the final packet without testing it. Extra columns beyond the right guard start dead. The guards reset on the comparison line. Unused fields in all encodings are fixed to zero and illegal encodings have weight zero. In particular the dead state can be encoded by all zeros. These rules are a table on a constant number of bits. For each valid initial computation all internal bundles are determined, including the bit selected by the anchor. No unconstrained summation over extra bits is present. This matters in small characteristic.
+
+The table thus has contracted value $\HC_n$ if its top wires are fed as above, its outer horizontal wires are zero, and its bottom all-zero word has nonzero weight independent of the input. We next justify all three conditions with one periodic choice of physical site weights.
+
+\section{Periodic implementation with open sides}\label{sec:period}
+We now distinguish a logical tile from its physical realization. The following detail prevents the edges of the rectangle from acting as an unmentioned extra program.
+
+\subsection{Joining tile ports}
+Place the fixed table of Section~\ref{sec:program} in a small square, called the core, and repeat it at spacing $T$ in both directions. Use the same offsets for matching ports. Choose even $T$ much larger than the core, with at least a few lattice spacings between parallel paths and a margin at the corners. Between two horizontally consecutive cores run parallel straight paths, and do the same vertically. The horizontal paths lie in the core rows and the vertical paths in the core columns. They do not cross outside cores. The remaining sites are pinned to spin zero. On paths use raw weights $(1,1)$ on the chosen states and zero on others. Sites pinned to zero supply nonzero diagonal factors. We always use the original interaction on the physical edges.
+
+Cut each lead just outside its core, retaining a spin index at the interface. By Lemma~\ref{lem:tables} the core can represent its prescribed logical table multiplied on each index by an arbitrary two-by-two matrix. More explicitly, for each bit use a private copy and an auxiliary bit, and insert a table of the two bits by pattern indicators. Its auxiliary bit connects to the physical lead. Any short transfer between this bit and the interface is invertible and can be inverted in the chosen table. Thus no tuning of weights on the long paths is needed. Fix all geometries before choosing those matrices.
+
+A complete path gives an invertible matrix $P$, in the direction left to right or top to bottom. It is a product of $M$ and $M^{\mathsf T}$ with invertible diagonal factors, where $M$ is the minor in \eqref{eq:norm}. The product may depend on the port. It is identical at all translates of that port. With endpoint changes $S$ at the sender and $R$ at the receiver, the link is a logical equality precisely when
+\begin{equation}\label{eq:gauge}
+ S P R=I.
+\end{equation}
+At the end of a truncated path, summing a free endpoint with its two nonzero weights or retaining its prescribed unary gives the following simple alternatives:
+\begin{itemize}
+\item A fixed truncated line has a nonzero terminal vector. The last spin has two nonzero weights after incorporating the pinned neighbors, and all transfers back to the core are invertible.
+\item On a path meeting the top edge, the free top pair $u$ gives the row vector $u^{\mathsf T}D$ for some invertible $D$ before the receiver change. Neighboring top sites off the leads are pinned in this specialization.
+\end{itemize}
+In both statements, truncation occurs well inside a corridor, perpendicular to its paths. In particular, a missing edge at the cut never changes a core weight. Constants from pairs of pinned sites are nonzero and independent of the logical bits.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Latex]
+\foreach \row in {0,1}{
+\foreach \col in {0,1,2}{
+ \pgfmathsetmacro{\xx}{.95+2.1*\col}
+ \pgfmathsetmacro{\yy}{.65+1.65*\row}
+ \foreach \shift in {-.11,.11}{
+  \draw[slate!80] (\xx+\shift,\yy-.83) -- (\xx+\shift,\yy+.83);
+  \draw[slate!80] (\xx-1.05,\yy+\shift) -- (\xx+1.05,\yy+\shift);
+ }
+ \filldraw[fill=mist,draw=sea,rounded corners=1.6pt] (\xx-.51,\yy-.39) rectangle (\xx+.51,\yy+.39);
+ \node[ink] at (\xx,\yy) {core};
+}}
+\draw[thick,ink] (-.1,-.18) rectangle (6.2,3.13);
+\foreach \i in {.84,1.06,2.94,3.16,5.04,5.26}{\fill[warm] (\i,3.13) circle (2.1pt);}
+\node[warm] at (3.05,3.48) {programmable top pairs};
+\begin{scope}[shift={(7.15,.18)}]
+\node[ink,anchor=west] at (0,2.8) {\textbf{One vertical link}};
+\node[draw=sea,fill=mist,minimum width=1.5cm] (s) at (1,2.1) {sender $S$};
+\node[draw=sea,fill=mist,minimum width=1.5cm] (r) at (1,.35) {receiver $R$};
+\draw[->,thick,ink] (s)--(r) node[midway,right] {$P$};
+\node[slate,anchor=west] at (1.9,1.2) {$SPR=I$};
+\end{scope}
+\end{tikzpicture}
+\caption{A piece of the repeated layout. The empty space consists of pinned sites. Only the top row is programmable. The physical paths extend all the way to each cut.}
+\label{fig:cores}
+\end{figure}
+
+\subsection{Three open sides and one input side}
+For a horizontal bit let $u$ be the right terminal column and $v^{\mathsf T}$ the left terminal row in the preceding coordinates. Choose $S$ so that $Su=(1,1)^{\mathsf T}$ and then $R=P^{-1}S^{-1}$. At least one entry of $v^{\mathsf T}R$ is nonzero. By permuting logical labels on both ends we may put it at zero, preserving \eqref{eq:gauge} and $Su$. Both outer ends now have nonzero weight on zero. The guards and dead cells force this symbol on the exterior. They therefore contribute a known nonzero scalar for each line.
+
+For a vertical bit take $R=D^{-1}$ and $S=(PR)^{-1}$. This makes the top pair act literally on the logical bit. The terminal column at the bottom is nonzero after applying $S$. If necessary interchange the two logical labels on both ends. The dead symbol zero then has nonzero bottom weight, while programming the top pair merely exchanges its two entries. This is why we used a pair of site variables in \eqref{eq:general}. The all-zero word is emitted at the end of the compare step and at every later step.
+
+Take the cut lines initially midway between cores, with the rows and columns chosen so every rectangle of $T$-multiples consists of full periods. The preceding choices are independent of the numbers of periods. There is no instruction at a side or at the bottom. The product of all remaining nonzero scalar factors is corrected by specializing one unused top pair to a rescaled pin. Hence the projection is literal, and only a single raw entry per variable is needed. This proves Theorem~\ref{thm:main}.
+
+\subsection{A witness for every residue class}\label{sec:residue}
+A single signed background at aligned sizes is sufficient for projection completeness. To pass to typical positive backgrounds at \emph{all} sizes we need a witness at every residue class. The witnesses themselves may be different.
+
+\begin{lemma}\label{lem:residue}
+For one fixed even $T$ and every sufficiently large $W,H$ there exists a $T$-periodic background for which the top-row pairs project to $\HC_n$ whenever
+\[
+ n^2+2\le \lfloor W/T\rfloor-1,\qquad n+1\le \lfloor H/T\rfloor-1.
+\]
+\end{lemma}
+\begin{proof}
+Increase $T$ in advance so that the core and its margins span less than $T/8$ on either axis. Place cuts between lattice sites. On the horizontal coordinate circle of circumference $T$ the two vertical cuts determine at most two points. A complementary arc has length at least $T/2$. Put the entire horizontal span of the core well inside it, with an even offset to preserve the checkerboard. Do the same independently for the vertical span. Every cut passes through corridors and pinned gaps. All surviving cores are whole, and at most one period per direction is lost relative to the floors. There are no detached pieces of paths, since every retained row or column of cores has at least one core and the cuts avoid the strips containing paths parallel to them.
+
+Now $D,u,v$ and the bottom vectors may differ from their aligned counterparts. They are still invertible or nonzero as appropriate. Choose the changes in \eqref{eq:gauge} again. These depend only on the offsets and residues. Full paths retain a common matrix for each port because no parallel path lies close to the outer cut. The same computation and scalar correction apply.
+\end{proof}
+
+\section{How thin can the lattice be?}\label{sec:cut}
+The horizontal extent in \eqref{eq:capac} is forced by the number of inputs. The vertical extent has a less immediate explanation. Even the best ordering of the edge variables leaves exponentially many independent partial configurations across a cut.
+
+\begin{theorem}[Height lower bound]\label{thm:height}
+Suppose the top site vectors of a $W$ by $H$ rectangle are specialized by a read-once projection to give $\HC_n$, with arbitrary constants elsewhere. For fixed state sets and rank $r=\rank A\ge2$,
+\[
+ W\ge \frac{n(n-1)}{\max(a,b)},\qquad
+ H\log_2 r\ \ge\ n-\tfrac12\log_2 n-O(1).
+\]
+The height bound holds over every field and for coefficientwise limits of such projections with the same dimensions.
+\end{theorem}
+\begin{proof}
+Cut vertically so the red variables on the left and the blue variables on the right split the $n(n-1)$ arcs into two classes of sizes differing by $O_A(1)$. This is possible by scanning the top row. A rank factorization on each of the $H$ cut edges expresses the output as a sum of at most $r^H$ products of a red polynomial and a blue polynomial. Thus the matrix of coefficients indexed by red monomials against blue monomials has rank at most $r^H$.
+
+For a directed tour $\pi$ let $S$ be the tails of its red arcs and $U$ their heads. The red monomial determines $S,U$ and the blue monomial determines their complements. Different pairs therefore occupy disjoint row and column blocks of the coefficient matrix. Each realized pair contributes rank at least one in every characteristic.
+
+Take a uniform random tour and write $K$ for its number of red edges. With $m$ red arcs, $\mu=\mathbb E K=m/(n-1)=n/2+O_A(1/n)$. Two distinct arcs have joint probability at most $1/((n-1)(n-2))$, by contracting compatible paths. Consequently
+\[
+ \operatorname{Var}K\le \mu+\mu^2/(n-2)=O(n).
+\]
+At least half the tours have $|K-n/2|\le C\sqrt n$ for an absolute $C$ and all sufficiently large $n$.
+
+For any prescribed pair of $k$-sets $S,U$, $0<k<n$, the number of tours with $\pi(S)=U$ is
+\begin{equation}\label{eq:count}
+  d(k-1)!(n-k-1)!,\qquad d=|S\setminus U|.
+\end{equation}
+If $d=0$ there is no tour. Otherwise the starts of the $S$-runs are exactly $S\setminus U$, those of the complementary runs are $U\setminus S$. Interlace them cyclically in $(d-1)!\,d!$ orders. In each part distribute its remaining elements into ordered lists following the starts. For $S$ there are $(k-d)!\binom{k-1}{d-1}$ choices, and the complement gives the same expression with $k$ replaced by $n-k$. Multiplication proves \eqref{eq:count}.
+
+As $d\le\min(k,n-k)$, this bounds the number of tours in any one such block by $2(n-1)!/\binom nk$. Throughout the central window, Stirling's formula gives $\binom nk=\Omega(2^n/\sqrt n)$. Thus there are $\Omega(2^n/\sqrt n)$ nonempty blocks. Comparing ranks proves the height bound. The rank inequalities are closed minor conditions for each allocation of variables, and only finitely many allocations are possible at fixed dimensions. Their finite union remains closed. The width inequality follows from the number of entries.
+\end{proof}
+
+The theorem concerns a spatial arrangement of variables. The rank argument does not restrict general circuits that may immediately mix inputs from opposite sides of the cut. That is the role of \eqref{eq:import}.
+
+\section{Fixed positive periodic backgrounds}\label{sec:positive}
+We now pass from the signed table realization to an ordinary positive spin system. This step uses the algebraic nature of border complexity. No interpolation at a number of independent sites growing with the lattice is involved.
+
+\begin{theorem}[One background for all sizes]\label{thm:generic}
+Fix a strictly positive real $2\times2$ matrix $M$ with nonzero determinant and use the checkerboard convention if $M$ is asymmetric. There is a period $T$ such that, outside a countable union of proper algebraic subsets of the $T^2$ fugacity parameters, the boundary polynomial with site weights $(1,z_{ij})$ below the top and $(1,x_j)$ on the top satisfies
+\[
+ \bs_{\le L}(Z_L)\ \ge\ \bnd(L)^{\Omega(1)}
+\]
+over $\C$ for every sufficiently large $L$, assuming \eqref{eq:import}. The same holds on width $L$ and height $\lceil c_0\sqrt L\rceil$ for any fixed $c_0>0$.
+\end{theorem}
+\begin{proof}
+Temporarily use two independent background weights per residue and two variables at each top position. For either sequence of dimensions take $n=\lfloor c_1\sqrt L\rfloor$ in Lemma~\ref{lem:residue}, with $c_1>0$ sufficiently small. For each $L$ there is a signed witness. By Lemma~\ref{lem:transfer} and \eqref{eq:import}, the boundary polynomial at this witness is outside the size-$s_L$ closed set for $s_L=\lfloor\bnd(L)^\gamma\rfloor$ for a small fixed $\gamma>0$. The coefficient map from the $2T^2$ parameters to the boundary polynomial is polynomial. The inverse image of that closed set is proper.
+
+In particular there is a witness with all first background entries nonzero: the last condition is dense open in the irreducible parameter space. Divide each pair by its first entry. This changes the polynomial by a nonzero scalar, costing at most one gate to reverse. Hence on the normalized $T^2$-parameter space the exceptional size-$(s_L-1)$ locus for the top-pair polynomial is still proper and closed.
+
+Finally the top pairs can be recovered efficiently from a circuit for the fugacity polynomial $f(x)$. In formal variables $u_j,v_j$ the desired polynomial is
+\[
+  \widehat f(u,v)=\prod_j u_j\ f(v_1/u_1,\ldots,v_L/u_L).
+\]
+For implementation put $U_j=1+t(u_j-1)$, $V_j=t v_j$. Compute
+\begin{equation}\label{eq:polar}
+ \left(\prod_j U_j\right) f(V_1/U_1,\ldots,V_L/U_L)
+             \pmod {t^{L+1}},
+\end{equation}
+then add the coefficients, which evaluates the truncated expression at $t=1$. Each inverse uses the finite geometric series since $U_j(0)=1$. Multiaffinity of the target means \eqref{eq:polar} before truncation is a polynomial of degree at most $L$ in $t$ and the result is exactly $\widehat f$. On an arbitrary circuit output the procedure depends linearly only on its coefficients through degree $L$, since each substituted argument is divisible by $t$. Therefore it preserves passage to the relevant closure, at cost $O((L+1)^2(s+L))$ for a size-$s$ circuit. This proves the bound after decreasing $\gamma$. The countable union over sizes has real Lebesgue measure zero in any positive open box.
+\end{proof}
+
+\subsection{An explicit choice of weak fields}
+The closed circuit loci used above are defined over $\Q$. Indeed for a fixed number of variables and gates there are finitely many wiring types, each giving a polynomial parameterization over $\Q$ by the constants at its inputs. Taking the kernels of the resulting polynomial substitutions commutes with extension of the coefficient field, as is also seen degree by degree by linear algebra. This gives the assertion for their closures and finite union. The exceptional parameter sets are therefore defined over $\Q(M)$.
+
+If $M$ is algebraic, distinct primes $p_1,\ldots,p_{T^2}$ give $\Q$-linearly independent $\sqrt{p_i}$, for example by the independent sign changes of the multiquadratic extension. The Lindemann--Weierstrass theorem \cite{LW} makes $\exp(\sqrt{p_i}/k)$ algebraically independent over the algebraic numbers. Indeed, distinct monomials have distinct algebraic exponents, whose exponentials are linearly independent. These parameters avoid every exceptional set at once. One may equally use the negative exponents. This proves part (i) of Theorem~\ref{thm:physical}.
+
+\subsection{The easy point with no interior field}
+Consider $M_{00}=M_{11}=1$, $M_{01}=M_{10}=b>0$, and all background fugacities equal to one. Add a new spin joined to the top row through the outer face, with disagreement weight $x_j$ on the $j$th new edge. The graph remains planar. Fixing the new spin to zero gives $Z_L$, and summing it gives $2Z_L$ by spin reversal. The new model has zero field everywhere.
+
+For completeness, a zero-field edge of disagreement weight $w$ in $\{\pm1\}$ notation has factor $(1+w)(1+y s_u s_v)/2$ with $y=(1-w)/(1+w)$. Expanding and summing the spins leaves the even-subgraph polynomial, times the explicit prefactors and $2^{|V|}$. Its square is a determinant of polynomial order by the planar Kac--Ward formula \cite{KW}. To obtain the polynomial itself, replace $y$ by $t y$ and take the formal square root with constant term one. Its coefficients through $|E|$ are obtained successively from the square by subtracting the already known products and dividing by two. This yields polynomial-size rational circuits. Expanding about $x_j=1$ through degree $L$ eliminates the divisions, as detailed in the next section. Thus this easy background and arbitrarily close hard backgrounds occur with the very same interaction and input positions.
+
+\subsection{Freezing a checkerboard color}\label{sec:checker}
+The periodic fields can be restricted further. Color $(1,1)$ black.
+
+\begin{corollary}\label{cor:checker}
+For a fixed positive nonsingular binary interaction, set every white fugacity to one. Allow variables only at black sites of the top edge. On all other black sites use a sufficiently large fixed even period. For almost every choice of its black entries, the square lower bound of Theorem~\ref{thm:generic} persists. For algebraic interaction entries the distinct-prime prescription on just these black residue classes suffices.
+\end{corollary}
+
+\begin{proof}
+As in the proof of Theorem~\ref{thm:generic}, we need only one specialization of the homogeneous black pairs per size witnessing hardness. Use the odd-row, odd-column sublattice as a coarse square, and pin every even-row, even-column site to zero. These are the other black sites. A white site has at most two coarse neighbors. When two occur they are on opposite sides of the site. After summing its spin, a white site with two coarse neighbors and $d$ pinned neighbors induces the matrix
+\begin{equation}\label{eq:gram}
+ G_d=M\diag(M_{00}^d,M_{01}^d)M^{\mathsf T}.
+\end{equation}
+Indeed the two coarse spins supply the two rows of $M$ in this sum. For either $d=1$ or $2$ the matrix is strictly positive entrywise and positive definite. A site with one coarse neighbor contributes a positive unary, and a site with no coarse neighbor gives a positive scalar. This accounts also for a final white site just beyond the coarse square when $L$ is even.
+
+The interior is exactly a grid with interaction $G_2$. Its exceptional two-neighbor matrices are on edges parallel to the outer boundary, in the outermost coarse rows or columns. For this size choose the placements of Lemma~\ref{lem:residue} on the coarse square. No two consecutive sites on an outermost line are live: each such site is the end of a well-separated transverse path or is pinned. Thus each exceptional matrix contributes at most a nonzero unary on a live spin. All the extra unaries lie at the ends of truncated leads. The nonzero terminal vectors and invertible top maps in Section~\ref{sec:period} survive these changes. The specialization is periodic on black sites below the top, with twice the coarse period. Unused black top sites can still correct the scalar. Applying the same closed-locus argument and \eqref{eq:polar} proves the corollary.
+\end{proof}
+
+There is also a temperature formulation. Choose distinct primes $p_0,p_1,\ldots,p_m$, with $m$ the number of programmable background residues. Let the disagreement weight be $\exp(-\beta\sqrt{p_0})$ and the programmed fugacities be $\exp(\beta\sqrt{p_i})$. For every positive algebraic inverse temperature $\beta$, Lindemann--Weierstrass gives algebraic independence of the \emph{joint} tuple. In particular the fugacities are algebraically independent over the field generated by the interaction. This gives one list of energies valid at all these temperatures, including arbitrarily high temperatures. The remaining white sites have fugacity one.
+
+\section{The cost of one spin marginal}\label{sec:marginal}
+A marginal is a quotient $R_v(x)=N_v(x)/Z_L(x)$, where $N_v$ sums only configurations with spin one at $v$. Both polynomials are multiaffine. For a vertex deep in the bulk there is no input at $v$. The reduction below recovers the denominator by varying the top fields separately. It is related to reductions from partition functions to averages \cite{SSS}, but it needs only one specified observable and uses no derivative oracle.
+
+\begin{lemma}[Strict influence]\label{lem:strict}
+On a connected bipartite graph with positive binary site weights and a fixed strictly positive nonsingular two-state matrix oriented from black to white, any one spin has nonzero covariance with every spin.
+\end{lemma}
+\begin{proof}
+Normalize as in \eqref{eq:norm}. If $0<q<1$, flip the spins on one color and renormalize to $1/q>1$. This changes at most the signs of the covariances. We can allow distinct edge parameters $q_e>1$ in the resulting model.
+
+For this model, prove nonnegativity and strictness within each component by induction on the number of sites. Differentiation with respect to a log-fugacity gives the covariance. The diagonal case is strictly positive by full support. For $v\ne j$ compare conditioning on $\sigma_j=1$ and on $\sigma_j=0$. In the graph with $j$ deleted this increases each neighbor log-fugacity by $\log q_e>0$. By induction the mean at $v$ cannot decrease, and it strictly increases because at least one neighbor is in the component of $v$ whenever $j$ was connected to $v$. Integrate the derivative along that change. Multiplying the difference of the two conditional means by $\operatorname{Var}(\sigma_j)$ gives the claimed covariance. Separate components are independent.
+\end{proof}
+
+\begin{proposition}[Recovering the denominator]\label{prop:ratio}
+If a rational circuit of size $s$ computes $R_v$ exactly for a fixed positive background on the square, then $Z_L$ has a division-free circuit of size $O(L^3(s+1))$ over $\C$.
+\end{proposition}
+\begin{proof}
+Hold all but one boundary coordinate fixed as parameters. With $z$ the remaining variable write
+\[
+ R_v(z)=\frac{a+bz}{c+dz},\qquad Z_L(z)=c+dz.
+\]
+By Lemma~\ref{lem:strict}, differentiation with respect to $\log z$ is nonzero at every positive point. In particular $bc-ad\ne0$ as a rational expression. For the divided difference $\Delta(u,w)=(R_v(u)-R_v(w))/(u-w)$ we have
+\[
+ \Delta(u,w)=\frac{bc-ad}{Z_L(u) Z_L(w)},\qquad
+ \frac{\Delta(u,w)}{\Delta(t,w)}=\frac{Z_L(t)}{Z_L(u)}.
+\]
+Choose a generic positive anchor vector $a^*$ and change its coordinates to those of $x$ one at a time. At each change use $u=a_j^*$, $t=x_j$ and an auxiliary generic $w$ in that coordinate, leaving all other coordinates at their current values. Multiply these ratios and the single allowed scalar $Z_L(a^*)$. The product telescopes to $Z_L(x)$. The anchor and auxiliaries avoid identically zero denominators at intermediate gates: there are finitely many nonzero rational functions to preserve, and all coordinates being frozen can first be viewed as independent parameters. This gives $O(L(s+1))$ rational gates.
+
+To remove divisions choose $h$ where all divisions are regular and substitute $h+t(x-h)$. Compute lists through $t^L$ at each gate. Products use ordinary convolution. For a division $A/B$ the quotient coefficients satisfy
+\[
+ Q_j=B_0^{-1}\left(A_j-\sum_{\nu=1}^j B_\nu Q_{j-\nu}\right).
+\]
+Here $B_0$ is a nonzero scalar. This costs $O((L+1)^2)$ gates per old gate. Since the final result is a polynomial of degree at most $L$, summing its list gives the desired circuit.
+\end{proof}
+
+Together with Theorem~\ref{thm:generic} this proves part (ii) of Theorem~\ref{thm:physical}. The argument applies separately to every vertex with a common overhead bound. It also applies to Corollary~\ref{cor:checker} by telescoping over only the black inputs. Agreement of an exact rational circuit on an open set of positive inputs already implies the rational identity after clearing denominators.
+
+\subsection{A rational border variant}
+The same lower bound holds if the circuit may use constants in $\C((\varepsilon))$ and return a rational function regular at $\varepsilon=0$ with residue $R_v$ in $\C(x)$. Here regularity is with respect to the valuation of a polynomial given by the minimum valuation of its coefficients, extended to quotients by subtraction. To see this, choose the anchors in Proposition~\ref{prop:ratio} generically also for the leading coefficient polynomials. The divided differences in the denominator have nonzero residues, so the telescoping output has residue $Z_L$. Write that output as $P/Q$ after a common scaling with integral coefficients and $Q$ of valuation zero. Choose $h$ outside the zero set of the reduced denominator and where the intermediate divisions over $\C((\varepsilon))$ are defined. The truncated quotient at $h+t(x-h)$ is integral because $Q(h)$ is a unit. Its reduction is the truncated Taylor expansion of $Z_L$. The gate-by-gate computation is valid over the Laurent field even if intermediate coefficients have poles. Evaluating the final truncation at $t=1$ gives a division-free degeneration to $Z_L$. This implies membership in the closed circuit locus: every polynomial relation among the coefficients of outputs of the given circuit size holds over the Laurent field and survives reduction of integral outputs.
+
+\subsection{Uniform approximation by a constant}
+\begin{proposition}\label{prop:mix}
+For $q=M_{00}M_{11}/(M_{01}M_{10})$ let $\rho=4\tanh(|\log q|/4)$. If $\rho<1$ and $v$ is at distance $d$ from the top edge, then
+\[
+ \sup_{x\in(0,\infty)^L}|R_v(x)-R_v(\mathbf 1)|\le \rho^d
+\]
+for every fixed positive background.
+\end{proposition}
+\begin{proof}
+Run two random single-site heat-bath chains, choosing the same vertex and the same uniform random number to resample the bit. The joint finite chain admits a stationary distribution. Its marginals are the respective Gibbs measures, since each individual chain is irreducible with that stationary law. Write $\delta_v$ for the probability of disagreement there.
+
+Off the top row, flipping a neighbor changes the conditional log-odds by $\pm\log q$. The largest difference between two logistic values at arguments separated by $a$ is $\tanh(|a|/4)$, attained with arguments symmetric about zero. Change the disagreeing neighbors one at a time. Stationarity, after cancelling the probability of not updating $v$, gives
+\[
+ \delta_v\le(\rho/4)\sum_{u\sim v}\delta_u .
+\]
+Iterating $d$ times uses only inequalities off the top and then $\delta_u\le1$. This gives $\delta_v\le \rho^d$, which bounds the difference of the marginals.
+\end{proof}
+
+For $b=9/10$ in the opening example, $q=b^{-2}$, so $\rho=4(1-b)/(1+b)=4/19$. A single hardwired number per size thus suffices for that approximation. This is a nonuniform assertion about error. It supplies no uniform algorithm for generating the number to arbitrary accuracy.
+
+\section{A finite-field obstruction and a sharp resource bound}\label{sec:phase}
+The preceding application used real positivity. A different consequence of the construction concerns the distinction between extending a field for lower bounds and obtaining a projection over the ground field.
+
+Let $\K$ have odd characteristic or characteristic zero. Use the interaction $B_{-1}$ and ordinary projections of the site entries to constants or to variables, allowing repeated variables. Let $\mu_4$ be the fourth roots of unity in an algebraic closure. Call a site exceptional if it has a nonzero constant entry outside $\mu_4$. A zero entry pins or kills a state and does not count. This simple convention counts some harmless overall scalars, which can only weaken the lower bound.
+
+\begin{theorem}[Cost of leaving the fourth roots]\label{thm:phase}
+Every such projection to $\HC_n$, for $n\ge5$, requires at least
+\[
+                         n^2-3n+1
+\]
+exceptional sites. This holds on arbitrary finite graphs, even for coefficientwise limits after reduction modulo $X_e^2-1$. Over a field with the path gadgets of Lemma~\ref{lem:paths}, $O(n^2)$ sites on a square suffice. Over $\F_3$ and $\F_5$ no ordinary projection to $\HC_n$ exists for this interaction at any graph size. A quadratic extension suffices for the square construction.
+\end{theorem}
+
+\begin{proof}
+We include the algebraic argument to cover positive characteristic. Its form is related to the use of stabilizers to bound non-Clifford resources \cite{BCH}. Work over the algebraic closure and fix $\iota$ of order four. Regard parity labels as vectors over $\F_2$. Fold exponents modulo two, so a monomial has label $c\in\F_2^D$, with $D$ the number of target variables. The label of a spin assignment is affine in its bits: at each site the occurrence of a specified variable contributes the indicator of zero, of one, of both or of neither. This remains true with arbitrary repetitions.
+
+Keep the $k$ exceptional spins as a vector $w$. Their nonzero scalar contributions form a function $h(w)$; variable occurrences were already recorded by the parity label. Zero entries impose affine constraints. Every other factor is a phase $\iota^Q$, with $Q$ a polynomial modulo four of degree at most two and even mixed coefficients. Each edge gives $2\sigma_u\sigma_v$. Summing out the ordinary spins gives folded coefficients of the form
+\begin{equation}\label{eq:stabilizer}
+ f(c)=\sum_{w:(c,w)\in\mathcal A}h'(w)\,\iota^{Q'(c,w)},
+\end{equation}
+where $\mathcal A$ is affine over $\F_2$ and $Q'$ has the same form.
+
+Here are details of elimination. Solve linear equations over $\F_2$ by substitution. An XOR of bits modulo four is their sum minus twice the sum of pair products, and a mixed term already multiplied by two needs its arguments only modulo two. The phase class is preserved. A free bit $z$ then contributes a sum $1+\iota^a(-1)^\ell$, with $\ell$ affine binary. For even $a$ this is twice the indicator of one affine equation. For odd $a$ it equals $(1+\iota^a)\iota^{-a\ell}$. Eliminate the remaining variables by repeating this process, keeping equations on the external variables. This proves \eqref{eq:stabilizer} including the zero case.
+
+Let $D_0$ be the direction space of $\mathcal A$, $U$ its projection on the $c$ coordinates, $W_0=\{w:(0,w)\in D_0\}$, and $E=\{v:(v,0)\in D_0\}$. Then
+\[
+  \dim E\ge\dim U+\dim W_0-k.
+\]
+Translation by $v\in E$ preserves each fiber of allowed $w$'s. The change of the phase in \eqref{eq:stabilizer} depends on $w$ only by a sign $(-1)^{v^{\mathsf T}B w}$ from its mixed terms, for a binary matrix $B$. Requiring this linear form to vanish on $W_0$ costs at most $\dim W_0$ dimensions. The remaining translations multiply $f(c)$ by a nonzero factor depending on $v,c$ alone, since the fiber is a coset of $W_0$. For $S=\supp f\ne\varnothing$ we obtain
+\begin{equation}\label{eq:resource}
+ k\ \ge\ \dim_{\F_2}\operatorname{aff}(S)
+       -\dim_{\F_2}\{v:S+v=S\}.
+\end{equation}
+At fixed $D,k$ there are only finitely many $\mathcal A,Q'$ in \eqref{eq:stabilizer}. Allowing arbitrary $h'$ gives a linear subspace for each pair, so the union is closed. Padding $w$ with pinned bits covers smaller budgets. This proves the assertion about limits, even with no bound on the number of ordinary sites.
+
+The folded support of $\HC_n$ is the set of tour incidence vectors, since it is multilinear. No nonzero translation preserves it for $n\ge4$: the possible entries of each off-diagonal row form the set of $n-1$ unit vectors. A translation interchanging two of these sends a third to a vector of weight three.
+
+It remains to compute the affine dimension. On the $n(n-1)$ arcs, suppose $a_{ij}$ is a binary linear functional constant on all tours. Swapping adjacent $x,y$ in a segment $p,x,y,q$ of a tour gives, for distinct indices,
+\[
+ a_{px}+a_{xy}+a_{yq}=a_{py}+a_{yx}+a_{xq}.
+\]
+For any two choices $p,p'$ outside $x,y$ use a common $q$ outside all four, possible for $n\ge5$. Thus $a_{px}+a_{py}=d_{xy}$ is independent of $p$. A row outside a triple gives $d_{xy}+d_{yz}=d_{xz}$. Choosing a reference column yields $d_{xy}=b_x+b_y$ and hence $a_{px}=r_p+b_x$. Conversely every such functional is constant. These functionals have dimension $2n-1$ since the off-diagonal bipartite support is connected and the only redundancy is a common shift. The affine dimension is $n(n-1)-(2n-1)$, proving the claim by \eqref{eq:resource}.
+
+The full square construction uses $O(n^2)$ sites in total. In $\F_3$ and $\F_5$ all nonzero elements are fourth roots, so the budget is zero and the obstruction applies.
+\end{proof}
+
+Thus the extension in Theorem~\ref{thm:main} cannot always be removed for projections. A small circuit over the original field, however, still computes the very same formal polynomial after scalar extension. This distinction is essential to the all-characteristic lower bound.
+
+\section{Checks, scope and further questions}\label{sec:checks}
+The accompanying \texttt{verify.py} uses only standard Python integer arithmetic. It identifies monomials by their permutations. For each order it enumerates every permutation and every marking with the root unmarked, discards incompatible marks, and compares the sum of local signs against the single-cycle indicator. It checks the shifted comparison against the vertical constraints, changes single fields of a test record array, and tests wrong or inconsistent comparison lines. It also enumerates all the endpoint counts in \eqref{eq:count}. The table records a run.
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Markings tried & Compatible & Surviving tours & Bit flips & Endpoint pairs\\
+\midrule
+2 &4&3&1&20&4\\
+3 &24&12&2&45&18\\
+4 &192&60&6&80&68\\
+5 &1,920&360&24&125&250\\
+6 &23,040&2,520&120&180&922\\
+7 &322,560&20,160&720&245&3,430\\
+\bottomrule
+\end{tabular}
+\end{center}
+Further checks include direct summation of both path signatures for 89 prime-field cases through characteristic 23, independence of deleted-edge monomial supports, and affine dimensions of tour vectors over $\Q$ and $\F_2$. The threshold $n\ge5$ in the binary dimension proof is significant. At $n=4$ the six augmented tour vectors sum to zero over $\F_2$, since each arc occurs twice. Elimination gives dimension four over $\F_2$ and five over $\Q$. The script also checks the marginal reconstruction over the rationals on a $3\times3$ lattice and the checkerboard contraction on sides three and four. The checks test local identities and finite instances. They do not build a minimum-period physical pattern, enumerate the exponentially large physical lattice, or verify the imported circuit lower bound.
+
+\subsection{Three questions}
+\begin{enumerate}
+\item \textbf{Small periods.} For the symmetric ferromagnetic example, is a single fixed positive fugacity $z\ne1$ throughout the bulk enough for a superpolynomial boundary lower bound? The witness here uses a large finite period. Restricting all its entries to the diagonal can put the parameter curve entirely inside the exceptional locus.
+\item \textbf{Algebraic activities.} Can the positive periodic fields all be chosen rational, or even from two fixed positive rationals? The explicit small fields in Theorem~\ref{thm:physical} use transcendental fugacities. A countable union of proper algebraic sets may contain every rational point.
+\item \textbf{Sharp height.} For two spins the lower bound is $n-\tfrac12\log_2 n-O(1)$. Can the factor hidden in $O(n)$ be reduced to $1+o(1)$ at width $O(n^2)$? The proof spends a constant bundle of physical spins on each logical wire and a much larger constant on its local table.
+\end{enumerate}
+The geometric resource bounds are sharp in order for the stated projections. Determining the unrestricted circuit size to within comparable factors remains open. The lower bound obtained by transfer is superpolynomial, while a direct row transfer still gives an exponential upper bound on the square.
+
+\clearpage
+\begin{thebibliography}{19}\small
+\setlength{\itemsep}{3pt plus 1pt}
+\bibitem{Anthropic} Anthropic (Claude).
+\href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{\emph{VP $\ne$ VNP over every field}}. 2026.
+See also the \href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean}{formal statements}, in particular \texttt{MainTheorem} and \texttt{MainTheoremApprox}.
+\bibitem{BCH} M. Beverland, E. Campbell, M. Howard and V. Kliuchnikov.
+\emph{Lower bounds on the non-Clifford resources for quantum computations}. Quantum Science and Technology 5 (2020), 035009. \arx{1904.01124}.
+\bibitem{BK} I. Briquel and P. Koiran.
+\emph{A dichotomy theorem for polynomial evaluation}. MFCS 2009. \arx{0902.2300}.
+\bibitem{BG} A. Bulatov and M. Grohe.
+\href{https://www.sciencedirect.com/science/article/pii/S030439750500530X}{\emph{The complexity of partition functions}}. Theoretical Computer Science 348 (2005), 148--186.
+\bibitem{Burg} P. B\"urgisser. \emph{Completeness and Reduction in Algebraic Complexity Theory}. Algorithms and Computation in Mathematics 7, Springer, 2000.
+\bibitem{KW} D. Chelkak, D. Cimasoni and A. Kassel.
+\emph{Revisiting the combinatorics of the 2D Ising model}. See the planar Kac--Ward identity, equation (1.5). \arx{1507.08242}.
+\bibitem{Clarke} R. Clarke, with OpenAI Codex.
+\href{https://projectdiderot.com/papers/9d4e8980-8b1f-4f9b-863e-dd782d271266}{\emph{A boundary-to-interior transition for the Ising partition polynomial}}.
+Project Diderot, version 2, December 9, 2026.
+\bibitem{DDB} G. De las Cuevas, W. D\"ur, M. Van den Nest and H. J. Briegel.
+\emph{Completeness of classical spin models and universal quantum computation}. \arx{0812.2368}.
+\bibitem{KC} T. Kohler and T. Cubitt.
+\emph{Translationally invariant universal classical Hamiltonians}. Journal of Statistical Physics (2019). \arx{1807.01715}.
+\bibitem{LM} C. Liu and B. Meng.
+\emph{A dichotomy for planar graph homomorphisms with nonnegative weights}. 2026. \arx{2610.05412}.
+\bibitem{LW} A. Baker. \emph{Transcendental Number Theory}. Cambridge University Press, 1975. See also the \href{https://encyclopediaofmath.org/wiki/Lindemann_theorem}{Encyclopedia of Mathematics entry on Lindemann's theorem}.
+\bibitem{EW} OpenAI. \oaipaper{Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors}{Euclidean geometry in the asymptotic spectrum of tensors}. November 24, 2026, Theorem 1.1.
+\bibitem{HC} OpenAI. \oaipaper{Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent}{Circuit lower bounds for Hamiltonian cycle and the permanent}. November 24, 2026, Theorem 1.1.
+\bibitem{PTG} OpenAI. \oaipaper{Paths-trees-and-grids-separate-Valiants-hierarchy}{Paths, trees and grids separate Valiant's hierarchy}. November 24, 2026.
+\bibitem{Scope} OpenAI. \href{https://github.com/openai/math/blob/main/lean/docs/379.md}{\emph{Euclidean tensor geometry and its applications to complexity and combinatorics}}. Lean scope notes, family 379. See also the \href{https://github.com/openai/math/blob/main/lean/OAI/Computability/VPVNP/Separation.lean}{separation declarations}.
+\bibitem{SG} H. Sawczuk and E. Gnang. \emph{Two proofs of the Hamiltonian cycle identity}. 2025. \arx{2510.02473}.
+\bibitem{SSS} L. J. Schulman, A. Sinclair and P. Srivastava.
+\href{https://people.eecs.berkeley.edu/~sinclair/symbolic-integration.pdf}{\emph{Symbolic integration and the complexity of computing averages}}. FOCS 2015.
+\bibitem{VDB} M. Van den Nest, W. D\"ur and H. J. Briegel.
+\emph{Completeness of the classical 2D Ising model and universal quantum computation}. Physical Review Letters 100 (2008), 110501. \arx{0708.2275}.
+\bibitem{Catalog} V. Reshetnikov, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{\emph{ProveIt web theorem catalog}}. Repository guide and complexity catalog, consulted to locate and compare recent results. The quantitative inputs above are cited to their original statements.
+\end{thebibliography}
+\end{document}

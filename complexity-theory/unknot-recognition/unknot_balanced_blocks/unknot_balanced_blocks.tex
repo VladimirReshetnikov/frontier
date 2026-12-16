@@ -1,0 +1,1284 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,enumitem}
+\usepackage{xcolor,fancyhdr,listings,xurl}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Unknot recognition by balanced underpass blocks},
+ pdfauthor={Research analysis prepared for Vladimir Reshetnikov with ChatGPT}}
+\definecolor{ink}{HTML}{163047}
+\definecolor{accent}{HTML}{087F8C}
+\definecolor{pale}{HTML}{F0F5F6}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Unknot recognition by balanced blocks}
+\fancyhead[R]{\small December 2, 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
+ keepspaces=true,frame=single,rulecolor=\color{accent!35},backgroundcolor=\color{pale},
+ showstringspaces=false}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\SU}{\mathrm{SU}(2)}
+\newcommand{\RR}{\mathbb R}\newcommand{\ZZ}{\mathbb Z}\newcommand{\QQ}{\mathbb Q}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Unknot}{\mathsf{UNKNOT}}\newcommand{\Knotted}{\mathsf{KNOTTED}}
+\newcommand{\Unknown}{\mathsf{UNKNOWN}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\snapshot}{168074f9a1a437d8d88fd193cfa35f30dc11edb6}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{3mm}
+{\small\sffamily\color{accent} PROVEIT / TOPOLOGY / ALGORITHMIC COMPLEXITY\par}
+\vspace{8mm}
+{\Huge\bfseries\color{ink} Unknot recognition\\[3mm] by balanced\\[3mm] underpass blocks\par}
+\vspace{6mm}
+{\Large An exact algorithm, a sharper overpass bound,\\ and an audit of Reidemeister batching\par}
+\vspace{6mm}
+{\large Prepared for Vladimir Reshetnikov with ChatGPT\par}
+{\large December 2, 2026\par}
+\vspace{5mm}
+\begin{abstract}
+For a classical one-component diagram with \(n\) crossings and \(b\) visible
+overpasses, we give a deterministic recognition algorithm with bit complexity
+\[
+ \boxed{\poly(n)\left(1+\frac nb\right)^{O(b)}}.
+\]
+The construction specializes the repository's existing checkpointed
+\(\SU\)-representation compiler. Split each underpass into blocks and retain
+quaternion variables only at block endpoints. Choosing block length
+\(\ceil{n/b}\) gives at most \(2b\) quaternion variables and two real
+polynomial conditions of degree \(O(1+n/b)\). We prove correctness,
+coefficient bounds, the cost of explicit polynomial construction, and the
+existential-real decision bound. An exact polynomial-time optimizer gives
+a sharper exponent using the actual underpass lengths.
+
+The supplied paper claims an \(O(n^9)\) bound on the length of an unknotting
+sequence. Its minimizing disc and profitable batches are existential
+objects; the paper explicitly supplies no discovery-time bound. The new
+recognition theorem here does not require those batch lemmas. Their safe
+algorithmic role is to guide a separately checked positive-certificate search.
+
+The unrestricted proved guarantee obtained here remains \(2^{O(n)}\).
+The report distinguishes that result from Lackenby's announced
+quasi-polynomial algorithm and a September 2026 polynomial-time claim.
+The archive contains an exact, tested formula compiler and optional
+computer-algebra input, not an implementation of the singly exponential
+real-feasibility engine.
+\end{abstract}
+\vfill
+{\small\color{ink}
+Source snapshot: \texttt{\snapshot}.\\
+Scope: classical knots, explicit diagrams, deterministic bit complexity.\\
+Attribution: a concrete refinement of repository Report 39; no claim of
+global priority or an optimal lower bound.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents\clearpage
+\pagenumbering{arabic}
+
+\section{Outcome and scope}
+\label{sec:outcome}
+The useful improvement is in the relationship between the crossing count
+and the visible overpass count. The repository already proves
+\(n^{O(b)}\) for its overpass specialization~\cite{repo39}. Balancing degree
+against retained variables strengthens that conclusion to
+\begin{equation}
+ T(D)=\poly(n)\exp\!\left(O\!\left(b\log\left(1+\frac nb\right)\right)\right).
+ \label{eq:coarse}
+\end{equation}
+Here \(b\) is read directly from the supplied diagram. Finding the minimum
+bridge number is not a preprocessing step.
+
+There is also a more informative statement. Let
+\(\ell_1,\ldots,\ell_b\ge1\) be the successive underpass lengths, so
+\(\sum_i\ell_i=n\), and define
+\begin{equation}
+ r_\lambda=\sum_{i=1}^b\ceil{\ell_i/\lambda},
+ \qquad
+ \kappa(D)=
+ \min_{1\le\lambda\le\max_i\ell_i}
+ r_\lambda\log_2(2\lambda+2).
+ \label{eq:kappa}
+\end{equation}
+For the crossing-free circle set \(\kappa(D)=0\).
+The algorithm has bit complexity
+\begin{equation}
+ \boxed{T(D)\le\poly(n)\,2^{O(\kappa(D))}}.
+ \label{eq:main}
+\end{equation}
+All construction and optimization work is included. This is a complete
+decision procedure when paired with the specified existential-real
+algorithm; satisfiable means \(\Knotted\), and unsatisfiable means \(\Unknot\).
+
+\begin{center}
+\begin{tabular}{@{}P{0.29\linewidth}P{0.62\linewidth}@{}}
+\toprule
+Displayed overpass regime & Consequence of \eqref{eq:coarse}\\
+\midrule
+\(b=O(1)\) & Polynomial time.\\
+\(b=O(\log n)\) & \(2^{O((\log n)^2)}\) time.\\
+\(b=O((\log n)^a)\), fixed \(a>0\) &
+ \(2^{O((\log n)^{a+1})}\) time.\\
+\(b=n/\log n\), asymptotically &
+ \(2^{O(n\log\log n/\log n)}\) time, up to a polynomial factor.\\
+\(b=o(n)\) & \(2^{o(n)}\) time, up to a polynomial factor.\\
+Unrestricted \(b\le n\) & \(2^{O(n)}\) time.\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the previous \(n^{O(b)}\) estimate gives only an exponential
+bound when \(b\) has order \(n/\log n\), whereas \eqref{eq:coarse} is
+subexponential there. This improves a stated repository corollary. It
+does not improve the unrestricted worst-case class, and it does not
+prove fixed-parameter tractability in \(b\): the polynomial degree for
+bounded \(b\) still depends on \(b\).
+
+No argument in the supplied sources proves that the best possible
+recognizer must take exponential time. Consequently, best asymptotic
+complexity cannot honestly mean an established optimal complexity.
+Here the objectives are the strongest explicit guarantee justified by
+the inspected ingredients, the best formal block schedule within the
+specified family, and a portfolio retaining independently verified
+faster branches.
+
+\section{Input model and external mathematical ingredients}
+\label{sec:model}
+\subsection{An explicit classical diagram}
+The input is a connected planar four-valent rotation system with
+over/under information and one knot component. There are \(n\) crossing
+vertices and \(2n\) edges. With edge labels in
+\(\{0,\ldots,2n-1\}\), its bit length is \(O(n\log(n+2))\).
+Arbitrarily long user-supplied labels add their input-reading and
+relabeling cost.
+
+The code represents each crossing by four edge incidences listed
+counterclockwise. Opposite incidences form a strand, and
+\code{over\_pair} selects the even or odd pair as the overstrand.
+If \(\alpha\) pairs incidences along edges and \(\sigma\) advances one
+position around a crossing, faces are the cycles of \(\sigma\alpha\).
+The code checks connectedness and \(F=n+2\), the genus-zero condition
+for this connected orientable rotation system. It also checks that
+the strand traversal has one unoriented component.
+
+This validation is part of correctness. A syntactically valid Gauss
+word or arbitrary list of conjugation instructions need not describe
+a classical planar knot. The knot-detection theorem below is not
+extended to virtual diagrams or arbitrary finitely presented groups.
+The empty crossing list denotes one crossing-free circle.
+
+\subsection{The two imported theorems}
+We use the standard consequence of the Kronheimer--Mrowka
+representation theorem:
+\begin{equation}
+ K\text{ is nontrivial}
+ \quad\Longleftrightarrow\quad
+ \pi_1(S^3\setminus K)
+ \text{ has a nonabelian homomorphism to }\SU .
+ \label{eq:KM}
+\end{equation}
+The forward implication is the deep topological ingredient. One route
+is through \(+1\)-surgery, its nontrivial \(\mathrm{SO}(3)\)
+representation, and lifting over the resulting integral homology sphere.
+The reverse implication follows because the unknot group is infinite
+cyclic. This is the detection theorem used in the existing
+real-algebraic unknot algorithm~\cite{km,meesum}; no
+Riemann-hypothesis assumption occurs.
+
+The algorithmic ingredient is Renegar's existential-real decision
+theorem~\cite[Proposition 4.2]{renegar}. For \(s\) integer polynomials
+of degree at most \(d\) in \(k\) real variables, with coefficient
+bit length at most \(\tau\), a fixed Boolean condition on their signs
+can be decided deterministically in
+\begin{equation}
+ \poly(\tau)\,(sd)^{O(k)}
+ \label{eq:ETR}
+\end{equation}
+bit operations, including a polynomial-time sign-condition evaluator.
+We use \(s=2\). This is an existential decision bound, not a bound
+for arbitrary quantifier alternations or for every software command
+called quantifier elimination.
+
+Everything between the explicit diagram and this real-feasibility
+call is proved below and implemented in the archive.
+
+\section{The balanced-block recognition theorem}
+\label{sec:proof}
+\subsection{Visible overpasses and exact group relations}
+Orient the knot and traverse it cyclically. A visible overpass is a
+maximal nonempty run of overcrossing visits. Between consecutive
+overpasses is a nonempty run of undercrossing visits, called an
+underpass. There are \(b\) of each. Equivalently, \(b\) counts the
+Wirtinger arcs that occur as an over-arc at some crossing.
+Each crossing contributes one undercrossing visit, so
+\[
+ \ell_i\ge1,\qquad b\le n,\qquad \sum_{i=1}^b\ell_i=n .
+\]
+Write \(g_i\) for the meridian on overpass \(i\), with cyclic indices.
+
+Fix a coherent Wirtinger convention in which a chronological
+undercrossing instruction \((j,\varepsilon)\) means
+\begin{equation}
+ x_{\rm out}=g_j^\varepsilon x_{\rm in}g_j^{-\varepsilon},
+ \qquad \varepsilon\in\{-1,1\}.
+ \label{eq:local}
+\end{equation}
+Signs are obtained from the oriented crossing rotation system.
+Reversing the global meridian convention inverts all these signs
+and all generators consistently.
+
+If underpass \(i\) encounters
+\((j_1,\varepsilon_1),\ldots,(j_{\ell_i},\varepsilon_{\ell_i})\), define
+\begin{equation}
+ W_i=g_{j_{\ell_i}}^{\varepsilon_{\ell_i}}\cdots
+       g_{j_1}^{\varepsilon_1}.
+ \label{eq:reverse}
+\end{equation}
+The order is reversed relative to traversal. The relation is
+\begin{equation}
+ g_{i+1}W_i=W_i g_i.
+ \label{eq:bridge}
+\end{equation}
+
+\begin{lemma}[Exact overpass presentation]
+The \(b\) generators \(g_i\), with all \(b\) relations
+\eqref{eq:bridge}, present the input knot group. The total length
+of the conjugating words \(W_i\) is \(n\).
+\end{lemma}
+\begin{proof}
+Start with the Wirtinger presentation. Along each underpass,
+every over-arc is a retained \(g_j\). All intermediate under-arc
+generators can be eliminated successively using \eqref{eq:local}.
+Each is defined by earlier under-arc data and retained generators.
+The last equation identifies the propagated value with the next
+seed \(g_{i+1}\), giving \eqref{eq:bridge}. These are Tietze
+eliminations, so the group is unchanged. All final underpass
+equations are retained, including a relation that might later
+prove redundant. Repeated over-arc indices and Reidemeister-I
+crossings need no special elimination rule. The length count
+follows by counting undercrossing visits.
+\end{proof}
+For one visible overpass, every \(W_i\) is a power of the same
+generator, and the presentation is infinite cyclic. Such a
+diagram is an unknot; one may return immediately or let the
+algebraic test detect that no nonabelian representation exists.
+
+\subsection{Retain endpoints, instead of every under-arc}
+Choose a positive integer \(\lambda\). Divide underpass \(i\)
+into \(\ceil{\ell_i/\lambda}\) consecutive nonempty blocks of
+length at most \(\lambda\). Keep the original overpass generators
+and add one at each internal block boundary. The total number is
+\begin{equation}
+ r_\lambda
+ = b+\sum_i\left(\ceil{\ell_i/\lambda}-1\right)
+ = \sum_i\ceil{\ell_i/\lambda}.
+ \label{eq:count}
+\end{equation}
+Every block gives an equation
+\begin{equation}
+ yW=Wx,
+ \label{eq:block}
+\end{equation}
+where \(x,y\) are its starting and ending retained generators
+and \(W\) is its reverse chronological signed overpass word.
+Crucially, \(W\) uses only the original \(b\) seeds, not
+recursively expanded checkpoint words.
+
+\begin{lemma}[Unique extension inside blocks]
+Assignments of the retained generators to any group satisfying
+all block equations extend uniquely to assignments of all
+original Wirtinger generators satisfying every crossing relation.
+Restriction is the inverse operation.
+\end{lemma}
+\begin{proof}
+Within a block, propagate from \(x\) by \eqref{eq:local}.
+The unique final value is \(WxW^{-1}\).
+Equation \eqref{eq:block} requires it to equal \(y\).
+Adjacent blocks therefore agree at their common boundary,
+and the last block agrees with the next overpass.
+This reconstructs all omitted generators and relations.
+Conversely, multiplying the crossing relations in a block gives
+\eqref{eq:block}. Neither operation requires a group-word search.
+\end{proof}
+
+\subsection{A real polynomial encoding with two conditions}
+Identify \(\SU\) with the unit quaternions. For each retained
+generator introduce
+\[
+ q_v=(a_v,b_v,c_v,d_v)\in\RR^4,\qquad \norm{q_v}^2=1 .
+\]
+Quaternion multiplication is bilinear:
+\[
+ (a,\mathbf u)(e,\mathbf v)
+ = (ae-\mathbf u\cdot\mathbf v,\,
+    a\mathbf v+e\mathbf u+\mathbf u\times\mathbf v).
+\]
+For a unit quaternion, inverse is the linear operation
+\(\overline q=(a,-b,-c,-d)\).
+
+For each block take the four coordinate residuals of
+\(q_yW-Wq_x\). Together with the \(r_\lambda\) norm residuals,
+list them as \(P_1,\ldots,P_{5r_\lambda}\). There is one block
+per retained generator, counted cyclically. Set
+\begin{equation}
+ F=\sum_{\nu=1}^{5r_\lambda}P_\nu^2,
+ \qquad
+ G=\sum_{i=2}^{b}\norm{q_{g_i}-q_{g_1}}^2.
+ \label{eq:FG}
+\end{equation}
+For \(b=1\), the latter sum is zero.
+
+\begin{lemma}[Seed distinction detects nonabelianity]
+Among solutions of the unit and block equations, the image
+is nonabelian if and only if \(G>0\).
+\end{lemma}
+\begin{proof}
+All coherently oriented meridians of a one-component knot
+become equal in an abelian representation: \eqref{eq:local}
+reduces to \(x_{\rm out}=x_{\rm in}\), and traversal reaches all
+arcs. Thus an abelian image has identical seeds and \(G=0\).
+
+Conversely, if all seeds equal a unit quaternion \(q\), every
+block word is a power of \(q\). Propagating along an underpass
+leaves every checkpoint equal to \(q\). All images belong to
+the cyclic subgroup generated by \(q\). The image is abelian.
+Over \(\RR\), the sum of squared differences is positive
+exactly when the seeds are not all equal.
+\end{proof}
+\begin{remark}
+For an arbitrary presentation, unequal generator images need
+not be noncommuting. The seed-generation and cyclic
+meridional-propagation properties make this degree-two test
+valid here. Commuting but unequal seeds cannot satisfy all
+endpoint relations.
+\end{remark}
+
+\begin{theorem}[Exact algebraic decision]
+For every valid nonempty classical one-component diagram,
+\begin{equation}
+ \exists(q_v)_{v=1}^{r_\lambda}\in\RR^{4r_\lambda}:
+ \quad F=0\ \wedge\ G>0
+ \label{eq:query}
+\end{equation}
+is true if and only if the knot is nontrivial.
+\end{theorem}
+\begin{proof}
+Over the reals, \(F=0\) is equivalent to vanishing of every
+unit and block residual. Its solutions are precisely the
+\(\SU\) representations of the knot group, by unique extension.
+The preceding lemma identifies \(G>0\) with nonabelianity.
+Apply \eqref{eq:KM}.
+\end{proof}
+The interpretation must not be reversed: feasibility proves
+\(\Knotted\), and infeasibility proves \(\Unknot\).
+Numerical failure or an unfinished symbolic computation
+proves neither.
+
+\subsection{Degree, coefficient size, and construction cost}
+\begin{lemma}[Encoding bounds]
+Formula \eqref{eq:query} has \(4r_\lambda\) real variables and
+two polynomial conditions. Its degree is at most \(2\lambda+2\),
+and its integer coefficient bit length is
+\(O(\lambda+\log(n+2))\). Explicit construction costs
+\[
+ \poly(n)(\lambda+2)^{O(r_\lambda)}
+\]
+bit operations.
+\end{lemma}
+\begin{proof}
+A length-\(m\) block word has degree at most \(m\le\lambda\),
+including negative letters because inverse is quaternion
+conjugation on the unit locus. A block residual has degree at
+most \(m+1\). Norm residuals have degree two, so
+\(\deg F\le\max(4,2\lambda+2)=2\lambda+2\), and \(\deg G\le2\).
+
+Use the sum of absolute coefficients as a polynomial norm.
+A coordinate of a quaternion product is a signed sum of four
+coordinate products. Its length-\(m\) coefficient norm is
+at most \(4^{m-1}\), with a harmless adjustment at \(m=0\).
+The relation residual has norm \(O(4^{m+1})\). Squaring
+residuals and adding \(5r_\lambda\le5n\) terms gives
+coefficient norm at most \(nC^{2\lambda+2}\), for an absolute
+\(C\). This proves the bit bound and also covers \(G\).
+
+A polynomial in \(k=4r_\lambda\) variables of degree at most
+\(d\) has at most \((d+1)^k\) monomials. Exact additions and
+multiplications cost a fixed polynomial in that count and
+the coefficient bit size. Constructing every product and
+residual square uses polynomially many such operations in
+\(n\). With \(d=2\lambda+2\), the claimed bound follows.
+Expansion is explicitly charged: a short arithmetic circuit
+is not treated as a free dense input to real feasibility.
+\end{proof}
+
+\begin{theorem}[Input-sensitive recognition bound]
+\label{thm:main}
+A classical knot diagram \(D\) can be recognized deterministically in
+\[
+ \poly(n)\,2^{O(\kappa(D))}
+\]
+bit operations, with \(\kappa(D)\) defined in \eqref{eq:kappa}.
+In particular,
+\[
+ T(D)\le\poly(n)\left(1+\frac nb\right)^{O(b)}
+ \qquad(n\ge1).
+\]
+\end{theorem}
+\begin{proof}
+For a fixed \(\lambda\), substitute
+\(s=2\), \(d\le2\lambda+2\), \(k=4r_\lambda\), and
+\(\tau=O(\lambda+\log(n+2))\) in \eqref{eq:ETR}.
+Since \(\lambda\le n\), the coefficient factor is polynomial
+in \(n\). The encoding lemma charges construction at the
+same exponential scale. Therefore
+\[
+ T_\lambda(D)\le
+ \poly(n)2^{O(r_\lambda\log(2\lambda+2))}.
+\]
+The optimizer in Section~\ref{sec:optimal} is polynomial,
+so choosing its minimizing cap proves the first statement.
+
+For the second, set \(\lambda=\ceil{n/b}\). Then
+\[
+ r_\lambda\le b+\frac n\lambda\le2b,\qquad
+ 2\lambda+2\le2n/b+4=O(1+n/b).
+\]
+Insert these inequalities. A crossing-free diagram is
+recognized directly.
+\end{proof}
+
+\subsection{Why the regime statements follow}
+Put \(x=n/b\ge1\). The exponent in \eqref{eq:coarse} equals
+\[
+ n\,\frac{\log(1+x)}{x}.
+\]
+It is \(O(n)\) for all \(x\ge1\), and \(o(n)\) when
+\(x\to\infty\). For \(b=O(\log n)\), it is \(O((\log n)^2)\);
+for \(b=n/\log n\), it is \(O(n\log\log n/\log n)\).
+Polynomial setup does not spoil subexponentiality.
+
+This is a time theorem. The explicit formula may itself have
+exponential size in the parameter, so polynomial space is
+not promised. If polynomial space is the priority, the
+classical Jaco--Tollefson/Hass--Lagarias--Pippenger route
+provides \(2^{O(n)}\) time and \(O(n^2\log n)\) space~\cite{hlp}.
+
+\section{Choosing the best block schedule in this family}
+\label{sec:optimal}
+The coarse cap \(\ceil{n/b}\) suffices for the theorem,
+but the actual length distribution can support a better exponent.
+
+\begin{definition}
+A chain checkpoint partition retains all original overpass seeds
+and partitions every explicit underpass into consecutive
+nonempty blocks. It does not rewrite words, introduce nonlocal
+generators, exploit cancellation, or identify distinct
+checkpoints. For \(r(P)\) blocks with maximum length \(\mu(P)\),
+its formal unshortened degree--dimension proxy is
+\[
+ C(P)=r(P)\log_2(2\mu(P)+2).
+\]
+\end{definition}
+
+\begin{proposition}[Optimal chain checkpoint proxy]
+\label{prop:opt}
+Among all such partitions,
+\[
+ \min_P C(P)=
+ \min_{1\le\lambda\le\max_i\ell_i}
+ \left(\sum_i\ceil{\ell_i/\lambda}\right)\log_2(2\lambda+2).
+\]
+A minimizing partition can be found in polynomial time in
+the explicit diagram size.
+\end{proposition}
+\begin{proof}
+A cap \(\lambda\) requires at least
+\(\ceil{\ell_i/\lambda}\) blocks on underpass \(i\).
+Successive length-\(\lambda\) blocks with a final remainder
+attain the bound. For each tested \(\lambda\), some underpass
+has a block of length exactly \(\lambda\).
+
+Any partition \(P\) with maximum length \(\mu\) has
+\(r(P)\ge r_\mu\), hence
+\(C(P)\ge r_\mu\log_2(2\mu+2)\). The greedy partitions
+attain the corresponding values, proving equality.
+
+Compare the integers
+\[
+ B_\lambda=(2\lambda+2)^{r_\lambda}
+\]
+exactly, without floating point. There are at most \(n\)
+candidates, each having \(O(n\log(n+2))\) bits.
+Integer exponentiation, comparison, and the ceiling sums
+are polynomial; a conservative elementary bit bound is
+\(O((n+2)^4)\). Record the best cap and its greedy partition.
+\end{proof}
+This is optimality of a specified formal proxy. Residuals can
+cancel, equations can be redundant, gauges can reduce
+variables, and different presentations can be smaller.
+Those improvements are outside the theorem. The optimizer
+does not minimize actual solver runtime.
+
+The explicit-input qualification matters. A binary integer
+describing \(2^m\) crossings is not an input of size \(2^m\).
+Iterating all caps would not be polynomial in such a
+compressed run description. Our result concerns crossing-count
+complexity on explicit diagrams.
+
+\section{Decision algorithm and implementation contract}
+\label{sec:algorithm}
+The complete mathematical algorithm uses the specific exact
+decision theorem, not a heuristic search for real points.
+\begin{lstlisting}
+BALANCED-UNKNOT(D):
+    Validate a classical planar one-component diagram.
+    If D has no crossings, return UNKNOT.
+    Extract seeds and signed chronological underpass words.
+    If there is only one seed, return UNKNOT.
+    For lambda = 1,...,maximum underpass length:
+        r = sum(ceil(length_i/lambda))
+        compare the exact integer (2*lambda+2)^r.
+    Retain an optimal cap and split the underpasses.
+    Construct the integer polynomials F and G exactly.
+    Decide EXISTS real q: F(q)=0 AND G(q)>0
+        by the singly exponential existential-real algorithm.
+    If feasible, return KNOTTED; otherwise return UNKNOT.
+\end{lstlisting}
+The archive separates three capabilities:
+\begin{enumerate}
+\item \code{diagram.py} validates the topological input and
+extracts exact bridge instructions. Positive-genus rotation
+systems and multicomponent links are rejected.
+\item \code{block\_compiler.py} implements exact checkpoint
+optimization, Hamilton arithmetic, sparse integer polynomial
+construction, and export of \eqref{eq:query}.
+\item Generated \code{*\_resolve.wl} files provide an optional
+exact Wolfram Language call. They print \(\Unknown\) when
+the returned expression is not literally true or false.
+The theoretical bound is not a performance claim for
+\code{Resolve}.
+\end{enumerate}
+The delivered Python program is a formula compiler. It has no
+hidden general real-feasibility oracle and does not label an
+unevaluated formula a classification. The tests in
+Section~\ref{sec:validation} establish algebraic and validation
+properties, not a large-instance timing claim. A deployment
+seeking the exact bound must provide Renegar's algorithm
+or another exact backend with an equally proved bound.
+
+The low-level function accepts synthetic bridge words for
+algebraic tests. Knot verdicts require data from the validated
+classical diagram front end. All witness and infeasibility
+evidence must remain tied to that source diagram.
+
+
+\section{What the attached Reidemeister paper actually yields}
+\label{sec:paper}
+\subsection{The claim and its accounting}
+The supplied 17-page manuscript, \emph{An interval bound for
+unknotting by Reidemeister moves}, dated November 24, 2026,
+claims \(R(D)=O(c^9)\) for a \(c\)-crossing unknot
+diagram~\cite{attached}. It refines Lackenby's published
+polynomial move bound~\cite{lackmoves} using interval removals
+and groups of deep two- or three-valent surface vertices.
+The paper's crossing variable \(c\) is our \(n\); write \(a\)
+for its arc index to avoid confusing that index with crossing count.
+
+The numerical chain is as follows. The initial exterior disc has
+\[
+ \log(2+W_0)=O(c),\qquad a=O(c),
+\]
+where \(W_0\) is binding weight. At sufficiently large weight,
+the number \(M\) of deep vertices of valence two or three satisfies
+\[
+ M\ge \frac{W}{4\cdot10^9a^4}.
+\]
+Sections 9--11 control the price of a trivalent batch by the
+length of a shorter binding side and the occupied pages displaying
+one chosen extreme partner. Summing class budgets gives
+\(M=O(\Gamma a^4)\), where \(\Gamma\) is the best
+weight-gain-to-cost ratio among candidate batches. Thus
+\(\Gamma=\Omega(W/a^8)\). Each weight-halving band costs
+\(O(a^8)\) moves. There are \(O(c)\) bands, and the stated
+terminal phase costs \(O(c^9)\), yielding degree nine.
+
+The independent reading in this task found no counterexample to
+the ordered-minima counting, class pooling, or weighted halving
+arithmetic. That is not a proof-assistant verification of all new
+topological lemmas. Boundary-preserving interval surgery,
+simultaneous-leaf preparation, and identification of the economical
+diagram move with the required surface transport remain substantive
+parts of the manuscript. The algorithmic conclusion below holds
+even if all these lemmas are granted.
+
+\subsection{The missing computational object}
+Page 15 explicitly limits the result to existence of a move
+sequence and disclaims an efficiency claim for finding the
+minimizing disc or its best batch. That limitation is decisive.
+
+Eligible centres, partners on pages, classes, class sizes, and
+guaranteed weight gains are defined relative to a globally
+minimizing compression disc. The input diagram does not supply
+that disc. Neither drawing a legal block exchange nor enumerating
+polynomially many diagram moves reveals which one reduces the
+unknown minimum weight.
+
+A small list of binary coordinates may describe a large normal
+surface. Description size does not make the surface easy to
+discover, minimize, or query. Moreover, existence of the required
+compression disc already characterizes the unknot. A routine
+obtaining it on every positive input and reliably reporting
+absence on negative inputs is itself a recognizer. Giving that
+routine unit cost would assume the essential task.
+
+The paper proves neither confluence of arbitrary legal batches
+nor a diagram-computable decreasing potential. An existence
+theorem for a useful batch cannot therefore be replaced by
+an arbitrary greedy choice.
+
+\subsection{Certificates and exhaustive search}
+Grant the paper's theorem, and let \(L=Cc^9\) be a fixed
+corresponding move bound. A sequence of at most \(L\)
+Reidemeister moves increases the crossing count to at most
+\(c+2L=O(c^9)\). Each move has a description of
+\(O(\log(c+L+2))=O(\log(c+2))\) bits in a combinatorial
+diagram encoding. The resulting positive certificate has
+\begin{equation}
+ O(c^9\log(c+2))
+ \label{eq:cert}
+\end{equation}
+bits and can be checked in polynomial time.
+
+Direct deterministic enumeration of these certificates gives
+\begin{equation}
+ 2^{O(c^9\log(c+2))}
+ \label{eq:rmsearch}
+\end{equation}
+time. This is an upper bound for a natural exhaustive search,
+not a lower bound for every Reidemeister-based algorithm.
+It is much worse than \(2^{O(c)}\). Inferring polynomial
+recognition from polynomially many sufficient moves would
+confuse short witnesses with efficient witness discovery.
+
+Searching bounded-index grid states avoids enumerating all
+long paths and gives a \(2^{O(c\log(c+2))}\)-scale route,
+using the finite state space and monotonic arc simplification.
+That route already comes from Dynnikov's
+framework~\cite{dynnikov}; it also does not beat the
+single-exponential decision bound.
+
+\subsection{A useful and sound role for batches}
+Batches are suitable macros for a positive-certificate search.
+The search can choose an interval exchange or rearrangement,
+then supply its ordinary diagram moves. An independent checker
+verifies the moves from the original diagram to a crossing-free
+circle. Successful verification proves \(\Unknot\), regardless
+of how the search made its choices.
+
+Failure returns \(\Unknown\), with a complete algebraic or
+normal-surface lane still running. This uses the paper without
+assuming access to the minimizing disc. A better worst-case
+recognizer requires a new bound for discovering and verifying
+productive choices, or a different global decision mechanism.
+
+\section{Repository audit and where the new result fits}
+\label{sec:repo}
+The inspected snapshot is commit \texttt{\snapshot}.
+The work inventoried 4,686 blobs in the available non-report
+subtrees and retrieved 309 top-level synthesis/source files;
+their fetched bytes were checked against Git blob identifiers.
+Report 39 was retrieved separately. This was a targeted
+mathematical and implementation-interface audit, not a rerun
+of the entire repository's test suite. The source manifest
+records the files used for the conclusions.
+
+\subsection{Report 39 already contains the general compiler}
+Report 39, \emph{Compressed Knot Groups and Degree-Budgeted
+\(\SU\) Recognition}, proves an exact representation compiler
+with bound
+\[
+ \poly(N)(\Delta+2)^{O(r+c)}
+\]
+for presentation size \(N\), \(r\) initial generators, \(c\)
+checkpoints, and formal degree \(\Delta\)~\cite{repo39}.
+It also proves the \(n^{O(b)}\) visible-overpass corollary
+and develops exact two-meridian arithmetic.
+
+The present result concretely refines that program:
+underpass chains have total explicit length \(n\), and their
+checkpoint placement can be balanced so that dimension is
+\(O(b)\) while degree is \(O(n/b)\).
+The general compiler is credited rather than rediscovered.
+The optimized distribution-sensitive formula
+\eqref{eq:kappa}, the balanced exponent
+\(b\log(1+n/b)\), and the diagram-to-formula artifact are
+the contributions of this analysis. No worldwide novelty
+assertion is made.
+
+The repository warns about exponential degree after recursive
+substitution. This special structure avoids that problem:
+every conjugating letter is an original overpass seed, and
+every block has explicitly bounded length.
+
+\subsection{The complete normal-surface route}
+The maintained normal-Euler and crushing development supplies
+a complete independent route~\cite{reponormal}. Its documented
+ingredients include a source-authenticated linear-size exterior,
+polynomial one-vertex preprocessing, exact linear programming
+with extreme-ray recovery, admissible positive surfaces, and
+checked crushing steps that reduce tetrahedron count.
+
+On a source with \(t\) tetrahedra, branching over quadrilateral
+types has at most
+\[
+ 1+3+\cdots+3^t=\frac{3^{t+1}-1}{2}
+\]
+nodes. Zero-quad solutions are covered by the appropriate
+children, so a fourth branch is unnecessary. Polynomial
+node work, with at most \(t_0\) strictly decreasing crushing
+stages, gives the documented envelope
+\[
+ 3^{t_0}\poly(t_0).
+\]
+The current exterior construction uses
+\(t_0=20\max(1,n)\) tetrahedra before simplification.
+The unrestricted class is \(2^{O(n)}\).
+The older \(6^{t_0}\) count, combining sectors and vertex
+enumeration, is not the strongest current analysis.
+
+Stronger bounds apply when a small conflict-hitting set and
+narrow conflicts control the search. A representative form is
+\[
+ O\!\left(A(3\delta)^h\poly(t,L)\right),
+\]
+where \(A\) counts anchor objectives, \(h\) is a
+conflict-hitting parameter, \(\delta\ge1\) bounds conflict
+width, and \(L\) accounts for encoded arithmetic.
+There is no uniform theorem making these parameters small
+on every diagram. A stronger conditional bound must retain
+those hypotheses.
+
+These are repository results with supporting derivations,
+not fresh end-to-end benchmarks from this task. The new
+balanced theorem does not depend on the custom crushing
+implementation; it is an independent mathematical route
+through \eqref{eq:KM} and \eqref{eq:ETR}.
+
+\subsection{Jones computation and compact local operators}
+The top-level README quotes the earlier
+\(2^{O(\sqrt n\log n)}\) faithful Potts bound.
+The later maintained \code{spin\_jones.tex} sharpens complete
+Jones computation to
+\[
+ 2^{O(\sqrt n)}
+\]
+using binary boundary tensors and certified separator
+orders~\cite{repospin}. That source relates the bound to
+existing literature; the claim is an implementation
+improvement, not a new general complexity class.
+
+This is a knottedness filter when the Jones polynomial is
+not the unknot's polynomial. A unit Jones polynomial does
+not provide the missing positive recognition certificate.
+Replacing a full relative Khovanov complex by a scalar
+Jones value can discard information needed by a complete
+detector.
+
+Likewise, compact cutting, orbit arithmetic, gluing-rank
+compression, and bounded-interface dynamic programs solve
+useful local problems. A short encoding of one cut or one
+interface does not establish bounded geometry, bounded
+arithmetic growth, or a complete hierarchy of small
+interfaces. The repository keeps these distinctions
+explicit~\cite{reporeadme,repocompletion}.
+
+\section{Current literature: proved bounds and announced improvements}
+\label{sec:literature}
+\subsection{A fully specified exponential baseline}
+Hass--Lagarias--Pippenger's Theorem 8.1(2) states
+\(2^{O(n)}\) time and \(O(n^2\log n)\) space on a Turing
+machine for the Jaco--Tollefson normal-surface
+algorithm~\cite{hlp}. The key is searching vertex solutions
+rather than every integer vector in an exponentially large
+coordinate box. The latter naive search has a worse exponent.
+
+Meesum--Prathamesh give the alternative real-algebraic
+\(2^{O(n)}\) route~\cite{meesum}. The present proof uses its
+detection principle while refining variable count and degree.
+Our coefficient bound includes accumulation of repeated
+monomials, and our output convention explicitly makes
+satisfiability mean knottedness.
+
+These suffice for a complete fallback independently of the
+new batch manuscript, proposed hierarchy acceleration,
+or unverified polynomial-time claims.
+
+\subsection{Lackenby's announced quasi-polynomial algorithm}
+Oxford publicity and a seminar abstract use
+\(n^{O(\log n)}\). The detailed 109-page March 2021 slides
+instead state
+\[
+ 2^{O((\log n)^3)}=n^{O((\log n)^2)}
+\]
+and describe a hierarchy with \(L=O((\log n)^2)\) and
+\(g=O(n^2)\)~\cite{lackslides,oxford}.
+These are different bounds. Both are quasi-polynomial,
+but the logarithmic exponent must not be silently changed.
+
+The repository contains the July 2026 hierarchy manuscript.
+This analysis also inspected the author's 61-page November 9,
+2026 version~\cite{lack2026}. Section 9 still leaves some
+operations insufficiently specified for a running-time
+estimate. Proposition 9.1 bounds iteration count by
+\[
+ (L+1)(g+2)^L.
+\]
+Iteration count alone does not bound bit operations, and
+that section does not establish the required bounds on
+\(L\) and \(g\). Efficient certificates and a new hierarchy
+algorithm are valuable without completing the accelerated
+cost proof.
+
+If the announced procedure is accepted as an available
+correct algorithm with its announced bound, a portfolio
+conditionally achieves
+\[
+ \poly(n)\exp\!\left(
+ O\!\left(\min\{\kappa(D),(\log(n+2))^3\}\right)\right).
+\]
+The present archive does not implement the missing
+accelerated hierarchy procedure or establish this
+conditional bound unconditionally.
+
+\subsection{The September 2026 polynomial-time claim}
+Chad Musick's \emph{Locally Minimal Bridge Presentations
+of Knots}, arXiv:2609.06492v2, explicitly claims
+polynomial-time recognition~\cite{musick}.
+It would be inaccurate, as of this report's date, to
+say that no such claim exists.
+
+The argument reduces bridges through a compressed grammar
+and uses local bridge minimality. Two points remain
+unverified here. Lemma 3.3 must show that absence of
+listed grammatical moves excludes every allowed geometric
+sequence leading to bridge cancellation; the repeated-detour
+argument needs a global invariant controlling repeated
+visits and interactions. The compressed-update analysis
+must also justify that boundedly many arc types bound the
+number of update states despite changing multiplicities
+and contexts.
+
+No explicit counterexample is given, and the theorem is
+not declared false. It is recorded as a separate
+polynomial-time claim whose decisive obligations have
+not been established by this audit. A trusted complete
+polynomial algorithm would supersede the worst-case
+guarantee here. It is not imported as an unconditional
+decision branch merely because a manuscript states it.
+
+\subsection{Comparison}
+\begin{center}\small
+\begin{tabular}{@{}P{0.29\linewidth}P{0.28\linewidth}P{0.34\linewidth}@{}}
+\toprule
+Method or statement & Bound & Scope/status\\
+\midrule
+Balanced blocks &
+ \(\poly(n)2^{O(\kappa(D))}\) &
+ Complete theoretical decision; exact compiler delivered.\\
+Normal-surface baseline &
+ \(2^{O(n)}\) &
+ Fully specified published decision algorithm.\\
+Repository normal core &
+ \(3^{t_0}\poly(t_0)\) &
+ Complete documented route; \(t_0=O(n)\).\\
+Exact Jones filter &
+ \(2^{O(\sqrt n)}\) &
+ Non-unit value rejects; unit value is inconclusive.\\
+Attached move theorem &
+ \(O(n^9)\) moves &
+ Existence of positive certificates, with new lemmas.\\
+Direct move-certificate search &
+ \(2^{O(n^9\log n)}\) &
+ Complete exhaustion with the theorem's fixed bound.\\
+Lackenby's detailed announcement &
+ \(2^{O((\log n)^3)}\) &
+ Announced; inspected later manuscript does not complete costs.\\
+Musick's 2026 claim &
+ \(\poly(n)\) &
+ Claimed; key obligations unverified in this audit.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{A portfolio preserving the best justified bound}
+\label{sec:portfolio}
+The practical recommendation is an exact portfolio with
+independent whole-algorithm lanes. One uses balanced
+blocks and exact real feasibility; another uses the
+complete normal-surface procedure. Optional lanes seek
+checked simplifications, finite-quotient obstructions,
+a non-unit Jones polynomial, or a Reidemeister certificate
+ending in a circle.
+
+Every definitive answer needs its correctness basis.
+A simplification is checked against the original diagram.
+A finite quotient must satisfy every relator and have
+nonabelian image. A Jones rejection uses exact computation.
+An expired cap is \(\Unknown\), unless a complete
+algorithm has actually exhausted its prescribed search.
+
+\begin{proposition}[Whole-lane scheduling]
+Suppose a fixed number \(m\) of correct lanes can be
+simulated on a common bit-machine model. Charge all
+setup, exact arithmetic, certificate construction,
+and verification to the corresponding lane.
+Round-robin simulation returns a verified answer within
+\[
+ p(n)+O\!\left(m\min_i T_i(D)\right)
+\]
+steps whenever a lane terminates in \(T_i(D)\) steps;
+\(p(n)\) is common validated-input setup.
+\end{proposition}
+\begin{proof}
+Give each unfinished lane one elementary transition per
+round. After \(T_i(D)\) rounds, lane \(i\) has executed all
+transitions needed to produce and verify its answer.
+Other lanes use at most \(m-1\) transitions per round.
+The first accepted answer is sound because verification
+is inside its lane. An unsuccessful infinite search
+cannot stop the complete lane from finishing.
+\end{proof}
+The constant-factor claim uses a fixed machine model
+and resumable elementary operations. Process scheduling
+has engineering overhead, and an uninterruptible
+high-level algebra call is not one bit operation.
+
+Whole-lane independence matters. If two normal-surface
+strategies find different positive surfaces, taking the
+first surface and discarding both continuations can
+create a successor triangulation that neither original
+strategy would have chosen. Such a local race need not
+match the faster strategy's total runtime.
+
+An expensive Jones computation must likewise not be
+mandatory before algebraic recognition: bounded-overpass
+recognition can be polynomial while the general Jones
+bound is subexponential. Running them as lanes preserves
+the better bound. Polynomial simplification can precede
+all lanes; expensive preprocessing should be budgeted
+or raced.
+
+\section{Artifacts and exact checks}
+\label{sec:validation}
+\subsection{Reproduction}
+The Python components use the standard library.
+The archive contains validated diagrams, sparse polynomial
+exports, optional Wolfram inputs, an exact rational
+trefoil witness, a test log, and source/hash metadata.
+Run these commands from the extracted archive:
+\begin{lstlisting}
+python3 -m unittest discover -s code -p 'test_*.py' -v
+python3 code/diagram.py examples/trefoil.json
+python3 code/block_compiler.py examples/trefoil.json \
+    --json results/trefoil_formula.json \
+    --wolfram examples/trefoil_resolve.wl
+\end{lstlisting}
+The compiler reports variable count, formal and actual
+degree, monomial count, and maximum coefficient bit
+length. Metadata explicitly records that no general
+solver was executed. The LaTeX source builds with
+\code{pdflatex} twice; \code{build.sh} runs that build.
+
+\subsection{An exact rational knottedness witness}
+For the trefoil example, extraction gives
+\[
+ n=b=3,\qquad U_0=[(2,+1)],\quad
+ U_1=[(0,+1)],\quad U_2=[(1,+1)].
+\]
+The validated shadow has five faces and one component.
+Its generated formula has 12 real variables, degree four
+for \(F\), degree two for \(G\), 175 monomials in \(F\),
+and 20 in \(G\).
+
+An exact witness uses rational unit quaternions:
+\begin{align*}
+ q_0&=\tfrac12(-1,-1,-1,-1),\\
+ q_1&=\tfrac12(-1,-1, 1, 1),\\
+ q_2&=\tfrac12(-1, 1,-1, 1).
+\end{align*}
+Hamilton multiplication verifies the block equations
+\[
+ q_1q_2=q_2q_0,\qquad
+ q_2q_0=q_0q_1,\qquad
+ q_0q_1=q_1q_2 .
+\]
+Substitution in the actual generated polynomials gives
+\[
+ F(q_0,q_1,q_2)=0,\qquad G(q_0,q_1,q_2)=4.
+\]
+This is an exact nonabelian representation, not a
+floating-point residual estimate. The witness is stored
+as rational strings in
+\path{results/trefoil_rational_witness.json}.
+
+The circle and one-overpass curl examples have \(G=0\)
+identically, so their query is false. They illustrate
+the \(\Unknot\) direction without an external CAS.
+
+\subsection{Validation scope}
+Topology tests cover crossing conventions, mirror signs,
+repeated seeds, longer underpasses, mixed signs,
+Reidemeister-I loops, a circle, malformed labels,
+positive-genus rotation systems, and multicomponent links.
+Rejecting nonclassical data is necessary for
+\eqref{eq:KM} to apply.
+
+Compiler tests compare exact polynomial evaluation with
+an independent scalar/vector Hamilton-product oracle and
+literal crossing-by-crossing propagation. They include
+noncommuting rational unit quaternions, incorrect
+endpoints, failed unit constraints, and every block cap
+on small synthetic systems. The optimizer is compared
+with all 1,093 consecutive chain partitions arising
+from ordered length tuples of total at most seven.
+This is an independent specification rather than a
+repetition of the ceiling formula.
+
+The final \path{results/verification.json} records the
+executed test count and outcome. No full ProveIt suite
+rerun, large-knot timing experiment, execution of
+Wolfram \code{Resolve}, or proof-assistant formalization
+is claimed.
+
+\section{What would improve the general bound next}
+\label{sec:future}
+The theorem makes a useful research target quantitative.
+A certified transformation, found and verified in
+\(S(n)\) time, to a diagram with \(n'\) crossings and
+\(b'\) visible overpasses gives
+\[
+ S(n)+\poly(n')\exp\!\left(
+ O\!\left(b'\log(1+n'/b')\right)\right).
+\]
+Polynomial \(n'\) and \(b'=O(\log n)\) give a
+\(2^{O((\log n)^2)}\) family bound.
+Polynomial \(n'\) and bounded \(b'\) give polynomial
+recognition on that family. Mere existence of a
+small-bridge presentation is insufficient:
+discovery and provenance must also be bounded.
+
+Three concrete continuations follow.
+
+First, improve certified diagram or presentation
+simplification and measure the resulting \(\kappa\),
+including discovery time. The existing two-meridian
+backend can be used when its required meridional
+provenance is available. Group rank, grammar length,
+and displayed overpass count are distinct parameters.
+
+Second, pursue the paper's missing batch selector.
+A useful theorem would return a legal productive batch
+from a diagram and a compact verified state in bounded
+bit time, then prove a maintained potential decreases
+until completion. It must control update count and
+encoded state size. Polynomially many candidate
+locations alone does not prove that theorem.
+
+Third, finish the accelerated hierarchy contracts or
+validate a complete polynomial bridge-reduction
+algorithm. Compact cutting and interface summaries
+are useful ingredients; a whole-recognizer proof
+must include selected surfaces, arithmetic,
+reconstruction, negative termination, and global depth.
+
+The deliverable supplies a complete mathematical
+procedure through established real-feasibility
+algorithms and a reproducible exact front end.
+Improving the general asymptotic bound remains a
+specific mathematical obligation rather than an
+assumed oracle.
+
+\appendix
+\section{Source and trust ledger}
+\label{sec:ledger}
+\begin{longtable}{@{}P{0.22\linewidth}P{0.69\linewidth}@{}}
+\toprule
+Item & Treatment\\
+\midrule
+\endhead
+Attached manuscript &
+ Its new move bound is analyzed as claimed; the balanced
+ decision theorem does not depend on it.\\
+Kronheimer--Mrowka &
+ Imported nonabelian representation detection theorem,
+ via the usual surgery/lifting consequence.\\
+Renegar &
+ Imported singly exponential existential-real algorithm,
+ the backend used by the complexity proof.\\
+ProveIt Report 39 &
+ General compiler, checkpoint tradeoff, prior overpass
+ bound, and attribution; source identity pinned.\\
+Repository normal route &
+ Reviewed derivations and implementation contracts;
+ old test claims are not newly rerun results.\\
+Repository Jones route &
+ Updated invariant-computation bound; a unit polynomial
+ is not a recognition certificate.\\
+Lackenby 2021/2026 &
+ Announcement distinguished from the later iteration
+ count and incomplete cost specification.\\
+Musick 2026 &
+ Polynomial-time claim recorded without declaring it
+ false or importing it as a proved solver.\\
+This report's code &
+ Exact parser and reduction with regression checks;
+ general real-feasibility execution is not in the
+ tested Python implementation.\\
+\bottomrule
+\end{longtable}
+Main repository paths:
+\begin{itemize}
+\item \path{Topology/UnknotRecognition/reports/39/article.tex};
+\item \path{Topology/UnknotRecognition/synthesis/report.tex};
+\item \path{Topology/UnknotRecognition/synthesis/diagram_exterior.tex};
+\item \path{Topology/UnknotRecognition/synthesis/vertex_reduction.tex};
+\item \path{Topology/UnknotRecognition/synthesis/euler_branch_tree.tex};
+\item \path{Topology/UnknotRecognition/synthesis/exact_polynomial_lp.tex};
+\item \path{Topology/UnknotRecognition/synthesis/native_lex_prefix.tex};
+\item \path{Topology/UnknotRecognition/synthesis/spin_jones.tex};
+\item \path{Topology/UnknotRecognition/synthesis/completion_theorems.tex}.
+\end{itemize}
+The machine-readable \path{sources.json} includes URLs,
+source identifiers, and the attachment hash. Generated
+files are covered by \path{SHA256SUMS.txt}.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{attached}
+\emph{An interval bound for unknotting by Reidemeister moves}.
+Research manuscript supplied by the user, November 24, 2026,
+17 pages. Original attachment:
+\nolinkurl{reidemeister_three_valent_batches (1).pdf}.
+Main claim, pp.~1 and 15; batch arguments, Sections~4--11.
+
+\bibitem{repo39}
+ProveIt, \emph{Compressed Knot Groups and Degree-Budgeted SU(2)
+Recognition}, Report 39, October 8, 2026.
+Snapshot \texttt{\snapshot}.
+Exact compiler; Rank--checkpoint--degree bound;
+Visible-overpass bound.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/168074f9a1a437d8d88fd193cfa35f30dc11edb6/Topology/UnknotRecognition/reports/39/article.tex}.
+
+\bibitem{reporeadme}
+ProveIt, \emph{Knots: quasi-polynomial unknot recognition,
+six attempts and a synthesis}. Pinned repository overview,
+inspected December 2, 2026.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/168074f9a1a437d8d88fd193cfa35f30dc11edb6/Topology/UnknotRecognition}.
+
+\bibitem{reponormal}
+ProveIt, maintained normal-surface and crushing analyses:
+\path{diagram_exterior.tex}, \path{vertex_reduction.tex},
+\path{euler_branch_tree.tex}, \path{exact_polynomial_lp.tex},
+and \path{native_lex_prefix.tex}, in the pinned synthesis directory.
+\url{https://github.com/VladimirReshetnikov/ProveIt/tree/168074f9a1a437d8d88fd193cfa35f30dc11edb6/Topology/UnknotRecognition/synthesis}.
+
+\bibitem{repospin}
+ProveIt, \emph{Binary boundary tensors for faithful Jones
+computation}. Maintained \path{synthesis/spin_jones.tex}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/168074f9a1a437d8d88fd193cfa35f30dc11edb6/Topology/UnknotRecognition/synthesis/spin_jones.tex}.
+
+\bibitem{repocompletion}
+ProveIt, \emph{Mathematical results preserved from reports 64--69}.
+Maintained \path{synthesis/completion_theorems.tex}.
+\url{https://github.com/VladimirReshetnikov/ProveIt/blob/168074f9a1a437d8d88fd193cfa35f30dc11edb6/Topology/UnknotRecognition/synthesis/completion_theorems.tex}.
+
+\bibitem{km}
+P.~B.~Kronheimer and T.~S.~Mrowka.
+\emph{Witten's conjecture and Property P}.
+Geometry \& Topology 8 (2004), 295--310.
+\url{https://doi.org/10.2140/gt.2004.8.295}.
+Author manuscript:
+\url{https://people.math.harvard.edu/~kronheim/wittenp.pdf}.
+
+\bibitem{meesum}
+S.~M.~Meesum and T.~V.~H.~Prathamesh.
+\emph{Unknot Recognition Through Quantifier Elimination}.
+SC-Square 2018, CEUR Workshop Proceedings 2189.
+\url{https://ceur-ws.org/Vol-2189/paper8.pdf}.
+Also arXiv:1803.00413.
+
+\bibitem{renegar}
+J.~Renegar.
+\emph{On the computational complexity and geometry of the
+first-order theory of the reals. Part I: Introduction.
+Preliminaries. The geometry of semi-algebraic sets.
+The decision problem for the existential theory of the reals}.
+Journal of Symbolic Computation 13 (1992), 255--299.
+Proposition 4.2, p.~291.
+\url{https://doi.org/10.1016/S0747-7171(10)80003-3}.
+
+\bibitem{hlp}
+J.~Hass, J.~C.~Lagarias, and N.~Pippenger.
+\emph{The computational complexity of knot and link problems}.
+Journal of the ACM 46 (1999), 185--211.
+Theorem 8.1(2).
+\url{https://doi.org/10.1145/301970.301971}.
+Author copy:
+\url{https://www.math.ucdavis.edu/~hass/Research/Papers/Complexity/hlp.pdf}.
+
+\bibitem{lackmoves}
+M.~Lackenby.
+\emph{A polynomial upper bound on Reidemeister moves}.
+Annals of Mathematics 182 (2015), 491--564.
+\url{https://doi.org/10.4007/annals.2015.182.2.3}.
+
+\bibitem{dynnikov}
+I.~Dynnikov.
+\emph{Arc-presentations of links: monotonic simplification}.
+Fundamenta Mathematicae 190 (2006), 29--76.
+\url{https://doi.org/10.4064/fm190-0-3}.
+
+\bibitem{lackslides}
+M.~Lackenby.
+\emph{Unknot recognition in quasi-polynomial time}.
+Oxford slides, March 2021, 109 pages.
+Main theorem on slides 13--14.
+\url{https://people.maths.ox.ac.uk/lackenby/quasipolynomial-talk-oxford.pdf}.
+
+\bibitem{oxford}
+University of Oxford Mathematical Institute.
+\emph{Marc Lackenby announces a new unknot recognition algorithm
+that runs in quasi-polynomial time}, 2021.
+\url{https://www.maths.ox.ac.uk/node/38304}.
+
+\bibitem{lack2026}
+M.~Lackenby.
+\emph{Incompressible surfaces, hierarchies and unknot recognition}.
+Author version November 9, 2026, 61 pages, Section~9.
+\url{https://people.maths.ox.ac.uk/lackenby/algorithm-incompressible-091126.pdf}.
+Earlier version: arXiv:2607.23350v1, July 25, 2026.
+
+\bibitem{musick}
+C.~Musick.
+\emph{Locally Minimal Bridge Presentations of Knots}.
+arXiv:2609.06492v2, September 20, 2026, 21 pages.
+Lemmas~3.3 and 5.1, Theorem~1, and Corollary~1.
+\url{https://arxiv.org/pdf/2609.06492v2}.
+\end{thebibliography}
+\end{document}
+
+
+

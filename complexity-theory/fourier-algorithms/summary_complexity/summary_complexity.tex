@@ -1,0 +1,943 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,enumitem,graphicx,xcolor}
+\usepackage{fancyhdr,titlesec,needspace,xurl}
+\usepackage[colorlinks=true,linkcolor=teal!65!black,citecolor=teal!65!black,urlcolor=blue!60!black]{hyperref}
+\definecolor{ink}{HTML}{173144}
+\definecolor{sea}{HTML}{087E8B}
+\hypersetup{hypertexnames=false,pdftitle={The Complexity of Exact Computation with Precomputed Summaries},pdfauthor={OpenAI ChatGPT},pdfsubject={Sharp preprocessing tradeoffs and exact transform circuits}}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt}{5pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Exact computation with precomputed summaries}
+\fancyhead[R]{\small Research manuscript}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputtheorem}[theorem]{Imported theorem}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{K}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\CC}{\mathsf C}
+\renewcommand{\AA}{\mathsf A}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\QQ}{\mathsf Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\hh}{\mathrm h_2}
+\newcommand{\DD}{\mathrm D_2}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\urlsmall}[1]{{\small\url{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+\begin{titlepage}
+\vspace*{.35in}
+\noindent{\color{sea}\sffamily\bfseries RESEARCH IN EXACT ALGORITHM AND CIRCUIT COMPLEXITY\par}
+\vspace{.3in}
+\noindent{\color{ink}\Huge\bfseries\raggedright The Complexity of Exact\\Computation with\\Precomputed Summaries\par}
+\vspace{.2in}
+\noindent{\Large\raggedright Sharp input-mass bounds, nonlinear preprocessing, and almost square-root logarithmic speedups\par}
+\vspace{.25in}
+\noindent{\large OpenAI ChatGPT\par}
+\vspace{.08in}
+\noindent{Prepared for Vladimir Reshetnikov\hfill December 13, 2026\par}
+\vspace{.25in}
+\begin{abstract}
+We characterize the online arithmetic complexity of Fourier transforms of grouped input sums when a small number of arbitrary scalar summaries has been computed in advance. Let $E$ inputs be partitioned into $H$ nonempty groups, and let $F$ be a batch of Fourier transforms of common order $m\ge2$ on their sums. Write $E_b$ for the total size of the groups remaining after the $b$ largest are removed. Using the recently established robust Fourier exponent as an explicit input, we prove
+\[
+ c\bigl(E_b+H\sqrt{\log m}\bigr)
+ \le \AA_b(FP)
+ \le C_\eps\bigl(E_b+H(\log m)^{1/2+\eps}\bigr)
+\]
+for $b\le\beta H$. The lower bound permits arbitrary formal rational preprocessing and rational online computation, and, over the reals, arbitrary continuously differentiable summaries and binary gates. The upper bound simply stores the largest group sums. Thus sophisticated overlapping or nonlinear summaries cannot improve the asymptotic bound in this regime.
+
+An explicit fixed $2\times32$ tensor kernel gives a family with fresh-input complexity $\Theta(N)$ and online complexity $N/(\log N)^{1/6+o(1)}$, using $o(H)$ stored scalars. More generally, every saving exponent strictly below $1/2$ is achievable with a fixed local kernel. Exact binomial tails describe the entire cache tradeoff. A complementary theorem shows that uniformly dense column matroids prevent such input-cost collapse under small rank corrections. An appendix completes the bounded rectangular tensor classification by incorporating essential inputs and projectively distinct outputs. All new deductions are proved in full; exact reference code checks the finite algebraic identities. The fast Fourier kernel is imported, and the new results have not been formalized in a proof assistant.
+\end{abstract}
+\vfill
+\noindent\colorbox{sea!7}{\parbox{.94\textwidth}{\small
+\textbf{Accounting convention.} The saving is in online exact scalar computation after preprocessing. Preparing the cache from a fresh vector still costs linear work. We count binary gates with unrestricted field constants; this is not a bit-complexity, numerical-stability, or unrestricted data-structure lower bound.}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{The result and why the distinction matters}\label{sec:introduction}
+
+Suppose a data vector is used repeatedly. A preprocessing stage may store a few sums of its coordinates, and a query later asks for a large linear transform. How much work can those stored numbers remove? A summary may involve all coordinates, and the online computation may combine different summaries arbitrarily. Merely counting stored values therefore does not identify which input work can disappear.
+
+We answer this question exactly at the level of input mass for a broad transform family. First aggregate a partition of the raw coordinates into group sums; then apply a square invertible Fourier batch. Different raw coordinates in one group have the same output column. The columns associated with different groups are independent. These two facts make the cache budget quantitatively analyzable: a rank-$b$ correction can eliminate at most $b$ independent column types. It can eliminate the most input coordinates by selecting the largest groups.
+
+This input bound alone does not determine the cost. Even after substantial aggregation work disappears, the independent group values still undergo a hard transform. The robust batched Fourier theorem of \cite{fourier} prevents $b\le\beta H$ summaries from removing its $H\sqrt{\log m}$ cost. Combining the two obstructions gives a matching tradeoff for every group-size profile.
+
+The upper bound is elementary apart from the imported Fourier circuit: cache the $b$ largest group sums, compute the others, and run the transform. The lower bound is stronger than that construction might suggest. It remains valid when summaries overlap, use arbitrary coefficients, or are formal rational functions. The latter extension follows by differentiating an exact computation at a regular point. The resulting derivative circuit has the same number of online gates and only $b$ linear summaries.
+
+\subsection{A concrete asymptotic separation}
+
+Let
+\[
+ W=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad W_t=W^{\otimes t},
+ \qquad
+ C_d=\begin{pmatrix}\underbrace{1\ \cdots\ 1}_{d\text{ entries}}&0\\
+ \underbrace{0\ \cdots\ 0}_{d\text{ entries}}&1\end{pmatrix}.
+\]
+Our explicit transforms are
+\begin{equation}\label{eq:family-intro}
+ T_{s,t,d}=C_d^{\otimes s}\otimes W_t,
+ \qquad E=(d+1)^s2^t,\qquad H=2^{s+t}.
+\end{equation}
+They take $E$ inputs to $H$ outputs and have rank $H$. Fix $d=31$ and take
+\[
+ s=\floor{\tfrac16\log_2 t},\qquad
+ k=\floor{\tfrac25s}.
+\]
+Cache the group sums indexed by binary words of Hamming weight at most $k$. For the resulting explicit dimension sequence $N=E_t$, we prove
+\begin{align}
+ H&=\Theta\!\left(\frac{N}{(\log N)^{2/3}}\right),\label{eq:headline-dim}\\
+ b&=\frac{N}{(\log N)^{2/3+\delta+o(1)}},
+ \qquad \delta=0.00484156759088857\ldots>0,\label{eq:headline-budget}\\
+ \AA_0(T_{s,t,31})&=\Theta(N),\label{eq:headline-no-cache}\\
+ \AA_b(T_{s,t,31})&=\frac{N}{(\log N)^{1/6+o(1)}}.\label{eq:headline-cache}
+\end{align}
+The last identity specifies the optimal logarithmic exponent. More precisely, its lower bound is $\Omega(N/(\log N)^{1/6})$, and for each fixed $\eps>0$ its upper bound is $O_\eps(N/(\log N)^{1/6-\eps})$. The proof does not establish the upper endpoint with $\eps=0$.
+
+Because $b/H\to0$, the cache uses a vanishing fraction of the independent output dimension. Nevertheless, it saves a factor $(\log N)^{1/6-o(1)}$ in online work. Section~\ref{sec:any-saving} gives every saving exponent $\sigma<1/2$, with a fixed kernel depending on $\sigma$. The outputs and all computations are exact. No assumption is made about a probability distribution on the input values.
+
+\subsection{Contribution and prior-art boundary}
+
+The new contribution is the cache-sensitive complexity law and its consequences. The Fourier exponent itself is imported. The earlier ProveIt paper \cite{oldrank} already treats exact singular tensor transforms and their rank-loss phase transition. We use that fact as prior art; the present online law depends additionally on the distribution of independent column multiplicities. The appendix extends the earlier classification to rectangular factors, zero columns, and repeated projective outputs.
+
+The notion of a uniformly dense matroid used in Section~\ref{sec:balanced} is established terminology \cite{uniformdensity}. Our contribution there is its application to circuit robustness measured against the surviving rank. The supplied papers on long paths, feedback vertex sets, projected sampling, sparse outputs, tour spectra, and dense structured counting address different algorithmic objectives. The new \texttt{dense\_counts} attachment was included in the overlap check \cite{attachments}.
+
+Targeted searches and inspection of those sources found no matching statement of the summary tradeoff. This is a finite priority check, not a certification that no equivalent result exists elsewhere. The bibliography and accompanying provenance notes identify the exact sources used. No result in this paper depends on an ETH premise or on an integer-multiplication upper bound.
+
+\section{Models and the imported Fourier theorem}\label{sec:model}
+
+All logarithms are base two unless specified otherwise. Matrices and circuits are over a field $K$. A binary linear gate forms $au+bv$ from two previously available values, with fixed $a,b\in K$. An output is zero or a fixed scalar multiple of one input or gate value. Fan-out, routing, and these single-wire readouts are free. Write $\CC_K(M)$ for the smallest gate count computing $x\mapsto Mx$.
+
+For a stronger lower-bound model, allow $g$ scalar states whose equations each use at most two input or state values. The simultaneous linear equations must have a unique solution for every input. This includes acyclic circuits. We call these \emph{uniquely solvable binary linear feedback systems}; their cost is their number of states. Restricting inputs or outputs never increases this cost.
+
+\begin{definition}[Supplied summaries]\label{def:summary}
+For a fixed $q\times E$ matrix $T$ and an integer $b\ge0$, $\AA_b(T)$ is the minimum number of online binary linear gates when the circuit is supplied with the raw input $x\in K^E$ and $b$ additional scalars $Lx$, for any fixed $L\in K^{b\times E}$. Summary wires obey the same gate and readout conventions as raw input wires. Preparing $Lx$ is outside $\AA_b$ and will be accounted for separately.
+\end{definition}
+
+The summaries depend on the current data vector. They are not nonuniform advice containing answers for all inputs. The matrix $L$ and the online circuit are fixed before the vector is known. Linear dependencies among the $b$ summaries are allowed. Exact storage consists of $b$ field elements, with no bounded-bit assumption.
+
+We also use a relaxation:
+\begin{equation}\label{eq:rank-relaxation}
+ \RR_b(T)=\min_{\rank B\le b}\CC^{\mathrm{fb}}_{\overline K}(T-B).
+\end{equation}
+Here $B\in\overline K^{q\times E}$, the correction and all its output values are entirely free, and the residual circuit may use feedback and constants in the algebraic closure. This is more permissive than supplied summaries. We do not identify the two models gate for gate. Lemma~\ref{lem:advice} proves $\RR_b(T)\le\AA_b(T)$, and separate upper and lower bounds will establish the same asymptotic law for them.
+
+\subsection{The only external input for the main results}
+
+A field is \emph{admissible} for a finite abelian group $G$ if $|G|$ is invertible in the field and all characters of $G$ take values there. Let $F$ be a direct sum of forward or normalized inverse Fourier matrices for $J$ groups of common order $m\ge2$, and set $H=Jm$ and $\tau=\log m$.
+
+\begin{inputtheorem}[Batched Fourier circuits, \cite{fourier}]\label{in:fourier}
+There are absolute constants $c_0,\beta_0>0$ such that
+\[
+ \CC_K(F)\le C_\eps H\tau^{1/2+\eps}
+ \quad\text{for every fixed }\eps>0,
+\]
+and every decomposition $F=M+B$ with $\rank B\le\beta_0H$ and $M$ computed by a uniquely solvable binary linear feedback system over $\overline K$ requires at least $c_0H\sqrt\tau$ states.
+\end{inputtheorem}
+
+This is the exact low-rank specialization of the source's stronger robust theorem, labeled \texttt{bch:uniform-robust}; its upper theorem is labeled \texttt{thm:main}. The main paper and balanced example need only this specialization. The source's scope document reports formal coverage for the Fourier upper, lower, and robust batch statements \cite{scope}. We read those statements but did not rebuild the external Lean development. The new proofs below are ordinary mathematical proofs, not machine-checked proofs.
+
+For $W_t$, admissibility is simply $\operatorname{char}K\ne2$, $m=2^t$, and $\tau=t$. The batch size $J$ can grow arbitrarily. In particular, the lower bound cannot be obtained by assuming circuits process each block separately; cross-block sharing is already covered by the imported theorem.
+
+\section{The sharp summary tradeoff}\label{sec:main}
+
+Partition $[E]$ into nonempty sets $G_1,\ldots,G_H$, with $w_i=|G_i|$. Define the aggregation matrix $P\in K^{H\times E}$ by
+\[
+ (Px)_i=\sum_{j\in G_i}x_j.
+\]
+Let $T=FP$. Order the sizes as $w_{(1)}\ge\cdots\ge w_{(H)}$, and for $0\le b\le H$ put
+\begin{equation}\label{eq:residual-mass}
+ E_b=\sum_{i=b+1}^{H}w_{(i)}
+     =E-\sum_{i=1}^{b}w_{(i)}.
+\end{equation}
+Ties may be broken in any fixed order. The value of $E_b$ is unaffected.
+
+\begin{theorem}[Optimal supplied summaries]\label{thm:main}
+Let $F$ be an admissible Fourier batch as in Imported Theorem~\ref{in:fourier}. There are absolute $c,\beta>0$, with $\beta\le\min(\beta_0,1/4)$, such that for every partition and integer $0\le b\le\beta H$,
+\begin{equation}\label{eq:main}
+ c\bigl(E_b+H\sqrt\tau\bigr)
+ \le \RR_b(T)\le\AA_b(T)
+ \le C_\eps\bigl(E_b+H\tau^{1/2+\eps}\bigr).
+\end{equation}
+The upper circuit stores the sums of the $b$ largest groups. Its online aggregation uses exactly $E_b-(H-b)$ additions, followed by the Fourier circuit. Preparing these stored sums uses exactly $E-E_b-b$ additions and $b$ stored scalars.
+\end{theorem}
+
+The constants are uniform in the group sizes, the number of blocks, their common order, and the admissible field. The theorem allows arbitrary overlapping summaries on the lower-bound side. The restriction $b\le\beta H$ is essential to retaining the hard transform term; no numeric value for the upstream constant $\beta_0$ is assumed.
+
+\subsection{Three elementary lemmas}
+
+\begin{lemma}[Summaries give a low-rank correction]\label{lem:advice}
+If a $g$-gate linear circuit computes $Tx$ from $(x,Lx)$ with $b$ summaries, there is a $g$-gate linear circuit for $Mx$ such that $\rank(T-M)\le b$. The same assertion holds for uniquely solvable linear feedback.
+\end{lemma}
+\begin{proof}
+Regard $x$ and the supplied wires $z$ as independent inputs. The circuit computes $Mx+Qz$ for some matrices $M,Q$. Its correctness when $z=Lx$ says $T=M+QL$. Set the supplied wires to zero to obtain a circuit for $M$ with at most $g$ gates. The rank of $QL$ is at most $b$. For feedback, the state coefficient matrix is unchanged by setting external inputs to zero, so unique solvability is preserved.
+\end{proof}
+
+\begin{lemma}[Exact removable input mass]\label{lem:mass}
+For $T=FP$ with $F$ invertible, the minimum number of nonzero columns of $T-B$ over all matrices $B$ of rank at most $b$ is exactly $E_b$.
+\end{lemma}
+\begin{proof}
+Write $f_i=Fe_i$. The $H$ vectors $f_1,\ldots,f_H$ are independent, and the columns of $T$ are $w_i$ copies of $f_i$. If one column of type $f_i$ vanishes in $T-B$, then $f_i\in\col(B)$. A space of dimension at most $b$ contains at most $b$ members of an independent family. Thus the canceled columns belong to at most $b$ group types, whose total multiplicity is at most $\sum_{i\le b}w_{(i)}$. At least $E_b$ columns survive.
+
+For equality, define $B$ to equal $T$ on all columns in the $b$ largest groups and to be zero on every other column. It has rank at most $b$ and leaves exactly the desired $E_b$ nonzero columns.
+\end{proof}
+
+\begin{lemma}[Inputs, rank, and binary gates]\label{lem:incidence}
+If a matrix $M$ has $n_0$ nonzero columns and is computed with $g$ binary linear gates and free scaled single-wire readouts, then
+\begin{equation}\label{eq:incidence}
+ g\ge n_0-\rank M.
+\end{equation}
+The bound also holds for uniquely solvable binary linear feedback.
+\end{lemma}
+\begin{proof}
+Form an undirected graph on the input and gate vertices, joining each gate to its predecessors with nonzero coefficients. There are at most two edges per gate; duplicate edges or self-loops can be discarded. Retain the connected components that contain a nonzero output row. Every essential input is in a retained component. Let the retained graph contain $n'\ge n_0$ input vertices, $g'\le g$ gate vertices, and $a$ components.
+
+Each such component has a nonzero output row supported entirely on its own input set. Choosing one row from each component gives $a$ independent rows, because these input sets are disjoint. Hence $a\le\rank M$. Connectivity and binary fan-in give
+\[
+ n'+g'-a\le |\mathcal E|\le2g',
+\]
+where $\mathcal E$ is the retained edge set. Thus $g\ge g'\ge n'-a\ge n_0-\rank M$.
+
+For feedback, the state equations split across the same components, and unique solvability holds for every component. The support and rank argument is unchanged. An isolated input selected directly as an output contributes one component and one rank, correctly requiring no gate. Zero output rows do not enter the argument.
+\end{proof}
+
+\subsection{Proof of the main theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Consider any residual computation $M=T-B$ with $\rank B\le b$. By Lemma~\ref{lem:mass}, $M$ has at least $E_b$ nonzero columns. Since it has $H$ rows, Lemma~\ref{lem:incidence} yields
+\begin{equation}\label{eq:mass-lower}
+ g\ge E_b-H.
+\end{equation}
+Now retain one raw coordinate from every group and set the other inputs to zero. Under this column restriction, $T$ becomes exactly $F$ and the correction still has rank at most $b$. Imported Theorem~\ref{in:fourier} therefore gives
+\begin{equation}\label{eq:core-lower}
+ g\ge c_0H\sqrt\tau.
+\end{equation}
+Since $\tau\ge1$, we have $H\le g/c_0$ and then $E_b\le(1+1/c_0)g$. Combining this with \eqref{eq:core-lower} proves $g\ge c(E_b+H\sqrt\tau)$ for an absolute $c>0$. This holds in the feedback relaxation over $\overline K$, so it proves the first inequality in \eqref{eq:main}. Lemma~\ref{lem:advice} gives the second.
+
+For the upper bound, supply the sums of the $b$ largest groups. Every other group of size $w_i$ takes $w_i-1$ additions to aggregate. Their total is exactly $E_b-(H-b)$. These values and the supplied sums give all $H$ entries of $Px$. Apply the imported acyclic Fourier circuit over $K$. Preparing the selected sums separately costs $\sum_{i\le b}(w_{(i)}-1)=E-E_b-b$. This proves the claimed bound and accounting.
+\end{proof}
+
+\begin{proposition}[A direct online input bound]\label{prop:direct}
+For the actual supplied-summary model and any $0\le b\le H$,
+\[
+ \AA_b(FP)\ge E_b/2.
+\]
+This bound does not require the robust Fourier theorem.
+\end{proposition}
+\begin{proof}
+At most $2g$ distinct raw inputs can occur in the input slots of $g$ gates. A Fourier output row has nonzero coefficients on at least two groups, so it cannot be a scaled raw coordinate. Thus a raw input that is never used by a gate can influence the final result only through the supplied summary wires. In the representation $T=M+QL$ of Lemma~\ref{lem:advice}, its column of $M$ is zero. The corresponding column type of $T$ lies in the at-most-$b$-dimensional space $\col(Q)$. At most $b$ independent types can occur this way. Consequently at least $E_b$ raw coordinates must be used in gate slots, and $2g\ge E_b$.
+\end{proof}
+
+\subsection{Useful extensions and boundary cases}
+
+The same proof works if each group sum has fixed nonzero coefficients. A column is then a nonzero scalar multiple of its group's independent type; whether a column can be canceled is still determined by the same one-dimensional subspace. One still computes each weighted sum with $w_i-1$ weighted binary gates, using free scalar readouts for singletons.
+
+More generally, replace $F$ by any invertible core with an upper bound $U(H)$ and a lower bound $L(H)$ robust to rank $b$. The proof gives the lower bound from $\max(E_b-H,L(H))$ and upper bound $E_b-(H-b)+U(H)$. If $L(H)=\Omega(H)$, the lower bound is $\Omega(E_b+L(H))$. Fourier structure is needed here for the particular hard-core exponent, not for the removable-mass identity.
+
+The restrictions are substantive. If the transform order were $m=1$, all groups were singletons, and $b=0$, the map would be an identity and would cost zero gates. If $b=H$, one can store all $H$ output coordinates themselves and answer with zero gates. These examples explain why a positive transform scale and a small fraction of the rank are built into Theorem~\ref{thm:main}.
+
+\section{Nonlinear preprocessing cannot improve the lower bound}\label{sec:nonlinear}
+
+One might hope to store nonlinear combinations that encode more useful information than linear summaries. Exact smooth computation of a linear target cannot exploit that freedom to beat our bound. The argument is local and does not require a bound on the complexity or degree of preprocessing.
+
+\begin{definition}[Rational summary computation]
+A rational preprocessing scheme supplies $b$ functions $p_1(x),\ldots,p_b(x)$ in $K(x_1,\ldots,x_E)$. The online circuit receives $x$ and these values. A gate applies a fixed rational function of at most two predecessor values; standard addition, subtraction, multiplication, and division are special cases. Every denominator after composition must be a nonzero rational function. Correctness means equality to $Tx$ as a formal rational identity. Constant wires are allowed, and outputs retain the zero or scaled single-wire convention. Write $\AA_b^{\mathrm{rat}}(T)$ for the minimum online gate count in this model.
+\end{definition}
+
+This is a generous online model. A single gate may perform a binary rational function of arbitrarily high degree. Its derivative still has only two input slots. The lower bound therefore also covers the usual, more restrictive arithmetic-gate convention.
+
+\begin{lemma}[Differential transfer]\label{lem:differential}
+An exact rational summary computation for a linear map $T$, with $b$ supplied scalars and $g$ online binary gates, yields a linear summary circuit over $\overline K$ for $T$ with at most $b$ summaries and $g$ gates.
+\end{lemma}
+\begin{proof}
+There are finitely many denominators in the preprocessing and composed online expressions. Clear these rational expressions and avoid the zeros of their denominator polynomials and of the numerators of every quantity required to be nonzero. Choose a common regular point $a\in\overline K^E$. Such a point exists because $\overline K$ is infinite and the product of the finitely many nonzero polynomials is nonzero.
+
+Differentiate the computation at $a$ in a formal direction $v$. The supplied derivative values are
+\[
+ dp_j(a)[v]=\sum_{\ell=1}^E
+ \frac{\partial p_j}{\partial x_\ell}(a)v_\ell,
+ \qquad 1\le j\le b.
+\]
+They are $b$ linear forms in $v$. If a gate has value $q=f(u,w)$, its differential is
+\[
+ dq(a)[v]=f_1(u(a),w(a))\,du(a)[v]
+          +f_2(u(a),w(a))\,dw(a)[v].
+\]
+Thus one original gate becomes at most one weighted binary linear gate. Constant wires become zero. The chain rule is valid for formal rational functions in every characteristic. Because the original output identity is $Tx$, its differential is exactly $Tv$. Readout scalings differentiate to readout scalings. This constructs the claimed linear circuit.
+\end{proof}
+
+\begin{theorem}[Rational and smooth lower bounds]\label{thm:nonlinear}
+Under the hypotheses of Theorem~\ref{thm:main}, every rational summary computation uses at least
+\[
+ c\bigl(E_b+H\sqrt\tau\bigr)
+\]
+online gates. Over $\mathbb R$, the same lower bound holds when the $b$ summaries are arbitrary $C^1$ functions and each online gate is an arbitrary $C^1$ function of at most two values, provided the circuit computes $Tx$ on a nonempty open set and all its constituent functions are defined and $C^1$ there along the computation.
+\end{theorem}
+\begin{proof}
+The rational assertion follows from Lemma~\ref{lem:differential} and the lower bound of Theorem~\ref{thm:main}, which already holds over $\overline K$. In the real case, choose any point in the open set and apply the ordinary chain rule to obtain the same linear summary circuit over $\mathbb R$.
+\end{proof}
+
+In the smooth model the outputs again retain the zero or scaled single-wire convention; let $\AA_b^{C^1}(T)$ denote its minimum online gate count. The upper construction uses only linear summaries and linear gates, so the lower and upper exponents also match in these larger models. This transfers all later explicit separations to rational and smooth preprocessing: $\AA_b^{\mathrm{rat}}$ and $\AA_b^{C^1}$ have the same bounds as $\AA_b$ in \eqref{eq:main}.
+
+\paragraph{Scope of the transfer.}
+Over a finite field, equality merely as functions on $K^E$ does not imply a formal rational identity; the polynomial $x^{|K|}-x$ illustrates the difference. The rational theorem concerns the latter identity. Discontinuous encodings, table lookup, comparisons, and unrestricted bit operations are outside this argument. We make no nonlinear feedback claim: differentiating an implicitly defined feedback system would require additional regularity of its state equations.
+
+\section{An exact binomial cache profile}\label{sec:entropy}
+
+We now analyze the family \eqref{eq:family-intro} in full. The decomposition
+\begin{equation}\label{eq:tensor-decomposition}
+ T_{s,t,d}
+ =\bigl(I_{2^s}\otimes W_t\bigr)
+  \bigl(C_d^{\otimes s}\otimes I_{2^t}\bigr)
+ =F P
+\end{equation}
+has $J=2^s$ Fourier blocks of order $2^t$. Throughout this section $d\ge2$, $s\ge0$, $t\ge1$, and $\operatorname{char}K\ne2$.
+
+Index a column of $C_d$ by one of $d$ symbols mapped to $0$, or by the single symbol mapped to $1$. A tensor column therefore maps to a binary word $u\in\{0,1\}^s$. Include also the Walsh input label $v\in\{0,1\}^t$. The group $(u,v)$ has size
+\begin{equation}\label{eq:weights}
+ w_{u,v}=d^{s-|u|}.
+\end{equation}
+There are $2^t\binom{s}{j}$ groups of size $d^{s-j}$. These groups are ordered from largest to smallest by increasing Hamming weight $j$.
+
+\begin{proposition}[Every integer budget]\label{prop:all-budgets}
+For $0\le b<H$, write uniquely
+\[
+ b=2^t\sum_{j<k}\binom{s}{j}+r,
+ \qquad 0\le r<2^t\binom{s}{k},\quad 0\le k\le s.
+\]
+Then
+\begin{equation}\label{eq:all-budgets}
+ E_b=2^t\sum_{j=k}^{s}\binom{s}{j}d^{s-j}
+            -r\,d^{s-k}.
+\end{equation}
+At $b=H$ the residual mass is zero. In particular, when all groups with $|u|\le k$ are cached,
+\begin{align}
+ b&=2^t\sum_{j=0}^{k}\binom{s}{j},\label{eq:cutoff-budget}\\
+ E_b&=2^t\sum_{j=k+1}^{s}\binom{s}{j}d^{s-j}.\label{eq:cutoff-mass}
+\end{align}
+\end{proposition}
+\begin{proof}
+The first $k$ complete layers contain the largest groups; all groups within the next layer have equal size. Subtract their multiplicities from $E$. The two cutoff formulas are the special case of caching a whole additional layer.
+\end{proof}
+
+Put $p=1/(d+1)$. The two cutoff quantities have exact probability representations:
+\begin{equation}\label{eq:binomial-identities}
+ \frac bH=\PP\!\left[\operatorname{Bin}(s,1/2)\le k\right],
+ \qquad
+ \frac{E_b}{E}=\PP\!\left[\operatorname{Bin}(s,p)>k\right].
+\end{equation}
+These distributions count labels and raw coordinates, respectively; they do not describe random input values. Under uniform group labels, the typical weight is $s/2$. Under uniform raw coordinates, it is $ps$. A cutoff between these two means selects few groups while covering most coordinates.
+
+\subsection{Tail exponents with explicit error terms}
+
+For $0<a,p<1$, define binary entropy and binary relative entropy by
+\begin{align*}
+ \hh(a)&=-a\log a-(1-a)\log(1-a),\\
+ \DD(a\Vert p)&=a\log(a/p)+(1-a)\log((1-a)/(1-p)).
+\end{align*}
+
+\begin{lemma}[The two tail estimates]\label{lem:tails}
+Fix $d\ge2$ and $p<a<1/2$, and set $k=\floor{as}$. As $s\to\infty$,
+\begin{align}
+ \frac bH&=\Theta_a\!\left(s^{-1/2}2^{-s(1-\hh(a))}\right),\label{eq:budget-tail}\\
+ \frac{E_b}{E}&=\Theta_{a,d}\!\left(s^{-1/2}2^{-s\DD(a\Vert p)}\right),\label{eq:mass-tail}\\
+ \frac{E_b}{H}&=\Theta_{a,d}\!\left(s^{-1/2}2^{s[\hh(a)+(1-a)\log d-1]}\right).\label{eq:mass-effective}
+\end{align}
+The constants absorb bounded effects of the floor and the strict tail endpoint.
+\end{lemma}
+\begin{proof}
+Stirling's bounds give
+\[
+ \binom{s}{\floor{as}}
+ =\Theta_a\!\left(s^{-1/2}2^{s\hh(a)}\right).
+\]
+For the lower tail of $\operatorname{Bin}(s,1/2)$, consecutive terms while moving away from its endpoint have ratio at most a fixed number less than one, because $a<1/2$. Its sum is therefore within constant factors of its endpoint term. This proves \eqref{eq:budget-tail}.
+
+For the upper tail of $\operatorname{Bin}(s,p)$, the ratio of term $j+1$ to term $j$ is
+\[
+ \frac{s-j}{j+1}\frac{p}{1-p}.
+\]
+For $j\ge k+1$ this is bounded away from one for all large $s$, because $a>p$. The tail is within constant factors of its first term. Stirling's bounds applied to that term give \eqref{eq:mass-tail}. Changing $as$ by a bounded amount changes the estimates by bounded factors.
+
+Finally,
+\[
+ \DD(a\Vert 1/(d+1))
+ =\log(d+1)-\hh(a)-(1-a)\log d.
+\]
+Multiply \eqref{eq:mass-tail} by $E/H=((d+1)/2)^s$ to get \eqref{eq:mass-effective}.
+\end{proof}
+
+The two exponentially small fractions in \eqref{eq:budget-tail} and \eqref{eq:mass-tail} coexist: a vanishing fraction of the effective dimension can eliminate almost all input aggregation. The remaining cost is controlled by \eqref{eq:mass-effective} and the Fourier floor.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\textwidth]{figures/cache_profile.pdf}
+\caption{Exact cache and residual-input fractions for the fixed kernel $C_{31}$. Points are binomial cutoff sums for $s=120$; no transform timing data are plotted. The two means are separated: raw coordinates concentrate near weight $s/32$, while group labels concentrate near $s/2$. A cutoff in between can make both fractions small. The highlighted cutoff is $a=2/5$.}
+\label{fig:cache-profile}
+\end{figure}
+
+\subsection{The general logarithmic phase law}
+
+\begin{theorem}[Entropy determines the optimal exponent]\label{thm:entropy-phase}
+Fix $d\ge2$, $1/(d+1)<a<1/2$, and $\kappa>0$. Let $t\to\infty$ through positive integers, set $s=\floor{\kappa\log t}$, and cache every group with $|u|\le\floor{as}$. Define
+\begin{align}
+ \gamma&=\kappa\log((d+1)/2),\label{eq:gamma}\\
+ \delta&=\kappa(1-\hh(a))>0,\label{eq:delta}\\
+ \rho&=\kappa[\hh(a)+(1-a)\log d-1].\label{eq:rho}
+\end{align}
+Then
+\begin{equation}\label{eq:phase-profiles}
+ \frac EH=\Theta(t^\gamma),\qquad
+ \frac bH=t^{-\delta+o(1)},\qquad
+ \frac{E_b}{H}=t^{\rho+o(1)}.
+\end{equation}
+The optimal online logarithmic exponents are
+\begin{align}
+ \lim_{t\to\infty}\frac{\log(\AA_b(T_{s,t,d})/H)}{\log t}
+ &=\max\{\rho,1/2\},\label{eq:phase-cache}\\
+ \lim_{t\to\infty}\frac{\log(\AA_0(T_{s,t,d})/H)}{\log t}
+ &=\max\{\gamma,1/2\}.\label{eq:phase-uncached}
+\end{align}
+The same limits hold for rational summary circuits, and for $C^1$ circuits over $\mathbb R$.
+\end{theorem}
+\begin{proof}
+The first relation in \eqref{eq:phase-profiles} follows directly from the floor in $s$. Substitute $s=\kappa\log t+O(1)$ into Lemma~\ref{lem:tails}; the factor $s^{-1/2}$ becomes $t^{o(1)}$. This proves the other two relations.
+
+Because $\delta>0$, the condition $b\le\beta H$ holds for all sufficiently large $t$, however small the fixed robust constant is. Apply Theorem~\ref{thm:main} with $\tau=t$. Its lower bound gives the limit inferior in \eqref{eq:phase-cache}, and its upper bound gives a limit superior at most $\max(\rho,1/2+\eps)$ for every fixed $\eps>0$. Let $\eps\downarrow0$. Set $b=0$ and use $E_0=E$ for \eqref{eq:phase-uncached}. Theorem~\ref{thm:nonlinear} transfers the lower bounds, while the same linear upper circuits remain available.
+\end{proof}
+
+The phase law makes clear which resource is limiting. If $\rho>1/2$, surviving raw-input mass dominates. If $\rho<1/2$, the cache exposes the robust Fourier cost. At $\rho=1/2$ the logarithmic exponent is still determined, but an exact endpoint upper bound is not obtained.
+
+\section{Explicit savings in terms of input length}\label{sec:explicit}
+
+\subsection{A fixed \texorpdfstring{$2\times32$}{2 by 32} kernel}
+
+\begin{corollary}[A one-sixth logarithmic saving]\label{cor:31}
+Fix $d=31$, $a=2/5$, and $\kappa=1/6$ in Theorem~\ref{thm:entropy-phase}. For the explicit sequence
+\[
+ N_t=32^{\floor{(\log t)/6}}2^t,
+\]
+the map $T_{s,t,31}$ has the dimensions, summary budget, and online complexities stated in \eqref{eq:headline-dim}--\eqref{eq:headline-cache}. These bounds are valid in the linear, formal rational, and real $C^1$ models, respectively.
+\end{corollary}
+\begin{proof}
+Here $\gamma=\frac16\log16=2/3$. The two other exponents are
+\[
+ \delta=\frac{1-\hh(2/5)}6=0.00484156759088857\ldots,
+\]
+\[
+ \rho=\frac{\hh(2/5)+(3/5)\log31-1}6
+ =0.4905780634477989\ldots.
+\]
+Their decisive inequalities do not rely on rounded decimals. They are equivalent to the exact integer comparisons
+\begin{align}
+ 5^5=3125&<2^7 3^3=3456,\label{eq:delta-certificate}\\
+ 5^5 31^3=93\,096\,875&<2^{22}3^3=113\,246\,208.\label{eq:rho-certificate}
+\end{align}
+Indeed,
+\[
+ \delta=\frac1{30}\log\frac{2^7 3^3}{5^5},\qquad
+ \rho=\frac1{30}\log\frac{5^5 31^3}{2^7 3^3}.
+\]
+Thus $\delta>0$ and $\rho<1/2$ exactly. The optimal cached exponent is $1/2$ and the uncached exponent is $2/3$.
+
+For the stronger uncached statement, Lemma~\ref{lem:incidence} gives $\CC(T)\ge N_t-H=\Theta(N_t)$. Aggregation followed by a Fourier circuit with any fixed $\eps<1/6$ costs $O(N_t)$. Hence the uncached cost is exactly $\Theta(N_t)$ in asymptotic order.
+
+Finally $\log N_t=t+5s=t+O(\log t)$, so $t\sim\log N_t$. Also $H=\Theta(N_t/t^{2/3})$. Substituting these relations into the cached bounds and $b/H=t^{-\delta+o(1)}$ proves all input-length formulas.
+\end{proof}
+
+For clarity, the summary count in this example is
+\[
+ b=\frac{N_t}{(\log N_t)^{0.6715082342575552\ldots+o(1)}}.
+\]
+This is small relative to $H$, but it is still a growing cache. The asymptotic condition $b\le\beta H$ need not start at a practical dimension, since no explicit value of the upstream robustness constant is used. The result is a circuit-complexity separation, not a measured practical speedup.
+
+\subsection{Every fixed saving exponent below one half}\label{sec:any-saving}
+
+\begin{theorem}[Almost square-root logarithmic savings]\label{thm:any-saving}
+For every fixed $0<\sigma<1/2$, there is a fixed integer $d\ge2$ and an explicit family $T_{s(t),t,d}$ of input lengths $N_t$ with output dimension
+\[
+ H=\Theta\!\left(N_t/(\log N_t)^{1/2+\sigma}\right)
+\]
+and a cache budget $b=o(H)$ such that
+\begin{align}
+ \AA_0(T_{s(t),t,d})&=\Theta(N_t),\label{eq:any-no-cache}\\
+ \Omega\!\left(\frac{N_t}{(\log N_t)^\sigma}\right)
+ \ \le\ \AA_b(T_{s(t),t,d})
+ &\le O_\eps\!\left(\frac{N_t}{(\log N_t)^{\sigma-\eps}}\right)
+ \quad(\eps>0).\label{eq:any-cache}
+\end{align}
+The lower bounds hold for the nonlinear models of Theorem~\ref{thm:nonlinear} as well.
+\end{theorem}
+\begin{proof}
+Write $A=1/2+\sigma$ and choose the explicit constants
+\begin{equation}\label{eq:explicit-parameters}
+ a=\frac{1+6\sigma}{4+8\sigma},\qquad
+ r>\frac4{1-2\sigma}\ \text{an integer},\qquad
+ d=2^r-1,\qquad \kappa=\frac{A}{r-1}.
+\end{equation}
+Then $1/4<a<1/2$, $r\ge5$, and $1/(d+1)=2^{-r}<a$. We have
+\[
+ \gamma=\kappa\log((d+1)/2)=A,
+ \qquad\delta=\kappa(1-\hh(a))>0.
+\]
+Using only $\hh(a)\le1$ and $\log d<r$ gives
+\[
+ \rho< A(1-a)\frac r{r-1}
+ =\left(\frac38+\frac\sigma4\right)\frac r{r-1}<\frac12.
+\]
+The final inequality is equivalent to $r>4/(1-2\sigma)$. Therefore the cached exponent in Theorem~\ref{thm:entropy-phase} is $1/2$, and the uncached exponent is $A>1/2$.
+
+Set $s(t)=\floor{\kappa\log t}$ and $N_t=(d+1)^{s(t)}2^t$. Then $E/H=\Theta(t^A)$ and $\log N_t=t+O(\log t)$. The uncached input bound is $N_t-H=\Theta(N_t)$, and aggregation plus a Fourier upper bound with any fixed $\eps<\sigma$ is linear in $N_t$. The cached bounds become \eqref{eq:any-cache}. Since $b/H=t^{-\delta+o(1)}$, the cache is $o(H)$ and eventually meets the imported rank budget.
+\end{proof}
+
+The theorem gives an explicit kernel for each fixed $\sigma$; its size can become large as $\sigma$ approaches $1/2$. The endpoint $\sigma=1/2$ is not included. No finite-size statement is inferred by setting $\eps=0$ in the upstream upper bound. All input-length assertions concern the displayed explicit sequence $N_t$, rather than an unstated padding to every integer dimension.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\textwidth]{figures/exponent_phase.pdf}
+\caption{Analytic phase law for $d=31$, $a=2/5$, as $s=\floor{\kappa\log t}$ varies. The plotted exponents are the proved limits for cost divided by $H$: uncached $\max(4\kappa,1/2)$ and cached $\max(\kappa[\hh(2/5)+(3/5)\log31-1],1/2)$. At $\kappa=1/6$, the exponents are $2/3$ and $1/2$. These are mathematical exponent curves, not benchmarks.}
+\label{fig:phase}
+\end{figure}
+
+\section{Preprocessing, repeated queries, and point updates}\label{sec:maintenance}
+
+The online saving has a concrete maintained-cache interpretation. The partition and the set of cached groups are fixed. Store the raw coordinates and the sums of the $b$ largest groups. These stored values can be used for any admissible Fourier batch on the group sums. The choice of cached groups does not depend on the input values or on the chosen Fourier direction; the stored sums themselves depend on the current vector.
+
+\subsection{An exact algorithm and its accounting}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{.18\textwidth}YL{.25\textwidth}@{}}
+\toprule
+Operation & Construction & Field-operation accounting\\
+\midrule
+Prepare & For each selected group, sum its raw coordinates and store the result. & $E-E_b-b$ additions; $b$ stored values.\\
+Point increment & Replace $x_j$ by $x_j+\Delta$. If its group is cached, add $\Delta$ to that cached sum. & One raw-data addition and at most one additional cache addition.\\
+Query & Sum each uncached group; combine these values with the cache; apply the fixed Fourier batch. & $E_b-(H-b)$ aggregation gates, then $C_\eps H\tau^{1/2+\eps}$ transform gates.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+No test on the field values determines which groups to store. Sorting the fixed sizes, or using the binomial layer formula in the tensor example, can be done before data arrive. For point updates, a fixed routing table maps each raw coordinate to its group and its cache slot, when present. This table is part of the fixed layout and is not counted as a stored field summary.
+
+If the layout is instead represented only by a tensor index, computing the group label may require $O(s)$ elementary index operations. The constant update claim concerns field additions; it does not silently charge all indexing as a scalar arithmetic operation. With explicit routing metadata the cache update uses one addressed cache entry. Producing all $H$ outputs also entails the usual output storage or communication, which fits within the gate upper bound here but is not a separate lower-bound model.
+
+\begin{proposition}[Fresh-input cost is not reduced by hiding preparation]\label{prop:accounting}
+The stated preparation and online aggregation costs sum to exactly $E-H$, independently of the cache budget:
+\[
+ (E-E_b-b)+(E_b-H+b)=E-H.
+\]
+This is the minimum number of binary linear gates for the aggregation map $P$ without supplied values.
+\end{proposition}
+\begin{proof}
+The identity follows by cancellation. Computing each group sum separately attains $E-H$. The matrix $P$ has $E$ nonzero columns and rank $H$, so Lemma~\ref{lem:incidence} gives the matching lower bound.
+\end{proof}
+
+Consequently a single query on a fresh vector still pays its aggregation cost somewhere. The gain is relevant when summaries are already present, when a vector is queried under several transform choices, or when its summaries are maintained under updates. Following $u$ point increments and $q$ queries, the displayed implementation uses at most
+\begin{equation}\label{eq:many-queries}
+ E-E_b-b+2u+q\bigl(E_b-H+b+C_\eps H\tau^{1/2+\eps}\bigr)
+\end{equation}
+field operations, apart from fixed-layout indexing and output handling. Here $C_\eps$ may be enlarged by a constant to implement a weighted gate with ordinary additions and multiplications, and to charge output scalings. This is an upper bound for the explicit maintained summaries; the theorem's lower bound applies to each static query representation with $b$ prescribed linear or rational functions of the current vector. We do not claim a lower bound for every stateful data structure with history-dependent or discontinuous encodings.
+
+\subsection{What is stored and what is proved optimal}
+
+The model retains all $E$ raw coordinates in addition to the $b$ summaries. It is therefore an auxiliary-storage tradeoff, not a compression theorem that reconstructs arbitrary raw data from $b$ numbers. The lower bound permits arbitrary summary functions from the allowed class, so choosing a dense sketch or mixing every group into every summary gives no improvement in the asymptotic law when $b\le\beta H$.
+
+Our reference implementation uses ordinary Walsh butterflies for the last stage. Its exact gate count is
+\[
+ E_b-(H-b)+Ht.
+\]
+Substituting the imported faster circuit gives the theoretical upper bound. Keeping these two statements distinct makes the implementation a check of the reductions and the accounting, rather than an unsupported implementation claim for the new Fourier kernel.
+
+\section{When columns are balanced, the linear cost survives}\label{sec:balanced}
+
+The previous examples exploit unequal multiplicities of independent column types. Rank and input dimension alone do not describe this behavior. We now give a complementary sufficient condition under which even an arbitrary free low-rank correction cannot eliminate a large fraction of the raw input cost.
+
+\begin{definition}[Uniformly dense columns]\label{def:balanced}
+An $N$-column matrix $T$ of rank $R>0$ has uniformly dense columns if, for every set $S$ of columns,
+\begin{equation}\label{eq:uniform-density}
+ \rank T[:,S]\ge\frac RN|S|.
+\end{equation}
+Equivalently, its column matroid is uniformly dense.
+\end{definition}
+
+We use a convenient sufficient certificate: a probability distribution on column bases under which every column is included with probability $R/N$. The equivalence of this certificate and \eqref{eq:uniform-density} is part of the known matroid characterization in \cite[Theorem 1.1]{uniformdensity}. Our proof only needs the easy direction, which we include.
+
+\begin{lemma}[A basis certificate and tensor products]\label{lem:balanced}
+If a random column basis $B$ includes every column with probability $R/N$, then \eqref{eq:uniform-density} holds. If each of several nonzero matrices has such a basis distribution, their tensor product has one as well.
+\end{lemma}
+\begin{proof}
+For any column set $S$, the set $B\cap S$ is independent, so $|B\cap S|\le\rank T[:,S]$. Taking expectations gives $(R/N)|S|\le\rank T[:,S]$.
+
+For tensorization, choose the local bases independently. Their Cartesian product indexes a basis of the tensor-product column space. A fixed tensor column is selected with probability equal to the product of the local rank-to-column ratios, which is precisely the global ratio $R/N$.
+\end{proof}
+
+\begin{proposition}[Input cost under a rank correction]\label{prop:balanced-lower}
+Suppose $T$ has $N$ uniformly dense columns and rank $R$. For any matrix $B_0$ of rank at most $b$, a binary linear circuit or uniquely solvable binary linear feedback system computing $M=T-B_0$ satisfies
+\begin{equation}\label{eq:balanced-input}
+ g\ge N-R-b\left(1+\frac NR\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+If a column vanishes in $M$, its column in $T$ lies in $\col(B_0)$. Let $S$ be all such columns. Uniform density gives
+\[
+ (R/N)|S|\le\rank T[:,S]\le b,
+\]
+so at most $bN/R$ columns vanish. Meanwhile $\rank M\le R+b$. Lemma~\ref{lem:incidence} gives
+\[
+ g\ge \bigl(N-bN/R\bigr)-(R+b),
+\]
+which is \eqref{eq:balanced-input}.
+\end{proof}
+
+Thus, if $R/N\le1-\zeta$ for a fixed $\zeta>0$, a sufficiently small fixed fraction of $R$ in correction rank leaves an $\Omega_\zeta(N)$ input cost. This differs from measuring the correction budget against the much larger ambient dimension $N$. If a budget reaches $R$, the entire matrix can be canceled.
+
+\subsection{A square singular tensor with a hard Fourier minor}
+
+Consider the fixed matrices
+\begin{equation}\label{eq:balanced-matrix}
+ A=\begin{pmatrix}1&1&0\\0&1&1\\1&2&1\end{pmatrix}
+ =
+ \underbrace{\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}}_{B}
+ \underbrace{\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}}_{C}.
+\end{equation}
+The matrix $A$ has rank two and every pair of its columns is independent over every field. Indeed, the first two rows of its three column pairs have determinants $1$, $1$, and $1$. Its minor on rows $\{0,1\}$ and columns $\{0,2\}$ is $I_2$.
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Robustness at the surviving-rank scale]\label{thm:balanced}
+Let $s,t\ge1$, $\operatorname{char}K\ne2$, and
+\[
+ S_{s,t}=A^{\otimes s}\otimes W_t,
+ \qquad N=3^s2^t,\qquad R=2^{s+t}.
+\]
+There is an absolute $\beta_* >0$ such that, for every $b\le\beta_*R$,
+\begin{equation}\label{eq:balanced-main}
+ c\bigl(N+R\sqrt t\bigr)
+ \le \RR_b(S_{s,t})\le\AA_b(S_{s,t})
+ \le 3(N-R)+C_\eps Rt^{1/2+\eps}.
+\end{equation}
+One may take $\beta_* =\min(\beta_0,1/12)$. The lower bound also holds for rational supplied summaries and real $C^1$ supplied summaries in the models of Section~\ref{sec:nonlinear}.
+\end{theorem}
+\begin{proof}
+Choose a pair of columns of $A$ uniformly and independently on each of its $s$ axes; take all columns on the invertible Walsh axes. This produces a random basis of $S_{s,t}$ containing every column with probability $R/N$. By Lemma~\ref{lem:balanced}, its columns are uniformly dense.
+
+For a correction of rank at most $b\le R/12$, Proposition~\ref{prop:balanced-lower} and $R/N\le2/3$ give
+\[
+ \frac gN\ge1-\frac RN-\frac bR-\frac bN
+ \ge1-\frac23-\frac1{12}-\frac1{18}
+ =\frac7{36}.
+\]
+Restricting each $A$ axis to the stated identity minor yields $I_{2^s}\otimes W_t$, an $R$-dimensional Fourier batch. The restricted correction has rank at most $b\le\beta_0R$, so Imported Theorem~\ref{in:fourier} gives $g\ge c_0R\sqrt t$. The two bounds combine to the first inequality in \eqref{eq:balanced-main}.
+
+For the upper bound, ignore the supplied summaries and factor the transform as
+\[
+ S_{s,t}=(B^{\otimes s}\otimes I_{2^t})
+         (I_{2^s}\otimes W_t)
+         (C^{\otimes s}\otimes I_{2^t}).
+\]
+Each $C$-fiber uses two additions to shrink three entries to two. Compressing all axes costs
+\[
+ 2\cdot2^t\sum_{j=0}^{s-1}2^j3^{s-j-1}=2(N-R).
+\]
+Each $B$-fiber uses one addition and two direct readouts to expand two entries to three. Expansion costs
+\[
+ 2^t\sum_{j=0}^{s-1}3^j2^{s-j-1}=N-R.
+\]
+The middle stage costs $C_\eps Rt^{1/2+\eps}$ gates. Lemma~\ref{lem:advice} and differential transfer give the claims for supplied linear and nonlinear summaries.
+\end{proof}
+
+This theorem strengthens the exact singular-tensor law in \cite{oldrank} for this explicit family: the same order survives an arbitrary correction whose rank is a small fixed fraction of the surviving rank. The uniformly dense condition is what preserves the $N$ term.
+
+\subsection{Same shape and rank, different sensitivity}
+
+The contrast can be made with two kernels of identical dimensions and rank:
+\[
+ C_{\mathrm{unbal}}=\begin{pmatrix}1&1&0\\0&0&1\end{pmatrix},
+ \qquad
+ C_{\mathrm{bal}}=\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}.
+\]
+Both are $2\times3$ of rank two. Their tensor-Walsh maps each have $3^s2^t$ inputs and $2^{s+t}$ outputs. For the unbalanced kernel, the exact residual mass is governed by the two separated binomial distributions of Section~\ref{sec:entropy} with $d=2$. For the balanced kernel, each pair of columns is a basis, so the preceding density argument preserves a linear input cost under a sufficiently small rank-relative correction. The identity minor on columns $0,2$ supplies the same Fourier core. Its upper bound needs only compression and costs $2(N-R)+C_\eps Rt^{1/2+\eps}$.
+
+Thus the difference does not require changing the raw shape, rank, or Fourier block size. It is a geometric distinction in the column family. This also shows why an extension stated using only input dimension and rank would miss the preprocessing phenomenon.
+
+\section{Verification, sources, and limitations}\label{sec:verification}
+
+\subsection{What the executable artifacts check}
+
+The accompanying Python code uses only the standard library for the algebraic reference implementation and verification suite. It computes grouped transforms, cached sums, point updates, exact Kronecker products, binomial profiles, finite-field subspaces, balanced contractions and expansions, and all Boolean-subcube sums. The two paper figures are generated separately by \texttt{make\_figures.py} using Matplotlib.
+
+The reference Fourier backend is the classical Walsh butterfly, with exactly $Ht$ weighted binary gates for $H/2^t$ blocks. It is not an implementation of Imported Theorem~\ref{in:fourier}. The tests establish consistency of the reductions, finite identities, and operation accounting. Neither finite testing nor an independent reading of the proof replaces a proof-assistant formalization or validates the external theorem from first principles.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+\toprule
+Verification family & Successful checks\\
+\midrule
+Grouped/cached transforms over $\mathbb Z$, $\FF_3$, and $\FF_5$ & 1,395\\
+Small-profile cache-budget comparisons & 15,385\\
+Large implicit-profile boundary checks & 1,197\\
+Weighted subspace-cover inequalities for independent types & 70,374\\
+Explicit $C_{31}$ cached transforms & 96\\
+$C_{31}$ complete budget comparisons & 520\\
+Exact balanced tensor transforms and gate counts & 36\\
+Balanced Fourier coordinate-minor identities & 36\\
+Balanced complete column-subset density inequalities & 1,044\\
+Balanced complete small subspace-density inequalities & 1,350\\
+Point increments and transform rechecks & 1,275\\
+Boolean-subcube output comparisons & 26,240\\
+Boolean-subcube exact gate-count checks & 64\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The subspace-cover test enumerates every subspace of $\FF_3^H$ for $H=1,2,3,4$, with respectively $2,6,28,212$ subspaces, and checks several independent column bases and multiplicity profiles. The exact exponent checker verifies \eqref{eq:delta-certificate}--\eqref{eq:rho-certificate} using integers, as well as rational instances of the sufficient parameters in \eqref{eq:explicit-parameters}. Decimal values are provided for interpretation only. The full machine-readable reports include additional checks and their exact parameters.
+
+\subsection{What is imported and what is established here}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{.29\textwidth}Y@{}}
+\toprule
+Input or conclusion & Status in this manuscript\\
+\midrule
+Robust batched Fourier lower bound and fast Fourier upper bound & Imported from the explicitly identified statements in \cite{fourier}; external formalization not rebuilt.\\
+Exact residual input mass & Proved here for every budget and every independent-type multiplicity profile.\\
+Optimal online summary tradeoff & Proved here using the imported core bound.\\
+Rational and $C^1$ preprocessing lower bounds & Proved here by differential transfer.\\
+Binomial profile and logarithmic speedup families & Derived here with full proofs and exact sign certificates.\\
+Uniformly dense matroid characterization & Established prior concept \cite{uniformdensity}; only the directly proved sufficient direction is needed.\\
+Rank-relative robustness for the balanced example & Proved here using density and a Fourier coordinate minor.\\
+Rectangular tensor classification in Appendix~\ref{sec:rectangular} & Proved relative to the earlier bounded invertible tensor theorem in \cite{oldrank}.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The source identifiers are:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+OpenAI snapshot commit & \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}\\
+Fourier introduction blob & \texttt{5d0343a0a117cea7ba9c545056d66532f8dc3422}\\
+Earlier tensor paper blob & \texttt{975b2091ae587af4c4ef2babd0608a643e0151a0}
+\end{tabularx}\end{center}
+Full paths, links, hashes, search scope, and a proof dependency outline appear in the archive's provenance notes. The supplied attachments were treated as prior work and were not modified.
+
+\subsection{Precise limits}
+
+The strongest statements are exact scalar-circuit statements with arbitrary field constants. They do not bound coefficient heights, floating-point error, circuit depth, circuit-construction time, or bit-operation complexity. In particular, a fast scalar circuit is not automatically a stable or fast implementation on machine integers.
+
+The cache budget in the main theorem is at most a small fixed fraction of $H$. We have not characterized the transition to storing most of the outputs. The robust lower applies to exact free low-rank corrections; the new input-mass result is not asserted for algebraic border limits of such corrections. Nonlinear computations are acyclic and exact in the formal or open-set senses defined above.
+
+The general speedup theorem reaches every fixed exponent below $1/2$ and stops there. It does not establish the endpoint. The logarithmic-exponent upper bounds retain an arbitrary positive $\eps$, inherited from the Fourier theorem. The explicit family is indexed by $t$, giving a specified unbounded sequence of input lengths.
+
+\section{Further research questions}\label{sec:questions}
+
+\paragraph{The large-cache regime.}
+The input-mass profile $E_b$ is exact for all $0\le b\le H$, but the robust Fourier floor is known here only for $b\le\beta H$. At $b=H$ all outputs can be supplied and the online cost is zero. Determining the entire transition would require a quantitative relation between correction rank and remaining Fourier circuit size.
+
+\paragraph{Beyond independent repeated types.}
+For a general matrix $T$, define
+\[
+ \mu_b(T)=\max_{\dim U\le b}\#\{j:T[:,j]\in U\}.
+\]
+The exact minimum number of surviving columns after a rank-$b$ subtraction is $N-\mu_b(T)$: one direction follows from the correction's column space, and the other is attained by copying into the correction all columns lying in a maximizing subspace. Our independent-type result evaluates $\mu_b$ by sorting multiplicities. Uniform density bounds it by $bN/R$. Other tractable column matroids might yield sharp preprocessing theorems between these cases, provided a hard minor survives.
+
+\paragraph{Weighted costs.}
+If accessing or aggregating a raw coordinate has a specified positive cost, the column-capture argument suggests a weighted subspace objective. A complete theorem would need a gate model that charges those costs consistently; it cannot be obtained by changing only the final asymptotic formula.
+
+\paragraph{Uniform and numerically controlled constructions.}
+An implementation of the fast core with explicit constants, an efficient circuit generator, bounded coefficient height, and a numerical error analysis would determine the practical usefulness of the online savings. The current reference code intentionally stops at the classical exact core.
+
+\paragraph{Formalization.}
+The new reduction has a relatively small formal core: summaries induce a rank-$b$ correction; an independent family has at most $b$ vectors in a $b$-dimensional space; the input-incidence bound; and the restriction to the Fourier minor. The rational extension adds the chain rule at a common regular point. Formalizing those statements and linking them to the existing Fourier comparator would provide a substantially stronger verification artifact than the finite tests supplied here.
+
+\paragraph{The sharp endpoint.}
+Even when $\rho<1/2$, the exact upper order $O(H\sqrt t)$ remains dependent on the open endpoint in the imported Fourier theorem. Within the fixed-kernel construction of Section~\ref{sec:any-saving}, the speedup approaches a half logarithm while the kernel and the required asymptotic threshold can grow. An endpoint theorem with controlled constants would require a separate argument.
+
+\appendix
+\section{A complete classification for bounded rectangular tensors}\label{sec:rectangular}
+
+This appendix records a second extension suggested by the same input-cost analysis. Its external input is stronger than what the main paper needs: the bounded invertible tensor theorem proved in the earlier ProveIt manuscript \cite{oldrank}. The result is included separately so that the summary theorems do not acquire this additional dependency.
+
+\begin{inputtheorem}[Bounded invertible factors, \cite{oldrank}]\label{in:bounded}
+Fix $Q\ge2$. Let $M=\bigotimes_i M_i$ be a tensor product of invertible matrices of side at most $Q$, with total dimension $H$. If exactly $r\ge1$ factors are nonmonomial, then
+\[
+ c_Q H\sqrt r\le\CC_K(M)
+ \le C_{Q,\eps}H r^{1/2+\eps}.
+\]
+The lower bound also holds for exact uniquely solvable binary linear feedback. If $r=0$, the map is monomial and is free under the readout convention.
+\end{inputtheorem}
+
+Here a monomial matrix is an invertible diagonal matrix times a permutation matrix. All factors, including their entries, may vary with the family index; $Q$ remains fixed.
+
+\subsection{Canonical dimensions}
+
+Let each nonzero matrix $A_i$ have at most $Q$ rows and $Q$ columns, without assuming it square. Set
+\begin{align*}
+ c_i&=\text{number of nonzero columns of }A_i,\\
+ d_i&=\text{number of projective classes of nonzero rows of }A_i,\\
+ r_i&=\rank A_i.
+\end{align*}
+Two nonzero rows are in the same projective class if one is a nonzero scalar multiple of the other. Delete zero columns and zero rows and retain one row from each nonzero projective class. The resulting canonical matrix $D_i$ has dimensions $d_i\times c_i$ and rank $r_i$.
+
+Deleting a zero input coordinate and copying or scaling outputs are free. Restricting the original transform to the retained inputs and outputs is also free. Consequently canonicalization preserves circuit complexity exactly, in both directions.
+
+For $T=\bigotimes_i A_i$, put
+\begin{equation}\label{eq:canonical-counts}
+ E=\prod_i c_i,\qquad D=\prod_i d_i,\qquad H=\prod_i r_i.
+\end{equation}
+Let $r$ count the indices for which $c_i=d_i=r_i$ and $D_i$ is nonmonomial. These are precisely the canonical square invertible factors whose mixing cannot be paid for by a dimension contraction or expansion.
+
+\begin{theorem}[Rectangular tensor classification]\label{thm:rectangular}
+Subject to Imported Theorem~\ref{in:bounded}, uniformly over every field and every bounded family above,
+\begin{align}
+ c_Q\bigl[(E-H)+(D-H)+H\sqrt r\bigr]
+ &\le\CC_K(T),\label{eq:rect-lower}\\
+ \CC_K(T)&\le
+ C_{Q,\eps}\bigl[(E-H)+(D-H)+Hr^{1/2+\eps}\bigr].\label{eq:rect-upper}
+\end{align}
+Powers of $r$ are interpreted as zero when $r=0$. The lower bound applies to exact binary linear feedback. If any factor is the zero matrix, the whole transform is zero and has cost zero instead.
+\end{theorem}
+
+\subsection{Lower bounds}
+
+\begin{proof}[Proof of \eqref{eq:rect-lower}]
+Replace each factor by its canonical matrix. A tensor column is nonzero exactly when every local column is nonzero, so the canonical product has exactly $E$ essential columns and rank $H$. Lemma~\ref{lem:incidence} yields $g\ge E-H$.
+
+Nonzero pure tensor rows are proportional if and only if their corresponding local rows are proportional. For the nontrivial direction, apply nonzero linear functionals on all but one tensor factor; equivalently use uniqueness of the one-dimensional factors of a nonzero decomposable tensor. Thus the canonical product has exactly $D$ projective output classes.
+
+At most $H$ of these classes can be scalar multiples of raw coordinates: distinct such coordinate rows are linearly independent and the row rank is $H$. Every other projective output class must come from a state or gate value, and one state supplies only one projective class under the readout convention. Therefore $g\ge D-H$.
+
+Finally, in each canonical factor select a nonsingular $r_i\times r_i$ coordinate minor, keeping every square invertible canonical factor in full. The tensor product of these restrictions is an invertible $H\times H$ coordinate minor. It retains all $r$ designated nonmonomial factors; other selected minors may add mixing. Imported Theorem~\ref{in:bounded} gives $g\ge c_QH\sqrt r$ for $r\ge1$. The maximum of the three lower bounds is at least a fixed multiple of their sum. At $r=0$ the first two suffice.
+\end{proof}
+
+\subsection{Upper bounds without an extra axis factor}
+
+\begin{proof}[Proof of \eqref{eq:rect-upper}]
+Keep every canonical square invertible factor as a middle operation. For each remaining factor choose a rank factorization
+\[
+ D_i=U_iV_i,\qquad
+ U_i\in K^{d_i\times r_i},\quad
+ V_i\in K^{r_i\times c_i}.
+\]
+When $c_i=r_i$ take $V_i=I$; when $d_i=r_i$ take $U_i=I$. These choices are compatible, since the case where both equalities hold was assigned to the square invertible middle.
+
+Apply all actual contractions $c_i>r_i$ first. If the current array has $L$ scalar entries, a dense bounded-size operation on that axis costs at most $O_Q(L)$ gates and decreases its length by
+\[
+ \Delta=L\frac{c_i-r_i}{c_i}\ge L/Q.
+\]
+Its cost is therefore $O_Q(\Delta)$. Summing the decreases telescopes from $E$ to $H$, giving $O_Q(E-H)$, with no multiplier equal to the number of axes.
+
+On the resulting $H$ entries apply the retained square invertible factors. The monomial factors are free, and Imported Theorem~\ref{in:bounded} charges the $r$ other factors at most $C_{Q,\eps}Hr^{1/2+\eps}$. At $r=0$ this stage is free.
+
+Now apply all actual expansions $d_i>r_i$, reversing the contraction order if desired. Each bounded-size axis operation costs $O_Q$ times the increase in array length, by the same comparison. The increases telescope from $H$ to $D$, giving $O_Q(D-H)$. Restore deleted, repeated, and scaled outputs by free readouts. The three costs give \eqref{eq:rect-upper}.
+\end{proof}
+
+The difference terms are essential. An $O(E+D)$ expression would charge linear work for transforms that only copy coordinates. The exact dimensions in \eqref{eq:canonical-counts} distinguish such maps and identify every zero-cost case of the classification.
+
+\subsection{An exact example: all Boolean-subcube sums}
+
+Consider
+\[
+ U=\begin{pmatrix}1&0\\0&1\\1&0\end{pmatrix},\qquad
+ V=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}.
+\]
+Both have three rows, two columns, and rank two. For every $s\ge0$,
+\begin{equation}\label{eq:subcube-exact}
+ \CC_K(U^{\otimes s})=0,
+ \qquad
+ \CC_K(V^{\otimes s})=3^s-2^s
+\end{equation}
+over every field. The first map only duplicates input coordinates. In the second, index the $2^s$ raw values by binary words. Each output is a sum over a Boolean subcube: each coordinate is fixed to $0$, fixed to $1$, or left free. There are $3^s$ different subcube supports and hence $3^s$ projective output classes.
+
+Singleton sums are the $2^s$ raw inputs. Process all other subcubes in increasing order of their number of free coordinates. Split a subcube along any one free coordinate and add its two already computed halves. This uses one addition per nonsingleton subcube, giving $3^s-2^s$ gates. The projective-output lower bound gives the same number because the rank is $2^s$. This exact example is included in the reference verification suite and illustrates why output classes must be counted separately from raw row count.
+
+\section{A short proof dependency map}\label{sec:dependency}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{.29\textwidth}Y@{}}
+\toprule
+Conclusion & Required ingredients\\
+\midrule
+Main summary theorem & Independent column types, input-incidence lemma, supplied-summary rank reduction, imported robust Fourier theorem.\\
+Nonlinear extension & Main lower bound over $\overline K$ and differential transfer at a regular point.\\
+Explicit one-sixth saving & Main theorem, binomial tail bounds, and the two integer inequalities \eqref{eq:delta-certificate}--\eqref{eq:rho-certificate}.\\
+Every fixed saving below one half & Entropy phase law and the explicit sufficient parameters \eqref{eq:explicit-parameters}.\\
+Balanced rank robustness & Equal-marginal basis certificate, input-incidence lemma, and the displayed Fourier coordinate minor.\\
+Rectangular classification & Canonical input/output counts, telescoping rank factorization, and the earlier bounded invertible tensor theorem.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The core new theorems do not require the rectangular appendix. The exact code can be run independently of the external repositories, because it verifies the elementary finite reductions rather than attempting to reconstruct the imported fast circuit.
+
+\begin{thebibliography}{9}
+\small\raggedright
+
+\bibitem{fourier}
+OpenAI math repository.
+\emph{The logarithmic exponent of finite Fourier transforms}.
+November 24, 2026. In particular, \texttt{build/intro.tex}, theorems
+\texttt{thm:main} and \texttt{bch:uniform-robust}.
+Snapshot commit \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+\urlsmall{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}.
+
+\bibitem{scope}
+OpenAI math repository.
+\emph{Euclidean tensor geometry and its applications to complexity and combinatorics: formalization scope},
+\texttt{lean/docs/379.md}, finite Fourier transforms section.
+Same snapshot as \cite{fourier}.
+\urlsmall{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/379.md}.
+
+\bibitem{oldrank}
+ProveIt theorem collection.
+\emph{Universal Square-Root Complexity of Tensor Transforms: Bounded local dimension, robust lower bounds, and a sharp rank-loss phase transition}.
+December 1, 2026. Theorems 1.1 and 1.2 in the inspected source.
+File Git blob \texttt{975b2091ae587af4c4ef2babd0608a643e0151a0}.
+\urlsmall{https://github.com/VladimirReshetnikov/ProveIt/blob/734ca6d57353663146439e54b2dacb56b54c7079/docs/theorems/packages/theoretical-computer-science/exact-and-approximate-counting/ProveIt_Asymptotic_Complexity_2026-12-01/tensor_transform_classification/paper.tex}.
+
+\bibitem{uniformdensity}
+Karel Devriendt and Raffaella Mulas.
+\emph{Uniform density in matroids, matrices and graphs}.
+arXiv:2306.15267v3, February 2, 2026. Theorem 1.1.
+\urlsmall{https://arxiv.org/abs/2306.15267}.
+
+\bibitem{attachments}
+User-supplied research manuscripts inspected for overlap, December 13, 2026:
+\emph{Counting feedback vertex sets in subexponential parameterized time};
+\emph{Deterministic subexponential algorithms for long paths, cycles and detours};
+\emph{Exact uniform sampling from projected solutions};
+\emph{Hitting Set at the SAT rate and the low end of the Max-SAT distribution};
+\emph{Listing the distinct costs of Hamiltonian tours}; and
+\emph{Subexponential exact counting for dense structured matrices}.
+Also inspected: the supplied \texttt{hexagon\_complexity\_catalog}.
+Filenames and SHA-256 hashes are recorded in the archive provenance notes.
+
+\end{thebibliography}
+\end{document}
+
+
+

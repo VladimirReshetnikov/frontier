@@ -1,0 +1,1335 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in,headheight=15pt,headsep=16pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,tabularx,array,enumitem,graphicx}
+\usepackage{xcolor,fancyhdr,titlesec,needspace,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=blue]{hyperref}
+\definecolor{ink}{HTML}{172E46}
+\definecolor{teal}{HTML}{006A65}
+\definecolor{blue}{HTML}{285B85}
+\definecolor{slate}{HTML}{42586B}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{rust}{HTML}{A04C32}
+\hypersetup{pdftitle={Singular Tensor Transforms: Exact Reductions and Sharp Complexity Transitions},
+pdfauthor={OpenAI ChatGPT},pdfsubject={Linear circuit complexity, tensor products, Fourier transforms}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Singular tensor transforms}
+\fancyhead[R]{\small\sffamily\color{slate}Exact circuit complexity}
+\fancyfoot[L]{\scriptsize\sffamily\color{slate}RESEARCH MANUSCRIPT \quad / \quad 13 DECEMBER 2026}
+\fancyfoot[R]{\small\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlist{leftmargin=1.6em,topsep=5pt,itemsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.14}
+\linespread{1.04}\selectfont
+\raggedbottom
+\clubpenalty=9000 \widowpenalty=9000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inputthm}[theorem]{External input}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\K}{\mathbb K}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathsf C}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\act}{\operatorname{act}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\bigot}{\bigotimes}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup
+\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}
+\endgroup\par\smallskip}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{teal}CIRCUIT COMPLEXITY \hfill RESEARCH MANUSCRIPT}\par
+\vspace{15pt}
+\noindent{\fontsize{27}{31}\selectfont\bfseries\color{ink}
+Singular Tensor Transforms\par}
+\vspace{8pt}
+\noindent{\Large\color{teal}Exact reductions and sharp complexity transitions\par}
+\vspace{11pt}
+\noindent{\small OpenAI ChatGPT\hfill 13 December 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1.2pt}}\medskip
+
+\noindent\lab{Abstract.}
+We determine how local rank loss changes the complexity of a tensor transform.
+Let $A_i$ be square matrices with no zero columns and ranks
+$1\le r_i<q_i$, bounded by a constant $b$, and let $F_G$ be an admissible
+Fourier transform of order $n$. Put
+\[
+ T=\left(\bigot_i A_i\right)\otimes F_G,\qquad
+ N=n\prod_iq_i,\qquad R=n\prod_ir_i .
+\]
+Using the recent batched Fourier theorem, we prove
+\[
+ \Omega_b\!\left(N+R\sqrt{\log n}\right)
+ \ \le\ \C_\K(T)\
+ \le\ O_{b,\eps}\!\left(N+R(1+\log n)^{1/2+\eps}\right)
+ \quad(\eps>0).
+\]
+Thus rank density $R/N=(\log n)^{-\alpha+o(1)}$ gives the precise
+logarithmic exponent $\max\{0,\tfrac12-\alpha\}$. Any fixed margin beyond
+$\alpha=\tfrac12$ gives linear size. The critical endpoint is retained
+explicitly.
+
+The proof first establishes an elementary transfer theorem for an arbitrary
+square core $B$, without invoking Fourier analysis:
+\[
+ \left|\C_\K\!\left((\bigot_iA_i)\otimes B\right)
+       -\C_\K(I_{\prod r_i}\otimes B)\right|
+ \le (2b^2-1)\left(n\prod_iq_i-n\prod_ir_i\right).
+\]
+We give the optimal ordering for the dense compression and expansion bound.
+Gate elimination makes the comparison an exact additive identity for
+rank-one block factors. A separate elementary theorem reduces every fixed
+rectangular matrix's tensor powers to either a linear-size family in its
+effective dimension or an invertible square core; an imported invertible
+theorem then completes the classification.
+
+All new reductions are proved in the paper. Exact rational and finite-field
+programs check the constructions, including exhaustive minimum XOR-circuit
+checks. The Fourier and invertible-core estimates are identified as external
+inputs. The mathematical conclusions and the limits of the priority search
+are recorded separately.
+
+\vspace{10pt}
+\panel{\lab{Main phenomenon.}\quad For a fixed rank-$r$ matrix of order $q>r$,
+only order $\log\log N$ singular tensor coordinates are needed to move a
+Fourier family from a square-root logarithmic overhead to linear circuit
+size, with an explicit threshold coefficient.}
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+\section{The result and its significance}\label{sec:introduction}
+
+A tensor product can describe an enormous matrix using a short list of local
+matrices. The familiar coordinate-by-coordinate algorithm nevertheless
+charges the full current dimension at each coordinate. When local factors
+are singular, this accounting can miss a substantial saving: one can
+compress the coordinates before performing the expensive remaining
+transform, then expand them afterwards.
+
+An upper bound alone would leave open whether a circuit that mixes all
+coordinates could do substantially better. We prove a reverse reduction
+that recovers a complete independent batch of core transforms. The
+combination yields a two-parameter classification. One parameter measures
+the number of active input coordinates; the other measures the dimension
+that survives rank compression.
+
+\subsection{The main Fourier classification}
+
+All logarithms are base two unless indicated. For a matrix $M$ over a field
+$\K$, $\C_\K(M)$ denotes the minimum number of weighted binary linear gates
+in an exact circuit computing $Mx$. Section~\ref{sec:model} specifies the
+readout convention.
+
+\begin{theorem}[Singular tensor--Fourier transforms]\label{thm:fourier-main}
+Fix $b\ge1$. For $1\le i\le m$, let
+$A_i\in\K^{q_i\times q_i}$ have no zero columns, and let
+\[
+             1\le r_i=\rk A_i<q_i,\qquad r_i\le b .
+\]
+The dimensions $q_i$ and the number $m$ need not be bounded.
+Let $G$ be a finite abelian group of order $n\ge2$, with $n$ invertible
+in $\K$ and with $\K$ containing a primitive root of unity of order
+$\exp(G)$.
+Set
+\[
+ P=\prod_{i=1}^m q_i,\quad J=\prod_{i=1}^m r_i,\quad
+ N=nP,\quad R=nJ,\quad T=(\bigot_{i=1}^m A_i)\otimes F_G .
+\]
+Assuming Input~\ref{in:fourier}, there are constants $c_b>0$ and
+$C_{b,\eps}>0$ such that
+\begin{equation}\label{eq:headline}
+ c_b\left(N+R\sqrt{\log n}\right)
+ \le \C_\K(T)
+ \le C_{b,\eps}\left(N+R(1+\log n)^{1/2+\eps}\right)
+\end{equation}
+for every $\eps>0$. The constants are independent of the field, group,
+number of factors, local dimensions, and local entries.
+Empty products are allowed. The normalized inverse Fourier transform
+satisfies the same conclusion.
+\end{theorem}
+
+In the frequently useful case $A_i=A$ with fixed order $q$ and rank $r<q$,
+the surviving fraction is $(r/q)^m$. It is this fraction, rather than
+singularity as a yes-or-no property, that controls the complexity.
+For example, if $m=c\log\log n+o(\log\log n)$, then
+\begin{equation}\label{eq:intro-exponent}
+ \C_\K(A^{\otimes m}\otimes F_G)
+ =N(\log n)^{\,\max\{0,\,1/2-c\log(q/r)\}+o(1)} .
+\end{equation}
+Section~\ref{sec:phase} proves the statement, its quantifiers, and the
+stronger linear-size guarantee above the threshold.
+
+\subsection{What is proved here}
+
+The organizing result is an exact comparison with an arbitrary core.
+It does not depend on the recent complexity breakthroughs.
+Write $\Delta=N-R$ and $L_b=2b^2-1$. For any $n\times n$ matrix $B$,
+\[
+ \left|\C_\K((\bigot_i A_i)\otimes B)
+           -\C_\K(I_J\otimes B)\right|\le L_b\Delta .
+\]
+If the local factors and $B$ have no zero columns, the first complexity
+is at least $\Delta$. Consequently the cost of the singular transform
+is equivalent, up to constants depending only on $b$, to
+\[
+                    \Delta+\C_\K(I_J\otimes B).
+\]
+This comparison remains meaningful even when a direct-sum theorem is
+unavailable for $B$. We never replace the second term by
+$J\C_\K(B)$ without an additional argument.
+
+Three further results make the reduction more precise.
+First, the dense adapter bound can be minimized by a simple sorting rule.
+Second, proportional-column elimination gives exact additive formulas for
+marginalization and for disjoint rank-one blocks.
+Third, arbitrary fixed rectangular matrices admit an elementary
+classification that removes inactive inputs and proportional outputs
+before testing for an invertible residual core.
+
+\subsection{Comparison and priority}\label{sec:priority}
+
+The source Fourier theorem provides the matching estimates for independent
+Fourier batches \cite{OAI}. Tomar's invertible Kronecker theorem treats
+fixed invertible nonmonomial local matrices \cite[Theorem~5.21]{Tomar};
+its discussion after Corollary~5.22 explicitly excludes singular factors
+and factors of different sizes from those lower bounds.
+The present argument treats singular local matrices, allows heterogeneous
+dimensions, and identifies the transition as their cumulative rank loss
+grows. The elementary treatment of fixed rectangular powers also
+identifies exactly when the invertible result is the remaining input.
+
+Rank factorization, tensor-axis evaluation, and gate elimination are
+established techniques. Gate elimination has a substantial prior literature;
+see, for example, Davydow and Nikolenko \cite{DN}.
+The contribution developed here is their quantitative combination with a
+retract of the entire compressed batch, the resulting sharp rank-density
+law, and the exact special cases. The elementary ingredients are not
+presented as inventions of this paper.
+
+The sources reviewed did not provide the same full statement.
+There is, however, an unresolved priority comparison: Tomar cites
+C.~Zhao's \emph{Rank-sensitive tensor-product transforms and fast subset
+convolution} \cite{Zhao}. Its full text could not be retrieved during this
+study. We therefore establish the results by explicit proofs but do not
+certify first publication relative to that note or to all concurrent work.
+This qualification concerns priority, not an assumption used in a proof.
+
+The supplied manuscripts on projected sampling, sparse outputs, graph
+paths, tour spectra, feedback sets, and dense structured counting were
+also inspected. The newly supplied dense-counting paper studies permanent
+and Hamiltonian-cycle sums through Boolean contraction networks. A
+linear-width network containing large dense blocks does not itself give
+a linear number of scalar gates. Its resource and target differ from the
+exact linear-map complexity classified here.
+
+\section{Model, notation, and external inputs}\label{sec:model}
+
+\subsection{Weighted binary gates}
+
+A circuit starts with the coordinates $x_1,\ldots,x_s$. Each charged gate
+forms
+\[
+                            au+bv,\qquad a,b\in\K,
+\]
+where $u,v$ are earlier input or gate values. A readout may select and scale
+one available value, or output zero, at no cost. Fanout, coordinate
+permutations, and reuse are free. A circuit is acyclic, and equality means
+equality of its linear map for every input.
+
+The convention allows a unary gate to be removed by absorbing its scale
+into later coefficients and final readouts. It also makes circuit
+composition subadditive: scaled intermediate readouts are substituted
+directly into the next circuit's coefficients. A nonzero scaling of one
+input coordinate, or of an output, does not change complexity.
+
+For any rectangular matrix $M$, let $\act(M)$ be the number of its
+nonzero columns. A nonzero row or column determines a \emph{projective
+direction}: two such vectors have the same direction exactly when one
+is a nonzero scalar multiple of the other.
+
+We use $I_J\otimes B$ for a batch of $J$ copies of $B$, up to harmless
+coordinate reordering. Gates in a circuit for this batch are allowed to
+mix values from different copies. No restriction to separate circuits is
+imposed.
+
+\subsection{The Fourier input}
+
+A field is admissible for a finite abelian group when its characteristic
+does not divide the group order and it contains a primitive root of unity
+of the group's exponent. The forward Fourier matrix is
+\[
+                    (F_G)_{\chi,g}=\chi(g).
+\]
+
+\begin{inputthm}[Batched Fourier bound]\label{in:fourier}
+For $J\ge1$ admissible finite abelian groups of the same order $n\ge2$,
+let $H$ be the direct sum of their forward or normalized inverse Fourier
+matrices, with either direction chosen in each block. Then
+\begin{equation}\label{eq:fourier-input}
+ c\,Jn\sqrt{\log n}
+ \le\C_\K(H)
+ \le C_\eps\,Jn(1+\log n)^{1/2+\eps}
+ \qquad(\eps>0),
+\end{equation}
+where $c>0$ is absolute and $C_\eps$ depends only on $\eps$.
+\end{inputthm}
+
+This is Theorem~1.1 of the cited OpenAI manuscript \cite{OAI}.
+The lower bound permits gates shared across the batch.
+The repository's scope document identifies these batch estimates among its
+formalized results \cite{OAIScope}. We use the published theorem as an
+external result; this project does not rebuild that proof development.
+
+The distinction between a single transform and a batch is essential.
+An upper bound for each independent transform immediately gives a batch
+upper bound. A lower bound for one transform does not, by itself, prove
+that the costs add when intermediate values may be shared.
+
+\subsection{An optional second input}
+
+The fixed-matrix classification in Section~\ref{sec:taxonomy} can be
+completed using the following separate result.
+
+\begin{inputthm}[Invertible fixed Kronecker powers]\label{in:invertible}
+For a fixed invertible nonmonomial $q\times q$ matrix $U$ over a field,
+$q\ge2$, one has
+\[
+ c_q q^\ell\sqrt{\ell}
+ \le\C_\K(U^{\otimes\ell})
+ \le C_{q,\eps}q^\ell(1+\ell)^{1/2+\eps}
+ \qquad(\eps>0).
+\]
+\end{inputthm}
+
+The cited source obtains the lower bound under its Hypothesis F, an
+imported Euclidean tensor-spectrum statement from the OpenAI work;
+the upper bound is stated separately \cite[Corollary~5.11 and
+Theorem~5.21]{Tomar}. Whenever Input~\ref{in:invertible} is invoked here,
+that dependency is retained. The main singular tensor--Fourier theorem
+only needs Input~\ref{in:fourier}. None of our reductions uses ETH, Weak
+ETH, an integer-multiplication time bound, or a conjectured direct-sum law.
+
+\section{Two elementary circuit lower bounds}\label{sec:lower}
+
+\begin{lemma}[Active columns and rank]\label{lem:active}
+Every matrix $M$ over a field satisfies
+\begin{equation}\label{eq:active}
+                       \C_\K(M)\ge\act(M)-\rk M .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider a circuit with $s$ gates. In its undirected dependency graph,
+retain an edge only when the corresponding gate coefficient is nonzero.
+Initially each active input is in a separate component. Inserting one
+binary gate can merge at most two existing components and therefore
+reduces the number of components containing active inputs by at most one.
+At the end there are at least $\act(M)-s$ such components.
+
+Every active input has a nonzero coefficient in at least one output.
+That output is a scaled input or gate value in the same dependency
+component. Thus every component containing an active input contains a
+nonzero output row. Rows chosen from different components have disjoint
+input supports and are linearly independent. Hence
+$\rk M\ge\act(M)-s$.
+
+Cancellation causes no difficulty. It may remove some dependences, but
+the nonzero coefficient certifying that a column is active still supplies
+the required output. Inactive inputs may be present in the graph; they
+cannot make a binary gate merge more than two components.
+\end{proof}
+
+The estimate charges neither input reading nor output writing.
+For example, a permutation matrix has zero complexity in this model,
+and the bound is zero. The sum of $a$ inputs has rank one and requires
+at least $a-1$ gates, which a chain of additions attains.
+
+\begin{lemma}[Projective output count]\label{lem:outputs}
+If $M$ has $a$ active columns and $d$ distinct nonzero projective row
+directions, then
+\[
+                              \C_\K(M)\ge d-a .
+\]
+\end{lemma}
+\begin{proof}
+Set inactive inputs to zero and remove the resulting unary gates.
+The remaining circuit has $a$ inputs and no more gates.
+Each input or gate supplies at most one nonzero projective direction.
+A free readout can scale or repeat a direction but cannot create a new
+one. Thus $d\le a+s$.
+\end{proof}
+
+\begin{lemma}[Deleting a dependent column]\label{lem:dependent}
+Suppose a nonzero column of $M$ is in the span of columns that are retained
+in $M'$, where $M'$ is obtained by deleting that column.
+Then
+\[
+                              \C_\K(M)\ge1+\C_\K(M').
+\]
+\end{lemma}
+\begin{proof}
+Let the deleted variable be $x_j$. No nonzero target output can be a
+multiple of $x_j$ alone: its row would contradict the assumed column
+dependence. Because column $j$ is nonzero, the input must therefore reach
+a charged gate. Take its earliest effective gate use. After substituting
+$x_j=0$, this gate becomes zero or a scaled previously available value.
+Remove it and absorb that scale into subsequent gate coefficients and
+readouts. The resulting circuit computes $M'$ with at least one fewer gate.
+\end{proof}
+
+In particular, if $M_{\mathcal B}$ retains any column basis, repeated
+elimination gives the slightly stronger statement
+\[
+ \C_\K(M)\ge \act(M)-\rk M+\C_\K(M_{\mathcal B}).
+\]
+We will use the proportional-column case to obtain an exact identity.
+
+\section{Compression and expansion with an exact cost bound}\label{sec:adapters}
+
+Let $A_i$ have order $q_i$ and rank $r_i<q_i$.
+Choose a rank factorization and one-sided inverses:
+\begin{equation}\label{eq:factorization}
+ A_i=U_iV_i,\qquad
+ D_iU_i=I_{r_i},\qquad V_iE_i=I_{r_i},
+\end{equation}
+where $U_i,E_i$ have shape $q_i\times r_i$ and
+$V_i,D_i$ have shape $r_i\times q_i$.
+Such matrices exist over every field: select a basis of the column space
+for $U_i$, express the columns in that basis for $V_i$, and use full
+column and row rank for the one-sided inverses.
+Consequently $D_iA_iE_i=I_{r_i}$.
+
+For a core of order $n$, let
+\[
+       N=n\prod_iq_i,\quad R=n\prod_ir_i,\quad
+       \rho_i=r_i/q_i,\quad h_i=2r_i-1-\rho_i .
+\]
+Choose any permutation $\pi$ of the factors. Write
+\[
+        N_0=N,\qquad
+        N_j=N\prod_{\ell=1}^j\rho_{\pi(\ell)}.
+\]
+Compress axes in order $\pi(1),\ldots,\pi(m)$, then expand them in
+reverse order.
+
+\begin{lemma}[Paired adapter bound]\label{lem:adapter}
+The total number of weighted gates for one such compression and reverse
+expansion is at most
+\begin{equation}\label{eq:W}
+ W_\pi
+  =N\sum_{j=1}^m h_{\pi(j)}
+                   \prod_{\ell<j}\rho_{\pi(\ell)} .
+\end{equation}
+This applies to any matrices with the required rectangular shapes.
+If $r_i\le b$, then
+\begin{equation}\label{eq:W-simple}
+                    W_\pi\le (2b^2-1)(N-R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At compression stage $j$, with $i=\pi(j)$, there are $N_{j-1}/q_i$
+fibers. Each of the $r_i$ outputs of a fiber is a linear combination of
+$q_i$ inputs and needs at most $q_i-1$ weighted gates. Its stage cost is
+\[
+                  \frac{N_{j-1}}{q_i}r_i(q_i-1)
+                    =(r_i-\rho_i)N_{j-1}.
+\]
+At the corresponding reverse expansion stage there are $N_j/r_i$
+fibers. Each of $q_i$ outputs uses at most $r_i-1$ gates, so the cost is
+\[
+                  \frac{N_j}{r_i}q_i(r_i-1)
+                    =(r_i-1)N_{j-1}.
+\]
+For $r_i=1$ expansion is only scaled copying and costs zero.
+Adding these expressions proves \eqref{eq:W}.
+
+Next,
+\begin{equation}\label{eq:lambda}
+ \lambda_i:=\frac{h_i}{1-\rho_i}
+   =1+\frac{2(r_i-1)}{1-\rho_i}
+   =1+\frac{2q_i(r_i-1)}{q_i-r_i}.
+\end{equation}
+Because $q_i\ge r_i+1$, one has
+$(1-\rho_i)^{-1}\le r_i+1$, and therefore
+$\lambda_i\le 2r_i^2-1\le2b^2-1$.
+Finally,
+\[
+ \sum_{j=1}^m(1-\rho_{\pi(j)})
+                  \prod_{\ell<j}\rho_{\pi(\ell)}
+          =1-\prod_i\rho_i .
+\]
+Substitute $h_i=\lambda_i(1-\rho_i)$ into \eqref{eq:W} and telescope.
+\end{proof}
+
+The estimate has no factor $m$. It also bounds local \emph{rank}, not
+local dimension: even arbitrarily large $q_i$ are permitted when the
+$r_i$ remain bounded. This is a circuit statement with fixed coefficients;
+Section~\ref{sec:implementation} separately accounts for constructing
+those coefficients.
+
+\begin{proposition}[Optimal ordering for the bound]\label{prop:ordering}
+Among the dense bounds \eqref{eq:W}, an optimum is obtained by sorting the
+factors in nondecreasing order of $\lambda_i$ in \eqref{eq:lambda}.
+In particular rank-one factors can be placed first.
+\end{proposition}
+\begin{proof}
+For adjacent factors $i,j$, the prefix multiplier is common and the suffix
+multiplier is unchanged by swapping them. The only comparison is
+\[
+ h_i+\rho_i h_j\le h_j+\rho_j h_i
+ \quad\Longleftrightarrow\quad
+ \frac{h_i}{1-\rho_i}\le\frac{h_j}{1-\rho_j}.
+\]
+Repeated exchanges remove every inversion. For rank one, $\lambda_i=1$,
+the smallest possible value.
+\end{proof}
+
+This proposition optimizes the displayed dense construction.
+It is not a claim that this sorting rule finds a minimum circuit for
+arbitrary numerical factors; their zero entries and other special
+structure can give smaller circuits.
+
+\section{The general transfer theorem}\label{sec:transfer}
+
+The next result is the main elementary statement. For the notation below,
+empty products give $J=P=1$, $N=R=n$, and $\Delta=0$.
+
+\begin{theorem}[Transfer to the compressed core]\label{thm:transfer}
+Let $B\in\K^{n\times n}$ be arbitrary, and let
+$A_i\in\K^{q_i\times q_i}$ have ranks $1\le r_i<q_i$ with $r_i\le b$.
+Put
+\[
+ J=\prod_i r_i,\quad P=\prod_iq_i,\quad N=nP,\quad R=nJ,\quad
+ \Delta=N-R,\quad L_b=2b^2-1,
+\]
+and set $T=(\bigot_iA_i)\otimes B$, $H=I_J\otimes B$.
+Then
+\begin{equation}\label{eq:additive}
+                         |\C_\K(T)-\C_\K(H)|\le L_b\Delta .
+\end{equation}
+More precisely, $L_b\Delta$ can be replaced by any $W_\pi$ from
+\eqref{eq:W}.
+
+If every $A_i$ and $B$ has no zero columns, then also
+\begin{equation}\label{eq:floor}
+                   \C_\K(T)\ge N-J\rk B\ge\Delta ,
+\end{equation}
+and hence
+\begin{equation}\label{eq:equivalence}
+ \frac{\Delta+\C_\K(H)}{L_b+2}
+       \le\C_\K(T)
+       \le L_b\bigl(\Delta+\C_\K(H)\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use the local maps in \eqref{eq:factorization} to define
+\[
+ \begin{aligned}
+ L&=(\bigot_i U_i)\otimes I_n,&
+ P_0&=(\bigot_i V_i)\otimes I_n,\\
+ D&=(\bigot_i D_i)\otimes I_n,&
+ E&=(\bigot_i E_i)\otimes I_n.
+ \end{aligned}
+\]
+The mixed-product rule gives both identities
+\begin{equation}\label{eq:two-identities}
+                           T=LH P_0,\qquad H=DTE .
+\end{equation}
+The first uses compression by $P_0$, the core $H$, and expansion by $L$.
+Their paired adapter cost is at most $W_\pi$.
+The second uses expansion by $E$, a circuit for $T$, and compression by
+$D$. The same shape calculation bounds that pair by $W_\pi$.
+Circuit composition therefore gives
+\[
+            \C_\K(T)\le\C_\K(H)+W_\pi,\qquad
+            \C_\K(H)\le\C_\K(T)+W_\pi.
+\]
+Lemma~\ref{lem:adapter} proves \eqref{eq:additive}.
+
+If all columns of the local factors and core are nonzero, every column of
+their tensor product is nonzero: it is a tensor product of nonzero vectors.
+The rank is $J\rk B$. Lemma~\ref{lem:active} gives \eqref{eq:floor}.
+Finally,
+\[
+ \C_\K(H)\le\C_\K(T)+L_b\Delta\le(L_b+1)\C_\K(T),
+\]
+while $\Delta\le\C_\K(T)$. Add these inequalities for the lower estimate
+in \eqref{eq:equivalence}; the upper estimate follows from
+\eqref{eq:additive} and $L_b\ge1$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small\sffamily,
+ box/.style={draw=teal,fill=mist,rounded corners=2pt,minimum height=1cm,
+ text width=2.3cm,align=center}]
+\node[box] (a) {$N$ coordinates\\original input};
+\node[box,right=.55cm of a] (b) {$R$ coordinates\\compress};
+\node[box,right=.55cm of b] (c) {$J$ copies of $B$\\core batch};
+\node[box,right=.55cm of c] (d) {$N$ coordinates\\expand};
+\draw[->,thick,teal] (a)--(b);
+\draw[->,thick,teal] (b)--(c);
+\draw[->,thick,teal] (c)--(d);
+\end{tikzpicture}
+\end{center}
+\noindent{\small\color{slate}The forward construction uses a compressed
+batch. The reverse identity $DTE=H$ recovers that entire batch, including
+its independence, from any proposed circuit for the original transform.}
+
+\subsection{Absorbing the adapter cost}
+
+If at least one singular factor is present and $r_i\le b$, then
+\[
+        \frac{R}{N}=\prod_i\frac{r_i}{q_i}\le\frac b{b+1},
+        \qquad \Delta\ge\frac{N}{b+1}.
+\]
+Thus \eqref{eq:equivalence} implies
+\begin{equation}\label{eq:theta-general}
+ \C_\K((\bigot_iA_i)\otimes B)
+             =\Theta_b\!\left(N+\C_\K(I_J\otimes B)\right).
+\end{equation}
+The active-column lower bound is needed here. Merely subtracting an
+$O(N)$ adapter cost from a lower bound can give a negative estimate when
+the core is cheap. Inequality \eqref{eq:floor} supplies the ambient cost
+that makes the comparison valid in every regime.
+
+For no singular factors, \eqref{eq:additive} gives the exact equality
+$\C_\K(T)=\C_\K(B)$. In that case an extra $N$ term is generally false:
+the identity map has zero gates.
+
+\section{Proof of the Fourier theorem and the transition}\label{sec:phase}
+
+\subsection{Two parameters, with uniform constants}
+
+Apply Theorem~\ref{thm:transfer} with $B=F_G$.
+The core batch is $H=I_J\otimes F_G$ and $R=Jn$.
+For $m\ge1$, \eqref{eq:equivalence} and
+Input~\ref{in:fourier} give
+\[
+ \C_\K(T)\ge\frac{\Delta+cR\sqrt{\log n}}{L_b+2}.
+\]
+Since $\Delta\ge N/(b+1)$, this is
+$\Omega_b(N+R\sqrt{\log n})$. The upper bound follows directly from
+\[
+ \C_\K(T)\le L_b\Delta+
+                  C_\eps R(1+\log n)^{1/2+\eps}.
+\]
+For $m=0$, one has $R=N=n$ and $\sqrt{\log n}\ge1$, so the same conclusion
+follows from the single-block case of the external input.
+This proves Theorem~\ref{thm:fourier-main}.
+
+The same argument works with a core that is itself a batch of different
+admissible groups of common order $n$, in mixed directions. If it contains
+$\ell$ blocks, replace $N$ and $R$ by $\ell nP$ and $\ell nJ$;
+the logarithm remains $\log n$, the order of one transform.
+It does not become $\log(\ell n)$.
+
+\subsection{Rank density and logarithmic exponents}
+
+Let $\theta=R/N$ and $L=\log n$. For $n\to\infty$, the main bound becomes
+\begin{equation}\label{eq:density}
+ \Omega_b\!\left(1+\theta L^{1/2}\right)
+ \le\frac{\C_\K(T)}N
+ \le O_{b,\eps}\!\left(1+\theta L^{1/2+\eps}\right).
+\end{equation}
+
+\begin{corollary}[Rank-density exponent]\label{cor:exponent}
+Suppose $b$ is fixed and
+$\theta=L^{-\alpha+o(1)}$ for a fixed $\alpha\ge0$.
+Then
+\[
+        \C_\K(T)=N L^{\,\max\{0,\,1/2-\alpha\}+o(1)}.
+\]
+If $\theta\le L^{-1/2-\delta}$ for a fixed $\delta>0$, then
+$\C_\K(T)=\Theta_b(N)$, with the upper constant also depending on $\delta$.
+If $\theta\ge L^{-1/2+\delta}$, then
+$\C_\K(T)=\Omega_b(NL^\delta)$.
+\end{corollary}
+\begin{proof}
+Divide logarithms of \eqref{eq:density} by $\log L$.
+The lower bound gives a lower limit at least
+$\max\{0,1/2-\alpha\}$; for every fixed $\eps>0$, the upper limit is at
+most $\max\{0,1/2+\eps-\alpha\}$. Let $\eps$ decrease to zero.
+For the linear-size assertion choose any $0<\eps<\delta$ in the upper
+bound. The last assertion is immediate from the lower bound.
+\end{proof}
+
+The $o(1)$ conclusion is about the minimum circuit complexity.
+It does not require choosing $\eps$ as an unproved function of $n$ in one
+uniform implementation. The estimates for each fixed $\eps$ suffice for
+the displayed limit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/phase_diagram.pdf}
+\caption{The proved logarithmic exponent as a function of rank loss.
+The plot represents an analytic consequence of the theorem, not runtime
+measurements. Linear size holds for every fixed $\alpha>1/2$.
+At $\alpha=1/2$ the exponent is zero but a linear bound is not asserted.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Repeated local factors}
+
+For a fixed order-$q$, rank-$r$ factor with no zero columns,
+$\theta=(r/q)^m$. The balance $\theta\sqrt{\log n}\asymp1$ occurs at
+\begin{equation}\label{eq:threshold}
+                m_\ast(n)=\frac{\log\log n}{2\log(q/r)}.
+\end{equation}
+For every fixed $\delta>0$,
+\[
+ \begin{array}{ll}
+ m\ge(1/2+\delta)\log_{q/r}(\log n)
+       &\Longrightarrow\ \C_\K(T)=\Theta(N),\\[2pt]
+ m\le(1/2-\delta)\log_{q/r}(\log n)
+       &\Longrightarrow\ \C_\K(T)=\Omega(N(\log n)^\delta).
+ \end{array}
+\]
+In the transition regime $m=O(\log\log n)$,
+$\log N=\log n+O(\log\log n)$, so
+$\log\log N=\log\log n+o(1)$.
+The number of changed coordinates is therefore of order $\log\log N$
+when measured against the full ambient dimension.
+
+For heterogeneous factors the more natural quantity is
+\[
+                         D=\log(N/R)=\sum_i\log(q_i/r_i).
+\]
+The critical cumulative loss is $D\sim\tfrac12\log\log n$.
+The order and exact entries of the factors do not appear in this
+asymptotic threshold, subject to the bounded-rank and active-column
+conditions. The order can still matter for the finite adapter bound
+in Proposition~\ref{prop:ordering}.
+
+\section{Exact additive identities}\label{sec:exact}
+
+\subsection{Projectively repeated columns}
+
+\begin{theorem}[Exact column-duplication law]\label{thm:cloning}
+Let $M$ have $a$ nonzero columns in $c$ distinct projective classes.
+Let $M_{\rm red}$ retain one representative of each class and omit all
+zero columns. Then
+\begin{equation}\label{eq:cloning}
+                       \C_\K(M)=a-c+\C_\K(M_{\rm red}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose column $j$ is $\gamma_j$ times the chosen representative of its
+class. Replace the variables in each class by their weighted sum
+$\sum_j\gamma_jx_j$. A class of size $s$ takes at most $s-1$ gates.
+The resulting $c$ aggregate values feed a circuit for $M_{\rm red}$.
+This proves the upper bound.
+
+For the reverse inequality, delete redundant variables one at a time
+while retaining one nonzero representative of each class.
+Each deleted column is nonzero and proportional to a retained column.
+Lemma~\ref{lem:dependent} saves at least one gate at every deletion.
+Zero columns can be removed for free. There are $a-c$ charged deletions.
+The final representative scalings do not change complexity.
+\end{proof}
+
+This exact result is stronger than a rank-only bound: projectively
+different columns may be linearly dependent, but their aggregation is
+not accomplished by one weighted sum per class. The identity also
+does not presume that independent arbitrary circuits have additive cost.
+
+\subsection{Rank-one factors}
+
+\begin{corollary}[Exact marginalization cost]\label{cor:rank-one}
+Suppose every $A_i$ has rank one and no zero columns, and $B$ is an
+$n\times n$ core with no zero columns. With $P=\prod_iq_i$ and $N=nP$,
+\begin{equation}\label{eq:rank-one}
+                   \C_\K((\bigot_i A_i)\otimes B)=N-n+\C_\K(B).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Write $\bigot_iA_i=uv^{\mathsf T}$.
+Every entry of $v$ is nonzero, and $u$ is nonzero.
+For each original core input coordinate there are $P$ nonzero
+proportional input columns. Repeatedly applying the deletion argument
+removes $N-n$ inputs. The remaining output rows consist of scaled copies
+of the rows of $B$, together with possible zero rows.
+Computing or removing these copies costs no gates, and at least one
+nonzero copy of every core row remains. Thus the reduced problem has
+complexity $\C_\K(B)$. The aggregation construction attains the same sum.
+This proof remains valid when distinct columns of $B$ are themselves
+proportional: one need only delete the additional copies introduced by
+the outer factor.
+\end{proof}
+
+For the all-ones matrix $J_q$, the algorithm first sums $q^m$ blocks of
+$n$ inputs, applies $B$ once, and repeats the outputs.
+The $N-n$ aggregation gates are optimal, including in circuits allowed
+to interleave aggregation with the computation of $B$.
+
+\subsection{Direct sums of rank-one blocks}
+
+\begin{corollary}[Exact block-factor law]\label{cor:blocks}
+Suppose, after independent row and column permutations, each $A_i$ is a
+direct sum of full-support rank-one blocks. The blocks may be rectangular
+provided their direct sum is square. If $r_i$ is the number of blocks and
+$B$ has no zero columns, then
+\begin{equation}\label{eq:blocks}
+                    \C_\K((\bigot_iA_i)\otimes B)
+                      =N-R+\C_\K(I_J\otimes B).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Within each block, all input columns are nonzero and proportional.
+After tensoring, choose one representative input for each tuple of
+blocks and each core input. This removes exactly $N-R$ columns, each
+with a retained proportional counterpart. The remaining output rows are
+scaled repetitions of $J$ separate copies of $B$, with a representative
+row available for every output in that batch. Gate elimination and
+weighted aggregation give matching lower and upper bounds.
+\end{proof}
+
+A concrete example is $A=J_2\otimes I_2$, of order four and rank two.
+Then
+\[
+ \C_\K(A^{\otimes m}\otimes F_G)
+       =(4^m-2^m)n+\C_\K(I_{2^m}\otimes F_G).
+\]
+The multiplicity $2^m$ in the final term is a batch multiplicity;
+it is not replaced by $2^m\C_\K(F_G)$.
+
+\subsection{The exact critical endpoint}
+
+\begin{corollary}[Critical linear size and the Fourier endpoint]
+\label{cor:endpoint}
+For any admissible family of Fourier transforms of order $n\to\infty$,
+put
+\[
+       m(n)=\left\lceil\tfrac12\log\log n\right\rceil,\qquad
+       N(n)=2^{m(n)}n,\qquad
+       T_n=J_2^{\otimes m(n)}\otimes F_G.
+\]
+Then
+\[
+ \C_\K(T_n)=\Theta(N(n))
+ \quad\Longleftrightarrow\quad
+ \C_\K(F_G)=O(n\sqrt{\log n}).
+\]
+\end{corollary}
+\begin{proof}
+By construction,
+$n\sqrt{\log n}\le N(n)<2n\sqrt{\log n}$.
+Equation~\eqref{eq:rank-one} gives
+$\C_\K(T_n)=N(n)-n+\C_\K(F_G)$.
+The two assertions are therefore equivalent; the ambient lower bound
+is automatic for sufficiently large $n$.
+\end{proof}
+
+Thus the gap at the transition is not hidden by notation.
+For this explicit family, closing it is exactly the task of attaining
+the $\eps=0$ Fourier upper bound left open by the imported theorem.
+
+\section{Every fixed matrix: reduction to an invertible core}
+\label{sec:taxonomy}
+
+The main theorem requires active columns to state its ambient lower bound.
+For powers of a single fixed matrix, inactive inputs and repeated outputs
+can instead be removed exactly. This gives a complete elementary
+classification of the cases that are not effectively invertible.
+
+Let $A$ be any fixed nonzero rectangular matrix over $\K$. Define
+\[
+ \begin{gathered}
+ a=\act(A),\qquad
+ d=\#\{\text{nonzero projective row directions of }A\},\\
+ r=\rk A,\qquad h=\max(a,d).
+ \end{gathered}
+\]
+Delete zero columns, delete zero rows, and retain one representative
+of each remaining projective row class. Call the resulting $d\times a$
+matrix $B_A$. It has rank $r$ and no zero columns.
+
+\begin{theorem}[Elementary fixed-matrix classification]\label{thm:taxonomy}
+For every positive integer $\ell$,
+\[
+                         \C_\K(A^{\otimes\ell})
+                            =\C_\K(B_A^{\otimes\ell}).
+\]
+If $h>r$, then
+\begin{equation}\label{eq:taxonomy}
+                         \C_\K(A^{\otimes\ell})=\Theta_A(h^\ell).
+\end{equation}
+If $h=r$, then $a=d=r$ and $B_A$ is invertible square, so the exact
+complexity is that of its invertible tensor powers.
+All these assertions are elementary and use neither external input.
+\end{theorem}
+\begin{proof}
+Deleting inactive inputs cannot increase complexity; they can be set to
+zero in any circuit. Conversely they can be ignored. Selecting
+representative outputs is free, and the original outputs are recovered
+by scaled copying or zero readouts. The same holds in every tensor power.
+
+A nonzero tensor product of row vectors is proportional to another one
+only if the individual factors are proportional. One way to see this is
+to apply linear functionals to all factors but one, choosing them nonzero
+on the relevant vector; the surviving factor must be proportional.
+Therefore $B_A^{\otimes\ell}$ has exactly $a^\ell$ active columns and
+$d^\ell$ distinct projective row directions, and its rank is $r^\ell$.
+Lemmas~\ref{lem:active} and \ref{lem:outputs} give
+\begin{equation}\label{eq:taxonomy-lower}
+ \C_\K(B_A^{\otimes\ell})
+       \ge\max\{a^\ell-r^\ell,\ d^\ell-a^\ell\}
+       \ge\tfrac12(h^\ell-r^\ell).
+\end{equation}
+
+For the upper bound in the regime $h>r$, factor $B_A=UV$, with $U$ of shape $d\times r$
+and $V$ of shape $r\times a$.
+If $a>r$, tensor-axis compression by $V$ costs at most
+\[
+                   \frac{r(a-1)}{a-r}(a^\ell-r^\ell).
+\]
+This follows by summing the stage sizes exactly as in
+Lemma~\ref{lem:adapter}. If $a=r$, choose $V=I_r$, so this cost is zero.
+If $d>r$, reverse expansion by $U$ costs at most
+\[
+                   \frac{d(r-1)}{d-r}(d^\ell-r^\ell).
+\]
+If $d=r$, choose $U=I_r$, making this cost zero.
+These choices are compatible: if one equality holds, the other map is
+simply $B_A$; if both inequalities are strict, use any rank factorization.
+When $h>r$, at least one inequality is strict and the total is $O_A(h^\ell)$.
+Together with \eqref{eq:taxonomy-lower}, this proves \eqref{eq:taxonomy}.
+
+Finally, $r\le a,d$. If $h=r$, both equal $r$, and $B_A$ is an invertible
+$r\times r$ matrix.
+\end{proof}
+
+The size $h^\ell$ is an \emph{effective} dimension. It can be much smaller
+than the originally displayed number of rows or columns, since output
+duplication and unused inputs are free in this model.
+
+\begin{corollary}[Fixed-matrix trichotomy]\label{cor:trichotomy}
+Assume Input~\ref{in:invertible}, with its stated tensor-spectrum dependency.
+Every fixed nonzero matrix $A$ has exactly one of the following behaviors:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{.38\linewidth}X@{}}
+\toprule
+Reduced form & Complexity of $A^{\otimes\ell}$\\
+\midrule
+$h>r$ & $\Theta_A(h^\ell)$\\
+$h=r$, $B_A$ monomial & $0$\\
+$h=r$, $B_A$ nonmonomial & $r^\ell\ell^{1/2+o(1)}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The zero matrix also has zero complexity.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:taxonomy}. A monomial matrix is a permutation
+followed by independent nonzero scalings and therefore costs zero.
+For a nonmonomial invertible core, apply Input~\ref{in:invertible}.
+\end{proof}
+
+A square matrix can be singular in its original format yet belong to the
+third case: append a zero column and a zero row to an invertible nonmonomial
+matrix. The result retains exactly the original hard core.
+Consequently a claim of a matching $\Theta(q^\ell)$ bound for every
+singular square matrix of order $q$ would be false, even though an
+$O(q^\ell)$ upper bound holds. The active-column and projective-row reduction identifies
+what is actually being computed.
+
+\section{Explicit families and consequences}\label{sec:examples}
+
+\subsection{Marginal Walsh transforms}
+
+Work over $\Q$ or any field of characteristic different from two and set
+\[
+ H_t=\begin{pmatrix}1&1\\1&-1\end{pmatrix}^{\otimes t},\qquad n=2^t.
+\]
+For $T_{m,t}=J_2^{\otimes m}\otimes H_t$, the exact law gives
+\[
+                   \C_\K(T_{m,t})=(2^m-1)2^t+\C_\K(H_t).
+\]
+The threshold is $m\sim\tfrac12\log t$. If
+$m\ge(1/2+\delta)\log t$, the size is $\Theta(2^{m+t})$.
+This is a transform of every input coordinate: the no-zero-column
+condition is satisfied. The reduction in work comes from aggregation.
+
+\subsection{A rank-two ternary factor}
+
+Consider
+\[
+ A_3=\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}
+  =\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}
+   \begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}.
+\]
+It has rank two over every field and no zero columns; the leading
+$2\times2$ minor is the identity.
+For $A_3^{\otimes m}\otimes H_t$,
+\[
+                         N=3^m2^t,\qquad R=2^{m+t}.
+\]
+The threshold is
+\[
+                 \frac{m}{\log t}
+                    \sim\frac{1}{2\log(3/2)}
+                    \approx0.854755646.
+\]
+This factor retains two independent local directions and is not merely
+a sum of all local inputs.
+
+\subsection{A rank-three four-coordinate factor}
+
+Let
+\[
+ A_4=\begin{pmatrix}
+ 1&0&0&1\\
+ 0&1&0&1\\
+ 0&0&1&1\\
+ 1&1&1&3
+ \end{pmatrix}
+ =\begin{pmatrix}I_3\\1\ \ 1\ \ 1\end{pmatrix}
+   \begin{pmatrix}I_3&\mathbf1\end{pmatrix}.
+\]
+Its rank is three over every field, and every column is active.
+For $A_4^{\otimes m}\otimes H_t$,
+\[
+ N=4^m2^t,\qquad R=3^m2^t,\qquad
+ \frac{m_\ast}{\log t}=\frac1{2\log(4/3)}\approx1.204710420.
+\]
+The ambient order is $N=2^{2m+t}$. A full Walsh transform of that order
+has the imported square-root logarithmic overhead. Replacing the
+indicated two-bit local factors by $A_4$ yields linear size once the
+stated threshold is passed with any fixed margin. This compares
+different explicitly specified transforms at the same ambient dimension.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Local factor & $q$ & $r$ & $m_\ast/\log t$ for a $2^t$ core\\
+\midrule
+All-ones binary matrix & 2 & 1 & $0.500000000$\\
+$A_3$ & 3 & 2 & $0.854755646$\\
+$A_4$ & 4 & 3 & $1.204710420$\\
+$J_2\otimes I_2$ & 4 & 2 & $0.500000000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why bounded rank, rather than bounded order, is useful}
+
+The theorem also permits a local matrix of very large order $q$ but rank
+two or three. Its rank-factor maps have only a bounded number of output
+linear forms per input fiber. Hence their gate cost is linear in the
+fiber size, and the factor $r/q$ can cause a large immediate reduction.
+A single factor with $q/r\ge(\log n)^{1/2+\delta}$ already puts the family
+in the linear regime. Such a statement is about a family with prescribed
+matrix coefficients or supplied factorizations; reading an arbitrary dense
+$q\times q$ input matrix is a separate task.
+
+\section{Algorithms, arithmetic models, and verification}
+\label{sec:implementation}
+
+\subsection{A constructive compiler}
+
+Given rank factors, a core circuit, and a chosen order, the upper-bound
+construction is explicit:
+\begin{enumerate}
+\item Index the input by $[q_1]\times\cdots\times[q_m]\times[n]$.
+For the next chosen axis, list the fibers obtained by fixing all other
+coordinates.
+\item Apply the corresponding $r_i\times q_i$ compression matrix to
+each fiber using weighted sums.
+\item At the compressed index set, apply a supplied joint batch circuit
+for $H=I_J\otimes B$. Alternatively, use a separate core circuit for each
+of the $J$ settings of the local rank coordinates; that simpler option
+need not attain the minimum joint batch cost.
+\item Apply the $q_i\times r_i$ expansion maps in reverse axis order,
+then restore the requested coordinate order.
+\end{enumerate}
+Substituting one-sided inverses gives the reverse compiler.
+The constructions need no choice of unknown optimal circuits: an optimal
+core circuit is used only when proving a minimum-complexity inequality.
+
+If the local orders are bounded by $Q$, Gaussian elimination and the
+one-sided inverses cost $O_Q(m)$ preliminary field operations.
+For arbitrary local orders, one may charge
+$O(\sum_iq_i^3)$ field operations using an elementary elimination routine,
+or provide the factors as part of the circuit description.
+The gate theorem does not include a sublinear procedure for reading
+large dense local matrices.
+
+The current programs use ordinary dense core circuits for finite checks.
+They are reference implementations of the reduction. They do not
+implement the imported asymptotically fast Fourier construction.
+
+\subsection{Formal arithmetic circuits}
+
+The asymptotic Fourier classification extends to division-free arithmetic
+circuits that may multiply intermediate polynomials but compute $Tx$
+as a \emph{formal polynomial map}. Retain the constant and degree-one
+homogeneous parts of each gate. Addition and subtraction act linearly.
+At a multiplication gate,
+\[
+                         (uv)_1=u_0v_1+v_0u_1,
+\]
+which is one weighted linear gate, since the constant terms are prescribed
+field elements. Thus $s$ arithmetic gates produce at most $s$ weighted
+linear gates. Conversely a weighted gate costs at most three ordinary
+arithmetic operations, plus output scalings if those are charged.
+
+For the Fourier families, the lower bound already contains an $\Omega(N)$
+term, so charging all output scalings changes only a constant factor.
+The exact identities of Section~\ref{sec:exact}, however, are stated in
+the weighted-gate/free-readout model.
+
+Over a finite field, equality as a function on field points can differ
+from equality as a formal polynomial. The argument above concerns formal
+polynomials. It also gives no automatic statement about Boolean gates,
+numerical stability, bit complexity, bounded coefficients, or circuits
+with a prescribed depth.
+
+\subsection{Exact finite verification}\label{sec:verification}
+
+The archive contains dependency-free Python code using rational arithmetic
+and arithmetic modulo explicit small primes.
+It constructs the rank factors, compiles actual binary weighted circuits,
+and compares their matrices with independently formed dense Kronecker
+products. Both forward identities and reverse batch recovery are checked.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Check & Cases\\
+\midrule
+Exhaustive rank-one $2\times2$ factors over $\F_3$, including ordered pairs
+ & 272 tensor cases\\
+Varied rational and finite-field tensor examples & 32\\
+Orders compared with the sorting optimum & 14,766 permutations\\
+Independent rank/order profiles & 104\\
+Random acyclic circuits checked against active columns minus rank & 2,000\\
+Actual redundant-input gate eliminations & 321\\
+Matrices with exact minimum XOR costs determined independently
+ & all 4,096 of shape $4\times3$ over $\F_2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For the last check, breadth-first search enumerates useful XOR-circuit
+wire sets on at most three inputs. The computed minimum complexities
+verify the exact projective-column identity on every matrix in that
+finite universe. This is a check of minimum costs, rather than only a
+comparison between two implementations of the same factorization.
+
+A block-rank-one example with $N=36$, $R=12$ and $J=4$ uses
+$48=24+4\cdot6$ gates with a six-gate ordinary core.
+The aggregation part is exactly $N-R$.
+A separate dense-factor example attains the paired shape bound
+$W_\pi=70$. Tests also include zero output rows, singular cores with
+active columns, cyclic finite-field DFTs, a noncyclic Walsh transform,
+and a counterexample to omitting the active-column hypothesis.
+
+The separate rectangular-matrix verifier checks all 673 nonzero binary
+matrices of shapes $1\times1$ through $3\times3$ at tensor power two,
+all 80 nonzero $2\times2$ matrices over $\F_3$, and 27 rational examples.
+It verifies projective-row and active-column multiplicativity, the
+rectangular geometric bounds, and equality of the reduced and original
+circuit computations.
+
+The finite checks support the algebra and implementation.
+The general bounds are proved above; finite tests do not establish an
+asymptotic lower bound, verify the imported Fourier theorem, or certify
+priority. The machine-readable and readable reports are included with
+the code.
+
+\section{Scope, counterexamples, and remaining questions}\label{sec:scope}
+
+\subsection{Inactive columns}
+
+If zero columns are allowed in Theorem~\ref{thm:fourier-main}, the
+$N$ term can fail. Take $A=\diag(1,0)$. Then
+$A^{\otimes m}\otimes F_G$ contains one active Fourier block and all
+other columns are zero. Its complexity is exactly $\C_\K(F_G)$, although
+its displayed dimension is $2^mn$. With the one-dimensional identity core,
+$\C_\K(A^{\otimes m})=0$ for every $m$.
+The fixed-matrix theorem handles these cases by effective-dimension
+reduction.
+
+\subsection{Why low rank alone is insufficient}
+
+A generic rank-$R$ matrix of order $N$ can require dense maps of dimensions
+$N\times R$ and $R\times N$. Merely knowing its rank does not provide
+linear-cost adapters. The theorem depends on the tensor product of
+bounded-rank local factors and on the geometric decrease of intermediate
+dimensions.
+
+Likewise, a small tensor representation, a low-rank approximation, and
+an exact circuit of small size are different resources. The matrices
+here act on arbitrary dense input vectors; we do not assume that the
+input itself has a tensor decomposition.
+
+\subsection{The precise open endpoint}
+
+The estimates leave a subpower logarithmic factor between the upper and
+lower bounds at $\theta\asymp(\log n)^{-1/2}$.
+Corollary~\ref{cor:endpoint} shows that exact linear size in an elementary
+rank-one example is equivalent to the sharp Fourier endpoint.
+Away from that boundary by a fixed logarithmic power, the conclusions
+are already decisive.
+
+The general additive comparison could sometimes be improved for local
+factors whose columns are not proportional. Section~\ref{sec:exact}
+settles the block-rank-one case exactly. Whether further natural local
+classes have an exact additive law is a separate circuit question.
+
+\subsection{Uniformity and robustness}
+
+The circuit coefficients are fixed field constants. The theorem does
+not assert that a uniformly described field element can always be
+constructed, encoded, or approximated at unit bit cost.
+The finite-field examples require the specified roots of unity.
+
+We treat exact acyclic circuits. Although the imported Fourier lower
+bound has stronger robust forms, arbitrary adapter maps can spread
+entrywise errors. The paper does not transfer those robust assertions
+without an error analysis. Similarly, the elementary active-column
+lower bound uses exact nonzero dependencies, so it should not be
+silently applied to approximation models.
+
+\section{Source and proof record}\label{sec:record}
+
+The OpenAI material was inspected at repository commit
+\begin{center}
+\small\texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+\end{center}
+The precise input is in the Fourier manuscript's
+\texttt{build/intro.tex}, theorem label \texttt{thm:main}.
+The formalization scope is \texttt{lean/docs/379.md}.
+The Comparator file specifies the gate and batch interfaces; it is an
+intentional challenge statement surface and is not itself the implementation
+proof. No completed Lean verification of the new theorems is claimed here.
+
+For the optional fixed-matrix trichotomy, the source record is Tomar's
+Hexagon version~4 and the corresponding arXiv version~5.
+The elementary part of Theorem~\ref{thm:taxonomy} is independent of that
+input. The final nonmonomial invertible case retains the source's
+Hypothesis F dependency.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.50\linewidth}X@{}}
+\toprule
+Conclusion & Dependency\\
+\midrule
+Active-column and gate-elimination lemmas & Proofs in this manuscript\\
+Paired adapter bound and optimal ordering & Proofs in this manuscript\\
+General transfer and exact rank-one-block laws & Proofs in this manuscript\\
+Singular tensor--Fourier complexity and phase transition
+ & The above plus Input~\ref{in:fourier}\\
+Elementary arbitrary fixed-matrix classification
+ & Proof in this manuscript\\
+Complete trichotomy, nonmonomial invertible case
+ & The above plus Input~\ref{in:invertible}, including Hypothesis F\\
+Finite compiler correctness checks & Exact programs in the archive\\
+Global priority & Not certified; Zhao comparison remains unresolved\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The main conclusion is a proved reduction and complexity classification
+within its stated model and imported theorem interfaces. In particular,
+the subexponential SAT results and near-square-root logarithmic integer
+multiplication bound served as part of the research context; they are
+not additional assumptions hidden in these circuit arguments.
+
+\appendix
+\section{Rebuilding and inspecting the artifacts}\label{app:artifacts}
+
+From the archive's top directory, run
+\begin{verbatim}
+python3 code/verify.py
+python3 code/taxonomy_check.py
+python3 make_figures.py
+pdflatex -halt-on-error singular_tensor_transforms.tex
+pdflatex -halt-on-error singular_tensor_transforms.tex
+\end{verbatim}
+The first command requires only the Python standard library.
+The figure generator requires NumPy and Matplotlib.
+The PDF uses standard LaTeX packages and an included vector figure;
+rebuilding the figure is optional when compiling the supplied source.
+
+The verification report records the deterministic seed and case counts.
+The archive includes its source programs, this complete LaTeX source,
+the compiled PDF, the analytic figure, a source ledger, build instructions,
+and SHA-256 checksums. It contains no replacement for the external
+Fourier proof library.
+
+\begin{thebibliography}{9}
+
+\bibitem{OAI}
+OpenAI.
+\emph{The logarithmic exponent of finite Fourier transforms}.
+Manuscript, 24 November 2026, Theorem~1.1.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/intro.tex}{Pinned theorem and model source};
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{manuscript PDF}.
+
+\bibitem{OAIScope}
+OpenAI.
+\emph{Euclidean tensor geometry and its applications to complexity and
+combinatorics: formalization scope}, family 379.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/379.md}{Pinned scope document}.
+Accessed 13 December 2026.
+
+\bibitem{Tomar}
+Tejasvi Singh Tomar.
+\emph{Lower bounds for inner product and Kronecker powers: composite
+moduli, threshold gates, and linear circuits of every depth}.
+Hexagon \href{https://hexagonmath.org/2612.00225v4}{2612.00225v4};
+arXiv \href{https://arxiv.org/html/2612.00720v5}{2612.00720v5}.
+Section~5.7, especially Theorem~5.21 and its scope discussion.
+The invertible lower estimate invokes the source's Hypothesis F.
+
+\bibitem{DN}
+Alex Davydow and Sergey I.~Nikolenko.
+\emph{Gate Elimination for Linear Functions and New Feebly Secure
+Constructions}.
+2011, Section~3.
+\href{https://logic.pdmi.ras.ru/~sergey/papers/DN11_LinearFeebly.pdf}{Author-hosted manuscript}.
+
+\bibitem{Zhao}
+C.~Zhao.
+\emph{Rank-sensitive tensor-product transforms and fast subset convolution}.
+Zenodo, 26 November 2026.
+\href{https://doi.org/10.5281/zenodo.24544731}{doi:10.5281/zenodo.24544731}.
+Bibliographic information from Tomar, reference 122.
+Full text unavailable for this study; no theorem from this item is used.
+
+\bibitem{Catalog}
+Vladimir Reshetnikov / ProveIt.
+\emph{Web theorem catalog}.
+\href{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}{Repository catalog},
+including the supplied \emph{Important Results in Asymptotic Complexity}
+catalog and research attachments. Consulted for source discovery and
+comparison, not used in place of the primary theorem statements.
+
+\end{thebibliography}
+\end{document}
+
