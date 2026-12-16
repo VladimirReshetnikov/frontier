@@ -2,6 +2,8 @@
 
 [Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [TeX source](../complexity-overview.tex) · [Registry](../../REGISTRY.md)
 
+For the independent counting algorithms and the sequence of refinements to Boolean-network contraction, see [subexponential SAT and exact contraction](../subexponential-sat/README.md).
+
 Decide what counts as a distinct solution. A visible assignment may have many witnesses, a cycle cover can have several components, and many flows can share the same projection.
 
 This area houses **48 packages**. Its topic guides index **52 studies in 46 papers**. Some studies are filed with a related subject. Study numbers match the overview.

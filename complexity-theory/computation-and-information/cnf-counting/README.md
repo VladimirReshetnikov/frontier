@@ -2,6 +2,8 @@
 
 [Complexity theory](../../README.md) · [Computation and information](../README.md) · [Theorem overview](../../complexity-overview.pdf) · [Overview source](../../complexity-overview.tex) · [Registry](../../../REGISTRY.md)
 
+For the exact counting algorithms used as inputs and their precision requirements, see [subexponential SAT and exact contraction](../../subexponential-sat/README.md).
+
 Follow the reduction from dense gates to signed counts. Width, ambiguity and the number of attainable outputs lead to distinct charges. For variable and cycle parameters see SAT.
 
 **Reading order.** The dense CNF reduction prices long clauses. Mixed gates, bounded ambiguity and finite spectra give different extensions. For contraction by incidence blocks see study 18.

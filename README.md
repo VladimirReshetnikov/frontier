@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **879 research directories** across **11 subjects** and **147 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **921 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 286 packages · 295 indexed papers · 317 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 328 packages · 337 indexed papers · 359 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
@@ -21,6 +21,7 @@ The [subject guide](complexity-theory/README.md) groups the 35 topics into seven
 - **[Matrix algorithms and functions](complexity-theory/matrices/README.md)** · [Rectangular products and graph speedups](complexity-theory/matrices/matrix-algorithms/README.md) · [Product correction, chains and powering](complexity-theory/matrices/matrix-products/README.md) · [Graph structure and matrix algorithms](complexity-theory/matrices/graph-matrices/README.md) · [Spectral invariants and matrix functions](complexity-theory/matrices/matrix-functions/README.md) · [Sparse and structured linear algebra](complexity-theory/matrices/sparse-matrix-functions/README.md)
 - **[Tensor rank and conversion](complexity-theory/tensors/README.md)** · [Tensors, matrices and data movement](complexity-theory/tensors/rank-and-data-movement/README.md) · [Tensor network contraction](complexity-theory/tensors/networks/README.md) · [Graph tensors and shared resources](complexity-theory/tensors/graph-tensors/README.md) · [Tensor conversion rates and decision problems](complexity-theory/tensors/conversion/README.md) · [Coarsening and tensor spectra](complexity-theory/tensors/coarsening/README.md) · [Tensor crossings and partial-transpose rank](complexity-theory/tensors/tensor-crossings/README.md)
 - **[Exact and approximate counting](complexity-theory/counting/README.md)** · [SAT, Max-SAT and circuit counting](complexity-theory/counting/sat/README.md) · [Projected counting and sampling](complexity-theory/counting/projected-counting/README.md) · [Graph algorithms and exact counting](complexity-theory/counting/graph-algorithms/README.md) · [Permanents and Hamiltonian sums](complexity-theory/counting/permanents/README.md) · [Integer constraints, flows and matroids](complexity-theory/counting/integer-counting/README.md) · [Partition functions and interaction rank](complexity-theory/counting/partition-functions/README.md)
+- **[Subexponential SAT and exact contraction](complexity-theory/subexponential-sat/README.md)** · [SAT algorithms, density and exponent barriers](complexity-theory/subexponential-sat/sat-algorithms/README.md) · [Recovery precision and collision packing](complexity-theory/subexponential-sat/precision-and-packing/README.md) · [Cauchy modes and exact kernel algorithms](complexity-theory/subexponential-sat/cauchy-kernels/README.md) · [Adaptive schedules and contraction trees](complexity-theory/subexponential-sat/adaptive-contraction/README.md) · [Affine geometry and support certificates](complexity-theory/subexponential-sat/affine-plans/README.md) · [Rectangular products and degree-sensitive contraction](complexity-theory/subexponential-sat/rectangular-contraction/README.md)
 - **[Hardness and exact inference](complexity-theory/hardness-and-inference/README.md)** · [Matching and spanning tree hardness](complexity-theory/hardness-and-inference/matching-hardness/README.md) · [Expected determinants and independence](complexity-theory/hardness-and-inference/expected-determinants/README.md) · [Gaussian, optical and local inference](complexity-theory/hardness-and-inference/inference-hardness/README.md) · [Spin systems and local observables](complexity-theory/hardness-and-inference/spin-models/README.md)
 - **[Games and optimization](complexity-theory/games-and-optimization/README.md)** · [Equilibria and stochastic games](complexity-theory/games-and-optimization/games/README.md) · [Integer, convex and semidefinite optimization](complexity-theory/games-and-optimization/optimization/README.md)
 
@@ -102,6 +103,7 @@ Choose the physical observable. Gibbs traces, equilibrium and temperature thresh
 | Looking for | Where to start |
 | --- | --- |
 | CNF | [Boolean formulas](complexity-theory/counting/sat/README.md) or [Cantor normal forms below ε₀](complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) |
+| Subexponential SAT | [Compare the algorithms and time–space bounds](complexity-theory/subexponential-sat/README.md), [the independent 3-SAT paper](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth.pdf) or [the later contraction theorem](complexity-theory/counting/sat/subexponential_sat/subexponential_sat.pdf) |
 | Counting | [Satisfying assignments](complexity-theory/counting/sat/README.md), [distinct projected outputs](complexity-theory/counting/projected-counting/README.md), [graph objects](complexity-theory/counting/graph-algorithms/README.md) or [equal ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) |
 | Fourier transforms | [Cost of computing transforms](complexity-theory/algebra-and-transforms/fourier-algorithms/README.md), [analytic decay and peaks](analysis/fabius-rvachev/README.md) or [finite field spectra](combinatorics-and-probability/cayley-graphs/README.md) |
 | Knots | [Recognition from diagrams](unknot-recognition/README.md) or [indistinguishability from X-rays](geometry/tomography/README.md) |

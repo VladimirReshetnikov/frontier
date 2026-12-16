@@ -27,6 +27,18 @@ python source-manifests/reassemble.py mathematical_research_notes ..\research-no
 
 - [16 December 2026, third delivery](archives-2026-12-16-03.tsv) lists 137 ZIPs and the 98 files of the supplied `Article` folder. The snapshot `archives-2026-12-16-03` preserves all 235 files. Fourteen mixed archives supplied 35 papers. The [complete member index](archives-2026-12-16-03-members.tsv) locates all 1,632 source members. ZIP member names retain the original top-level prefix even where the reading directory has a more descriptive name.
 - [16 December 2026, fourth delivery](archives-2026-12-16-04.tsv) records the four ZIPs for studies 314–317. Tag `archives-2026-12-16-04` retains their 19 members in the original archives. The [registry](../REGISTRY.md) links both the scalar-attention studies and both dynamic-inverse studies to their shared manuscripts.
+- [16 December 2026, fifth delivery](archives-2026-12-16-05.tsv) lists 42 unpacked SAT packages and all 1,600 original files, including the 49-page standalone paper within the Claude folder. The package records use the supplied folder times from October. To look up the PDF’s own modification time and digest, find the row ending in `claude-2o-n-3sat/eth.pdf`. The reconstructed source and the navigation guides added here are outside the package digests.
+
+### SAT supporting files
+
+The [manifest reconciliation](archives-2026-12-16-05-references.tsv) covers 58 paths named by the original release manifests for studies 320, 326, 339 and 352 but absent from the delivered folders. Each row records the expected hash. A local path points to identical bytes in the library. An upstream URL points to a pinned copy verified against the expected digest. The recovered checksum file for Study 320 uses its historical path prefix. Only six temporary TeX or Python build products have no matching copy. A dash in `matching_location` marks these paths. The supplied manifests remain unchanged.
+
+Several supporting files preserve project pages as they appeared at an earlier revision. Relative links inside those historical captures refer to the upstream checkout. Start at the [SAT guide](../complexity-theory/subexponential-sat/README.md) for the current reading copies. For tools that require an exact file inventory, use the original tagged directory. For example, the following command packages just Study 359.
+
+~~~powershell
+git archive --format=zip --output=sat-359-input.zip archives-2026-12-16-05 -- incoming/sat_rectangular_refinement
+~~~
+
 
 For this delivery `file` means the named file holds the original bytes. A `reference` points to the same file in a prerequisite study. For an `archive` row, the nested ZIP exactly matches another original ZIP. The filed path opens its extracted study and the hash covers the ZIP at `source_in_tag`. For reproducible checks using all the original names, extract the supplying ZIP from the tag. For example, the following command writes a container with one original ZIP under its incoming path. Extract the container first, then open the ZIP inside it.
 
@@ -47,3 +59,6 @@ In the first 16 December delivery, for 142 packages the supplied instructions na
 The generated filenames are `SHA256SUMS` (118), `SHA256SUMS.txt` (17), `MANIFEST.sha256` (5), `CHECKSUMS.sha256` (2).
 
 In the second delivery 93 missing checksum lists were regenerated over 1,298 supplied files. These are `SHA256SUMS` (68), `SHA256SUMS.txt` (19), `MANIFEST.sha256` (4), `CHECKSUMS.sha256` (2). For split sources, a list ending in `.original` records the hashes relative to the supplied package. Use the file map to check live paths.
+
+
+In the fifth delivery, 11 packages named absent checksum lists. The library regenerated eight files named `SHA256SUMS` and three named `SHA256SUMS.txt` from the original members alone. A separate nested list for Study 320 matches the earlier release manifest exactly.

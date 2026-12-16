@@ -2,6 +2,8 @@
 
 [Complexity theory](../../README.md) · [Matrix algorithms and functions](../README.md) · [Theorem overview](../../complexity-overview.pdf) · [Overview source](../../complexity-overview.tex) · [Registry](../../../REGISTRY.md)
 
+For transfers of rectangular multiplication to two-adic contraction, see [the rectangular SAT studies](../../subexponential-sat/rectangular-contraction/README.md).
+
 Look here for bottleneck paths, dominance, witnesses, threshold products and online latency. Compare the allowed preprocessing, output and shape of each rectangular product.
 
 **Reading order.** Use 106 for sparse products, dominance and minimum witnesses, 107–108 for bottleneck paths and dynamic updates, 110 for weighted paths and 111 for reporting all witnesses. The bottleneck proof uses a separate two-level search.
