@@ -4,7 +4,7 @@
 
 Figures and plotting data used in the manuscript.
 
-Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with a calibration gap between real and complex mixers for odd port counts.
+Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with an aggregate calibration gap of order at least 1/m when m > 2 and four does not divide m.
 
 ## Files
 

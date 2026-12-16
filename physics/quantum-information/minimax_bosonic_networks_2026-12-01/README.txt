@@ -23,7 +23,8 @@ The paper additionally proves:
 * A majorization reduction for all continuous increasing entropy objectives.
 * Constructive real-orthogonal synthesis for each specified profile and target.
 * Quantitative correlation, deficit, and thermal-calibration bounds.
-* A uniform positive performance gap for real mixers in every odd port count.
+* An aggregate gap of order at least 1/m for real mixers when m > 2 and
+  4 does not divide m. Hadamard truncations match the order on two sequences.
 * Invariance of the exact result under feasible prescribed input energies when
   coherent displacements are allowed.
 
@@ -68,7 +69,7 @@ figures/                           Standalone PDF and PNG scientific figures.
 verification/                      Internal mathematical review and build QA.
 SOURCE_MANIFEST.json                Repository pins, primary sources, and scope.
 RESEARCH_STATUS.json                Machine-readable claim and validation status.
-MANIFEST_SHA256.txt                 Integrity hashes, excluding itself.
+../../review_checks.py              Exact Hadamard truncation checks.
 
 IMPORTANT SCOPE
 ---------------

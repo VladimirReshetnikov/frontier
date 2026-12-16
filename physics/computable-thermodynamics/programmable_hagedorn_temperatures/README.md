@@ -23,6 +23,21 @@ at a computable temperature force infinite mean energy and entropy. All
 individual computable temperatures strictly inside the convergence domain
 have computable normalization (not necessarily uniformly in the system).
 
+## Exact boundary values
+
+[Section 6](paper.tex) treats any computable inverse temperature $b>0$.
+For full distinct spectrum $\mathbb N$ starting at zero, the finite
+boundary traces are exactly the left-c.e. reals strictly above
+$1/(1-e^{-b})$. The construction permits an integer penalty multiplier
+in place of 2. The degree bound counts occupation variables. The proof
+subtracts the computable contribution of invalid states using a program
+that can compute its own index. The toy compiler below tests the basic
+transfer with multiplier 2. The exact prescription is a mathematical
+argument under the same single-fold hypothesis.
+
+For divergence at noncomputable left-c.e. boundaries see the dyadic
+grid argument in the [endpoint synthesis paper](../hagedorn_threshold_research/README.md).
+
 ## Files
 
 - `paper.tex`, `paper.pdf`: complete proofs, comparisons, bibliography.
@@ -68,4 +83,4 @@ infinite-dimensional bosonic modes and the threshold is a trace-convergence
 boundary, not a thermodynamic-limit phase transition. Related classical
 results and earlier algorithmic thermodynamics are credited in the paper.
 The combined result is a candidate for research novelty, not a certified
-priority or a resolved named conjecture. No repository files were modified.
+priority or a resolved named conjecture.

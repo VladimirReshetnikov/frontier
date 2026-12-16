@@ -1,6 +1,6 @@
 # Physics
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Theorem comparisons and exact checks](REVIEW.md)
 
 Choose the physical observable. Gibbs traces, equilibrium and temperature thresholds belong with thermodynamics. For topological indices, gaps, kinetic energy or information transport, use the quantum sections.
 

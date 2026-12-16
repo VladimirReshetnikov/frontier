@@ -2,7 +2,9 @@
 
 [Topic](../README.md) · [PDF](minimax_bosonic_networks.pdf) · [TeX](minimax_bosonic_networks.tex)
 
-Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with a calibration gap between real and complex mixers for odd port counts.
+Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with a calibration gap for every port count m > 2 not divisible by four. The squared distance from flat intensities is bounded below by a constant times 1/m. A direct construction from Hadamard matrices gives matching order along m = 2ʲ−1 and 2ʲ−2.
+
+[Exact Gram and variance tests](../../review_checks.py) · [Comparison with related results](../../REVIEW.md)
 
 ## Subdirectories
 

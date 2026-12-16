@@ -2,9 +2,9 @@
 
 [Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../minimax_bosonic_networks.pdf) · [TeX](../minimax_bosonic_networks.tex)
 
-Examples, scripts and computed evidence. See the manuscript for the general argument.
+The supplied build log and reviews describe the numerical examples and the proof methods they examined. For the Hadamard truncation argument in Section 7 see the [exact Gram and variance checks](../../../review_checks.py).
 
-Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with a calibration gap between real and complex mixers for odd port counts.
+Under the entropy photon-number inequality, thermal product inputs minimize all output marginal entropies for independent ports. A Fourier mixer maximizes guaranteed correlation, with an aggregate calibration gap of order at least 1/m when m > 2 and four does not divide m.
 
 ## Files
 
