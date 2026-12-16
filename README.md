@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **914 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **913 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -37,7 +37,7 @@ Algorithms for recognizing the unknot from a diagram, with implementations, exam
 
 [Compiling knot diagrams into real equations](unknot-recognition/unknot_detection/README.md) · [Unknot recognition by counting open resolutions](unknot-recognition/unknot_trees/README.md) · [Short products and unknot recognition](unknot-recognition/unknot_width/README.md) · [Balanced underpass blocks for unknot recognition](unknot-recognition/unknot_balanced_blocks/README.md)
 
-### [Number theory](number-theory/README.md) · 201 packages
+### [Number theory](number-theory/README.md) · 200 packages
 
 Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π.
 

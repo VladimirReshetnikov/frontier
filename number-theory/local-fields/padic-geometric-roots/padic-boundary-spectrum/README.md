@@ -2,9 +2,9 @@
 
 [Topic](../README.md) · [PDF](report.pdf) · [TeX](report.tex)
 
-For prescribed exponents the paper determines all possible numbers of distinct geometric roots at depth 1/(p−1) through 3p terms for odd primes and seven terms for p = 2. The maximum for 14 terms at p = 5 is 65.
+Through 3p terms at odd primes and seven terms at p = 2, the spectrum counts geometric roots with multiplicity at depth 1/(p−1). Every entry can be attained by a polynomial with simple disk roots. Collisions allow extra distinct counts. The maximum for 14 terms at p = 5 is 65.
 
-Extends the earlier fixed-support maximum through 2p−1 terms to a full spectrum for larger supports.
+With p = 2 and exponents 0, 2, 4 and 8, six distinct disk roots can have total multiplicity eight. See the [prime-square paper](../padic-square-threshold/README.md) for the distinct-count formula on pure supports at that threshold.
 
 ## Files
 

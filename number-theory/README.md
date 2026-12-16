@@ -1,10 +1,10 @@
 # Number theory
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Theorem comparisons and proof checks](REVIEW.md)
 
 Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π.
 
-**201 reading directories** · [Analytic number theory and L-functions](analytic/README.md) · [Quadratic forms and number fields](number-fields/README.md) · [Local fields and p-adic polynomials](local-fields/README.md) · [Singular moduli and sparse relations](singular-moduli/README.md) · [Diophantine geometry](diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](prime-patterns/README.md) · [Digits of π and Diophantine approximation](pi-digits/README.md) · [Periods, transcendence and zeta values](periods/README.md) · [The Riemann hypothesis in PRA and iPRA](riemann-hypothesis/README.md)
+**200 reading directories** · [Analytic number theory and L-functions](analytic/README.md) · [Quadratic forms and number fields](number-fields/README.md) · [Local fields and p-adic polynomials](local-fields/README.md) · [Singular moduli and sparse relations](singular-moduli/README.md) · [Diophantine geometry](diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](prime-patterns/README.md) · [Digits of π and Diophantine approximation](pi-digits/README.md) · [Periods, transcendence and zeta values](periods/README.md) · [The Riemann hypothesis in PRA and iPRA](riemann-hypothesis/README.md)
 
 ## Zeros, primes and L-functions
 
@@ -23,7 +23,7 @@ Start with the quantity being observed. A class number or a representation count
 
 [Prime values of quadratic expressions and sums of three squares](number-fields/quadratic-forms/README.md) · [Class numbers, discriminants and Artin L-functions](number-fields/class-numbers/README.md) · [Arithmetic equivalence and distinguishing primes](number-fields/arithmetic-equivalence/README.md) · [Prime splitting, field recovery and preimage trees](number-fields/prime-splitting/README.md) · [Primitive roots, multiplicative orders and rational rotations](number-fields/primitive-roots/README.md)
 
-### [Local fields and p-adic polynomials](local-fields/README.md) (16)
+### [Local fields and p-adic polynomials](local-fields/README.md) (15)
 
 Distinguish roots in the completed algebraic closure from roots rational over a specified p-adic field. For valuations after specializing several polynomials at a common torsion point, use the order bounds. The formal group papers count powers of p dividing invariant derivatives.
 

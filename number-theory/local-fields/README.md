@@ -4,11 +4,11 @@
 
 Distinguish roots in the completed algebraic closure from roots rational over a specified p-adic field. For valuations after specializing several polynomials at a common torsion point, use the order bounds. The formal group papers count powers of p dividing invariant derivatives.
 
-**16 reading directories** · [Geometric roots of sparse p-adic polynomials](padic-geometric-roots/README.md) · [Sparse p-adic roots over a prescribed field](padic-split-roots/README.md) · [Simultaneous specialization at p-power torsion](torsion-specialization/README.md) · [Divisibility of invariant derivatives](invariant-derivatives/README.md)
+**15 reading directories** · [Geometric roots of sparse p-adic polynomials](padic-geometric-roots/README.md) · [Sparse p-adic roots over a prescribed field](padic-split-roots/README.md) · [Simultaneous specialization at p-power torsion](torsion-specialization/README.md) · [Divisibility of invariant derivatives](invariant-derivatives/README.md)
 
 ## Counting sparse roots
 
-### [Geometric roots of sparse p-adic polynomials](padic-geometric-roots/README.md) (10)
+### [Geometric roots of sparse p-adic polynomials](padic-geometric-roots/README.md) (9)
 
 How many roots near one can a polynomial with a limited number of terms have over an algebraic closure? Distinguish exact exponent supports from unrestricted term budgets and open disks from closed disks.
 
