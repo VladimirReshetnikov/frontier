@@ -32,5 +32,5 @@ Start with the globe for almost-everywhere metric preservation or the bowl for s
 
 ## Related papers in complexity theory
 
-- [Recognizing generic global rigidity](../complexity-theory/graph-matrices/deterministic_global_rigidity/deterministic_global_rigidity.pdf) · [Graph structure and matrix algorithms](../complexity-theory/graph-matrices/README.md)
-- [Integral Gram factors with prescribed codimension](../complexity-theory/computational-number-theory/gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.pdf) · [Computational number theory and lattice algorithms](../complexity-theory/computational-number-theory/README.md)
+- [Recognizing generic global rigidity](../complexity-theory/matrices/graph-matrices/deterministic_global_rigidity/deterministic_global_rigidity.pdf) · [Graph structure and matrix algorithms](../complexity-theory/matrices/graph-matrices/README.md)
+- [Integral Gram factors with prescribed codimension](../complexity-theory/algebra-and-transforms/computational-number-theory/gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.pdf) · [Computational number theory and lattice algorithms](../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)

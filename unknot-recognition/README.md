@@ -19,4 +19,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[X-ray tomography of knots and links](../geometry/tomography/README.md) · [Graph algorithms and exact counting](../complexity-theory/graph-algorithms/README.md)
+[X-ray tomography of knots and links](../geometry/tomography/README.md) · [Graph algorithms and exact counting](../complexity-theory/counting/graph-algorithms/README.md)

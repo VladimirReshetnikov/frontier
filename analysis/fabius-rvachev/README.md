@@ -27,4 +27,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Fourier algorithms and convolution](../../complexity-theory/fourier-algorithms/README.md) · [q-series, q-products and partitions](../q-series/README.md)
+[Fourier algorithms and convolution](../../complexity-theory/algebra-and-transforms/fourier-algorithms/README.md) · [q-series, q-products and partitions](../q-series/README.md)

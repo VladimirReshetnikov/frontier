@@ -17,4 +17,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Set theory, computability and linear orders](../foundations/README.md) · [Computational number theory and lattice algorithms](../../complexity-theory/computational-number-theory/README.md)
+[Set theory, computability and linear orders](../foundations/README.md) · [Computational number theory and lattice algorithms](../../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)

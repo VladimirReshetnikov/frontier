@@ -17,4 +17,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Graph algorithms and exact counting](../../complexity-theory/graph-algorithms/README.md) · [Fourier algorithms and convolution](../../complexity-theory/fourier-algorithms/README.md)
+[Graph algorithms and exact counting](../../complexity-theory/counting/graph-algorithms/README.md) · [Fourier algorithms and convolution](../../complexity-theory/algebra-and-transforms/fourier-algorithms/README.md)

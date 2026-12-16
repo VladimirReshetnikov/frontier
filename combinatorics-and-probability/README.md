@@ -32,4 +32,4 @@ These papers construct one enumeration that works for many transformations at on
 
 ## Related topics
 
-[Graph algorithms and exact counting](../complexity-theory/graph-algorithms/README.md) · [Projected counting and sampling](../complexity-theory/projected-counting/README.md) · [q-series, q-products and partitions](../analysis/q-series/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/ordinal-arithmetic/README.md) · [Dissections and color patterns](../geometry/discrete-geometry/README.md)
+[Graph algorithms and exact counting](../complexity-theory/counting/graph-algorithms/README.md) · [Projected counting and sampling](../complexity-theory/counting/projected-counting/README.md) · [q-series, q-products and partitions](../analysis/q-series/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Dissections and color patterns](../geometry/discrete-geometry/README.md)

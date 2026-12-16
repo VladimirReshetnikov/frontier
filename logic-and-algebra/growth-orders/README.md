@@ -20,4 +20,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Algorithms for ordinal arithmetic](../../complexity-theory/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../../combinatorics-and-probability/ordinal-expressions/README.md) · [Set theory, computability and linear orders](../foundations/README.md)
+[Algorithms for ordinal arithmetic](../../complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../../combinatorics-and-probability/ordinal-expressions/README.md) · [Set theory, computability and linear orders](../foundations/README.md)

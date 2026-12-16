@@ -22,10 +22,10 @@ The tables below follow the subject matter. Original file modification times are
 
 ## Related topics
 
-[Projected counting and sampling](../../complexity-theory/projected-counting/README.md) · [Combinatorics of ordinal expressions](../ordinal-expressions/README.md) · [Infinite series and universal sampling](../../analysis/series-and-sampling/README.md)
+[Projected counting and sampling](../../complexity-theory/counting/projected-counting/README.md) · [Combinatorics of ordinal expressions](../ordinal-expressions/README.md) · [Infinite series and universal sampling](../../analysis/series-and-sampling/README.md)
 
 ## Related papers in complexity theory
 
-- [Displacement of a spectral quantile transition](../../complexity-theory/graph-tensors/proveit_boundary_and_capacity_2026-12-01/spectral_quantiles/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/population-recovery/README.md)
-- [Truncation in simultaneous Euclidean couplings](../../complexity-theory/computational-number-theory/gram_and_transport_research_2026-11-30/sharp_transport/sharp_transport.pdf) · [Channel inference and population recovery](../../complexity-theory/population-recovery/README.md)
-- [Information in a binary channel summary](../../complexity-theory/population-recovery/binary_information_channels_2026-12-03/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/population-recovery/README.md)
+- [Displacement of a spectral quantile transition](../../complexity-theory/tensors/graph-tensors/proveit_boundary_and_capacity_2026-12-01/spectral_quantiles/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
+- [Truncation in simultaneous Euclidean couplings](../../complexity-theory/algebra-and-transforms/computational-number-theory/gram_and_transport_research_2026-11-30/sharp_transport/sharp_transport.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
+- [Information in a binary channel summary](../../complexity-theory/computation-and-information/population-recovery/binary_information_channels_2026-12-03/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)

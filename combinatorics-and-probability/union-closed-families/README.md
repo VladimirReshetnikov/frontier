@@ -97,4 +97,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Probability and statistical information](../probability/README.md) · [Combinatorial coefficient calculus](../coefficient-calculus/README.md) · [Graph algorithms and exact counting](../../complexity-theory/graph-algorithms/README.md)
+[Probability and statistical information](../probability/README.md) · [Combinatorial coefficient calculus](../coefficient-calculus/README.md) · [Graph algorithms and exact counting](../../complexity-theory/counting/graph-algorithms/README.md)

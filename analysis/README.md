@@ -28,4 +28,4 @@ Compare the two approaches to Stirling coefficients for the Gamma function. The 
 
 ## Related topics
 
-[Combinatorial coefficient calculus](../combinatorics-and-probability/coefficient-calculus/README.md) · [Periods, transcendence and zeta values](../number-theory/periods/README.md) · [Fourier algorithms and convolution](../complexity-theory/fourier-algorithms/README.md)
+[Combinatorial coefficient calculus](../combinatorics-and-probability/coefficient-calculus/README.md) · [Periods, transcendence and zeta values](../number-theory/periods/README.md) · [Fourier algorithms and convolution](../complexity-theory/algebra-and-transforms/fourier-algorithms/README.md)

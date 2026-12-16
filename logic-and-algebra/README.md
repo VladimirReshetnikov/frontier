@@ -20,9 +20,9 @@ Both reports encode beeps of the 26-state Turing machine M26 by polynomial equat
 
 ## Related topics
 
-[Omnific integers and Hahn series](../surreal-numbers/omnific-integers/README.md) · [The Riemann hypothesis in PRA and iPRA](../number-theory/riemann-hypothesis/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md)
+[Omnific integers and Hahn series](../surreal-numbers/omnific-integers/README.md) · [The Riemann hypothesis in PRA and iPRA](../number-theory/riemann-hypothesis/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md)
 
 ## Related papers in complexity theory
 
-- [Incidence products on product posets](../complexity-theory/algebra-multiplication/incidence_complexity/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-multiplication/README.md)
-- [A longest-path law for acyclic quivers](../complexity-theory/algebra-multiplication/path_algebra_complexity_2026-12-02/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-multiplication/README.md)
+- [Incidence products on product posets](../complexity-theory/algebra-and-transforms/algebra-multiplication/incidence_complexity/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/README.md)
+- [A longest-path law for acyclic quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/path_algebra_complexity_2026-12-02/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/README.md)
