@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 857 sources in 916 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 857 sources in 914 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1828,22 +1828,22 @@ Begin with fixed ratios and finite multiplier sets. Then allow both to vary with
 
 ### [Set theory, computability and linear orders](logic-and-algebra/foundations/README.md)
 
-Both rational initial segment papers are dated December 10. The earlier ZIP uses a Ulam matrix argument and the second includes a Makefile. Their similar names conceal distinct manuscripts.
+Use the rational initial segment classification for the countable endpoint exception and the stationary-set invariant in the uncountable case.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-12-10 11:42:15.2136512-08:00 | `rational_initial_segments.zip` | [Rational initial segments via the Ulam matrix](logic-and-algebra/foundations/rational_initial_segments_ulam/README.md) |
+| 2026-12-10 11:42:15.2136512-08:00 | `rational_initial_segments.zip` | [Rational initial segments via the Ulam matrix](logic-and-algebra/foundations/rational_initial_segments/README.md) |
 | 2026-12-10 11:45:22.6859267-08:00 | `rational_initial_segments (1).zip` | [Rational initial segments and endpoint exceptions](logic-and-algebra/foundations/rational_initial_segments/README.md) |
 | 2026-12-12 09:16:06.6853287-08:00 | `beyond_zfc.zip` | [Real parameters beyond ZFC](logic-and-algebra/foundations/beyond_zfc/README.md) |
 | 2026-12-12 10:48:12.2956215-08:00 | `jump_ideal_rigidity.zip` | [Rigidity of jump ideals](logic-and-algebra/foundations/jump_ideal_rigidity/README.md) |
 
 ### [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md)
 
-Compare the two exponential treatments together, then the two tetration treatments. The higher-hyperoperator article was saved before the second tetration ZIP.
+Start with the constant-free exponential order. The two tetration papers use different operation sets. Follow them with the higher-hyperoperator study.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-12-02 21:08:00.4681121-08:00 | `exponential_domination_article.zip` | [Eventual domination of exponential polynomials](logic-and-algebra/growth-orders/exponential_domination_article/README.md) |
+| 2026-12-02 21:08:00.4681121-08:00 | `exponential_domination_article.zip` | [Eventual domination of exponential polynomials](logic-and-algebra/growth-orders/constant-free-exponential-order/README.md) |
 | 2026-12-02 21:18:46.8790522-08:00 | `constant-free-exponential-order.zip` | [Ordering constant-free exponential expressions](logic-and-algebra/growth-orders/constant-free-exponential-order/README.md) |
 | 2026-12-02 21:23:00.7087189-08:00 | `tetration_domination_article.zip` | [Tetration, cofinality, and the ordinal ζ₀](logic-and-algebra/growth-orders/tetration_domination_article/README.md) |
 | 2026-12-02 21:35:15.1833169-08:00 | `hyperoperators_domination_article.zip` | [Eventual domination across higher hyperoperators](logic-and-algebra/growth-orders/hyperoperators_domination_article/README.md) |

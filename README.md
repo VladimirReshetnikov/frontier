@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **917 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **915 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -78,7 +78,7 @@ Find analytic identities, special functions, approximation, transport and dynami
 - **Functions and approximation** · [Certified sampling of the Barnes G derivative](analysis/barnes-sampling/README.md) · [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md) · [Lerch zeros and polylogarithms](analysis/lerch-polylogarithms/README.md) · [q-series, q-products and partitions](analysis/q-series/README.md) · [Infinite series and universal sampling](analysis/series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md) · [Lorentz degree and coefficient positivity](analysis/lorentz-degree/README.md)
 - **Operators, measures and dynamics** · [Numerical ranges and perturbation trace formulas](analysis/numerical-range/README.md) · [Regularity of optimal transport](analysis/optimal-transport/README.md) · [Rational and integral periodic orbits](analysis/rational-dynamics/README.md) · [Geometric sequences in small periodic sets](analysis/geometric-patterns/README.md)
 
-### [Logic, order and algebra](logic-and-algebra/README.md) · 15 packages
+### [Logic, order and algebra](logic-and-algebra/README.md) · 13 packages
 
 Compare formal systems, computability and order with the algebraic structures used to encode them. For group representations and factorization lattices use the algebra topics below.
 

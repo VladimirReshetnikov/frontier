@@ -6,8 +6,8 @@ Studies the order type of exponential expressions under eventual domination via 
 
 [PDF](constant-free-exponential-order.pdf) · [TeX](constant-free-exponential-order.tex)
 
+The explicit Cantor normal form embedding gives an eventual gap of at least n. The ratio-limit construction closes positive limits under exponentiation and gives the first relative correction. Equality of the full order type with ε₀ uses the stated Skolem upper bound.
+
 ## Nearby studies
 
-[Eventual domination of exponential polynomials](../exponential_domination_article/README.md)
-
-Original archive `constant-free-exponential-order.zip` · [Archive registry](../../../REGISTRY.md)
+[Eventual domination of tetration expressions](../tetration-eventual-domination/README.md) · [Archive registry](../../../REGISTRY.md)

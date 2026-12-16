@@ -4,6 +4,10 @@ This archive contains a self-contained paper answering the following question:
 
 > Let eta be the order type of the rationals. Which linear orders have every nonempty proper initial segment isomorphic to eta or eta + 1, and how many such order types are there?
 
+Allowing the code to vary only on a prescribed set gives one isomorphism type if that set is nonstationary and the full number of types if it is stationary. See the corollary after the Ulam matrix argument.
+
+[PDF](rational_initial_segments.pdf) · [TeX](rational_initial_segments.tex) · [Other foundations papers](../README.md)
+
 ## Files
 
 - `rational_initial_segments.tex`: complete LaTeX source, with bibliography included.

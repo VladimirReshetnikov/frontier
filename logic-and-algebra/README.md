@@ -1,20 +1,20 @@
 # Logic, order and algebra
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 Compare formal systems, computability and order with the algebraic structures used to encode them. For group representations and factorization lattices use the algebra topics below.
 
-**15 reading directories** · [Set theory, computability and linear orders](foundations/README.md) · [Eventual domination and hyperoperators](growth-orders/README.md) · [Diophantine encodings of computation](diophantine-computability/README.md) · [Rational representations and direct finiteness of group algebras](group-representations/README.md) · [Factorization lattices of fields and covers](factorization-lattices/README.md)
+**13 reading directories** · [Set theory, computability and linear orders](foundations/README.md) · [Eventual domination and hyperoperators](growth-orders/README.md) · [Diophantine encodings of computation](diophantine-computability/README.md) · [Rational representations and direct finiteness of group algebras](group-representations/README.md) · [Factorization lattices of fields and covers](factorization-lattices/README.md)
 
 ## Logic and computation
 
-### [Set theory, computability and linear orders](foundations/README.md) (4)
+### [Set theory, computability and linear orders](foundations/README.md) (3)
 
-Choose the model-theoretic or recursion-theoretic question first. For orders whose proper initial segments resemble the rationals, the final two manuscripts give separate treatments of the same classification problem.
+Choose the model-theoretic or recursion-theoretic question first. Use the rational initial segment classification for the countable endpoint exception and the stationary-set invariant in the uncountable case.
 
-### [Eventual domination and hyperoperators](growth-orders/README.md) (5)
+### [Eventual domination and hyperoperators](growth-orders/README.md) (4)
 
-These papers compare functions by their growth for all sufficiently large arguments. The sequence moves from constant-free exponentials through tetration to higher Knuth arrows. Pairs of manuscripts treat related function classes with different methods.
+These papers compare functions by their growth for all sufficiently large arguments. The sequence moves from constant-free exponentials through tetration to higher Knuth arrows. The two tetration studies differ in the operations allowed.
 
 ### [Diophantine encodings of computation](diophantine-computability/README.md) (2)
 

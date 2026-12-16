@@ -8,6 +8,6 @@ Investigates well-quasi-ordering for variable-height tetration and linear orderi
 
 ## Nearby studies
 
-[Eventual domination of exponential polynomials](../exponential_domination_article/README.md) · [Tetration, cofinality, and the ordinal ζ₀](../tetration_domination_article/README.md)
+[Eventual domination of exponential polynomials](../constant-free-exponential-order/README.md) · [Tetration, cofinality, and the ordinal ζ₀](../tetration_domination_article/README.md)
 
 Original archive `tetration-eventual-domination.zip` · [Archive registry](../../../REGISTRY.md)
