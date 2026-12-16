@@ -19,6 +19,12 @@ python source-manifests/reassemble.py --check
 python source-manifests/reassemble.py mathematical_research_notes ..\research-notes-copy
 ~~~
 
+## Survey directory
+
+The [directory check](check_directory.py) compares the [survey source](../research-overview.tex) with the union of the [chronological registry](../archives.tsv) and [split-paper index](bundle-papers.tsv). It counts a shared reading directory once. Complexity theory and tetrahedra have separate surveys.
+
+After staging changes, run `python source-manifests/check_directory.py`. It checks the subject counts and topic assignments and looks for missing or repeated packages. It compares PDF, TeX and guide paths with the exact spelling in Git. Inspect the rebuilt PDF separately for page breaks and link destinations.
+
 ## Deliveries
 
 - [16 December 2026](archives-2026-12-16-01.tsv) contains 204 unpacked packages in nine provisional groups and two ZIPs. The source tag is `archives-2026-12-16-01`. The 2,070 files include the two original archives.
