@@ -138,3 +138,7 @@ The repository was inspected at commit:
 
 No repository files were modified or published by this task.
 
+
+## Binary run lengths
+
+The [scheduling theorem](unknot_balanced_blocks.pdf) gives a smaller exact candidate set and a polynomial approximation scheme for the logarithmic cost proxy on binary lengths. The included compiler uses the exact explicit-diagram procedure. Compressed scheduling alone does not decide a compressed knot.

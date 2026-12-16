@@ -1,6 +1,6 @@
 # Unknot recognition
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Archive registry](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 How can an algorithm decide whether a knot diagram represents the unknot? These four studies examine diagram compilation, open resolutions, short products and balanced underpass blocks.
 
