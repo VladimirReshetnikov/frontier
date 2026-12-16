@@ -114,16 +114,16 @@ The fast multiplication paper names the Cantor normal form study as Part I. The 
 | 2026-12-12 15:51:49.8643944-08:00 | `ordinal_acceleration.zip` | [Fast multiplication and ordinal powers](complexity-theory/ordinal-arithmetic/ordinal_acceleration/README.md) |
 | 2026-12-12 16:34:21.6141659-08:00 | `ordinal_arithmetic.zip` | [Complexity of ordinal arithmetic below ε₀](complexity-theory/ordinal-arithmetic/ordinal_arithmetic/README.md) |
 
-### [Unknot recognition](complexity-theory/unknot-recognition/README.md)
+## [Unknot recognition](unknot-recognition/README.md)
 
 The open-resolution paper cites the December 2 diagram compiler. The short-products paper then cites the open-resolution paper. The balanced-block paper develops a separate argument from ProveIt Report 39.
 
 | Modified (Pacific) | Original ZIP | Study |
 | --- | --- | --- |
-| 2026-12-02 09:49:06.1961201-08:00 | `unknot_balanced_blocks.zip` | [Balanced underpass blocks for unknot recognition](complexity-theory/unknot-recognition/unknot_balanced_blocks/README.md) |
-| 2026-12-02 09:50:15.9157024-08:00 | `unknot_detection_2026-12-02.zip` | [Compiling knot diagrams into real equations](complexity-theory/unknot-recognition/unknot_detection/README.md) |
-| 2026-12-12 17:37:52.0643987-08:00 | `unknot_trees.zip` | [Unknot recognition by counting open resolutions](complexity-theory/unknot-recognition/unknot_trees/README.md) |
-| 2026-12-12 18:18:14.2177294-08:00 | `unknot_width.zip` | [Short products and unknot recognition](complexity-theory/unknot-recognition/unknot_width/README.md) |
+| 2026-12-02 09:49:06.1961201-08:00 | `unknot_balanced_blocks.zip` | [Balanced underpass blocks for unknot recognition](unknot-recognition/unknot_balanced_blocks/README.md) |
+| 2026-12-02 09:50:15.9157024-08:00 | `unknot_detection_2026-12-02.zip` | [Compiling knot diagrams into real equations](unknot-recognition/unknot_detection/README.md) |
+| 2026-12-12 17:37:52.0643987-08:00 | `unknot_trees.zip` | [Unknot recognition by counting open resolutions](unknot-recognition/unknot_trees/README.md) |
+| 2026-12-12 18:18:14.2177294-08:00 | `unknot_width.zip` | [Short products and unknot recognition](unknot-recognition/unknot_width/README.md) |
 
 ## [Number theory](number-theory/README.md)
 

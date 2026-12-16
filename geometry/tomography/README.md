@@ -15,4 +15,4 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 
 ## Related topics
 
-[Unknot recognition](../../complexity-theory/unknot-recognition/README.md)
+[Unknot recognition](../../unknot-recognition/README.md)

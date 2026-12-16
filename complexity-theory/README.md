@@ -46,10 +46,6 @@ Start with SliceJoin for cuts and concatenation across versions, then TideSeq fo
 
 Here CNF means Cantor normal form. Compare the two treatments of encoding and access costs below ε₀, then follow fast multiplication for batched operations. The related combinatorics papers count equivalent expressions.
 
-### [Unknot recognition](unknot-recognition/README.md) (4)
-
-How much work does it take to decide whether a diagram represents the unknot? Start with the compiler for the algebraic approach. The other algorithms use underpass blocks, product width or checkerboard spanning trees.
-
 ## Related topics
 
-[Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [X-ray tomography of knots and links](../geometry/tomography/README.md) · [Spectra of oriented Cayley graphs](../combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](../combinatorics-and-probability/probability/README.md)
+[Unknot recognition](../unknot-recognition/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md) · [X-ray tomography of knots and links](../geometry/tomography/README.md) · [Spectra of oriented Cayley graphs](../combinatorics-and-probability/cayley-graphs/README.md) · [Probability and statistical information](../combinatorics-and-probability/probability/README.md)

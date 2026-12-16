@@ -24,4 +24,4 @@ Choose the rectangle problem to count subdivisions up to symmetry. Choose the bu
 
 ## Related topics
 
-[Surreal and surcomplex distance geometry](../surreal-numbers/distance-geometry/README.md) · [Unknot recognition](../complexity-theory/unknot-recognition/README.md)
+[Surreal and surcomplex distance geometry](../surreal-numbers/distance-geometry/README.md) · [Unknot recognition](../unknot-recognition/README.md)
