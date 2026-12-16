@@ -1,14 +1,8 @@
-# Verification · One attention loss with variable labels
+# Checks for scalar attention
 
-[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../papers/attention_loss_complexity.pdf) · [TeX](../papers/attention_loss_complexity.tex) · [Theorem overview](../../../../complexity-overview.pdf)
+[Study guide](../README.md) · [Paper](../papers/attention_loss_complexity.pdf) · [TeX](../papers/attention_loss_complexity.tex)
 
-Examples, scripts and computed evidence. See the manuscript for the general argument.
+- [Tied-layer tests](check_attention.py) use rational arithmetic to inspect mask ranks, reachable suffixes and simultaneous mixed derivatives. They require Python 3.9 or newer with assertions enabled.
+- [Variable-label tests](verify_attention.py) use SymPy for the mixed trilinear tensor and exponent arithmetic. The [recorded results](attention_verification.json) cover the two-query, three-key example.
 
-Classifies exact scalar attention loss by head dimension with variable soft labels. Includes gradients and one Hessian-vector product.
-
-[Shared material and related papers](../../../../../source-manifests/bundles/asymptotic_complexity_2026-12-02/README.md) · `asymptotic_complexity_2026-12-02`
-
-## Files
-
-- [`attention_verification.json`](attention_verification.json)
-- [`verify_attention.py`](verify_attention.py)
+The checks cover finite examples. The proof of the C² extension is in Lemma 18, and the exact transcendence arguments are in Sections 2–5.

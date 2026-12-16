@@ -1,0 +1,7 @@
+# Binomial estimates and lattice experiments — numerical checks
+
+[Example guide](../README.md) · [Read the proof](../../paper.pdf)
+
+[classnum.py](classnum.py) · [subexp.py](subexp.py) · [verification_output.txt](verification_output.txt) · [verify.py](verify.py)
+
+The local modules implement form arithmetic and the small-instance tests in the final section. The driver is verify.py. The output records finite comparisons using the supplied parameters. Empirical tolerances do not certify Input A.

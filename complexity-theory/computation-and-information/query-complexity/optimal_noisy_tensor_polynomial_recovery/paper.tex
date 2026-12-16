@@ -4,13 +4,13 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{microtype,booktabs,array,enumitem,xcolor}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
- pdftitle={Optimal noisy recovery from tensor and polynomial evaluations},
- pdfauthor={Research note prepared for Vladimir Reshetnikov}}
+ pdftitle={Optimal noisy recovery from pairings, tensors and polynomials}}
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{fancyhdr}
-\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Noisy tensor and polynomial recovery}\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Noisy tensor and polynomial recovery}\fancyhead[R]{\small Pairings and finite bounds}\fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 \setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}[section]
@@ -36,44 +36,38 @@
 \newcommand{\cT}{\mathcal T}
 \newcommand{\abs}[1]{\left|#1\right|}
 \newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\qbin}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{q}}
 \newcommand{\repo}{https://github.com/VladimirReshetnikov/ProveIt}
 \newcommand{\pin}{c47209b280d82973a0d818d093198b9e1a46f6fc}
 \newcommand{\base}{https://github.com/VladimirReshetnikov/ProveIt/blob/c47209b280d82973a0d818d093198b9e1a46f6fc/Analysis/GeneralizedRiemannHypothesis}
 
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Optimal noisy recovery from\\[3pt] tensor and polynomial evaluations}\par
+{\LARGE\bfseries Optimal noisy recovery from\\[3pt] pairings, tensors and polynomials}\par
 \vspace{9pt}
 {\large Capacity, dispersion, a sharp logarithmic term,\\and the exact obstruction from periodic noise}\par
 \vspace{12pt}
-Research note prepared for Vladimir Reshetnikov\par
-November 28, 2026
 \end{center}
 
 \begin{abstract}
-An unknown multilinear form of any fixed order over a fixed finite field can be recovered from independent random product evaluations corrupted by fixed independent additive noise with the same optimal sample count, through a bounded additive remainder, as arbitrary adaptive field-valued noisy questions. The same statement holds for every polynomial function of a fixed bounded degree, in every characteristic, provided the noise law has no nonzero translation symmetry. If the message space has dimension $D$, the channel capacity is $C>0$, the information variance is $V>0$, and the prescribed error is $\varepsilon\in(0,1)$, the optimal count is
+Random product evaluations with independent additive noise recover multilinear forms of fixed order $d\ge2$ over a fixed finite field. For polynomial functions of degree at most $d$, uniform random point evaluations suffice when the noise has no nonzero additive period. Both results hold uniformly over known linear subspaces of dimension $D\ge c n^d$ for a fixed $c>0$. At positive capacity $C$ and information variance $V>0$, the optimal fixed length at error $\varepsilon\in(0,1)$ for these designs and for arbitrary adaptive questions agrees through the third term. It is
 \[
  \frac{D}{C}+\sqrt{\frac{DV}{C^3}}\,\Phi^{-1}(1-\varepsilon)
  -\frac{\log_q D}{2C}+O(1).
 \]
-The proof combines a finite likelihood bound with the published polynomial relation between analytic rank and partition rank. It keeps all exceptional tensors and polynomials. In the polynomial case, a finite-difference argument preserves the necessary counting estimate even when the characteristic is at most the degree. Periodic noise gives an exact impossibility result for polynomial evaluation, explaining the additional hypothesis. We prove a normal approximation for the ensemble, concentration of its error over designs, and an adaptive converse. The results extend two explicit unfinished directions in the inspected ProveIt reports: higher-order tensor measurements and noisy polynomial interpolation.
+The proof controls exceptional tensors by the polynomial relation between analytic rank and partition rank. A top-difference argument handles polynomials in every characteristic. We identify the full ambiguity subgroup under periodic noise. The same sample expansion holds for smaller identifiable families under a uniform prior, and for maximum error when their difference sets grow by at most a constant factor modulo this ambiguity. For alternating pairings exact rank counts yield finite bounds, including integer certificates for recovering simple graphs on 50 and 100 vertices.
 \end{abstract}
-
-\noindent\textbf{Status.} This is a mathematical research contribution with a complete human-readable argument apart from the explicitly cited, published partition-rank theorem and standard Berry--Esseen inequality. The small finite instances are checked by exact programs. It is not a complete Lean formalization. The extension was not found in the bounded source comparison recorded with the archive; worldwide priority and field-wide breakthrough status are not established.
 
 \tableofcontents
 
-\section{The contribution and its source}
+\section{Recovery under additive noise}
 
-The finite-field part of the supplied repository uses a useful dichotomy: a small exceptional collection of forms has substantial Fourier bias, while the other forms give nearly uniform constraints. The incoming report \emph{Noise-optimal recovery from random pairings} already transfers that dichotomy to noisy bilinear measurements, including the second- and third-order sample terms \cite{pairings}. The incoming \emph{Higher Schur universality} reports develop polynomial bias counting for noiseless interpolation, and explicitly leave noisy interpolation open \cite{schur}. The present note joins these two directions and proves the tensor and polynomial statements below.
+Uniformly random linear questions require a full vector of coefficients. A product probe instead uses one vector per argument, and a polynomial point probe uses only one vector. A nonzero function can then give highly biased evaluations. The proof combines two estimates. Almost all differences between possible messages have nearly uniform evaluations, and each exceptional difference still incurs a definite likelihood penalty. A finite counting argument turns these two estimates into an error bound.
 
-The comparison is pinned to the repository commit
-\begin{center}\small\texttt{c47209b280d82973a0d818d093198b9e1a46f6fc}.\end{center}
-We inspected the main article's source sections and materialized the TeX/Markdown contents of all 63 ZIP files in its incoming directory at that revision. The source inventory, exact paths, and hashes are included in \texttt{evidence/source\_comparison.json}. In particular, the bilinear result is prior work within this repository; its statement and likelihood mechanism are not claimed as new here.
-
-The genuinely additional work is to verify the likelihood hypotheses for arbitrary fixed-order tensors, to pass to arbitrary fixed-degree polynomial functions in small and large characteristic, and to isolate the precise noise-symmetry obstruction. This extends the range of the existing result substantially: the unknown is an arbitrary table with $n^d$ interactions or an arbitrary polynomial with $\asymp n^d$ coefficients. No restriction to low-rank targets or typical coefficients is imposed.
-
-All results here are unconditional mathematical statements. No RH, GRH, zero-distribution assertion, or unverified claim from the article is a hypothesis. The link to the supplied project is its finite-field Fourier method and its explicitly stated research directions.
+Finite-field matrix recovery, products of codes and noiseless Schur-power interpolation provide related examples \cite{tbd,randri,repo,schur}. For alternating bilinear forms, elementary counts give explicit bounds in \cref{sec:pairings}. Higher orders use a general inverse theorem. Periodic noise in polynomial interpolation leads to a quotient problem, treated further in the companion study \cite{repair}.
 
 \subsection{Relation to published work}
 
@@ -88,7 +82,7 @@ Fix a prime power $q$ and an integer $d\ge2$. A noise law $\nu$ on $\F_q$ is fix
  C&=1-H_q(\nu),& H_q(\nu)&=-\sum_{a\in\supp\nu}\nu(a)\log_q\nu(a),\label{eq:capacity}\\
  J(a)&=\log_q(q\nu(a)),&V&=\Var_{Z\sim\nu}J(Z).\label{eq:variance}
 \end{align}
-Thus $\E J(Z)=C$. Unless otherwise specified, $C>0$, equivalently $\nu$ is not uniform on the whole field. All noise variables are independent of the known queries and of each other.
+Thus $\E J(Z)=C$. Unless otherwise specified, $C>0$, equivalently $\nu$ is not uniform on the whole field. In the nonadaptive models the noise samples are independent of each other, the queries and the message. In the adaptive comparison each fresh noise sample is independent of the previous transcript, the message and the strategy's private coins.
 
 \paragraph{Tensor evaluations.}
 Let $\cT_{n,d}$ be the space of $d$-linear forms on $(\F_q^n)^d$. Its dimension is $n^d$. The unknown $T$ belongs either to this full space or to a specified linear subspace $\cV_n\subseteq\cT_{n,d}$ with
@@ -442,7 +436,7 @@ First \eqref{eq:invert} gives $m=D_n/C+O(\sqrt{D_n})$. Expanding the square root
 \end{proof}
 
 \begin{proof}[Proof of \cref{cor:capacity}]
-For a fixed positive rate gap choose $\gamma$ proportional to $D_n$ in \eqref{eq:coarseupper} or \eqref{eq:finiteconverse}. The law of large numbers for $I_m/m$ gives the two thresholds. If $m/D_n\to0$, the elementary count of $q^m$ possible transcripts gives success at most $q^{m-D_n}$. The design statement follows from Markov's inequality. In the Gaussian window, \eqref{eq:normalL1} gives the claimed convergence because the logarithmic term divided by $\sqrt m$ vanishes.
+For a fixed positive rate gap choose $\gamma$ proportional to $D_n$ in \eqref{eq:coarseupper} or \eqref{eq:finiteconverse}. The law of large numbers for $I_m/m$ gives the two thresholds. If $m/D_n\to0$, the elementary count of $q^m$ possible transcripts gives success at most $q^{m-D_n}$. If $m/D_n$ diverges to infinity, use the first $\lceil 2D_n/C\rceil$ probes. For a fixed design the uniform-prior maximum-likelihood error cannot increase on adding probes since one could ignore the extra data. The design statement follows from Markov's inequality. In the Gaussian window, \eqref{eq:normalL1} gives the claimed convergence because the logarithmic term divided by $\sqrt m$ vanishes.
 \end{proof}
 
 \subsection{Noise with zero information variance}
@@ -451,22 +445,260 @@ $L_m+K_mq^{D_n-mC}$. The adaptive converse implies success at most $\min(1,q^{mC
 \begin{equation}\label{eq:zeroV}
  m_*(n,\varepsilon)=D_n/C+O(1).
 \end{equation}
-There is no asserted Gaussian or logarithmic term in this case. If $C=0$, every response is uniform independently of the message; success under a uniform prior is exactly at most $q^{-D_n}$, regardless of the number of queries.
+There is no asserted Gaussian or logarithmic term in this case. If $C=0$, every response is uniform independently of the message; success under a uniform prior is at most $q^{-D_n}$, regardless of the number of queries.
 
 \section{The obstruction from periodic noise}\label{sec:periodic}
 
 \begin{proposition}[An exact polynomial indistinguishability bound]\label{prop:period}
-Let $K=\Per(\nu)$. In the full polynomial evaluation model, any strategy using any fixed number of possibly adaptive point evaluations has uniform-prior success at most $1/|K|$. This holds even if the query locations are chosen adaptively and independently randomized. In particular, when $K\ne\{0\}$, error below $1-1/|K|$ cannot be guaranteed uniformly over all polynomials by point evaluations.
+Let $K=\Per(\nu)$ and let $\cV_n$ be any polynomial function subspace. Its invisible additive subgroup is
+\[
+ \mathcal N=\{g\in\cV_n:\ g(x)\in K\ \text{for every } x\in\F_q^n\}.
+\]
+The supremum of uniform-prior success over finite strategies using point evaluations is $1/|\mathcal N|$, even allowing adaptive queries. For the full polynomial space this is at most $1/|K|$.
 \end{proposition}
 \begin{proof}
-$K$ is an additive subgroup. For every $a\in K$ and every point $x$, the observations from $f(x)$ and $f(x)+a$ have the same law. Conditional on any past transcript, an adaptive strategy chooses the same next query distribution under these two hypotheses, and the next-response laws remain identical. Induction gives identical full transcript laws for the polynomials $f+a$, $a\in K$.
+The noise law is unchanged by each element of $K$. Conditional on the private randomness, any two messages differing by an element of $\mathcal N$ have identical next-response laws after every common transcript. Induction gives identical complete transcript laws. Given a coset, all members are equiprobable, giving the stated upper bound. In the full space the invisible subgroup contains all constants from $K$.
 
-Addition of constants acts freely on the full polynomial space, partitioning it into classes of size $|K|$. Given a class, all its members have equal prior and identical data laws. Any decoder can have average success at most $1/|K|$ within that class; averaging over classes proves the result.
+Conversely, at fixed $n$, distinct cosets induce distinct lists of response distributions indexed by points. These finitely many lists have positive minimum separation if there is more than one coset. Repeating every point and selecting the list closest to the empirical frequencies identifies the coset with probability tending to one by the law of large numbers. Guessing a uniform member then approaches the bound.
 \end{proof}
 
 This obstruction applies to polynomial \emph{point evaluations}. It does not apply to arbitrary functions of the unknown message, which form the larger comparison class in \cref{thm:normal}. Over $\F_4$ with noise uniform on the additive subgroup $\{0,1\}$, for example, $C=1/2>0$, yet every polynomial and its translate by $1$ are indistinguishable from all point evaluations. Over a prime field every nonzero additive period generates the whole additive group, so a nonuniform law is automatically aperiodic.
 
 Tensors behave differently for a concrete reason: a nonzero multilinear difference has, with uniformly positive probability, a uniform field-valued output. Its overlap with the noise is therefore strictly below one for every nonuniform law, even a periodic one. This explains why the tensor theorem needs only $C>0$.
+
+For cubics over $\F_4$ with period group $\F_2$, one has $|\mathcal N|=2^{(n+1)^2}$. The companion study \cite{repair} computes this dimension, gives optimal quotient recovery rates and studies the cost of restoring identifiability with a sparse set of rescaled probes.
+
+
+\section{Alternating pairings and finite certificates}\label{sec:pairings}
+
+Take $d=2$, write $N=m$ for the number of probes, and let
+\[
+ \mathcal H_n=\{H\in\F_q^{n\times n}:H^\top=-H,\ H_{ii}=0\ (1\le i\le n)\}.
+\]
+The diagonal condition applies also in characteristic two. Observe $A(H)_i+Z_i$ where $A(H)_i=u_i^\top H v_i$ for independent known uniform vectors $u_i,v_i$.
+
+\begin{corollary}[Alternating forms]\label{cor:pairings}
+For $C,V>0$, \cref{thm:normal,thm:cost} hold for these pairings with $D=\binom n2$. For $C>0$, $V=0$, the optimal counts obey \eqref{eq:zeroV}.
+\end{corollary}
+\begin{proof}
+Choosing the strict upper triangle freely gives dimension $D\ge n^2/4$ for $n\ge2$. Thus \eqref{eq:dense} holds.
+\end{proof}
+
+\subsection{Exact counts and finite error bounds}
+For this model we can also prove the needed exceptional estimates without the partition-rank theorem.
+
+\begin{lemma}[Exact rank-dependent evaluation law]\label[lemma]{lem:law}
+If $\Delta\in\mathcal H_n$ has rank $r$, then for independent uniform $u,v\in\F_q^n$,
+\begin{equation}\label{eq:mixture}
+ \mathcal L(u^\top\Delta v)
+ =q^{-r}\delta_0+(1-q^{-r})\Unif(\F_q).
+\end{equation}
+Thus, for every nontrivial additive character $\psi$ of $\F_q$,
+\[
+ \E\psi(u^\top\Delta v)=q^{-r}.
+\]
+If $r\ge R$, then, for every $b\in\F_q^N$,
+\begin{equation}\label{eq:domination}
+ \PP_A(A(\Delta)=b)\le q^{-N}K_R,
+ \qquad K_R=(1+(q-1)q^{-R})^N.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The row $u^\top\Delta$ vanishes with probability $q^{-r}$. Otherwise it is a nonzero linear functional of the independent uniform $v$ and has uniform output. This proves \eqref{eq:mixture} and the Fourier identity. The largest atom of \eqref{eq:mixture} is its atom at zero, namely $q^{-1}(1+(q-1)q^{-r})$. Independence over the $N$ probes gives \eqref{eq:domination}.
+\end{proof}
+
+\begin{lemma}[Number of alternating matrices of each rank]\label[lemma]{lem:rankcount}
+The possible ranks are even. Writing $a_n(r)=|\{\Delta\in\mathcal H_n:\rank\Delta=r\}|$, one has
+\begin{equation}\label{eq:rankcount}
+ a_n(2s)=\qbin n{2s}\,q^{s(2s-1)}
+ \prod_{j=1}^{s}(1-q^{-(2j-1)}),
+\end{equation}
+and $a_n(0)=1$. In particular,
+\begin{equation}\label{eq:coarsecount}
+ a_n(r)\le q^{nr},\qquad
+ \sum_{0<r<R}a_n(r)\le Rq^{nR}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The elementary alternating-basis argument splits off a nondegenerate two-plane whenever the form is nonzero. It works in characteristic two because $B(x,x)=0$, and proves that the rank is even. Choose the radical, a subspace of dimension $n-2s$, in $\qbin n{2s}$ ways. The induced form on the quotient must be nonsingular.
+
+For completeness, let $b_{2s}$ count nonsingular alternating forms on a fixed $2s$-dimensional space. The first row outside its diagonal has $q^{2s-1}-1$ nonzero choices. For each, choose a fixed partner to the first basis vector and a basis of the remaining kernel. The pairings between that partner and the remaining $2s-2$ vectors are arbitrary. Nonsingularity of the entire form is equivalent to nonsingularity of the residual alternating block. Therefore
+\[
+ b_{2s}=(q^{2s-1}-1)q^{2s-2}b_{2s-2},\qquad b_0=1.
+\]
+Multiplication gives $b_{2s}=q^{s(2s-1)}\prod_{j=1}^s(1-q^{-(2j-1)})$ and proves \eqref{eq:rankcount}.
+
+For the coarse bound, every rank-$r$ alternating matrix is $XJ_rX^\top$, where $J_r$ is one fixed nonsingular standard alternating matrix and $X$ is an $n\times r$ matrix. There are at most $q^{nr}$ choices for $X$. Summing over the allowed positive ranks proves \eqref{eq:coarsecount}.
+\end{proof}
+
+Define the noise overlap parameters
+\begin{equation}\label{eq:beta}
+ \beta=\frac1q\left(\sum_a\sqrt{\nu(a)}\right)^2,
+ \qquad \rho_r=q^{-r}+(1-q^{-r})\beta.
+\end{equation}
+Cauchy--Schwarz gives $\beta<1$ because $\nu$ is not uniform on the field. Thus $\rho_2<1$.
+
+For an integer cutoff $R\ge2$, let
+\begin{align}
+ L_R&=\sum_{\substack{0<r<R\\r\text{ even}}}a_n(r)\rho_r^N,
+ &M_R&=\sum_{\substack{r\ge R\\r\text{ even}}}a_n(r),\label{eq:LR}\\
+ U_N(z)&=q^{-N}\bigl|\{w\in\F_q^N:\nu^N(w)\ge\nu^N(z)\}\bigr|.
+ \label{eq:UN}
+\end{align}
+Empty sums are zero, and $r$ never exceeds $n$.
+
+\begin{proposition}[Rank-dependent finite bound]\label{prop:pairfinite}
+For every $R\ge2$,
+\begin{equation}\label{eq:ach-exact}
+ \E_A e(A)\le
+ L_R+\E_Z\min\{1,M_RK_R U_N(Z)\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \eqref{eq:mixture} the expected overlap \eqref{eq:overlap} is $\rho_r$ for each rank-$r$ difference. Indeed, the average of $B_\nu$ over the field is $\beta$. Mark the nonzero differences of rank below $R$ as exceptional and apply \cref{prop:finite} with $\eta=q^{-R}$.
+\end{proof}
+When $N=\Theta(D)$, choosing $R=\lceil3\log_q N\rceil$ gives $L_R\le Rq^{nR}\rho_2^N=\exp(-\Omega(D))$ and $K_R=1+O_q(N^{-2})$. This supplies both estimates in \eqref{eq:smallremainders}.
+
+\begin{proposition}[A sharper finite converse by sorting noise masses]\label[proposition]{prop:packing}
+Order the $q^N$ probabilities of the noise vectors as $p_1\ge\cdots\ge p_{q^N}$, and let $F(t)$ be their fractional partial sum:
+\[
+ F(t)=\sum_{j=1}^{\lfloor t\rfloor}p_j+
+ (t-\lfloor t\rfloor)p_{\lfloor t\rfloor+1},\qquad 0\le t\le q^N,
+\]
+with the last term omitted at $t=q^N$. For the uniform prior on $q^D$ messages every adaptive strategy of length $N$ satisfies
+\begin{equation}\label{eq:packing}
+ \PP(\text{correct recovery})\le F(q^{N-D}).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Condition on the strategy's independent randomness. For each fixed $H$, the map from a noise vector to its output transcript is a bijection: given the transcript, recover each residual in order, and conversely generate the transcript sequentially from the residuals. Thus $P_H$ is a permutation of the same list $(p_j)$.
+
+For any threshold $a\ge0$, the correct-decoding probability is bounded by
+\[
+ \frac1{q^D}\sum_{H,y}d_H(y)P_H(y)
+ \le\sum_z(\nu^N(z)-a)_++a q^{N-D}.
+\]
+Here $d_H(y)$ is the conditional probability of decoding $H$ on transcript $y$. The bound $d_H(y)\le1$ controls the positive part, and $\sum_Hd_H(y)\le1$ controls the threshold term. The minimum over $a\ge0$ of the right side is precisely the fractional partial sum $F(q^{N-D})$: choose $a$ at the next ordered mass or take $a=0$ at the right endpoint. Averaging over the strategy's randomness preserves the bound.
+\end{proof}
+
+\subsection{Binary graph recovery}
+For binary flips $\nu(0)=1-p$, $\nu(1)=p$, with fixed $0<p<1/2$,
+\begin{equation}\label{eq:binary}
+ C=1-h_2(p),\qquad
+ V=p(1-p)\left(\log_2\frac{1-p}{p}\right)^2,
+ \qquad\beta=\tfrac12+\sqrt{p(1-p)}.
+\end{equation}
+
+\begin{corollary}[Noisy subset-pair queries learn any graph]\label[corollary]{cor:graph}
+For an arbitrary simple graph on $n$ labeled vertices, random independent subset-pair parity queries with independent flip probability $p$ attain \eqref{eq:main}, with \eqref{eq:binary} and $D=\binom n2$. No adaptive fixed-length yes/no query scheme through the same flip channel improves any of its three displayed asymptotic terms.
+\end{corollary}
+\begin{proof}
+The adjacency matrix of a simple graph is exactly an alternating matrix over $\F_2$. For subset indicators $u,v$, the answer before noise is $u^\top H v$, so an edge with both ends in the intersection contributes twice and cancels. Apply \cref{cor:pairings} to its known subset indicators.
+\end{proof}
+
+The queries can be specified using $2nN$ field elements, compared with $DN$ coefficients for a fully random linear measurement matrix. This is a reduction in the randomness and storage needed to specify a design. It is not a claim of fast maximum-likelihood decoding: the direct decoder may examine $q^D$ candidates.
+
+\subsection{The low-rank sector remains visible}
+
+\begin{proposition}[A persistent distance obstruction]\label[proposition]{prop:distance}
+Fix a rank-two $\Delta\ne0$. As $N\to\infty$,
+\[
+ \frac1N|\{i:A(\Delta)_i\ne0\}|
+ \longrightarrow \delta_2:=(1-q^{-1})(1-q^{-2})
+\]
+in probability. Thus the normalized minimum distance between images of distinct messages is at most $\delta_2+o_{\PP}(1)$. For $q=2$, $\delta_2=3/8$.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:mixture} the displayed indicators are independent Bernoulli variables of mean $\delta_2$. The law of large numbers gives the claim; the minimum over all message differences is no larger than the weight of this fixed difference.
+\end{proof}
+This explains why attaining the stochastic-noise threshold here does not imply optimal minimum distance, list-decoding capacity, or correction of arbitrary adversarial errors. Low-rank competitors have been controlled, not removed from the model.
+
+\subsection{A promise of nonsingularity}
+
+\begin{corollary}[Nondegenerate hidden forms]\label[corollary]{cor:nonsingular}
+For $V>0$ along even $n$, suppose the unknown $H$ is promised to be nonsingular. Both optimal measurement counts of \cref{thm:cost}, with the message class restricted accordingly, have the same expansion \eqref{eq:main}.
+\end{corollary}
+\begin{proof}
+The all-form decoder already gives the achievable bound uniformly. By \eqref{eq:rankcount}, the number of nonsingular messages is
+\[
+ q^D\prod_{j=1}^{n/2}(1-q^{-(2j-1)})=q^{D+O_q(1)},
+\]
+because the product converges to a positive constant. The converse proof works with any finite message set, replacing $D$ by its base-$q$ logarithm. A bounded change in that logarithm changes the measurement expansion only by $O(1)$.
+\end{proof}
+
+\subsection{Rectangular matrices and symmetric bilinear forms}
+
+\begin{corollary}[Rectangular bilinear recovery]\label[corollary]{cor:rectangular}
+Assume $V>0$. Let $H$ range over all $a\times b$ matrices over fixed $\F_q$ and observe independent uniform $u\in\F_q^a$, $v\in\F_q^b$ through the same noise. Put $D=ab$. If $a,b\to\infty$ and
+\[
+ \frac{\min(a,b)}{\log(ab)}\longrightarrow\infty,
+\]
+then \cref{thm:cost} holds with this $D$. The corresponding normal approximation \eqref{eq:normalL1} holds for $N=\Theta(D)$, with $O(N^{-1/2})$ error, and the Gaussian convergence in probability also holds.
+\end{corollary}
+\begin{proof}
+The exact mixture law \eqref{eq:mixture} holds for every rectangular matrix of rank $r$. Now nonzero rank begins at one and the pairwise constant is $\rho_1<1$. Every rank-$r$ matrix factors as an $a\times r$ matrix times an $r\times b$ matrix, so there are at most $q^{(a+b)r}$ of them. With $R=\lceil3\log_qN\rceil$, the exceptional cost is at most
+\[
+ Rq^{(a+b)R}\rho_1^N=\exp\{-\Omega(D)\},
+\]
+because $(a+b)\log D=o(D)$. All remaining steps are unchanged.
+\end{proof}
+
+The same proof applies to all symmetric $n\times n$ \emph{bilinear} forms, with $D=n(n+1)/2$, using the rectangular rank-count upper bound $q^{2nr}$ and $\rho_1$. In characteristic two this is a statement about the known bilinear values $u^\top Hv$, not a claim that the single-variable quadratic values $u^\top Hu$ determine a symmetric matrix.
+
+\subsection{Numerical bounds for binary graphs}
+Paths in this subsection are relative to the \texttt{pairings/} directory.
+
+The plotting code uses the exact finite inequality \eqref{eq:ach-exact}, not a fitted Gaussian curve. The additional standard-library script \texttt{code/finite\_bounds.py} harmlessly replaces $M_R$ by $q^D$ when the high-rank sector is nonempty. For binary flips with $0<p<1/2$, let $K\sim\operatorname{Bin}(N,p)$ and
+\[
+ F_N(k)=\PP\{\operatorname{Bin}(N,1/2)\le k\}.
+\]
+Maximum likelihood ranks noise vectors by Hamming weight, so $U_N(Z)=F_N(K)$. Thus the finite upper bound on error is
+\begin{equation}\label{eq:binarybound}
+ \min_R\left\{L_R+
+ \E_{K\sim\operatorname{Bin}(N,p)}
+ \min(1,M_RK_RF_N(K))\right\},
+\end{equation}
+clipped at one. An initial error lower bound is obtained by maximizing \eqref{eq:finiteconverse} over information atoms. In this case
+\[
+ I_N(k)=N\bigl(1+\log_2(1-p)\bigr)+k\log_2\frac p{1-p}.
+\]
+For every $k$ with $I_N(k)<D$, a valid candidate lower bound is
+\begin{equation}\label{eq:binaryconverse}
+ \PP(K\ge k)-2^{I_N(k)-D}.
+\end{equation}
+For the figure we further sharpen the converse using \cref{prop:packing}: fill the most likely Hamming shells up to a total of $2^{N-D}$ noise words, including the appropriate fraction of the last shell. Both numerical scripts implement this noise-mass bound, while the plot script also retains the information-threshold bound for comparison. The formulas are rigorous; their plotted floating-point evaluations are illustrations and are not interval-arithmetic certificates.
+
+\paragraph{Certified measurement brackets.}
+For flip probability $p=1/10$ and target success $9/10$, the separate program \texttt{code/certify\_endpoints.py} evaluates four endpoints with integer arithmetic throughout. It proves
+\[
+ 2406\le m_*(50,1/10)\le2411,
+ \qquad
+ 9532\le m_*(100,1/10)\le9536,
+\]
+for both optimal-query quantities of \cref{thm:cost}. The decisive bounds, with decimals rounded outward, are
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+$n$ & $N$ & Certified consequence \\
+\midrule
+50 & 2405 & Every strategy has success $\le0.897433638130$ \\
+50 & 2411 & Ensemble error $\le0.099524789272$ \\
+100 & 9531 & Every strategy has success $\le0.899709539327$ \\
+100 & 9536 & Ensemble error $\le0.099770628566$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The necessity bounds use \eqref{eq:packing}; the sufficiency bounds use \eqref{eq:ach-exact}, with rank cutoffs $20$ and $38$, respectively. Since $\beta=4/5$ at $p=1/10$, every quantity is rational. The script compares exact integers after clearing denominators and records outward intervals and integer hashes in \texttt{evidence/endpoints\_exact.json}. The upper endpoints prove existence of a deterministic bilinear design with the stated success for every message; they do not explicitly identify that design.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{pairings/figures/finite_blocklength.pdf}
+ \caption{Bounds from \eqref{eq:binarybound} and \eqref{eq:packing}, and the third-order normal approximation. The achievable curve bounds ensemble-average success from below; the converse bounds every fixed-length strategy from above. The plot is not an empirical maximum-likelihood simulation. Numerical details and all data are supplied with the archive.}\label{fig:bounds}
+\end{figure}
+
+\paragraph{Exact finite checks.}
+The standard-library-only program \texttt{code/verify\_exact.py} checks the finite fields $\F_2$, $\F_3$, and $\F_4$; the last is represented as $\F_2[x]/(x^2+x+1)$. It exhausts all alternating $4\times4$ matrices to check the rank-count formula. It exhausts all matrix/vector choices at selected smaller parameters to check \eqref{eq:mixture}, checks exact rational likelihood overlaps and their positive-type Gram identity, verifies the change-of-measure identity in \cref{lem:volgain}, and compares the finite bounds with an exactly enumerated tiny decoding experiment. The recorded result is in \texttt{evidence/exact\_validation.json}.
+
 
 \section{Consequences, examples, and scope}\label{sec:consequences}
 
@@ -500,14 +732,59 @@ For full rectangular tensors with side lengths $n_1,\ldots,n_d$, let $D=\prod_i 
 \]
 where $b$ is an exponent in \eqref{eq:inverse}. Comparable side lengths satisfy this condition. No assertion for arbitrary extreme aspect ratios is included.
 
+\subsection{Smaller message families and maximum error}
+
+The logarithm of the family size can be $o(n^d)$. The likelihood bound depends on how many exceptional differences a message can have. To control the worst message with one design, it suffices to bound the size of a common set of differences.
+
+\begin{corollary}[Recovery for restricted families]\label{cor:families}
+Keep the fixed field $\F_q$, order $d\ge2$, independent probes and fixed independent additive noise of \cref{sec:models}, with $C>0$. Let $S_n$ be a known subset of $\cT_{n,d}$ or $\cP_{n,\le d}$. Put $K=\Per(\nu)$ and write $[h]$ for the class of $h$ modulo functions taking all their values in $K$. Require $f\mapsto[f]$ to be injective on $S_n$. For tensors this holds automatically. Set
+\[
+ D_n=\log_q |S_n|,\qquad
+ \frac{D_n}{n^{d-1}(\log n)^b}\longrightarrow\infty,
+\]
+where $b$ is any exponent in the partition-rank bound \eqref{eq:inverse}.
+
+For $V>0$, the normal approximation \eqref{eq:normalL1} holds for the uniform-prior error of maximum likelihood on $S_n$. Both optimal sample counts in \eqref{eq:main} have the stated expansion when deterministic evaluation designs, like the adaptive comparison, are judged by uniform-prior error. For $V=0$ both counts satisfy \eqref{eq:zeroV}.
+
+If, for a fixed $H$, the difference classes satisfy
+\begin{equation}\label{eq:differenceclasses}
+ \bigl|\{[f-g]:f,g\in S_n\}\bigr|\le H|S_n|,
+\end{equation}
+the same conclusions hold with \emph{maximum} error over messages for the evaluation designs, keeping the uniform-prior adaptive converse. This includes translates of additive subgroups satisfying the hypotheses, even over nonprime fields. All limits are uniform for families with a common lower bound on the displayed ratio tending to infinity.
+\end{corollary}
+\begin{proof}
+Draw the probes once to obtain $A$, and couple every possible true message using the same noise vector $Z$. A competing message $f$ can defeat or tie a true $g$ only on the event
+\[
+ \nu^m(Z-Ah)\ge\nu^m(Z),\qquad h=f-g\ne0.
+\]
+This event depends only on $[h]$. For a single $g$, use one representative from each nonzero difference class with that $g$, at most $q^{D_n}$ representatives. Under \eqref{eq:differenceclasses} use one representative from each nonzero class over \emph{all} pairs, at most $Hq^{D_n}$ in total. Always choose actual differences. By injectivity none is invisible. In the latter case, for each fixed design the noise probability of the union of these events bounds the maximum conditional error. In the former case we can average the separate bounds over $g$.
+
+There is a uniform overlap gap $r(h)\le\rho<1$ for these representatives. For tensors use \cref{lem:tensorgap}. A nonzero tensor realizes every field value by scaling one argument. For polynomials choose $x$ with $h(x)\notin K$ and an $\F_p$-linear functional $\ell:\F_q\to\F_p$ vanishing on $K$ but nonzero on $h(x)$, where $p$ is the characteristic. Such a functional exists because $K$ is an additive subgroup. In prime-field coordinates, $\ell\circ h$ is a nonzero polynomial function of degree at most $d$, since field multiplication is bilinear and reduction cannot increase degree. By \cref{lem:support} over $\F_p$, $\PP(h(X)\notin K)\ge p^{-d}$. As in \cref{lem:polygap}, $\max_{a\notin K}B_\nu(a)<1$, giving the claimed gap. This also explains the use of identifiable representatives for quotient recovery in~\cite{repair}.
+
+For $m=\Theta(D_n)$ take $R=3\log_q m$. By \eqref{eq:tensorcount} and \eqref{eq:polycount}, the log of the number of exceptional representatives is bounded above, when any exist, by
+\[
+ O_{q,d}\bigl(n^{d-1}(1+R)^b\bigr)=o(D_n),
+\]
+since $D_n=O(n^d)$. Their total cost is at most $q^{o(D_n)}\rho^m$, exponentially small. Every remaining representative has the same pointwise domination as in \eqref{eq:domsingle}, with $\eta=m^{-3}$. Thus the proof of \eqref{eq:finiteupper} gives, for the error criterion in question,
+\[
+ \E_A e(A)\le q^{o(D_n)}\rho^m+
+ \E_Z\min\{1,H' q^{D_n}K_m U_m(Z)\},
+\]
+where $H'=1$ for average error and $H'=H$ for maximum error. The estimate controls the expectation of the fixed-design maximum in the latter case.
+
+For $V>0$ the factor $H'$ shifts the threshold $a_m$ in the proof of \eqref{eq:ensembleup} by only $\log_q H'$. The normal error bound is unchanged in order. The converse \eqref{eq:finiteconverse} uses only the number of messages and applies to each design, bounding average and hence maximum error from below. The same positive- and negative-part argument proves \eqref{eq:normalL1}, and inversion as in \cref{thm:cost} gives \eqref{eq:main}. If the ensemble mean of the maximum error is below the target, some deterministic design meets it for every message. For $V=0$, substitute $U_m(Z)=q^{-mC}$ in the bound and use the same transcript counting converse as in \eqref{eq:zeroV}.
+\end{proof}
+
+For example, choose $\lfloor n^{d-1/2}\rfloor$ distinct squarefree monomials of degree $d$ for sufficiently large $n$. Take any subset of at least half their coefficient vectors. Every nonzero difference is affine in each variable separately and nonconstant in some variable after fixing the others, so its range is all of $\F_q$. Identifiability holds even for periodic nonuniform noise, and \eqref{eq:differenceclasses} holds with $H=2$. The logarithmic size is $n^{d-1/2}+O(1)$, below the scale in \eqref{eq:dense}.
+
 \subsection{Why stochastic optimality does not settle adversarial errors}
-A pure tensor $T(x_1,\ldots,x_d)=\prod_j\ell_j(x_j)$ has nonzero evaluation probability exactly $(1-q^{-1})^d$. By the law of large numbers its measured word has that asymptotic relative Hamming weight. Thus the full tensor code has a persistent small-distance obstruction even though it attains the stochastic-noise optimum. The repository's general sampled-code distance proposition \cite{powers} can be combined with the exceptional counts above to derive a clipped Gilbert--Varshamov distance law. That is an application of an existing source proposition and is not used in our recovery theorem.
+For nonzero linear forms, a pure tensor $T(x_1,\ldots,x_d)=\prod_j\ell_j(x_j)$ has nonzero evaluation probability exactly $(1-q^{-1})^d$. By the law of large numbers its measured word has that asymptotic relative Hamming weight. Thus the full tensor code has a persistent small-distance obstruction even though it attains the stochastic-noise optimum. The repository's general sampled-code distance proposition \cite{powers} can be combined with the exceptional counts above to derive a clipped Gilbert--Varshamov distance law. That is an application of an existing source proposition and is not used in our recovery theorem.
 
 The theorem does not establish an efficient decoder, optimal correction of adversarial errors, list-decoding capacity, variable-length feedback optimality, growing degree, or growing field size. Those are mathematically different conclusions. In particular, the constants from the published inverse theorem make the present general asymptotic counting proof a theoretical tool, not a practical sample-design recipe at small dimension.
 
 \section{Verification and reproducibility}\label{sec:verification}
 
-The archive contains this LaTeX source, its compiled PDF, three standard-library Python verification programs, exact JSON output, and a source comparison. The tensor script exhausts all $256$ binary $2\times2\times2$ tensors and all $64$ product probes for each, as well as selected ternary and genuine extension-field examples. It checks the exact mixture \eqref{eq:tensormixture}, the maximum bias, pure-tensor support, rational noise-overlap identities, and a tiny complete maximum-likelihood experiment including uniform ties.
+The \texttt{code/} directory contains three Python verification programs for the general results. Pairing-specific checks are listed in \cref{sec:pairings}. The tensor script exhausts all $256$ binary $2\times2\times2$ tensors and all $64$ product probes for each, as well as selected ternary and genuine extension-field examples. It checks the exact mixture \eqref{eq:tensormixture}, the maximum bias, pure-tensor support, rational noise-overlap identities, and a tiny complete maximum-likelihood experiment including uniform ties.
 
 The polynomial script checks top differences and their squarefree coefficient readings over $\F_2,\F_3,\F_4$, including extension-field scalars and characteristics below the degree. It also exhausts small polynomial spaces to check support bounds, checks alternating-form examples, and verifies the periodic-noise obstruction. The third script independently checks 182 complete small affine designs and 728 threshold-converse inequalities with exact rational arithmetic. The scripts label exhaustive checks separately from deterministic sampled directions. They test finite ingredients; they are not substitutes for the asymptotic proof or a formal verification of the external inverse theorem.
 
@@ -516,20 +793,25 @@ To rebuild and rerun from the archive directory:
 python3 code/verify_tensor_exact.py
 python3 code/verify_polynomial_and_alternating.py
 python3 code/verify_likelihood_bounds.py
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
 \end{verbatim}
-The included source comparison distinguishes the existing bilinear theorem, existing noiseless polynomial counts, the published rank theorem, and the new noisy tensor/polynomial transfer. Full formalization would additionally require the probability and coding lemmas and either a formalized partition-rank theorem or an explicit parameterized assumption for that input. No uncompiled Lean file is presented as a checked proof.
 
 \begin{thebibliography}{99}
 \bibitem{repo} V. Reshetnikov, \emph{ProveIt}, Generalized Riemann Hypothesis project, pinned commit \texttt{c47209b280d8}. \href{\repo/tree/\pin/Analysis/GeneralizedRiemannHypothesis}{Repository snapshot}. In particular \href{\base/Article/sections/cmp.tex}{\texttt{Article/sections/cmp.tex}} and the incoming reports below.
-
-\bibitem{pairings} ProveIt incoming research report, \emph{Noise-optimal recovery from random pairings: Alternating forms, a Gaussian transition, and the exact third-order measurement term}, November 28, 2026. \href{\base/docs/incoming/noisy_pairings_2026-11-28.zip}{\texttt{noisy\_pairings\_2026-11-28.zip}}, internal file \texttt{noisy\_pairings/paper.tex}. The bilinear theorem and finite likelihood proof are source results. Its final section lists general higher-order tensor measurements among the unfinished directions.
+\bibitem{repair} \href{https://github.com/VladimirReshetnikov/frontier/blob/main/complexity-theory/computation-and-information/query-complexity/sparse-rescaling/paper.tex}{Sparse rescaling and periodic noise}, Study 310. See in particular the cubic case and its second repair scale.
 
 \bibitem{schur} ProveIt incoming research reports, \emph{Higher Schur universality}, both versions present at the pinned revision. \href{\base/docs/incoming/higher_schur_universality.zip}{\texttt{higher\_schur\_universality.zip}} and the archive with suffix \texttt{(1)}. The sections on polynomial bias, source comparisons, and limitations establish noiseless results and identify noisy interpolation as requiring additional arguments.
 
 \bibitem{powers} ProveIt incoming research report, \emph{Random Schur powers: A phase transition at the Gilbert--Varshamov curve}, November 2026. \href{\base/docs/incoming/random_schur_powers.zip}{\texttt{random\_schur\_powers.zip}}. Proposition \texttt{prop:sample} concerns minimum weight after sampling; it is distinct from the noisy likelihood theorem proved here.
+\bibitem{randri}
+H. Randriambololona, \emph{Linear independence of rank 1 matrices and the dimension of $*$-products of codes}, 2015.
+\url{https://arxiv.org/abs/1501.05978}.
+
+\bibitem{tbd}
+V. Y. F. Tan, L. Balzano, and S. C. Draper, \emph{Rank Minimization over Finite Fields: Fundamental Limits and Coding-Theoretic Interpretations}, 2011--2012.
+\url{https://arxiv.org/abs/1104.4302}.
 
 \bibitem{milicevic} L. Mili\'cevi\'c, \emph{Polynomial bound for partition rank in terms of analytic rank}, Geometric and Functional Analysis \textbf{29} (2019), 1503--1530. \href{https://doi.org/10.1007/s00039-019-00505-4}{doi:10.1007/s00039-019-00505-4}. \href{https://arxiv.org/abs/1902.09830}{arXiv:1902.09830}, Theorem 3.
 

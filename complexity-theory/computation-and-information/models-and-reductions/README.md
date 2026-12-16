@@ -20,7 +20,7 @@ Compare paging with cell-by-cell replay for RAM simulation. For two-way automata
 
 **Reading order.** Compare the serial replay and paging simulations. The word segmentation results in study 57 complement the fixed-alphabet simulation in study 31.
 
-Study numbers follow [Part V of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
+Study numbers follow [Parts V and VI of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
 
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
@@ -39,6 +39,9 @@ Study 265 answers the fixed-square question left in Study 57 and sharpens its bi
 | 265 | [Fixed powers, Kleene star and hidden positions](hidden_cuts/README.md) | An interval-product argument bounds finite concatenation and fixed powers. Binary cut encodings give sharper double-exponential rates for Kleene star and tower bounds for alternating choices. | [PDF](hidden_cuts/hidden_cuts.pdf) · [TeX](hidden_cuts/hidden_cuts.tex) |
 | 268 | [Information complexity of Euclidean Ramsey recognition](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/README.md) | Under the tensor criterion, approximation-oracle recognition has the strong Weihrauch degree of deciding whether a binary stream has finitely many ones. Supplying the full ideal of coordinate relations instead gives a terminating algebraic algorithm. | [PDF](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/paper.pdf) · [TeX](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/paper.tex) |
 | 269 | [Binary cycles with one branching transition](binary-cycle-liveness/README.md) | A single branching row on a binary cycle suffices for exponential two-way determinization and complementation costs under the relation-liveness bounds. | [PDF](binary-cycle-liveness/binary_liveness.pdf) · [TeX](binary-cycle-liveness/binary_liveness.tex) · [Shared files](../../../source-manifests/bundles/distinguishing_primes_and_binary_automata/README.md) |
+| 317 | [Computing entropy rates and matrix pressure](entropy_pressure/README.md) | Fixed hidden dimension allows polynomial time in the requested bits. A four-symbol near-uniform source gives counting hardness in variable dimension. | [PDF](entropy_pressure/entropy_pressure.pdf) · [TeX](entropy_pressure/entropy_pressure.tex) |
+
+Study 317 separates bit complexity from exact formula size. For comparison see [binary channels](../population-recovery/binary_information_channels_2026-12-03/README.md) and the [scalar attention paper](../../matrices/matrix-products/attention-loss/README.md).
 
 ## Related topics
 

@@ -22,7 +22,7 @@
 
 \title{Class numbers of imaginary quadratic fields\\ from one Dirichlet $L$-function:\\[3pt]
 \large the Shanks--Lenstra $d^{1/5}$ method without the extra Riemann hypotheses}
-\author{Research note prepared for the ProveIt collection}
+\author{}
 \date{2 December 2026}
 
 \begin{document}
@@ -40,9 +40,9 @@ hypotheses, and later accounts use a generating set of prime ideals of norm
 $O(\log^2d)$, which needs Hecke $L$-functions of the field. We show that
 the second use is unnecessary for the exponent. With Lenstra's stopping
 rule and prime forms taken in increasing order, a counting argument with
-reduced forms shows that the rule fires after $d^{o(1)}$ prime forms, given
+reduced forms shows that the rule fires after $O((\log d)^8)$ prime forms, given
 only that about half of the small primes split. The result is a
-deterministic algorithm for $h(-d)$ running in time $d^{1/5+o(1)}$ under
+deterministic algorithm for $h(-d)$ running in time $d^{1/5}(\log d)^{O(1)}$ under
 the Riemann hypothesis for the single Dirichlet $L$-function
 $L(s,\chi_{-d})$. Among algorithms whose analysis uses only Dirichlet
 $L$-functions, the previous bound we are aware of is $d^{1/4+o(1)}$. With
@@ -113,7 +113,7 @@ consult that paper and do not quote a value of $C_A$.
 Assume Input~A with a known constant $C_A$. There is a deterministic
 algorithm that computes $h(-d)$ for every fundamental discriminant $-d<-4$
 such that $L(s,\chi_{-d})$ satisfies the Riemann hypothesis, in
-$d^{1/5+o(1)}$ bit operations. It uses no hypothesis on any other
+$d^{1/5}(\log d)^{O(1)}$ bit operations. It uses no hypothesis on any other
 $L$-function.
 \end{theorem}
 
@@ -127,9 +127,9 @@ $d^{1/5+o(1)}$.
 \paragraph{What is and is not claimed.}
 The exponent $\tfrac15$ is Shanks's and the stopping rule is Lenstra's.
 The contribution is Lemma~\ref{lem:count} and its use: the number of forms
-is $d^{o(1)}$ under the hypothesis for $L(s,\chi_{-d})$ alone, so the extra
+is polylogarithmic under the hypothesis for $L(s,\chi_{-d})$ alone, so the extra
 hypotheses, and with them Hecke $L$-functions, leave the proof of the
-exponent. The price is $d^{o(1)}$ forms instead of $(\log d)^{O(1)}$. Unlike
+exponent. Unlike
 Booker's algorithm, the output is correct only if the bound of Input~A
 holds for the discriminant at hand; in particular a rigorous instance needs
 a proved value of $C_A$. The statement is asymptotic in a strong sense:
@@ -166,7 +166,8 @@ coefficients, hence different reduced forms, hence different classes.
 \begin{lemma}[Split primes]\label{lem:split}
 Assume the Riemann hypothesis for $L(s,\chi_{-d})$. For every fixed
 $\delta>0$ and all sufficiently large $d$, at least
-$d^\delta/(3\delta\log d)$ primes $q\le d^\delta$ have $\chi(q)=1$.
+$Y/(3\log Y)$ primes $q\le Y$ have $\chi(q)=1$ for $Y=d^\delta$
+and also for $Y=(\log d)^8$.
 \end{lemma}
 
 \begin{proof}
@@ -177,9 +178,9 @@ $0$ or $\tfrac12$ according as $\chi(q)$ is $1$, $-1$ or $0$,
  &=\frac12\Bigl(\theta(Y)+\sum_{q\le Y}\chi(q)\log q-\sum_{\substack{q\mid d\\ q\le Y}}\log q\Bigr)\\
  &\ge\tfrac12Y(1-o(1))-O\bigl(\sqrt Y\log^2(dY)\bigr)-\tfrac12\log d,
 \end{align*}
-by the prime number theorem and the hypothesis. For $Y=d^\delta$ this
+by the prime number theorem and the hypothesis. In both ranges $\sqrt Y\log^2(dY)=o(Y)$, so this
 exceeds $Y/3$ when $d$ is large, and each term is at most
-$\log Y=\delta\log d$.
+$\log Y$.
 \end{proof}
 
 \begin{lemma}[Box search]\label{lem:box}
@@ -196,9 +197,15 @@ $\pi_j:=\prod_{i<j}R_i\le S<\pi_jR_j$, or $j=r$. Put
 $a=\min\{R_j,\lceil S/\pi_j\rceil\}$. Store the products with $0\le
 x_i<R_i$ for $i<j$, $0\le x_j<a$ and $x_i=0$ for $i>j$; there are at most
 $2S$. For the vectors with $x_i=0$ for $i<j$, $x_j$ a multiple of $a$ below
-$R_j+a$ and $0\le x_i<R_i$ for $i>j$, of which there are at most $2S$, look
+$R_j$ and $0\le x_i<R_i$ for $i>j$, of which there are at most $2S$, look
 up $y$ divided by the product. Every vector of the box is a sum of one of
-each kind. The stored elements are kept as reduced forms in a sorted
+each kind. For a repeated table key keep the least $x_j$ and check that the
+sum at the split coordinate is below $R_j$. If a legal collision existed,
+the least representative also works. Remove factors with $R_i=1$, treating
+an empty box of coordinates by testing the identity. Enumerate successive
+tuples in mixed-radix order with precomputed powers for the carries.
+Because each remaining radix is at least two, there are fewer than twice
+as many digit changes as tuples. The stored elements are kept as reduced forms in a sorted
 table, so the method uses memory for $O(\sqrt{R_1\cdots R_r})$ group
 elements.
 \end{proof}
@@ -208,19 +215,25 @@ elements.
 \paragraph{Algorithm.}
 Put $P=\lceil d^{1/5}\rceil$, $\varepsilon=\varepsilon(P,d)$, and
 $\cI=[\tilde h(P)e^{-\varepsilon},\tilde h(P)e^{\varepsilon}]\cap\Z$, of
-length $w$. Maintain forms $g_1,\dots,g_r$ and integers $n_1,\dots,n_r\ge2$
+cardinality $w$. Here and below use an outward enclosure and restrict to
+$[1,d]$. Take a fixed rational upper constant in Input~A and, if needed,
+double $P$ until an upper estimate of $\varepsilon$ within $1/4$ is at most
+one. This changes only bounded $d$. Use outward endpoints accurate to $1/8$,
+possible by summing logarithms and exponentiating at $O(\log d)$ bits
+since the product is at most $P\sqrt d$. Maintain forms $g_1,\dots,g_r$ and integers $n_1,\dots,n_r\ge2$
 such that $n_i$ is the least positive exponent with
 $g_i^{n_i}\in\langle g_1,\dots,g_{i-1}\rangle$. Then
 $H=\langle g_1,\dots,g_r\rangle$ has order $\prod n_i$, and each element is
 $\prod g_i^{x_i}$ for a unique vector with $0\le x_i<n_i$. Initially
 $r=0$.
 
-For the primes $q=2,3,5,\dots$ with $\chi(q)\ne-1$, in increasing order, let
+For the primes $q=2,3,5,\dots$ up to $\sqrt{d/3}$ with $\chi(q)\ne-1$, in increasing order, let
 $f$ be a form with first coefficient $q$ and do the following.
 \begin{enumerate}[label=(\arabic*),itemsep=2pt,topsep=3pt]
 \item Let $M$ be the set of integers $m$ with $m\abs H\in\cI$. Find $m_0\ge1$
  with $f^{m_0}\in H$ by a box search over $m\in M$ and the box of $H$
  (Lemma~\ref{lem:box} with the elements $f,g_1^{-1},\dots,g_r^{-1}$).
+ Shift the first coordinate by $\min M$ and use target $f^{-\min M}$.
 \item Factor $m_0$. For each prime $\ell\mid m_0$, with multiplicity,
  replace $m_0$ by $m_0/\ell$ as long as $f^{m_0/\ell}\in H$, tested by a
  box search in $H$. The result $e$ is the least positive exponent with
@@ -229,7 +242,7 @@ $f$ be a form with first coefficient $q$ and do the following.
 \item If $\abs H>w$, output the unique multiple of $\abs H$ in $\cI$ and
  stop. (This is the stopping rule of~\cite{Lenstra}.)
 \end{enumerate}
-If $q$ exceeds $\sqrt{d/3}$, output $\abs H$.
+After exhausting these primes, output $\abs H$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 \emph{Correctness.} By Input~A, $h\in\cI$. Since $\abs H$ divides $h$, the
@@ -244,49 +257,107 @@ $a\le\sqrt{d/3}$ and its class is a product of such classes, so $H=\Cl$.
 
 \emph{Cost of one prime.} While the loop runs, $\abs H\le w$. In step~(1)
 the box has $\abs M\cdot\abs H\le w+\abs H\le2w$ points, so the search costs
-$O(\sqrt w+\log d)$ compositions. In step~(2), $m_0\le d$ has $O(\log d)$
+$O(\sqrt w+\log^2 d)$ compositions. In step~(2), $m_0\le d$ has $O(\log d)$
 prime factors, each test costs $O(\sqrt w)$, and $m_0$ is factored in time
 $d^{1/6+o(1)}$ by Lehman's method~\cite{Lehman}, since
-$m_0\le2\tilde h(P)=d^{1/2+o(1)}$. A composition costs $(\log
+$m_0\le\exp(1)\tilde h(P)+1=O(\sqrt d\log d)$. A composition costs $(\log
 d)^{O(1)}$ bit operations. By Input~A and $L(1,\chi)=O(\log d)$,
 \[
- w\le2\varepsilon e^{\varepsilon}\tilde h(P)+1=O\bigl(d^{-1/10}\log d\cdot\sqrt d\log d\bigr)=d^{2/5+o(1)} .
+ w\le2\varepsilon e^{\varepsilon}\tilde h(P)+2=O\bigl(d^{-1/10}\log d\cdot\sqrt d\log d\bigr)=d^{2/5+o(1)} .
 \]
-So one prime costs $d^{1/5+o(1)}$, in time and in memory. Computing
-$\tilde h(P)$ to relative precision $d^{-1}$ costs $d^{1/5+o(1)}$; the
-rounding error is absorbed by enlarging $\cI$ by one integer at each end.
+So one prime costs $d^{1/5+o(1)}$, in time and in memory. Computing the outward enclosure by summing logarithms
+as above costs $d^{1/5}(\log d)^{O(1)}$ bit operations.
 A form $f$ is found by a square root of $-d$ modulo $q$ in time
 $q^{O(1)}$.
 
-\emph{Number of primes.} Fix $\delta\in(0,\tfrac1{20})$, let $Y=d^\delta$
-and $k=\lfloor(\tfrac12-\delta)/\delta\rfloor$, and let $S$ be the set of
-primes $q\le Y$ with $\chi(q)=1$. Then $Y^k\le d^{1/2-\delta}<\sqrt d/2$
-for large $d$, and by Lemmas~\ref{lem:count} and~\ref{lem:split} the
-subgroup generated by the prime forms with $q\le Y$ has order at least
+\emph{Number of primes.} Set $Y=(\log d)^8$ and
+$j=\lfloor\log(\sqrt d/3)/\log Y\rfloor$. For large $d$ we have
+$j\ge1$ and $Y^j\le\sqrt d/3$. Let $S$ denote the split primes up to $Y$.
+By Lemmas~\ref{lem:count} and~\ref{lem:split}, the group generated by
+the prime forms in this range has order at least
 \[
- \binom{\abs S}k\ \ge\ \Bigl(\frac{\abs S}k\Bigr)^{k}\ \ge\
- \frac{d^{\delta k}}{(3k\delta\log d)^{k}}\ \ge\ \frac{d^{1/2-2\delta}}{(2\log d)^{1/\delta}},
+ \binom{\abs S}j\ \ge\ \left(\frac{Y}{3j\log Y}\right)^j
+ =d^{7/16+o(1)}.
 \]
-which exceeds $w=d^{2/5+o(1)}$ for large $d$. Hence the algorithm stops
-before $q$ exceeds $d^\delta$, after at most $d^\delta$ primes. The total
-is $d^{1/5+\delta+o(1)}$ for every such $\delta$, that is,
-$d^{1/5+o(1)}$.
+Indeed $j=(1+o(1))\log d/(16\log\log d)$ and the logarithm of
+the base is $(7+o(1))\log\log d$. This exceeds the required order
+$w=O(d^{2/5}\log^2 d)$, so scanning through $Y$ suffices. Sieve costs,
+finding the prime forms and all group operations at these primes use
+at most a polylogarithmic factor each. The bound on $w$ makes each
+search cost $d^{1/5}(\log d)^{O(1)}$ including table sorting, and the
+factorization cost $d^{1/6+o(1)}$ is smaller. The total is therefore
+$d^{1/5}(\log d)^{O(1)}$ bit operations.
 \end{proof}
 
 \begin{remark}
-The algorithm has no parameter $\delta$; it appears only in the analysis.
-Lemma~\ref{lem:split} is used only for the running time. If Input~A fails
-for some $d$, the algorithm either reports an inconsistency in step~(1) or
-returns a wrong multiple; it cannot detect the second case.
+The prime cutoff is used only in the analysis. If the Euler bound
+fails, an empty search may signal inconsistency and an isolated
+multiple may be wrong. The subgroup calculation by itself does not
+certify the analytic input.
 \end{remark}
 
-\begin{remark}
-The same argument shows, under the hypothesis for $L(s,\chi_{-d})$ alone
-and for fixed $\delta\in(0,\tfrac14)$, that the prime forms of norm at most
-$d^{\delta}$ generate a subgroup of $\Cl$ of index at most
-$(\log d)^{O(1/\delta)}d^{2\delta}$. Whether they generate $\Cl$ is the
-statement that needs more than one $L$-function.
-\end{remark}
+\begin{theorem}[Bounded index at polynomial cutoff]\label{thm:bounded}
+For every fixed $\delta>0$, assume Input~A and the Riemann hypothesis
+for $L(s,\chi_{-d})$. The subgroup $H$ generated by the prime forms
+of norm at most $d^\delta$, including ramified primes, satisfies
+$[\Cl:H]=O_\delta(1)$.
+\end{theorem}
+
+\begin{proof}
+Fix an integer $k\ge2$ with $\theta=1/(2k)<\delta$. Choose
+$0<\epsilon<\theta/3$ with $(k-1)\epsilon<\delta-\theta$, and
+$z=d^\beta$ for a sufficiently small fixed $0<\beta<\epsilon$.
+We count squarefree first coefficients below $\sqrt d/2$. At each odd
+split prime there are two choices of orientation of its prime form,
+and at each odd ramified prime there is one. These choices give distinct
+reduced forms for a fixed coefficient: the middle coefficient modulo
+each split prime records the choice, by coprime composition and the
+Chinese remainder theorem. Normalize to $-a<b\le a$ as in
+Lemma~\ref{lem:count}. All forms counted belong to $H$.
+
+Start with odd squarefree $a_0$ supported on primes at most $z$, with
+weight $w(a_0)=\prod_{q\mid a_0}(1+\chi(q))$. Its total weight in
+the harmonic sum is
+\[
+ S=\sum_{a_0}\frac{w(a_0)}{a_0}
+   =\prod_{2<q\le z}\left(1+\frac{1+\chi(q)}q\right)
+   \asymp (\log z)\frac{h}{\sqrt d}.
+\]
+Indeed, multiplying each local factor by
+$(1-1/q)(1-\chi(q)/q)$ gives $1+O(q^{-2})$ uniformly, including
+$1-1/q^2$ at a ramified prime. Use Mertens' product theorem and
+Input~A at $P=\lfloor z\rfloor$, with $\varepsilon(P,d)=o(1)$.
+Omission of two changes only absolute constants. Under the normalized
+weights $w(a_0)/(a_0 S)$ the mean of $\log a_0$ is at most
+$2\sum_{q\le z}(\log q)/q=O(\log z)$. Choose $\beta$ small enough
+that Markov's inequality retains at least half the mass at $a_0\le d^\epsilon$.
+
+Append $k-1$ distinct split primes in $(d^{\theta-\epsilon},d^\theta]$,
+with product $Q$. In that window the reciprocal sum of split primes
+is bounded below by a positive constant depending only on the parameters.
+Indeed the proof of Lemma~\ref{lem:split} gives
+$\sum_{q\le x,\,\chi(q)=1}\log q=(1/2+o(1))x$ uniformly throughout
+any fixed positive power range. Sum over disjoint dyadic subintervals,
+each contributing $\gg1/\log d$. Excluding a bounded number of earlier
+choices costs $o(1)$. Finally put
+$U=\sqrt d/(3a_0Q)$ and append a fresh split prime in $(U/2,U]$.
+Here
+\[
+ d^{\theta-\epsilon}/3\le U\le d^{\theta+(k-1)\epsilon}/3,
+\]
+so all appended primes exceed $z$ and are at most $d^\delta$ for large
+$d$. The same estimate gives $\gg_\delta U/\log d$ final choices,
+even after exclusions. The full coefficient is at most $\sqrt d/3$.
+It determines its small part $a_0$ and admits at most $k!$ orders
+for the large primes. Even fixing the orientations of all large primes,
+we obtain
+\[
+ |H|\gg_\delta
+ \frac{\sqrt d}{\log d}\sum_{a_0\le d^\epsilon}\frac{w(a_0)}{a_0}
+ \gg_\delta h .
+\]
+This controls the index, without asserting that it is one.
+\end{proof}
 
 \section{Checks}\label{sec:checks}
 
@@ -332,8 +403,7 @@ checks, and its output is \texttt{code/verification\_output.txt}.
 The checks validate the implementation and the stopping rule on the tested
 range, with the empirical bound $4/\sqrt P$. They do not validate Input~A
 and say nothing about the proved form of the bound, which is not small at
-these sizes. The proof was written and checked by one author, without
-independent review.
+these sizes.
 
 \begin{thebibliography}{9}\raggedright
 \bibitem{Article} \emph{Beyond the Riemann hypothesis for Dirichlet

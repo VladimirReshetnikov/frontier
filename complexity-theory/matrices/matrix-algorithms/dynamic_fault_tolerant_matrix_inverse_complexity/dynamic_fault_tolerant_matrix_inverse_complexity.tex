@@ -1,0 +1,438 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\raggedbottom
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{xcolor,hyperref,fancyhdr}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do\-\do\_}
+
+\definecolor{primary}{HTML}{1B365D}
+\definecolor{accent}{HTML}{0B6E66}
+\definecolor{muted}{HTML}{526273}
+\definecolor{softbg}{HTML}{F2F6FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=primary,
+  pdftitle={Dynamic inversion, graph updates and fault oracles},
+  pdfauthor={}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{\color{muted}Dynamic inversion, graph updates and fault oracles}}
+\fancyhead[R]{\small\textsc{\color{muted}December 2026}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputhyp}[theorem]{Catalog Input}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openprob}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Ot}{\widetilde{O}}
+\title{\vspace{-1.0cm}\textbf{\color{primary}Dynamic inversion, graph updates and fault oracles}\\[6pt]
+\large\color{accent}Worst-case schedules, sensitive queries and the cost of delayed determinants}
+\author{}\date{}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+Under the rectangular multiplication hypothesis we obtain a worst-case balanced exponent $E=1.30991314\ldots$ for dynamic inversion and an update exponent $(1+\sqrt3)/2$ at linear query cost. We give an ordered rebuilding schedule, block updates that need only invertible endpoints, and applications to rank, matching, reachability and fixed-pair distances. A separate reduction to thin integer products indexes small fault batches over word-sized prime fields. For bounded-arity real $C^2$ gates, finite tensor-rank bounds yield a sharp exponent curve for delayed rank-one determinant updates, with a plateau at $5/4$ for delays of at least a matrix dimension. Numerical exponents use the inputs below.
+\end{abstract}
+
+\section{Inputs and models}
+We count scalar operations and indexed reads and writes. For dynamic inversion, the initial matrix and every committed state must be nonsingular. A read concerns the current state, except for delayed outputs in Section~\ref{sec:delay}. The two update scales are motivated by van den Brand, Nanongkai and Saranurak~\cite{bns}. We optimize within a specified family of costs.
+
+\begin{inputhyp}[Rectangular multiplication]\label{inp:rect}
+For exponents in descending order $x\ge y\ge z\ge0$ set
+\[
+  \Omega(x,y,z)=x+y+\frac{[(x+y)z-xy]_+^2}{4xyz}
+\]
+with last term zero at $z=0$, and extend symmetrically. For fixed field $F$, assume division-free multiplication of dimensions $\lceil n^x\rceil,\lceil n^y\rceil,\lceil n^z\rceil$ in $O_{F,\epsilon}(n^{\Omega(x,y,z)+\epsilon})$ operations for every fixed $\epsilon>0$. For numerical smooth lower bounds also assume asymptotic real tensor rank $n^{\Omega(x,y,z)+o(1)}$ for this product.
+\end{inputhyp}
+
+This is the rectangular law from the ProveIt catalogue, OpenAI family 379, as used in Studies 106, 109 and 110. All uses are conditional. Upper exponents allow arbitrary fixed positive slack. The finite rank inequalities have no such dependency. The discrete oracle input appears in Section~\ref{sec:fault}.
+
+\paragraph{Arithmetic details.}
+The square exponent is $9/4$. Fast elimination with pivoting computes rank, a nonsingular minor of full rank, determinant and, when defined, inverse within this exponent~\cite{elim}. For invertible leading blocks recursive Schur elimination suffices. We allow constant-factor padding and absorb logarithmic factors in slack. The exponent is nondecreasing in each dimension. In the positive-excess region the formula simplifies to
+\[
+ \tfrac12(x+y+z)+\tfrac14(xy/z+xz/y+yz/x).
+\]
+The derivative in $x$ is $((y+z)^2x^2-y^2z^2)/(4x^2yz)\ge0$ by the positive-excess condition, and likewise for the other variables.
+
+For graph applications over odd primes growing polynomially in $n$, use the rational schemes of Study~110 (deterministic bit-complexity transfer). For each shape and slack, bihomogenizing a fixed large rational base circuit gives a bilinear decomposition within the desired exponent. Each multiplication contributes at most two products of pure linear forms to the mixed component. Recurse on blocks, padding to powers of this base. The linear overhead has the same upper exponent since rank dominates the flattening dimensions. Rounding base dimensions costs arbitrarily little slack for a large enough base. Reduction modulo $p$ works once $p$ avoids finitely many denominator primes. Alternatively lift each product of least nonnegative representatives to the integers using Study~110 and reduce the result. This works for every polynomially bounded prime. Field inversions cost logarithmic factors on $O(\log n)$-bit words. Bilinear schemes extend to commutative algebras. Over $\F_p[X]/(X^{h+1})$, quasi-linear convolution~\cite{poly} and Newton iteration for units give $\widetilde O(h)$ field operations per ring operation.
+
+\section{Two windows for entry updates}\label{sec:engine}
+For snapshot $A_0$, $M_0=A_0^{-1}$ and changes $UV^T$, put $K=I+V^TM_0U$. Block elimination gives
+\begin{equation}\label{eq:wood}
+ \det(A_0+UV^T)=\det(A_0)\det K,\qquad
+ (A_0+UV^T)^{-1}=M_0-M_0UK^{-1}V^TM_0.
+\end{equation}
+Thus invertibility of the new matrix is equivalent to invertibility of $K$. Each change uses columns $u=e_i$, $v=\delta e_j$. Repeated indices and zero increments are allowed.
+
+\paragraph{One window as a benchmark.}
+Hold at most $s=\lceil n^\beta\rceil$ changes. Store their indices, weights, $K^{-1}$ and determinant. Bordering $K$ uses scaled entries of $M_0$. Invert the border via its scalar Schur complement in $O(s^2)$ work, multiplying the current determinant by that pivot. Equation~\eqref{eq:wood} reads an inverse entry in $O(s^2)$ work. Cache a fixed list of constantly many entries by reading them after each update. Full rebuilds by~\eqref{eq:wood} have exponent $\Omega(1,1,\beta)$ by padding. For $0\le\beta\le1$ the amortized update exponent is
+$\max\{2\beta,\Omega(1,1,\beta)-\beta\}$.
+Balancing gives $\beta=(1+\sqrt3)/4$ and exponent $(1+\sqrt3)/2$. At $\beta=1/2$ the query is linear and the update exponent is $3/2$.
+
+\subsection{Incremental transformations}
+Choose even window lengths $s_0=\Theta(n^\mu)$ and $s_1=\Theta(n^\nu)$ with $0\le\nu\le\mu\le1$ and $2s_1\mid s_0$. A level-one snapshot inverse has the form
+\[
+ M_1=M_0-LR,\qquad L\in F^{n\times k},\quad R\in F^{k\times n},\qquad k=O(s_0).
+\]
+At first $k=0$. Relative to $M_1$ keep a suffix of $O(s_1)$ changes with columns $U,V$ and store $B=(I+V^TM_1U)^{-1}$. An entry of $M_1$ costs $O(1+k)$.
+
+\begin{lemma}[Absorption and bordering]\label{lem:inc}
+A suffix of length $t=O(s_1)$ can be absorbed into the transformation in exponent $\Omega(1,\mu,\nu)$. Adding a block of constantly many new changes to the suffix, or reading one inverse entry, costs $O(s_0s_1)$.
+\end{lemma}
+\begin{proof}
+Form $Z=(M_0U-L(RU))B$. The new factors are
+\[
+ L'=[\,L-Z(V^TL),\,Z\,],\qquad R'=\begin{bmatrix}R\\V^TM_0\end{bmatrix}.
+\]
+Expanding $M_0-L'R'$ gives $M_1-ZV^TM_1$ as required. The products with $U,V^T$ are extractions with scaling. The three remaining products have shapes $(n,k,t),(n,t,t),(n,t,k)$. This proves the absorption cost and grows width by $t$.
+
+For added columns $U',V'$ the new small kernel has blocks
+$\left(\begin{smallmatrix} B^{-1}&C\\D&H\end{smallmatrix}\right)$ with
+$C=V^TM_1U'$, $D=V'^TM_1U$, $H=I+V'^TM_1U'$. Read $O(t+1)$ entries of $M_1$. Form $J=H-DBC$ in $O((t+1)^2)$ operations. The whole update is admissible exactly when $J$ is nonsingular. Multiply the determinant by $\det J$ and replace $B$ by
+\begin{equation}\label{eq:border}
+ \begin{bmatrix}B&0\\0&0\end{bmatrix}+
+ \begin{bmatrix}-BC\\I\end{bmatrix}J^{-1}
+ \begin{bmatrix}-DB&I\end{bmatrix}.
+\end{equation}
+This tests a proposed block without mutating the state. Even if intermediate scalar changes make the matrix singular, a valid block can be committed in one step. Reading an entry in~\eqref{eq:wood} with $M_1$ as base similarly needs $O(t+1)$ entries of $M_1$ and a matrix-vector product of size $t$.
+\end{proof}
+
+\subsection{Worst-case scheduling}
+\begin{lemma}[Ordered replay]\label{lem:schedule}
+Suppose a representation for a fixed base can accept $2s$ updates for even $s$, at worst-case cost $D$ per update. A snapshot through its first $s$ updates can be turned into a fresh base by a job of work $W$. Assume the snapshot is available through immutable data or charged copies. Then the representation can be used indefinitely at worst-case cost $O(W/s+D+1)$ while retaining the foreground query bound.
+\end{lemma}
+\begin{proof}
+After the first $s$ updates freeze that prefix. For the next $s/2$ steps execute up to $\lceil2W/s\rceil$ job operations per step, while the foreground keeps accepting updates. Put every new arrival at the tail of a queue. For a further $s/2$ steps keep appending and consume the oldest two queued updates at each step in order on the fresh base. After these $s$ steps both representations refer to the same state. The new one has age $s$, so swap pointers and freeze its prefix for the next job. Charge at most three local update calls and one job slice per step. Queue order preserves admissibility. For example from scalar base $1$ the queue $+1,+2,-2,+1$ over $\Q$ is valid, but replaying its first and third changes consecutively reaches zero.
+\end{proof}
+
+Apply the lemma first with $s=s_1$ inside a fixed base instance. Freeze the suffix at age $s_1$, use Lemma~\ref{lem:inc} as the job and replay into an empty suffix. The factors stay immutable during this job. Copying the small inverse at freeze time costs $O(s_1^2)$, covered by $D$. Repeat inside each instance for up to $2s_0$ arrivals, counting a constant-size block as a single arrival and increasing capacities by that constant factor.
+
+Apply the lemma again with $s=s_0$ to these instances. The frozen outer job reads $M_0$ and the append-only record of the first $s_0$ changes, independent of the active inner job. Form the new base by~\eqref{eq:wood} with this prefix. The kernel has order $O(s_0)$ and inversion costs exponent at most $\Omega(1,1,\mu)$. This covers all products and writing the new inverse. The determinant is available at freeze time. There is no instantaneous copy of a dense matrix. Use separate arrays and recycle their storage by pointer swaps, reading only initialized data. The log costs constant work per block. The nested schedule runs at most three inner steps per live step. The foreground stores the determinant and can refresh constantly many prescribed entries after each update.
+
+\begin{theorem}[Two-window bound]\label{thm:two}
+Under Input~\ref{inp:rect}, after initialization of exponent $9/4$, a nonsingular matrix under single-entry updates or constant-size simultaneous blocks has worst-case update exponent
+\[
+ U(\mu,\nu)=\max\{F(\mu),G(\mu,\nu),\mu+\nu\},\quad
+ F(\mu)=\Omega(1,1,\mu)-\mu,\quad G(\mu,\nu)=\Omega(1,\mu,\nu)-\nu.
+\]
+Queries for any entry cost $O(n^{\mu+\nu})$. The determinant and constantly many entries chosen in advance cost $O(1)$ to read.
+\end{theorem}
+\begin{proof}
+The outer job, inner job and online step cost the three displayed exponents by the two preceding lemmas.
+\end{proof}
+
+\section{The update--query curve}\label{sec:pareto}
+\begin{theorem}[Optimization within the two-window schedule]\label{thm:curve}
+Let $m_*$ be the root in $(0.80667,0.80668)$ of
+\[
+ P(m)=16m^6-96m^5+168m^4-48m^3-31m^2+2m+1.
+\]
+Set $E=1+1/(4m_*)=1.3099131437\ldots$, $v_*=E-m_*=0.5032355146\ldots$, and let $t_1=1.19273065\ldots$ be the real root of $16t^3-4t^2+8t-31=0$. The minimum of $U$ for $\mu+\nu\le t$ is
+\[
+ T(t)=\begin{cases}
+  2-t & 0\le t\le 1/2,\\
+  1+(\sqrt{t^2+2}-t)/2 & 1/2\le t\le t_1,\\
+  1+1/(4m(t)) & t_1\le t\le E,\\
+  E & t\ge E .
+ \end{cases}
+\]
+Here $m(t)$ is the unique solution of $F(m)=G(m,t-m)$ with $t/2\le m\le 1$. In particular $T(1)=(1+\sqrt3)/2$.
+\end{theorem}
+
+\begin{proof}
+$F$ decreases strictly from $2$ to $5/4$, switching at $1/2$ from $2-\mu$ to $1+1/(4\mu)$. At fixed $\mu>0$, $G$ decreases strictly with $\nu$. Its derivative is $-1$ up to $\nu=\mu/(1+\mu)$, then
+$((1-\mu)^2/\mu-\mu/\nu^2)/4<0$ for $\nu\le\mu$. At fixed $\nu$, $G$ is nondecreasing in $\mu$.
+
+For $t\le1/2$, $F(\mu)\ge F(t)$ and $(t,0)$ attains it. For $1/2\le t\le E$ consider the line $\nu=t-\mu$. Any feasible $\mu<t/2$ has worse $F$ than at $t/2$. For $\mu\ge t/2$ we have $G(\mu,\nu)\ge G(\mu,t-\mu)$. This last expression increases strictly in $\mu$, so a crossing with $F$ gives a lower bound, attained if the common value is at least $t$.
+
+The flat-region crossing has $m=(t+\sqrt{t^2+2})/4$, $v=t-m=m-1/(4m)$. From $m=1/2$ onward the difference $v-m/(1+m)$ increases strictly. Its zero satisfies $4m^3-m-1=0$ and substituting $t=2m-1/(4m)$ gives the stated cubic, strictly increasing on the real line. At that point $v<1/2$, so $F(m)-t=1-2v>0$.
+
+For the endpoint of the curved region put $v=1+1/(4m)-m$. Then
+\[
+ 4mv(2v-1)-((1+m)v-m)^2=-P(m)/(16m^2).
+\]
+The polynomial changes sign from negative to positive at the stated rational brackets by substitution. Throughout the bracket $m/(1+m)<v<m$. Here $G(m,v)$ increases strictly in $m$ while $F(m)$ decreases, so the root is unique there. It gives $F(m_*)=G(m_*,v_*)=E$. For $t_1\le t\le E$ the crossing lies between the two endpoint values of $m$ by continuity and strict monotonicity in $\nu$. Both endpoints of this $m$ interval satisfy $t/2\le m\le1$. The crossing increases with $t$, hence its common value stays at least $E\ge t$. This proves attainment. No point with $\mu+\nu>E$ improves on $E$ by the third cost term.
+\end{proof}
+
+\paragraph{Scope of optimality.}
+Any hierarchy with top scale $m$ and bottom scale $v$ charged at least $F(m),G(m,v),m+v$ in its exponent objective obeys the same floor, attained with two scales. This follows simply by projecting its cost vector onto those three components. A hierarchy avoiding full-width projections or using a different readout requires a separate analysis.
+
+
+\section{Columns, formulas and graph applications}\label{sec:graph}
+\begin{proposition}[A column update and a row query]\label{prop:col}
+Under Input~\ref{inp:rect}, changing one column and requesting an arbitrary row of the inverse have worst-case update exponent $3/2$ and query cost $O(n^{3/2})$. Transposition exchanges rows and columns in both operations.
+\end{proposition}
+\begin{proof}
+Use one window of length $\Theta(n^\mu)$ with $\mu=1/2$. In~\eqref{eq:wood} the $t=O(n^\mu)$ columns of $U$ are dense and $V$ consists of coordinate vectors. Hence $V^TM_0$ consists of selected rows. Bordering $K$ for an arriving $(u,j)$ uses $(V^TM_0)u$, $(e_j^TM_0)U$ and $e_j^TM_0u$, each in $O(n(t+1))$ work. Updating the small inverse and determinant costs $O((t+1)^2)$. Reading row $i$ uses
+\[
+ e_i^TM_0-((e_i^TM_0)U)K^{-1}(V^TM_0)
+\]
+in $O(n(t+1))$. The full rebuild costs exponent $\Omega(1,1,\mu)=2$ by padding. Lemma~\ref{lem:schedule} applies with $O(n)$ charged for logging and replaying each dense column. Constant-size blocks of columns use the same proof.
+\end{proof}
+
+\begin{proposition}[Formula trees]\label{prop:form}
+Let a rational matrix formula have $L$ nodes including repeated leaves, dimensions at most $n$ and operations $+,-,\cdot,{}^{-1}$. On the domain of defined subexpressions its value occurs as a block of the inverse of a matrix of order at most $2Ln$. Each input entry or column update changes one entry or column per occurrence. For fixed $L$ the update bounds above hold whenever both formula evaluations are defined.
+\end{proposition}
+\begin{proof}
+Use the linearization of~\cite{form}. Write a representation as $P^TN^{-1}Q$ for coordinate inclusions $P,Q$ selecting its outermost rows and columns. A leaf $A$ uses $\left(\begin{smallmatrix}I&-A\\0&I\end{smallmatrix}\right)$. To multiply $g,h$ take diagonal blocks $N_g,N_h$ with upper coupling $-Q_gP_h^T$. For $g\pm h$ sandwich $\diag(N_g,N_h)$ between outer identity blocks with upper couplings $[-P_g^T,\mp P_h^T]$ and $[-Q_g^T,-Q_h^T]^T$. The top-right inverse blocks give the desired product or sum by triangular solution. For $g^{-1}$ use
+\[
+ \begin{pmatrix}0&P_g^T&-I\\-Q_g&N_g&0\\0&0&I\end{pmatrix}.
+\]
+The leading Schur complement of $N_g$ is $g$. Thus the matrix is invertible on the stated domain and exposes $g^{-1}$ at top right. Every node adds at most $2n$ dimensions, and all variable entries are at leaves. Use a simultaneous block for repeated occurrences. In particular $A^2$ has two copies of $A$. For a shared circuit the relevant size is that of the expanded tree.
+\end{proof}
+
+\paragraph{Randomness and horizon.}
+Throughout the graph reductions take a fixed polynomial horizon $T$, target failure $n^{-c}$ and a sufficiently large odd prime $p$ of polynomial size depending on both. A polynomial of total degree $d$ nonzero over $\F_p$ vanishes at independent uniform coordinates with probability at most $d/p$. We take union bounds over a fixed update sequence and all required tests. Algorithms that expose only unique answers, with no timing or random-state information, also work against adaptive requests up to that horizon. Condition on the adversary's coins and fix its path given exact answers. An error must first occur on this path. Detectable failures can return a fixed fallback within the time budget.
+
+\begin{theorem}[Graphs and rank]\label{thm:graphs}
+Assume Input~\ref{inp:rect}. For edge updates the worst-case exponent $E$ suffices to maintain fixed-pair directed reachability, existence of a directed cycle, or maximum matching size in a general undirected graph, with constant query time. The same cost maintains rank under individual entry changes over a sufficiently large prime field. These algorithms use randomization as above and initialization exponent $9/4$.
+\end{theorem}
+\begin{proof}
+For a digraph give each possible arc an independent weight and write $W$ for the weighted adjacency matrix with absent edges zeroed out. The determinant of $I-W$ has constant term one. Its inverse entry $(i,j)$ is identically zero for an unreachable pair by the formal walk expansion. For a reachable pair specialize to one simple path to see that the cofactor is nonzero as a polynomial. We include empty paths. Acyclicity gives determinant one by topological order. If there is a cycle, restricting to that cycle gives a nonconstant determinant. Specialization failures for all pairs and determinants thus cost at most $(T+1)(n^2+2)n/p$. On singularity stop and answer negatively for reachability, giving one-sided error there. Use Theorem~\ref{thm:two} with $(m_*,v_*)$. Arbitrary pairs can use the whole tradeoff of Theorem~\ref{thm:curve}.
+
+For a matrix $A$, choose independent random matrices $X,Y$ and let $D_j$ have its first $j$ diagonal entries one and all other entries zero. Maintain
+\[
+ C_j(A)=\begin{pmatrix}A&X&0\\Y&0&I\\0&I&D_j\end{pmatrix},
+ \qquad \det C_j(A)=(-1)^n\det(A+XD_jY).
+\]
+Indeed the lower-right two-block matrix has inverse
+$\left(\begin{smallmatrix}-D_j&I\\I&0\end{smallmatrix}\right)$.
+If $j<n-\rank A$ this is singular. Otherwise an invertible completion exists by taking independent rank-one corrections for the missing pivots after row and column reduction. Thus the determinant is a nonzero polynomial in $X,Y$ of degree at most $2n$. With failure at most $(T+1)(n+1)2n/p$ the least valid $j$ at every step is precisely the deficiency. Compute initial rank by elimination. After a rank-at-most-$r$ change, test all candidate deficiencies at distance at most $r$ within $[0,n]$ from the current one. These tests change $A$ and at most $r$ diagonal entries simultaneously. Use the small Schur test of Lemma~\ref{lem:inc} on the unchanged foreground for each candidate and commit only the smallest valid one. For a constant number of entry changes all this costs a constant number of update budgets.
+
+Finally take the randomly evaluated skew Tutte matrix of a simple graph. Its rank is at most twice the matching number, with equality except with probability at most $n/p$ at each step. Indeed skew elimination in pivot pairs gives a nonsingular principal minor of the rank. Its determinant is a Pfaffian square, so the vertices of that minor admit a perfect matching. Conversely the vertices covered by a maximum matching give a principal determinant nonzero as a polynomial by specializing to just those edges. Condition first on the graph weights for the rank completion argument and union bound. Each edge change affects two entries simultaneously.
+\end{proof}
+
+A change to all incoming arcs of one vertex is a column change, hence all reachability answers from any one source can be read as a row at the cost of Proposition~\ref{prop:col}. The dual statement holds for outgoing arcs. Simultaneous arbitrary replacement of both incident directions would require dense row--column cross terms. For instance, starting with $\left(\begin{smallmatrix}A&0\\0&1\end{smallmatrix}\right)$, replacing the last column and row by borders $u,v^T$ makes the determinant $\det(A)(1-v^TA^{-1}u)$. The one-sided proof gives no such vertex-update bound and no explicit maintenance of a component partition.
+
+\begin{theorem}[Exact directed unweighted distance]\label{thm:sp}
+For fixed $s,t$, under Input~\ref{inp:rect}, one can maintain directed distance with constant query time, initialization exponent $9/4+\eta$ and worst-case edge-update exponent $1+E/2=1.65495657\ldots$, where $\eta=1-E/2$. The probability guarantee is as above.
+\end{theorem}
+\begin{proof}
+Let $h=\lceil n^\eta\rceil$. Sample vertices independently with probability $\min(1,C\log n/h)$ and add $s,t$ to obtain $S$. Cap its size at $O(n\log n/h)$ and declare failure on overflow, with polynomially small probability by concentration for sufficiently large constants. For each of the $T+1$ graphs fix a shortest $s$--$t$ path if one exists. Each contiguous segment of $h$ vertices is missed with probability at most $n^{-C}$. Thus except with probability $(T+1)n^{1-C}$ the distances up to $h$ between members of $S$ determine the answer by splitting this path. Conversely each finite edge in the auxiliary graph represents a genuine path.
+
+Use the ring $\F_p[X]/(X^{h+1})$ and matrix $I-XW$. The inverse is $\sum_{d=0}^h X^d W^d$. For a reachable pair at distance $d\le h$ all lower coefficients vanish, and at $d$ a simple shortest path contributes a distinct monomial of coefficient one. The probability of missing any such distance is at most $(T+1)n^2h/p$. The coefficient at a larger degree can be zero even for a reachable pair. Use only the first nonzero coefficient.
+
+Initialize by Newton doubling from the identity. Apply the two-window algorithm at $(m_*,v_*)$, with the factor $X$ in every scaled column of $V$. Kernels and scalar pivots are identity modulo $X$, so all required inversions exist. Recursive Schur inversion with these unit pivots has the square multiplication exponent in matrix dimension. Thus base maintenance has update exponent $\eta+E$.
+
+Keep the whole slices $(M_1)_{S,:}$ and $(M_1)_{:,S}$ at the snapshot level and the current inverse on $S\times S$. At each absorption compute $Z=M_1UB$ and $V^TM_1$ by the factored representation. The latter uses a product of shape $(t,k,n)$ with $t=O(s_1)$ and $k=O(s_0)$. Update the two slices by subtracting the corresponding portions of $Z(V^TM_1)$. These products fit the absorption budget since $1-\eta=E/2<m_*$. Base reloads extract the slices as part of the rebuild.
+
+Within the live suffix, the desired submatrix is
+\[
+ (M_1)_{S,S}-(M_1U)_{S,:}\,B\,(V^TM_1)_{:,S}.
+\]
+Append the new selected column and scaled row from the slices. By~\eqref{eq:border} the inverse kernel changes from its zero extension by an outer product. Multiplying its two vectors by the enlarged slices and applying the outer product costs $\widetilde O(h(|S|s_1+|S|^2))$ field operations. At a swap the foreground and the replayed state agree exactly. Fresh suffixes start from the snapshot submatrix, a copy covered by the same cost. Scan the coefficients on $S\times S$ and use dense Dijkstra, costing $O(h|S|^2)$. The exponents are bounded by $\max(\eta+E,1+v_*,2-\eta)=1+E/2$.
+\end{proof}
+
+
+\section{Sensitive inverse and graph queries}\label{sec:fault}
+The following model allows a single batch measured relative to a preprocessed base and then many online queries. It differs from indefinitely interleaved updates.
+
+\begin{inputhyp}[Thin product index, \cite{aw}, Corollaries 26 and 31]\label{inp:thin}
+Suppose $X\in\Z^{N\times D}$ and $Y\in\Z^{D\times N}$ have entries polynomially bounded in $N$. Write $H(t)=-t\ln t-(1-t)\ln(1-t)$. For $c>10$, $0<\theta<0.9$ put
+\begin{align*}
+ \gamma&=\theta\ln((c-1)/9)/\ln4,&
+ q&=(H(\theta)+\theta\ln9)/\ln4,\\
+ R_c(\gamma)&=\frac{\ln4}{c\ln10-(c/2)H(1/c)-(c-1)\ln3+\gamma\ln4}.
+\end{align*}
+For $2\le D\le N^\epsilon$ with fixed $\epsilon<R_c(\gamma)$, deterministic preprocessing takes $O(N^2\log^2(D)/D^\gamma)$ word operations and space. Any single entry of $XY$ can then be read in $O(D^q\log D)$ time on a word RAM. For $D\le N^{1/18}$ the respective bounds $O(N^2/D^{0.063})$ and $O(D^{0.437})$ are available.
+\end{inputhyp}
+
+As $c\downarrow10$, $R_c(0)$ tends to $\epsilon_*=\ln4/(5\ln10)$. Thus for any $0<\tau<\epsilon_*$ and any desired $q_0>0$ choose $c$ sufficiently close to 10, then $\theta$ sufficiently small, to ensure $\tau<R_c(\gamma)$, $0<\gamma<1$, and $q<q_0$. For the explicit point $1/18$, use the special bound of Input~\ref{inp:thin}. Studies 111 and 112 use the same indexing principle for witness reporting and weighted aggregation.
+
+\begin{theorem}[Faults, including mixed batches]\label{thm:fault}
+Let $b=\lfloor n^\tau\rfloor$ and use a prime field of polynomial size. For any nonsingular base, store its inverse and determinant in $O(n^2)$ words, computable with initialization exponent $9/4$ under Input~\ref{inp:rect}. A batch of at most $b$ entry changes and principal index deletions in total admits, under Input~\ref{inp:thin}, the following deterministic costs:
+\[
+ \text{batch time and additional space } O(n^{2-\gamma\tau}\log^2 n),\qquad
+ \text{entry query time } O(n^{q\tau}\log n).
+\]
+The batch computes the determinant even in the singular case. The inverse query applies to surviving indices when the determinant is nonzero. At $0<\tau\le1/18$, one may take $O(n^{2-0.063\tau})$ and $O(n^{0.437\tau})$, respectively. The same bounds apply to a constant multiple of $b$ changes.
+\end{theorem}
+\begin{proof}
+Let $M=A^{-1}$, let $P$ select the $l$ deleted indices, $S$ their complement, and write the additive change as $UV^T$ of width $r$. The calculation also allows $r+l=O(b)$ and dense $U,V$ whenever $MU$ and $V^TM$ are available within the batch budget. Form
+\[
+ K=\begin{pmatrix}
+ I+V^TMU& V^TMP\\ P^TMU & P^TMP
+ \end{pmatrix},\qquad
+ B=\begin{pmatrix}
+ A& U&P\\ -V^T&I&0\\-P^T&0&0
+ \end{pmatrix}.
+\]
+Eliminating $A$ gives $\det B=\det A\det K$. Eliminating the middle identity and expanding along the selector rows and columns gives $\det B=\det((A+UV^T)_{S,S})$. The signs cancel because the pinned block has off-diagonal blocks $I,-I$. In particular pure deletion yields Jacobi's complementary identity, even if the surviving matrix is singular. When $\det K\ne0$, solve with a right-hand side supported on $S$ in the first block. The last equations force the deleted coordinates of the solution to vanish. Eliminating with $A$ instead shows that the survivor inverse is the restriction to $S\times S$ of
+\[
+ M - M[\,U\ P\,]K^{-1}\begin{bmatrix}V^T\\P^T\end{bmatrix} M .
+\]
+The pure deletion correction has width $l$. No intermediate update or deletion needs to preserve invertibility.
+
+For entry changes gather the scaled columns and rows of $M$. Form $K$, its determinant and when possible its inverse by ordinary elimination. Multiply the left factor by $K^{-1}$. Even classical arithmetic costs $O(nb^2+b^3)$ word operations up to logarithms. This is below the stated budget since $\tau<0.121$ and $\gamma<1$. Pad the correction to width $D=\max(2,\lceil Cb\rceil)$ with a fixed sufficiently large $C$. This padding is important for batches much smaller than $b$. For the general index choose $\epsilon$ strictly between $\tau$ and $R_c(\gamma)$. For the endpoint $1/18$ split the inner dimension into constantly many pieces of width at most $\lfloor n^{1/18}\rfloor$, padding each piece to width $b$.
+
+Lift both factors entrywise to representatives in $[0,p-1]$. Each integer dot product has size at most $D(p-1)^2$ and fits in constantly many words. Apply Input~\ref{inp:thin}, reduce each requested product entry modulo $p$, and subtract from the stored entry of $M$. This gives the stated costs.
+\end{proof}
+
+\begin{corollary}[Reachability and allowed edges]\label{cor:fault}
+For a fixed mixed batch of vertex and edge failures, with probability at least $1-n^{-c}$, Theorem~\ref{thm:fault} decides directed reachability or mutual reachability for every surviving pair. For undirected graphs the batch can decide perfect matching existence and answer whether a specified surviving edge lies in some perfect matching. The initial graph may lack a perfect matching.
+\end{corollary}
+\begin{proof}
+For reachability use $I-W$ as in Theorem~\ref{thm:graphs}. For matching let $T$ be the evaluated skew Tutte matrix and $k=n-\rank T$. With high probability $k$ equals the initial matching deficiency. If $k>b$ no admissible batch can leave a perfect matching, since deletions cannot increase maximum matching size and at most $b$ vertices disappear.
+
+Otherwise find a nonsingular minor $T_{I,J}$ of order $n-k$. Write $P_0,Q_0$ for selectors of the complementary rows and columns, in any fixed orders. Then
+\[
+ A=T+P_0Q_0^T
+\]
+is nonsingular. Indeed, after independent row and column permutations the Schur complement of $T_{I,J}$ in $T$ is zero by rank, and the addition changes it to identity. Preprocess $A$. In the batch undo this completion by $k$ entry changes and zero the two skew entries for each failed edge. Delete the failed vertices in the same small kernel. Count at most $3b$ changes plus deletions, using the constant-factor provision of Theorem~\ref{thm:fault}. The determinant tests perfect matching existence. On failure all allowed-edge queries return false. On success, for a surviving edge $uv$, delete its two endpoints conceptually. The resulting principal determinant divided by the current determinant equals the corresponding two-by-two inverse minor, the square of the skew inverse entry. This tests perfect matchability after removing $u,v$, exactly the allowed-edge condition.
+
+A union bound for the initial rank witness, the batch determinants and the $O(n^2)$ endpoint minors or cofactors suffices, each of degree $O(n)$. The field can accommodate polynomially many fixed batches. This does not give a simultaneous guarantee for all exponentially many batches at the stated word size.
+\end{proof}
+
+\section{Smooth computation and tensor rank}\label{sec:smooth}
+Work over $\R$ with scalar $C^2$ gates on open domains of fixed arity at most $a\ge2$, deterministic sign branches and arbitrary finite free smooth preprocessing of the starting matrix, as in Study~109. Permit retained real registers. On each open path the preprocessed values are $C^2$ functions of the initial matrix, independent of future arrivals. On any of the parameterized input families below take execution cells in the \emph{free parameters}. Assume terminating paths are countable and locally closed there, as for finite sign paths of smooth primitives defined on open sets. The union of cell interiors is dense by the Baire theorem, since boundaries of locally closed cells are nowhere dense. One may differentiate on a single interior around some point, which need not include the origin. The constructions work on open sets of parameters as small as necessary near the identity.
+
+\begin{lemma}[Mixed derivative]\label{lem:mixed}
+If initial wires are $C^2$ and each depends on just one of two parameter blocks, a vector of outputs after $s$ bounded-arity $C^2$ gates has mixed bilinear derivative of tensor rank at most $as$ on a fixed open cell.
+\end{lemma}
+\begin{proof}
+For each gate $g=\phi(w_1,\ldots,w_e)$ the chain rule propagates earlier mixed derivatives linearly and adds
+\[
+ \sum_{i=1}^e \dd_P w_i\otimes
+       \Bigl(\sum_{j=1}^e(\partial_{ij}\phi)\dd_X w_j\Bigr)
+\]
+for parameter blocks $P,X$. Grouping by $i$ gives at most $e\le a$ simple terms per gate. The mixed derivatives of initial wires vanish. Each added term contributes to the vector of final outputs with a single vector coefficient, yielding the rank bound.
+\end{proof}
+
+Let $R(r,t,s)$ denote real rank of the matrix multiplication tensor with dimensions $(r,t,s)$. Ordinary rank is at least asymptotic rank. Blocking shows that constant-factor dimension changes preserve the exponents.
+
+\begin{theorem}[One-sided update and sensitivity bounds]\label{thm:smooth}
+Put $m=\lfloor n/3\rfloor$. Let $1\le b,q,f,k\le m$.
+\begin{enumerate}
+\item Suppose the post-preprocessing smooth work for $b$ column updates and $q$ row queries is bounded by $bU+qQ$. Then
+\[
+ a(bU+qQ)\ge R(q,m,b).
+\]
+Consequently under Input~\ref{inp:rect}, $U+Q\ge n^{5/4-o(1)}$ and $Q=O(n)$ forces $U\ge n^{3/2-o(1)}$. For column updates followed by \emph{column} queries one pair costs $\Omega(n^2)$, even amortized over repeated such pairs.
+\item If $T_2$ gates process a batch of up to $f$ continuous row changes and $T_3$ gates read any inverse column, then
+\[
+ a(T_2+kT_3)\ge R(m,f,k).
+\]
+The same inequality holds for arbitrary continuous rank-at-most-$f$ perturbations. For $f$ of order $n^\tau$, $0<\tau\le1$, the numerical hypothesis gives
+$T_2+n^\kappa T_3\ge n^{\Omega(1,\tau,\kappa)-o(1)}$ for $0\le\kappa\le1$. For $\tau>1/2$, $\max(T_2,nT_3)\ge n^{1+\tau+1/(4\tau)-o(1)}$. If $T_2=O(n^{1+\tau+\delta})$ with $\delta<\tau^2/4$, then $T_3\ge n^{1+\tau^2/4-o(1)}$. Allowing even one unrestricted column change gives $T_2+T_3=\Omega(n^2)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Start from a unit upper triangular matrix with successive blocks of sizes $m,m,b$ padded by identity. A free matrix $W$ occupies block $(1,2)$ in preprocessing. Load $Y$ into $(2,3)$ by $b$ column changes. The top-right inverse block is $WY$. Querying the first $q$ rows gives the first bound by Lemma~\ref{lem:mixed}, varying the first $q$ rows of $W$ and all of $Y$. This construction starts with $W$ already present, so the stated work hypothesis allows no extra additive initialization term. For long sequences repeat with fresh independent $Y$ blocks, taking additive increments in place of replacements. In each window differentiate with respect to $W$ and the new increments, holding prior increments fixed. The bounds sum over disjoint windows. Set $q=b=m$ for the balanced exponent. When $Q=O(n)$ use $q=m$ and $b=\Theta(n^\mu)$ with $\mu>1/2$. The term $mQ=O(n^2)$ has smaller exponent than $\Omega(1,1,\mu)=1+\mu+1/(4\mu)$. Now let $\mu\downarrow1/2$. With $b=1$, a column query returns $Wy$, of mixed rank $m^2$ by flattening in $W$. Repeat with fresh increments as before.
+
+For the second part take block sizes $m,f,m$ and let $W$ occupy block $(1,2)$. In the batch put a free $f\times m$ matrix into block $(2,3)$ by row changes. Reading $k$ columns of the product gives the asserted bound by the same mixed derivative. Use $\kappa=1$ and $\kappa=\tau$, respectively, in the exponent version. The single column direction follows from the first construction.
+\end{proof}
+
+\begin{lemma}[Scalar outputs on three blocks]\label{lem:three}
+Suppose each initial wire is a $C^2$ function of just one of three independent parameter blocks $W,X,Y$, or a constant. If a fixed linear combination $F$ of the output wires is $C^3$ on an open execution cell, every nonempty open subset contains an open patch where
+\[
+ \rank_\R(\dd_W\dd_X\dd_Y F)\le(a^2+2a)s
+\]
+for $s$ evaluated gates.
+\end{lemma}
+\begin{proof}
+This is Study~109, Lemma~5.1, adapting Study~118, Lemma~18~\cite{local}. The mixed $X,Y$ Hessian lies pointwise in the span of at most $a^2s$ products $\dd_X w_i\otimes\dd_Y w_j$ of predecessor gradients at common gates. These columns are $C^1$. Choose a point of maximal column rank and shrink to a patch where a minor of that order stays invertible. In rank zero the mixed Hessian vanishes. Otherwise solving on the minor expresses the Hessian with $C^1$ coefficients because $F$ is $C^3$.
+
+Differentiating those coefficients in $W$ gives at most $a^2s$ simple tensors. When the first gradient factors are differentiated instead, all mixed $W,X$ Hessians of predecessor wires together cost at most $as$ by Lemma~\ref{lem:mixed} applied to their vector. Contract that output slot with the linear forms in the $Y$ direction given by the coefficients and remaining gradients. The other gradient factors cost another $as$. The argument never differentiates a primitive's second partials.
+\end{proof}
+
+\paragraph{Boundary of the comparison.}
+These derivative bounds use continuous input families and whole columns or rows as outputs. The word-RAM index receives discrete faults and reports a scalar entry. These are different input and output promises. The inequalities do not by themselves separate models for an identical task.
+
+
+\section{Delayed rank-one determinant updates}\label{sec:delay}
+At round $i$ receive $u_i,v_i\in\R^n$ and set $A_i=A_{i-1}+u_iv_i^T$. Require all $A_i$ invertible. Report $\det A_i$ by the end of round $\min(T,i+b-1)$, where $T$ is the horizon and $b\ge1$. Thus $b=1$ means immediate output. We allow free preprocessing of $A_0$ and measure total post-preprocessing gate work divided by $T$.
+
+\begin{theorem}[Sharp determinant latency]\label{thm:delay}
+Under Input~\ref{inp:rect}, for $T\ge n$ and $b=\lceil n^\beta\rceil$ the optimal amortized exponent in the bounded-arity $C^2$ model is
+\[
+ L(\beta)=\begin{cases}
+  2-\beta&0\le\beta\le1/2,\\
+  1+1/(4\beta)&1/2\le\beta\le1,\\
+  5/4&\beta\ge1 .
+ \end{cases}
+\]
+The lower bound for the last range holds even when all outputs can wait until the end. Its proof uses independently loaded coefficient matrices.
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.} Batch $d=\min(b,n)$ updates at a time, padding the last batch by zero changes. Set $M=A^{-1}$ for the current base and form $MU,V^TM,K=I+V^TMU$. Every leading principal minor of $K$ is a ratio of successive-prefix determinants to the base determinant by~\eqref{eq:wood}, hence nonzero. Obtain all pivots by recursively factoring a leading half and then its Schur complement. Along with factorization compute inverses by block substitution. This costs exponent $9/4$ in $d$ by the recurrence of two half-size calls and constantly many square products. Prefix products of pivots give all required outputs. The full Woodbury update for the next base uses constantly many products padded to shape $(n,n,d)$ or permutations. With $\lambda=\min(\beta,1)$ the amortized exponent is $\Omega(1,1,\lambda)-\lambda$. This argument uses smooth gates because the promised prefix inverses exist.
+
+\emph{A scalar test.} Put $m=\lfloor(n-1)/2\rfloor$ and pad by identity if needed. Then
+\[
+ B(W,x,y)=\begin{pmatrix}I&W&0\\0&I&y\\x^T&0&1\end{pmatrix},
+ \qquad \det B(W,x,y)=1+x^TWy .
+\]
+From $x=y=0$ load $x$ by a row update and $y$ by a column update. Read the second determinant and reset with the two negatives. These four rank-one changes preserve nonsingularity for small independent parameters. For $l$ tests put the fresh vectors in matrices $X,Y$ with $l$ columns each. The sum of their selected determinants is the polynomial
+\[
+ F=l+\operatorname{tr}(X^T W Y).
+\]
+Its mixed derivative on the three independent blocks is the multiplication tensor paired with the $X$ direction, of rank $R(m,m,l)$ at every base point. Signed reset vectors are linear substitutions within a single block. The sum is only used to analyze the output wires. By Lemma~\ref{lem:three} the computation of the selected determinants takes at least $R(m,m,l)/(a^2+2a)$ gates on the cell.
+
+\emph{Causal windows.} For $b\le n$ start with $W$ in preprocessing. Choose $l=\max(1,\lfloor b/4\rfloor)$ and use $\lfloor T/(4l)\rfloor$ full blocks of tests. Include $b-1$ subsequent rounds in each window, truncating at the horizon. This includes every selected output. Fix all parameters outside this block except $W$. The incoming registers depend on $W$ alone. The $X,Y$ variables first arrive inside the window. Work on a common open execution cell for the full horizon. The patch in Lemma~\ref{lem:three} may vary between windows, but every window has a fixed gate count on that cell. Each round belongs to at most a constant number of windows. This gives an amortized lower bound of order $R(m,m,l)/l$, implying the first two branches. It also recovers the immediate quadratic bound by an ordinary rank flattening.
+
+\emph{Independent blocks for arbitrary delay.} A fixed $W$ alone would only yield a weaker bound for very large delays. Use instead blocks of length $6r$ with $r=\lfloor n/6\rfloor$, replacing $m$ by $r$ in $B$. Start with identity and load an independent $r\times r$ matrix $W_j$ by $r$ column additions. Run $r$ scalar tests and reset $W_j$ with $r$ column additions. Repeat for $K=\lfloor T/(6r)\rfloor$ full blocks and pad the end. The initial state is independent of all parameters. Use the three parameter blocks $(W_j)_j,(X_j)_j,(Y_j)_j$. Even with unrestricted delay, the mixed derivative of the sum of selected determinants is the direct sum of $K$ independent multiplication tensors. Thus $(a^2+2a)s\ge R(D^{\oplus K})$ by Lemma~\ref{lem:three}, with $D$ the tensor for $r\times r$ multiplication and $s$ the total gate count.
+
+For completeness, $R(D^{\oplus K})\ge K\widetilde R(D)$, where $\widetilde R$ denotes asymptotic rank. Write $s_0=R(D^{\oplus K})$ and $r_i=R(D^{\otimes i})$. Decompose $D^{\otimes i}$ into $r_i$ rank-one terms. Tensoring with $D$ gives $r_i$ linearly restricted copies of $D$, whose sum can be computed in groups of $K$ by using the direct-sum algorithm followed by linear recombination. Hence
+\[
+ r_{i+1}\le s_0\lceil r_i/K\rceil\le (s_0/K)r_i+s_0 .
+\]
+Since $s_0/K\ge1$ by flattening, taking $i$th roots gives $\widetilde R(D)\le s_0/K$. Thus each round costs at least order $\widetilde R(D)/r$ on average, of exponent $5/4$ by Input~\ref{inp:rect}. This completes the lower bound for all larger delays.
+\end{proof}
+
+\section{Checks and further questions}
+The accompanying finite examples illustrate small-kernel updates, graph encodings, truncation and exponent identities. A direct inverse computation, a simulated work counter or an ordinary dot product used in a check gives no evidence for a worst-case scheduling bound or the running time of the thin index. The arguments above account for these costs. Determining optimality beyond the full-width two-window charges remains open here. The row-query and column-update exponents also leave a gap between $5/4$ and $3/2$ at balanced cost.
+
+\begin{thebibliography}{9}
+\bibitem{aw} J. Alman and V. Vassilevska Williams.
+\emph{Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs}.
+\href{https://arxiv.org/abs/2610.06783}{arXiv:2610.06783}, Section 4.
+\bibitem{bns} J. van den Brand, D. Nanongkai and T. Saranurak.
+\emph{Dynamic Matrix Inverse: Improved Algorithms and Matching Conditional Lower Bounds}.
+\href{https://arxiv.org/abs/1905.05067}{arXiv:1905.05067}.
+\bibitem{form} J. van den Brand.
+\emph{Unifying Matrix Data Structures: Simplifying and Speeding up Iterative Algorithms}.
+\href{https://arxiv.org/abs/2010.13888}{arXiv:2010.13888}.
+\bibitem{elim} C.-P. Jeannerod, C. Pernet and A. Storjohann.
+\emph{Rank-profile revealing Gaussian elimination and the CUP matrix decomposition}.
+\href{https://arxiv.org/abs/1112.5717}{arXiv:1112.5717}.
+\bibitem{poly} D. G. Cantor and E. Kaltofen.
+\emph{On fast multiplication of polynomials over arbitrary algebras}.
+Acta Informatica 28 (1991), 693--701.
+\bibitem{local} Companion studies in the Frontier library.
+\emph{Preprocessing cannot defeat the latency cost of exact matrix queries} (Study 109, mixed derivatives and scalar readouts).
+\emph{Exact scalar attention from losses to tied layers} (Study 118, Lemma 18 on cubic derivatives).
+\emph{Rectangular multiplication for weighted paths, triangles and cliques} (Study 110, deterministic bit transfer).
+\emph{Complexity theory overview}, external inputs on rectangular multiplication and thin integer products.
+\end{thebibliography}
+\end{document}

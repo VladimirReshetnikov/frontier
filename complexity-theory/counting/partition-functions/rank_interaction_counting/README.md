@@ -4,6 +4,8 @@ Research derivation, December 1, 2026.
 
 **Main result.** For explicit rational pairwise interaction matrices, reduce the graph by exact elimination and let `s` be the sum of the ceilings of the binary logarithms of the remaining interaction ranks. Let `B` be the sum of the binary logarithms of the domain sizes of vertices whose weighted degree exceeds `ceil(s^0.9)`. The deterministic exact bit time is polynomial in the complete input length L times `2^O(s/sqrt(log(2+s)) + B)`, conditional on the specified upstream clique-contraction theorem. Bounded-degree, bounded-rank systems therefore admit an exponent `O(n/sqrt(log(2+n)))` even when domains are unbounded. A cycle-rank version and a polynomial-space dyadic-residue algorithm are also proved.
 
+The [adaptive profile](../adaptive_rank_research/paper.tex) recovers this running time on the same core. Its Corollaries 8.1 and 8.2 bound exact evaluation, sampling and surviving-site marginals by the largest profile of an individual block. The reduction, reverse sampling construction and structural bounds are given here.
+
 ## Contents
 
 - `main.pdf`: compiled research paper with complete derivation, assumptions, complexity analysis, examples, limitations, and further research questions.

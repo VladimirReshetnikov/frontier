@@ -1,0 +1,689 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{xcolor,hyperref,fancyhdr}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do\-\do\_}
+
+\definecolor{primary}{HTML}{163A5F}
+\definecolor{accent}{HTML}{0F6B63}
+\definecolor{muted}{HTML}{526273}
+\definecolor{softbg}{HTML}{F1F6F9}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=primary,
+  pdftitle={Division-Free Parallel Algebraic Circuits for Determinants, Characteristic Polynomials, Adjugates, and Pfaffians over Commutative Rings},
+  pdfauthor={}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{\color{muted}Division-Free Parallel Algebraic Circuits over Commutative Rings}}
+\fancyhead[R]{\small\textsc{\color{muted}December 2026}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{inputhyp}[theorem]{Catalog Input}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openprob}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\Padj}{\operatorname{Padj}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\Size}{\operatorname{Size}}
+\newcommand{\Depth}{\operatorname{Depth}}
+\newcommand{\IO}{\operatorname{IO}}
+\newcommand{\coef}[1]{[#1]}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1.}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{5pt}%
+}
+
+\title{\vspace{-6mm}\bfseries\color{primary}
+Division-free parallel determinants and Pfaffians\\[4pt]
+\large\color{accent}Krylov projections over commutative rings}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-10mm}
+\begin{abstract}
+A logarithmic-depth bilinear matrix product of size $O(n^a)$, for fixed
+$a>2$, gives division-free circuits of size $O(n^a)$ and depth
+$O(\log^2 n)$ for the characteristic polynomial, weighted adjugate
+coefficients, the Pfaffian pencil and the co-Pfaffian. Integer circuits
+specialize to every commutative ring with identity. The projection stride
+grows with the length of the available Krylov sequence. This makes the
+number of precision doublings on a path logarithmic while keeping total
+work summable. A separate depth-first implementation uses quadratic
+workspace. The numerical field exponents and the comparison with
+external-memory lower bounds are conditional.
+\end{abstract}
+
+\section{Results and computational models}
+
+Berkowitz~\cite{Berkowitz1984} gave a parallel division-free construction
+over commutative rings. Villard~\cite{Villard2026} obtains the arithmetic
+cost of matrix multiplication via block Krylov projections. Here we use
+the cyclic-shift pencil and change the projection schedule to control
+parallel depth. The work bounds concern exact formal arithmetic.
+
+Let $R$ be a commutative ring with identity. Use fan-in two gates
+$+,-,\times$ with unrestricted wire reuse. In the integer model only $1$
+is given, so $0=1-1$ and negations cost a subtraction. A feasible exponent
+$a>2$ supplies, at every required side $m$, an integer bilinear circuit
+of size $O(m^a)$ and depth $O(\log(2m))$ for square matrix multiplication.
+The circuit has linear encodings, a layer of pairwise products and a
+linear decoding. Uniformity means polynomial-time generation of the
+circuits, including the integer addition chains. We assume this for
+uniform conclusions. A single fixed integer bilinear algorithm of side
+$b\ge2$ and rank $r>b^2$ suffices with $a=\log_b r$ by recursion and
+padding to the next power of $b$. The same definition over a field
+$F$ allows arbitrary constants of $F$, and then works over any
+commutative $F$-algebra. In all bounds write $\ell(x)=\log_2(2+x)$.
+
+\begin{theorem}[Characteristic polynomial]\label{char}
+For every feasible $a$, all coefficients of
+$\chi_A(\lambda)=\det(\lambda I_n-A)$ and $\det A$ are computed in
+size $O_a(n^a)$ and depth $O_a(\ell(n)^2)$. The construction preserves
+uniformity and the base of constants.
+\end{theorem}
+
+\begin{theorem}[Adjugate]\label{adj}
+The same bounds hold for $\adj(A)$ and any one linear combination
+$\sum_{i=0}^{n-1}w_iB_i(A)$, with weights given as inputs, where
+$\adj(\lambda I_n-A)=\sum_i\lambda^i B_i(A)$. In particular the
+evaluation point may be a nonunit.
+\end{theorem}
+
+\begin{theorem}[Alternating inputs]\label{pf}
+Put $J=\bigoplus_{i=1}^n\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$.
+For an alternating $2n\times2n$ matrix $K$ (including zero diagonal),
+the bounds of Theorem~\ref{char} hold for all coefficients of
+$\Pf(J-tK)$, for $\Pf(K)$ and for the co-Pfaffian satisfying
+$K\Padj(K)=\Padj(K)K=\Pf(K)I$. No inverse of $2$ is needed.
+\end{theorem}
+
+Two further results below give the parallel truncation bound for
+polynomial matrices and an I/O bound for a separate computation order.
+
+\paragraph{Numerical exponents.}
+For the field specialization we use the square-exponent hypothesis
+catalogued as Family 379.6~\cite{OpenAISpectralBooks2026}. Precisely, for
+each field $F$ the asymptotic rank of the side-$m$ product is $m^{9/4}$,
+also over $\overline F$. Thus, for every $\epsilon>0$, some fixed
+tensor power gives a bilinear base algorithm over $F$ of exponent
+at most $9/4+\epsilon$, with constants fixed independently of the target
+size. Its recursion supplies the required circuits. This yields size
+$O_{F,\epsilon}(n^{9/4+\epsilon})$. It implies no such integer base
+algorithm and carries no effective field-uniformity claim.
+
+Under the same hypothesis even a formal rational determinant circuit
+over $F$ needs $\Omega(n^{9/4})$ gates. Indeed, reverse differentiation
+and division by the determinant give the inverse at constant-factor
+cost~\cite{BaurStrassen1983}. Pass to $\overline F$ and choose a
+nonsingular point $A_*$ avoiding the finitely many denominator zeros.
+Substitute $A=A_*(I+U)$ with $U_{12}=X,U_{23}=Y$ in blocks of side
+$\lfloor n/3\rfloor$ and remaining blocks zero. The $(1,3)$ block of
+$A^{-1}A_*$ is $XY$. The input and output linear maps here are free for
+tensor rank. In the expansion through bidegree $(1,1)$ each arithmetic
+gate introduces at most two products of linear forms from the two
+variable groups, up to linear combinations of earlier mixed terms.
+For a quotient $w=u/v$, solve $vw=u$ componentwise in increasing
+bidegree using $v_{00}\ne0$. Thus the tensor rank is $O(S)$ for a
+size-$S$ rational circuit. The adjugate gives the determinant by a
+single row expansion. For the Pfaffian and co-Pfaffian, division-free
+circuits allow the specialization
+$K=\begin{psmallmatrix}0&A\\-A^{\mathsf T}&0\end{psmallmatrix}$,
+whose Pfaffian is $(-1)^{n(n-1)/2}\det A$. The argument bounds
+formal gate counts over fields. It does not give a pointwise lower
+bound over every ring.
+
+\section{Polynomial products at logarithmic depth}
+\begin{lemma}\label{radix}
+Two polynomials of length $D$ have a uniform integer bilinear
+multiplication circuit of size $O(D\ell(D)\ell(\ell(D)))$ and depth
+$O(\ell(D))$.
+\end{lemma}
+\begin{proof}
+Here are the padding and normalization details of a cyclotomic
+construction in the spirit of Cantor and Kaltofen~\cite{CantorKaltofen1991}.
+For $p=2,3$ use
+\[
+ P_s(x)=\Phi_{p^{s+1}}(x)=\sum_{i=0}^{p-1}x^{i p^s},\qquad
+ D_s=(p-1)p^s.
+\]
+We recursively multiply modulo $P_s$, with inputs of length $D_s$,
+returning the reduced product times a known power of $p$. Use schoolbook
+multiplication and monic reduction for $s\le6$. At the top choose the
+smallest $s\ge0$ with $D_s\ge2D-1$, so reduction preserves the full answer.
+
+For $s>6$ set $h=\lfloor s/2\rfloor,\ k=s-h,\ K=p^h,\ M=p^k$.
+Split each operand into $(p-1)K$ consecutive blocks of length $M$, as
+coefficients of $w$ with internal variable $z$. Work modulo $P_h(w)$ and
+over $\mathcal A=\Z[z]/P_j(z)$, where $j=k+1$ for $p=2$ and $j=k$
+for $p=3$. In both cases $D_j=2M$. Put $L=pK$ and
+$\zeta=z^{p^{j-h}}$ in $\mathcal A$. Then $\zeta^L=1$ and
+$\sum_{i=0}^{L-1}\zeta^{iv}=0$ for $L\nmid v$. Indeed, for
+$v=p^\nu u$ with $p\nmid u$, group the indices by the digit at
+position $h-\nu$ in base $p$. Summing over this digit gives
+$\sum_{r=0}^{p-1}z^{p^jru}=0$.
+
+Compute the length-$L$ Fourier transforms with zero padding. Only
+the $(p-1)K$ indices $i$ prime to $p$ need recursive products in
+$\mathcal A$. Replace the others by zero before the unnormalized inverse
+transform (root $\zeta^{L-1}$). Reduce the resulting polynomial in $w$
+modulo $P_h(w)$. To see why the missing products are harmless, the
+inverse column for $p\mid i$ is
+\[
+ \sum_{r=0}^{L-1}\zeta^{-ir}w^r
+ =P_h(w)\sum_{r=0}^{K-1}\zeta^{-ir}w^r .
+\]
+Orthogonality therefore gives the true product modulo $P_h$, scaled by
+$L$ times the common recursive scale. After reduction in $w$ the true
+coefficients have $z$-degree at most $2M-2$, hence can be read as
+ordinary polynomials. Substituting $z=x,w=x^M$ is now valid because
+$P_h(x^M)=P_s(x)$. Collect overlapping blocks and reduce modulo $P_s$.
+This argument takes place over $\Z$, so its identities hold after
+specialization even in characteristic $p$.
+
+Multiplication by a power of $z$ is a cyclic shift modulo $z^{p^{j+1}}-1$
+followed by one reduction using $P_j$, with bounded work per coordinate
+and bounded depth. The radix-$p$ butterflies, reductions and overlapping
+block additions thus cost $O(D_s s)$ gates in depth $O(s)$. The
+normalized size $T_s=S_s/D_s$ satisfies
+$T_s\le 2T_j+O(s)$ since $(p-1)K D_j=2D_s$.
+As $j\le s/2+3/2$, this is $O((s+1)\log(2+s))$ by unrolling until
+the constant base case. Depth and the scale exponent each satisfy
+$E_s\le E_j+O(s)$, hence are $O(s+1)$.
+The two top-level scales are coprime powers of $2$ and $3$ with
+$O(\ell(D))$ bits. A precomputed integer B\'ezout combination of these
+scales is one. Apply it to each output by signed doubling and addition,
+in the claimed size and depth.
+\end{proof}
+
+Write $\Psi(D)=\ell(D)\ell(\ell(D))$. Kronecker substitution
+$(u,t)\mapsto (y,y^{2D_1-1})$ separates the exponents of a product of
+two bivariate arrays of lengths $D_1,D_2$. The resulting length is
+$O(D)$ for $D=D_1D_2$. For polynomial matrices of side $m$ use the
+matrix encoders and decoders coefficientwise, with Lemma~\ref{radix}
+at the product gates. This costs
+\begin{equation}\label{product}
+ O(m^aD\Psi(D))\text{ gates in depth }O(\ell(mD)).
+\end{equation}
+Any desired coefficient window can be selected by wires.
+
+\section{Solving and extending a block sequence}
+
+For a $d\times d$ block Toeplitz matrix $T=(T_{i-j})_{0\le i,j<d}$,
+with blocks of side $m$, application to a block column $V$ consists
+of taking coefficients $u^{d-1+i}$ of
+\[
+ \left(\sum_{k=1-d}^{d-1} T_k u^{d-1+k}\right)
+ \left(\sum_{j=0}^{d-1} V_j u^j\right).
+\]
+Indeed $k+j=i$ gives the desired $T_{i-j}V_j$. The same formula
+applies to $T^{\mathsf T}$ with blocks $T_{-k}^{\mathsf T}$.
+
+\begin{lemma}[Four generator columns]\label{gen}
+If $T(0)=I$ over $R[[t]]$, one can compute generators for $T^{-1}$ and
+apply it to $V$ modulo $t^\sigma$ in size $O(m^a d\sigma\Psi(d\sigma))$
+and depth $O(\ell(\sigma)\ell(md\sigma))$.
+\end{lemma}
+\begin{proof}
+Write $Z$ for the lower block shift and $E_i$ for the unit block columns.
+Define $F_j^{\mathsf T}=T_{-1-j}$ for $j<d-1$, $F_{d-1}=0$,
+$K_i=T_{i-d}$ for $i>0$, $K_0=0$. Directly on the boundary,
+$TZ-ZT=E_0F^{\mathsf T}-K E_{d-1}^{\mathsf T}$.
+With $X=T^{-1}$, multiply on both sides by $X$, then use
+$I-ZZ^{\mathsf T}=E_0 E_0^{\mathsf T}$ to get
+\[
+ X-ZXZ^{\mathsf T}
+ = (X E_0)(E_0-Z X^{\mathsf T}F)^{\mathsf T}
+   +(XK)(Z X^{\mathsf T} E_{d-1})^{\mathsf T}.
+\]
+Call these two pairs $(G_i,H_i)$, $i=1,2$. If $L(G)$ is lower triangular
+block Toeplitz with first column $G$, telescoping gives
+\[
+ X=\sum_{i=1}^2\sum_{r=0}^{d-1} Z^rG_iH_i^{\mathsf T}(Z^{\mathsf T})^r
+ =\sum_{i=1}^2 L(G_i)L(H_i)^{\mathsf T}.
+\]
+The initial generators are $(E_0,E_0)$ and $(0,0)$ modulo $t$.
+Given the generators modulo $t^b$, lift their representatives by zero
+padding and form the indicated operator $Y=\sum_iL(G_i)L(H_i)^{\mathsf T}$.
+Then $W=2Y-YTY$ satisfies $I-TW=(I-TY)^2$, so $W=X$ modulo
+$t^{\min(2b,\sigma)}$. Recover the new generators from
+$WE_0,WK,W^{\mathsf T}F,W^{\mathsf T}E_{d-1}$ at this precision, using
+the full required coefficients of $T,K,F$. The identity holds anew in
+the quotient. Each doubling needs a constant number of structured
+applications. Sum \eqref{product} geometrically with $D=O(db)$.
+\end{proof}
+
+\paragraph{Recurrence extension.}
+Suppose $H_s+\sum_{j=0}^{d-1} H_{s-d+j}D_j=0$ for $s\ge d$, with
+matrix coefficients in $R[t]/(t^\sigma)$. Put
+\[
+ Q(u)=I+\sum_{j=0}^{d-1}D_j u^{d-j},\qquad
+ P(u)=\left(\sum_{s<d}H_su^s\right)Q(u)\bmod u^d .
+\]
+Coefficient comparison gives $\sum_{s\ge0}H_su^s=P(u)Q(u)^{-1}$.
+The order of the factors matters. Starting with $I$ modulo $u$, use
+$W\gets W(2I-QW)$ to double the $u$-precision. The same residual
+identity as above and one final product give the first $L\ge2d$ terms
+in size $O(m^aL\sigma\Psi(L\sigma))$ and depth
+$O(\ell(L)\ell(mL\sigma))$.
+
+\section{Parallel compression of Krylov projections}
+\begin{proof}[Proof of Theorem~\ref{char}]
+Pad an input of side $n_0$ by zeros to side $n=2^N<2n_0$ and retain
+the notation $A$. Padding preserves $\det(I-tA)$. The original
+characteristic polynomial is its coefficient reversal at length $n_0+1$.
+Let $Ce_i=e_{i+1}$ with cyclic indexing and set $L=(I-tA)C$.
+For $md=n$ define
+\[
+ X_m=[e_d,e_{2d},\ldots,e_n],\quad
+ Y_m=[e_1,e_{d+1},\ldots,e_{(m-1)d+1}],\quad
+ H_s^{(m)}=X_m^{\mathsf T}L^sY_m.
+\]
+For $0\le s\le 2d-2$, the shift gives $H_s^{(m)}(0)=I_m$ at
+$s=d-1$ and zero otherwise. Thus the block Hankel matrix
+$\mathcal H=(H_{i+j}^{(m)})_{0\le i,j<d}$ becomes Toeplitz with
+constant term $I$ on reversal of its block columns. The Krylov matrix
+$U=[Y_m,LY_m,\ldots,L^{d-1}Y_m]$ is a permutation at zero.
+So there are unique $D_j$ over $R[[t]]$ with
+$L^dY_m+\sum_{j<d}L^jY_mD_j=0$. Left multiplication by
+$X_m^{\mathsf T}L^i$ gives both the recurrence of Section 3 and
+\[
+ \mathcal H (D_j)_{j<d}=-(H_{d+i}^{(m)})_{i<d}
+\]
+in block-column notation. This system is invertible by its constant
+term. At $m=1$, $U^{-1}LU$ is the companion with last column $(-D_j)_j$.
+Taking determinants and using $\det C=(-1)^{n-1}$ gives
+$-D_0=\det(I-tA)$.
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,every node/.style={font=\small},
+ computation/.style={draw=primary,rounded corners=3pt,fill=softbg,align=center,
+ text width=3.6cm,minimum height=13mm}]
+ \node[computation](a){Solve for $D_j$\\from $2d$ projections};
+ \node[computation,right=8mm of a](b){Extend the sequence\\to $2rd$ terms};
+ \node[computation,right=8mm of b](c){Select rows and columns\\$m\gets m/r$, $d\gets rd$};
+ \draw[->,thick,accent](a)--(b);
+ \draw[->,thick,accent](b)--(c);
+ \draw[->,thick,accent](c.south)--++(0,-5mm)-| (a.south);
+ \node[below=6mm of b]{At $m=1$ the final solve returns the determinant series.};
+\end{tikzpicture}
+\end{center}
+
+Start at $d=1$ with $H_0=I,H_1=L$. At each step $r\ge2$ divides $m$.
+Use precision $\sigma=2rd$ for the solve and extension. The first $2d$
+terms held at the start are exact, since $\deg_t H_s^{(m)}\le s$.
+Zero padding them is therefore valid. By the same argument the extended
+terms at $s<2rd$ are exact. For $1\le i,j\le m/r$ extract
+\[
+ (H_s^{(m/r)})_{ij}=(H_s^{(m)})_{ri,\,r(j-1)+1}.
+\]
+Use only precision $n_0+1$ in the terminal solve. The construction
+does not extrapolate the unknown tail of a truncated recurrence.
+
+Choose a fixed rational $0<\theta<\min(1,(a-2)/2)$. If $d=2^e$, set
+\[
+ e'=\min\{N,e+\max(1,\lfloor\theta e\rfloor)\},\qquad r=2^{e'-e}.
+\]
+The step costs $O(m^a(rd)^2\Psi((rd)^2))$ gates in depth
+$O((1+e')\ell(n))$. Since $r\le 2d^\theta$, the total size of all
+nonterminal steps is bounded by
+\[
+ O(n^a)\sum_{e\ge0}(1+e)^2\,2^{-e(a-2-2\theta)}=O_a(n^a).
+\]
+After a constant initial segment the exponents grow by a factor at
+least $1+\theta/2$ until the final capped step. Hence
+$\sum(1+e')=O_a(1+N)$ and depth is $O_a(\ell(n)^2)$.
+The last solve costs $O(n^2\Psi(n^2))$ and depth $O(\ell(n)^2)$.
+\end{proof}
+
+\paragraph{Quadratic limiting case.}
+If multiplication has size $O(m^2\Upsilon(m))$ for nondecreasing
+$\Upsilon\ge1$ and logarithmic depth, use $h$ steps
+$e_j=\lfloor jN/h\rfloor$, $1\le h\le N$. This gives depth
+$O(h\ell(n)^2)$ and size
+$O(h n^{2+2/h}\Upsilon(n)\Psi(n^2))$. Here $n$ denotes the padded
+side. For an arbitrary side $n_0$, use $\Upsilon(2n_0)$ in this
+estimate. The case $h=N$ has stride two throughout.
+
+\section{Adjugates and alternating matrices}
+
+\begin{proof}[Proof of Theorem~\ref{adj}]
+For a product $C=PQ\bmod(u^b,t^c)$, let $\rev$ reverse the two
+coefficient indices in their respective ranges. With the coefficientwise
+entry pairing, the two reverse updates from a cotangent $G$ are
+\[
+ \overline P=\rev((\rev G)Q^{\mathsf T}),\qquad
+ \overline Q=\rev(P^{\mathsf T}(\rev G)),
+\]
+with products truncated to the same ranges. Indeed the coefficient at
+$i,j$ in the first update is $\sum_{v,w}G_{i+v,j+w}Q_{v,w}^{\mathsf T}$
+with out-of-range entries zero. It pairs with the change of $P_{ij}$.
+For a product followed by a window selection, first extend the
+cotangent by zeros in the full product range and pad the operands
+to that range. The cost is still \eqref{product} up to a constant.
+
+Reverse the computation at the level of these array operations. A
+selection becomes zero insertion, a permutation is inverted, and
+additions and subtractions transfer cotangents with their signs.
+Repeated uses contribute by summation. In the $e$ to $e'$ step there
+are $O(1+e')$ array operations, each involving $O(m^2(rd)^2)$
+coordinates, including padding, truncation and the Toeplitz shifts.
+Each input occurrence contributes at most once to a cotangent per
+coordinate, up to bounded duplication for sums and signed embeddings.
+The total addition charge is therefore
+$O((1+e')m^2(rd)^2)$, plus $O(n^2\ell(n))$ in the final solve.
+The same convergent series as before absorbs these charges. There
+are $O_a(\ell(n))$ successive array operations in total. At each,
+even a balanced summation of all arriving contributions and a pair of
+reverse products takes $O_a(\ell(n))$ depth. No constant bound on
+the fan-out of the Newton inputs is needed.
+
+Since $\partial\chi_A/\partial A_{ij}=-\adj(\lambda I-A)_{ji}$,
+seeding the coefficient outputs with $-w_i$ and transposing gives
+the stated combination. A separate seed for $\det A$ gives $\adj A$.
+For evaluation use prefix products to form the powers in linear work
+and logarithmic depth, by a balanced product tree with a downward
+pass propagating products of preceding subtrees.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{pf}]
+Pad $K$ by zero pairs to dimension $2n$ as above. The extra summands of
+$J$ have Pfaffian one. Write $R_n$ for the reversal permutation matrix
+and $P=R_nC$. Then $P$ is symmetric. Set
+\[
+ M=\begin{pmatrix}0&R_n\\-R_n&0\end{pmatrix},\qquad
+ N_0=\begin{pmatrix}0&P\\-P&0\end{pmatrix}.
+\]
+With one-based indices, define $\Pi e_i=e_{\pi(i)}$ by
+\[
+ \pi(i)=2i-1,\qquad
+ \pi(n+i)=2\big(1+((n-1-i)\bmod n)\big),\quad 1\le i\le n .
+\]
+Indeed $P_{ri}=1$ precisely when $r+i\equiv0\bmod n$, so
+$\Pi^{\mathsf T}J\Pi=N_0$. Set $N(t)=\Pi^{\mathsf T}(J-tK)\Pi$
+and $L=M^{-1}N(t)$. Since $M^{-1}=-M$ and $R_nP=C$, we have
+$L(0)=C\oplus C$. The relation $L^{\mathsf T}M=ML$ implies that $ML^s$
+is alternating for every $s$. For $s=2q$ or $2q+1$ this is the
+congruence by $L^q$ of $M$ or $N(t)$, respectively. This proves the
+diagonal condition even in characteristic two.
+
+Use $Y=Y_m\oplus Y_m$ and $H_s=Y^{\mathsf T}ML^sY$. At zero the same
+shift calculation gives $H_{d-1}(0)=M_m$, the matrix $M$ with $n$
+replaced by $m$, and zero at all other $s$ through $2d-2$. Indeed
+$R_nY_m=X_mR_m$. Reverse block columns of the Hankel system and
+multiply each on the right by $M_m^{-1}$ to normalize its constant term.
+Undo this right transformation on the solved column. The Krylov
+matrix again specializes to a permutation. For a stride $r$ keep
+coordinates $1,r+1,\ldots,m-r+1$ in both halves on both sides.
+All costs change by at most a constant factor.
+
+At $m=1$, $H_s=h_s\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$.
+Put $D=(h_{i+j})_{0\le i,j<n}$, $D'=(h_{i+j+1})_{0\le i,j<n}$, and
+solve $Dc=-(h_{n+i})_{0\le i<n}$. Thus $\det D'=(-1)^n c_0\det D$.
+For $U=[Y,LY,\ldots,L^{n-1}Y]$, the block Hankel matrices with entries
+$H_{i+j}$ and $H_{i+j+1}$ equal $U^{\mathsf T}MU$ and
+$U^{\mathsf T}N(t)U$. Grouping odd coordinates before even ones
+puts them into alternating block form with upper right blocks $D$ and
+$D'$. By the Pfaffian congruence identity~\cite{Knuth1996} their
+Pfaffians are respectively a common sign times $\det D$ and $\det D'$.
+Since $D(0)=R_n$ and $U(0)$ is a permutation, cancellation of units
+in $R[[t]]$ gives
+\[
+ (-1)^nc_0=\frac{\Pf(N(t))}{\Pf(M)},\qquad
+ \Pf(M)=1,\quad \Pf(N_0)=\det\Pi=(-1)^{n-1}.
+\]
+Consequently $-c_0=\Pf(J-tK)$, as required. The divisions in this
+identity are only by units in the proof.
+
+The coefficient at the original order $n_0$ gives $(-1)^{n_0}\Pf(K)$
+before padding. Differentiate the independent upper-triangular entries
+as in Theorem~\ref{adj}. Put $\Padj(K)_{ji}=\partial\Pf(K)/\partial
+K_{ij}$ for $i<j$ and extend by alternation. The diagonal product
+entries in $K\Padj(K)$ are the Pfaffian row expansions. Off the
+diagonal they are expansions with a row and its corresponding column
+duplicated and the mutual pair set to zero. Such a Pfaffian is zero by
+the congruence identity with a singular coordinate substitution.
+Transposing gives the other product identity.
+\end{proof}
+
+\section{A parallel determinant tree for polynomial matrices}
+
+\begin{theorem}\label{tree}
+Let $A_j(t)$ have side $n_j$, $1\le j\le J$, and $A_j(0)=I$.
+With $N=\max n_j$ and $d\ge1$, the product of their determinants
+modulo $t^{d+1}$ has integer division-free circuits of size
+$O(d\Psi(d)\sum_j n_j^a)$ and depth
+$O(\ell(N)\ell(d)\ell(Nd)+\ell(J)\ell(d))$ for feasible integer $a$.
+\end{theorem}
+\begin{proof}
+Split each matrix into two nearly equal diagonal blocks $P,S$ with
+off-diagonal blocks $Q,T$ above and below. Compute $P^{-1}$ by
+Newton doubling modulo $t^{d+1}$ from $I$. The Schur complement
+$S-TP^{-1}Q$ again has identity constant term. A unit triangular
+elimination gives the product of its determinant with $\det P$.
+Compute the two child determinants independently and recurse to
+scalars. At side $m$ the local work is $O(m^a d\Psi(d))$ by
+\eqref{product} summed over doubled precisions, and local depth is
+$O(\ell(d)\ell(md))$. The work decreases geometrically across tree
+levels. Multiply the $J$ outputs in a balanced tree.
+\end{proof}
+
+Studies 134 and 139 give sharper field bounds for this truncated
+problem, including a two-scale lower bound from one selected
+coefficient. Their directed three-block restriction works in
+characteristic two. Study 266 treats a different output, all
+coefficients of a polynomial matrix determinant with unrestricted
+constant term.
+
+\section{Cache-oblivious evaluation with quadratic workspace}
+
+A separate execution order gives a division-free answer to the
+transfer question in Study 17. Here the stride is two, and depth is
+not part of the transfer guarantee.
+
+\begin{theorem}\label{io}
+Suppose a fixed bilinear matrix multiplication algorithm of side
+$b\ge2$ and rank $r$ is available over the base of constants,
+with $\alpha=\log_b r>2$. Work in a commutative algebra with one
+element per word. For every $\epsilon>0$ the outputs of
+Theorems~\ref{char}--\ref{pf} have a cache-oblivious, fixed-order
+division-free algorithm with $O(n^2)$ auxiliary words and
+$O(n^{\alpha+\epsilon})$ arithmetic operations. In an ideal cache of
+capacity $M$ with block length $B$ and $M\ge CB$ it uses
+\[
+ O\left(1+\frac{n^2}{B}+
+ \frac{n^{\alpha+\epsilon}}{B M^{\alpha/2-1}}\right)
+\]
+transfers. Constants may depend on the base algorithm and $\epsilon$.
+With the square-exponent hypothesis over $F$ this gives
+$O_{F,\epsilon}(1+n^2/B+n^{9/4+\epsilon}/(BM^{1/8}))$.
+\end{theorem}
+\begin{proof}
+Use a fixed instruction sequence with input-independent array
+addresses. Layout changes only need sequential scans and fixed
+permutations of arrays of at most $V=O(n^2)$ words. To implement any
+such permutation, perform stable binary radix passes on the destination
+index, with one input stream and two output streams. The route of
+each position at each pass is determined before execution, so
+no tests on algebraic values or data-dependent addressing are used.
+One may also carry a destination word per entry. This costs
+$O(V\ell(V))$ work, $O(V)$ space and
+$O((1+V/B)\ell(V))$ transfers when $M\ge CB$ for a sufficiently
+large constant $C$. Partial selections and zero insertion work by
+padding and scans. The instruction stream is free as in a fixed
+external-memory program. These bounds need no tall-cache hypothesis.
+
+\paragraph{A contiguous product subroutine.}
+After Kronecker substitution let the polynomial length be $D$ and
+matrix side $m$. Pad $m$ to a power of $b$. Choose a fixed large
+integer $k$ for which the integer bilinear product of length $k$ in
+Lemma~\ref{radix} has width $q$ with
+$1<\beta=\log_k q<\alpha/2$. Such $k$ exists by the size bound and
+the output rank $2k-1$. Pad $D$ to a power of $k$.
+Both paddings cost constant factors. Store matrices recursively in
+contiguous square blocks, down to one contiguous coefficient array
+per entry. Apply the side-$b$ scheme to the polynomial matrices,
+depth first. At each node encode just the two inputs of the next
+child, evaluate that child, add the required multiples of its output
+to the destination blocks, then reuse the scratch region. The
+finite base linear forms act by a fixed number of synchronized
+scans. At side one, split into $k$ polynomial blocks and apply the
+width-$q$ scheme to the block index. The children multiply polynomials
+of length $D/k$. Shift and accumulate their overlapping outputs by
+a constant number of scans. This is the usual substitution of the
+block variable by $t^{D/k}$, with no reduction before accumulation.
+
+A matrix node of volume $v=m^2D$ has $r$ children of volume $v/b^2$.
+A scalar polynomial node of volume $v=D$ has $q$ children of volume
+$v/k$. The work outside children is $O(v)$ and the scratch regions
+on a path shrink geometrically, so the subroutine needs $O(v)$
+contiguous working space. Its total arithmetic cost is
+$O(m^\alpha D^\beta)\le O(v^{\alpha/2})$. One can unroll the fixed
+recursion to avoid any stack-access assumption.
+
+Stop the transfer analysis, without changing the algorithm, when a
+subtree's operands, output and temporary arrays all fit in cache,
+say $v\le cM$ for fixed small $c>0$. This costs $O(1+v/B)$
+transfers even with dirty evictions. Outside that range local scans
+cost $O(v/B)$, since $M\ge CB$. If a matrix level fits before
+the scalar stage, summing the geometric series down to volume
+$\Theta(M)$ costs $O(v^{\alpha/2}/(B M^{\alpha/2-1}))$ for a
+nonfitting root. Otherwise $D>cM$, and the scalar subtree sum over
+all $m^\alpha$ leaves is
+\[
+ O\left(\frac{m^\alpha D^\beta}{B M^{\beta-1}}\right)
+ =O\left(\frac{(m^2D)^{\alpha/2}}{B M^{\alpha/2-1}}\right)
+\]
+because $\beta<\alpha/2$ and $D/M>c$. Matrix-level scans sum to
+$O(m^\alpha D/B)$ and fit the same bound. This gives the asserted
+per-product estimate including a scan term for small roots.
+
+\paragraph{Live arrays and reverse computation.}
+At stride two, both polynomial lengths are $O(d)$ and $m=n/d$ up
+to a constant for the alternating case. Thus $m^2D=O(n^2)$ at
+every operation. A stage uses a bounded number of live arrays.
+During the Toeplitz loop keep the current input sequence and generator
+tuple, and during extension keep the recurrence and one current
+inverse. Discard the old iterates after each doubling. There are
+$O(\ell(n)^2)$ array operations over all stages.
+
+For the reverse pass retain only the incoming cotangent of a
+stage. Recompute its primal inputs by replay from the beginning.
+Within each Newton loop one can replay the loop prefix separately
+for every reverse step. There is a bounded number of persistent
+parameters (the sequence, its boundary data, or the recurrence and
+numerator) and one loop-carried tuple. Accumulate contributions
+to the persistent parameters as one goes, and replace the current
+tuple cotangent by the predecessor cotangent at each step. The
+constant-length computations between loops and the final
+projections have the same space bound. Thus at most
+$O(\ell(n)^4)$ array operations are needed, in $O(n^2)$ words,
+using the reverse products of Section 5. For evaluation at a scalar
+one can generate its powers sequentially in a scan.
+
+If $M\ge C_0 n^2$ the entire reused memory region fits, for a
+sufficiently large fixed $C_0$. Input, scratch and output incur
+$O(1+n^2/B)$ transfers altogether. Otherwise the per-operation
+terms $1+n^2/B$ are $O(n^\alpha/(BM^{\alpha/2-1}))$, since
+$B\le M<C_0n^2$. Absorb all polylogarithmic factors in
+$n^\epsilon$. Finally take a fixed field base of exponent
+$9/4\le\alpha\le9/4+\epsilon/2$ and spend the remaining exponent
+slack on these factors.
+\end{proof}
+
+\paragraph{Scope of optimality.}
+Assume the determinant transfer lower bound in Study 17, the theorem
+on dense linear algebra, in its formal field-word model. For
+$1\le B\le M\le n^2$ this gives
+$\Omega(n^{9/4}/(BM^{1/8})+n^2/B)$ for the determinant and hence
+the characteristic polynomial. An adjugate gives the determinant
+by a scan and row contraction. For a division-free Pfaffian program
+on independent upper entries, fill the upper-right block with $A$
+and the other independent entries with zeros, using a packed scan.
+Then $\Pf(K)=(-1)^{n(n-1)/2}\det A$, and the co-Pfaffian also gives
+$\Pf(K)$ by row contraction. These simulations permit a constant
+factor more cache to hold scan buffers. The extra scan cost is
+absorbed for $M\le c_1 n^2$ with $c_1$ small enough. For larger
+caches, input dependence alone forces the scan bound. This comparison
+uses dense packed input and output and the indicated formal lower
+bound. No backward stability conclusion follows.
+
+\section{Finite checks and scope}
+
+The companion Python file implements small-ring calculations for
+Toeplitz lifting, sequence extension, adjugate differentiation, the
+alternating pencil and polynomial truncation. Its schedule table
+measures the chosen strides. These finite checks cannot certify
+the asymptotic estimates. A separate set of checks covers the
+cyclotomic projection, Toeplitz coefficient indices and Pfaffian
+permutation. For instance at $n=3$ the permutation sends the last
+three indices to $4,2,6$, producing the columns of $R_3C$.
+
+The depth guarantee uses the increasing-stride circuit. The quadratic
+workspace guarantee uses the dyadic replay schedule. It remains
+interesting to obtain both for the same execution while retaining
+the transfer bound, or to give a numerically stable implementation.
+
+\begin{thebibliography}{9}
+\bibitem{Berkowitz1984} S.\ J.\ Berkowitz,
+\href{https://doi.org/10.1016/0020-0190(84)90018-8}{On computing the
+determinant in small parallel time using a small number of processors},
+\emph{Inform. Process. Lett.} 18 (1984), 147--150.
+\bibitem{Villard2026} G.\ Villard,
+\href{https://arxiv.org/abs/2611.07786}{On computing the determinant
+over a ring}, 2026.
+\bibitem{BaurStrassen1983} W.\ Baur and V.\ Strassen,
+The complexity of partial derivatives, \emph{Theoret. Comput. Sci.}
+22 (1983), 317--330.
+\bibitem{CantorKaltofen1991} D.\ G.\ Cantor and E.\ Kaltofen,
+On fast multiplication of polynomials over arbitrary algebras,
+\emph{Acta Inform.} 28 (1991), 693--701.
+\bibitem{Knuth1996} D.\ E.\ Knuth, Overlapping Pfaffians,
+\emph{Electron. J. Combin.} 3 (1996), R5.
+\bibitem{OpenAISpectralBooks2026} OpenAI,
+\href{https://github.com/openai/math}{The matrix multiplication exponent
+is nine fourths}, Family 379.6. Used as a hypothesis for the numerical
+field exponents.
+\bibitem{frontier}
+\href{https://github.com/VladimirReshetnikov/frontier/tree/main/complexity-theory}{Frontier complexity collection},
+Studies 17 (field-word transfers), 134 and 139 (single determinant
+coefficients) and 266 (polynomial matrices).
+\end{thebibliography}
+\end{document}

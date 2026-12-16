@@ -21,7 +21,7 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
-| 221 | [Prime-power projectors for local constraints](projected_constraint_counting/README.md) | Prime-power truth projectors enable conditional modular projected counting, relative approximation and almost-uniform generation for dense list-permutation systems and related predicates. | [PDF](projected_constraint_counting/paper.pdf) · [TeX](projected_constraint_counting/paper.tex) |
+| 221 | [Prime-power projectors for local constraints](projected_constraint_counting/README.md) | The exact degree of every nonconstant Boolean residue table is s(q−1) modulo q to power s. Projected counting uses an additional CNF hypothesis. | [PDF](projected_constraint_counting/paper.pdf) · [TeX](projected_constraint_counting/paper.tex) |
 
 ## Further results · 295–296
 

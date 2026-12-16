@@ -1,14 +1,7 @@
-# Code · Smooth forms and the sharper subexponential class-number bound
+# Smooth reduced forms and imaginary quadratic class numbers — numerical checks
 
-[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../paper.pdf) · [TeX](../paper.tex) · [Theorem overview](../../../../complexity-overview.pdf)
+[Example guide](../README.md) · [Read the proof](../paper.pdf)
 
-Programs for the constructions, computations and finite checks.
+[classnum.py](classnum.py) · [subexp.py](subexp.py) · [verification_output.txt](verification_output.txt) · [verify.py](verify.py)
 
-Counts smooth reduced forms through staged prime pools and a knapsack recursion. The sharper count improves the expected class-number exponent from 2 to √2 under the same single-function RH premise.
-
-## Files
-
-- [`classnum.py`](classnum.py)
-- [`subexp.py`](subexp.py)
-- [`verification_output.txt`](verification_output.txt)
-- [`verify.py`](verify.py)
+The local modules implement form arithmetic and the small-instance tests in the final section. The driver is verify.py. The output records finite comparisons using the supplied parameters. Empirical tolerances do not certify Input A.

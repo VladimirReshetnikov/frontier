@@ -23,12 +23,12 @@
 \newcommand{\hh}{g}
 \setlength{\emergencystretch}{2em}
 \title{Projected Counting at the Subexponential SAT Scale\\[4pt]\large Prime-power projectors, exact list-permutation constraints, and canonical component roots}
-\author{AI-assisted research note}
+\author{}
 \date{December 2, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Assuming the uniform bounded-width exact CNF counting theorem AF-E01 catalogued in ProveIt, we establish a variable-linear compiler for arbitrary acyclic Boolean circuits augmented with local modular counting predicates. For a prime $q$, precision $s$, variable budget $B$, and local clause width $k$, the exact projected count modulo $q^s$ is computable deterministically with exponential factor $2^{O((k+1)^2g(qsB))}$, where $g(u)=u\log\log(u+4)/\sqrt{\log(u+2)}$. The proof lifts finite-field truth projectors to prime powers by a degree-linear majority polynomial. For fixed width and modulus, linear-size pairwise-independent hashing gives relative counting and almost-uniform generation in $2^{O(g(B))}$ time up to polynomial factors. Applications include arbitrary dense induced list-permutation systems, signed graph balance, odd-cycle transversals, and selected affine systems. For exact integer counting we introduce a different component polynomial: ordered, distinct feasible label tuples are weighted by a positive integer palette at interpolation points and by $(-1)^{j+1}/j!$ at the target. This yields exact projected counts with exponent $O(g(B)(1+\log(A+2)))$, where $A$ bounds the aggregate number of induced components. A canonical-root signed construction instead achieves the original $g(B)$ scale on fixed induced-path-free graphs, regardless of independence number. All new reductions are proved; the upstream model-counting result is assumed, not independently certified. The included code checks the algebra and representative instances, not the imported running time or global novelty.
+Assuming the uniform bounded-width exact CNF counting theorem AF-E01 catalogued in ProveIt, we establish a variable-linear compiler for arbitrary acyclic Boolean circuits augmented with local modular counting predicates. For a prime $q$, precision $s$, variable budget $B$, and local clause width $k$, the exact projected count modulo $q^s$ is computable deterministically with exponential factor $2^{O((k+1)^2g(qsB))}$, where $g(u)=u\log\log(u+4)/\sqrt{\log(u+2)}$. We construct integer-polynomial truth projectors of optimal degree $s(q-1)$ for every nonconstant Boolean table on $\F_q$. For fixed width and modulus, linear-size pairwise-independent hashing gives relative counting and almost-uniform generation in $2^{O(g(B))}$ time up to polynomial factors. Applications include arbitrary dense induced list-permutation systems, signed graph balance, odd-cycle transversals, and selected affine systems. For exact integer counting we introduce a different component polynomial: ordered, distinct feasible label tuples are weighted by a positive integer palette at interpolation points and by $(-1)^{j+1}/j!$ at the target. This yields exact projected counts with exponent $O(g(B)(1+\log(A+2)))$, where $A$ bounds the aggregate number of induced components. A canonical-root signed construction instead achieves the original $g(B)$ scale on fixed induced-path-free graphs, regardless of independence number. All new reductions are proved; the upstream model-counting result is assumed, not independently certified. The included code checks the algebra and representative instances, not the imported running time or global novelty.
 \end{abstract}
 \section{Overview and significance}
 All logarithms are base two. For $u\ge 1$ put
@@ -115,24 +115,48 @@ For any $k\ge1$, any prime $q$ and integer $s\ge1$, the exact residue $|S|\bmod 
  \poly(L,q,s,B)\,2^{O((k+1)^2g(qsB))}.
 \end{equation}
 The constants in the exponent are absolute; the polynomial is uniform. All gates test residues modulo the same prime $q$, not arbitrary residues modulo $q^s$. No restriction is placed on the number of clauses of a gate beyond explicit input length.
+
+For every nonconstant Boolean table $f:\F_q\to\bits$, the least degree of a polynomial in $\Z[X]$ satisfying $P(x)\equiv f(x\bmod q)\pmod{q^s}$ at all nonnegative integers $x$ is exactly $d=s(q-1)$. Its coefficients modulo $q^s$ can be computed in time polynomial in $q,s$.
 \end{theorem}
 \begin{proof}
-Over $\F_q$ define
+\emph{Optimal degree.} Regard $f$ as a periodic integer sequence of period $q$ and write $\Delta f(x)=f(x+1)-f(x)$. We give the finite-difference argument explicitly because the compiler requires ordinary integer coefficients. For the related degree results in the binomial basis on Hamming weights, see Wilson~\cite{wilson} and Sun et al.~\cite[Section~2.3]{sundegree}.
+
+The shift identity $(1+\Delta)^q f=f$ gives, on all such sequences,
 \[
- U_i(X)=\sum_{a:\chi_i(a)=1}\left(1-(X-a)^{q-1}\right).
+ \Delta^q=-q\Delta U(\Delta),\qquad
+ U(T)=\sum_{i=1}^{q-1}\frac{\binom qi}{q}T^{i-1}\in\Z[T],\qquad U(0)=1.
 \]
-Fermat's theorem gives $U_i(a_i)\equiv\chi_i(a_i\bmod q)\pmod q$. Its degree is at most $q-1$. Choose integer representatives for its coefficients and define the integer polynomial
+Each application reduces the power of $\Delta$ by $q-1$ outside $U$ and contributes a factor $q$. Hence for $j\ge1$,
 \[
- J_s(Y)=\sum_{j=s}^{2s-1}\binom{2s-1}{j}Y^j(1-Y)^{2s-1-j}.
+ b_j=(\Delta^j f)(0)\equiv 0\pmod{q^{\lfloor(j-1)/(q-1)\rfloor}} .
 \]
-If $Y\equiv0\pmod q$, every summand contains $Y^s$ and is zero modulo $q^s$. If $Y\equiv1\pmod q$, the complementary binomial sum $1-J_s(Y)$ has a factor $(1-Y)^s$ in every term and is zero modulo $q^s$. These statements hold for arbitrary integer $Y$, not only probabilities. Thus set
+In particular all $j>d$ vanish modulo $q^s$. At $j=d$ we obtain
 \[
- P_{i,1}=J_s(U_i(X)),\qquad P_{i,0}=1-P_{i,1},
+ b_d=(-q)^{s-1}(\Delta^{q-1}U(\Delta)^{s-1}f)(0)
+ \equiv (-q)^{s-1}\sum_{i=0}^{q-1} f(i)\pmod{q^s}.
 \]
-reduce all coefficients modulo $q^s$ into $[0,q^s-1]$, and apply Lemma~\ref{lem:polynomial}. Its degree is at most $(2s-1)(q-1)$, coefficient bit length at most $1+s\log q$, and it has precisely the required truth-projector congruence. Polynomial multiplication and modular reduction construct the coefficients in polynomial time in $q,s$. Since coefficients are nonnegative, no sign sum is necessary. The total compiled variable count is $O(qsB)$, width $\max\{k+1,3\}$, and length polynomial in $L,q,s,B$. Lemma~\ref{lem:compose} and \eqref{eq:count} finish the proof. To replace $g(CqsB)$ by $O(g(qsB))$ use the explicit definition of $g$ for fixed absolute $C$.
+Indeed, positive powers from $U^{s-1}$ give differences of order at least $q$, and $\binom{q-1}{i}\equiv(-1)^i\pmod q$. A nonconstant Boolean table has between one and $q-1$ ones. Thus $b_d\not\equiv0\pmod{q^s}$, whereas the $d$th difference of a polynomial of lower degree vanishes.
+
+For the upper bound, set $b_0=f(0)$. Newton's identity $f(x)=\sum_{j=0}^x b_j\binom xj$ follows by expanding $(1+\Delta)^x$ at zero. Truncate at $d$ modulo $q^s$. For $1\le j\le d$, the exponent of $q$ in $j!$ is
+\[
+ a_j=\sum_{h\ge1}\lfloor j/q^h\rfloor
+     =\frac{j-\text{sum of the base-$q$ digits of }j}{q-1}
+     \le \left\lfloor\frac{j-1}{q-1}\right\rfloor.
+\]
+The equality follows by expanding the digits. Compute the differences over the integers before division and choose
+\[
+ c_0=b_0,\qquad c_j\equiv(b_j/q^{a_j})(j!/q^{a_j})^{-1}\pmod{q^s}.
+\]
+The division is exact and the inverse is of a unit. Thus $j!c_j\equiv b_j\bmod q^s$ and $\sum_{j=0}^d c_j\prod_{i=0}^{j-1}(X-i)$ is the required polynomial. The differences have magnitude at most $2^d$, and the factorials use $O(d\log(d+2))$ bits. Tabulating differences, inverting units and expanding the falling factorials modulo $q^s$ all take polynomial time in $q,s$. Constant tables use constants.
+
+\emph{Compilation.} For gate $i$ take the polynomial for $\chi_i$ and its complement, reducing all coefficients into $[0,q^s-1]$. Lemma~\ref{lem:polynomial} applies with degree at most $s(q-1)$ and coefficient bit length at most $1+s\log q$. Since coefficients are nonnegative, no sign sum is necessary. The total compiled variable count is $O(qsB)$, width $\max\{k+1,3\}$, and length polynomial in $L,q,s,B$. Lemma~\ref{lem:compose} and \eqref{eq:count} finish the proof since $g(CqsB)=O(g(qsB))$ for fixed absolute $C$.
 \end{proof}
 \begin{remark}
-Euler's theorem would yield the nonzero-residue projector modulo $q^s$ using exponent $q^{s-1}(q-1)$. The degree of our lifted projector is only $(2s-1)(q-1)$. This is a genuine reduction in the dependence on modular precision. In fact the linear dependence on $s$ is necessary in order for an integer-polynomial projector when $q=2$: if $P(x)$ agrees modulo $2^s$ with $x\bmod 2$ for all nonnegative integers $x$, its $s$-th forward difference at zero equals $(-1)^{s-1}2^{s-1}$ modulo $2^s$ (expand the difference of $(1-(-1)^x)/2$). This is nonzero, so $\deg P\ge s$. Thus even a single parity projector has degree $\Omega(s)$, although the exact optimal degree is not asserted. The lift does not imply subexponential exact integer counting for all inputs: recovering an unrestricted $n$-bit answer via $s=\Theta(n)$ can exceed the enumeration bound.
+The degree lower bound applies to one integer polynomial in the private count on its unrestricted input range. It implies no lower bound for general CNF gadgets. For a second construction, used in the finite compiler checks, interpolate the table over $\F_q$ by a polynomial $U_i$ of degree at most $q-1$ and lift its coefficients to integers. Then
+\[
+ J_s(Y)=\sum_{j=s}^{2s-1}\binom{2s-1}{j}Y^j(1-Y)^{2s-1-j}
+\]
+has $Y^s$ as a factor, and $1-J_s(Y)$ has $(1-Y)^s$ as a factor. Thus $J_s(U_i(X))$ works with degree at most $(2s-1)(q-1)$. Neither construction implies subexponential exact integer counting for unrestricted $n$-bit answers, since taking $s=\Theta(n)$ can exceed the enumeration bound.
 \end{remark}
 
 \section{Relative counting and generation}
@@ -357,7 +381,9 @@ The principal limitations are: (i) all modular gates use a common prime and boun
 
 \paragraph{Further research questions.} Can the palette projection be evaluated at its negative rational target using signed local constraints with no root or independence restriction? Can arbitrary dense graph projected counting be exact at $2^{o(n)}$ time? Can a different, non-polynomial-in-fiber-count encoding improve the linear precision cost (the polynomial degree itself cannot be logarithmic, by the parity lower bound)? Which other constraint languages have all nonempty fiber sizes in a multiplicative monoid avoiding a fixed prime? Can root certificates with substantially smaller aggregate variable budgets be constructed in graphs of unbounded induced diameter? Finally, can linear-size hashing be derandomized in this model or can a deterministic relative counter exploit the stronger AF-E01 machine structure?
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{wilson} R. M. Wilson, A lemma on polynomials modulo $p^m$ and applications to coding theory, \emph{Discrete Mathematics} 306 (2006), 3154--3165.
+\bibitem{sundegree} X. Sun, Y. Sun, J. Wang, K. Wu, Z. Xia and Y. Zheng, \href{https://pw384.github.io/assets/papers/degm.pdf}{On the degree of Boolean functions as polynomials over $\Z_m$}, Section~2.
 \bibitem{catalog} ProveIt, \emph{Theorem catalog}, main branch, inspected December 2, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems}.
 \bibitem{web} ProveIt, \emph{Web theorem catalog}, snapshot December 1, 2026. \url{https://github.com/VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web}.
 \bibitem{afe} Anthropic, \emph{A subexponential algorithm for $k$-CNF counting}, AF-E01, catalog statement. \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/web/anthropic/theoretical-computer-science/k-cnf-counting-and-eth/statements.md}{ProveIt web entry}. Pinned upstream statement: \href{https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/eth/MainResults.lean}{MainResults.lean}.

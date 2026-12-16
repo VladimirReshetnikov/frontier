@@ -1,0 +1,1913 @@
+% Standalone source. Run pdfLaTeX twice. No external graphics or bibliography.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=25mm,top=26mm,bottom=26mm,headheight=23pt,headsep=12pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{142C47}
+\definecolor{accent}{HTML}{006D68}
+\definecolor{muted}{HTML}{435D71}
+\definecolor{wash}{HTML}{ECF5F4}
+\definecolor{rulec}{HTML}{ABC4C7}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdfauthor={},pdftitle={Computing entropy rates and matrix pressure},
+ pdfsubject={Positive moment compression, bit complexity and counting hardness}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{ink}Entropy rates and matrix pressure}
+\fancyhead[R]{\sffamily\small\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}ALGORITHMS AND COMPLEXITY\quad\textcolor{rulec}{/}\quad 16 DECEMBER 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{accent}\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height \headrulewidth\hfill}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{accent}{\thesection}}{.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex minus .3ex}{.8ex}
+\newtheoremstyle{result}{7pt}{7pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.8pt plus .6pt minus .5pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\newcommand{\head}[1]{\par\noindent{\sffamily\bfseries\color{accent}#1.}\enspace}
+\newcommand{\panel}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{wash}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\endgroup\par\medskip}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{\mathsf T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pr}{\mathcal P}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\trd}{\operatorname{trdeg}}
+\newcommand{\spn}{\operatorname{span}_{\Q}}
+\newcommand{\mass}[1]{\lvert #1\rvert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\shP}{\textup{\#P}}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\front}[2]{\href{https://github.com/VladimirReshetnikov/frontier/blob/main/complexity-theory/#1}{#2}}
+\newcommand{\nav}[2]{\hyperref[#1]{#2}\hfill\pageref{#1}\par}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\small\bfseries\color{accent} RESEARCH MANUSCRIPT\hfill COMPLEXITY THEORY\quad / \quad 16 DECEMBER 2026}
+\par\smallskip\noindent{\color{accent}\rule{\linewidth}{1.1pt}}
+{\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont\noindent
+Computing entropy rates\\and matrix pressure\par}
+\medskip
+{\noindent\sffamily\large\color{muted}Polynomial time in the number of bits at fixed dimension\par}
+\bigskip
+
+\noindent\textbf{\sffamily\color{accent}Abstract.}
+A finite hidden Markov model with $d$ states can assign distinct
+probabilities to exponentially many words. We give a deterministic
+algorithm to compute the Shannon entropy of its length-$n$ output
+to absolute error $2^{-b}$ in time polynomial in the rational input
+length, $b$ and $\log(n+1)$, for fixed $d$. The same bound holds for
+every fixed positive rational R\'enyi order. It gives
+polynomial bit complexity for entropy \emph{rates}, including processes
+with forbidden words, periodicity and multiple recurrent classes.
+
+The algorithm compresses lists of nonnegative vectors while preserving
+the sum of powers of every nonnegative linear measurement. After scaling
+each coordinate by its own maximum, we match ordinary moments in dyadic
+boxes using positive rational weights. The summary can be multiplied by
+another summary. This permits repeated squaring with a rigorous error
+budget even when the represented tree is exponentially large.
+
+We obtain corresponding algorithms for the $p$-radius of nonnegative
+matrices, the Hausdorff dimension of planar sofic carpets, and expected
+logarithmic growth of positive matrix products driven by a hidden Markov
+source. For the last problem only the matrix dimension must be fixed.
+
+\panel{\textbf{\sffamily\color{accent}Where the complexity changes.}\enspace
+With variable dimension, Shannon and every fixed positive rational
+noninteger R\'enyi rate are \shP-hard at high precision. Four symbols
+suffice, with entries arbitrarily close to $1/(4d)$.
+Fixed integer orders above one admit polynomial algorithms. Separately,
+we exhibit a stationary two-state entropy rate that no finite tower of
+algebraic functions and linear differential systems can express.}
+
+\noindent\begin{minipage}{\linewidth}
+\sffamily\small\color{muted}
+\begin{minipage}[t]{.475\linewidth}
+\nav{sec:main}{Results and prior work}
+\nav{sec:calc}{Compression and bit cost}
+\nav{sec:entropy}{Entropy of long blocks}
+\nav{sec:press}{Pressure and rates}
+\nav{sec:lyap}{Logarithmic growth}
+\end{minipage}\hfill
+\begin{minipage}[t]{.475\linewidth}
+\nav{sec:hard}{Counting hardness}
+\nav{sec:fractal}{Hausdorff dimension}
+\nav{sec:exact}{Exact circuit size}
+\nav{sec:sing}{Obstruction to finite formulas}
+\nav{sec:checks}{Checks and limitations}
+\end{minipage}
+\end{minipage}
+\clearpage
+
+\section{The precision question}\label{sec:main}
+Consider rational nonnegative $d\times d$ matrices $A_a$, indexed by an
+alphabet $\Sigma$ of size $m$. For a word $w=a_1\cdots a_n$ put
+$A_w=A_{a_1}\cdots A_{a_n}$ and $A_\varnothing=I$. If
+$A=\sum_a A_a$ is row stochastic and $\pi$ is an initial probability
+row, the output law of the hidden Markov model (HMM) is
+\begin{equation}\label{eq:hmm}
+ P_n(w)=\pi A_w\one .
+\end{equation}
+The entry $(A_a)_{ij}$ is the probability of emitting $a$ and
+moving to $j$ from $i$. This convention includes ordinary state emissions.
+Throughout, $\log$ is natural, entropies are in nats, and the requested
+absolute error is $2^{-b}$ with $b\ge1$ charged in unary. A length $n$
+is charged in binary. For a finite distribution $P$ set
+\[
+ H_1(P)=-\sum_{P(x)>0}P(x)\log P(x),\qquad
+ H_p(P)=\frac{\log\sum_x P(x)^p}{1-p}\quad (p>0,\ p\ne1).
+\]
+Write $h_p=\lim_{n\to\infty} H_p(P_n)/n$ when the limit exists.
+
+\begin{theorem}[Output entropy]\label{th:headline}
+Fix $d$. Given \eqref{eq:hmm}, both $H_p(P_n)$ and $h_p$ are
+deterministically computable to $b$ bits of absolute accuracy in
+polynomial bit time. The limit exists for every initial row.
+The algorithm is uniform for rational $p$ in any fixed compact
+subinterval of $(0,\infty)$, including $1$. It charges the bit length
+of $p$. The alphabet may grow.
+\end{theorem}
+
+For example, take the two matrices
+\[
+ A_0=\begin{pmatrix}1/2&1/2\\1/3&0\end{pmatrix},\qquad
+ A_1=\begin{pmatrix}0&0\\0&2/3\end{pmatrix}.
+\]
+Even the symbol $1$ rules out entire hidden paths. The algorithm uses
+the same precision rule for these matrices and for a perturbation making
+every entry positive. It can ask for the entropy of $2^{100}$ successive
+outputs by building a table of just 101 block lengths. The amount of
+work per length is polynomial, with a large degree. This example
+illustrates the dependence on length and gives no practical runtime
+estimate.
+
+\head{Why a binary length matters}
+For a stationary source the information shared across a cut is at most
+$\log d$. Consequently $H_1(P_n)/n$ has error at most $(\log d)/n$ as
+an estimate of $h_1$. This elementary guarantee becomes effective at
+high precision once a block of length about $2^b$ costs polynomial time
+in $b$. For other orders we prove an analogous finite-block guarantee
+inside each strongly connected component. The two rate proofs are
+different. Differentiating an infinite-volume pressure at $1$ could give
+a wrong answer for a mixture of stationary sources.
+
+\subsection{The other problems and the scope of the bounds}
+For arbitrary nonnegative matrices let $|B|$ denote the sum of entries
+of $B$. Define
+\begin{equation}\label{eq:pressure}
+ S_n(p)=\sum_{w\in\Sigma^n}|A_w|^p,\qquad
+ \pr(p)=\lim_n n^{-1}\log S_n(p),\qquad
+ \rho_p=\exp\big((\pr(p)-\log m)/p\big).
+\end{equation}
+This convention for the $p$-radius includes the average over words.
+We flag $\pr=-\infty$ and $\rho_p=0$ exactly. For a positive radius
+we compute its logarithm to absolute error $2^{-b}$, which gives a
+relative approximation to the radius with a constant number of guard bits.
+
+\begin{theorem}[Consequences and boundaries]\label{th:map}
+The following bounds hold in the rational bit model.
+\begin{enumerate}
+\item At fixed $d$, $\pr(p)$ and $\log\rho_p$ have polynomial
+complexity in input length and $b$ for the same orders as in
+Theorem~\ref{th:headline}. Reducible families and zero matrices are allowed.
+\item For strictly positive $r\times r$ matrices $B_a$, the limit
+$\lim_n n^{-1}\E_{P_n}\log|B_w|$ for \eqref{eq:hmm}
+is polynomial-time computable for fixed $r$, with $d$ unrestricted.
+This includes the top Lyapunov exponent for i.i.d.\ letters.
+\item For variable dimension, $h_1$, $h_p$ and $\pr(p)$ for every
+fixed rational noninteger $p>0$, and the i.i.d.\ exponent in part 2
+are \shP-hard under polynomial-time reductions using $b$-bit
+approximations. This holds with four letters and positive matrices.
+For every fixed integer $k\ge2$, $h_k$ and $\pr(k)$ are in polynomial
+time even at variable dimension. So is $\pr(1)$.
+\item The Hausdorff dimension of a planar sofic carpet with a fixed
+number of presenting vertices has polynomial bit complexity. With
+variable vertex count this approximation problem is \shP-hard even in
+bases $(2,4)$ with strongly connected right-resolving presentations.
+\end{enumerate}
+\end{theorem}
+Here hardness concerns the ability to request polynomially many bits.
+It gives no hardness guarantee at constant error. The reductions are valid for
+\emph{any} answer in the specified interval. They use no unproved
+separation of complexity classes. Section~\ref{sec:exact} gives a sharp $2^n$ logarithm count for
+one hidden bit. Section~\ref{sec:sing} rules out entire classes of exact
+formulas for one stationary two-state model.
+
+\subsection{Context and comparisons}\label{sec:lit}
+\head{Entropy}
+Ordentlich and Weissman~\cite{ow} approximate the filtering distribution
+for binary sources by a finite quantization. Pollicott~\cite{pol} develops
+analytic approximations for certain hidden Markov processes.
+Breitner and Skorski~\cite{bs} use tensor powers for integer R\'enyi
+orders. We include the integer argument to locate the complexity
+boundary. Our main concern is a uniform bit bound for arbitrary
+nonnegative input, including orders such as $1/2$ and $3/2$.
+The order of operations matters. We sum over hidden paths
+\emph{before} applying a nonlinearity to each visible probability.
+
+\head{Probabilistic circuits}
+Vergari et al.~\cite{vergari} study powers, logarithms, entropy and
+divergences in structured circuits. Their Theorem C.5 gives the
+natural-power construction. The hardness argument in Theorem C.6 uses
+a reciprocal power, so it does not supply the fixed positive noninteger
+rate reduction below. Our fixed-width computations allow many hidden
+witnesses for one visible assignment. We require a common decomposition
+of the visible variables.
+
+\head{Matrix products}
+Jungers and Protasov~\cite{jp} develop approximation bounds for the
+$p$-radius. Morris~\cite{morris} gives rapidly converging formulas for
+positive or dominated matrices. Alibabaei~\cite{const} obtains arithmetic
+work polynomial in the digits for fixed positive i.i.d.\ products via
+approximations to projective stationary measures. Our result for positive
+products specifies uniform bit costs and permits hidden Markov driving.
+The finite-$p$ pressure result itself permits zeros. The two results have
+different hypotheses at the endpoint $p=0$.
+
+\head{Relation to the motivating collection}
+Compare the overview~\cite{frontier} and the
+channel extremum in study 71, exact spectral entropies in 152,
+interaction-rank contraction in 216 and histogram extraction in 220.
+Here the low-dimensional object is the vector exposed by cutting a
+contraction tree. We preserve a family of nonlinear functions of that
+vector. In the hardness direction a histogram is encoded in a single
+entropy rate. None of the conditional contraction or matrix-rank
+estimates from those manuscripts is a premise of the proofs.
+
+\head{Status}
+The proposed contributions are the uniform precision bounds and the
+matching variable-dimension reductions in the stated models. The
+comparison covers the sources listed here. It cannot certify priority.
+The proofs are mathematical arguments with small reproducible checks,
+without formal verification or external peer review.
+
+
+\section{A summary valid in every nonnegative context}\label{sec:calc}
+The algorithm works on a finite description of a much larger list.
+For an indexed list $V=(v_x)$ in $\R_+^D$ define
+\[
+ \cF_p(V,z)=\sum_x \langle z,v_x\rangle^p,\qquad z\in\R_+^D,
+ \quad 0^p=0 .
+\]
+Indices matter even when vectors coincide. For nonnegative numbers write
+$u\simeq_\eta v$ if $e^{-\eta}v\le u\le e^\eta v$. This relation
+preserves zeros and is stable under nonnegative linear combinations with
+the same error bound. Write $V\simeq_\eta W$ if the measurement sums
+satisfy this relation for \emph{every} $z$. The order $p$ is held fixed
+within a computation.
+
+\subsection{Syntax and substitution}
+An acyclic program has leaves that list nonnegative rational vectors.
+An empty list can be replaced by one zero vector for these sums.
+A binary instruction with children $U=(u_x)$ and $V=(v_y)$ and a
+nonnegative rational bilinear map $B$ produces
+\begin{equation}\label{eq:merge}
+ B[U,V]=\big(B(u_x,v_y)\big)_{(x,y)},\qquad
+ B(u,v)_k=\sum_{i,j}B_{kij}u_i v_j .
+\end{equation}
+The coordinate counts may vary up to $D$. Padding by zero is harmless.
+A nonnegative linear map uses a dummy scalar leaf. Repeated references
+are independent copies in the unfolded tree, including when both children
+are the same instruction. In particular $B[V,V]$ includes all ordered
+pairs. An instruction with several local visible choices of $B$ can
+also be implemented by listing those choices as an extra input and
+using an intermediate tensor, or by taking a union of the corresponding
+lists. We use the binary syntax for the complexity bound.
+
+\begin{lemma}[Substitution]\label{lem:sub}
+If $U\simeq_\eta U'$ and $V\simeq_\theta V'$ then
+$B[U,V]\simeq_{\eta+\theta}B[U',V']$.
+\end{lemma}
+\begin{proof}
+Fix $z$ and $y$. The measurement $\langle z,B(u,v_y)\rangle$ is a
+nonnegative linear form on $u$. Substitute $U'$ and sum over $y$.
+Then fix each new left vector, substitute $V'$ and sum. The two factors
+of distortion multiply. This proof never pairs an old index to a new one.
+\end{proof}
+
+Let $s$ be the number of instructions, $T$ the number of node occurrences
+in the unfolded root tree, $M_0\ge1$ a bound on each leaf length and
+$L\ge1$ a bit bound on the numerators and denominators of individual
+entries, including the final query. Discard unreachable instructions.
+The recurrence $T_v=1+T_l+T_r$ gives $\log_2(T+1)\le s+1$.
+Fix a rational upper bound $P_*\ge2$ on orders, and put
+$\sigma=\min(1,p)$ and $J=\bits(p)$.
+
+\begin{theorem}[Positive moment compression]\label{th:comp}
+For $0<p\le P_*$ rational, a deterministic algorithm returns a list
+$\widehat V\simeq_{2^{-b}}V$ for the root and, on a given rational
+query, a zero flag or $\log\cF_p(V,z)$ to absolute error $2^{-b}$.
+For fixed $D,P_*$ its bit cost is
+\begin{equation}\label{eq:time}
+ s\,\poly_{D,P_*}\big(M_0,L,J,b,\log(T+1),1/\sigma\big)
+\end{equation}
+apart from reading and addressing the program. Each stored list has
+at most $K$ vectors, where
+\begin{equation}\label{eq:K}
+ K=(P+2)^D\binom{P+D}{D}
+ ,\qquad
+ P=O_{D,P_*}\!\left(
+ \frac{b+\log(T+1)+\log(M_0+1)+1+\log(1/\sigma)}{\sigma}
+ \right).
+\end{equation}
+A constant number of extra guard bits is understood for a final query.
+The output entries are binary floats with signed binary exponents.
+\end{theorem}
+Here and below, per-instruction cost uses indexed access to earlier
+results and charges the bits of the operands. Addressing on a bit-cost
+random access machine adds at most polynomial factors in $\log(s+1)$
+and the per-record bit length. An ordinary Turing machine simulation
+retains the polynomial claims. In particular, for an explicit tree
+with fixed alphabet, bounded entry lengths and fixed order, the bound
+on a bit-cost random access machine is $s(b+\log(s+1))^{O_{D,p}(1)}$.
+
+\subsection{One compression step}
+Consider the current list of $M\ge1$ vectors, before compression. First
+treat its entries as exact floating-point values. Remove all coordinates
+that vanish identically, restoring them as zeros at the end. If none
+remain, a single zero vector suffices. In each remaining coordinate
+choose the least power of two $s_j$ at least $\max_x v_{xj}$. Put
+$u_{xj}=v_{xj}/s_j$. For a query with $Z=\sum_j s_j z_j>0$ write
+$a_j=s_jz_j/Z$. Then
+\begin{equation}\label{eq:witness}
+ Z^{-p}\cF_p(V,z)=\sum_x (a\cdot u_x)^p\ge (2D)^{-P_*}.
+\end{equation}
+Indeed, some $a_j\ge 1/D$ and a witness in that coordinate is at
+least $1/2$. If $Z=0$ the answer must be zero. The separate scales
+in \eqref{eq:witness} are essential. A single global maximum could
+hide a coordinate on which the entire query is supported.
+
+Round $u_{xj}$ down to $g_{xj}=2^{-P}\lfloor 2^P u_{xj}\rfloor$.
+On $[0,1]$,
+\begin{equation}\label{eq:holder}
+ |t^p-v^p|\le P_*|t-v|^\sigma .
+\end{equation}
+For $p\le1$ this follows by subadditivity and for $p\ge1$ by the mean
+value theorem. Thus rounding changes the normalized sum by at most
+$MP_*2^{-\sigma P}$. This cost depends on the size of the \emph{current}
+list, even when an index originally represented a word of enormous length.
+
+\head{Dyadic cells}
+Group the grid points by the bit lengths of the integers $2^P g_{xj}$,
+giving zero its own length. There are at most $(P+2)^D$ cells. Any two
+nonzero values in a coordinate of one cell have ratio at most two.
+For fixed $a$ the measurements in a cell are either all zero or all
+in $[h,2h]$ for some $0<h\le1$. One can take $h$ to be the least
+measurement in that cell.
+
+\begin{lemma}[Local polynomial]\label{lem:tay}
+On $[h,2h]$ there is a degree-$P$ polynomial approximating $t^p$
+with error at most $C_* h^p 2^{-P}$, uniformly for $0\le p\le P_*$.
+\end{lemma}
+\begin{proof}
+Write $t=(3h/2)(1+u)$, so $|u|\le1/3$. On the circle $|u|=2/3$ the
+analytic branch of $(1+u)^p$ agreeing with the positive real power
+is bounded in modulus by $(5/3)^{P_*}$. Cauchy's coefficient estimate
+and the geometric tail give the claim, for example with
+$C_*=(5/2)^{P_*}$.
+\end{proof}
+
+\head{Positive elimination}
+In each cell preserve the sums of all monomials of total degree at most
+$P$, including the constant. There are at most $R=\binom{P+D}{D}$.
+The following finite construction is a rational form of positive
+cubature~\cite{bt}. Start each grid point with weight $1$. If more
+than $R$ weights remain, find an integer dependence $c$ among the
+monomial columns of any $R+1$ of their points. We can multiply
+each degree-$j$ row by $2^{Pj}$ to use integers. Since $\sum c_x=0$,
+both signs occur. Update
+\begin{equation}\label{eq:elim}
+ w_x\ \longleftarrow\ w_x-\tau c_x,\qquad
+ \tau=\min_{c_x>0}\frac{w_x}{c_x}.
+\end{equation}
+Unselected entries have $c_x=0$. All weights stay nonnegative, the
+moments are unchanged, and at least one point disappears. Repeat.
+
+For each $a$ the polynomial from Lemma~\ref{lem:tay} evaluated at
+$a\cdot g$ is among the polynomials integrated exactly. The algorithm
+never needs to know $a$, $h$ or the polynomial. The sum of the positive
+weights in a cell is its old cardinality. The error over all cells
+is at most $2MC_*2^{-P}$. At a retained point return the vector
+\begin{equation}\label{eq:absorb}
+ \widetilde v_j=w^{1/p}s_jg_j .
+\end{equation}
+Its $p$-power contribution includes exactly the factor $w$.
+This removes all bookkeeping of past weights when two lists are joined.
+
+Combining \eqref{eq:witness}--\eqref{eq:absorb}, the relative error
+at a nonzero query before floating-point rounding is bounded by
+\begin{equation}\label{eq:local}
+ C_0 M 2^{-\sigma P},\qquad
+ C_0=(2D)^{P_*}(P_*+2C_*).
+\end{equation}
+Inactive coordinates stay zero. For the precisions below the right side
+is less than $1/2$, so the log distortion is at most twice this bound.
+This proves a uniform estimate right up to the boundary of the orthant.
+
+\subsection{Precision and bit operations}\label{sec:bits}
+\head{Rational weights}
+The scaled columns used in \eqref{eq:elim} have entries bounded by
+$2^{P^2}$. Select a maximal independent subset and one further column.
+Solving on independent rows and clearing by the determinant produces a
+dependence with
+\[
+ H=O\big(R(P^2+\log(R+1))\big)
+\]
+bits per coefficient by the determinant bound. Standard rational
+elimination with reduced fractions has polynomial cost, as its pivots
+and Schur complements are ratios of minors. More explicitly, if the
+weights have common denominator $Q$ and the minimizing index is $k$,
+the updated denominator can be taken as $Q c_k$ and the new numerator
+as $N_xc_k-N_kc_x$ for $w_x=N_x/Q$. After at most $M$ updates the
+denominator has $O(1+MH)$ bits. The total weight is at most $M$,
+so the numerators have at most this many bits plus $O(\log(M+1))$.
+All dependence calculations use the original grid points.
+
+\head{Positive arithmetic}
+Use mantissas of $P$ bits plus a constant depending on $D,P_*$.
+A positive input rational is converted with relative error $O(2^{-P})$
+by division. For a sum of a bounded number of nonnegative products,
+multiply mantissas, align to the largest exponent and discard bits below
+its grid with guard bits. This costs relative error $O_D(2^{-P})$
+because the largest summand is retained. A shift past the grid requires
+only an exponent comparison. Zeros are tested directly. In particular
+an exponent gap of $2^{100}$ does not allocate $2^{100}$ mantissa bits.
+The same comparisons implement grid flooring after the row scales
+have been chosen. Changes by a factor $e^{\pm\delta}$ in each positive
+entry of a list, with zeros preserved, cause at most $p\delta$ log
+distortion in every nonzero measurement sum.
+
+\head{Positive rational powers}
+For $w>0$ in \eqref{eq:absorb} compute $(\log_2 w)/p$ with absolute
+error $O(2^{-P})$, take an integer within one of this approximation
+and exponentiate the bounded remainder. Rounding near an integer causes
+no ambiguity in the error bound. To see the bit cost directly, write
+$w=2^e u$ with $1\le u<2$. Compute $\log u$ and $\log 2$ by
+\[
+ \log u=2\sum_{j\ge0}\frac{v^{2j+1}}{2j+1},
+ \qquad v=\frac{u-1}{u+1},\quad |v|\le1/3 .
+\]
+A linear number of terms in the working precision suffices. The
+exponential series on a bounded interval also has a geometric tail
+after a constant index. Rational partial sums have polynomial bit
+length. Keeping $O(P+J+\log(2+|e|))$ bits with suitable constants
+suffices by the division error bound and $\log 2>1/2$. This also
+gives a relative $O(2^{-P})$ float for \eqref{eq:absorb}. No exact
+root of degree equal to a possibly large denominator is formed.
+
+\head{Exponents}
+For each node let $E_v$ bound absolute binary exponents of its positive
+output coordinates, with $E_v=0$ allowed for the zero list. In a product
+exponents add, a sum contributes at most a bounded extra shift, and
+positive input coefficients are between $2^{-L}$ and $2^L$. A positive
+grid entry costs at most $P$ shifts below the coordinate scale.
+The weight bound just proved gives, for a fixed polynomial $Q_0$,
+\[
+ E_v\le E_l+E_r+Q_0(M,R,P,L,1/\sigma).
+\]
+The leaf version omits the child terms. Since $M\le M_0+K^2$, the
+largest exponent has magnitude at most $T$ times the same polynomial
+evaluated at the global bounds. Only its binary length is charged.
+
+\head{Scheduling}
+For a computable constant $C_1=C_1(D,P_*)$ covering the preceding
+arithmetic errors and \eqref{eq:local}, choose the first sufficiently
+large integer $P$ such that
+\begin{equation}\label{eq:schedule}
+ C_1(T+1)(M_0+K^2+1)\,2^{-\lfloor\sigma P\rfloor}\le 2^{-b-4}.
+\end{equation}
+For example, make the floating-point errors of the local formation
+and absorption together at most $2^{-P}$ in log distortion by guard
+bits, and take $C_1=\lceil 4C_0+10\rceil$ or an integer upper bound.
+Since $\log K=O_D(\log(P+2))$, substitution gives
+\eqref{eq:K}. Indeed with $X=b+\log(T+1)+\log(M_0+1)+1+
+\log(1/\sigma)$ and $P=\lceil C X/\sigma\rceil$,
+$\log(P+2)=O(\log(C+2)+X)$, which the linear factor $C X$ absorbs.
+
+\panel{\textbf{\sffamily\color{accent}Algorithm.}\enspace
+Compute the unfolded node counts by addition. Select $P$ by
+\eqref{eq:schedule}. Visit instructions in topological order. Form each
+leaf or the Cartesian product of its two stored child lists by
+\eqref{eq:merge}. Scale, floor and group the points. Apply
+\eqref{eq:elim} within each cell, restore scales by \eqref{eq:absorb}
+and store the resulting list once. Evaluate the root on the supplied
+query.}
+
+Lemma~\ref{lem:sub} bounds the total log distortion by the sum of the
+local bounds over all $T$ occurrences. A squared list incurs its child's
+error twice. Counting instructions alone would miss this factor.
+The computational work visits only $s$ instructions.
+
+\head{Reading the answer}
+Form the root dot products by positive arithmetic. Return the zero flag
+if all vanish. Otherwise compute $l_x=p\log\langle z,\widehat v_x\rangle$
+on positive terms, keeping absolute error below $2^{-b-6}$. Use the
+binary exponent times $\log 2$ and the bounded mantissa logarithm, with
+extra bits linear in the exponent's bit length and $J$. The log of the
+sum of exponentials is 1-Lipschitz in the maximum norm. Subtract the
+maximum computed $l_x$, and omit differences below
+$-(b+\lceil\log_2(K+1)\rceil+8)$, losing less than $2^{-b-7}$ in
+the shifted sum, which is at least one. The remaining exponentials
+and final logarithm can be evaluated with $b+O(\log(K+1)+1)$ bits of
+accuracy by the preceding series and scaling. These error budgets,
+with \eqref{eq:schedule}, give the requested bound. Every operation
+uses polynomially many bits in the parameters of \eqref{eq:time}.
+This completes the proof of Theorem~\ref{th:comp}.
+
+
+\section{Entropy of long blocks and tree marginals}\label{sec:entropy}
+Let $f_x=\langle z,v_x\rangle$ and $Z_q=\sum_x f_x^q$. When $Z_1>0$,
+the visible law is $P(x)=f_x/Z_1$. The zero case is detected exactly.
+For $p\ne1$,
+\begin{equation}\label{eq:renyi}
+ H_p(P)=\frac{\log Z_p-p\log Z_1}{1-p}.
+\end{equation}
+If $p$ is a rational of bit length $J$ and differs from $1$, then
+$|1-p|\ge 2^{-J}$. Thus $b+J+O_{P_*}(1)$ accuracy bits for the two
+logarithms suffice. Large integer parts are retained in the subsequent
+subtraction.
+
+\begin{lemma}[Taking the Shannon limit at finite size]\label{lem:limit}
+For a distribution on at most $N$ outcomes, and $u>0$,
+\[
+ 0\le H_1-H_{1+u}\le \tfrac12 u\,(\log N+2)^2 .
+\]
+\end{lemma}
+\begin{proof}
+For $X$ drawn from the law put $I=-\log P(X)$. Then
+$\Pr(I>t)\le\min(1,Ne^{-t})$. Integrating $2t\Pr(I>t)$ from zero
+to infinity gives $\E I^2\le(\log N)^2+2\log N+2$.
+Now $H_{1+u}=-u^{-1}\log\E e^{-uI}$. Jensen gives the upper bound
+$H_{1+u}\le H_1$. The inequalities $e^{-v}\le1-v+v^2/2$ for
+$v\ge0$ and $\log x\le x-1$ give the other direction.
+\end{proof}
+
+Here $\log N\le T\log(M_0+1)$. Choose an integer
+$B\ge T\lceil\log_2(M_0+1)\rceil+2$ of the same order and take
+$u=2^{-b-3-2\lceil\log_2 B\rceil}$. Applying \eqref{eq:renyi}
+at $1+u$ to error $2^{-b-1}$ proves the Shannon guarantee in time
+polynomial in the parameters of Theorem~\ref{th:comp}. The proof never
+needs a lower bound on a nonzero probability.
+
+\subsection{What the tree calculation includes}
+For a nonnegative tree tensor network, each cut exposes a vector
+indexed by the connecting edge. At a trivalent node the tensor is just
+the coefficient table of \eqref{eq:merge}. Visible letters live at the
+leaves. Summed internal labels can have any multiplicity. A hidden
+leaf can be summed out first. To marginalize more visible leaves,
+replace their lists by the sum of their vectors, respecting occurrences
+if a subprogram is reused. Shannon conditional entropy and mutual information
+of specified groups then follow by addition and subtraction. For a
+compressed program, the new grouping must itself admit a small
+description.
+
+An explicit factor graph with bounded variable domain and a given
+bounded-width tree decomposition is another example. Assign each factor
+to a bag containing its scope. For each visible variable put the
+indicator of its chosen value in one bag containing it, treating that
+indicator as the only leaf carrying that choice. At each join, multiply
+tables on agreeing bag assignments and sum over forgotten coordinates.
+The running intersection condition propagates each indicator throughout
+its occurrences. With binary joins, these are nonnegative linear and
+bilinear maps of dimension bounded by the number of assignments to a
+bag. Normalization gives the entropy of the marginal on the designated
+visible variables.
+
+\head{Another statistical application}
+For two models with the same visible tree, pair corresponding vectors
+by tensor product and pair their local maps likewise. At the root this
+gives $f_x g_x$. Order $1/2$ computes the Bhattacharyya coefficient
+$\sum_x\sqrt{P(x)Q(x)}$ after dividing by the two square-root
+normalizers. More generally any fixed rational $a=j/k$ in $(0,1)$
+uses $j$ copies of $f$, $k-j$ copies of $g$, and order $1/k$ for
+$\sum_x P(x)^a Q(x)^{1-a}$. The dimension bound depends on $k$.
+Disjoint supports are detected by the zero flag.
+
+\subsection{From words to a short program}
+Take as a leaf the list $(A_a)_{a\in\Sigma}$, vectorized in dimension
+$d^2$. Matrix multiplication has nonnegative bilinear coefficients.
+If $V_j$ lists all products of length $j$, then $V_{i+j}=V_iV_j$
+as indexed lists, because each word has a unique split there. Build
+successive squares and multiply the powers indicated by the binary
+expansion of $n$. This takes $O(\log(n+1))$ instructions and the
+unfolded tree has $2n-1$ nodes for $n\ge1$. The root query has entries
+$z_{ij}=\pi_i$, giving \eqref{eq:hmm}. This proves the block assertion
+of Theorem~\ref{th:headline}. For $n=0$ the entropy is zero.
+
+\subsection{Shannon rates without a mixing assumption}
+Assume first that $\pi A=\pi$, and abbreviate $H_1(P_n)$ to $H_n$.
+The hidden state between two consecutive blocks separates their
+outputs conditionally. Their mutual information is at most the entropy
+of that state. Stationarity therefore gives
+\begin{equation}\label{eq:shrate}
+ H_n+H_k-\log d\le H_{n+k}\le H_n+H_k,\qquad
+ 0\le H_n/n-h_1\le(\log d)/n .
+\end{equation}
+For the second claim apply subadditivity for existence of the limit,
+then iterate the lower bound on multiples of $n$. A power of two
+$n\ge 2^{b+2}(1+\lceil\log_2 d\rceil)$ and block error $2^{-b-2}$
+suffice.
+
+For completeness let $\nu$ be arbitrary and put
+$\pi_M=M^{-1}\sum_{t=0}^{M-1}\nu A^t$. The Ces\`aro limit
+$\pi_\infty$ is rational and computable by linear algebra. Indeed
+row space splits into the fixed space of right multiplication by $A$
+and the image of right multiplication by $I-A$. Their intersection
+is zero because $v=u(I-A)$ and $vA=v$ imply $Mv=u(I-A^M)$,
+bounded as $M$ grows. Dimensions add by rank-nullity. Averages vanish
+on the image, so projection gives the limit.
+
+For fixed $M$, shifting a length-$n$ window by $t<M$ changes entropy
+by at most $t\log m$ by the chain rule. The entropy of mixing over
+the shifts is at most $\log M$. Hence
+\[
+ |H_n(\pi_M)-H_n(\nu)|\le M\log m+\log M .
+\]
+Couple initial states from $\pi_M,\pi_\infty$ maximally and use the
+same future on agreement. Conditioning on mismatch bounds the
+entropy difference by $\log 2+\|\pi_M-\pi_\infty\|_{\rm TV} n\log m$,
+where total variation is half the $\ell^1$ distance. Divide by $n$,
+let $n$ tend to infinity and then $M$ tend to infinity. The rate is
+that from $\pi_\infty$. The algorithm computes this projection directly.
+
+\section{Nonnegative matrix pressure and R\'enyi rates}\label{sec:press}
+In \eqref{eq:pressure}, $\mass{UV}\le\mass U\mass V$ gives
+$S_{n+k}\le S_n S_k$. Form the support graph on $[d]$ with an edge
+$i\to j$ if some $(A_a)_{ij}>0$. If there is no directed cycle, all
+products of length at least $d$ are zero. Otherwise each length has a
+positive path. The least positive entry to the $n$th power gives a
+lower bound on one product entry if the least entry is at most one.
+Thus the subadditive limit is finite in the cyclic case.
+
+\subsection{An effective finite-length bound}
+First restrict to a strongly connected graph containing a cycle.
+Let $\delta$ be the minimum of $1$ and all positive entries. For
+positive products $U,V$ of lengths $n,k$ (meaning $|U|,|V|>0$),
+choose entries $U_{ij}\ge |U|/d^2$, $V_{st}\ge |V|/d^2$.
+There is a word $c$ of length $\ell<d$ carrying a path from $j$ to $s$
+of weight at least $\delta^d$. Use the empty word for $j=s$.
+Then $|UA_c V|\ge\delta^d d^{-4}|U||V|$. Fix choices deterministically.
+For each $\ell$ the resulting words determine their original first $n$
+and last $k$ letters. Consequently
+\[
+ (\delta^d d^{-4})^p S_n S_k
+ \le\sum_{\ell=0}^{d-1}S_{n+k+\ell}
+ \le S_{n+k}\sum_{\ell=0}^{d-1} S_\ell,\qquad S_0=d^p .
+\]
+Define $C=\log\big((\sum_{\ell<d} S_\ell)(d^4/\delta^d)^p\big)$.
+Iteration on multiples proves
+\begin{equation}\label{eq:pressrate}
+ 0\le n^{-1}\log S_n-\pr(p)\le C/n .
+\end{equation}
+One need not evaluate the small power sums. With entries at most $2^L$
+and $\delta\ge 2^{-L}$,
+$S_\ell\le m^\ell(d^{\ell+1}2^{L\ell})^p$.
+For instance one can replace $C$ by the integer
+\[
+ C'=10\lceil 1+P_*\rceil(d+1)
+ (L+1+\lceil\log_2(d+1)\rceil+\lceil\log_2(m+1)\rceil).
+\]
+The all-ones query on the product list gives $S_n$. A power of two
+$n\ge 2^{b+3}C'$ thus suffices for pressure. For $\log\rho_p$
+take an extra $\lceil\log_2(1/\sigma)\rceil+3$ precision bits before
+subtracting $\log m$ and dividing by $p$.
+
+\subsection{Reducible systems}
+For a component $C$ let $\pr_C$ use the principal restrictions to $C$.
+We claim
+\begin{equation}\label{eq:scc}
+ \pr=\max_{C\ {\rm cyclic}}\pr_C .
+\end{equation}
+The lower bound follows by restricting paths. For the upper bound,
+decompose a word product into a sum of nonnegative terms by the
+ordered list of visited components and the positions of the jumps
+between them. There are $K_n\le c_d(n+1)^d$ choices since the
+component graph is acyclic. Each term is a product of internal blocks
+and at most $d-1$ one-letter rectangular jump blocks, with appropriate
+embedding into the original size. Its entry sum is bounded by the
+product of their entry sums. Use
+\[
+ (\textstyle\sum_{i=1}^{K_n}x_i)^p\le
+ K_n^{\max(p-1,0)}\sum_{i=1}^{K_n}x_i^p
+\]
+and then sum over all words. For a fixed choice of jumps, the sum
+factorizes into internal $S_\ell$ and fixed one-letter sums. Acyclic
+singletons contribute only at length zero. For cyclic components
+\eqref{eq:pressrate} gives $S_\ell\le e^{C_C+\ell\pr_C}$ for
+$\ell\ge1$. Length-zero factors are bounded constants. The jump letters
+remove at most $d-1$ from the total internal length, so the result is
+at most a polynomial in $n$ times $e^{n\max\pr_C}$ with an input-dependent
+constant. Taking the limit proves \eqref{eq:scc}. The algorithm uses
+the maximum directly, avoiding any need to estimate this polynomial.
+
+\head{Initial and final weights}
+For \eqref{eq:hmm} retain precisely the vertices reachable from
+$\operatorname{supp}\pi$. There is a reachable cycle. The pressure on
+this graph is an upper bound on the growth rate of the observed power
+sum. To see the reverse inequality, fix a cyclic component of size $r$.
+For each entry row $i$ in it choose a fixed prefix reaching $i$
+with probability $c_i>0$ and length $\ell_i\le d$. For length $N>d$
+put $k=N-d$. For each internal word $w$ of length $k$ choose a maximal
+entry $(A_w^C)_{ij}\ge |A_w^C|/r^2$. Use the selected prefix and
+append $d-\ell_i$ letters from state $j$ having total word probability
+at least $m^{-d}$ for that suffix, possible by stochasticity. The
+resulting word has probability at least
+$(\min_i c_i)m^{-d}|A_w^C|/r^2$. Given the prefix choice, $w$ is
+recoverable, so collisions have multiplicity at most $r$. The observed
+power sum is bounded below by a positive constant times $S_k^C$.
+This proves the asserted limit for every initial row and
+\begin{equation}\label{eq:rater}
+ h_p=\frac{\max_{C\ {\rm reachable,\ cyclic}}\pr_C(p)}{1-p}
+ \qquad(p\ne1).
+\end{equation}
+The maximum is taken before division. The bound on $|1-p|^{-1}$ from
+\eqref{eq:renyi} finishes Theorem~\ref{th:headline}.
+
+\head{A discontinuity worth checking}
+Choose once between a deterministic all-zero source and a sequence of
+fair bits with probability $1/2$ each. At block length $n$ the mixing
+bit costs at most $\log 2$ nats, so $h_1=(\log 2)/2$. The component
+pressures are $0$ and $(1-p)\log 2$. Hence $h_p=\log 2$ below $1$
+and $h_p=0$ above $1$. The finite-block step in
+Lemma~\ref{lem:limit} avoids this discontinuity.
+
+\subsection{The integer exception at variable dimension}\label{sec:integer}
+For a fixed integer $k\ge1$, let $R_k=\sum_a A_a^{\otimes k}$.
+The identity $S_n(k)=\one^\T R_k^n\one$ follows by expansion.
+Thus $\exp\pr(k)$ is the spectral radius of $R_k$, by the spectral
+radius formula for matrix norms. For an HMM restrict the original
+states to the reachable set as above. This also proves polynomial
+complexity for $h_k$ when $k\ge2$. For $k=1$ the observed moment
+is identically one and supplies no Shannon information.
+
+For clarity, the radius of a nonnegative rational matrix $R$ can be
+approximated using only rational linear algebra. Detect zero by the
+cycle test. A positive radius lies between the minimum positive entry
+and the largest row sum, by a cycle and the row-sum bound. At a
+positive rational test point $x$, the predicate $x>\rho(R)$ is
+equivalent to invertibility of $xI-R$ with nonnegative inverse. One
+direction is the Neumann series. For the other use a nonnegative
+Perron eigenvector, which rules out a nonnegative inverse for
+$x<\rho(R)$. All comparisons are exact. Bisection to an interval
+of length $2^{-b-3}$ times the initial lower bound costs polynomially
+many steps and suffices for a logarithm. The size $d^k$ is polynomial
+for fixed $k$. Form the sum of tensor powers exactly by rational arithmetic.
+For finite blocks with $n$ binary, rounded positive
+matrix powering with $O(b+\log(n+1)+\log(d+1))$ mantissa bits and
+binary exponents also gives the log moment, with the extra bits for
+final logarithms specified in Section~\ref{sec:bits}, by the same unfolded
+error accounting as in Section~\ref{sec:bits}.
+
+
+\section{Expected logarithmic growth and relative entropy}\label{sec:lyap}
+Let $P_n$ be the source \eqref{eq:hmm}. Attach to each symbol a
+strictly positive rational $r\times r$ matrix $B_a$, without a stochastic
+constraint, and define $B_w$ by multiplication in word order. Write
+$\ell$ and $u$ for the smallest and largest entries among all $B_a$,
+and $\kappa=u/\ell$. In this section $L$ bounds bit lengths in both
+families, so $\log\kappa=O(L)$. Put
+\[
+ G_n=\E_{P_n}\log |B_w|,\qquad
+ F_n(q)=\sum_w P_n(w)|B_w|^q .
+\]
+A direct application of Theorem~\ref{th:comp} at an exponentially small
+$q$ would be too costly. We use the linearity of the source weight and
+the uniform shape of positive target products instead.
+
+\begin{theorem}[A fixed target and a variable source]\label{th:mix}
+For fixed $r$ and rational $0\le q\le1$, $\log F_n(q)$ and $G_n$ can
+be approximated in deterministic polynomial time in input length, $b$
+and $\log(n+1)$, including the bit length of $q$. The source dimension
+$d$ may grow. For every initial source row the same polynomial bit
+bound holds for $\lim_n G_n/n$.
+\end{theorem}
+\begin{proof}
+At $n=0$ the answers are $F_0(q)=r^q$ and $G_0=\log r$.
+For every positive-length product $U$ the ratio of its greatest to its
+least entry is at most $\kappa^2$. Vary the row index through the first
+letter and the column index through the last, with each change costing
+a factor at most $\kappa$. This argument also holds for one letter.
+
+\head{Weighted lists}
+For each source endpoint pair $(i,j)$ make a list of atoms
+$(s,U)=((A_w)_{ij},B_w)$, omitting zero weights. For a nonzero
+nonnegative $r\times r$ query $Z$ preserve, with uniform log distortion,
+\begin{equation}\label{eq:weighted}
+ \sum_{(s,U)}s\langle Z,U\rangle^q,\qquad
+ \langle Z,U\rangle=\sum_{a,c}Z_{ac}U_{ac}.
+\end{equation}
+At a join take the union over intermediate states of products
+$(s_1s_2,U_1U_2)$. This is correct even if multiple atoms refer to
+the same visible word, since the source weights enter linearly.
+The proof of Lemma~\ref{lem:sub} applies with these weights. If
+$q=0$ every positive measurement contributes its weight. The final
+query is all ones and we sum over $i,j$ with coefficients $\pi_i$.
+
+\head{A compression with no $1/q$ cost}
+For each current positive matrix choose the least power of two $a$
+at least its greatest entry. Replace it by $X=U/a$ and its weight by
+$w=sa^q$. Relative floating-point rounding of the weight costs
+$O(2^{-P})$ in log distortion by the methods of Section~\ref{sec:bits}.
+Retain $X$ as a matrix of dyadic floats. The following invariant holds
+when $P$ is sufficiently large compared with $\log(n+1)$.
+\begin{equation}\label{eq:shape}
+ (4\kappa^2)^{-1}\le X_{ij}\le1 .
+\end{equation}
+Indeed the compression below selects a subset of the current normalized
+matrices, changing only their weights. Each retained matrix before
+normalization is entrywise within factors $e^{\pm C_r t2^{-P}}$ of
+a scalar multiple of some actual length-$t$ product. This follows by
+induction since positive multiplication adds log errors and the
+power-of-two normalization is exact. Choose $2C_r n2^{-P}\le\log 2$.
+The maximum after normalization is at least $1/2$, proving the invariant.
+No proximity of the weights to original path probabilities is required.
+
+For a nonempty list of $M$ atoms, divide its weights by a common
+power of two $W$ so the new maximum is in $[1/2,1]$. Round these
+scaled weights down to multiples of $2^{-P}$ and discard zeros. The maximum
+survives. For a query with
+$\sum Z_{ac}=1$, all powered measurements lie between
+$(4\kappa^2)^{-1}$ and $1$, including $q=0$. The unrounded scaled
+answer is at least $(8\kappa^2)^{-1}$. The loss is at most $M2^{-P}$.
+Use dyadic cells for the entries of $X$. There are
+$O((1+\log\kappa)^{r^2})$ cells and the entries are exact dyadics
+of bit length $O(P+1+\log\kappa)$ by \eqref{eq:shape}.
+Apply \eqref{eq:elim} with these initial weights and all monomials
+of degree at most $P$. Lemma~\ref{lem:tay} bounds the additive
+error on the scaled answer by $O(M2^{-P})$. Restore $W$ and round
+the positive weights relatively. The total local log error is
+$O_r(\kappa^2 M2^{-P})$ once it is small. Empty lists stay empty.
+
+The support bound is now
+$K'=O_r((1+L)^{r^2}\binom{P+r^2}{r^2})$ and $M\le m+d(K')^2$.
+Consequently $P=O_r(1+L+b+\log(n+1)+\log(m+d+1))$ with a sufficiently
+large constant pays for all unfolded errors. The factor $\kappa^2$
+appears inside a logarithm in this choice. In the elimination bound
+replace $P^2$ by $O(P(P+L+1))$ and start with denominator $2^P$.
+Exponents of weights obey the same additive recurrence as in
+Section~\ref{sec:bits}, since $a$ for a join of normalized matrices
+has logarithm $O_r(L+1)$ in magnitude and the nonzero reduced weights
+have polynomial bit length before $W$ is restored. This proves the
+bound for $\log F_n(q)$, using $d^2$ separate lists. For $\log F_n$
+the final scalar sum uses the same maximum subtraction as before.
+
+\head{A derivative without differentiating the algorithm}
+For $n\ge1$, $|\log|B_w||\le R_n$ with, for example,
+$R_n=2(n+1)(L+\lceil\log_2(r+1)\rceil+1)$ by path expansion.
+Then $\phi(q)=\log F_n(q)$ has $\phi(0)=0$, $\phi'(0)=G_n$ and
+$0\le\phi''(q)\le R_n^2$, since its second derivative is the variance
+of $\log|B_w|$ under the tilted law. Choose a dyadic
+$q\in[2^{-b-4}/R_n^2,2^{-b-3}/R_n^2]$. Computing $\phi(q)$ to
+error $q2^{-b-2}$ and dividing by $q$ suffices. Only
+$O(b+\log(n+1)+\log(L+1)+\log(r+1))$ precision bits are needed.
+
+\head{Passing to the limit}
+The column sums of any nonempty product $U$ are within a factor
+$\kappa$ by the last letter. Hence for products $U,V$,
+\[
+ \frac{|U||V|}{r\kappa}\le |UV|\le |U||V|.
+\]
+With stationary input, taking expected logarithms gives
+$G_n+G_k-\log(r\kappa)\le G_{n+k}\le G_n+G_k$. Iteration as in
+\eqref{eq:shrate} bounds the error in $G_n/n$ by $\log(r\kappa)/n$.
+A binary length of $O(b+\log(L+1)+\log(r+1))$ bits suffices.
+
+For an arbitrary initial row $\nu$, write $G_n(\nu)$ to show its
+dependence. Compare the splits $t+n$ and $n+t$ of $G_{n+t}(\nu)$
+using the same product bounds. They give
+$|G_n(\nu A^t)-G_n(\nu)|\le 2R_t+\log(r\kappa)$.
+Average over $0\le t<M$ and use linearity in the initial law.
+With the Ces\`aro rows of Section~\ref{sec:entropy} we have
+$|G_n(\pi_M)-G_n(\pi_\infty)|\le2R_n
+\|\pi_M-\pi_\infty\|_{\rm TV}$.
+After division by $n$, let $n$ and then $M$ tend to infinity.
+The projected stationary row gives the same expected rate.
+\end{proof}
+
+For i.i.d.\ driving the almost-sure exponent also equals this limit.
+For any fixed $k$, split the product into independent length-$k$
+blocks plus a bounded remainder. The law of large numbers and the
+last displayed inequalities put the limsup and liminf almost surely
+in $[G_k/k-\log(r\kappa)/k,G_k/k]$. Intersect these probability-one
+events over $k$ and take $k\to\infty$. For nonergodic stationary
+driving the theorem specifically concerns the expected rate.
+
+If the targets form another HMM with stationary initial row $\eta$,
+their sum is positive and $\min_i\eta_i>0$. Its word probabilities
+$Q_n(w)$ are between $(\min_i\eta_i)|B_w|$ and $|B_w|$. Thus
+\[
+ \lim_n\frac{\KL(P_n\Vert Q_n)}n=-h_1(P)-\lim_n\frac{G_n}{n}.
+\]
+The cross-entropy rate alone requires only fixed target dimension.
+The full divergence bound from this formula uses both dimensions fixed.
+For finite blocks one may use the query $Z_{ij}=\eta_i$ directly
+and the same derivative proof with the corresponding bound on the
+logarithm. Zeros in the target would remove \eqref{eq:shape} and can
+make a log likelihood infinite.
+
+\section{Counting from four almost uniform symbols}\label{sec:hard}
+We next show that the fixed-dimension hypothesis matters even for
+uniformly positive matrices. The reduction uses a hidden choice of a
+clause and a sign that can be slightly biased at exactly one gap length.
+The entire row of $4d$ outgoing letter-state probabilities can be
+made as close to uniform as prescribed.
+
+\begin{theorem}[High-precision hardness]\label{th:hard}
+For each of the following tasks, a polynomial-time algorithm for all
+dimensions and all $b$ would give polynomial-time exact counting of
+satisfying assignments to CNF formulas.
+\begin{enumerate}
+\item Compute the stationary Shannon output rate, or the stationary
+R\'enyi output rate at any one fixed rational noninteger $p>0$.
+\item Compute $\pr(p)$ or $\log\rho_p$ for any such noninteger $p$.
+\item Compute the top exponent of an i.i.d.\ uniform product of four
+matrices, or the relative entropy rate from a uniform i.i.d.\ source to
+a target HMM.
+\end{enumerate}
+In each task the constructed four matrices $A_a$ sum to a stochastic
+matrix and have all entries in $[1/(16d),1/d]$. Moreover, given any
+integer $a_*\ge0$ in unary, one can require
+\[
+ \left|4d(A_b)_{ij}-1\right|\le\eta,\qquad
+ \eta=2^{-a_*},
+\]
+for every letter $b$ and every $i,j$. A single approximation at precision
+polynomial in the formula length and $a_*$ suffices per counting instance.
+The hardness concerns the number of bits of accuracy.
+\end{theorem}
+
+\subsection{An automaton whose signed contribution survives averaging}
+Let a formula have $n\ge1$ variables and $m\ge1$ clauses. In this
+section $m$ counts clauses and the alphabet is $\{0,1,+,-\}$.
+For $x\in\{0,1\}^n$ let $k(x)$ count violated clauses, and set
+$k(w)=0$ at all other lengths. There are deterministic row-stochastic
+zero-one matrices $T_0,T_1$, an initial row $v$ and a zero-one column
+$h$ such that
+\begin{equation}\label{eq:dfa}
+ vT_w h=k(w)/m .
+\end{equation}
+Choose the clause uniformly by $v$. Keep its index and the number
+of bits read, advancing only while no literal has become true. A true
+literal sends the automaton to a rejecting sink. Accept at step $n$
+if still on the chain, and go to the sink on the next bit. This uses
+$m(n+1)+1$ states and works with repeated literals too.
+
+Double the states, let $d=2(m(n+1)+1)$, write $e$ for the uniform
+row of length $d$ and set
+\[
+ c=\binom{h}{-h},\qquad \gamma=\frac{\eta}{4d},\qquad
+ r=(1-\gamma)e+\gamma(v,0),\qquad
+ D_a=(1-\gamma)\one e+\gamma\operatorname{diag}(T_a,T_a).
+\]
+For a positive rational $t\le\eta/4$ define
+\begin{equation}\label{eq:reset}
+ A_a=\tfrac14 D_a\quad(a=0,1),\qquad
+ A_s=\tfrac14(\one+s t c)r\quad(s=+1,-1).
+\end{equation}
+The two sign contributions cancel in the sum of the four matrices,
+giving row sums one. Each entry of $dD_a$ or $dr$ deviates from one by
+at most $\gamma d=\eta/4$. The sign multiplier differs from one by at
+most $\eta/4$. Thus the relative deviation for a sign is at most
+$\eta/2+\eta^2/16\le9\eta/16$, and all normalized entries belong to
+$[9/16,25/16]$. The positive transition matrix has a
+unique stationary row, computed by rational linear algebra.
+
+The uniform row annihilates every column $(y,-y)^\T$ in block
+notation. The two identical copies carry such columns to columns of
+the same kind. Hence $rD_w c=\gamma^{|w|+1}k(w)/m$ by
+\eqref{eq:dfa}. Put
+\[
+ L_0=n+1,\qquad u=t\gamma^{L_0}/m .
+\]
+After every sign, the new state law is $r$ regardless of the past.
+Starting at $r$, a gap consists of a binary word $w$ followed by
+one sign $s$. Its probability is exactly
+\begin{equation}\label{eq:gap}
+ g(w,s)=4^{-|w|-1}\big(1+s u k(w)\big).
+\end{equation}
+Only gaps of length $L_0$ differ from the uniform-letter law.
+For each $j\ge1$ the gap length probability is $2^{-j}$, with mean
+two. The probability of a specified unfinished binary tail of length
+$j$ is $4^{-j}$. Complete gaps are independent since each sign resets
+the law. These assertions follow by multiplying \eqref{eq:reset}.
+
+\subsection{Shannon and logarithmic growth}
+For a function $f$ on the positive reals define the symmetric sum
+\begin{equation}\label{eq:delta}
+ \Delta_f(u)=\sum_{x\in\{0,1\}^n}
+ \big(f(1+uk(x))+f(1-uk(x))-2f(1)\big).
+\end{equation}
+Use $U$ for the uniform i.i.d.\ process and $P$ for the stationary
+model \eqref{eq:reset}. Write $\mathcal D$ for a divergence per letter.
+We have
+\begin{align}
+ \log4-h_1(P)=\mathcal D(P\Vert U)
+      &=\tfrac12 4^{-L_0}\Delta_{z\log z}(u),\label{eq:defsh}\\
+ \mathcal D(U\Vert P)&=-\tfrac12 4^{-L_0}\Delta_{\log z}(u),\label{eq:defkl}\\
+ \lim_N N^{-1}\E_U\log|A_w|&=-\log4-\mathcal D(U\Vert P).
+ \label{eq:deflyap}
+\end{align}
+The subscript indicates the function of $z$.
+
+To prove the first two formulas initially start the model at $r$.
+The log likelihood ratio against $U$ is the sum of
+$\log(1+suk(w))$ over complete gaps. The unfinished tail contributes
+zero. By the strong law, the number of complete gaps divided by the
+length tends to $1/2$ under either law, since the successive gap
+lengths have mean two. The average reward per gap tends to its mean
+under the respective gap law. Rewards are bounded and the number of
+gaps is at most the word length, so the conclusions pass to expectations.
+For \eqref{eq:defsh} the Shannon rate is unchanged by the initial
+row as proved in Section~\ref{sec:entropy}. For \eqref{eq:defkl}
+the strictly positive initial rows $r$ and the stationary row give
+word probabilities within fixed multiplicative factors, independent
+of length. Comparing similarly with the entry sum gives
+\eqref{eq:deflyap}, and the i.i.d.\ almost-sure identification follows
+from Section~\ref{sec:lyap}.
+
+\subsection{A renewal equation for noninteger orders}
+Set $\beta=2\cdot4^{-p}$ and $\Delta=\Delta_{z^p}(u)$. For the law
+started at $r$ let $Q_N$ be the sum of the $p$th powers of length-$N$
+word probabilities. The empty word gives $Q_0=1$. Splitting at the
+first sign gives the exact scalar recurrence
+\begin{equation}\label{eq:renew}
+ Q_N=\beta^N+\sum_{j=1}^N a_j Q_{N-j},\qquad
+ a_j=\beta^j+\one_{\{j=L_0\}}4^{-pL_0}\Delta .
+\end{equation}
+The term $\beta^N$ counts words with no sign. Each $a_j$ is a positive
+sum over complete gaps. There is a unique $\lambda>\beta$ with
+$\sum_{j\ge1}a_j\lambda^{-j}=1$, since the sum decreases continuously
+from infinity to zero. Equivalently,
+\begin{equation}\label{eq:invert}
+ \frac{\beta}{\lambda-\beta}+(4^p\lambda)^{-L_0}\Delta=1,\qquad
+ \boxed{\displaystyle\Delta=(4^p\lambda)^{L_0}
+                       \frac{\lambda-2\beta}{\lambda-\beta}.}
+\end{equation}
+
+Here is a direct growth proof. Put $r_0=\beta/\lambda$,
+$b_j=a_j\lambda^{-j}$ and $R_N=Q_N/\lambda^N$.
+For $N\ge L_0$, $\sum_{j>N}b_j=r_0^{N+1}/(1-r_0)$.
+Thus $R_N$ is a convex combination of $R_{N-j}$ for $1\le j\le N$
+with weights $b_j$ and the constant $(1-r_0)/r_0$ with the remaining
+weight. The finitely many positive initial values and this constant
+bound every $R_N$ above and away from zero. Comparing $r$ to the
+stationary row and to entry sums yields
+\begin{equation}\label{eq:rateidentity}
+ \log\lambda=\pr(p)=(1-p)h_p(P)=\log4+p\log\rho_p .
+\end{equation}
+Thus the same symmetric sum can be recovered from any of these outputs.
+
+
+\subsection{Decoding from an interval of polynomial bit length}\label{sec:decode}
+The remaining issue is the small size of the signal. An argument using
+only an exact real oracle would leave this issue unresolved. Define
+$M_j=\sum_x k(x)^{2j}$ for $j\ge1$ and $M_0=2^n$. For $um<1$ each
+of the three symmetric sums has the expansion
+\begin{equation}\label{eq:taylorhard}
+ \Delta_f(u)=\sum_{j\ge1}c_j u^{2j}M_j,\qquad
+ c_j=\begin{cases}
+ 2/((2j)(2j-1))& f(z)=z\log z,\\
+ -1/j& f(z)=\log z,\\
+ 2\binom p{2j}& f(z)=z^p .
+ \end{cases}
+\end{equation}
+In the last case the fixed order is positive and nonintegral.
+Every coefficient is nonzero. For a computable constant $C\ge2$
+depending only on $f$,
+\begin{equation}\label{eq:coef}
+ |c_j|\le C,\qquad |c_j|^{-1}\le C^j\quad(j\ge1).
+\end{equation}
+Indeed after the index $l>2p+2$ the absolute ratio of consecutive
+binomial coefficients is $(l-p)/(l+1)$, between $1/3$ and $1$.
+Enlarge $C$ for the initial segment. The first two rows satisfy
+\eqref{eq:coef} directly.
+
+Choose $t=2^{-s}$, $s\ge a_*+2$, by increasing $s$ until $um\le1/2$ and
+\begin{equation}\label{eq:tchoice}
+ 2^{n+1} C^{m+1}m^{2m+2}u^2\le 1/16 .
+\end{equation}
+This takes $s=O_f(a_*+n+m\log(m+1)+1)$ or less. In particular
+$\log(1/u)=O_f(s+(n+1)(a_*+\log(d+1))+\log(m+1))$. For $1\le j\le m$,
+after exact subtraction of the terms with smaller indices and division
+by $c_j u^{2j}$, the absolute contribution of all later terms is at most
+\[
+ C^{j+1}2^n m^{2j}\sum_{i\ge1}(um)^{2i}
+ \ \le\ 2^{n+1}C^{m+1}m^{2m+2}u^2 .
+\]
+An approximation of $\Delta_f$ with error at most
+\begin{equation}\label{eq:tol}
+ \epsilon_0=\tfrac1{16}C^{-m}u^{2m}
+\end{equation}
+therefore recovers $M_1,\ldots,M_m$ by successive nearest-integer
+rounding. Use a rational approximation once, and subtract recovered
+terms by exact rational arithmetic. All numbers have polynomial bit
+length, since $M_j\le2^n m^{2j}$ and the first $m$ coefficients are
+rational products of polynomial length. The number of satisfying
+assignments is already the single linear combination
+\begin{equation}\label{eq:lagrange}
+ \sum_{j=0}^m a_j M_j,\qquad
+ \sum_{j=0}^m a_j X^j=\prod_{i=1}^m(1-X/i^2).
+\end{equation}
+Indeed the polynomial is one at zero and vanishes at every possible
+nonzero squared violation count. Interpolation on $0,1,4,\ldots,m^2$
+recovers the complete histogram.
+
+\head{Required accuracy of the oracle}
+For \eqref{eq:defsh}--\eqref{eq:deflyap} the amplification is
+$2\cdot4^{L_0}$, so $O(L_0+\log(1/\epsilon_0))$ bits suffice.
+In \eqref{eq:invert}, shrink $t$ further if necessary to have
+$|\Delta|\le1/8$ using the bound
+$C2^n(um)^2/(1-(um)^2)$. This preserves \eqref{eq:tchoice} and
+still costs only polynomially many bits. At
+$\lambda=3\beta/2$ and $5\beta/2$ the first term on the left of
+\eqref{eq:invert} is $2$ and $2/3$, respectively, and
+$4^p\lambda\ge3$. Hence the root lies in that interval.
+For $y=\lambda/\beta$, the inversion is
+\[
+ \Delta=(2y)^{L_0}\frac{y-2}{y-1}.
+\]
+On $[5/4,3]$ its derivative is bounded by
+$100(L_0+1)6^{L_0}$, by differentiation. Computing
+$y=\exp(\log\lambda-\log\beta)$ from \eqref{eq:rateidentity} has
+bounded sensitivity there for fixed $p$. Thus
+$O_p(L_0+\log(1/\epsilon_0)+1)$ bits for both oracle and arithmetic
+suffice, with effective constants from the derivative bound. One
+can round $y$ to a dyadic and do the inversion rationally.
+The required bits are polynomial in the formula length and $a_*$, including when $p$ is below one. The same applies to an absolute
+approximation of $\rho_p$ here, since it is bounded away from zero
+by a constant depending only on $p$.
+
+Counting CNF assignments is \shP-complete. To recall the relevant
+direction, a polynomial-time verifier with a fixed polynomial number
+of witness bits has a polynomial-size Boolean circuit. Equivalence
+clauses for each gate and a forced accepting output give exactly one
+extension for each accepting witness. This proves
+Theorem~\ref{th:hard}. The drop at an integer $p$ is visible directly
+in \eqref{eq:taylorhard}, where the sequence of informative coefficients
+terminates.
+
+\subsection{A binary alphabet with sparse transitions}\label{sec:binary}
+A second reduction gives a smaller alphabet and an elementary block
+interpretation. Let $t$ be a small positive dyadic and put
+\[
+ P_t(x)=(1+t k(x))/Z,\qquad
+ Z=2^n+t\sum_C\#\{x:x\text{ violates clause }C\}.
+\]
+Each summand is the size of a subcube, possibly empty, and is easy
+to compute. The law is a mixture of the uniform distribution and
+uniform laws on the nonempty violation subcubes, with weights
+proportional to $2^n$ and $t$ times the respective subcube sizes.
+Each component emits independent bits. Emit i.i.d.\ blocks with this
+law using hidden states (component, position), redrawing the component
+at every block boundary. A uniform phase and independent initial
+component give a stationary binary HMM with $O(n(m+1))$ states.
+
+Its rate at each fixed order $p>0$ is $H_p(P_t)/n$. Conditional on
+phase, a long window consists of full independent blocks and at most
+two partial blocks. The latter affect entropy by at most $2n\log2$.
+Shannon mixing costs at most $\log n$. For other orders, if $Q_i$
+are the phase laws, apply the elementary upper and lower bounds
+\[
+ n^{-p}\max_i\sum_w Q_i(w)^p
+ \le\sum_w\left(n^{-1}\sum_iQ_i(w)\right)^p
+ \le n^{\max(1-p,0)}\max_i\sum_w Q_i(w)^p .
+\]
+Taking log growth proves the assertion.
+
+For Shannon, $Z(\log Z-H_1(P_t))$ equals
+$\sum_x(1+tk(x))\log(1+tk(x))$. Otherwise
+$\exp(p\log Z+(1-p)H_p(P_t))$ equals $\sum_x(1+tk(x))^p$.
+Subtract the known constant term. The coefficients of $t^j$ are
+$\sum_x k(x)^j$ times $1$ for the first Shannon coefficient,
+$(-1)^j/(j(j-1))$ for later Shannon coefficients, or
+$\binom p j$ for nonintegral orders. These satisfy
+\eqref{eq:coef} after increasing $C$. The same tail estimate with
+ordinary powers gives a bound $2^{n+1}C^{m+1}m^{m+1}t$ on the
+rounding contamination when $mt\le1/2$. Make it at most $1/16$ and
+use signal accuracy $C^{-m}t^m/16$. Extracting the signal from
+the rate magnifies errors by at most $2^{O_p(n+\log(m+1))}$, since
+$Z\le 2^{n+1}$ and $0\le H_p(P_t)\le n\log 2$. Interpolation on
+$0,\ldots,m$ completes the binary reduction. The four-letter
+construction has the additional quantitative positivity guarantee.
+
+\section{Hausdorff dimension of planar sofic carpets}\label{sec:fractal}
+Fix integers $2\le a\le b_0$. A finite directed graph has labels
+$(i,j)\in\{0,\ldots,a-1\}\times\{0,\ldots,b_0-1\}$. Its carpet is
+the set of points
+\[
+ \left(\sum_{t\ge1}i_t a^{-t},\ \sum_{t\ge1} j_t b_0^{-t}\right)
+\]
+read along infinite paths, with any vertex allowed initially.
+A presentation is \emph{right-resolving} if each joint label has at
+most one outgoing edge from each vertex. We assume an explicit edge
+list and binary bases. For a right-resolving presentation let $C_i$
+count edges of horizontal digit $i$ between each ordered vertex pair.
+Put $\alpha=\log a/\log b_0$.
+
+\begin{theorem}[Precision complexity of dimension]\label{th:carpet}
+Given a fixed bound on the number of vertices, the Hausdorff dimension
+of the carpet is computable to absolute error $2^{-b}$ in polynomial
+bit time. When the number of vertices varies this is \shP-hard even
+for strongly connected right-resolving graphs in bases $(2,4)$.
+\end{theorem}
+
+\subsection{A direct form of the pressure formula}
+We recall the planar formula of Kenyon and Peres~\cite{kp} and give
+a derivation to specify exactly which presentations and norms enter
+the algorithm. See also Alibabaei~\cite{sofic} for exact formulas in
+special families. In the nonempty right-resolving case,
+\begin{equation}\label{eq:dim}
+ \dim_{\rm H} K=\frac{\pr_C(\alpha)}{\log a}.
+\end{equation}
+The geometric input is the classical Bedford--McMullen formula
+\cite{mcm}: for arbitrary independent concatenation of allowed digit
+pairs with $N_i$ vertical choices in column $i$, the dimension is
+$\log(\sum_i N_i^\alpha)/\log a$. For equal bases this is the
+ordinary uniform self-similar formula.
+
+For an upper bound, allow free concatenation of all legal blocks of
+length $k$. In bases $(a^k,b_0^k)$ the number of vertical strings for
+horizontal word $w$ is at most $|C_w|$. The formula bounds the dimension
+above by $(k\log a)^{-1}\log S_k(\alpha)$. Let $k$ grow.
+For the reverse bound take a strongly connected cyclic component with
+maximal pressure, writing $d$ for its size and using its restricted
+matrices. For each word $w$ choose a largest entry of $C_w$.
+Some fixed pair $(s,t)$, possibly depending on $k$, satisfies
+\[
+ \sum_{|w|=k}(C_w)_{st}^{\alpha}
+ \ge d^{-2-2\alpha} S_k(\alpha).
+\]
+Indeed sum over the chosen pairs and use $\max(C_w)_{ij}\ge|C_w|/d^2$.
+Append to every such path a fixed return path $t\to s$ of length
+$\ell<d$. These blocks concatenate freely inside the carpet. At fixed
+horizontal prefix $w$, all $(C_w)_{st}$ vertical strings are distinct
+because the starting vertex and the full labels determine a path.
+Different horizontal prefixes remain distinct. Apply the digit formula
+at length $k+\ell$ and pass to the limit, proving \eqref{eq:dim} by
+\eqref{eq:scc}. Multiple expansions at boundary points do not affect
+the argument, since the digit formula applies to the resulting
+geometric sets themselves.
+
+A general graph with bounded vertex count can first be made
+right-resolving by following the nonempty subset of possible states
+under each joint label, starting with the full subset. Infinite words
+with all prefixes feasible have an infinite realizing path by finite
+branching. Allowing any reachable subset as start introduces no new
+words, since each is a subset of the original possible starts.
+The state bound increases to at most $2^d-1$. Empty carpets are detected
+by the absence of cycles and given dimension zero.
+
+\head{Approximating an irrational order}
+Missing horizontal letters can be omitted from the \emph{sum} defining
+pressure. For nonzero products of length $k$,
+$1\le |C_w|\le d\, b_0^k$ by right resolution. Comparing powers and
+passing to the limit gives
+\[
+ |\pr_C(p)-\pr_C(q)|\le |p-q|\log b_0 .
+\]
+Approximate $\alpha$ by a positive dyadic within
+$2^{-b-6}/(1+\lceil\log_2 b_0\rceil)$, keeping it at least
+$\alpha/2$. Since $1/\alpha\le\log_2 b_0$, the cost bound in
+Theorem~\ref{th:comp} stays polynomial even with binary variable bases.
+Equations \eqref{eq:pressrate} and \eqref{eq:scc} then give the
+pressure to the required accuracy. Division is safe since
+$\log a\ge\log 2$ and $\pr_C(\alpha)\le2\log a$. The logarithms can
+be computed by Section~\ref{sec:bits} with a logarithmic number of
+extra bits in the input length.
+
+\subsection{Encoding a large integer multiplicity with few vertices}
+Apply Theorem~\ref{th:hard} at $p=1/2$ and multiply the four rational
+matrices by a common positive integer denominator $D_0$ to obtain
+positive integer matrices $C_0,\ldots,C_3$. The product of input
+denominators suffices and has polynomial bit length. Then
+\begin{equation}\label{eq:scale}
+ \pr_C(1/2)=\pr_A(1/2)+\tfrac12\log D_0 .
+\end{equation}
+Choose $h\ge2$ minimal subject to $4^h$ being at least the maximum
+row sum of any one $C_i$. Encode $i$ by two horizontal bits followed
+by $h-2$ zeros. At a boundary vertex $s$ and for letter $i$, allocate
+the integers $0,\ldots,\sum_t(C_i)_{st}-1$ in consecutive disjoint
+intervals, one of length $(C_i)_{st}$ per destination $t$. Their
+vertical codes are their $h$ base-four digits, padded on the left.
+These are exactly the macro-edges of a right-resolving presentation
+in bases $(2^h,4^h)$.
+
+Listing all these edges could be exponential. The following construction
+implements them in bases $(2,4)$.
+\begin{enumerate}
+\item At the first digit remember the start vertex and both digits.
+After the second horizontal bit the letter $i$ is known. Require all
+remaining horizontal bits in the block to be zero.
+\item Each vertical prefix describes a half-open integer interval
+of completions. If it lies wholly in a destination interval, store
+only that destination and the remaining length, allowing every remaining
+vertical digit. If wholly unused, omit the edge.
+\item Otherwise keep the prefix, $s,i$ and remaining length. Each
+such ambiguous interval contains a cut between destinations or the
+unused tail strictly in its interior. At each depth the intervals are
+disjoint for fixed $s,i$, so at most $d$ are ambiguous. Construct
+their children by interval comparisons. At the last digit enter the
+selected boundary vertex.
+\end{enumerate}
+Prune unused prefixes. The number of states is $O(hd^2)$, each has
+at most eight edges, and comparisons take $O(h)$-bit integers. The
+outgoing joint labels are deterministic. Positivity gives a path
+between every two boundary vertices. Every retained interior vertex
+is reachable from some boundary and can finish at one, giving strong
+connectivity.
+
+From boundary vertices, grouping digits into blocks gives exactly the
+macro-edge carpet. Starting midway through a block only adds finitely
+many images of subsets of that carpet under translations and invertible
+diagonal scalings. Hausdorff dimension is unchanged by these bi-Lipschitz
+maps and takes the maximum on a finite union. Thus the new carpet has
+dimension $\pr_C(1/2)/(h\log2)$ by \eqref{eq:dim} on macro-edges.
+Multiplication by $h\log2$ and subtraction in \eqref{eq:scale} lose
+only polynomially many bits. This proves Theorem~\ref{th:carpet}
+and completes Theorem~\ref{th:map}.
+
+
+\section{Exact entropy can require exponentially many logarithms}\label{sec:exact}
+This section concerns a different complexity model. It explains why a
+polynomial approximation theorem can coexist with a large unconditional
+lower bound even on a latent tree of width two. The input is one real
+variable $x$ on an open interval. Circuits have arithmetic, division,
+$\exp$, $\log$, arbitrary real constants and unrestricted reuse. We
+allow extra gates whose outputs are analytic germs algebraic over the
+field of earlier registers. They have no charge in the logarithm count.
+A finite comparison tree is charged on its most expensive path.
+It suffices to prove bounds for germs on some open subinterval.
+Indeed at a comparison, an identically zero difference fixes the
+outcome and otherwise there is a smaller interval of constant strict
+sign. Iterate along a path, avoiding singular points.
+
+\subsection{An exact rank rule}
+The following argument gives the logarithmic version of the phase
+comparison used for exponential gates in the companion paper
+\emph{Exact scalar attention from losses to tied layers}. We give
+all the field arguments here. Work in complex meromorphic germs at
+a regular real point with $F=\C(x)$. We use the one-derivation
+case of Ax's differential theorem~\cite{ax,kirby}. For analytic
+$y_1,\ldots,y_r$ independent over $\Q$ modulo complex constants,
+$r>0$, it gives
+\begin{equation}\label{eq:ax}
+ \trd_{\C}\C(y_1,\ldots,y_r,e^{y_1},\ldots,e^{y_r})\ge r+1 .
+\end{equation}
+The differential rank here is one since some $y_i$ is nonconstant.
+This is a functional theorem.
+
+\begin{lemma}[Logarithm count]\label{lem:rank}
+Suppose $f_i\in\R(x)$ are positive on the interval and multiplicatively
+independent modulo constants. Put $l_i=\log f_i$. For rational
+functions $a_i\in\R(x)$ the minimum number of logarithm gates producing
+\[
+ a_0+\sum_{i=1}^k a_i l_i
+ \quad\text{is}\quad
+ \dim_{\Q}\spn\{a_1,\ldots,a_k\}.
+\]
+\end{lemma}
+\begin{proof}
+Record each exponential or logarithm as a pair $(y,e^y)$, where $y$
+is the exponential input or logarithm output. For a prefix let $K$
+be the register field over $F$ and $\cB$ the rational span of the
+recorded $[y]$ modulo constants. Then
+\begin{equation}\label{eq:prefix}
+ \trd_F K=\dim_{\Q}\cB .
+\end{equation}
+For the upper bound, a dependent logarithm belongs to the earlier
+field. A dependent exponential has a positive integral power in it
+by clearing denominators. Every independent new pair can add at
+most one transcendence degree. Conversely, the representative pairs
+of a basis are in $K$, and \eqref{eq:ax} gives the lower bound after
+subtracting $\trd_\C F=1$. The empty basis is immediate. This proof
+also applies to a concatenation of two circuits.
+
+Put $L=F(l_1,\ldots,l_k)$ and identify their phase space $\cA$ with
+$\Q^k$. Independence follows by clearing a rational relation and
+exponentiating. Equation \eqref{eq:prefix} makes the $l_i$ algebraically
+independent over $F$. Let $D=\cA\cap\cB$. In a common algebraic closure
+of an overfield we have
+\begin{equation}\label{eq:inter}
+ \overline L\cap\overline K=
+ \overline{F(v\cdot l:v\in D)} .
+\end{equation}
+The forms on the right belong to both fields before closure, since
+their phases have representatives in both up to constants. Independent
+forms in the $l_i$ are algebraically independent by linear change of
+variables. Thus the right side has transcendence degree $\dim D$.
+Conversely extend a transcendence basis of the intersection to bases
+of the two closed fields. Their union spans the compositum up to
+algebraic extension, so the intersection has transcendence degree at
+most
+\[
+ \dim\cA+\dim\cB-\trd_F LK
+   =\dim\cA+\dim\cB-\dim(\cA+\cB)=\dim D
+\]
+by \eqref{eq:prefix}. This proves \eqref{eq:inter}.
+
+Only logarithm gates can increase $\dim D$, each by at most one.
+Indeed, if an exponential with input $y$ created a new direction
+$v\in D$, then $v\cdot l$ would be a rational combination of old
+phases and $y$ up to a constant. All these representatives are already
+in the old field. This contradicts \eqref{eq:inter} at the old prefix,
+since the new form is transcendental over the old forms.
+
+Finally the specified output in $K\cap L$ is algebraic over the field
+of forms in \eqref{eq:inter}. For each $w\in D^\perp\subseteq\Q^k$
+the formal derivation on $L$ fixing $F$ and taking $l_i$ to $w_i$
+kills that field, hence also the output by separability. It follows
+that $\sum_i w_i a_i=0$. The coefficient map from $\Q^k$ therefore
+has rank at most $\dim D$, giving the lower bound.
+For the upper bound expand the $a_i$ in a rational basis of their
+span. Each resulting rational combination of logarithms is one
+logarithm of an integral product of powers, divided by a common
+denominator. Positivity justifies the real identities.
+\end{proof}
+
+\subsection{One hidden bit and one real parameter}
+Let $n\ge1$, $M=2^n$ and $0<x<1$. A fair latent bit $Z$ chooses
+between uniform $n$-bit output and independent bits with odds
+$x^{2^i}$ of one at sites $0\le i<n$. This is a position-dependent
+model. The odds use only $n-1$ squarings. Identifying a word with
+the integer $j$ whose bits it contains, put
+\[
+ D(x)=\prod_{i=0}^{n-1}(1+x^{2^i})=\sum_{j=0}^{M-1}x^j,\qquad
+ N_j(x)=D(x)+M x^j,\qquad P_j=\frac{N_j}{2M D}.
+\]
+The output is denoted $Y$. Here $D(x)$ is a polynomial, unrelated to
+width or the subspace in Lemma~\ref{lem:rank}.
+
+\begin{theorem}[A sharp marginalization cost]\label{th:exact}
+Each of $H_1(Y)$ and $I(Z;Y)$ requires exactly $2^n$ logarithms on
+every open subinterval of $(0,1)$. Each of their first derivatives
+requires exactly $2^n-1$. All four upper bounds can separately be
+attained in $O(2^n)$ total ordinary gates. The joint entropy
+$H_1(Z,Y)$ uses $O(n)$ ordinary gates.
+\end{theorem}
+\begin{proof}
+Every $N_j$ has a private simple negative zero. For odd $j$ put
+$x=-s$, $0<s<1$. Then
+\[
+ N_j(-s)=\frac{1-s^M}{1+s}-Ms^j
+\]
+decreases with strictly negative derivative from $1$ to $-M$.
+For even $j$, use $x^{M-1}N_j(1/x)=N_{M-1-j}(x)$ to get a root
+below $-1$. None is a root of $D$ or $x$, and a common root with
+$N_i$ for $i\ne j$ would force $x^{i-j}=1$. Comparing orders at
+these zeros, then at $-1$ for $D$ and zero for $x$, proves
+multiplicative independence of the $N_j,D,x$ modulo constants.
+
+The $P_j$ are linearly independent over $\C$ because the coefficient
+matrix of the $N_j$ in the monomial basis is $M I+\one\one^\T$,
+which is invertible. Also $\sum_jP_j=1$ and, with $\mu=xD'/D$,
+$\mu=2\sum_j jP_j-(M-1)/2$. Direct expansion gives
+\begin{align*}
+ H_1(Y)&=\log(2M)+\log D-\sum_j P_j\log N_j,\\
+ I(Z;Y)&=\log 2+\tfrac12\log M+\tfrac12\log D+
+               \tfrac12\mu\log x-\sum_j P_j\log N_j .
+\end{align*}
+The coefficient spans have rational dimension $M$. Differentiation
+gives $H_1'(Y)=-\sum_j P_j'\log N_j$ and
+$I'(Z;Y)=H_1'(Y)+\tfrac12\mu'\log x$.
+The only rational relation among the $P_j'$ up to scaling is
+$\sum_jP_j'=0$, since a combination with derivative zero was a constant
+and $\sum_jP_j=1$. This proves the lower bounds and the log counts
+by Lemma~\ref{lem:rank}.
+
+For the total-work assertion compute entropy directly from $P_j$.
+For mutual information use, up to its displayed constant,
+\[
+ -\tfrac14\sum_j P_j
+       \log\left(\frac{N_j^4}{D^2 x^{4j-M+1}}\right).
+\]
+For the derivatives use $-\sum_{j=1}^{M-1}P_j'\log R_j$, with
+$R_j=N_j/N_0$ for entropy and $R_j=N_j/(N_0 x^j)$ for mutual
+information. All powers and coefficients
+are generated in linear work in $M$. Finally condition on $Z$ and add
+the entropies of independent bits for the joint entropy.
+\end{proof}
+
+The open interval may be confined to $1-M^{-2}<x<1$. Then
+$x^{2^i}\ge1-1/(2M)$ by Bernoulli's inequality. The exact count
+persists arbitrarily close to fair emissions. For the bit-complexity
+comparison, at a rational $x$ one can approximate the emissions by
+repeated positive squaring and normalization with
+$O(b+n+\log(n+1))$ mantissa bits plus guard bits. Indeed relative
+log errors at most double per squaring, and the errors in the output
+law add over $n$ factors. To be precise, if each positive output
+probability changes within factors $e^{\pm\eta}$, then the entropy
+change is at most $(e^\eta-1)H_1(Y)+\eta$ by adding and subtracting
+the old log probabilities. Since $H_1(Y)\le n\log 2$, this gives
+polynomial-time bit approximation even from the succinct parameter
+(the possibly large binary exponents use $O(n+\log(L+1))$ bits).
+In using Theorem~\ref{th:comp} one may feed these floats directly to
+its leaf step. This conclusion concerns approximation of values,
+whereas the exact lower bound is a statement about functions.
+
+\section{A two-state rate with no finite formula}\label{sec:sing}
+We now give a stationary example where the \emph{rate itself} rules
+out a large class of exact algorithms. Analyticity of HMM entropy
+rates under positivity and the role of unambiguous symbols have a
+substantial history, including Han and Marcus~\cite{han}. A real
+analytic function may still have singularities in complex parameter
+space that preclude a finite expression.
+
+For precision, consider finite towers of one-variable analytic germs,
+starting with $\C(x)$. A stage permits field operations, an algebraic
+extension, or adjoining components of a local solution of
+\[
+ Y'=A(x)Y+b(x)
+\]
+of finite size, with coefficients in the preceding field. Work at
+ordinary points of the chosen germs, shrinking the initial disk as
+needed. These operations include primitives and exponentials of
+primitives. They also include ordinary $\exp f$ and $\log f$ at regular
+points, using $Y'=f'Y$ and $Y'=f'/f$. Each successive field is closed
+under differentiation by the equations and implicit differentiation
+of separable algebraic relations.
+
+\begin{theorem}[An obstruction to exact rate formulas]\label{th:sing}
+There is a stationary two-state HMM on four letters whose letter
+matrices have rational affine entries in $x$, strictly positive for
+$0<x<1$, with the following property. On no nonempty open subinterval
+does any finite tower just described represent its Shannon rate $h(x)$,
+the top exponent $\Lambda(x)$ of uniform i.i.d.\ products of the same
+matrices, or the relative entropy rate from the uniform i.i.d.\ source
+to this HMM. All three values admit polynomial bit approximation for
+rational $x$.
+\end{theorem}
+
+\subsection{The model and two convergent expansions}
+Put
+\[
+ T_0=\tfrac18\begin{pmatrix}1&1\\2&4\end{pmatrix},
+ \qquad T_1=\tfrac18\begin{pmatrix}4&2\\1&1\end{pmatrix}.
+\]
+Use the four letter matrices $T_0/2,T_1/2$ and
+$\one(x,1-x)/4,\one(1-x,x)/4$. The sum is doubly stochastic and the
+stationary row is $(1/2,1/2)$. The last two letters are reset symbols.
+A reset occurs with probability $1/2$ independently of the preceding
+state, and its color, conditional on a reset, is fair. Given a binary
+run of length $k$ after the first reset color, its word law is
+\[
+ p_w(x)=(x,1-x)T_w\one=b_w+(a_w-b_w)x,\qquad
+ \binom{a_w}{b_w}=T_w\one.
+\]
+The second color exchanges $x$ with $1-x$, equivalent to complementing
+all the bits by the symmetry of $T_0,T_1$. Write
+$H_k(x)=-\sum_{|w|=k}p_w(x)\log p_w(x)$. We have
+\begin{align}
+ h(x)&=\tfrac32\log2+\sum_{k\ge0}2^{-k-2}H_k(x),\label{eq:serH}\\
+ \Lambda(x)&=-\tfrac32\log2+
+ \sum_{k\ge0}4^{-k-1}\sum_{|w|=k}\log p_w(x).\label{eq:serL}
+\end{align}
+To see the first identity, record the reset indicators and their colors.
+These cost $\tfrac32\log2$ per site in entropy. Given them, the runs
+are independent, since a reset has rank one and its probability is
+state independent. In a length-$N$ window the expected number of runs
+of exactly $k$ binary letters bracketed by resets is
+$(N-k-1)_+2^{-k-2}$. The two incomplete boundary runs have bounded
+expected total length. Divide by $N$ and use $H_k\le k\log2$.
+
+For \eqref{eq:serL}, take expected log likelihood under uniform letters.
+The indicator and color terms now have the opposite sign. Each complete
+binary run has uniform word law in this expectation, inserting the
+factor $2^{-k}$ in its log-likelihood contribution. Each conditional
+bit probability is at least $1/4$, so incomplete runs cost bounded
+expected log likelihood. The stationary word probability is half
+the entry sum of its matrix product, proving \eqref{eq:serL} by
+Section~\ref{sec:lyap}. The divergence rate is $-\log4-\Lambda(x)$.
+
+\subsection{A continuum of obstructions to analytic continuation}
+For nonempty $w$ let $r_w=a_w/b_w$. Upon prepending a letter, the ratio
+is transformed by
+\[
+ f_0(r)=\frac{r+1}{2r+4},\qquad f_1(r)=\frac{4r+2}{r+1}.
+\]
+Both maps are injective on $J=[1/4,4]$. Their images are disjoint
+compact subintervals of $(1/4,1/2)$ and $(2,4)$ respectively. Neither
+contains the empty-word value $1$. Use the metric $|\log r-\log s|$.
+The derivatives in log coordinates are
+$r/((r+1)(r+2))$ and $r/((2r+1)(r+1))$, uniformly less than one on
+$J$. Distinct finite words have distinct ratios by removing common
+prefixes. For every infinite binary sequence, the nested images of
+$J$ under its prefixes shrink to a point. Different sequences have
+different limits by separation and injectivity. These limits are all
+accumulation points of the finite ratios.
+
+The zero of $p_w$ is $z_w=1/(1-r_w)$. The closure of these zeros is bounded and
+separated from $[0,1]$, and it contains uncountably many distinct
+real accumulation points. For complex $z$ in the upper half-plane the following formulas
+give holomorphic continuations from $(0,1)$.
+\begin{align}
+ h''(z)&=-\sum_{k\ge1}2^{-k-2}
+          \sum_{|w|=k}\frac{a_w-b_w}{z-z_w},\label{eq:polesH}\\
+ \Lambda'(z)&=\sum_{k\ge1}4^{-k-1}
+          \sum_{|w|=k}\frac{1}{z-z_w}.\label{eq:polesL}
+\end{align}
+In fact these series converge locally normally off the closure of the
+zeros, since $\sum_{|w|=k}|a_w-b_w|\le2$ by stochasticity of $T_0+T_1$.
+Termwise differentiation near the interval follows by integration
+back from $1/2$ with the convergent values in
+\eqref{eq:serH}--\eqref{eq:serL} and $H_k'(1/2)=0$ by symmetry.
+
+For each finite word $w$, approach $z_w$ from $z_w+i\epsilon$ and
+multiply either series by $i\epsilon$. Each kernel after multiplication
+has modulus at most one. Dominated convergence and distinctness of the
+zeros give the nonzero coefficient of that word in the corresponding
+series. No holomorphic extension from above exists at $z_w$. An extension
+on a disk centered at any of the uncountably many limit points would
+also extend across some $z_w$ inside that disk, which is impossible.
+
+\subsection{Why finite towers cannot have this obstruction}
+\begin{lemma}[Radial continuation]\label{lem:radial}
+For a finite tower of the indicated type choose an ordinary base
+point $z_*$ in the upper half-plane avoiding initial poles, coefficient
+denominators and discriminant zeros. The germs continue along the closed
+straight segment from $z_*$ to $t$, including the endpoint, for all
+real $t$ outside a countable set.
+\end{lemma}
+\begin{proof}
+Use minimal polynomials for algebraic generators, so the
+discriminants are nonzero as germs. The finitely many exclusions
+permit a choice of base point near any regular starting interval. Proceed by induction over the
+finite construction. For all endpoints where the preceding germs
+continue, their continuations along a compact segment are described
+by a finite chain of overlapping disks with consistent local branches.
+One such chain works for all nearby endpoints, by compactness and
+a subdivision of the segment into pieces inside the disks. This open
+cover of the good endpoints has a countable subcover by second
+countability of the real line.
+
+Any further nonzero denominator, leading coefficient or discriminant
+from the preceding field has only countably many zeros or poles on
+these countably many disks. No branch can be identically zero by
+continuation back to the base point. The segments to distinct real
+endpoints meet only at $z_*$, so these points exclude at most countably
+many endpoints. Along a remaining segment, a simple algebraic root
+continues by local implicit functions, since the leading coefficient
+and discriminant stay nonzero. For a linear system its holomorphic
+coefficients along the compact path give continuation of every solution
+by the local existence theorem on disks. Field operations require only
+the same denominator exclusion. This proves the induction.
+\end{proof}
+
+If a tower represented either rate on an interval, continue first to
+a nearby ordinary $z_*$ above that interval. The derivative of the
+continued germ agrees with the relevant series
+\eqref{eq:polesH} or \eqref{eq:polesL} (using two derivatives for $h$).
+By uniqueness it continues to agree throughout each good segment
+above the real axis. The lemma supplies a good endpoint among the
+uncountable set of limit points, giving a holomorphic extension there
+from above. This contradicts the preceding obstruction.
+The divergence assertion follows by its affine relation to $\Lambda$.
+Theorems~\ref{th:headline} and \ref{th:mix} supply the bit algorithms.
+This proves Theorem~\ref{th:sing}. The obstruction applies to the
+specified finite towers. It leaves open representations by general
+nonlinear differential equations.
+
+\section{Checks, limitations and questions}\label{sec:checks}
+The accompanying Python programs use only the standard library.
+Run each with Python 3.12 or later, without the optimization flag that
+disables assertions. The checks use small parameters chosen for
+inspection. They do not evaluate the worst-case cost of
+\eqref{eq:schedule}.
+
+\head{Compression}
+\texttt{check\_moments.py} uses exact rational elimination and integer
+cube comparisons to round $w^{2/3}$ at order $3/2$. It permits separate
+grid and polynomial degrees. On an example with two coordinate scales
+$2^{-180}$ and $2^{93}$, 159 vectors become 40 and 105 moment identities
+hold exactly. The maximum observed relative discrepancy on 65 queries,
+including the two coordinate faces, was $8.871\cdot10^{-9}$ or less.
+A second example compresses 64 products to 12, squares that summary,
+and compresses 144 products to 57. Another 105 moment identities hold
+exactly. Against all 4096 words of length 12 the final relative
+discrepancy was about $2.004\cdot10^{-5}$. These observed errors use
+intentionally low polynomial degrees.
+
+\head{Rate inversion}
+\texttt{check\_reset.py} constructs the four-letter system for a
+five-variable, four-clause formula with $d=50$. It uses the wider
+constant-factor range, $\gamma=1/(2d)$ and $t=1/2$. These choices keep
+the gap identity and the bounds $[1/(16d),1/d]$, since the unscaled
+entries of $D_a,r$ are in $[3/(4d),3/(2d)]$. They illustrate the
+identities at a larger signal. It checks 255 binary
+transfers and 5460 nonempty words through length six with rational
+arithmetic, in addition to longer words. At $p=3/2$ the computed
+$\lambda-1/2$ is about $2.718\cdot10^{-29}$. At both endpoints of
+the computed 448-bit rate grid cell the decoder recovers
+$(23,5,2,1,1)$, ordered by violation count.
+\texttt{check\_hardness.py} tests the separate binary block construction
+on a 42-state example. Both 256-bit grid endpoints give
+$(41,10,7,3,1,1,1)$ for Shannon and orders $1/2,3/2$.
+The toy rate oracles use high-precision decimal arithmetic. The
+interval guarantee for arbitrary formulas is proved in
+Section~\ref{sec:decode}.
+
+\head{Encoding multiplicities}
+\texttt{check\_carpet.py} constructs presentations at $h=2,4,32$,
+tests right resolution and strong connectivity, and checks the
+counts for all 84 nonempty products of length at most three in each
+case. The first two cases also check 12,480 start and label choices
+exhaustively. The last uses 1,184 vertices for a block with $2^{64}$
+possible vertical strings.
+
+\subsection{Certified example for the two-state source}
+At $x=1/3$, the program \texttt{check\_rates.py} encloses both
+series of Section~\ref{sec:sing} by independent direct enumeration.
+The following bounds include the series tails. They use nats per
+output symbol.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Quantity} & \textbf{Lower bound} & \textbf{Upper bound}\\
+\midrule
+Shannon entropy rate $h(1/3)$ & $1.380756162$ & $1.380803757$\\
+Uniform-product exponent $\Lambda(1/3)$ & $-1.391791032$ & $-1.391695842$\\
+Divergence rate from the uniform source & $0.005401480$ & $0.005496671$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The check enumerates through length $K=16$, obtaining 131,070
+distinct rational zeros $z_w$ by reduced integer ratios. From
+$0\le H_k\le k\log2$ and $-\log p_w\le k\log4$, the omitted parts
+of $h$ and $-\Lambda$ lie in $[0,E]$ and $[0,2E]$, respectively, where
+\[
+ E=(\log2)\sum_{k>K}k2^{-k-2}=(K+2)2^{-K-2}\log2.
+\]
+All logarithms are enclosed by integer interval arithmetic with 96
+fractional bits. After power-of-two reduction, the series in
+Section~\ref{sec:bits} with $J=36$ terms has tail less than $3^{-2J}$.
+The program rounds each partial operation outwards. This provides a
+separate check on the size of the effects in the example. The cost of
+this direct enumeration is exponential in $K$.
+
+\subsection{Which parameter must stay fixed?}
+The table collects the high-precision results for rational data.
+A polynomial bound charges the number of requested bits. Each hardness
+entry refers to the problem with the indicated dimension allowed to
+grow. The order $p$ is a fixed positive rational noninteger, and $k$ is
+a fixed integer at least two.
+
+\begin{center}
+\begingroup\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{.41\linewidth}p{.29\linewidth}p{.20\linewidth}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Polynomial for} & \textbf{Variable size}\\
+\midrule
+Shannon rate $h_1$ & Fixed state count & \shP-hard\\
+R\'enyi rate $h_p$ & Fixed state count & \shP-hard\\
+Matrix pressure $\pr(p)$ & Fixed dimension & \shP-hard\\
+$h_k$, $\pr(k)$ and $\pr(1)$ & All dimensions & Polynomial\\
+Expected log growth, positive targets & Fixed target dimension & \shP-hard\\
+Divergence rate from uniform, positive target & Fixed target dimension & \shP-hard\\
+Planar sofic carpet dimension & Fixed vertex count & \shP-hard\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\head{Why high precision is important}
+For comparison, stationary Shannon rate alone has a simple randomized
+algorithm polynomial in the \emph{inverse error} even with a variable
+number of states. Choose $n\ge 2(1+\log d)/\eps$ by
+\eqref{eq:shrate} and sample independent length-$n$ output words.
+Compute the information per symbol $-n^{-1}\log P_n(w)$ for each by
+a forward pass. Its second moment is at most $(\log m+2/n)^2$ by
+Lemma~\ref{lem:limit}. Chebyshev's inequality thus gives failure
+probability at most $1/4$ for sampling error $\eps/4$ with
+$\lceil64(\log m+2)^2/\eps^2\rceil$ samples. Rounding the evaluated
+information to error $\eps/4$ still gives total error at most $\eps$.
+Rational sampling can use uniform integers by rejection, with expected
+polynomial cost. Exact forward probabilities have polynomial bit length
+for this explicit $n$ by putting entries over a common denominator.
+This estimate helps distinguish the two dependences on precision.
+
+\subsection{Limits of the method}
+\begin{enumerate}
+\item The support size in \eqref{eq:K} grows as a high power of the
+precision, with dimension $d^2$ for matrix products. The algorithm
+establishes asymptotic tractability and leaves considerable room for
+smaller practical summaries. A sharper bound respecting the rank or
+geometry of the attainable products would be useful.
+\item Cancellations would invalidate the witness in \eqref{eq:witness}
+and the uniform error propagation. The finite-order algorithm gives
+no polynomial guarantee for signed families or for the joint spectral
+radius obtained in an unbounded-order limit. The positive-target
+argument for log growth uses a separate shape bound.
+\item The hardness result uses high precision. How much can one
+improve the dependence on dimension at moderate accuracy, in particular
+under the entry bounds of Theorem~\ref{th:hard}? The carpet reduction
+also leaves open the effect of limiting the graph to simpler topologies.
+\end{enumerate}
+The shared mechanism is local. A block exposes a nonnegative linear
+form once all exterior choices are fixed. Matching a modest number of
+moments on each scale preserves the nonlinear sum of these measurements.
+The ability to reuse such a block makes even an inverse-length rate
+bound sufficient for polynomial complexity in the requested digits.
+
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{const}
+N. Alibabaei.
+\emph{Constellations for Lyapunov exponents}.
+Preprint, 2026. \href{https://arxiv.org/abs/2610.34306}{arXiv:2610.34306}.
+\bibitem{sofic}
+N. Alibabaei.
+\emph{Exact Hausdorff dimension of some sofic self-affine fractals}.
+Preprint, 2024. \href{https://arxiv.org/abs/2412.05805}{arXiv:2412.05805}.
+\bibitem{ax}
+J. Ax. On Schanuel's conjectures.
+\emph{Annals of Mathematics} (2) \textbf{93} (1971), 252--268.
+\href{https://doi.org/10.2307/1970774}{doi:10.2307/1970774}.
+\bibitem{bt}
+C. Bayer and J. Teichmann.
+The proof of Tchakaloff's theorem.
+\emph{Proceedings of the American Mathematical Society} \textbf{134}
+(2006), 3035--3040.
+\href{https://arxiv.org/abs/math/0502473}{arXiv:math/0502473}.
+\bibitem{bs}
+J. Breitner and M. Skorski.
+\emph{Analytic formulas for Renyi entropy of hidden Markov models}.
+Preprint, 2017. \href{https://arxiv.org/abs/1709.09699}{arXiv:1709.09699}.
+\bibitem{han}
+G. Han and B. Marcus. Analyticity of entropy rate of hidden Markov
+chains. \emph{IEEE Transactions on Information Theory} \textbf{52}
+(2006), 5251--5266.
+\href{https://arxiv.org/abs/math/0507235}{arXiv:math/0507235}.
+\bibitem{jp}
+R. M. Jungers and V. Y. Protasov.
+Fast methods for computing the $p$-radius of matrices.
+\emph{SIAM Journal on Scientific Computing} \textbf{33} (2011),
+1246--1266. \href{https://doi.org/10.1137/090777906}{doi:10.1137/090777906}.
+\bibitem{kp}
+R. Kenyon and Y. Peres.
+Hausdorff dimensions of sofic affine-invariant sets.
+\emph{Israel Journal of Mathematics} \textbf{94} (1996), 157--178.
+\bibitem{kirby}
+J. Kirby. \emph{Variants of Schanuel's conjecture}.
+2018, Theorem 5.1.
+\href{https://arxiv.org/abs/1801.08765}{arXiv:1801.08765}.
+\bibitem{mcm}
+C. McMullen.
+\href{https://people.math.harvard.edu/~ctm/papers/home/text/papers/carpets/carpets.pdf}{The Hausdorff dimension of general Sierpi\'nski carpets}.
+\emph{Nagoya Mathematical Journal} \textbf{96} (1984), 1--9.
+\bibitem{morris}
+I. D. Morris.
+Fast approximation of the $p$-radius, matrix pressure, or generalized
+Lyapunov exponent for positive and dominated matrices.
+\emph{SIAM Journal on Matrix Analysis and Applications} \textbf{43}
+(2022). \href{https://doi.org/10.1137/19M1303964}{doi:10.1137/19M1303964}.
+\bibitem{ow}
+E. Ordentlich and T. Weissman.
+\href{https://web.stanford.edu/~tsachy/pdf_files/afteroahmp.pdf}{Bounds on the entropy rate of binary hidden Markov processes}.
+In B. Marcus, K. Petersen and T. Weissman (eds.),
+\emph{Entropy of Hidden Markov Processes and Connections to Dynamical
+Systems}, Cambridge University Press, 2011, Chapter 4.
+\bibitem{pol}
+M. Pollicott.
+\href{https://www.cambridge.org/core/books/abs/entropy-of-hidden-markov-processes-and-connections-to-dynamical-systems/computing-entropy-rates-for-hidden-markov-processes/55C083BBAEB20D437395066CC028E037}{Computing entropy rates for hidden Markov processes}.
+In the same volume, Chapter 7.
+\bibitem{vergari}
+A. Vergari, Y. Choi, A. Liu, S. Teso and G. Van den Broeck.
+\href{https://starai.cs.ucla.edu/papers/VergariNeurIPS21.pdf}{A compositional atlas of tractable circuit operations for probabilistic inference}.
+\emph{Advances in Neural Information Processing Systems} \textbf{34}
+(2021), especially Appendix C.
+\bibitem{frontier}
+V. Reshetnikov, \emph{Frontier} repository,
+\front{complexity-overview.tex}{complexity theory overview},
+and the source manuscripts on
+\front{computation-and-information/population-recovery/binary_information_channels_2026-12-03/paper.tex}{binary channels},
+\front{matrices/sparse-matrix-functions/spectral_complexity_2026-12-03/paper.tex}{spectral statistics},
+\front{counting/partition-functions/rank_interaction_counting/main.tex}{interaction rank}
+and \front{counting/partition-functions/subexponential_exact_counting/subexponential_exact_counting.tex}{energy counts}.
+\end{thebibliography}
+\end{document}

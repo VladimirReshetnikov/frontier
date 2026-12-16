@@ -4,7 +4,7 @@
 
 Start with the object being computed. Factoring, logarithms and ordinal arithmetic ask for explicit or compressed answers. Fourier transforms change bases, while convolution and algebra products also charge for multiplication.
 
-This area houses **51 packages**. Its topic guides index **58 studies in 55 papers**. Some studies are filed with a related subject. Study numbers match the overview.
+This area houses **49 packages**. Its topic guides index **58 studies in 53 papers**. Some studies are filed with a related subject. Study numbers match the overview.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |

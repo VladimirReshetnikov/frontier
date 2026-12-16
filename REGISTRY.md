@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 808 sources in 881 research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 812 sources in 879 research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -67,6 +67,7 @@ Study 265 answers the fixed-square question left in Study 57 and sharpens its bi
 | 2026-12-16 06:32:58.5998590-08:00 | `word_segmentation.zip` | [Two-way state costs of word segmentation](complexity-theory/computation-and-information/models-and-reductions/word_segmentation/README.md) |
 | 2026-12-16 07:26:43.1508687-08:00 | `two_way_ambiguity.zip` | [Study 264 · Ambiguity versus states in two-way automata](complexity-theory/computation-and-information/models-and-reductions/two_way_ambiguity/README.md) |
 | 2026-12-16 08:27:27.6299129-08:00 | `hidden_cuts.zip` | [Study 265 · Fixed powers, Kleene star and hidden positions](complexity-theory/computation-and-information/models-and-reductions/hidden_cuts/README.md) |
+| 2026-12-16 10:08:15.8916663-08:00 | `entropy_pressure.zip` | [Study 317 · Computing entropy rates and matrix pressure](complexity-theory/computation-and-information/models-and-reductions/entropy_pressure/README.md) |
 
 #### [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md)
 
@@ -97,7 +98,7 @@ For noisy recovery, compare scalar pairings with higher-degree evaluations befor
 | 2026-12-03 10:51:56.9140871-08:00 | `ordered_matrix_testing` | [One-sided testing of ordered matrices](complexity-theory/computation-and-information/query-complexity/ordered_matrix_testing/README.md) |
 | 2026-12-03 10:51:56.9645637-08:00 | `quantitative_fourier_degree_research` | [First-level Fourier sums at bounded degree](complexity-theory/computation-and-information/query-complexity/quantitative_fourier_degree_research/README.md) |
 | 2026-12-03 12:39:35.9510136-08:00 | `ising_query_phase_transition_2026-12-03` | [Label queries for Ising sampling on trees](complexity-theory/computation-and-information/query-complexity/ising_query_phase_transition_2026-12-03/README.md) |
-| 2026-12-16 09:18:57.9094016-08:00 | `noisy_pairings_2026-11-28.zip` | [Study 307 · Optimal noisy recovery of alternating matrices from pairings](complexity-theory/computation-and-information/query-complexity/noisy_pairings/README.md) |
+| 2026-12-16 09:18:57.9094016-08:00 | `noisy_pairings_2026-11-28.zip` | [Study 307 · Noisy alternating pairings and graph recovery](complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/README.md) |
 | 2026-12-16 09:18:57.9114061-08:00 | `optimal_noisy_tensor_polynomial_recovery.zip` | [Study 308 · Optimal noisy tensor and polynomial evaluations](complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/README.md) |
 
 #### [Sign-rank of projective incidence](complexity-theory/computation-and-information/sign-rank/README.md)
@@ -131,17 +132,17 @@ For incidence products read the general poset paper before the Boolean improveme
 #### [Computational number theory and lattice algorithms](complexity-theory/algebra-and-transforms/computational-number-theory/README.md)
 
 The integral Gram problem fixes the number of additional rows. The sums-of-squares paper allows unrestricted row count. The finite-field construction separates the cost of factoring over a prime field from the cost of constructing an extension.
-For imaginary quadratic class groups, follow the deterministic fifth-power estimate, the relation method, then the smooth-form refinement. The structure and certificate papers address generators and verification. For the distribution of class numbers see the number-fields guide.
+For imaginary quadratic class groups, follow the deterministic one-fifth exponent, the smooth-form estimate and the relation method. The structure and certificate studies share a proof of injectivity. For the distribution of class numbers see the number-fields guide.
 
 Compare conductor recovery from noisy magnitudes with sparse character mixtures. Both prime sampling results invoke Dirichlet GRH. The p-adic root test uses a short window of moments for fixed support.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-03 10:51:53.3702701-08:00 | `class_group_certificates_2026-12-02` | [Study 275 · Class group certificates and relations among specified classes](complexity-theory/algebra-and-transforms/computational-number-theory/class_group_certificates_2026-12-02/README.md) |
-| 2026-12-03 10:51:53.3879836-08:00 | `class_group_structure_2026-12-02` | [Study 276 · Imaginary quadratic class groups without a generation assumption](complexity-theory/algebra-and-transforms/computational-number-theory/class_group_structure_2026-12-02/README.md) |
+| 2026-12-03 10:51:53.3879836-08:00 | `class_group_structure_2026-12-02` | [Study 276 · Determining a class group without assuming generation](complexity-theory/algebra-and-transforms/computational-number-theory/class_group_certificates_2026-12-02/README.md) |
 | 2026-12-03 10:51:53.4020498-08:00 | `class_numbers_2026-12-02` | [Study 277 · A deterministic one-fifth exponent for imaginary quadratic class numbers](complexity-theory/algebra-and-transforms/computational-number-theory/class_numbers_2026-12-02/README.md) |
 | 2026-12-03 10:51:53.5043678-08:00 | `smooth_forms_class_numbers_2026-12-02` | [Study 278 · Smooth forms and the sharper subexponential class-number bound](complexity-theory/algebra-and-transforms/computational-number-theory/smooth_forms_class_numbers_2026-12-02/README.md) |
-| 2026-12-03 10:51:53.5484397-08:00 | `subexp_class_numbers_2026-12-02` | [Study 279 · Subexponential class numbers from a relation lattice](complexity-theory/algebra-and-transforms/computational-number-theory/subexp_class_numbers_2026-12-02/README.md) |
+| 2026-12-03 10:51:53.5484397-08:00 | `subexp_class_numbers_2026-12-02` | [Study 279 · Subexponential class numbers from a relation lattice](complexity-theory/algebra-and-transforms/computational-number-theory/smooth_forms_class_numbers_2026-12-02/README.md) |
 | 2026-12-03 10:51:55.7726609-08:00 | `deterministic_roots_2026-12-02` | [Batched nonresidue search for square and cube roots](complexity-theory/algebra-and-transforms/computational-number-theory/deterministic_roots_2026-12-02/README.md) |
 | 2026-12-03 10:51:55.7861775-08:00 | `finite_fields_deterministic_2026-12-02` | [Building finite fields from prime-field factoring](complexity-theory/algebra-and-transforms/computational-number-theory/finite_fields_deterministic_2026-12-02/README.md) |
 | 2026-12-03 10:51:55.8542512-08:00 | `gram_and_transport_research_2026-11-30` | [Study 72 · Truncation in simultaneous Euclidean couplings](analysis/optimal-transport/truncated-simultaneous-coupling/README.md) · [Study 76 · Integral Gram factors and minimum length](complexity-theory/algebra-and-transforms/computational-number-theory/integral-gram-factors/README.md) · [Shared material](source-manifests/bundles/gram_and_transport_research_2026-11-30/README.md) |
@@ -224,12 +225,13 @@ The papers on rectangular products give parallel applications, including differe
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
-| 2026-12-03 10:51:57.8570052-08:00 | `matrix_speedups_extended` | [Bottleneck paths, equality products and dynamic rank](complexity-theory/matrices/matrix-algorithms/matrix_speedups_extended/README.md) |
+| 2026-12-03 10:51:57.8570052-08:00 | `matrix_speedups_extended` | [Bottleneck paths, equality and sparse Boolean products](complexity-theory/matrices/matrix-algorithms/matrix_speedups_extended/README.md) |
 | 2026-12-03 10:51:57.9051284-08:00 | `online_matrix_latency_complexity` | [Latency limits for exact matrix queries](complexity-theory/matrices/matrix-algorithms/online_matrix_latency_complexity/README.md) |
 | 2026-12-03 10:51:57.9963914-08:00 | `rectangular_mm_speedups` | [Rectangular products for shortest paths and witnesses](complexity-theory/matrices/matrix-algorithms/rectangular_mm_speedups/README.md) |
 | 2026-12-03 10:51:58.0277726-08:00 | `sparse_dominance_lca_exponents_2026-12-02` | [Asymmetric sparse products, dominance and common ancestors](complexity-theory/matrices/matrix-algorithms/sparse_dominance_lca_exponents_2026-12-02/README.md) |
 | 2026-12-03 10:51:58.0751838-08:00 | `weighted_threshold_research` | [Weighted threshold products and quantiles](complexity-theory/matrices/matrix-algorithms/weighted_threshold_research/README.md) |
-| 2026-12-03 11:34:34.6292598-08:00 | `exact_rectangular_matrix_exponents` | [Closed-form bounds for dynamic inverse and paths](complexity-theory/matrices/matrix-algorithms/exact_rectangular_matrix_exponents/README.md) |
+| 2026-12-03 11:34:34.6292598-08:00 | `exact_rectangular_matrix_exponents` | [Study 108 · Dynamic inversion, determinants and reachability](complexity-theory/matrices/matrix-algorithms/dynamic_fault_tolerant_matrix_inverse_complexity/README.md) |
+| 2026-12-16 10:06:57.5123452-08:00 | `dynamic_fault_tolerant_matrix_inverse_complexity.zip` | [Study 316 · Fault oracles, shortest paths and delayed determinants](complexity-theory/matrices/matrix-algorithms/dynamic_fault_tolerant_matrix_inverse_complexity/README.md) |
 
 #### [Spectral invariants and matrix functions](complexity-theory/matrices/matrix-functions/README.md)
 
@@ -241,7 +243,7 @@ For affine defect, begin with the few-eigenvalue model, then read the extension 
 | 2026-12-03 10:51:56.0462223-08:00 | `barrier_curvature_research` | [Computing log-determinant barrier curvature](complexity-theory/matrices/matrix-functions/barrier_curvature_research/README.md) |
 | 2026-12-03 10:51:56.0647321-08:00 | `cyclic_spectral_complexity_2026-12-03` | [Hiding global spectral invariants in a block cycle](complexity-theory/matrices/matrix-functions/cyclic_spectral_complexity_2026-12-03/README.md) |
 | 2026-12-03 10:51:56.0805928-08:00 | `determinant_coefficient_complexity` | [A single coefficient of a determinant series](complexity-theory/matrices/matrix-functions/determinant_coefficient_complexity/README.md) |
-| 2026-12-03 10:51:56.1020500-08:00 | `determinant_complexity_2026-12-02` | [Matrix and Fourier costs in determinant coefficients](complexity-theory/matrices/matrix-functions/determinant_complexity_2026-12-02/README.md) |
+| 2026-12-03 10:51:56.1020500-08:00 | `determinant_complexity_2026-12-02` | [Study 139 · Matrix and Fourier costs in determinant coefficients](complexity-theory/matrices/matrix-functions/determinant_coefficient_complexity/README.md) |
 | 2026-12-03 10:51:56.1896580-08:00 | `principal_angle_complexity` | [Principal angles from frames versus projectors](complexity-theory/matrices/matrix-functions/principal_angle_complexity/README.md) |
 | 2026-12-03 10:51:56.2075088-08:00 | `principal_angle_complexity_2026-12-03` | [Principal-angle statistics with spare ambient dimension](complexity-theory/matrices/matrix-functions/principal_angle_complexity_2026-12-03/README.md) |
 | 2026-12-03 10:51:56.2415186-08:00 | `proveit_asymptotic_complexity_2026-12-01_2` | [Study 111 · Reporting every witness of a thin product](complexity-theory/matrices/matrix-algorithms/thin-product-witnesses/README.md) · [Study 138 · Low-rank Gaussian normalization versus full inversion](complexity-theory/matrices/matrix-functions/lowrank-gaussian/README.md) · [Shared material](source-manifests/bundles/proveit_asymptotic_complexity_2026-12-01_2/README.md) |
@@ -253,6 +255,7 @@ For affine defect, begin with the few-eigenvalue model, then read the extension 
 | 2026-12-03 10:51:58.9621911-08:00 | `asymptotic_complexity_research_2026-12-02_3` | [Study 133 · Drazin inverses after finite memory loss](complexity-theory/matrices/matrix-functions/finite-memory-inverses/README.md) · [Study 172 · Star tensors and polynomial comparison](complexity-theory/tensors/conversion/tensor-order/README.md) · [Shared material](source-manifests/bundles/asymptotic_complexity_research_2026-12-02_3/README.md) |
 | 2026-12-03 11:34:34.6117548-08:00 | `affine_defect_arbitrary_spectra` | [Affine defect on arbitrary spectra](complexity-theory/matrices/matrix-functions/affine_defect_arbitrary_spectra/README.md) |
 | 2026-12-03 11:34:34.6257580-08:00 | `sylvester_pole_rank` | [Pole rank and one Sylvester solution entry](complexity-theory/matrices/matrix-functions/sylvester_pole_rank/README.md) |
+| 2026-12-16 09:25:19.8718902-08:00 | `division_free_parallel_determinant_complexity.zip` | [Study 315 · Parallel determinants and Pfaffians without division](complexity-theory/matrices/matrix-functions/division_free_parallel_determinant_complexity/README.md) |
 
 #### [Product correction, chains and powering](complexity-theory/matrices/matrix-products/README.md)
 
@@ -271,6 +274,7 @@ The power-series study treats polynomial coefficients, composition and inversion
 | 2026-12-03 10:51:58.0217694-08:00 | `sparse_chain_complexity` | [Output sparsity in products of dense chains](complexity-theory/matrices/matrix-products/sparse_chain_complexity/README.md) |
 | 2026-12-03 11:34:34.6372633-08:00 | `matrix_sketch_rank_2026-12-03` | [Rigidity of optimal linear product sketches](complexity-theory/matrices/matrix-products/matrix_sketch_rank_2026-12-03/README.md) |
 | 2026-12-16 08:28:19.6447707-08:00 | `power_series_polynomial_matrix_complexity.zip` | [Study 266 · Power-series composition and polynomial matrix circuits](complexity-theory/matrices/matrix-products/power_series_polynomial_matrix_complexity/README.md) |
+| 2026-12-16 09:14:06.1270277-08:00 | `tied_attention.zip` | [Study 314 · A scalar output from tied attention layers](complexity-theory/matrices/matrix-products/attention-loss/README.md) |
 
 #### [Sparse and structured linear algebra](complexity-theory/matrices/sparse-matrix-functions/README.md)
 

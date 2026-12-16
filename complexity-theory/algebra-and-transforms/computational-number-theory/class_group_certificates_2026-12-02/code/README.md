@@ -1,15 +1,7 @@
-# Code · Class group certificates and relations among specified classes
+# Certifying imaginary quadratic class groups and relations among specified classes — numerical checks
 
-[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../paper.pdf) · [TeX](../paper.tex) · [Theorem overview](../../../../complexity-overview.pdf)
+[Example guide](../README.md) · [Read the proof](../paper.pdf)
 
-Programs for the constructions, computations and finite checks.
+[classgroup.py](classgroup.py) · [classnum.py](classnum.py) · [subexp.py](subexp.py) · [verification_output.txt](verification_output.txt) · [verify.py](verify.py)
 
-Genus theory removes the two-rank penalty in the injectivity test. The relation algorithm is unconditionally correct, while certificate soundness uses an Euler-product bound.
-
-## Files
-
-- [`classgroup.py`](classgroup.py)
-- [`classnum.py`](classnum.py)
-- [`subexp.py`](subexp.py)
-- [`verification_output.txt`](verification_output.txt)
-- [`verify.py`](verify.py)
+The local modules implement form arithmetic and the small-instance tests in the final section. The driver is verify.py. The output records finite comparisons using the supplied parameters. Empirical tolerances do not certify Input A. The odd-prime examples use exhaustive enumeration. The balanced search is tested separately in the [finite checks](../../../../arithmetic_checks.py).

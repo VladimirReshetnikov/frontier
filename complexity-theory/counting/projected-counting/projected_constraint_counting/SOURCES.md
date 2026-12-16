@@ -27,3 +27,8 @@ The ProveIt GitHub connector was used on branch `main` on 2026-12-02. Both reque
 - A uniform growing-alphabet analysis, a sparse-density refinement, and a bounded-affine-fiber exact projector.
 
 These claims delimit the proposed contribution relative to the inspected catalog. A targeted web search for projected counting, modular counting, and the hashing theorem was not an exhaustive prior-art search. No global priority claim is made. All finite checks are independent of the imported algorithms and cannot establish their correctness or their runtime.
+
+
+## Polynomial degree
+
+For the finite-difference background in Theorem 4.2, see [Sun et al., Sections 2.2 and 2.3](https://pw384.github.io/assets/papers/degm.pdf), including Wilson’s results on periodic sequences and the shared top coefficient of the residue indicators. The proof here includes the factorial cancellation needed for ordinary integer coefficients.

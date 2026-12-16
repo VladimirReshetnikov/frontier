@@ -1,427 +1,1746 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=25mm]{geometry}
+% Standalone source. Run pdfLaTeX twice. No external graphics or bibliography.
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs,array,microtype}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
-\newtheorem{theorem}{Theorem}[section]
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=25mm,top=26mm,bottom=26mm,headheight=23pt,headsep=12pt]{geometry}
+\usepackage{microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{142C47}
+\definecolor{accent}{HTML}{006D68}
+\definecolor{muted}{HTML}{435D71}
+\definecolor{wash}{HTML}{ECF5F4}
+\definecolor{rulec}{HTML}{ABC4C7}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Exact scalar attention from losses to tied layers},
+ pdfsubject={Exact exponential count, depth and arithmetic complexity}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{ink}Scalar attention}
+\fancyhead[R]{\sffamily\small\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}EXACT CIRCUIT COMPLEXITY\quad\textcolor{rulec}{/}\quad 16 DECEMBER 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{accent}\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height \headrulewidth\hfill}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\textcolor{accent}{\thesection}}{.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex minus .3ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex minus .3ex}{.8ex}
+\newtheoremstyle{result}{7pt}{7pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-\newcommand{\R}{\mathbb R}
-\newcommand{\C}{\mathbb C}
-\newcommand{\MM}[3]{\langle #1,#2,#3\rangle}
-\newcommand{\arank}{\widetilde{\mathrm R}}
-\newcommand{\rank}{\mathrm R}
-\newcommand{\brank}{\underline{\mathrm R}}
-\newcommand{\Loss}{\mathcal L}
-\DeclareMathOperator{\softmax}{softmax}
-\DeclareMathOperator{\diag}{diag}
-\DeclareMathOperator{\tr}{tr}
-\setlength{\emergencystretch}{2em}
-\title{One scalar attention loss retains the full\
-rectangular matrix multiplication exponent}
-\author{Research prepared with AI assistance}
-\date{2 December 2026}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.8pt plus .6pt minus .5pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\newcommand{\head}[1]{\par\noindent{\sffamily\bfseries\color{accent}#1.}\enspace}
+\newcommand{\panel}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{wash}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\endgroup\par\medskip}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\bb}{\mathcal B}\newcommand{\aaS}{\mathcal A}
+\newcommand{\ddS}{\mathcal D}
+
+\newcommand{\trd}{\operatorname{trdeg}}
+\newcommand{\rk}{\operatorname R}
+\newcommand{\brk}{\underline{\operatorname R}}
+\newcommand{\ar}{\widetilde{\operatorname R}}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\T}{{\mathsf T}}
+\newcommand{\ph}{\operatorname{span}_{\Q}}
+\newcommand{\hess}{\operatorname{Hess}}
+
+\newcommand{\ol}[1]{\overline{#1}}
+
+
 \begin{document}
-\maketitle
-\begin{abstract}
-We give a precise transfer from rectangular matrix multiplication to one
-scalar softmax cross-entropy loss with variable positive, row-stochastic
-labels.  The transfer holds on every nonempty relatively open input patch,
-including arbitrarily small neighborhoods of zero query/key matrices and
-uniform labels.  Its lower bound permits comparisons and arbitrary scalar
-primitives of fixed arity that are three times continuously differentiable
-at regular executions.  Assuming the ProveIt catalog's exact rectangular
-exponent, for $n$ queries, $n$ keys and head dimension $d=n^{\rho+o(1)}$,
-$0\le\rho\le1$, the exact nonuniform scalar-operation exponent is
-$2$ for $\rho\le1/2$ and $1+\rho+1/(4\rho)$ for $\rho\ge1/2$.
-The same exponent suffices for the loss, all first derivatives, and one
-Hessian-vector product together.  Independent identical losses retain an
-additive cost even when only their sum is requested.  These are results
-about exact computation with labels supplied as inputs; they do not give
-lower bounds for approximate attention or for a fixed one-hot label array.
-\end{abstract}
+\thispagestyle{empty}
+\noindent{\sffamily\small\bfseries\color{accent} RESEARCH PAPER\hfill CIRCUIT COMPLEXITY\ \ / \ \ 16 DECEMBER 2026}
+\par\smallskip\noindent{\color{accent}\rule{\linewidth}{1.1pt}}
+{\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont\noindent
+Exact scalar attention\\from losses to tied layers\par}
+\medskip
+{\noindent\sffamily\large\color{muted}Exact exponential counts, sequential depth and matrix multiplication\par}
+\medskip
+\noindent\textbf{Abstract.}
+Start with $n$ real numbers. At every step add to each number a weighted
+average of the current list, using the softmax of pairwise products.
+After $L$ steps report just the last number. We allow exact real
+arithmetic, exponentials, logarithms, arbitrary constants and comparisons.
+We prove that the minimum number of exponential gates is
+\[
+ \boxed{\quad (L-1)\left(\binom{n+1}{2}-1\right)+n-1 .\quad}
+\]
+The minimum number of sequential exponential rounds is $L$ even
+with unlimited size. At optimal depth each round has its own sharp
+gate lower bound. The triangular causal version replaces
+$\binom{n+1}{2}-1$ by $\binom n2$.
 
-\section{The problem, the model, and the accepted input}
+For a single head with vector tokens of dimension $d=n^{\rho+o(1)}\le n$ and $L\ge2$,
+the optimal total size is $L\,n^{\omega(1,\rho,1)+o(1)}$.
+The same result holds for a pooled scalar starting at $L=1$.
+All layers reuse the same dot product and the same value map. We also
+derive the tradeoff for several temperatures, reduce the cost of
+very wide tokens, and give exact counts for every fixed mask that
+allows each token to attend to itself.
 
-Let $m,d\ge1$ and $n\ge2$.  The query and key matrices are
-$Q\in\R^{m\times d}$ and $K\in\R^{n\times d}$.  The label matrix
-$P\in\R^{m\times n}$ has positive entries and row sums one.  Define
-\begin{equation}\label{eq:loss}
- S=QK^{\mathsf T},\qquad
- A_{ij}=\frac{e^{S_{ij}}}{\sum_{v=1}^n e^{S_{iv}}},\qquad
- \Loss(P,Q,K)=-\sum_{i=1}^m\sum_{j=1}^nP_{ij}\log A_{ij}.
+With independent queries and keys, a single cross-entropy loss has
+the rectangular multiplication exponent. For variable labels this
+holds even for arbitrary bounded-arity twice differentiable primitives.
+For fixed labels the exp--log circuit needs exactly one exponential per
+independent score difference and at least one logarithm.
+
+\panel{\textbf{\sffamily\color{accent}Scope.}\enspace
+The finite bounds and the formulas in terms of $\omega$ use classical
+results. Only the numerical evaluation of $\omega$ uses the recent
+rectangular formula. The model requires exact answers on an open set.
+The proofs distinguish exact computation from approximation. The finite checks cover specific tensors, masks and derivative identities.}
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\sffamily\small\color{muted}
+\textbf{\color{ink}Guide to the proofs}\par\smallskip
+\hyperref[th:rounds]{Gate count and depth}\hfill
+\hyperref[th:size]{Total work}\hfill
+\hyperref[th:hess]{Internal derivatives}\hfill
+\hyperref[th:temp]{Temperature rank}\par
+\smallskip
+\hyperref[cor:window]{Sliding windows}\hfill\hyperref[th:fixed]{Fixed labels}\hfill
+\hyperref[th:drop]{Dropout averaging}\hfill
+\hyperref[thm:finite]{Variable labels}
+\end{minipage}
+\clearpage
+
+\section{The computation and the results}\label{sec:main}
+
+Let $n\ge2$ and $d,L,H\ge1$. The only input is a real $n$ by $d$
+matrix $X$. Fix positive numbers $\lambda_1,\ldots,\lambda_H$ linearly
+independent over $\Q$. For one head take $\lambda_1=1$. Write $M_i=[n]$
+for the dense mask or $M_i=[i]$ for the causal mask, where $[i]=\{1,\ldots,i\}$.
+Set $X^0=X$. For $1\le\ell\le L$, put
+\begin{align}
+ S^\ell&=X^{\ell-1}(X^{\ell-1})^\T,\qquad
+ T^\ell_{ijh}=\exp(\lambda_h S^\ell_{ij}),\nonumber\\
+ P^\ell_{h,ij}&=
+ \frac{\one_{\{j\in M_i\}}T^\ell_{ijh}}
+ {\sum_{v\in M_i}T^\ell_{ivh}},\qquad
+ B^\ell=I+\sum_{h=1}^H P^\ell_h,\qquad
+ X^\ell=B^\ell X^{\ell-1}.\label{eq:update}
+\end{align}
+Superscripts are layer numbers. Each layer uses its current state for
+queries, keys and values. The heads share the Gram matrix and differ
+only in inverse temperature. All parameters are fixed across layers.
+We consider two scalar outputs
+\[
+ F_{\rm last}=X^L_{n1},\qquad
+ F_{\rm pool}=\sum_{i=1}^n X^L_{i1}.
+\]
+Taking the mean changes only a constant scale. The last-token problem
+asks for one coordinate of one token.
+
+\head{Model}
+A nonuniform circuit uses binary $+,-,\times,/$ and unary $\exp,\log$
+on their real domains. Each gate has unit cost. Fan-out is unrestricted.
+Real constants can depend on the dimensions. A comparison tree may choose
+a circuit path, charging the comparisons and using worst-case cost. The
+\emph{exponential depth} of a path is the greatest number of exponentials
+on a dependency chain. Equivalently one can compute in rounds of parallel
+exponentials with unrestricted arithmetic and logarithms between rounds.
+We permit correctness on any nonempty open subset, however small.
+Section~\ref{sec:scope} explains further extensions.
+
+\head{How many scores matter?}
+Let
+\[
+ b=\begin{cases}
+ n(n+1)/2-1&\text{dense},\\
+ n(n-1)/2&\text{causal},
+ \end{cases}
+\quad
+ f=\begin{cases}L&\text{pooled},\\ L-1&\text{last token},\end{cases}
+\quad
+ k_\ell=\begin{cases}Hb&\ell\le f,\\H(n-1)&\ell>f.\end{cases}
+\]
+Here $f$ counts layers for which all rows are needed in the direct
+algorithm. Define $k=\sum_{\ell=1}^L k_\ell$.
+
+\begin{theorem}[Gate count and sequential rounds]\label{th:rounds}
+For either mask and either output, the minimum number of exponential
+gates is $k$. The minimum exponential depth is $L$. Both minima are
+attained together without logarithms. More precisely, in any schedule
+with $L+\tau$ exponential rounds, every interval $1\le a\le b'\le L$
+satisfies
+\begin{equation}\label{eq:interval}
+ \#\{\text{exponentials in rounds }a,\ldots,b'+\tau\}
+ \ \ge\ \sum_{\ell=a}^{b'} k_\ell .
 \end{equation}
-Natural logarithms are used.  A prescribed positive temperature or the
-usual fixed head-dimension scaling can be absorbed into $Q$.  Division by
-$m$, or subtraction of the baseline $m\log n$, does not change any result.
-
-The independent coordinates for the labels are $p_{ij}$, $j<n$, with
-\begin{equation}\label{eq:chart}
- P_{ij}=p_{ij}\quad(j<n),\qquad
- P_{in}=1-\sum_{j<n}p_{ij}.
-\end{equation}
-Positivity defines an open set in these coordinates.  Throughout, an
-``open patch'' means a nonempty open subset of this affine coordinate
-space, together with all entries of $Q$ and $K$.
-
-\begin{definition}[Scalar computation model]\label{def:model}
-Fix an integer $a\ge2$.  An admissible computation is a finite tree whose
-scalar operations have arity at most $a$.  Each primitive is $C^3$ on an
-open neighborhood of the argument values where it is executed.
-Comparisons of existing scalar registers may branch the computation.
-Every scalar operation and comparison has unit cost; the worst root-to-leaf
-cost is denoted $s$.  Real constants and the choice of primitives may depend
-on the dimensions.  A primitive is required to have scalar output.
-\end{definition}
-
-This is a nonuniform exact real model, and includes arithmetic, exponential
-and logarithm gates on their regular domains.  The theorem remains true
-if arbitrary affine computations are made free.  The lower-bound constant
-depends on $a$, not on the values or precision of constants or on the size
-of the promised open patch.  A whole matrix product or a whole softmax is
-not a bounded-arity scalar primitive.
-
-Write $\MM{u}{v}{w}$ for the trilinear matrix multiplication tensor
-$\tr(XYZ)$ with dimensions $X:u\times v$, $Y:v\times w$, and
-$Z:w\times u$.  Its tensor rank is $\rank$ and asymptotic rank is
-$\arank$.  The numerical conclusions use the following catalog input,
-recorded with its arithmetic-exponent interpretation in
-\cite{sumformula} and in the catalog's OpenAI families 107 and 379.
-
-\paragraph{Accepted rectangular input R.}
-For all positive integers $u,v,w$,
-\begin{equation}\label{eq:accepted}
- \log\arank_{\C}\MM{u}{v}{w}
-       =\Omega(\log u,\log v,\log w).
-\end{equation}
-If $x_1\ge x_2\ge x_3$ are the sorted coordinates of $(x,y,z)$, then
-\begin{equation}\label{eq:Omega}
- \Omega(x,y,z)=x_1+x_2+
- \frac{\max\{(x_1+x_2)x_3-x_1x_2,0\}^2}{4x_1x_2x_3},
-\end{equation}
-where the last term is zero when $x_3=0$.  The associated division-free
-arithmetic circuit exponent for rectangular multiplication over $\R$ is
-also $\Omega$.  As requested in the research brief, this input is assumed
-correct; it is not proved or independently verified here.
-
-An upper ``exponent $\tau$'' means that, for every $\varepsilon>0$, there
-are circuits of size $O_\varepsilon(n^{\tau+\varepsilon})$.
-This convention asserts nonuniform circuit existence.  A uniform
-implementation with the same bound requires a correspondingly uniform
-construction of the imported multiplication circuits; that construction
-is not supplied by this note.
-
-\section{The finite reduction}
-
-\begin{theorem}[Scalar loss contains a rectangular product]\label{thm:finite}
-Suppose an admissible computation of worst-case cost $s$ computes
-\eqref{eq:loss} exactly on a nonempty open patch.  Put
-$C_a=6(a^2+a^3)$.  Then
-\begin{equation}\label{eq:finite}
- C_a s\ \ge\ \rank_{\R}\MM{m}{d}{n-1}
-       \ \ge\ \arank_{\C}\MM{m}{d}{n-1}.
-\end{equation}
-In particular, under input R,
-\begin{equation}\label{eq:finiteR}
- s\ge C_a^{-1}
-       \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
-\end{equation}
-The bound makes no assumption that the computation forms the score matrix,
-the probability matrix, or a gradient.
+For trees the inequalities hold together on a correct open path.
 \end{theorem}
 
-We prove the smooth-circuit ingredient explicitly.  It is the third-order
-version of the derivative method used for scalar matrix statistics in
-\cite{scalar}.  Giving the proof also fixes the computation model and its
-constant overhead.
+At depth $L$ take $a=b'$ in \eqref{eq:interval}. For instance, for
+$n=4$, $L=3$, $H=1$, the last-token problem requires at least $9,9,3$
+exponentials in the three dense rounds, or $6,6,3$ in causal rounds.
+At width one the direct algorithm therefore has optimal order of
+\emph{total} size, $\Theta(k)$.
 
-\begin{lemma}[Cubic derivatives have linear rank cost]\label{lem:jet}
-Let a scalar function $F$ be computed by a straight-line path of $s$
-bounded-arity $C^3$ primitives near an input $x_0$.  For arbitrary linear
-direction maps $H_X,H_Y,H_Z$, the trilinear form
-\[
- D^3F(x_0)[H_X(X),H_Y(Y),H_Z(Z)]
-\]
-has real tensor rank at most $C_a s$.
+\subsection{Total work and the wide-input regime}
+Let $\omega(a,b,c)$ be the infimum nonuniform division-free arithmetic exponent for formal multiplication
+of an $n^a$ by $n^b$ matrix by an $n^b$ by $n^c$ matrix over $\R$, rounding
+up. Write $w(\rho)=\omega(1,\rho,1)$, $\omega=w(1)$.
+These definitions involve no conjecture about their values.
+
+\begin{theorem}[Arithmetic size]\label{th:size}
+Suppose $f\ge1$ and $d=n^{\rho+o(1)}$ for fixed $\rho\ge0$.
+The optimal total gate count, for either mask, is
+\begin{equation}\label{eq:work}
+ \boxed{\displaystyle
+ \big(n^{w(\rho)}+ f\,n^{w(\min\{\rho,1\})}+ k\big)\, n^{o(1)} .}
+\end{equation}
+The subpower factors can be chosen independently of $L,H$.
+If $f=0$, the last-token problem has size $\Theta(nd+Hn)$.
+\end{theorem}
+
+For $d\le n$ and $L\ge2$ the result reads
+$(L n^{w(\rho)}+LHn^2)n^{o(1)}$. It separates the work shared by
+the heads from the cost of exponentiation. For $d>n$ the first
+Gram matrix is formed at full width. Later layers can operate entirely
+on an $n$ by $n$ matrix and one column.
+
+\head{Numerical specialization}
+If one uses the exact rectangular formula stated in OpenAI's family
+107~\cite{open}, the substitution gives
+\begin{equation}\label{eq:curve}
+ w(\rho)=
+ \begin{cases}
+ 2&0\le\rho\le1/2,\\
+ 1+\rho+1/(4\rho)&\rho\ge1/2 .
+ \end{cases}
+\end{equation}
+For $\rho\ge1$ the sorted triple is $(\rho,1,1)$.
+For $0<\rho\le1$ it is $(1,1,\rho)$.
+We use the cited formula solely for such numerical examples.
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Width & First Gram & Each later full layer, $H=1$ & Head crossover$^\ast$\\
+\midrule
+$1$ or $\lfloor\sqrt n\rfloor$ & $2$ & $2$ & $0$\\
+$\lfloor n^{3/4}\rfloor$ & $25/12$ & $25/12$ & $1/12$\\
+$n$ & $9/4$ & $9/4$ & $1/4$\\
+$n^2$ & $25/8$ & $9/4$ & $1/4$\\
+\bottomrule
+\end{tabular}\par
+\smallskip
+\begin{minipage}{.92\linewidth}\footnotesize
+All entries are exponents in $n$. $^\ast$For $H=n^\eta$, this is the
+value of $\eta$ at which $Hn^2$ matches the matrix term per later
+full layer. The first Gram calculation may dominate the entire stack.
+\end{minipage}
+\end{center}
+
+\subsection{Relation to earlier results}\label{sec:related}
+
+\head{What the output exposes}
+Differentiation in a variable stochastic label reveals a score
+difference. This permits a lower bound for arbitrary bounded-arity
+$C^2$ gates in Section~\ref{sec:labels}. When the labels are fixed
+or the output is $X^L_{n1}$ we use Ax's differential theorem and
+the algebraic structure of exp--log circuits. Denominators in one
+scalar force the circuit to account for earlier score differences.
+Independent algebraic variations at different layers then expose
+simultaneous rectangular products in a joint Hessian.
+
+\head{Independent and shared work}
+Frontier studies 11 and 157~\cite{guide} emphasize that batch costs require
+care when matrix shapes differ. In our proof all products in a single
+direct sum have identical shapes. We prove the required inequality in
+Section~\ref{sec:rank} without using a heterogeneous sum formula.
+Another distinction concerns the source of the batch. Saha, Xu, Ye and
+Yu~\cite{saha} obtain transformer lower bounds with independent
+information encoded in the instance, including an arithmetic lower bound
+at large embedding width under the assumption $\omega>2$. In \eqref{eq:update} there is just one input
+matrix. Each layer depends on the preceding ones and uses the same
+parameters. A second set of independent directions will come from
+algebraic differentiation of internal exponentials.
+
+\head{The exp--log span argument}
+The ICLR submission~\cite{single} concerns a single head with independent
+queries, keys and values. We credit that work for the idea of combining
+a span argument with mixed derivatives. All field comparisons needed
+below are proved here from the stated form of Ax's theorem.
+Mausberg~\cite{io} uses algebraically independent ratios to study
+memory transfers.
+
+The central additions here are a comparison with a \emph{nested}
+tower that separates exponential from logarithm gates, a sequential
+round bound, and a way to obtain simultaneous matrix products from
+one dependent trajectory. The main witnesses reuse the state as the value array and have
+no trainable matrices.
+
+\head{Proof route}
+Section~\ref{sec:fields} proves a general intersection lemma.
+Sections~\ref{sec:tower} and~\ref{sec:dead} use it to force earlier
+layers one at a time. Section~\ref{sec:diff} derives a joint Hessian
+bound in independent coordinates. Sections~\ref{sec:matrix}
+and~\ref{sec:rank} convert this bound into \eqref{eq:work}.
+The final applications use the same lemmas with much shorter towers.
+
+
+\section{What one circuit can recover from another}\label{sec:fields}
+
+At a comparison, if the tested difference vanishes everywhere on the
+current open set, follow the equality branch. Otherwise restrict to a
+smaller open set of strict sign. Repeating gives one straight-line path
+correct on an open set. For the exp--log model its registers extend to complex analytic germs
+at an interior point. Use the field of meromorphic germs there, and
+when needed a common algebraic closure. Logarithms locally agree with
+the real branch. Write $x=(x_1,\ldots,x_N)$ for the independent inputs
+and $K_0=\C(x)$. Transcendence degrees below are relative to $K_0$
+unless explicitly indicated.
+
+\subsection{A dimension identity}
+For each transcendental gate record the pair $(y,z)$ with $z=e^y$.
+An exponential takes $y$ as input and a logarithm produces $y$ as output.
+Call the class $[y]$ modulo additive complex constants a \emph{phase}.
+The scalars for phase spans are rational even though circuit constants
+are arbitrary reals. Clearing denominators in a rational relation
+gives an identity of integer powers of the $z$'s.
+
+We use Ax's differential theorem~\cite{ax,kirby} in its analytic form.
+For $r$ analytic germs $y_i$ independent over $\Q$ modulo constants,
+\begin{equation}\label{eq:ax}
+ \trd_{\C}\C(y_i,e^{y_i}:1\le i\le r)
+ \ \ge\ r+\operatorname{rank}\left(\partial y_i/\partial x_j\right).
+\end{equation}
+The rank is over meromorphic germs. The common constants of the partial
+derivations are $\C$. This is the classical functional result.
+
+\begin{lemma}[Dimension of a prefix]\label{lem:ax}
+For any circuit prefix let $K$ be the field generated over $K_0$ by
+its registers and $\bb$ its phase span. Then
+$\trd_{K_0} K=\dim_\Q\bb$. A gate enlarging the span contributes a
+transcendental output over the preceding field. The statement holds
+for the union of two circuits on the same inputs.
 \end{lemma}
 \begin{proof}
-For an increment $h$, write the degree-one, degree-two and degree-three
-homogeneous Taylor components of register $v_i$ as
-$\ell_i(h),q_i(h),c_i(h)$.  Inputs have $q_i=c_i=0$.
-If register $i$ applies $g_i$ to predecessor registers indexed by $p$, let
-$g_{i,p},g_{i,pq},g_{i,pqr}$ be its derivatives at the execution point.
-They are scalar constants.  The chain rule gives
-\begin{align}
- \ell_i&=\sum_p g_{i,p}\ell_p,\notag\\
- q_i&=\sum_p g_{i,p}q_p+H_i,
- &H_i&=\tfrac12\sum_{p,q}g_{i,pq}\ell_p\ell_q,\label{eq:jets}\\
- c_i&=\sum_p g_{i,p}c_p+
-          \sum_{p,q}g_{i,pq}\ell_p\,q_q+J_i,
- &J_i&=\tfrac16\sum_{p,q,r}g_{i,pqr}\ell_p\ell_q\ell_r.\notag
-\end{align}
-All nonlinear gates have at most $a$ arguments; affine gates have
-$H_i=J_i=0$.  The triangular linear
-recurrence for $q_i$ expresses each $q_i$ as a constant linear combination
-of the $H_j$.  Propagate the recurrence for $c_i$ to the scalar output and
-substitute those expressions.  Regrouping by $j$ gives
-\begin{equation}\label{eq:regroup}
- c_{\rm out}(h)=\sum_j H_j(h)M_j(h)+\sum_i\lambda_iJ_i(h),
-\end{equation}
-where every $M_j$ is a linear form and every $\lambda_i$ is a scalar.
-This regrouping is only a proof of existence of linear forms; their
-construction cost is not being charged as an algorithm.
-There are at most $s$ terms of each type.  Each $H_jM_j$ is a sum of at
-most $a^2$ products of three linear forms, and each $J_i$ has at most
-$a^3$ such products.  Thus $c_{\rm out}$ is a sum of at most
-$s(a^2+a^3)$ products of three linear forms.
+Arithmetic creates no new transcendence. A dependent phase is a
+rational linear combination of earlier phases. For a logarithm this
+places the output in the earlier field. For an exponential it determines
+a positive integer power of the output in that field. This proves the
+upper bound.
 
-For one product of three linear forms, substitute
-$h=\alpha H_X(X)+\beta H_Y(Y)+\gamma H_Z(Z)$.
-The coefficient of $\alpha\beta\gamma$ is a sum of at most six simple
-three-factor tensors.  This coefficient is precisely the stated mixed
-third derivative, with no extra factorial.  Summing proves the bound.
-Affine input substitutions of any density are already covered by the
-linear forms, so there is no hidden initialization cost.
+For the reverse inequality take representative gates for a basis of
+size $r$. Append $N$ auxiliary germs $a_jx_j$, one at a time, choosing
+$a_j\ne0$ to maintain independence modulo constants. At each choice
+only countably many scalars are forbidden. The enlarged Jacobian has
+rank $N$. By \eqref{eq:ax} the field of these pairs has transcendence
+degree at least $r+2N$ over $\C$. Adjoining the $N$ auxiliary
+exponentials to $K$ raises its transcendence degree by at most $N$,
+and the $a_jx_j$ already belong to it. Subtracting the input dimension
+gives the claim. Apply this before and after one gate for the assertion
+about its output. Two circuits can be concatenated.
 \end{proof}
 
-\begin{lemma}[An open patch with a fixed path]\label{lem:branch}
-A finite computation tree that is regular and correct on a nonempty open
-patch follows one path on some smaller nonempty open patch.
+\subsection{Intersection with a tower of exponentials}
+
+A \emph{pure exponential tower} here is a list
+\begin{equation}\label{eq:pure}
+ p_i\in K_0(t_1,\ldots,t_{i-1}),\qquad t_i=e^{p_i},
+ \qquad i=1,\ldots,k ,
+\end{equation}
+regular at the chosen point, with independent phases $[p_i]$. Write
+$\aaS=\ph\{[p_i]\}$ and $K_A=K_0(t_1,\ldots,t_k)$.
+Lemma~\ref{lem:ax} implies that the $t_i$ are algebraically independent
+over $K_0$. For a comparison circuit with field $K$ and phase space
+$\bb$, let
+\[
+ \ddS=\aaS\cap\bb,\qquad
+ \Lambda=\{v\in\Z^k:\ [\textstyle\sum_i v_ip_i]\in\ddS\}.
+\]
+We identify $\aaS$ with $\Q^k$ in this basis. In particular $\Lambda$
+has rank $\dim\ddS$. Write $\ol K$ for relative algebraic closure in
+one common algebraically closed overfield.
+
+\begin{theorem}[Intersection and exponential cost]\label{th:intersection}
+With $t^v=\prod_i t_i^{v_i}$ one has
+\begin{equation}\label{eq:intersection}
+ \ol{K_A}\cap\ol K
+   =\ol{K_0(t^v:v\in\Lambda)} .
+\end{equation}
+As the comparison circuit grows, an arithmetic or logarithm gate
+cannot increase $\dim\ddS$. An exponential gate increases it by at most
+one. Thus $\dim\ddS$ bounds the number of exponentials alone from below.
+\end{theorem}
+\begin{proof}
+For $v\in\Lambda$ some positive integer power of $t^v$ is a constant
+times an integer monomial in the comparison gate pairs' $z$-coordinates.
+Thus the right side is contained in both closed fields. Independent
+lattice vectors give algebraically independent monomials, since distinct
+terms of a polynomial expression give distinct Laurent monomials.
+Their field has transcendence degree $\dim\ddS$.
+
+For the reverse inclusion the compositum $K_A K$ has transcendence degree
+$\dim(\aaS+\bb)$ by Lemma~\ref{lem:ax}. A transcendence basis of the
+intersection of the closed fields extends to a basis of each.
+The union of these two bases generates their compositum up to algebraic
+extension. Consequently the intersection has transcendence degree at most
+$\dim\aaS+\dim\bb-\dim(\aaS+\bb)=\dim\ddS$.
+Equality in \eqref{eq:intersection} follows.
+
+Now suppose a logarithm $y=\log z$ added a new direction of $\ddS$.
+Choose an integer vector $v$ representing such a direction. After
+clearing denominators, a positive power of $t^v$ is a monomial in
+old $z$-coordinates and $z$ itself, up to a constant. The input $z$
+already belongs to the old field. Hence $t^v$ lies in the \emph{old}
+closed intersection, contradicting independence from its monomial
+basis. The other assertions follow from the change in $\bb$.
+\end{proof}
+
+\subsection{Reading a denominator}
+\begin{lemma}[Support differences]\label{lem:poles}
+Let $0\ne R\in K_A\cap\ol K$. For each irreducible polynomial factor
+$D$ of its reduced numerator or denominator over $K_0$, all differences
+of exponent vectors in the support of $D$ belong to $\ddS$.
 \end{lemma}
 \begin{proof}
-Maintain an open patch while following the tree.  A comparison tests the
-sign of a continuous register difference.  If it vanishes throughout the
-patch, its outcome is fixed.  Otherwise, choose a point with nonzero
-difference and restrict to a neighborhood on which its sign is fixed.
-Regular primitive domains are open.  The finite depth makes this process
-terminate at a leaf with a nonempty open patch.
+Choose any rational functional $w$ annihilating $\ddS$. The derivation
+$E_w$ fixing $K_0$ and sending $t_i$ to $w_i t_i$ kills the monomial
+field of \eqref{eq:intersection}. It kills $R$ by separability.
+Write $R=D^m U/V$ with $m$ a nonzero integer and $D$ coprime to $UV$.
+The logarithmic derivative identity
+\[
+ 0=m(E_wD)/D+(E_wU)/U-(E_wV)/V
+\]
+implies $D\mid E_wD$. As degree does not increase, $E_wD=cD$
+for $c\in K_0$, possibly zero. Every monomial of $D$ therefore has
+the same $w$-weight. Intersect over all $w$.
+\end{proof}
+
+For example, if $R=(a+bt_1+ct_2)/(1+t_1+t_2)$ with $a,b,c\in K_0$
+not all equal, the denominator survives and forces both directions.
+For a denominator $t_1+t_2+t_3$, only differences are forced. Dividing
+by $t_3$ explains why the common scale is invisible.
+
+
+\section{Independent coordinates for tied scores}\label{sec:tower}
+
+First use raw, unnormalized variables. For each layer keep all rows
+if $\ell\le f$ and only row $n$ otherwise. Omit any singleton row
+from the exponential list, since its probability is one. In a dense
+full layer use one variable per unordered pair $\{i,j\}$, loops
+included, for each head. In a causal layer use $(i,j)$ with $i\ge2$
+and $j\le i$. For a final single row retain only its $n$ positions
+per head. We never count $S_{ij}^\ell=S_{ji}^\ell$ twice.
+
+\begin{lemma}[Fresh score functions]\label{lem:fresh}
+The raw phases $[\lambda_h S^\ell_{ij}]$ are rationally independent
+modulo constants across all layers. For $\ell\ge2$ no nonzero rational
+combination from layer $\ell$ is algebraic over the inputs and the
+raw weights through layer $\ell-2$.
+\end{lemma}
+\begin{proof}
+For the first layer, distinct unordered pairs have distinct monomials
+$X_{i1}X_{j1}$. Independence of the $\lambda_h$ separates the
+heads. Inductively the preceding raw exponentials are independent
+variables by Lemma~\ref{lem:ax}. Let $Z=X^{\ell-2}$ and $Y=X^{\ell-1}$.
+In head 1 of the preceding layer vary only the diagonal weights
+$T^{\ell-1}_{ii1}$ of nonsingleton rows. Each appears only in its own
+row. With $u_i=1/\sum_{j\in M_i}T^{\ell-1}_{ij1}$ this gives
+\begin{equation}\label{eq:line}
+ Y_i=a_i+u_i b_i,\qquad
+ b_i=\sum_{j\in M_i\setminus\{i\}} T^{\ell-1}_{ij1}(Z_j-Z_i).
+\end{equation}
+Both $a_i$ and $b_i$ are independent of all varied diagonals.
+The change to $u_i$ is invertible over the remaining variables.
+In the causal case $Y_1=(1+H)Z_1$ is fixed during the variation.
+
+The rational functions $b_i\cdot b_j$ are nonzero for each pair of
+varied rows, including $i=j$. In the causal case $b_i\cdot Y_1\ne0$
+as well. To see this set the weights through layer $\ell-2$ to one.
+Each such update is invertible since dense averaging is a projection
+and the causal update is lower triangular with positive diagonal.
+Prescribe $Z$ to have collinear rows with generic scalar coordinates
+and set the remaining off-diagonal weights to one. Each scalar difference
+sum is a nonzero linear form. Finitely many zero sets can be avoided
+together.
+
+Combine the heads for each pair into a coefficient
+$c_{ij}=\sum_h q_{ijh}\lambda_h$ with $q_{ijh}\in\Q$. If the resulting
+combination of products $Y_i\cdot Y_j$ is algebraic over the field
+through $\ell-2$, it is independent of the $u_i$. Indeed a purely
+transcendental extension contains no new elements algebraic over its
+base. For distinct varied rows the coefficient of $u_i u_j$ is
+$c_{ij} b_i\cdot b_j$. For their loops the coefficient of $u_i^2$ is
+$c_{ii}b_i\cdot b_i$. These force the corresponding $c_{ij}$ to vanish.
+The remaining causal terms use key 1. The coefficient of $u_i$ is
+then $c_{i1}b_i\cdot Y_1$, forcing $c_{i1}=0$. All $q_{ijh}$ vanish by
+the temperature hypothesis. Since the phases through $\ell-1$ belong
+to the field through $\ell-2$, this proves the induction.
+\end{proof}
+
+\head{Normalization}
+For a dense full layer divide all raw weights in each head by the
+weight at $(n,n)$. For a causal layer divide each row by its diagonal.
+For a final single row divide by its diagonal for either mask.
+Omit every reference position. Denote the remaining variables by $t$
+and their exponential arguments by $p$. Thus each $p$ is a difference
+of two raw scores in one head, including the inverse temperature.
+The updates are unchanged. The selected differences are independent
+and all earlier states are rational in the normalized variables.
+This gives a tower \eqref{eq:pure} of length $k$.
+Write $\aaS_\ell$ for layer $\ell$'s span and
+$\aaS_{\le j}=\bigoplus_{\ell\le j}\aaS_\ell$, with empty sum zero.
+
+\begin{lemma}[What a row forces]\label{lem:rows}
+Write $D^\ell_{ih}$ for the sum of normalized weights in a retained
+nonsingleton row. It is a nonconstant irreducible linear polynomial in
+$t$. Its support differences represent all within-row score differences.
+Together these differences over the retained rows span $\aaS_\ell$.
+\end{lemma}
+\begin{proof}
+A reference position contributes the constant $1$ when present in a
+row. Each other term is a separate variable. In a dense full layer
+view unordered positions as vertices and join two positions in the
+same row. This graph is connected since $\{i,j\}$ joins the row
+containing $\{i,i\}$ to the one containing $\{j,j\}$. Differences
+along a spanning tree generate all differences to the reference.
+Causal rows have disjoint sets of positions and separate references.
+The final single row is one connected set. Heads use disjoint variables.
+\end{proof}
+
+\section{Why every layer is necessary}\label{sec:dead}
+
+A denominator is \emph{visible} in a rational function if it divides
+the denominator after cancellation. Poles here are formal polynomial
+factors. No real input has to make a softmax denominator zero.
+
+\begin{lemma}[Poles of the readout and the next scores]\label{lem:visible}
+Every retained $D^L_{ih}$ is visible in the chosen output. For
+$\ell<L$ every retained $D^\ell_{ih}$ is visible in at least one member of
+\begin{equation}\label{eq:next}
+ R^\ell_j=\lambda_1\, X^\ell_n\cdot(X^\ell_j-X^\ell_n),\qquad 1\le j<n .
+\end{equation}
+The classes $[R^\ell_j]$ belong to $\aaS_{\ell+1}$.
+\end{lemma}
+\begin{proof}
+We may check poles using raw weights. Indeed, adjoining one independent
+reference per normalization changes raw variables into reference scales
+and normalized variables by an invertible monomial change on the torus.
+The raw row sum is a unit times the normalized sum there. As the sum
+has at least two terms, its factor does not disappear on inverting the
+variables. Equivalently one may clear all reference powers on both sides
+of a reduced fraction.
+
+For a given head and nonsingleton row, vary only its private diagonal
+as in \eqref{eq:line}, now writing $Y=X^\ell$, $Z=X^{\ell-1}$.
+At the zero of the raw sum the row has the form $a_i+u_i b_i$ with
+$u_i$ the reciprocal of that sum. The first coordinate of $b_i$ is
+nonzero as a rational function, by the collinear test using the first
+coordinate. All other rows are regular and independent of the private
+diagonal. This proves visibility for the readout.
+
+For the next layer, the pole at row $n$ has order two in every
+$R^\ell_j$, with leading coefficient $-\lambda_1 b_n\cdot b_n\ne0$.
+At any retained row $j<n$, the coefficient of $u_j$ in $R^\ell_j$ is
+$\lambda_1Y_n\cdot b_j$. It is nonzero. For example, take $Z$ on
+the first coordinate axis with strictly increasing positive entries
+and set all current weights other than the varied diagonal to one,
+choosing the entries to avoid equality of any nonsingleton entry with
+its row mean. Then $Y_n$ is positive on that axis and $b_j$ is
+nonzero there. This proves both assertions about the poles.
+Finally \eqref{eq:next} is a difference of two scores in row $n$ of
+the following layer, which is always retained.
+\end{proof}
+
+\subsection{A lower and an upper limit on progress by round}
+
+Consider a schedule of $r$ rounds. Include all operations before the
+first exponential in stage 0. Stage $j$ contains the $j$th parallel
+batch of exponentials and the subsequent operations up to the next
+batch. Write $K^{[j]},\bb_j,\ddS_j$ for the prefix field, phase span and
+intersection with $\aaS$. In particular $K^{[0]}$ can contain
+logarithms. The base field $K_0=\C(x)$ stays fixed. Then $\ddS_0=0$. For $j\ge1$,
+\begin{equation}\label{eq:prior}
+ [p]\in\ddS_j\quad\Longrightarrow\quad p\in K^{[j-1]}.
+\end{equation}
+Indeed, the post-batch logarithms cannot enlarge the intersection by
+Theorem~\ref{th:intersection}. The prior phases and all inputs to
+the parallel exponentials already lie in $K^{[j-1]}$. Representatives
+differ only by constants.
+
+\head{No early layer}
+We claim $\ddS_j\subseteq\aaS_{\le j}$. Induct on $j$. For $p$ in
+\eqref{eq:prior} use a representative from the tower. Equation
+\eqref{eq:intersection} at stage $j-1$ implies it is algebraic over
+the field of normalized weights through layer $j-1$ and the inputs.
+If its highest nonzero layer were $m>j$, subtracting the lower layers
+would give a nonzero combination of layer $m$ algebraic over the raw
+field through layer $m-2$, contrary to Lemma~\ref{lem:fresh}.
+
+\head{No late layer}
+The final readout belongs to $K^{[r]}$. Lemmas~\ref{lem:poles},
+\ref{lem:rows} and~\ref{lem:visible} give $\aaS_L\subseteq\ddS_r$.
+In particular $r\ge L$. If $\aaS_{\ell+1}\subseteq\ddS_j$, then
+\eqref{eq:prior} puts each $R^\ell_v$ in $K^{[j-1]}$. Applying the
+same three lemmas gives $\aaS_\ell\subseteq\ddS_{j-1}$. Thus for
+$\tau=r-L$ and $1\le i\le L$,
+\begin{equation}\label{eq:sandwich}
+ \ddS_i\subseteq\aaS_{\le i}\subseteq\ddS_{i+\tau}.
+\end{equation}
+In particular every normalized phase is in the final circuit span.
+
+\begin{proof}[Proof of Theorem~\ref{th:rounds}]
+Between stages $a-1$ and $b'+\tau$ the intersection grows by at
+least $\sum_{\ell=a}^{b'} k_\ell$, by \eqref{eq:sandwich}. Only
+exponentials can grow it and each contributes at most one.
+Conversely evaluate the normalized scores of each layer in parallel
+and use arithmetic for the rest of the update. This uses $k_\ell$
+exponentials in round $\ell$ and attains all claimed minima.
+\end{proof}
+
+
+\section{Differentiation with independent internal variables}\label{sec:diff}
+
+The $p_i$ are now rational linear combinations of circuit phases modulo
+constants. Ordinary derivatives with respect to $X$ alone would still
+follow the same dependent trajectory through all layers. The next
+theorem permits derivatives with respect to the normalized weights as
+well. The distinction is essential when the number of layers is large.
+
+For a vector of rational functions $p=(p_i)$, write $\hess p$ for the
+bilinear map with components $D^2p_i[u,v]$. Its tensor rank is the
+least number of terms $\alpha(u)\beta(v)c$ needed to express it,
+where $c$ is an output vector. Border rank over $\C$ means membership
+in the Zariski closure of tensors of at most the stated rank. Thus it
+can be tested by all polynomial equations vanishing on that set.
+
+\begin{theorem}[A joint Hessian bound]\label{th:hess}
+Let a straight-line path of $s$ scalar gates have phase space $\bb$.
+Suppose a pure tower \eqref{eq:pure} satisfies $\aaS\subseteq\bb$.
+Regard $p$ as a vector of rational functions of the independent
+coordinates $w=(x,t)$, ignoring the analytic equations $t_i=e^{p_i}$
+when computing its ordinary Hessian. At every point where these rational
+expressions are regular,
+\begin{equation}\label{eq:hessian}
+             \brk_\C(\hess_w p)\ \le\ 2s+k .
+\end{equation}
+\end{theorem}
+
+\subsection{Derivations on the circuit field}
+
+Fix a $\Q$-basis of $\bb$ selected in gate order by retaining each
+new independent phase. Given any constant vector of values for
+$\delta x$ and an arbitrary $\Q$-linear map $\theta:\bb\to\C$, we
+claim there is a $\C$-derivation of $K$ satisfying
+\begin{equation}\label{eq:form}
+             \frac{\delta z}{z}-\delta y=\theta([y])
+                   \quad\text{for every recorded pair.}
+\end{equation}
+This is an algebraic derivation of a field. An analytic partial
+derivative would give zero on the right. The extra freedom comes from
+the absence of polynomial relations for a new gate output.
+
+Start the derivation on $K_0$ with the prescribed input values.
+At an independent exponential or logarithm the new output is
+transcendental by Lemma~\ref{lem:ax}. We can assign it the value
+$\delta z=z(\delta y+\theta([y]))$ or
+$\delta y=\delta z/z-\theta([y])$, respectively, for its derivative.
+At a dependent gate extend through the algebraic extension by
+separability. If $Ny=c+\sum m_jy_j$ for earlier pairs with integers
+$N>0,m_j$, then $z^N=e^c\prod z_j^{m_j}$. Differentiating the two
+identities and subtracting gives \eqref{eq:form}. This proves the claim.
+
+Every $p_i$ lies in $K$ and some positive power of $t_i$ does also.
+Extend the derivations to $K'=K(t_1,\ldots,t_k)$.
+The same calculation gives
+\begin{equation}\label{eq:targetdiff}
+         \delta t_i=t_i\big(\delta p_i+\theta([p_i])\big).
+\end{equation}
+Take a finite list of derivations $\delta_a$ corresponding to the
+coordinate choices of $\delta x$ and of $\theta$ on a basis of $\bb$.
+The matrix $J$ with columns $\delta_a w$ has full row rank over $K'$.
+Indeed the independent $[p_i]$ can be extended to a rational basis of
+$\bb$. In those coordinates the variations of $x$ come first. Then
+\eqref{eq:targetdiff} solves for the variations of the successive $t_i$
+by a triangular matrix with nonzero diagonal $t_i$, since $p_i$ only
+uses $x$ and earlier $t$'s.
+
+\subsection{A common supply of rank-one matrices}
+
+For each register $g$ put $v_g=(\delta_a g)_a$ and
+$M_g=(\delta_a\delta_b g)_{ab}$. Then $M_g=0$ for constants and
+input registers. If $g$ is an arithmetic gate $f(g_1,\ldots,g_q)$,
+$q\le2$, the ordinary rational chain rule gives
+\begin{equation}\label{eq:chain}
+ M_g=\sum_i f_i M_{g_i}+\sum_{i,j} f_{ij}v_{g_i}v_{g_j}^{\T}.
+\end{equation}
+The last matrix is a sum of at most $q$ rank-one matrices, by grouping
+on $i$. For a transcendental gate, differentiating \eqref{eq:form}
+once more gives
+\[
+ M_z=zM_y+z^{-1}v_zv_z^\T,\qquad
+ M_y=z^{-1}M_z-z^{-2}v_zv_z^\T.
+\]
+Use the first formula for an exponential, the second for a logarithm.
+The shifts in \eqref{eq:form} are constants, so there is just one new
+rank-one matrix. No commutation of the derivations is needed.
+
+Consequently all $M_g$ are in the span over $K'$ of at most $2s$
+rank-one matrices. So are the $M_{p_i}$ by their linear expressions in
+recorded phases. By \eqref{eq:targetdiff} we can include the $M_{t_i}$
+at a cost of at most $k$ more rank-one matrices. This is a bound on
+the whole collection at once.
+
+\begin{proof}[Proof of Theorem~\ref{th:hess}]
+The rational chain rule for the tower expression gives
+\begin{equation}\label{eq:subtract}
+ J^\T (\hess_w p_i)J
+     =M_{p_i}-\sum_j\frac{\partial p_i}{\partial w_j} M_{w_j}.
+\end{equation}
+The right sides for all $i$ use the common span just bounded. Now
+choose a right inverse $C$ of $J$ over $K'$ and multiply by $C^\T$
+and $C$. This preserves rank at most one for each generator. The
+right inverse is applied \emph{after} differentiation, so no derivatives
+of its entries occur. Collecting the coefficients for different $i$
+as output vectors gives tensor rank at most $2s+k$ over $K'$.
+
+It remains to justify specialization. Any complex polynomial vanishing
+on tensors of rank at most $2s+k$ gives a polynomial identity on
+sums of that many simple tensors. This identity holds over field
+extensions. Thus it vanishes on our Hessian, whose entries belong to
+the rational field $\C(x,t)$ with independent variables. This is a
+rational identity and survives every regular specialization. The
+definition of border rank gives \eqref{eq:hessian}.
+\end{proof}
+
+\head{Why subtract the last term?}
+For $p_1=x$, $p_2=t_1$, the rational Hessian of $p_2$ is zero, but
+along the original analytic input $p_2=e^x$ has nonzero second
+derivative. Formula \eqref{eq:subtract} removes exactly this curvature.
+In the application it permits a specialization of the weights that
+no exponential ever attains.
+
+\section{Independent products inside the same trajectory}\label{sec:matrix}
+
+Write $\mm{a}{b}{c}$ for the tensor of multiplying an $a$ by $b$
+matrix by a $b$ by $c$ matrix. The direct sum $T^{\oplus f}$ uses
+independent pairs of inputs and a separate output for each copy.
+The next result supplies finite inequalities behind the asymptotic
+statement.
+
+\begin{theorem}[Simultaneous products]\label{th:finite}
+Suppose $n\ge3$, $f\ge1$, and the computation has size $s$. Put
+$r=\lfloor n/3\rfloor$ and $e=\min(d,r)$. For either mask,
+\begin{equation}\label{eq:finite}
+ \begin{aligned}
+   \brk_\C\big(\mm{r}{e}{r}^{\oplus f}\big)&\le 2s+k\le3s,\\
+   \brk_\C\big(\mm{\lfloor n/2\rfloor}{d}{\lfloor n/2\rfloor}\big)
+    &\le 2s+k .
+ \end{aligned}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{th:hess} with the normalization of
+Section~\ref{sec:tower}, justified by \eqref{eq:sandwich}. Divide
+the tokens into $e$ anchors first, followed by a block $B$ of $r$
+tokens, then a block $A$ of $r$ tokens. Extra tokens can be placed
+last. Each row $i\in A$ sees every $j\in B$ in either mask.
+The phases give us, by constant linear maps on the output, all
+\begin{equation}\label{eq:gramoutput}
+ g^\ell_{ij}=
+ X_i^{\ell-1}\cdot X_j^{\ell-1}
+       - X_i^{\ell-1}\cdot X_i^{\ell-1},
+ \qquad i\in A,\quad j\in B,\quad 1\le\ell\le f .
+\end{equation}
+Use head 1 and divide out $\lambda_1$. Even when the dense layer uses
+one global reference, taking the difference removes it.
+
+\head{A regular evaluation point}
+Set all diagonal weights to one and all off-diagonal weights to zero
+in all normalized tables. This respects every fixed reference position.
+Every denominator is one, so the rational Hessians are regular here.
+Set the initial anchor rows to the first $e$ coordinate vectors of
+$\R^d$ and every other input row to zero. Write $c=1+H$.
+At this point $B^\ell=cI$ for every full layer. After $a$ updates the
+anchors are $c^a$ times their initial values and all rows of $A,B$
+remain zero.
+
+\head{Freeing the first variations}
+Take arbitrary pairs of $r$ by $e$ matrices $(U_\ell,V_\ell)$,
+$1\le\ell\le f$. We define one direction $u$ linear in all the
+$U_\ell$ and one direction $v$ linear in all the $V_\ell$ in
+the space $(x,t)$. The prescribed first variations before layer
+$\ell$, in the first $e$ columns, are
+\[
+ \begin{array}{c|cc}
+   & A & B\\ \hline
+   \partial_u X^{\ell-1} & U_\ell & 0\\
+   \partial_v X^{\ell-1} & 0 & V_\ell
+ \end{array}
+\]
+and the other columns have zero variation. The initial input realizes
+the first pair. For update $a=1,\ldots,f-1$ vary only the head-1
+edge from active row $i$ to anchor $j$, for each $i\in A\cup B$
+and $1\le j\le e$. In the dense mask that variable also changes the
+reverse edge. The extra change is confined to the anchor row at this
+step. For either direction, if $W_i^a$ is the desired first variation
+of active row $i$ after $a$ updates, choose
+\begin{equation}\label{eq:controller}
+ \delta t^a_{ij1}=
+     c^{1-a}\big(W^a_i-c W^{a-1}_i\big)_j .
+\end{equation}
+Indeed the propagated variation is $c W^{a-1}_i$ and the coefficient
+of the new edge is $c^{a-1}$ times coordinate vector $j$. The derivative
+of the denominator multiplies a zero base row. Past anchor variations
+cannot enter the active rows through $cI$. This verifies the prescription
+by induction.
+
+\head{The mixed term}
+Both base rows of \eqref{eq:gramoutput} vanish. Thus every second
+variation of a state is multiplied by zero. The query row has zero
+$v$-variation and the key row has zero $u$-variation. We obtain
+\begin{equation}\label{eq:products}
+  \big(D^2 g^\ell_{ij}[u,v]\big)_{i\in A,j\in B}
+          = U_\ell V_\ell^\T\qquad(1\le\ell\le f).
+\end{equation}
+This is exactly the indicated direct sum after transposing the second
+inputs. Fixed linear maps on the three spaces cannot increase border
+rank. The bound $k\le s$ is Theorem~\ref{th:rounds}.
+
+For the second inequality keep only the first layer, use two disjoint
+blocks of size $\lfloor n/2\rfloor$ in the same order, and vary all
+$d$ input columns. The logits are already quadratic. The same mixed
+term gives the full inner dimension without needing any anchors.
+\end{proof}
+
+\head{Example of the control}
+For $H=1$ and one anchor, an active row with first variations $3,-1,4$
+before three successive layers starts with variation $3$.
+The two edge variations are $-7$ and $3$, since
+$2\cdot3-7=-1$ and $2(-1)+2\cdot3=4$.
+The prescribed values need not follow the doubling law of the base
+states. This is how separate products arise despite the shared input.
+
+
+\section{From finite tensors to optimal algorithms}\label{sec:rank}
+
+We include the tensor facts to specify the uniformity of the savings
+as the depth grows. All ranks in this section are over $\C$.
+For nonzero $T$ write
+$\ar(T)=\lim_{a\to\infty}\rk(T^{\otimes a})^{1/a}$,
+which exists by submultiplicativity.
+
+\begin{lemma}[Equal shapes]\label{lem:copies}
+For any positive integer $h$ and nonzero tensor $T$,
+\[
+                \brk(T^{\oplus h})\ \ge\ h\,\ar(T).
+\]
+\end{lemma}
+\begin{proof}
+First write $R=\rk(T^{\oplus h})$. For $s_a=\rk(T^{\otimes a})$,
+a decomposition of $T^{\otimes a}$ into $s_a$ simple terms gives
+\[
+           s_{a+1}\le R\lceil s_a/h\rceil .
+\]
+Indeed group the terms in batches of at most $h$. Tensoring each
+term with $T$ takes a linear image of one copy of $T$, so the entire
+batch is a linear image of $T^{\oplus h}$. A flattening gives $R\ge h$.
+The recurrence implies $s_a=O_{R,h}(a(R/h)^a)$ and hence
+$\ar(T)\le R/h$.
+
+For the border version put $W=T^{\oplus h}$ and $b_0=\brk(W)$.
+If the ambient tensor space has dimension $D$, then
+\begin{equation}\label{eq:bini}
+ \rk(W^{\otimes j})\le\binom{D+j-1}{j}\,b_0^j .
+\end{equation}
+In fact $W^{\otimes j}$ lies in the linear span of $V^{\otimes j}$
+with $\rk(V)\le b_0$. Every linear functional vanishing on that span
+gives a polynomial vanishing on the rank locus, hence on its closure.
+The span has dimension at most the displayed binomial by symmetry.
+Expand in a basis from this set to obtain \eqref{eq:bini}.
+Apply the first part to $h^j$ copies of $T^{\otimes j}$, which form
+$W^{\otimes j}$ up to reindexing. Taking $j$th roots and then the
+limit with $D$ fixed proves the lemma.
+\end{proof}
+
+\begin{lemma}[Rectangular normalization]\label{lem:normal}
+For integers $u,v,w\ge1$ and real $N>1$,
+\[
+ \log_N\ar\big(\mm{u}{v}{w}\big)
+       =\omega(\log_N u,\log_N v,\log_N w).
+\]
+Constant factors in the three dimensions and $n^{o(1)}$ changes do
+not change the limiting exponent.
+\end{lemma}
+\begin{proof}
+A division-free arithmetic circuit of size $s$ for a bilinear map
+has rank at most $2s$ by retaining the bidegrees $(1,0),(0,1),(1,1)$.
+Each product introduces at most two new simple bilinear terms.
+Applying this at scales $N^j$ to the integer powers $u^j,v^j,w^j$
+proves the lower bound on the circuit exponent. Rounding the scale
+up only involves padding.
+
+Conversely, fix $j$ and a rank-$R$ formula for the shape
+$(u^j,v^j,w^j)$. Recursively apply it to matrix blocks. At recursion
+level $a$ the linear preprocessing and postprocessing for one node
+of remaining depth $a$ have cost at most
+$C_j\max(uv,uw,vw)^{j(a-1)}$ by entrywise linear combinations.
+Flattenings give $R\ge\max(uv,uw,vw)^j$. Thus depth $a$ costs
+$O_j((a+1)R^a)$. Complex operations can be simulated by a constant
+number of real operations on pairs. Pad to the next scale $N^{ja}$
+and let $j$ grow. This proves equality, including the trivial scalar
+case. Finally increasing any coordinate exponent by $\epsilon$ costs
+at most $\epsilon$ in the exponent by tiling in that dimension and
+adding partial outputs when needed. This also proves continuity and
+the perturbation statement.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:size}]
+For $f\ge1$, apply Lemmas~\ref{lem:copies} and~\ref{lem:normal} to
+\eqref{eq:finite}. Together with $s\ge k$, this bounds $s$ below by
+the maximum of the three terms in \eqref{eq:work} up to subpower
+factors. The maximum and sum agree within a factor of three.
+No loss depends on the number of copies.
+
+For $d\le n$ compute the Gram matrix in each full layer once. Form the
+$H$ masked probability tables and add them entrywise to the identity.
+This costs $O(Hn^2)$ gates beyond the Gram calculation. Multiply the
+sum by the state once. The two matrix multiplications have the same
+exponent by permuting the legs of the multiplication tensor. If only
+the last row of a final layer is needed, its scores and scalar answer
+cost $O(nd+Hn)$. For $f\ge1$ these costs fit \eqref{eq:work}.
+
+For $d>n$ start with $G=XX^\T$ and $z=X_{\cdot1}$. Compute $B^\ell$
+from $G$ as in \eqref{eq:update}. The recursion is
+\begin{equation}\label{eq:wide}
+              G\ \gets\ B^\ell G(B^\ell)^\T,\qquad
+              z\ \gets\ B^\ell z .
+\end{equation}
+By induction these are the next Gram matrix and first column. Subsequent
+full steps each cost $n^{\omega+o(1)}+O(Hn^2)$, with no factor of $d$.
+For a last-row step use just row $n$ of $G$ and the vector $z$.
+A final unused Gram update can always be omitted. The subpower
+overheads in the two algorithms are paid per matrix product, so their
+relative size is independent of $L,H$.
+
+If $f=0$, compute the $n$ dot products in the last row and use only
+that row of each head. For the lower bound, all $nd$ input coordinates
+are essential. For $i\ne n$, differentiation with respect to $X_{ia}$
+gives, with $\mu_h=\sum_jP^1_{h,nj}X_{j1}$,
+\[
+ \sum_h P^1_{h,ni}
+  \big(\one_{\{a=1\}}+\lambda_h X_{na}(X_{i1}-\mu_h)\big).
+\]
+For $a=1$ take $X=0$. For $a>1$ take $X_{na}>0$ and $X_{i1}$
+strictly largest. For row $n$ itself, the first coordinate is essential
+at zero by the residual. For $a>1$ set $X_{n1}=X_{na}=1$ with all
+other entries zero. The self score varies with derivative two and
+the other scores remain zero, so the derivative is positive.
+Analyticity extends essential dependence to every open set.
+A fan-in-two path using $nd$ inputs needs at least $nd-1$ gates.
+Together with $H(n-1)$ exponentials this proves the exceptional case.
+\end{proof}
+
+\head{Two transitions}
+For $H=1$, $f\ge1$ and $d=n^2$, formula \eqref{eq:curve} gives cost
+$(n^{25/8}+f n^{9/4})n^{o(1)}$. The two terms balance at
+$f=n^{7/8}$. At $d=1$ the difference between a single layer and two
+layers is already visible without any numerical exponent. Returning
+the last scalar changes from linear to quadratic work. One new
+query row needs the results of the preceding rows, even though the
+only requested answer is a real number.
+
+
+\section{Arbitrary positive temperatures}\label{sec:temperatures}
+
+There is an arithmetic subtlety in counting transcendental gates alone.
+For example the scores at inverse temperatures $\lambda$ and $2\lambda$ need
+only one exponentiation per position. The following version includes
+every rational list, repeated heads and mixtures of rationally related
+and unrelated scales.
+
+\begin{theorem}[Temperature rank]\label{th:temp}
+Let all inverse temperatures be positive. Write
+$q$ for the dimension of their span over $\Q$. All conclusions of
+Theorem~\ref{th:rounds} hold with $H$ replaced by $q$ in $k_\ell$
+and $k$. The actual update still has all $H$ summands.
+\end{theorem}
+
+\begin{proof}
+Choose a $\Q$-basis of positive numbers $\beta_1,\ldots,\beta_q$
+of the span, scaled by a common positive rational so that
+$\lambda_h=\sum_a m_{ha}\beta_a$ with $m_{ha}\in\Z$. For example
+take an independent sublist and divide its elements by a common
+denominator. Use raw variables $T_{ij,a}=\exp(\beta_a S_{ij})$
+at each retained layer. Write $T_{ij}^{m_h}=\prod_a T_{ij,a}^{m_{ha}}$.
+Every head weight is this Laurent monomial. Division by reference
+positions and integer powering prove the gate and depth upper bounds.
+Integer powers can cost many arithmetic operations, so this argument
+makes no uniform replacement of $H$ by $q$ in Theorem~\ref{th:size}.
+
+\head{Independence}
+Use the induction of Lemma~\ref{lem:fresh}. To verify its key step
+specialize all earlier layers' raw variables to one and prescribe the
+rows $Z_i$ before the most recent update to be generic scalar multiples
+of the first coordinate vector. Initially set all variables of that
+update to one. Then change only the private diagonals by
+$T_{ii,a}=\exp(\beta_a v_i)$ for each nonsingleton row. On the
+chosen line the derivative of the updated scalar $Y_i$ at $v_i=0$ is
+\[
+       \frac{\sum_h\lambda_h}{|M_i|}
+        \left(Z_i-\frac{1}{|M_i|}\sum_{j\in M_i}Z_j\right),
+\]
+identifying the rows with their first coordinates. It is nonzero.
+Thus the varied row scalars range independently over intervals.
+In the causal case $Y_1$ is fixed and nonzero. A quadratic combination
+of the retained $Y_iY_j$ constant on this box has all coefficients
+zero, including the coefficients of the linear terms $Y_iY_1$
+in the causal case. This proves freshness for the basis scores.
+To justify the specialization, an expression algebraic over earlier
+variables would be independent of the most recent indeterminates in
+the rational function field. Its partial derivatives with respect to
+those indeterminates would vanish identically at every regular test
+point. The specialization just given rules this out.
+
+\head{A scaling test in place of factoring}
+The head denominators can now factor or share factors. We prove the
+forcing statements of Section~\ref{sec:dead} directly.
+Fix a comparison prefix with intersection $\ddS$ and take any rational
+functional $w$ annihilating $\ddS$. Every rational target function in
+the closed intersection is invariant under
+\[
+                        t_v\longmapsto e^{s w_v}t_v
+                        \qquad(s\in\R).
+\]
+Indeed the derivation $E_w$ in Lemma~\ref{lem:poles} kills it, so its
+derivative along the scaling vanishes. Lift this action to raw
+variables by assigning zero weight to each reference. Denote the
+resulting vectors of $q$ weights at a position by $w_{ij}$, suppressing
+the layer. The independent formal variables may be specialized to
+arbitrary positive numbers. The resulting identities hold there by
+rational identity and positive denominators.
+
+For a retained row $i$ and any $j\in M_i\setminus\{i\}$ set, before
+scaling,
+\[
+ T_{ii,a}=e^{\beta_a u},\quad T_{ij,a}=1,\quad
+ T_{iv,a}=e^{-\beta_a M}\quad(v\in M_i\setminus\{i,j\}).
+\]
+All other positions have weight variables one, respecting symmetry.
+Send $M$ to infinity. Since $\lambda_h>0$ all the suppressed head
+weights tend to zero for each fixed $s,u$. Other rows have positive
+diagonals and their limits are independent of $u$.
+For $\sigma(z)=e^z/(1+e^z)$ the only $u$-dependent row becomes
+\begin{align}
+ Y_i(s,u)&=Z_i(s)+H Z_j(s)+(Z_i(s)-Z_j(s))G_s(u),\nonumber\\
+ G_s(u)&=\sum_{h=1}^H\sigma(\lambda_h u+s\,d_h),\qquad
+ d_h=m_h\cdot(w_{ii}-w_{ij}).\label{eq:logtest}
+\end{align}
+Here $Z(s)$ is the previous state under the same scaling.
+
+Suppose first the scalar readout is in the closed intersection and
+we are testing the last layer. It has the form
+$A(s)+B(s)G_s(u)$ with $B(0)\ne0$ for generic collinear $Z(0)$.
+If we are testing the preceding layer using all functions
+\eqref{eq:next}, take $R^\ell_i$ when $i<n$. It has this same affine
+form with $B(0)\ne0$, since $Y_n(0)$ can be chosen positive on the
+line and $Z_i(0)\ne Z_j(0)$. For $i=n$ take any $R^\ell_v$ with
+$v<n$. Its form is quadratic in $G_s$ with quadratic coefficient
+$-\lambda_1\|Z_i(s)-Z_j(s)\|^2$, nonzero at zero. All choices of
+generic $Z(0)$ here are possible by invertibility of the earlier
+uniform updates.
+
+\head{An elementary rigidity calculation}
+In all three cases a polynomial $P_s$ of degree at most two satisfies
+$P_s(G_s(u))=P_0(G_0(u))$, with $P_0$ nonconstant and coefficients
+differentiable in $s$. Taking $u\to\pm\infty$ shows that the derivative
+$\dot P_0$ vanishes at $0$ and $H$. Write $G=G_0$. Differentiation
+at $s=0$ gives
+\begin{equation}\label{eq:rigid}
+ P'_0(G(u))\sum_h d_h\sigma'(\lambda_h u)=C\,G(u)(H-G(u))
+\end{equation}
+for a constant $C$. In the affine cases $P_s$ is always affine, so
+$C=0$ and the sum on the left vanishes. In the quadratic case
+$G(-u)=H-G(u)$ and $\sigma'$ is even. Subtract the identity at $-u$
+from that at $u$. The change of $P'_0$ is a nonzero multiple of
+$2G(u)-H$, forcing the same sum to vanish for $u\ne0$ and hence
+everywhere.
+
+For distinct positive $\lambda$ the functions $\sigma'(\lambda u)$
+are linearly independent by their successive leading decays
+$e^{-\lambda u}$ as $u\to+\infty$. Equal temperatures have identical
+integer vectors and identical $d_h$. Therefore $d_h=0$ for every
+$h$. Since the $m_h$ span $\Q^q$, this says $w_{ii}=w_{ij}$.
+It holds for all row comparisons. By the connectedness argument of
+Lemma~\ref{lem:rows}, the functional kills the complete normalized
+basis of this layer. Duality forces that basis into $\ddS$.
+
+The readout thus forces the final layer. Equation \eqref{eq:prior}
+then places the next-score differences in the preceding prefix
+field, using that each actual temperature is an integer combination
+of the basis. The same argument works backwards at each stage.
+Freshness gives the forward bound exactly as before, proving the
+round inequalities and the minima.
+\end{proof}
+
+
+\section{Fixed masks and sliding windows}\label{sec:masks}
+
+Many attention patterns admit only a subset of the keys in each row.
+Suppose $i\in M_i\subseteq[n]$ for every $i$, with the same sets at
+every layer. No symmetry assumption is needed. More generally than
+the two readouts, take $\sum_{i\in U_L} X^L_{i1}$ for a nonempty
+$U_L\subseteq[n]$ and define
+\[
+ U_{\ell-1}=\bigcup_{i\in U_\ell}M_i,\qquad
+ I_\ell=\{i\in U_\ell:|M_i|>1\}.
+\]
+Thus $U_\ell$ consists of the rows of $X^\ell$ used by the direct
+backwards dependency calculation. Make a graph with vertices the
+distinct unordered score positions
+\[
+ E_\ell=\{\{i,j\}:i\in I_\ell,\ j\in M_i\},
+\]
+including loops as positions. Join positions appearing together in
+one such row. Let $c_\ell$ count the connected components of this
+graph, with $c_\ell=0$ for the empty graph.
+
+\begin{theorem}[Exact count for a fixed reflexive mask]\label{th:mask}
+For the positive temperatures of Theorem~\ref{th:temp}, the minimum
+exponential count is
+\[
+              \sum_{\ell=1}^L k_\ell,\qquad
+              k_\ell=q\big(|E_\ell|-c_\ell\big).
+\]
+If $I_L$ is nonempty the minimum exponential depth is $L$ and
+\eqref{eq:interval} holds with these $k_\ell$. Otherwise the output
+is linear and requires no exponentials.
+\end{theorem}
+
+\begin{proof}
+Normalize by one position per component, choosing a loop. Each
+component contains one since each retained row has its self position.
+Row differences span exactly the differences to these references.
+The upper bound follows as in Theorem~\ref{th:temp}. If $I_L$ is
+empty all requested rows update by scalar multiplication throughout,
+so assume it is nonempty.
+
+We give the changes needed to the independence and backwards arguments.
+In the raw induction a retained row $i$ of layer $\ell$ is a retained
+row of the preceding layer by reflexivity and the fixed mask. Every
+endpoint of a retained position belongs to $U_{\ell-1}$. In the
+preceding update each nonsingleton endpoint can be varied on its own
+line by changing its private diagonal. To prescribe the state $Z$
+before that update, specialize earlier raw weights so that the
+update matrices are arbitrarily close to $(1+H)I$. Use unit diagonal
+variables and off-diagonal variables $e^{-M\beta_a}$ with large positive
+$M$. Positivity of the temperatures gives the limit. Extend the
+matrices to unused rows in the same way. They are invertible for
+large $M$, so any collinear $Z$ is possible.
+
+As in Section~\ref{sec:temperatures}, the nonsingleton endpoint
+coordinates now vary independently in open intervals. Terms containing
+two such endpoints, including loops, are detected by their respective
+quadratic monomials. Each remaining term uses one singleton $j$ and
+one varied endpoint $i$. The linear coefficient of the latter has
+the form $(1+H)\sum_j c_{ij} Z_j$ over singleton neighbors. It
+must vanish for all generic choices of the singleton coordinates, so
+each $c_{ij}$ vanishes. There are no retained positions with two
+singleton endpoints. This proves freshness.
+
+The final readout forces its retained rows by the affine case of
+\eqref{eq:logtest}. Consider a row $i\in I_\ell$ one step earlier.
+If $i\in U_{\ell+1}$, use the next score difference
+$Y_i\cdot(Y_j-Y_i)$ for any $j\in M_i\setminus\{i\}$, with
+$Y=X^\ell$. The quadratic case of \eqref{eq:rigid} forces all
+comparisons of row $i$ by testing its diagonal against each possible
+key. If $i\notin U_{\ell+1}$, some $v\in U_{\ell+1}$ has
+$i\in M_v$ and $v\ne i$. Use $Y_v\cdot(Y_i-Y_v)$ instead. The
+private diagonal of $i$ changes only $Y_i$, and the affine case
+applies with a nonzero coefficient by choosing distinct positive
+collinear rows before the update. The functions here may be multiplied
+by any one actual inverse temperature to lie in the next phase span.
+In either case the surviving rows other than $i$ have positive
+diagonals throughout the limit in \eqref{eq:logtest}. Thus every
+required comparison is forced. The two bounds in
+\eqref{eq:sandwich} and the interval conclusion follow as before.
+\end{proof}
+
+\subsection{An exact work exponent for a moving window}
+
+Let $2\le W\le n$ and $M_i=[\max(1,i-W+1),i]\cap\Z$.
+First take the last-token readout with $L\ge2$. Then $U_\ell$ is
+the suffix of length
+\[
+ m_\ell=\min\{n,1+(L-\ell)(W-1)\}.
+\]
+For the pooled readout set $m_\ell=n$ for every $\ell$, allowing
+$L=1$. In either case put $J=\sum_{\ell=1}^L\lfloor m_\ell/W\rfloor$.
+
+\begin{corollary}[Window size and reach]\label{cor:window}
+Let $W\to\infty$, $d=W^{\rho+o(1)}\le W$ and let the $H$ positive
+temperatures be rationally independent. For either readout just described
+the optimal total size is
+\[
+                   J\big(W^{w(\rho)}+H W^2\big)W^{o(1)} .
+\]
+For the last token $J=\Theta(\min\{L^2,Ln/W\})$. For the pooled
+sum $J=L\lfloor n/W\rfloor$.
+\end{corollary}
+
+\begin{proof}
+Apart from the last single row, every needed suffix has length at least
+$W$. Partition it from the right into blocks of $W$ consecutive rows
+and at most one partial block. Each block of queries sees at most $2W$
+consecutive input rows in total. Compute this rectangular score table,
+apply the mask and the $H$ normalizations, sum the probabilities, and
+multiply once by the block of values. Padding or splitting gives cost
+$W^{w(\rho)+o(1)}+O(HW^2)$ per block. The total number of blocks is
+at most $2J$ excluding the final single row, whose $O(Wd+HW)$ cost fits
+the bound. For a pooled sum the final additions also fit.
+
+For the lower bound the directed order prevents any two rows from
+sharing a score position. Thus $k_\ell/H=\sum_{i\in U_\ell}
+(\min(i,W)-1)$. Each full block contributes at least $W(W-1)/2$.
+To obtain the matrix term use a single fixed partition of $[n]$ from
+the right into full blocks of length $W$ and a possible remainder.
+Exactly $\lfloor m_\ell/W\rfloor$ full blocks lie inside $U_\ell$.
+In each full block install the anchors, $B$ and $A$ of
+Theorem~\ref{th:finite} with $r=\lfloor W/3\rfloor$ and
+$e=\min(d,r)$. Every necessary edge within the block is allowed.
+Specialize all off-diagonal weights to zero, including those between
+blocks. At the base point the updates multiply rows by $1+H$.
+
+Prescribe the two sets of first variations independently in each
+block at every layer for which the block is fully present. These
+layers form a prefix for each block. The input variations start it
+and the edges in \eqref{eq:controller} exist at each step up to
+the last requested variation. All other edge variations are zero.
+At the base point information from different blocks cannot mix in
+the first variations. The mixed output \eqref{eq:products} therefore
+contains $J$ independent products. Theorem~\ref{th:hess} and
+Lemmas~\ref{lem:copies}--\ref{lem:normal} prove the lower bound.
+Finally for $j=L-\ell\ge1$ the summand in $J$ has order
+$\min(n/W,j)$, proving the last-token estimate by summation.
+\end{proof}
+
+For example, at width one and one head the exact cost up to constant
+factors for the last token is $\min(L^2W^2,LnW)$ for $L\ge2$.
+The quadratic dependence on depth ends once the backwards dependency
+sets span the sequence.
+
+\section{Fixed labels and individual gradient entries}\label{sec:fixed}
+
+We now treat independent queries and keys, with labels and values fixed. Let $Q\in\R^{m\times d}$ and $K\in\R^{n\times d}$
+be independent input matrices, $m,d\ge1$, $n\ge2$. In this section
+$K$ denotes the key matrix. Set
+\[
+ s_{ij}=Q_i\cdot K_j,\qquad a_{ij}=\frac{e^{s_{ij}}}{\sum_b e^{s_{ib}}},
+ \qquad A_i=\sum_j a_{ij}v_j,\qquad F=\sum_i A_i ,
+\]
+where the real vector $v$ is fixed and nonconstant. For a fixed
+row-stochastic label matrix $P$, including any one-hot choice, put
+$\mathcal L=-\sum_{ij}P_{ij}\log a_{ij}$. Let $k_0=m(n-1)$.
+
+\begin{theorem}[One number with independent queries and keys]\label{th:fixed}
+Each of the following quantities by itself requires exactly $k_0$
+exponential gates on any open set.
+\[
+   F,\qquad
+   \frac{\partial F}{\partial K_{ba}},\qquad
+   \sum_i\frac{\partial F}{\partial Q_{ia}},\qquad
+   \mathcal L,\qquad
+   \frac{\partial\mathcal L}{\partial K_{ba}} .
+\]
+Here $b\in[n]$ and $a\in[d]$ are any fixed indices. The loss requires
+one logarithm as well. The other four quantities need none.
+For every one of these tasks, total size $s$ satisfies
+\[
+             \rk_\C\mm{m}{d}{n-1}\le 2s .
+\]
+Thus for $m=n$ and $d=n^{\rho+o(1)}$ they all have size
+$n^{w(\rho)+o(1)}$.
+\end{theorem}
+
+\begin{proof}
+Use $p_{ij}=s_{ij}-s_{in}$ and $t_{ij}=e^{p_{ij}}$ for $j<n$,
+with $t_{in}=1$. The phases are independent by their monomials
+$Q_{i1}K_{j1}$. The row denominators $D_i=\sum_j t_{ij}$ are
+distinct and irreducible. The fixed values make the numerator of $A_i$
+nonproportional to $D_i$, so $F$ has every row pole.
+For the two value-statistic derivatives the formulas are
+\begin{align}
+ \partial_{K_{ba}} F
+   &=\sum_i Q_{ia}\,
+        \frac{t_{ib}\sum_j(v_b-v_j)t_{ij}}{D_i^2},\label{eq:keygrad}\\
+ \sum_i\partial_{Q_{ia}} F
+   &=\sum_i\frac{\sum_{j<l}(v_j-v_l)(K_{ja}-K_{la})t_{ij}t_{il}}{D_i^2}.
+      \label{eq:querygrad}
+\end{align}
+In \eqref{eq:keygrad} the linear form in the numerator has one zero
+coefficient and at least one nonzero coefficient. In \eqref{eq:querygrad}
+temporarily homogenize using the last raw weight. On a pair with unequal
+values set the two weights to $1,-1$ and all others to zero. The
+denominator sum vanishes and the numerator is nonzero. Dehomogenization
+preserves nondivisibility since the linear sum is coprime to the last
+variable. Thus every row contributes a genuine double pole.
+
+The loss derivative with respect to $K_{ba}$ is $\sum_i Q_{ia}(t_{ib}/D_i-P_{ib})$, with a
+simple pole in every row. For the loss itself take its derivative
+inside the field of the computing circuit. That field is closed under
+the analytic input derivations by the rational, exponential and
+logarithmic derivative rules. We only need membership, so this step
+adds no gates to the circuit being bounded. In all cases
+Lemma~\ref{lem:poles} forces all $k_0$ phases and
+Theorem~\ref{th:intersection} counts the exponentials.
+
+For the rank assertion differentiate only in the original inputs.
+All $p_{ij}$ belong to the circuit span modulo constants. The common
+rank-one argument in \eqref{eq:chain} applies with the usual partial
+derivatives and zero shifts. Vary $Q$ in the first slot and $K$ in
+the second, fixing the last key's variation to zero. The mixed
+derivatives are precisely $\delta Q(\delta K_{1:n-1})^\T$.
+This gives rank at most $2s$ over germs, and evaluation at any regular
+point gives the same bound over $\C$. There is no independent-weight
+specialization here.
+
+For the loss write
+\begin{equation}\label{eq:logloss}
+ \mathcal L=y-\sum_{i,j}P_{ij}p_{ij},\qquad
+ y=\log\prod_i D_i,\qquad p_{in}=0.
+\end{equation}
+We verify that one logarithm is necessary even with unlimited
+exponentials. The phase $[y]$ is independent of the $[p_{ij}]$, as
+otherwise a positive power of $\prod_iD_i$ would be a Laurent monomial
+up to scale. By Lemma~\ref{lem:ax} applied after the pure tower, $y$
+is transcendental over $K_A$. In the final circuit field both $y$
+and $e^y$ are algebraic, the former by \eqref{eq:logloss} and the latter
+by the forced phases. Adjoining the logarithm pair after adjoining
+the pure tower therefore cannot enlarge the phase span, again by
+Lemma~\ref{lem:ax}. Thus $[y]$ is in the final circuit span.
+
+Take the first gate where the span meets $\aaS+\Q[y]$ in a direction
+outside $\aaS$. If this were an exponential, a representative
+$y+p$, with $[p]\in\aaS$, would belong to the preceding field.
+Apply the dimension argument of Theorem~\ref{th:intersection}
+to that preceding field and the enlarged target field $K_A(y)$.
+The latter has dimension $\dim\aaS+1$ by Lemma~\ref{lem:ax}.
+The intersection of phase spans is still contained in $\aaS$ before
+this gate. Its monomials already supply the full possible transcendence
+degree of the closed field intersection. Hence $y+p$ would be algebraic
+over $K_A$, a contradiction. Only a logarithm can be the first such gate.
+
+The upper bounds follow from forming the scores and normalizing by
+the last key. Formula \eqref{eq:logloss} uses one logarithm. For
+\eqref{eq:querygrad} compute the covariance as a difference of the
+row mean of $v_j K_{ja}$ and the product of two row means. This
+avoids a quadratic sum per row. The postprocessing costs $O(mn)$.
+\end{proof}
+
+The sum in the query derivative is intentional. One query derivative
+of $F$ depends on one row, whereas one \emph{key} derivative already
+involves every row. With $v=(1,0,\ldots,0)$ the statistic $F$ is
+just the total attention paid to one key. No gradient inputs or
+previously computed probabilities are supplied.
+
+\section{Variable labels and twice differentiable gates}\label{sec:labels}
+
+In this section the matrix $P$ in Section~\ref{sec:fixed} varies as an
+additional input. We work with a larger class of circuits. The labels
+are positive and row-stochastic, with independent coordinates
+\[
+ P_{ij}=u_{ij}\ \ (j<n),\qquad P_{in}=1-\sum_{j<n}u_{ij}.
+\]
+These coordinates and the entries of $Q,K$ range over an open set.
+The loss has the decomposition
+\begin{equation}\label{eq:separation}
+ \mathcal L(P,Q,K)
+ =\sum_i\log\!\left(\sum_j e^{s_{ij}}\right)-\sum_{ij}P_{ij}s_{ij}.
+\end{equation}
+A fixed score scale can be absorbed into $Q$. Dividing the output
+by $m$ or subtracting $m\log n$ preserves the lower bounds below.
+
+\head{Smooth model}
+Fix an integer $a\ge2$. A nonuniform finite comparison tree may now
+use \emph{any} scalar primitives of arity at most $a$ that are $C^2$
+on open neighborhoods of their executed arguments. Each comparison
+of existing registers and each primitive costs one unit. The worst
+root-to-leaf cost is $s$. Real constants and the primitives may depend
+on the dimensions. The lower bounds also hold if affine computations
+of arbitrary arity are free. The fixed-path argument at the beginning
+of Section~\ref{sec:fields} requires only continuity. We use it here
+without taking analytic extensions.
+
+\begin{theorem}[One loss and sums of independent losses]\label{thm:finite}
+Suppose a smooth tree computes the sum of $h\ge1$ independent copies of
+\eqref{eq:separation} on a nonempty open patch. Write $T=\mm{m}{d}{n-1}$
+and $C_a=a^2+2a$. Then
+\begin{equation}\label{eq:lossfinite}
+ C_a s\ \ge\ \rk_{\R}(T^{\oplus h})
+       \ \ge\ h\,\ar_{\C}(T).
+\end{equation}
+The same conclusion holds if each label row is supplied as arbitrary
+real logits followed, as part of the task, by softmax normalization.
+\end{theorem}
+
+The proof concerns third derivatives of the \emph{target}. Local
+second derivatives of the gates may be nowhere differentiable. We
+therefore choose a differentiable representation of the output Hessian
+before differentiating it.
+
+\begin{lemma}[Cubic derivatives from twice differentiable primitives]\label{lem:jet}
+If a straight-line path as above computes a $C^3$ function $F$ on an
+open set, each nonempty open subset contains an open patch on which
+$\rk_\R D^3 F\le C_a s$. This bound survives independent linear
+substitutions in the three direction slots.
+\end{lemma}
+\begin{proof}
+For a nonlinear gate $g_i$ with predecessors $g_{ip}$ and local
+function $\phi_i$ put $v_{ip}=\nabla g_{ip}$ and
+\[
+ B_i=\sum_{p,q}(\partial_{pq}\phi_i)\,v_{ip}v_{iq}^{\T}.
+\]
+At any fixed input the matrix $B_i$ has rank at most $a$. The
+chain rule gives
+\[
+ D^2g_i=\sum_p(\partial_p\phi_i)D^2g_{ip}+B_i.
+\]
+Affine operations contribute only the first sum. Since the input
+Hessians are zero, every register Hessian at this input lies in
+the span of the at most $s$ matrices $B_i$.
+
+In particular $D^2 F$ lies pointwise in the span of the at most
+$a^2s$ matrices $v_{ip}v_{iq}^{\T}$. Arrange these matrices as
+vectorized columns. On any given open subset choose a point of
+maximum column rank there and a nonvanishing minor of that order.
+On a smaller open patch this minor remains invertible and its columns
+continue to span. In rank zero the Hessian vanishes throughout the
+subset. Otherwise solving in the rows of the minor gives
+\[
+ D^2 F=\sum_{i,p,q} b_{ipq}\,v_{ip}v_{iq}^{\T}
+\]
+with $C^1$ coefficients, taking the unused coefficients to be zero.
+Indeed the columns are $C^1$ by the gate hypothesis and the right
+hand side of the linear system is $C^1$ by the target hypothesis.
+
+Differentiate the identity in direction $z$, evaluating the other
+slots on $x,y$. The derivatives of the coefficients give at most
+$a^2s$ simple tensors of the form
+$Db_{ipq}[z](v_{ip}^{\T}x)(v_{iq}^{\T}y)$.
+The derivatives of the first gradient factors contribute
+\[
+ \sum_{i,p,q} b_{ipq}\,D^2g_{ip}[x,z]\,(v_{iq}^{\T}y)
+        =\sum_j B_j[x,z]\,M_j(y)
+\]
+at the chosen input, for suitable linear forms $M_j$. Here we expanded
+all register Hessians in the common span established above, without
+differentiating that expansion. The sum has rank at most $as$.
+The second gradient factors cost another $as$. This proves the
+claim, since linear maps on the slots preserve simplicity or give zero.
+
+The estimate also gives complex border rank at most $C_as$ at
+\emph{every} input by continuity of $D^3F$, since patches as above
+meet every open subset. For $C^3$ primitives even the real rank
+estimate holds everywhere along a regular path. In that case the
+chain rule itself supplies differentiable coefficients $b_{ipq}$
+by expanding the predecessor Hessians recursively.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:finite}]
-The row-sum constraint gives the identity
-\begin{equation}\label{eq:separation}
- \Loss(P,Q,K)=\sum_i\log\!\left(\sum_j e^{S_{ij}}\right)
-                         -\sum_{i,j}P_{ij}S_{ij}.
-\end{equation}
-In the independent coordinates \eqref{eq:chart},
-\begin{equation}\label{eq:gradient}
- \frac{\partial\Loss}{\partial p_{ij}}
-       =-S_{ij}+S_{in}\qquad(j<n).
-\end{equation}
-Let $H\in\R^{m\times(n-1)}$ and extend it to a label direction by
-$H_{in}=-\sum_{j<n}H_{ij}$.  Let $U\in\R^{m\times d}$ be a query direction
-and $V\in\R^{n\times d}$ a key direction.  Differentiating
-\eqref{eq:gradient} gives, at \emph{every} base point,
+For one instance, $\partial\mathcal L/\partial u_{ij}=-s_{ij}+s_{in}$.
+Given a label variation $D\in\R^{m\times(n-1)}$ and query and key
+variations $U,V$, this yields at every base point
 \begin{equation}\label{eq:derivative}
- D_P D_Q D_K\Loss[H,U,V]
-   =-\sum_{i=1}^m\sum_{j<n}\sum_{\ell=1}^d
-          H_{ij}U_{i\ell}(V_{j\ell}-V_{n\ell}).
+ D_P D_Q D_K\mathcal L[D,U,V]
+ =-\sum_i\sum_{j<n}\sum_{\ell=1}^d
+ D_{ij} U_{i\ell}(V_{j\ell}-V_{n\ell}).
 \end{equation}
-Restrict the direction $V$ by $V_{n\ell}=0$.  The resulting form is the
-negative of $\MM{m}{d}{n-1}$, after transposing the second and third tensor
-factors as required by the trace convention.  Small motions along every
-such direction remain inside a sufficiently small neighborhood of an
-interior point of the patch.
-
-Choose the open fixed-path patch from Lemma~\ref{lem:branch}.  The mixed
-third derivative of its output is \eqref{eq:derivative}, and
-Lemma~\ref{lem:jet} bounds its tensor rank by $C_as$.  Restricting direction
-spaces cannot increase rank.  This proves the first inequality in
-\eqref{eq:finite}; the second follows since complexification cannot
-increase rank and asymptotic rank is at most rank.  Notice that no limiting
-argument at a possibly singular execution is needed: the desired mixed
-derivative is the same at every regular base point.  Input R gives
-\eqref{eq:finiteR}.
+Set $V_{n\ell}=0$. The result is the negative of the pairing of $D$
+with $U(V_{1:n-1})^\T$, hence the multiplication tensor up to invertible
+linear changes. With $h$ independent input triples the derivative
+is the direct sum, even though only the scalar sum is output.
+Apply Lemma~\ref{lem:jet} on a correct open path, complexify and
+use Lemma~\ref{lem:copies}. The same proof works for any smooth
+label parametrization whose differential covers the row-sum-zero
+directions on a dense open set. At a regular point just precompose
+the label slot with a linear right inverse. For softmax use the
+log ratios $\log(P_{ij}/P_{in})$ with last logit zero. This defines
+a smooth local inverse in the normalized chart, and adding a common
+shift leaves all probabilities unchanged.
 \end{proof}
 
-\section{The sharp head-dimension threshold}
+\begin{corollary}[All widths and differential information]\label{thm:phase}
+Let $m=N^{\alpha+o(1)}$, $d=N^{\gamma+o(1)}$ and
+$n=N^{\beta+o(1)}$ with fixed $\alpha,\beta>0$ and $\gamma\ge0$.
+The optimal smooth-tree size is
+\[
+             h\,N^{\omega(\alpha,\gamma,\beta)+o(1)}
+\]
+with subpower factors independent of $h$. The same holds for outputting
+the loss sum, its full gradient in independent input coordinates and
+its Hessian applied to one supplied direction. For $m=n$ and
+$d=n^{\rho+o(1)}$ the matrix term is $n^{w(\rho)+o(1)}$ for
+\emph{every} $\rho\ge0$, with the numerical curve in \eqref{eq:curve}
+under its stated input.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:lossfinite} and Lemma~\ref{lem:normal} on the open
+set, ignoring extra outputs and fixing the supplied direction locally
+if necessary. For the upper bound, multiply $QK^\T$ per instance.
+Equation \eqref{eq:separation} and optional softmax label normalization
+cost $O(mn)$ more. The exponent dominates the three pairwise input and
+output dimension exponents by flattening. Summing the losses costs
+$O(h)$. For the additional outputs apply reverse differentiation
+to this arithmetic, exp and log circuit and then forward differentiation
+to the resulting gradient circuit. The local derivative formulas
+use constant work per gate and all logarithm arguments are positive.
+Input and output handling costs $O(h(mn+md+nd))$. No part of the
+algorithm outputs a full Hessian.
+\end{proof}
 
-\begin{theorem}[Complete exponent curve]\label{thm:phase}
-Assume input R.  Fix $0\le\rho\le1$, let
-$d=\max\{1,\lfloor n^\rho\rfloor\}$ and set $m=n$.
-For arbitrary sequences $r_n>0$ and $0<\delta_n<1$, restrict the inputs to
-\begin{equation}\label{eq:promise}
- \|Q\|_F<r_n,\quad \|K\|_F<r_n,\quad
- \sum_jP_{ij}=1,\quad |nP_{ij}-1|<\delta_n\quad\text{for every }i,j.
-\end{equation}
-The infimum nonuniform exact scalar-operation exponent of the loss is
-\begin{equation}\label{eq:phase}
- \psi(\rho)=
- \begin{cases}
- 2,&0\le\rho\le\tfrac12,\\[2pt]
- 1+\rho+\dfrac1{4\rho},&\tfrac12\le\rho\le1.
- \end{cases}
-\end{equation}
-The lower bound holds for every fixed arity $a$ in
-Definition~\ref{def:model}.  Arithmetic, exponential and logarithm gates
-suffice for the matching upper exponent, on all real $Q,K$ and positive
-row-stochastic $P$, without the restrictions \eqref{eq:promise}.
+\head{Uniform-looking instances}
+For arbitrary $r>0$ and $0<\delta<1$, even varying with dimensions,
+the constraints
+\[
+ \|Q\|_F,\|K\|_F<r,\qquad |nP_{ij}-1|<\delta
+\]
+contain an open patch around zero queries, zero keys and uniform labels.
+There $|s_{ij}|\le r^2$ by Cauchy--Schwarz. Since row averages of
+$e^{s_{ij}}$ are in $[e^{-r^2},e^{r^2}]$, we have
+\[
+ e^{-2r^2}\le n a_{ij}\le e^{2r^2},\qquad
+ \left|\mathcal L/m-\log n\right|\le2r^2.
+\]
+The latter bound follows from \eqref{eq:separation} and the unit mass
+of each label row. The constant answer $\log n$ suffices at that
+tolerance. The exact exponent persists for arbitrarily small $r,\delta$.
+
+\head{What labels change}
+The mixed derivative argument uses continuously variable labels.
+For a fixed label, including a one-hot label, Theorem~\ref{th:fixed}
+uses the analytic exp--log model. Approximate evaluation and training
+gradients under precision promises~\cite{bounded,gradient} and memory
+traffic~\cite{io2} involve different resources.
+
+\section{An exponential lower bound for exact averaging}\label{sec:dropout}
+
+The field comparison also yields a different kind of lower bound with
+one real input. Use the logistic sigmoid $\sigma(z)=e^z/(1+e^z)$.
+Let $\xi_i$ be independent Bernoulli bits, with arbitrary fixed
+probabilities strictly between zero and one. For $m\ge1$ define
+\[
+             F_m(x)=
+   \mathbb E\left[\sigma\left(\sigma\left(x+\sum_{i=1}^m
+                                   2^{-i}\xi_i\right)\right)\right].
+\]
+This is a two-sigmoid network with a random mask on constant features.
+It asks for the exact weighted mean with the given probabilities.
+It is different from drawing one mask or replacing the masked inputs
+by their expectations. Approximation of dropout objectives has long
+motivated alternatives to explicit averaging~\cite{drop}.
+
+\begin{theorem}[Exact dropout averaging]\label{th:drop}
+On every nonempty open interval the optimal number of exponential
+gates for $F_m$ is $2^m+1$, the optimal exponential depth is two,
+and the optimal total size is $\Theta(2^m)$. The assertions still
+hold for fair bits.
 \end{theorem}
 \begin{proof}
-The promised domain is a nonempty relatively open set containing
-$(Q,K,P)=(0,0,\mathbf1\mathbf1^{\mathsf T}/n)$.
-Theorem~\ref{thm:finite} and the homogeneity and continuity of $\Omega$ give
-$s\ge n^{\Omega(1,\rho,1)-o(1)}$.
-For $\rho>0$, substituting $x_1=x_2=1$, $x_3=\rho$ into
-\eqref{eq:Omega} yields
+Write $b_S=\sum_{i\in S}2^{-i}$ and $c_S=e^{b_S}$. These constants
+are distinct by uniqueness of the finite binary strings of length $m$.
+With $t=e^x$ and $u_S=e^{p_S}$ we have
 \[
- \Omega(1,\rho,1)=2+
-        \frac{\max\{2\rho-1,0\}^2}{4\rho}=\psi(\rho).
+       p_S=\frac{c_S t}{1+c_S t},\qquad
+       F_m=\sum_{S\subseteq[m]}\Pr(S)\frac{u_S}{1+u_S}.
 \]
-At $\rho=0$ the same value is $2$, directly from the zero-coordinate
-convention (or from the flattening rank $n(n-1)$).
-
-For the upper bound compute $S=QK^{\mathsf T}$ using the accepted
-rectangular circuits.  Evaluate its $n^2$ entrywise exponentials, $n$ row
-sums and logarithms, and the inner product $\sum P_{ij}S_{ij}$ in
-$O(n^2)$ further operations.  The logarithm arguments are strictly
-positive.  Since $\psi(\rho)\ge2$, these operations do not increase the
-exponent.  The floors and the replacement of $n$ by $n-1$ affect no
-exponent.
+The $p_S$ have distinct simple poles as rational functions of the
+transcendental $t$ over $\C(x)$. Their classes and $[x]$ are
+independent. Thus this is a pure tower of length $2^m+1$.
+Each $1+u_S$ occurs as a genuine pole of the final sum. Every $[p_S]$
+is forced by Lemma~\ref{lem:poles}. Hence $p_S$ belongs to the
+circuit field and $t=p_S/(c_S(1-p_S))$ does also. By
+\eqref{eq:intersection} the direction of $t$ is forced as well,
+since a monomial algebraic over the intersection's monomial field
+must have exponent in its rational span. Theorem~\ref{th:intersection}
+proves the count. A single exponential round could only force
+representatives in the initial field with arithmetic and logarithms,
+whose closed intersection with the tower is algebraic over $\C(x)$.
+This is impossible for any $p_S$. Direct evaluation realizes the
+bounds with the constants $c_S$ and mask probabilities hardwired.
 \end{proof}
 
+The second sigmoid changes the problem qualitatively. With one sigmoid
+the analogous expectation is a rational function of $e^x$ and needs
+only one exponential. This comparison concerns the exponential count.
+The rational function itself may still require substantial arithmetic.
+
+
+\section{One variable, model boundaries and checks}\label{sec:scope}
+
+\subsection{A one-variable attention witness}
+
+The width-one attention lower bound can survive even when the input
+length is reduced to one real number. A lower bound on an open subset of a larger input space alone would
+not imply the corresponding bound along a curve.
+
+\begin{corollary}[A fixed polynomial input curve]\label{cor:curve}
+For $d=1$ initialize \eqref{eq:update} by
+\[
+                  X_i^0=x^{a_i},\qquad a_i=4n^2 i+i^2,
+                     \qquad 1\le i\le n .
+\]
+With the original independence assumption on temperatures, the gate
+count, depth and round inequalities of Theorem~\ref{th:rounds} hold
+on every open interval of the single real input $x$.
+The optimal total size is $\Theta(k)$.
+\end{corollary}
+\begin{proof}
+All unordered sums $a_i+a_j$ are distinct. The quotient and remainder
+on division by $4n^2$ give $i+j$ and $i^2+j^2$, which determine
+$ij$ and then the unordered pair. Thus the first raw scores still have
+independent phases.
+
+For the induction in Lemma~\ref{lem:fresh} we must replace the free
+choice of $Z$. Set earlier weights to one and take $x>1$ sufficiently
+large. In the dense case a uniform update adds the same number to all
+rows, preserving their deviations from the mean. Initially every
+deviation is nonzero for large $x$, by the unique largest exponent.
+In the causal case positive strictly increasing rows remain so after
+adding $H$ times the prefix means. Each nonsingleton row exceeds its
+prefix mean. These choices give all nonzero products in
+\eqref{eq:line} and all required nonzero residues in
+Lemma~\ref{lem:visible}. The remaining proof is unchanged.
+
+Compute $x^{a_1}$ and $x^{a_2-a_1}$ by repeated squaring in $O(\log n)$
+gates. Successive gaps in the exponents increase by two. Multiply the
+current gap power by $x^2$ and update the current row power at constant
+cost per row. This needs $O(n)$ gates and no division, even at zero.
+Now evaluate the normalized attention algorithm.
+\end{proof}
+
+In particular, for one head, fixed $L\ge2$ and a single real argument,
+this explicit family has size $\Theta(n^2)$. The exponent list is
+specified by a quadratic formula. No table of unrelated real constants
+is needed to define the family.
+
+\subsection{Model boundaries}
+
+\head{Positive-measure agreement}
+In the exp--log model, even exact agreement on a set of
+positive Lebesgue measure suffices for a lower bound on one path.
+Each fixed path has an open legal domain when the branch tests are
+ignored. This domain has countably many connected components. On each,
+the difference from the target is analytic. Unless identically zero
+its zero set has measure zero~\cite{zero}. Some path expression must
+therefore agree with the target on an open set. This argument also
+works with countably many finite traces when every trace freezes to
+an analytic circuit. Countable subadditivity of outer measure suffices to select a trace
+with positive-measure agreement, even when its test set is nonmeasurable.
+
+\head{Regular algebraic gates}
+One may add scalar branches specified locally by polynomial equations
+in their arguments and output, with nonzero partial derivative in the
+output. They introduce only algebraic extensions. Implicit differentiation
+gives \eqref{eq:chain} for each such branch, with at most its arity many
+rank-one terms. A fixed arity bound changes the constants in the size
+lower bounds. The exact exponential counts and round bounds are
+unchanged. Arbitrary smooth gates do not have the field property used
+in this proof.
+
+\head{Accuracy}
+For $R=\max_i\|X_i\|_2$, each attention average is a convex combination,
+so $\max_i\|X_i^L\|_2\le(1+H)^L R$. At a prescribed absolute tolerance
+$\epsilon>0$, the zero answer works for the last token on the open ball
+$R<\epsilon/(1+H)^L$. Reducing that radius by a factor of $n$ works
+for the pooled sum. Exact complexity survives on these balls.
+Nothing in the argument implies comparable floating-point, approximation
+or memory-transfer lower bounds.
+
+\subsection{Finite verification}
+
+The variable-label check \texttt{verify\_attention.py} uses SymPy to
+verify \eqref{eq:derivative} for two queries, three keys and width two.
+It also checks the head-dimension arithmetic. The companion
+\texttt{check\_attention.py} uses Python 3.9 or later,
+the standard library and rational arithmetic. Run it without optimization
+so the assertions are enabled. It performs the following checks.
+
+\begin{enumerate}
+\item For $2\le n\le12$ it constructs the integer rows indexed by
+allowed $(i,j)$, with a $+1$ at unordered position $\{i,j\}$ and
+a $-1$ at $\{i,i\}$. It computes their rank by rational elimination,
+both for the whole mask and for the last row.
+\item It runs residual updates in the ring
+$\Q[\epsilon,\eta]/(\epsilon^2,\eta^2)$, using one head. At each
+layer it compares the mixed coefficient of the score difference in
+\eqref{eq:gramoutput} with an independently computed inner product.
+The causal calculation uses the identity weights of the proof.
+The dense calculation also tests a different regular point, all weights
+one with an extra anchor equal to minus the sum of the basis anchors.
+The states then have zero mean at the base point. The tangent controller
+subtracts the propagated first variation before setting the next edges.
+\item For all 4,164 reflexive directed masks of orders 2 through 4 it
+compares the component formula in Theorem~\ref{th:mask} with explicit
+rational elimination. Omitting a row from the readout is equivalent
+for this rank check to making its allowed set a singleton.
+\item For every $2\le W\le n\le20$ and backwards distance from zero
+through $n$, it generates the reachable sets one step at a time.
+All 2,850 suffix lengths, score counts and full-block lower bounds in
+Corollary~\ref{cor:window} passed.
+\end{enumerate}
 \begin{center}
-\begin{tabular}{@{}ccp{66mm}@{}}
+\small
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Head dimension & Exact exponent & Consequence\\
+Test & Dense & Causal\\
 \midrule
-$d=n^{1/4}$ & $2$ & No exponent above the size of the label array.\\
-$d=n^{1/2}$ & $2$ & The threshold endpoint.\\
-$d=n^{3/4}$ & $25/12$ & A strictly superquadratic cost for one scalar.\\
-$d=n$ & $9/4$ & The full square matrix multiplication exponent.\\
+Support ranks, two readouts & 22 & 22\\
+Mixed coefficients, five seeds & 435 & 435\\
+Failed checks & 0 & 0\\
 \bottomrule
 \end{tabular}
 \end{center}
+These counts summarize the supplied finite tests. The three mixed-derivative formats $(|A|,e,|B|,f)$ are $(1,1,1,3)$, $(3,2,4,5)$ and
+$(2,4,3,4)$. These tests check indexing and differentiation.
+The algebraic independence and asymptotic conclusions rely on the
+proofs.
 
-More generally, the same argument gives exponent
-$\Omega(\alpha,\gamma,\beta)$ when
-$m=n^{\alpha+o(1)}$, the number of keys is $n^{\beta+o(1)}$, and
-$d=n^{\gamma+o(1)}$, with positive $\alpha,\beta$ and $\gamma\ge0$.
-The formula automatically dominates the three input-size exponents.
+\subsection{Questions for further work}
 
-\begin{corollary}[The loss and differential information together]\label{cor:ad}
-Under the same assumptions, computing the loss, its full gradient in the
-independent input coordinates, and its Hessian applied to one supplied
-direction has exact exponent $\psi(\rho)$.
-\end{corollary}
-\begin{proof}
-The lower bound follows because the output includes the loss.  Apply
-reverse differentiation to the upper circuit and then forward
-differentiation to the resulting gradient circuit.  For each of
-$+,-,\times,\exp,\log$, all required first and second derivatives use
-a constant number of scalar arithmetic operations and previously computed
-values.  On the positive logarithm domain this produces the gradient and
-one Hessian-vector product with constant-factor operation overhead,
-apart from $O(n^2+nd)$ input and output handling.  This is an exponent
-statement, not a claim that an arbitrary Hessian can be output at that
-cost.
-\end{proof}
+\head{Masks without self-loops}
+Theorem~\ref{th:mask} uses a private diagonal in every nonsingleton
+row. Without self-loops there can be periodic dependencies and forced
+equalities between different state rows. Which fixed masks still admit
+a sharp formula in terms of the reachable score positions?
 
-\section{Batching and arbitrarily uniform probabilities}
+\head{Dependent temperatures and arithmetic size}
+Theorem~\ref{th:temp} is exact for exponentials. When all temperatures
+are integers, computing large powers and aggregating their normalized
+rows can still take substantial arithmetic. A sharp total-size theorem
+that accounts for this arithmetic would distinguish, for example, an
+interval of integers from a sparse list of very large exponents.
 
-\begin{corollary}[One scalar sum of independent losses]\label{cor:batch}
-Assume, in addition, the exact asymptotic sum formula of
-\cite[Theorem C]{sumformula}, also a claimed catalog result.
-For $h$ independent instances with the same dimensions, computing only
-their sum on any nonempty open patch satisfies
-\[
- C_a s\ge h\,
-       \exp\!\bigl(\Omega(\log m,\log d,\log(n-1))\bigr).
-\]
-For $m=n$, $d=n^{\rho+o(1)}$ and $h=n^{\kappa+o(1)}$, the exact exponent
-is $\kappa+\psi(\rho)$.
-\end{corollary}
-\begin{proof}
-The mixed third derivative is the direct sum of $h$ copies of the same
-matrix multiplication tensor.  Lemma~\ref{lem:jet} bounds its rank by
-$C_as$.  The accepted asymptotic sum formula gives
-$\arank(T\oplus\cdots\oplus T)=h\arank(T)$ for these identical summands:
-its maximization formula contains $h$ identical nonnegative terms.
-The upper bound evaluates the $h$ circuits separately and sums their
-outputs.  Shared inputs are not included in this assertion.
-\end{proof}
+\head{Independent projections}
+Equation \eqref{eq:wide} and the shared multiplication in
+Theorem~\ref{th:size} use the same Gram matrix for all heads.
+An analogous scalar-output theorem for fixed, dense, head-specific
+query and key projections would need to identify which simultaneous
+products survive their shared input and how much arithmetic can be
+reused.
 
-\begin{proposition}[Uniform-looking instances and trivial approximation]\label{prop:flat}
-If $|S_{ij}|\le t$, then
-\begin{equation}\label{eq:flat}
- e^{-2t}\le nA_{ij}\le e^{2t},\qquad
- \left|\frac{\Loss}{m}-\log n\right|\le2t.
-\end{equation}
-In \eqref{eq:promise}, one may take $t=r_n^2$.
-\end{proposition}
-\begin{proof}
-The numerator $e^{S_{ij}}$ lies in $[e^{-t},e^t]$ and the row denominator
-in $[ne^{-t},ne^t]$.  Also
-$\log\sum_j e^{S_{ij}}-\log n\in[-t,t]$ and
-$\sum_jP_{ij}S_{ij}\in[-t,t]$ by positivity and the row-sum constraint.
-Use \eqref{eq:separation} and Cauchy--Schwarz for the last assertion.
-\end{proof}
-
-Thus the exact exponent persists while every probability approaches
-$1/n$ arbitrarily rapidly.  For an additive tolerance at least $2r_n^2$
-in the average loss, the constant answer $\log n$ already works.  This
-explicit distinction prevents an exact lower bound from being mistaken
-for a numerical lower bound at a fixed accuracy.
-
-\section{Relation to prior work and scope of the contribution}
-
-Matrix multiplication lower bounds for attention are already present in
-the literature.  Saha, Xu, Ye and Yu \cite{transformers} prove matching
-large-embedding lower bounds for multi-head, multi-layer Transformer
-computation in an arithmetic model enlarged by exponential and logarithm
-gates, using the Baur--Strassen derivative method.  Our statement concerns
-one scalar loss, with positive row-stochastic labels supplied as inputs,
-all rectangular head dimensions, and the larger class of fixed-arity
-$C^3$ comparison trees.  It is not a claim to have discovered the first
-connection between attention and matrix multiplication.
-
-Alman and Song \cite{bounded,gradient} study approximate attention and
-attention-network gradients, including a small-entry regime with fast
-approximation and conditional hardness in another regime.  Saha and Ye
-\cite{io} study data movement between memory levels.  Those objectives
-and resource models differ from the exact scalar-operation problem here.
-The present lower bound does not invoke SETH, does not concern I/O cost,
-and does not apply to labels that are fixed in advance or restricted to
-a discrete collection of one-hot vectors.
-
-The rectangular numerical curve and the batching statement are new
-deductions in this note from the accepted catalog inputs.  A targeted
-primary-source search on 2 December 2026, including the works just cited,
-did not locate this precise combination of scalar output, variable
-stochastic labels, rectangular curve and arbitrary smooth primitives.
-That search is not a proof of priority.  The differentiating calculation
-\eqref{eq:derivative}, the smooth-jet argument, the upper circuit, and the
-near-uniform approximation estimate are self-contained.  There is no
-machine-checked formal proof in this note.  Its exact-exponent conclusions
-remain explicitly conditional on the upstream rectangular theorem.
-
-\begin{thebibliography}{9}
-\raggedright
-\bibitem{sumformula}
-ProveIt research package, \emph{The exact asymptotic sum formula for matrix
-multiplication}, 1 December 2026.  Theorem C and Appendix A.
-Snapshot \texttt{e02689573120d7813977bf5340083e43ad3a3af8}.
-\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/asymptotic_sum_formula/paper/paper.tex}{Pinned LaTeX source}.
-
-\bibitem{scalar}
-ProveIt research package, \emph{One scalar retains matrix-multiplication
-cost: Sharp exact complexity of banded and rectangular Gram statistics
-arbitrarily close to the identity}, 1 December 2026.
-\href{https://github.com/VladimirReshetnikov/ProveIt/blob/e02689573120d7813977bf5340083e43ad3a3af8/docs/theorems/packages/theoretical-computer-science/scalar_matrix_complexity_2026-12-01/paper.tex}{Pinned LaTeX source}, especially the eight-component jet compiler and
-local third-derivative obstruction.
-
-\bibitem{transformers}
-B. Saha, Y. Xu, C. Ye and H. Yu,
-\emph{On the Computational Hardness of Transformers}, 2026.
-\href{https://arxiv.org/abs/2603.11332}{arXiv:2603.11332}.
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{guide}
+Frontier research library.
+\emph{Complexity theory and algorithms. A guide to the main theorems}.
+\href{https://github.com/VladimirReshetnikov/frontier/blob/main/complexity-theory/complexity-overview.tex}{Studies 11 and 157 and Part IV.A}.
 
 \bibitem{bounded}
 J. Alman and Z. Song, \emph{Fast Attention Requires Bounded Entries},
@@ -434,9 +1753,57 @@ Computation for Training Large Language Models}, Advances in Neural
 Information Processing Systems 37 (2024).
 \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/70fa5df8e3300dc30bf19bee44a56155-Abstract-Conference.html}{Official proceedings}.
 
-\bibitem{io}
+\bibitem{io2}
 B. Saha and C. Ye, \emph{The I/O Complexity of Attention, or How Optimal
 is Flash Attention?}, 2024.
 \href{https://arxiv.org/abs/2402.07443}{arXiv:2402.07443}.
+
+\bibitem{single}
+Anonymous. \emph{Exact Softmax Attention Has the Rectangular
+Matrix-Multiplication Exponent in Extended Arithmetic Circuits}.
+ICLR 2027 submission 13348.
+\href{https://openreview.net/forum?id=uZLZCV3OA6}{OpenReview forum}.
+\href{https://acceptodds.com/papers/iclr2027-13348}{Public abstract and discussion},
+especially the author explanations of Theorem 5 and Corollary 27,
+November 2026. Cited for context only.
+
+\bibitem{saha}
+B. Saha, Y. Xu, C. Ye and H. Yu.
+\emph{On the Computational Hardness of Transformers}.
+2026. \href{https://arxiv.org/abs/2603.11332}{arXiv:2603.11332}.
+See the model in Section 2 and Theorems 4.4 and 5.1.
+
+\bibitem{io}
+S. Mausberg.
+\emph{An I/O Lower Bound for Exact Attention}.
+6 October 2026. \href{https://doi.org/10.5281/zenodo.23196152}{Zenodo 23196152}.
+
+\bibitem{ax}
+J. Ax. On Schanuel's conjectures.
+\emph{Annals of Mathematics} (2) \textbf{93} (1971), 252--268.
+\href{https://doi.org/10.2307/1970774}{doi:10.2307/1970774}.
+
+\bibitem{kirby}
+J. Kirby. \emph{Variants of Schanuel's conjecture}.
+2018. \href{https://arxiv.org/abs/1801.08765}{arXiv:1801.08765},
+Theorems 5.1--5.2, differential fields and power series.
+
+\bibitem{open}
+OpenAI. \emph{Exact square and rectangular matrix multiplication
+exponents over every field}. Family 107,
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/107.md}{scope and comparator links},
+snapshot \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+Used for numerical specialization only. The builds were not rerun here.
+
+\bibitem{drop}
+P. Baldi and P. Sadowski.
+\emph{Understanding Dropout}. Advances in Neural Information Processing
+Systems 26 (2013), especially Section 3.2.
+\href{https://proceedings.neurips.cc/paper_files/paper/2013/file/71f6278d140af599e06ad9bf1ba03cb0-Paper.pdf}{Proceedings paper}.
+
+\bibitem{zero}
+B. S. Mityagin. The zero set of a real analytic function.
+\emph{Mathematical Notes} \textbf{107} (2020), 529--530.
+\href{https://arxiv.org/abs/1512.07276}{arXiv:1512.07276}.
 \end{thebibliography}
 \end{document}

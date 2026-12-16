@@ -2,6 +2,8 @@
 
 Research note, 1 December 2026.
 
+For counting distinct visible arc vectors, selected imbalances of optimal flows and laminar group totals, see [the projection theorem](../projected_flow_complexity/paper.tex). Its Corollary 7.2 applies the effective full truncation in Section 3 here.
+
 ## Contents
 - `paper.tex`: complete LaTeX manuscript with numbered theorems and proofs.
 - `paper.pdf`: compiled manuscript.

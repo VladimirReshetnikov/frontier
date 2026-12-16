@@ -1,6 +1,6 @@
 SPARSE RESCALING REPAIRS POLYNOMIAL RECOVERY UNDER SYMMETRIC NOISE
 
-paper.tex and paper.pdf contain the complete 16-page mathematical argument.
+paper.tex and paper.pdf contain the complete mathematical argument.
 Theorems 1.1-1.3 give the exact information quotient, its optimal sample law,
 and sparse rescaling repair for any fixed nonuniform additive noise law.
 Theorems 2.1-2.3 give the cubic F4 specialization, the sharp second repair
@@ -18,15 +18,15 @@ The optimal total count is
 
   m = B/c + sqrt(B*v/c^3)*z - log2(B)/(2*c) + O(1).
 
-Keeping this total optimum to O(1), the necessary and sufficient second
-scale of the altered-probe budget is
+Keeping this total optimum to O(1), the necessary and sufficient
+altered-probe budget satisfies
 
-  r = w/c + (1+o(1))*sqrt((w*v/c^3)*ln(m)).
+  r = w/c + sqrt((w*v/c^3)*(ln(m)-ln(ln(m))+O(1))).
 
 The converse permits adaptive points, adaptive nonzero multipliers, and
 randomization, with deterministic total length and a pathwise cap on r.
 The upper bound uses deterministic designs with fixed multiplier omega.
-This is a second-scale ratio theorem for r, not an O(1) remainder for r.
+The uncertainty in r has order at most sqrt(w/ln(m)).
 
 When Z is uniform on F2, exactly B total and w altered probes recover every
 cubic with zero error. Both numbers are minimal. The included algorithm

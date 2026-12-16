@@ -20,7 +20,7 @@ Begin with rank mixing and compressed observations. Compare the simplex of rank 
 
 ## See also in other topics
 
-- [Study 307 · Optimal noisy recovery of alternating matrices from pairings](../../complexity-theory/computation-and-information/query-complexity/noisy_pairings/README.md) · [PDF](../../complexity-theory/computation-and-information/query-complexity/noisy_pairings/paper.pdf) · [TeX](../../complexity-theory/computation-and-information/query-complexity/noisy_pairings/paper.tex) · [Queries, testing and Boolean degree](../../complexity-theory/computation-and-information/query-complexity/README.md)
+- [Study 307 · Noisy alternating pairings and graph recovery](../../complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/README.md) · [PDF](../../complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/paper.pdf) · [TeX](../../complexity-theory/computation-and-information/query-complexity/optimal_noisy_tensor_polynomial_recovery/paper.tex) · [Queries, testing and Boolean degree](../../complexity-theory/computation-and-information/query-complexity/README.md)
 
 ## Related topics
 

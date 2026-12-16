@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **881 research directories** across **11 subjects** and **147 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **879 research directories** across **11 subjects** and **147 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 288 packages · 296 indexed papers · 313 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 286 packages · 295 indexed papers · 317 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 

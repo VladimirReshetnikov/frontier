@@ -1,9 +1,5 @@
-# Papers · One attention loss with variable labels
+# Scalar attention manuscript
 
-[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](attention_loss_complexity.pdf) · [TeX](attention_loss_complexity.tex) · [Theorem overview](../../../../complexity-overview.pdf)
+[Study guide](../README.md) · [PDF](attention_loss_complexity.pdf) · [LaTeX](attention_loss_complexity.tex) · [Checks](../verification/README.md)
 
-Main manuscript files and included sections.
-
-Classifies exact scalar attention loss by head dimension with variable soft labels. Includes gradients and one Hessian-vector product.
-
-[Shared material and related papers](../../../../../source-manifests/bundles/asymptotic_complexity_2026-12-02/README.md) · `asymptotic_complexity_2026-12-02`
+Sections 1–9 treat tied attention, internal derivatives, exponential gate counts and matrix costs. Sections 10 and 11 compare fixed and variable labels. The last two sections cover dropout, single-variable witnesses and model restrictions. Compile the standalone source with pdfLaTeX until references stabilize.

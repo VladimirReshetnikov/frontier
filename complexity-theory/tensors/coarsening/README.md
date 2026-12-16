@@ -18,7 +18,7 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | 183 | [Boolean orders hidden by proper groupings](tensor_order_universality/README.md) | Realizes arbitrary finite partial orders inside a single class of tensors indistinguishable after every proper grouping. | [PDF](tensor_order_universality/tensor_order_universality.pdf) · [TeX](tensor_order_universality/tensor_order_universality.tex) |
 | 184 | [Exact levels of switched-wire coarsening](switched_wire_hierarchy/README.md) | A path and reflection matching separate every pair of adjacent coarsening levels. Fixed alphabets introduce a distinct entropy term. | [PDF](switched_wire_hierarchy/paper.pdf) · [TeX](switched_wire_hierarchy/paper.tex) |
 | 185 | [Finite spectral tests and invisible antichains](coarsening_spectrum_research/README.md) | Constructs arbitrarily large sets of incomparable tensors with identical proper coarsenings and shows why finite lists of spectral tests fail. | [PDF](coarsening_spectrum_research/paper.pdf) · [TeX](coarsening_spectrum_research/paper.tex) |
-| 186 | [Spectral dimension and grouping hierarchies](tensor_dimension_hierarchies/README.md) | Simultaneously bounds the strength of grouping tests and Euclidean price tests of a given dimension. | [PDF](tensor_dimension_hierarchies/paper.pdf) · [TeX](tensor_dimension_hierarchies/paper.tex) |
+| 186 | [Spectral dimension and grouping hierarchies](tensor_dimension_hierarchies/README.md) | Bounds grouping and dimension tests simultaneously. For single-pair wire extraction from graph alternatives, nested terminal cuts achieve the exact rate. | [PDF](tensor_dimension_hierarchies/paper.pdf) · [TeX](tensor_dimension_hierarchies/paper.tex) |
 
 ## Related topics
 

@@ -10,6 +10,8 @@ Let `s` be the sum of ceiling binary logarithms of surviving interaction ranks, 
 2. **Polynomial workspace:** conditional on the catalogued precision-extension lemma, the exact rational answer, with arbitrary bit precision, takes `L^O(1) 2^O(s/sqrt(log2(2+s)) + C_*)` time and polynomial space. Here `C_*` counts only expensive high-degree sites after spin-copy splitting. In particular `D=O(s^0.9)` suffices for the full exponent in polynomial space.
 3. **Marginal barrier:** unconditionally, one exact original-site marginal is #P-hard under a one-query metric reduction even when weights are strictly positive rationals, all edge ranks are two, domains have at most eight states, maximum degree is three, the partition function is one, and a valid elimination schedule leaves an empty core. Exact sampling is polynomial-time in the constructed examples. This concerns a supplied order, not every tie-breaking rule.
 
+4. **Block profiles.** On the same core, Theorem 1.2 recovers the exponent of the [rank-based algorithm](../rank_interaction_counting/main.tex). Compute each block profile before changing any unary weights. Corollaries 8.1 and 8.2 use the largest such profile for exact evaluation and, with nonnegative weights and positive total, exact expected-time sampling of all spins and deterministic marginals of the surviving spins.
+
 ## Reproduction
 
 - `paper.tex`, `paper.pdf`: proofs, explicit dependencies, comparison of guarantees, limitations and research questions.

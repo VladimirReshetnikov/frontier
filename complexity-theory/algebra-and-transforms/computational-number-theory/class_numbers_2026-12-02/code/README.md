@@ -1,13 +1,7 @@
-# Code · A deterministic one-fifth exponent for imaginary quadratic class numbers
+# Deterministic class numbers from one Dirichlet L-function — numerical checks
 
-[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../paper.pdf) · [TeX](../paper.tex) · [Theorem overview](../../../../complexity-overview.pdf)
+[Example guide](../README.md) · [Read the proof](../paper.pdf)
 
-Programs for the constructions, computations and finite checks.
+[classnum.py](classnum.py) · [verification_output.txt](verification_output.txt) · [verify.py](verify.py)
 
-Recovers the Shanks–Lenstra running time using RH only for the quadratic Dirichlet L-function attached to the discriminant.
-
-## Files
-
-- [`classnum.py`](classnum.py)
-- [`verification_output.txt`](verification_output.txt)
-- [`verify.py`](verify.py)
+The local modules implement form arithmetic and the small-instance tests in the final section. The driver is verify.py. The output records finite comparisons using the supplied parameters. Empirical tolerances do not certify Input A.
