@@ -2,7 +2,7 @@
 
 [Up one level](../README.md) · [Library](../../../README.md) · [Source dates](../../../REGISTRY.md)
 
-A cut separates the two ends of each wire and turns a tensor into a matrix. These papers ask how small the ranks of the summands can be if each summand may use a different cut and only certain cuts are allowed.
+A cut separates the two ends of each wire and turns a tensor into a matrix. These papers ask how small the ranks of the summands can be if each summand may use a different cut and only certain cuts are allowed. For the use of two cuts in exact network contraction, follow the [integral crossing in Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) and the [rectangular recursion in Study 360](../../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf).
 
 **Reading order.** Begin with the simultaneous two-rank construction over arbitrary fields. For three wires, compare deleting a cut with assigning separate budgets to ordinary and transposed terms, then vary the wire dimensions. For equal wires in powers of two, read the cut-count theorem before the asymmetric Hadamard budget region.
 

@@ -4,7 +4,7 @@
 
 Start with low-rank pair interactions, adaptive bases or histogram constraints. The weighted sum may record an entire energy distribution.
 
-**Reading order.** The adaptive-rank algorithm develops the low-rank pair-interaction method by choosing the contraction basis locally.
+**Reading order.** The adaptive-rank algorithm develops the low-rank pair-interaction method by choosing the contraction basis locally. Continue to [Study 360](../../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf) for a polynomial-space algorithm at the adaptive interaction-rank bound for explicit signed rational spin systems.
 
 Study numbers follow [Part V of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
 

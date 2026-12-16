@@ -8,7 +8,7 @@ Begin with [350](sat_affine_contraction/report.pdf) for the four directions of t
 
 ## Papers
 
-The 6 studies below refer to 5 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 6 studies below refer to 5 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. For the integral crossing construction see [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf). [Study 360](../adaptive-contraction/balanced_grids/balanced_grids.pdf) uses the affine plane on nine points to bound the final cached contraction.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |

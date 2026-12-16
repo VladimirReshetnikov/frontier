@@ -8,7 +8,7 @@ Read [321](3sat_precision_refinement/report.pdf), [324](eth_contraction_improvem
 
 ## Papers
 
-The 9 studies below refer to 6 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 9 studies below refer to 6 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. For the integral crossing construction see [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf). [Study 360](../adaptive-contraction/balanced_grids/balanced_grids.pdf) uses the two sums of squares for degree and edge multiplicity to choose the grid size.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |

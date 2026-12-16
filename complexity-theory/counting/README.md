@@ -2,7 +2,7 @@
 
 [Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [TeX source](../complexity-overview.tex) · [Registry](../../REGISTRY.md)
 
-For the independent counting algorithms and the sequence of refinements to Boolean-network contraction, see [subexponential SAT and exact contraction](../subexponential-sat/README.md).
+For the independent counting algorithms and the sequence of refinements to Boolean-network contraction, see [subexponential SAT and exact contraction](../subexponential-sat/README.md). [Study 360](../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf) applies the same contraction theorem to SAT and spin partition functions.
 
 Decide what counts as a distinct solution. A visible assignment may have many witnesses, a cycle cover can have several components, and many flows can share the same projection.
 

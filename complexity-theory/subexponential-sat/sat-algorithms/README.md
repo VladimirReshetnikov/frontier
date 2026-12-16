@@ -8,7 +8,7 @@ The Claude manuscript ([318](claude-2o-n-3sat/eth.pdf)) is independent of the Bo
 
 ## Papers
 
-The 4 studies below refer to 3 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 4 studies below refer to 3 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. For the integral crossing construction see [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf). [Study 360](../adaptive-contraction/balanced_grids/balanced_grids.pdf) improves the coefficients for counting by incidence blocks.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |

@@ -1,6 +1,8 @@
 # Adaptive rank-sensitive contraction
 
-Start with `paper.pdf` (12 pages). Research note, 2 December 2026.
+[Topic](../README.md) · [Study 217, 2 December 2026](paper.pdf) · [LaTeX source](paper.tex) · [Overview](../../../complexity-overview.pdf)
+
+For the application of balanced rectangular grids to spin systems, see [Study 360](../../../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf) ([TeX](../../../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.tex)). Compare the interaction-rank budget below with the degrees and edge multiplicities of the resulting Boolean network.
 
 ## Results
 

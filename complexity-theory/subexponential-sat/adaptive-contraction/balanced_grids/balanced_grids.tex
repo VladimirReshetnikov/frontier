@@ -1,0 +1,1287 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in,top=1.04in,bottom=1.04in,headheight=14pt]{geometry}
+\usepackage{booktabs,microtype,xcolor,enumitem,tabularx,titlesec,fancyhdr,tikz,xurl}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{17304D}
+\definecolor{teal}{HTML}{00665D}
+\definecolor{mist}{HTML}{EAF4F2}
+\definecolor{rust}{HTML}{A34323}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Balanced rectangular grids for exact tensor contraction},pdfauthor={}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Balanced rectangular grids}
+\fancyhead[R]{\small\sffamily\color{teal}Exact tensor contraction}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}COMPUTATIONAL COMPLEXITY\quad/\quad STUDY 360}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{teal}}{\thesubsection}{.65em}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Cstr}{2.184}
+\newcommand{\Cplain}{1.781}
+\newcommand{\Cfast}{1.33533}
+\newcommand{\notehead}[1]{\par\medskip\noindent{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\old}[2]{\href{https://github.com/VladimirReshetnikov/frontier/blob/6ed30e3ea60e34a5fcbabed7c6e9b00752f2fa30/complexity-theory/#1}{#2}}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=4pt}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{teal}\sffamily\bfseries COMPUTATIONAL COMPLEXITY\hfill 16 DECEMBER 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{1pt}}\par\vspace{10pt}
+{\noindent\fontsize{26}{30}\selectfont\sffamily\bfseries\color{ink}
+Balanced rectangular grids\\for exact tensor contraction\par}
+\medskip
+{\noindent\large\sffamily\color{teal}Polynomial space, sharp nine-site plans and exact counting\par}
+\bigskip
+\noindent\textbf{Abstract.}
+A recursive contraction can shrink the total squared width of a network and
+still make one tensor prohibitively expensive to evaluate. We control
+the sum of squares at every site as well as the global sum. This lets us
+choose the direction of an unequal grid \emph{after} seeing its crossing
+ranks, while fixing the terminal clique size in advance.
+
+For $s$ Boolean wires of polylogarithmic maximum degree we obtain
+deterministic bit time $\poly(I+s)\,2^{(C+o(1))s/\sqrt{\lg s}}$, where
+$I$ is input length and $\lg=\log_2$. The coefficients below compare
+with the quadratic contraction theorem of Study~18. The general bound
+uses two empirical moments and allows the saving to grow arbitrarily
+slowly.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Evaluation model & Study 18 & Here\\
+\midrule
+Streamed, polynomial space & $3.131$ & $\Cstr$\\
+Stored tables, ordinary ring operations & \textemdash & $\Cplain$\\
+Stored tables, fast rectangular products & $1.827$ & $\Cfast$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+For arbitrary-density exact \#3-SAT the streamed and fast coefficients
+become $4.368$ and $2.67066$ on the scale $n\lg\lg n/\sqrt{\lg n}$.
+For explicit signed rational spin systems we obtain the adaptive
+interaction-rank bound in polynomial space, including growing domains
+and arbitrary input precision. The fast algorithm uses a characteristic-zero
+matrix theorem. We prove a sharp minimax identity for its nine-site cost
+model. The improvements concern the leading exponents and the range of
+the space bound. The logarithmic order for unrestricted fixed-width SAT
+is unchanged.
+\medskip
+
+\noindent{\small\textbf{Status.} Research manuscript. The proofs use the integral
+crossing lemma of Study~18. The accompanying program checks finite
+certificates and numerical inequalities. The general results have no
+machine-checked proof here.}
+{\small\setlength{\parskip}{0pt}\renewcommand{\contentsname}{Reading guide}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.65em}}
+\makeatother
+\tableofcontents}
+\clearpage
+\section{The contraction theorem}\label{sec:main}
+A network is a loopless undirected multigraph. Each edge carries a
+Boolean variable, and a vertex $v$ has a function $T_v$ of the variables
+on its incident edges. In a commutative ring with identity, compute
+\[
+ Z=\sum_{\sigma\in\{0,1\}^{E}}\prod_v T_v(\sigma|_{\delta(v)}).
+\]
+Let $t=|E|\le s$, let $d_v$ count incident wires and let $m_{uv}$
+count wires with endpoints $u,v$. Use an upper budget $s$ even if
+some wires were fixed in preprocessing. Define
+\begin{equation}\label{eq:J}
+ D_2=\sum_v d_v^2,\qquad P_2=\sum_{u<v}m_{uv}^2,\qquad
+ J=\min\left\{\sqrt s,\frac{s^2}{D_2},\frac{s}{\sqrt{P_2}}\right\}.
+\end{equation}
+A zero denominator gives infinity. Products of isolated scalars are
+evaluated directly. All asymptotic logarithms are to base two.
+
+\begin{theorem}[Two moments and two space regimes]\label{th:main}
+Suppose $J\to\infty$. Use $\poly(I+s)$ bits per ring element, with
+polynomial-time ring operations and constants $0,1$. An original
+entry must be computable deterministically in polynomial space and
+$\poly(I+s)2^{o(s/\sqrt{\lg J})}$ time, uniformly over indices.
+Then the contraction is computable deterministically in bit time
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle (I+s)^{O(1)}
+       2^{(C+o(1))s/\sqrt{2\lg J}}.}
+\end{equation}
+For $C=\Cstr$ the working space is polynomial in $I+s$.
+For $C=\Cplain$ the space is at most the time bound. Both statements
+hold over the ring just described. For $C=\Cfast$ and the latter space
+bound, take $\Z/M\Z$ or $(\Z/M\Z)[X]/(X^q)$, where $\lg M$ and $q$
+are polynomially bounded. This last result uses the rational matrix
+bounds of~\cite{uz}. For bounded $J$ one can enumerate all wires.
+\end{theorem}
+The input describes polynomially many vertices and the entry algorithm.
+We count bit operations, with polynomial-bit random addresses in the
+stored versions. The theorem also applies to integer outputs by
+reduction modulo a sufficiently large power of two when a polynomial
+bit bound for the answer is known and residues can be queried.
+
+\begin{corollary}\label{cor:moments}
+If $D_2\le s^{2-\nu}\poly(\lg s)$ and $P_2\le s^{2-2\nu}\poly(\lg s)$
+for fixed $0<\nu\le1/2$, the exponent is at most
+$(C/\sqrt{2\nu}+o(1))s/\sqrt{\lg s}$. If the maximum degree satisfies
+$1\le\Delta=o(s)$, it is at most $(C+o(1))s/\sqrt{\lg(s/\Delta)}$.
+\end{corollary}
+\begin{proof}
+In the first case $J\ge s^\nu/\poly(\lg s)$. In the second,
+$D_2\le 2s\Delta$ and $P_2\le s\Delta$, so eventually
+$J\ge\sqrt{s/\Delta}$ for $\Delta\ge1$. As always impose the entry
+hypothesis at the scale being used.
+\end{proof}
+
+\subsection{Why the shape of the grid matters}
+A square grid on $k$ sites produces $\sqrt k$ sites. Repetition
+forces an initial size $G^{2^D}$ for a chosen last size $G$. Successive
+admissible \emph{logarithms} differ by a factor two. For sharp constants
+this leaves a substantial gap even at enormous sizes.
+
+Instead start with $G^N$ sites, split $N=u+v$, and arrange
+$G^u$ rows and $G^v$ columns. If $W$ is the scaled Euclidean norm of
+the widths, the two children obey $W_R^2+W_C^2\le W^2$ to leading
+order. Thus one can keep $W_R^2\le (u/N)W^2$ or
+$W_C^2\le(v/N)W^2$. The surviving ratio $W^2/\lg k$ never increases
+appreciably. At small sizes we recover square grids by arranging that
+the starting exponent is a multiple of a growing power of two.
+\begin{center}
+\begin{tikzpicture}[>=Latex,every node/.style={font=\sffamily\small},
+box/.style={draw=teal,fill=mist,minimum width=1.13cm,minimum height=.58cm,rounded corners=2pt}]
+\node[box] (s) at (0,0) {$12$};
+\node[box] (p) at (1.85,0) {$6$};
+\node[box] (q) at (3.7,.56) {$2$};
+\node[box] (r) at (3.7,-.56) {$4$};
+\node[box] (a) at (5.55,-.56) {$2$};
+\node[box] (b) at (7.4,0) {$1$};
+\foreach \i/\j in {s/p,p/q,p/r,r/a,q/b,a/b}
+ \draw[->,thick,ink] (\i)--(\j);
+\node[above,text=rust] at (2.75,.25) {$1/3$};
+\node[below,text=rust] at (2.75,-.25) {$2/3$};
+\node[align=left,anchor=west,text=ink] at (8.45,0) {sites $=G^n$\\box label $=n$};
+\end{tikzpicture}\par\medskip
+\parbox{.93\linewidth}{\small\textbf{Figure 1.} For this example $N=12$ and $R=2$. At $n=6$ the two possible children have different
+sizes. Each tuple follows just one branch. The fractions are allowances
+for the square of the norm.}
+\end{center}
+Controlling the norm alone does not control a table lookup. Our second
+invariant bounds the energy incident to each site. A single ordering of
+the sites balances both candidate directions. A further choice, which
+alternates the roles of the two ends of each local factor, cuts the
+worst private summation cost. These local estimates are responsible for
+making the fixed endpoints $G=16$ and $G=9$ affordable.
+
+\subsection{Relation to the preceding work}
+The public developments of OpenAI and Anthropic~\cite{oa,anth}
+supply the broader subexponential counting context. We use the
+two-direction grid idea of~\cite{anth} and the integral crossing
+technology developed from~\cite{geom} in~\cite[Sections 4 and 7]{quad}.
+The earlier ProveIt collection~\cite{prov} includes the linear flags,
+affine plans and support calculations studied in~\cite{flags,plans}.
+The paper of Vandebroek~\cite{van} treats explicit constants and
+density dependence. We compare actual numerical bounds to
+\cite[Theorem 4.1]{quad}, which uses the same two moments with
+fixed $\nu$ and has a complete end-to-end cost analysis.
+
+We give the packing, recursion, access costs and terminal proofs below.
+We import the crossing lemma explicitly. For SAT we reuse the
+reductions from~\cite{quad}, separately from that paper's numerical
+optimization. For spin systems the construction in Section~\ref{sec:spin}
+starts directly with the interaction matrices. It addresses the space
+question left by the adaptive time bound of~\cite{adapt}.
+
+\section{Making a regular starting instance}\label{sec:pack}
+Write $E_k=\binom{k}{2}$. In a clique on $k$ sites the edge $ij$ is a
+bundle of $w_{ij}$ bits, possibly empty. Put
+\[
+ Q=\sum_{i<j} w_{ij}^2,\qquad q_i=\sum_{j\ne i}w_{ij}^2,\qquad
+ W=k\sqrt{Q/2}.
+\]
+The total width is at most $\sqrt{1-1/k}\,W$. We use a budget $M$
+for $Q$ and its scaled form $S=k\sqrt{M/2}$. A local bound will
+always refer to $M$, even when $Q$ is much smaller.
+
+Set $\lambda=\ceil{\lg(2+J)}$, $B=\lambda^4$ and fix $G=16$ for
+streaming or $G=9$ for tables. For sufficiently large $J$ put
+\begin{equation}\label{eq:start}
+ N_0=\floor{\log_G(J/\lambda^{10})},\quad
+ R=2^{\floor{(\lg N_0)/2}},\quad
+ N=R\floor{N_0/R},\quad k_0=G^N .
+\end{equation}
+All tests can be made by integer comparisons, squaring nonnegative
+quantities where necessary. Small inputs outside this prescription
+are handled by enumeration. We have $R\to\infty$, $R=O(\sqrt N)$,
+$\lg k_0=(1-o(1))\lg J$, and $k_0^2\le s/\lambda^{20}$.
+This choice uses the effective parameter even if $J$ is much smaller
+than $\lg s$.
+
+\begin{lemma}[Regularization by fixing a small excess]\label{lem:root}
+There is a deterministic reduction to at most $2^{s/\lambda^2}$
+initial cliques on $k=k_0$ sites with
+\[
+ Q\le M_0,\quad q_i\le 2M_0/k,\quad
+ S_0=k\sqrt{M_0/2}=(1+o(1))s .
+\]
+A query to one initial site and, in the table model, full initial
+tabulation have time $\poly(I+s)2^{o(s/\sqrt{\lambda})}$. A single
+query uses polynomial space.
+\end{lemma}
+\begin{proof}
+Assign vertices independently to the $k$ sites. Let $w_e$ count
+intersite wires, let $h_i$ be the total original degree assigned to
+site $i$ and put $H=\sum_i h_i^2$. Two disjoint wires land on the
+same unordered nonloop pair with probability at most $1/E_k$.
+With one common endpoint the bound is $1/k$, and parallel or equal
+wires can always collide. Counting ordered pairs gives
+\[
+ \E Q\le t^2/E_k+D_2/k+P_2,\qquad
+ \E H\le4t^2/k+D_2,\qquad
+ \E\sum_e w_e=t(1-1/k).
+\]
+In particular the centered objective
+\[
+ F=\sum_e(w_e-t/E_k)^2+H/\ceil{k^{3/2}}
+\]
+has expectation at most
+\[
+ \frac{2t^2}{kE_k}+\frac{D_2}{k}+P_2+
+ \frac{4t^2/k+D_2}{k^{3/2}}
+ =O\left(\frac{s^2}{E_k\lambda^{10}}\right).
+\]
+Here $k/J\le\lambda^{-10}$ and $k^{-1/2}=o(\lambda^{-10})$.
+Every expectation involves at most four vertex labels per summand.
+Assign one vertex at a time to minimize the conditional expectation,
+using rational computations. Thus $F\le s^2/(E_k\lambda^4)$ eventually.
+
+On every bundle keep at most $\ceil{t/E_k}$ wires. Enumerate all
+assignments to the surplus wires, using the same fixed value at both
+ends. Their count in bits is at most
+$\sum_e|w_e-t/E_k|\le\sqrt{E_k F}\le s/\lambda^2$.
+With $M_0=E_k\ceil{s/E_k}^2$, both promised inequalities now hold
+and $S_0/s=1+O(1/k+k^2/s)$. The centering is important. Merely
+controlling the global square sum could leave a single very heavy site.
+
+Finally $H=O(s^2/\sqrt k)$, so each $h_i=O(s/k^{1/4})$. Given the
+external indices of a site, sum over its internal wires and multiply
+the original vertex entries. Even enumerating its external indices as
+well costs at most $2^{h_i}$ assignments, times polynomial overhead
+and the original entry cost. This proves the access and space bounds.
+\end{proof}
+
+\section{The rectangular recurrence}\label{sec:grid}
+\subsection{The algebraic input}
+We state the precise interface that we take from
+\cite[Lemma 4.2 and Section 7]{quad}. For a rectangle with opposite
+diagonal widths $x,y$ the four-index tensor in row order is
+$[a=d][b=c]$. For $0\le x,y\le B$ it is a sum of $O((B+2)^2)$
+integral tensors. Each summand admits both a row and a column
+factorization. For example the row form is
+$\sum_{j<2^r}A_j(a,b)D_j(c,d)$. If the column form uses $c'$ bits,
+\begin{equation}\label{eq:cross}
+ \norm{(r,c')}\le \sqrt2\,\norm{(x,y)}+O(\lg(B+2)).
+\end{equation}
+Indices can be padded by zeros. Pieces, widths and factor entries
+are effective in $2^{\poly(B+1)}$ time and $\poly(B+1)$ space,
+with polynomial-bit integers in $B+1$. The proof in~\cite{quad}
+takes differences between successive integral splittings of the
+crossing. In particular the \emph{same summand} has both factorizations.
+The integer identity can be mapped to the coefficient ring.
+
+For long diagonals use $p=\max(1,\ceil{\max(x,y)/B})$ chunks.
+Split each string into $p$ nearly equal lengths in nonincreasing
+order. Tensor together one summand per chunk. The two total widths
+satisfy, with $\epsilon_B=O(\lg B/B)$,
+\begin{equation}\label{eq:chunk}
+ \norm{(r,c')}\le(\sqrt2+\epsilon_B)\norm{(x,y)}+O(\lg B).
+\end{equation}
+Indeed each pair of lengths differs from $(x/p,y/p)$ in norm by at
+most $\sqrt2$. Sum \eqref{eq:cross} by the triangle inequality.
+A tuple on a whole grid is specified by
+$O((k^2+S/B)\lg B)$ bits. Keep the chunk factors separate. Their
+order will be useful for entry access.
+
+\subsection{Balancing two partitions at once}
+At a node with $k=G^n$ sites, if $n>R$ split $n/R$ into its floor
+and ceiling halves and multiply each by $R$. If $1<n\le R$, halve
+$n$ exactly. Write the two exponents as $u,v$, so $u+v=n$.
+Set $a=G^u$, $b=G^v$. A node with $n=1$ is terminal.
+The depth is $O(\lg N)$ and $1/3\le u/n,v/n\le2/3$.
+
+\begin{lemma}[Simultaneous balance]\label{lem:balance}
+If $Q\le M$ and $\max_i q_i\le LM/k$, one can place the sites in an
+$a$ by $b$ array so that for every row $U$,
+\begin{equation}\label{eq:mass}
+ I_U=\sum_{i\in U}q_i\le \frac{M}{a}Y(a,b,L),\qquad
+ Y(a,b,L)=2+(1-1/a)L/b .
+\end{equation}
+The transposed inequality holds for every column of this same array.
+\end{lemma}
+\begin{proof}
+For $a\le b$ we have $a\mid b$. In decreasing order of $q_i$, place
+site number $j=0,\ldots,ab-1$ at
+\[
+ (j\bmod a,\ (j+\floor{j/b})\bmod b).
+\]
+The difference of the two coordinates modulo $a$ recovers
+$\floor{j/b}$, hence this is a bijection. Each consecutive aligned
+block of $a$ labels hits each row once. Blocks of $b$ do the same
+for columns. Among the first $h$ labels a row has at most
+$\ceil{h/a}\le h/a+1-1/a$ representatives. Summation by parts gives
+$I_U\le 2Q/a+(1-1/a)\max_i q_i$, as required. Transpose when $a>b$.
+\end{proof}
+
+\subsection{Choosing a direction after expansion}
+Expand all opposite diagonals by \eqref{eq:chunk}. For each tuple,
+one possible child combines the sites of each row. The new bundle
+between two rows concatenates the $b$ vertical strings and $E_b$
+row indices between them. Horizontal strings are internal. The other
+child combines columns and uses column indices. Denote the respective
+square sums by $Q_R,Q_C$. In a row bundle Cauchy--Schwarz gives
+\begin{equation}\label{eq:weighted}
+ \left(\sum_{\rm straight}w+\sum_{\rm rect}r\right)^2
+ \le \underbrace{(b/2+E_b)}_{b^2/2}
+ \left(2\sum_{\rm straight}w^2+\sum_{\rm rect} r^2\right).
+\end{equation}
+Each straight edge occurs in only one of the two directions. Giving
+it twice the weight allows the exact factor $b^2/2$.
+
+\begin{lemma}[Global and local budgets]\label{lem:prop}
+Start with $M_0,L=2$ in Lemma~\ref{lem:root}. Set $\eta=\lambda^{-2}$.
+For a node at depth $d$ use
+\[
+ S=(1+\eta)^d S_0\sqrt{n/N},\qquad M=2S^2/k^2.
+\]
+For each tuple one can deterministically choose a child satisfying
+both bounds $Q'\le M'$ and $q'_i\le L'M'/k'$. If it has $a$ sites then
+\begin{equation}\label{eq:L}
+ k'=a,\qquad M'=(1+\eta)^2 b^2(u/n)M,\qquad
+ L'=(n/u)Y(a,b,L).
+\end{equation}
+Exchange $a,b$ and $u,v$ for the other choice. Throughout $L\le7$
+for all sufficiently large $J$.
+\end{lemma}
+\begin{proof}
+Sum \eqref{eq:weighted} and its transpose. The norm on the right
+consists of straight widths weighted by $\sqrt2$ and both rank
+widths of each rectangle. By \eqref{eq:chunk} and the triangle inequality,
+\[
+ \sqrt{Q_R/b^2+Q_C/a^2}
+ \le (1+O(\lg B/B))\sqrt M+O(k\lg B).
+\]
+For a single row $U$, let $q'_U$ be the sum of squared widths incident
+to its child site. The diagonal pairs between $U$ and another row
+use only edges incident to $U$, each once. There are at most $ab^2$
+such rectangles over all partners of $U$. The same calculation gives
+\[
+ \sqrt{q'_U}/b\le(1+O(\lg B/B))\sqrt{I_U}
+                         +O(\sqrt a\,b\lg B).
+\]
+Upon using \eqref{eq:mass}, both additive errors relative to the
+respective budgets $\sqrt M$ and $\sqrt{YM/a}$ are
+$O(k^2\lg B/S)=o(\eta)$, since $k^2\le s/\lambda^{20}$ and
+$S=\Omega(s/\sqrt\lambda)$. Also $\lg B/B=o(\eta)$.
+
+Thus the two global terms under the first square root sum to at most
+$(1+\eta)^2M$. Select the direction minimizing
+$Q_R/(b^2 u)$ or $Q_C/(a^2 v)$. The smaller is at most
+$(1+\eta)^2 M/n$. The local bound holds in both directions and
+gives \eqref{eq:L} by substitution. Above the square part of the
+schedule, $L'\le3(2+7/G^R)\le7$. Within it $L'\le4+14/G<7$.
+This proves the induction.
+\end{proof}
+
+\notehead{Correctness and overhead.}
+For a fixed tuple, replacing all rectangles by either one of their
+factorizations preserves its value. Sum the chosen child contractions
+over the tuples. Choosing directions independently for individual
+rectangles would lack a common partition. Our algorithm makes one
+choice for the entire tuple.
+
+There are $O(\lg\lambda)$ levels, so $(1+\eta)^d=1+o(1)$ uniformly.
+The logarithm of the total number of tuple histories is at most
+\[
+ O\bigl((k_0^2+s/B)(\lg B)\lg\lambda\bigr)
+      =o(s/\sqrt{\lambda}).
+\]
+This includes all prefixes up to polynomial factors. Logarithms of
+auxiliary factor costs and of flag searches below are bounded by
+$\poly(\lambda)$ per level. Even if paid along a full path these
+are negligible. Control decisions use integer width data. The
+real budgets are only used in the analysis.
+
+
+\section{Paying for an entry}\label{sec:access}
+Fix all external indices of a child row $U$. The vertical strings are
+fixed. Between sites $i,j$ of this row there is a horizontal string of
+width $\ell_{ij}$, and for each of $a-1$ other rows there is a factor on
+the two local diagonal strings. Its rank index has already been fixed.
+The following calculation applies with rows and columns interchanged.
+
+\subsection{Alternating the transmitted end}
+For one chunk the factor is a matrix $A(\alpha,\beta)$. Either transmit
+$\alpha$ from site $i$ to $j$ and sum $\beta$ privately at $j$, or
+transmit $\beta$ and sum $\alpha$ privately at $i$. For example
+\[
+ \sum_{\alpha,\beta} f_i(\alpha)f_j(\beta)A(\alpha,\beta)
+ =\sum_\alpha f_i(\alpha)
+       \left(\sum_\beta f_j(\beta)A(\alpha,\beta)\right).
+\]
+All other axes stay in the two tensors. Alternate the transmitted end
+over the chunks of each rectangle. Because the chunk lengths are
+nonincreasing, the two parity sums for either original string differ
+by at most $B$. For an original pair of lengths $x,y$, this costs at
+most $(x+y)/2+O(B)$ transmitted bits. At either site at most half
+its own length plus $O(B)$ is private. All private sums can be made
+locally after the transmitted strings are fixed.
+
+Let $t_{ij}$ be the total internal bundle width and $p_i$ the private
+width at a site. Disregarding nonnegative errors of total size
+$O(k^2B)$, we may charge
+\[
+ \bar t_{ij}=\ell_{ij}+\tfrac12\sum_{\text{rectangles at }i,j}(x+y),
+ \qquad \bar p_i=\tfrac12\sum_{h\ne i}w_{ih}.
+\]
+Here the rectangles in the sum have their two row corners at $i,j$.
+The harmless private upper bound includes straight edges as well.
+Cauchy--Schwarz with weight two on the horizontal width gives
+\begin{align}
+ \sum_{i<j\text{ in }U}\bar t_{ij}^{\,2}
+ &\le \left(\tfrac12+\tfrac{2(a-1)}4\right) I_U
+ \le YM/2,\label{eq:row}\\
+ \max_i\bar p_i
+ &\le\tfrac12\sqrt{(k-1)LM/k}
+ =\sqrt{L/2}\,\frac{\sqrt{1-1/k}}{k}\,S.\label{eq:private}
+\end{align}
+A horizontal edge is counted twice in $I_U$ and every involved
+diagonal once. The rounding costs over the path are
+$O(k_0^2B\lg\lambda)=o(s/\sqrt{\lambda})$. One can charge them to
+every tree path by their total width, without assuming fractional
+indices.
+
+\subsection{The flag estimate used for streaming}
+We include the argument of~\cite{flags,quad} to specify exactly what
+is counted. For a binary tree on the sites, at a split enumerate the
+wires crossing between the two children. For each assignment evaluate
+both subtrees and multiply their answers. Their running times add.
+The cost exponent is bounded by the greatest sum of cut widths on
+a root-to-leaf path, plus the cost exponent of a leaf query. Cuts
+on a path are edge-disjoint.
+\begin{lemma}[Linear flags]\label{lem:flag}
+On $b=2^j$ sites with edge lengths $z$, some binary tree has maximum
+path cost at most $\beta_b\sqrt{E_b}\norm z$, where
+\[
+ \beta_b=\sqrt{\frac{4b+10}{9b}}.
+\]
+It can be selected in polynomial space and $2^{O((\lg b)^2)}$ times
+polynomial work.
+\end{lemma}
+\begin{proof}
+Use the cosets of a descending complete flag $F$ of subspaces of
+$\F_2^j$ as the tree. Let $P(F,i)$ be the set of all edges cut
+on the path to leaf $i$. For a nonzero difference $d$, let $U_F(d)$
+be the smallest flag subspace containing it. The ordered edge
+$(x,x+d)$ is on that path exactly when $x\in i+U_F(d)$.
+For two flags the intersection of the corresponding cosets is empty
+or has the size of the intersection of the two subspaces. Summing
+over $d$ and dividing by two proves
+\[
+ |P(F,i)\cap P(F',i')|\le |P(F,0)\cap P(F',0)|.
+\]
+Choose a maximizing leaf $i_F$ for each flag. Expanding the squared
+norm shows that $\norm{\E_F\one_{P(F,i_F)}}$ is at most the norm for
+the common origin. A path has $(b^2-1)/3$ edges by the geometric sum
+of its cut sizes. For leaf zero all $b-1$ incident edges are present.
+The remaining edges have equal probability by linear symmetry, hence
+probability $2/3$ when this class is nonempty. The squared norm is
+$(b-1)+(4/9)E_{b-1}=E_b\beta_b^2$. Apply Cauchy--Schwarz against $z$
+and select a flag no worse than the average. Invertible binary matrices
+list the flags with equal repetitions.
+\end{proof}
+
+\subsection{A common cost formula}
+Put $\gamma_b=\beta_b$ when using flags and $\gamma_b=1$ for brute
+enumeration of the internal bundles. With $k=ab$, define
+\begin{equation}\label{eq:h}
+ h(a,b,L)=
+ \frac{\gamma_b}{a}\sqrt{(1-1/b)Y(a,b,L)/2}
+ +\frac{\sqrt{L/2}}{ab}\sqrt{1-1/(ab)}.
+\end{equation}
+By \eqref{eq:row}, \eqref{eq:private} and Lemma~\ref{lem:flag},
+a child query costs at most $2^{h(a,b,L)S}$ parent queries up to
+the previously bounded overhead. Use flags on the actual integer
+widths. For the bound one can first choose a flag for $\bar t$,
+add all rounding errors and then observe that the best actual flag
+does at least as well. In the brute version the same conclusion
+follows by summing the widths. For $L\le7$ and $a,b\ge9$,
+$h(a,b,L)\le2/a$.
+
+The number of external bits of that child site is bounded by
+$\sqrt{(a-1)L'M'/a}$. In units of the \emph{child} budget $S'$
+this is
+\begin{equation}\label{eq:emit}
+ e(a,L')=\sqrt{2(1-1/a)L'}/a\le4/a .
+\end{equation}
+A stored build from a stored parent thus has exponent at most
+$h(a,b,L)S+e(a,L')S'$. Both terms must be paid in the same operation.
+
+\section{End-to-end costs}\label{sec:cost}
+Let $U_0=s/\sqrt N$. At $k=G^n$ the budget is at most
+$(1+o(1))\sqrt n\,U_0$. On the outer rectangular levels $n>R$
+the chosen child has $u\ge n/3$. Both query and emission costs together
+are at most $(1+o(1))6\sqrt n\,G^{-n/3}U_0$.
+Even their sum over every integer $n>R$ is $o(U_0)$. This is why
+unequal splits can remove the rounding loss without affecting the
+leading coefficient.
+
+On the remaining levels write $g_i=G^{2^i}$. The step from $g_i^2$
+to $g_i$ has $n=2^{i+1}$, and the parent local bound may be taken as
+\[
+ L_i=4+14/g_i^2 .
+\]
+Indeed its predecessor is a square split into $g_i^2$ sites, except
+possibly at the first square step after the rectangular part.
+At that first step use $L\le7$ instead. Its cost is $o(U_0)$ because
+$R\to\infty$. In all the following series the omitted first step
+can therefore be charged separately. Finally
+\begin{equation}\label{eq:units}
+ U_0=(\sqrt{2\lg G}+o(1))\frac{s}{\sqrt{2\lg J}}.
+\end{equation}
+
+\subsection{Polynomial space}
+Use $G=16$, a terminal flag and a flag for each row query. Since
+the parent is evaluated afresh for each call, the factors in the
+query count multiply. The coefficient before rounding is at most
+\begin{equation}\label{eq:stream}
+ \sqrt8\left(\beta_{16}\sqrt{15/16}
+       +\sum_{i\ge0}2^{(i+1)/2}h(g_i,g_i,L_i)\right).
+\end{equation}
+The finite evaluation is close enough to the rounding threshold to
+merit explicit bounds. These are outward bounds on the individual
+terms, including $\sqrt8$.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Source & Contribution below\\
+\midrule
+Terminal flag & $1.96320317$\\
+$256\to16$ & $0.20574573$\\
+$65\,536\to256$ & $0.01495366$\\
+$2^{32}\to65\,536$ & $0.00008139$\\
+All $i\ge3$ & $0.00000002$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the tail use $h\le2/g_i$. Each successive majorant is less
+than half the preceding one, so the tail is at most
+$\sqrt8\cdot16/2^{32}$. The sum is strictly below $\Cstr$.
+The stack contains one tuple, indices, flags, accumulators and
+descriptions of entry procedures per active level. Each has polynomial
+size, including the recursive binary splits. No arrays of exponentially
+many answers are kept.
+
+\subsection{Stored tables}
+Use $G=9$ and brute rows throughout. For a fixed tuple prefix build
+each table once and reuse it. The number of prefixes has negligible
+logarithm, so the exponents for successive table builds and the
+terminal operation combine by a maximum. In units of $U_0$ a square
+build costs at most
+\begin{equation}\label{eq:build}
+ 2^{i/2}\bigl(\sqrt2\,h(g_i,g_i,L_i)+
+    e(g_i,2Y(g_i,g_i,L_i))\bigr)+o(1).
+\end{equation}
+At $i=0$ the two terms in parentheses are below $0.18777$ and
+$0.32540$. At $i\ge1$ their scaled sum is bounded by
+$2^{i/2}(2\sqrt2+4)/g_i\le0.120$, decreasing from $i=1$.
+Thus every build costs less than $0.514\,U_0$ to leading order.
+
+Section~\ref{sec:nine} proves that the final nine-site clique costs
+at most $U_0/\sqrt2$ by ordinary ring operations or
+$(1+10^{-6})3U_0/(4\sqrt2)$ by rectangular multiplication,
+up to lower-order terms. Both exceed the build bound.
+Multiplication by $\sqrt{2\lg9}$ yields respectively
+\[
+ \sqrt{\lg9}<\Cplain,\qquad
+ (1+10^{-6})\tfrac34\sqrt{\lg9}<\Cfast .
+\]
+Every stored cell is explicitly written, so the bit-time bound also
+bounds space.
+
+\notehead{Accounting for the input length.}
+Count the combinatorial loops and the requests for original entries
+first. Except for polynomial preprocessing, their exponential bounds
+use only $s$ and the selected widths. Charge the largest polynomial
+bit cost per operation, including scans of original descriptions, and
+the original entry bound per request. This gives a fixed polynomial
+in $I+s$ even when $I$ is enormous. The recursive implementation
+adds work over parent requests and multiplies only the combinatorial
+branch counts. This distinction also applies to ring operations on
+high-precision coefficients. Lemma~\ref{lem:root} and the tuple bound
+already account for all outer enumerations.
+
+
+\section{A sharp nine-site cost bound}\label{sec:nine}
+The proof here explains the use of a curved matrix exponent. A linear
+upper bound is useful for handling plans with expensive intermediate
+operations. Close to the uniform point it charges a first-order cost for
+imbalance. A quadratic estimate near that point removes this loss.
+
+\subsection{Plans and prices}
+Let $w$ be the vector of the 36 widths on nine labeled sites.
+Partition the sites into three ordered triples. In each triple
+$(a,b,c)$ join $b,c$, then join their table to $a$. Finish by
+contracting the triangle of the three completed tables. A join has
+three parts, its two children and their complement. The last operation
+uses the three triples. The sums $x,y,z$ of widths between the three
+pairs of parts are the logarithmic dimensions of a matrix product.
+The shared indices are summed and the other two groups are the free
+indices. The terminal scalar requires one final entrywise pairing,
+whose price is covered by the product. This describes all seven
+operations. The model charges the largest of their prices.
+
+Sort $x\ge y\ge z\ge0$, write $t=x+y+z$ and set
+$D=(x-y)^2+(y-z)^2+(z-x)^2$. Use the prices
+\begin{align}
+ P(x,y,z)&=\max\{x+y,\ x+3y/4+z/2\},\label{eq:P}\\
+ T(x,y,z)&=\min\{P(x,y,z),\sqrt{9t^2/16+21D/10}\}.\label{eq:T}
+\end{align}
+The six intermediate products use $P$, the terminal product uses $T$.
+For ordinary arithmetic use $t$ on every operation. We allow every
+relabeling of a fixed ordered partition. This is a constant search.
+All price comparisons use rational numbers after squaring.
+
+\begin{theorem}[Exact worst case for these plans]\label{th:nine}
+For $\norm w=1$ and $w\ge0$, the maximum over $w$ of the cheapest
+plan's price is $27/8$ under \eqref{eq:P}--\eqref{eq:T} and $9/2$
+under ordinary arithmetic. The uniform vector is extremal for both.
+\end{theorem}
+Since $\norm w\le\sqrt2 S/9$, these are the two coefficients in
+Section~\ref{sec:cost}. Sharpness here refers to a specified menu and
+price function. A faster contraction method or other matrix prices
+are outside the minimax statement.
+
+\subsection{Implementation of the prices}
+\begin{lemma}\label{lem:shape}
+For any fixed $\delta>0$, the prices in \eqref{eq:P}--\eqref{eq:T}
+can be realized within relative slack $\delta$ in the exponent,
+plus polynomial factors in the bit model of Theorem~\ref{th:main},
+using~\cite[Theorem 1.1]{uz}.
+\end{lemma}
+\begin{proof}
+For sorted logarithmic dimensions the cited characteristic-zero upper
+bound, homogeneous in the shape, is $x+y$ if $z\le xy/(x+y)$, and
+otherwise
+\[
+ F(x,y,z)=\frac t2+\frac14\left(\frac{xy}{z}+\frac{xz}{y}
+                                     +\frac{yz}{x}\right).
+\]
+Use the trivial operation at $t=0$. The linear bound $P$ also follows
+by tensoring algorithms. Remove $(x-y,0,0)$. If $2z\le y$, write the
+rest as $z(2,2,1)+(y-2z)(1,1,0)$. Otherwise write it as
+$(y-z)(2,2,1)+(2z-y)(1,1,1)$. The costs of the four rays
+$(1,0,0),(1,1,0),(2,2,1),(1,1,1)$ are $1,2,4,9/4$.
+
+We show that an attainable exponent also satisfies the square-root
+bound in \eqref{eq:T}. First $x+y\le 2t/3+\sqrt{2D}/3$, whose
+square is at most $9t^2/16+(18/17)D$ by weighted Cauchy--Schwarz.
+For the other linear piece write $r=x-z$, so it equals
+$3t/4+r/4$. If $r\ge t/8$, its square exceeds $9t^2/16$ by at most
+$49r^2/16\le49D/24$. Here $D\ge3r^2/2$.
+
+If $r<t/8$, then $z>t/4$, $x<5t/12$ and
+$z>xy/(x+y)$. Direct expansion gives
+\[
+ F-\frac{3t}4
+ =\frac18\left(\frac{x(y-z)^2}{yz}+
+               \frac{y(z-x)^2}{zx}+\frac{z(x-y)^2}{xy}\right)
+ \le\frac{5D}{6t}.
+\]
+The smaller of $P$ and $F$ is at most $t$, so the excess of its
+square over $9t^2/16$ is at most $35D/24$. All three constants
+are below $21/10$. This proves the required envelope and also shows
+$T\ge x+y$.
+
+For clarity about asymptotics, normalize $t=1$ in the last case.
+The shapes lie in a compact set with every coordinate at least $1/4$.
+Round each coordinate up on a sufficiently fine fixed rational mesh.
+The formula is continuous there and on a small neighborhood, so the
+extra price can be made arbitrarily small uniformly. Homogeneity and
+$T\ge2t/3$ convert this to relative slack. For a mesh ray clear its
+denominators and choose a fixed sufficiently large power-of-two
+base carrying a rational bilinear algorithm with the desired slack.
+Explicitly, for an integral ray $(a_1,a_2,a_3)$ of price $f$,
+the asymptotic rank estimate permits rank at most
+$2^{h(f+\varepsilon)}$ at dimensions $2^{h a_j}$ for sufficiently
+large fixed $h$, for any fixed $\varepsilon>0$. Permuting dimensions
+permutes the legs of the matrix multiplication tensor.
+The characteristic-zero bound applies over $\Q$ by the field-extension
+convention in~\cite{uz}. Equivalently one can search for a finite
+rational rank identity with slack and verify it on matrix units.
+A rational upper approximation of the target exponent inside the
+slack suffices. Only finitely many fixed algorithms are needed.
+Rounding the number of base blocks up adds $O(1)$ logarithmic
+dimensions. One can use $P$ outside the small-imbalance region and
+the cheaper attainable bound inside it.
+
+Apply the tensor powers by successive linear maps along individual
+axes, pointwise products and the reverse output maps. The block ranks
+dominate the three flattened dimensions, so intermediate lengths
+are at most the product of ranks. A polynomial factor in the number
+of axes suffices. To compute modulo $M$, lift input entries to bounded
+integers. Clear fixed denominators in the linear maps and track the
+known scalar multiplier of the product. The result before reduction
+is divisible by this multiplier in $\Z$. Products of polynomially many
+fixed denominators and the sums in these transforms have polynomial
+bit length, by bounding the absolute row sums of each fixed map.
+Divide exactly before reduction. For truncated polynomials repeat on
+pairs of coefficients and truncate. No inversion modulo $M$ is
+required. Taking $\delta=10^{-6}$ proves the version used here.
+\end{proof}
+
+\subsection{Expensive intermediate operations}
+We recall the four classes of parallel lines from~\cite{plans,quad}.
+Each row below specifies one plan.
+\[
+\begin{array}{ccc}
+ (0,1,2)&(3,4,5)&(6,7,8)\\
+ (0,3,6)&(1,4,7)&(2,5,8)\\
+ (0,5,7)&(1,3,8)&(2,4,6)\\
+ (0,4,8)&(2,3,7)&(1,5,6)
+\end{array}
+\]
+For an operation with three parts, place zero on edges within parts.
+For the linear price $4P$, put a permutation of $(4,4,0)$ or
+$(4,3,2)$ on the three between-part classes. The nine resulting
+vectors represent the maximum of the corresponding linear forms.
+For ordinary arithmetic use $(1,1,1)$ alone, with no factor four.
+
+\begin{lemma}[Pair certificate]\label{lem:pair}
+For two distinct displayed plans and one vector $p,q$ from each,
+the following upper bounds hold for $\norm p^2+\norm q^2+6p\cdot q$.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Allowed vectors & Bound\\
+\midrule
+Ordinary arithmetic & $162$\\
+Any linear price vectors & $1494$\\
+Linear vectors with at least one intermediate operation & $1413$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+Here is the full finite test, also implemented in \path{verify.py}.
+For a plan list the triple partition and, for each $(a,b,c)$, the
+partitions $\{b\},\{c\},\overline{\{b,c\}}$ and
+$\{a\},\{b,c\},\overline{\{a,b,c\}}$. For each pair of plans,
+each pair of partitions and each pair of allowed coefficient triples
+$\alpha,\beta$, initialize $h=0$. For each $0\le i<j<9$ in the first
+partition with labels $l_i,l_j\in\{0,1,2\}$ take $p_{ij}=0$ if
+$l_i=l_j$ and $\alpha_{3-l_i-l_j}$ otherwise, indexing from zero.
+Do the same for $q_{ij}$ in the second. Add
+$p_{ij}^2+q_{ij}^2+6p_{ij}q_{ij}$ to $h$. Maximizing gives the stated
+bounds over $6\cdot7^2$ and $6\cdot63^2$ pairs, retaining the
+intermediate flag for the last line.
+\end{proof}
+
+For four vectors $p_i$, summing the pair expression over the six
+pairs gives exactly $3\norm{\sum_i p_i}^2$. With ordinary arithmetic
+take a maximizing operation from each plan. The cheapest price is
+at most the average, bounded by $\sqrt{6\cdot162/3}/4=9/2$
+on the unit ball.
+
+For the refined prices suppose some relabeling has a plan whose
+maximum is achieved at an intermediate operation. Keep a maximizing
+linear vector for that operation. For each of the three parallel
+classes completing this plan to a relabeling of the array, use a
+maximizer of the linear upper bound over the entire plan. The true
+prices are bounded by the four linear forms divided by four.
+Three pairs now satisfy the last line of the certificate. The squared
+norm of the sum is at most
+\[
+ (3\cdot1413+3\cdot1494)/3=2907<2916=54^2 .
+\]
+Averaging over the plans gives price at most $54/16=27/8$.
+
+\subsection{When the terminal product dominates}
+It remains to consider inputs on which every ordered plan is priced
+by its last operation. Choose a uniformly random partition into three
+labeled triples. Write $x,y,z$ for the three cross sums in label
+order. The following calculation is invariant under sorting.
+Decompose $w=w_0+w_\perp$ into its constant part and its mean-zero
+part. The indicator of the 27 cross edges has squared norm $27$
+and constant projection of squared norm $27^2/36$. Its mean is
+constant. It follows that
+\begin{equation}\label{eq:t2}
+ \E t^2\le(81/4)\norm{w_0}^2+(27/4)\norm{w_\perp}^2 .
+\end{equation}
+For the difference $x-y$ use the signed indicator $c$ of the two
+cross classes. Its second-moment matrix $K=\E cc^{\mathsf T}$ has
+entries
+\[
+ K_{ef}=\begin{cases}
+ 1/2&e=f,\\
+ 1/28&e,f\text{ share just one vertex},\\
+ -1/21&e,f\text{ disjoint}.
+ \end{cases}
+\]
+Indeed 18 edges are signed. At the common vertex of two adjacent
+edges, conditioning on its part gives numerators $-6,6,6$ out of
+$8\cdot7$ ordered choices of the other two vertices. Finally each
+row sums to zero and has 14 adjacent and 21 disjoint positions.
+
+To diagonalize $K$, use the unsigned vertex-edge incidence matrix
+$B_9$ of the complete graph. On mean-zero vectors,
+$K=(1/2+1/21)I+(1/28+1/21)(B_9^{\mathsf T}B_9-2I)$.
+Since $B_9 B_9^{\mathsf T}=7I+\one\one^{\mathsf T}$, the largest
+eigenvalue there is $27/28$. Thus
+\[
+ \E D\le(81/28)\norm{w_\perp}^2 .
+\]
+Combining with \eqref{eq:t2} yields
+\[
+ \E T^2\le\frac{729}{64}\norm{w_0}^2+
+ \left(\frac9{16}\frac{27}4+\frac{21}{10}\frac{81}{28}\right)
+ \norm{w_\perp}^2\le\frac{729}{64}\norm w^2 .
+\]
+A minimizing partition is at least as good as this mean-square
+bound. Finally when $w_e=1/6$ for all edges, all terminal dimensions
+are $9/6$. Every plan must pay $27/8$ or $9/2$, respectively.
+This proves Theorem~\ref{th:nine} and completes the proof of
+Theorem~\ref{th:main}.
+
+
+\section{Consequences for exact SAT}\label{sec:sat}
+Throughout the applications $C$ may have any of the three meanings
+in Theorem~\ref{th:main}, with its corresponding computational model.
+Polynomial factors include the input and the declared variable count.
+Parameters appearing under
+asymptotic logarithms tend to infinity.
+
+\begin{corollary}[Exact counting]\label{cor:sat}
+For fixed $k\ge2$ the number of satisfying assignments of a $k$-CNF
+on $n$ variables and $m$ clauses can be found deterministically in
+\[
+ (n+m)^{O_k(1)}
+ 2^{(C(k-1)^2/2+o(1))n\lg\lg n/\sqrt{\lg n}}.
+\]
+If $m\le nB_0$ with $B_0\to\infty$ and $B_0\le(\lg n)^A$ for fixed
+$A$, the exponent can be replaced by
+$(C(k-1)+o(1))n\lg B_0/\sqrt{\lg n}$. Bounded density gives
+$O_k(n/\sqrt{\lg n})$ for a fixed density cap.
+\end{corollary}
+\begin{proof}
+We spell out what the reduction in~\cite[Section 2]{quad} supplies.
+Its host queries use parity tests. A nonzero contribution modulo
+$2^p$ requests at most $(k-1)(n+o(n))$ external variables counted
+with their host groups. Indexing requested sets by their sizes and
+subsets gives at most
+\[
+ \lg\binom{(k-1)m+K}{K}+o(n)
+ \quad\text{wires},\qquad K=(k-1)(n+o(n)),
+\]
+using an upper budget rounded to an integer. This is the size and
+overhead proposition there, with the per-pair ceiling terms absorbed.
+The maximum degree is $\sqrt n\,(\lg n)^{O_{k,A}(1)}$ and the
+multiplicity square sum is at most $n(\lg n)^{O_{k,A}(1)}$.
+Both the logarithmic entry cost and the logarithmic outer overhead
+are $o(n/\sqrt{\lg n})$ apart from polynomial factors. Traversal is
+depth first and the coefficient rings are dyadic.
+
+For growing $B_0$ take a common budget $s\ge n$ of at most
+$(k-1+o(1))n\lg B_0$ by the binomial bound. At bounded density take
+$s=O_k(n)$ with the density cap fixed. Since $D_2\le 2s\max_v d_v$,
+Corollary~\ref{cor:moments} applies with $\nu=1/2$. This is where
+separating $P_2$ from the degree bound matters.
+
+For arbitrary density, use the disjoint sparsification in~\cite{oa,quad}
+with $\sigma=1/\ceil{\sqrt{\lg n}}$. Its polynomial-depth tree has
+at most $\poly_k(n)2^{\sigma n}$ nodes and leaf occurrence bound
+$O_k((\sigma^{-1}\lg(2/\sigma))^{k-1})$. Hence the common density
+bound satisfies
+$\lg B_0\le((k-1)/2)\lg\lg n+O_k(1+\lg\lg\lg n)$.
+Add the disjoint leaf counts. The tree factor is lower order on this
+scale.
+\end{proof}
+
+\begin{corollary}[Incidence cycles]\label{cor:cycle}
+Let $b$ be the maximum of $|E|-|V|+1$ over biconnected blocks of the
+cleaned variable-clause incidence graph. Assign bridges rank zero
+and set $b=0$ for the empty graph. Remove repeated literals and
+set aside constant clauses with their correct scalar weights.
+Retain distinct factors on identical clauses or combine their
+weights pointwise before measuring $b$. For arbitrary clause widths the exact count, including the version
+with signed integer weights on variable values and clause truth bits,
+takes $\poly(I)2^{(C+o(1))b/\sqrt{\lg b}}$ bit time. For bounded
+$b$ the time is polynomial.
+\end{corollary}
+\begin{proof}
+Use the construction of~\cite[Sections 3 and 9]{quad}. An articulation
+variable sends an equality bit, and an articulation clause combines
+the local OR bits. The block-cut forest therefore permits two-entry
+messages. Within a block split equality and OR gates into degree-three
+trees, absorb leaves and suppress degree-two sites. These operations
+preserve or decrease cycle rank. A remaining cubic component of rank
+$b'$ has $2b'-2$ vertices. Split a rooted spanning tree into connected
+pieces of size $O(q)$ with all but at most one of size at least
+$q=\ceil{(\lg(b+2))^2}$. This is done by repeatedly cutting off a
+deepest qualifying subtree. The forest removed inside the pieces
+leaves at most $s=b+O(1+b/q)$ wires, with degree $O(q)$ and entry
+time $2^{O(q)}\poly(I)$. Apply Corollary~\ref{cor:moments}.
+
+Each original factor is charged once. For $n$ variables and maximum
+absolute table entries bounded by $2^{B_i}$, the modulus
+$2^{n+\sum_i B_i+2}$ suffices for centered recovery. All messages can
+be computed modulo this integer. Constant clauses and unused variables
+contribute scalars. In the ordinary counting problem restrictions of
+the variables permit witness recovery with polynomially many calls.
+Signed cancellation prevents this inference from a general weighted sum.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+3-CNF exponent scale & Streamed & Ordinary tables & Fast tables\\
+\midrule
+$n\lg\lg n/\sqrt{\lg n}$ & $4.368$ & $3.562$ & $2.67066$\\
+$b/\sqrt{\lg b}$ & $2.184$ & $1.781$ & $1.33533$\\
+$L/\sqrt{\lg L}$ & $1.456$ & $1.18734$ & $0.89022$\\
+$m/\sqrt{\lg m}$ & $4.368$ & $3.562$ & $2.67066$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $L$ counts literal occurrences after simplification. A cyclic block
+with $e$ edges contains at least $e/3$ clause vertices and at least one
+variable, so $b\le2L/3\le2m$. This proves the last two rows by eventual
+monotonicity, treating bounded ranks directly. The table gives
+alternative bounds, with upward rounding before the $o(1)$ term.
+
+\section{Adaptive interaction ranks in polynomial space}\label{sec:spin}
+Consider explicit finite spin domains $[q_v]$, signed rational unaries
+$f_v$ and signed rational pair matrices $A_e$. Compute exactly
+\begin{equation}\label{eq:spin}
+ Z=\sum_{x\in\prod_v[q_v]}\prod_v f_v(x_v)
+                 \prod_{e=uv} A_e(x_u,x_v).
+\end{equation}
+This model is studied in~\cite{rank,adapt}. Absorb loops into unaries,
+combine parallel matrices entrywise and absorb rank-one matrices
+by rational outer products. A zero matrix yields zero. Isolated
+vertices give scalar factors. One can start with any correctly
+reduced core. All parameters below refer to the chosen representation
+after this preprocessing. In particular combining parallel matrices
+cannot increase the sum of ceiling log ranks, since entrywise products
+of two outer products are outer products.
+
+For the resulting simple graph define
+\begin{gather*}
+ b_e=\ceil{\lg\operatorname{rank}_{\Q} A_e},\quad s=\sum_e b_e,\quad
+ d_v=\sum_{e\ni v} b_e,\\
+ D_v=\ceil{\lg q_v},\quad a_v=\min(d_v,D_v),\qquad A=\frac{\sum_v d_v a_v}{2s}.
+\end{gather*}
+Assume $s>0$. Then $1\le A\le\max_v D_v$.
+\begin{theorem}[Adaptive exact evaluation]\label{th:spin}
+For $A=o(s)$, exact evaluation of \eqref{eq:spin} takes
+\begin{equation}\label{eq:adaptive}
+ \boxed{\displaystyle \poly(I)\,2^{(C+o(1))s/\sqrt{\lg(s/A)}}.}
+\end{equation}
+In particular the full $\poly(I)2^{O(s/\sqrt{\lg(2+s/D)})}$
+time guarantee with $D=\max_v D_v$ holds in polynomial space,
+uniformly in the domain sizes and input precision.
+\end{theorem}
+\begin{proof}
+Clear denominators and keep the known final scaling. For an integer
+matrix $A_e$ of rank $r$ find an invertible minor
+$H=A_e[P,Q]$ of order $r$. The identity
+\[
+ (\det H) A_e=A_e[:,Q]\operatorname{adj}(H)A_e[P,:]
+\]
+follows because the selected columns are a basis, with coordinates
+determined on rows $P$. It provides integer factors with inner
+dimension $r$ and a further known signed scale. Gaussian elimination
+and determinant bit bounds suffice for polynomial work and bit
+lengths. Pad the inner index with zero to $2^{b_e}$. Each tensor
+entry is the sum over one spin of its unary times the incident
+factor entries. This costs polynomial time in the explicit input.
+
+At a selected vertex one may fix its spin using $D_v$ bits or all
+incident rank labels using $d_v$ bits. The cheaper choice costs
+$a_v$. More explicitly, select the spin vertices first. Evaluate
+edges between them at their fixed spins and absorb their remaining
+edges into neighboring unaries, with the determinant scalings
+included. At a rank-label vertex fix all remaining incident labels
+and sum its spin locally. An edge with two such endpoints is fixed
+once consistently. The other ends of fixed labels become known
+factors. Summing the branches is precisely distributivity. Unused
+codes contribute zero. This procedure eliminates every wire touching
+the selected set.
+
+Take $H_0=\{v:d_v>\sqrt{sA}\}$. Its branching exponent is at most
+\[
+ \sum_{v\in H_0}a_v\le 2\sqrt{sA}=o(s/\sqrt{\lg(s/A)}).
+\]
+In the remaining network keep the original budget $s$. Now
+$D_2\le2s\sqrt{sA}$. Also $b_e\le a_v$ at both endpoints and the
+graph is simple, so
+\[
+ 2P_2\le 2\sum_e b_e^2\le\sum_v d_v a_v=2sA.
+\]
+Thus $J\ge\tfrac12\sqrt{s/A}$, implying \eqref{eq:adaptive} by
+Theorem~\ref{th:main}. For a bounded ratio $s/A$ direct rank-label
+enumeration costs $2^s\poly(I)$, giving the asserted uniform
+big-$O$ bound as well.
+
+For precision, let $2^{B_v}$ bound the absolute integer tensor entries,
+using the domain size times the maximum absolute unary and incident
+factor magnitudes. Enlarge factors to at least one in this estimate.
+Use modulus $2^{s+\sum_v B_v+2}$ throughout, including across branches.
+The absolute scaled answer is at most $2^{s+\sum_v B_v}$ by the original
+rank expansion. Its centered representative is therefore unambiguous.
+Restore every rational scale at the end. The bit lengths are polynomial
+in $I$, and sequential branching needs only polynomial workspace in
+the streamed version.
+\end{proof}
+
+The polynomial-space conclusion addresses the algorithmic goal of
+the second further question in~\cite{adapt}. We get it by contracting
+directly at the final modular precision. We make no claim about the
+degree tolerance of the particular precision-lifting recursion in that
+question. The stronger alphabet-independent rate asked for in the
+first question there remains open here.
+
+\begin{corollary}[Block values and represented spins]\label{cor:blockspin}
+On the graph of \eqref{eq:spin}, compute $s_B,A_B$ separately on
+each nonempty biconnected edge block, including bridges. The value can
+be computed in polynomial space and time
+\[
+ \poly(I)\,2^{O\left(\max_B s_B/\sqrt{\lg(2+s_B/A_B)}\right)}.
+\]
+For nonnegative weights and $Z>0$ the same bound applies to all
+single-site marginals on this graph and, in expectation, to an exact
+sample of all its spins.
+\end{corollary}
+\begin{proof}
+Root the block-cut forest. A message from a descendant block is a unary
+function of its attachment spin. For each possible value of this spin
+insert its indicator, include the descendant messages and apply
+Theorem~\ref{th:spin}, using enumeration if the ratio is bounded.
+Place each original unary in a single incident block. There are
+polynomially many calls because the domains are explicit. After
+clearing the original denominators, each message is a partial sum
+of products of disjoint input factors over at most $\prod_v q_v$
+assignments, so its bit length is polynomial. The changing unaries
+leave the edge representations intact.
+
+For marginals insert one additional unary indicator at a time. For
+sampling do the same sequentially while retaining the indicators of
+the spins already sampled. Draw from the exact conditional counts by
+rejection from the next power of two, with fewer than two expected
+trials for a positive total. Use the unconditioned edge dimensions
+throughout. These are spins in the represented graph. Conditioning an
+original spin that disappeared in a prior cancellation-dependent
+reduction could change the entire core, as discussed in~\cite{adapt}.
+\end{proof}
+
+\subsection{An instance-dependent bound and a comparison}
+For a set $H$ write $c(H)=\sum_{v\in H}a_v$. After the same conditioning
+let $s_H$ count the remaining rank bits, and compute $J_H$ from those
+wires using budget $s_H$. A portfolio of polynomially many explicitly
+listed sets has the polynomial-space bound
+\begin{equation}\label{eq:portfolio}
+ \poly(I)\,2^{\displaystyle
+ O\left(\min_H\left[c(H)+s_H/\sqrt{\lg(2+J_H)}\right]\right)} .
+\end{equation}
+Use zero for the second term if $s_H=0$. Choose an estimate within
+a constant factor by integer logarithms or interleave the streamed
+computations. One may include the empty set, every degree threshold
+and every prefix in increasing $D_v$. For each candidate with
+$J_H\to\infty$ the more precise exponent is
+$c(H)+(\Cstr+o(1))s_H/\sqrt{2\lg J_H}$.
+
+This also recovers, in polynomial space, the order of the
+degree-threshold time profile of~\cite[Theorem 1.2]{adapt}. For its
+threshold $\Delta_K=\floor{s/(100K^6)}$, use the same conditioned
+vertices. With the original budget $s$, the surviving network has
+$J=\Omega(K^3)$ whenever the threshold leaves edges. To see this
+also from the residual budget, for $1\le\Delta_K\le s_H$ we have
+$J_H\ge\tfrac12\sqrt{s_H/\Delta_K}$, and
+$s_H/\sqrt{\lg(2+s_H/\Delta_K)}$ is increasing in $s_H$. If
+$s_H<\Delta_K$, enumeration costs at most $\Delta_K$ exponent bits.
+The resulting cost is $O(c(H)+s/\sqrt{\lg K})$ in the exponent.
+A polynomial number of distinct thresholds suffices. This comparison
+is on the same underlying factors, and surviving parallel edges may
+be combined after conditioning.
+
+\notehead{A growing-domain example.}
+On $K_t$ give each spin $t-1$ ports of $b=2^t$ bits each. Use an
+arbitrary explicit positive unary and matrix $1+[x_{ij}=x_{ji}]$
+on edge $ij$. Repeating rows and columns of the sum of the all-ones
+and identity matrices leaves rank $2^b$. Thus $s=E_t b$ and
+$A=D_v=d_v=(t-1)b$. With bounded-bit unary entries the input has
+$\lg I=O(tb)$. The polynomial-space estimate in
+\cite[Theorem 1.3]{adapt} has conditioning term $2s$ here, since
+every vertex exceeds its $s^{9/10}$ threshold in both parameters.
+Theorem~\ref{th:spin} has exponent $O(s/\sqrt{\lg\lg s})$, including
+the polynomial input factor. This compares guarantees, without
+asserting a lower bound on any algorithm.
+
+\notehead{Why also try cheap domains first.}
+Take $t$ even with $t\asymp\lg m$. Form $K_{t,m}$ on shores $U,V$,
+and add a simple 3-connected cubic graph on $mt$ vertices $W$.
+Attach each $w\in W$ to one vertex of $V$, exactly $t$ per vertex
+of $V$. Use rank-two interactions checking one selected bit at each
+end via $1+[\text{bits agree}]$. Give each vertex in $U$ one bit per
+incident edge, vertices in $V$ one bit and vertices in $W$ two bits.
+Use explicit arbitrary positive bounded-bit unaries. This is one
+biconnected block with $s=7mt/2$ and $\lg I=O(m)$.
+
+Any threshold in the preceding profile below $m$ pays at least $tm$
+on $U$. At a threshold of at least $m$ one has $K^6\le s/(100m)$,
+so the displayed profile in~\cite{adapt} is
+$\Omega(s/\sqrt{\lg\lg s})$. Fixing $V$ alone costs $m$ bits and
+leaves isolated vertices and the cubic graph with $3mt/2$ rank bits.
+Formula~\eqref{eq:portfolio} gives $O(s/\sqrt{\lg s})$.
+Manual conditioning could also exploit this structure. The point is
+that a polynomial list captures it automatically.
+
+\section{Verification and limitations}\label{sec:checks}
+\subsection{Order of evaluation}
+For reproducibility the following procedure summarizes the dependencies.
+The argument $A$ is a collection of stored arrays or a procedure returning a
+single entry. The child widths $w'$ are computed before querying the
+child. They depend on the pieces and the layout alone.
+\begin{center}
+\setlength{\fboxsep}{10pt}
+\colorbox{mist}{\begin{minipage}{.91\linewidth}
+{\sffamily\bfseries\color{ink}Contract$(n,w,A)$}\par
+\begin{enumerate}[leftmargin=1.6em,nosep]
+\item If $n=1$, return the flag contraction for streaming, or the
+cheapest nine-site plan for the chosen table model.
+\item Split $n=u+v$ by Section~\ref{sec:grid}. Arrange the sites by
+Lemma~\ref{lem:balance} and set the accumulator to zero.
+\item For each tuple of crossing pieces do the following.
+\begin{enumerate}[leftmargin=1.6em,nosep]
+\item Compute both width vectors and minimize the normalized square
+sum in Lemma~\ref{lem:prop}. Transpose and exchange $u,v$ if columns win.
+\item Define $A'$ by the alternating row calculation of
+Section~\ref{sec:access}, with access to $A$ and this fixed tuple.
+In table mode evaluate all entries of $A'$ now.
+\item Add $\mathrm{Contract}(u,w',A')$ to the accumulator.
+Discard this tuple and any child tables.
+\end{enumerate}
+\item Return the accumulator.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+Invoke the procedure at $n=N$ for each assignment of the surplus
+bits in Lemma~\ref{lem:root} and sum the returns. The parent must remain
+available while iterating over tuples. Simultaneously retaining one
+parent per active level multiplies peak storage by at most the depth.
+
+\subsection{Finite checks and scope}
+Run \texttt{python -B verify.py} with Python 3.10 or newer and assertions
+enabled. The program uses integer square roots and rational enclosures
+for the costs. It checks the $23\,814$ fast pairs and $294$ ordinary
+pairs in Lemma~\ref{lem:pair}, all $1\,680$ labeled triple partitions,
+and the price inequalities on $91\,880$ nonzero sorted integer shapes
+with largest coordinate at most 80. It also tests placement and chunk
+identities on finite ranges. A signed $2$ by $3$ network with a nontrivial
+integral change of basis gives $-4941$ by direct summation and by
+both grid directions. This tests index order independently of the
+asymptotic crossing lemma. The estimates for the infinite tail and all input
+sizes are proved above.
+
+The numerical gains rely on large asymptotic thresholds. The finite
+mesh and the tensor powers in the fast proof can carry very large
+constants. These are bit-complexity guarantees, with no claim about
+the crossover size in a solver. Neither terminal sharpness nor the
+two-moment argument bounds the complexity of unrestricted algorithms
+from below. In particular it remains open here whether a different
+terminal family can improve the cached coefficient, or whether a
+different method can remove the $\lg\lg n$ in the arbitrary-density
+fixed-width counting bound.
+
+
+\clearpage
+\begingroup
+\normalsize\raggedright
+\begin{thebibliography}{99}
+\bibitem{quad}
+\old{counting/sat/subexponential_sat/subexponential_sat.tex}
+{Subexponential SAT by parity tests, cyclic cores and tensor contraction}.
+Frontier, Study 18. The quantitative comparison is with Theorem 4.1.
+The algebraic input is Lemma 4.2, proved in Section 7.
+
+\bibitem{adapt}
+\old{counting/partition-functions/adaptive_rank_research/paper.tex}
+{Adaptive rank-sensitive contraction}. Frontier, Study 217.
+Theorems 1.1--1.3 give the adaptive time profile and the earlier
+polynomial-space guarantee.
+
+\bibitem{flags}
+\old{subexponential-sat/adaptive-contraction/sat_adaptive_bounds/report/report.tex}
+{Adaptive triangles, linear flags and streamed separators}.
+Frontier, Studies 342 and 344. See the coset-intersection proof.
+
+\bibitem{plans}
+\old{subexponential-sat/cauchy-kernels/sat_affine_cauchy/report.tex}
+{Affine-plane contraction and Cauchy transforms}, Study 348, and
+\old{subexponential-sat/rectangular-contraction/sat_rectangular_refinement/report.tex}
+{Support certificates and degree-sensitive schedules}, Studies 354
+and 359. Frontier. See also the four ordered plans in Section 5
+of~\cite{quad}.
+
+\bibitem{prov}
+ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Computability/SubexponentialSAT}
+{Sub-exponential 3-SAT research collection}. In particular the
+\path{sat_adaptive_bounds} and \path{3sat_rectangular_research} packets.
+
+\bibitem{rank}
+ProveIt, \href{https://github.com/VladimirReshetnikov/ProveIt/blob/main/docs/theorems/packages/theoretical-computer-science/rank_interaction_counting/main.tex}
+{Subexponential exact partition functions for low-rank interaction systems}.
+The starting rank parametrization for~\cite{adapt}.
+
+\bibitem{oa}
+OpenAI, \href{https://github.com/openai/math/tree/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}
+{The Exponential Time Hypothesis is False}. October 2026 version.
+See the disjoint sparsification and quantitative counting appendices.
+
+\bibitem{anth}
+Anthropic, \href{https://hexagonmath.org/2610.00577v1}
+{A $2^{o(n)}$ Time Algorithm for 3-SAT}. October 2026.
+\href{https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth}
+{Paper and formal development}. See the two-direction grid.
+
+\bibitem{geom}
+OpenAI, \href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}
+{Euclidean geometry in the asymptotic spectrum of tensors}.
+November 2026 version. See the crossing appendix.
+
+\bibitem{van}
+B. Vandebroek,
+\href{https://www.alphaxiv.org/abs/2611.subexponential-sat-tensor-contraction}
+{Explicit constants for subexponential \#k-SAT}.
+November 2026. See the quantitative network theorem.
+
+\bibitem{uz}
+P. Uzna\'nski,
+\href{https://arxiv.org/html/2610.10494v2}{Rectangular matrix
+multiplication from polynomial products}. Theorem 1.1 and the
+characteristic-zero complexity convention, arXiv:2610.10494v2.
+\end{thebibliography}
+\endgroup
+\end{document}

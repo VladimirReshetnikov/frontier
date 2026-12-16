@@ -8,7 +8,7 @@ Compare [323](cauchy_mode_improvement/report.pdf), [332](eth_recursive_refinemen
 
 ## Papers
 
-The 7 studies below refer to 7 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 7 studies below refer to 7 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. For the integral crossing construction see [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf). [Study 360](../adaptive-contraction/balanced_grids/balanced_grids.pdf) bounds the total cost of evaluating the crossing factors during a rectangular recursion.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |

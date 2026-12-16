@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **921 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **922 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,11 +10,11 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 328 packages · 330 indexed papers · 359 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 329 packages · 331 indexed papers · 360 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
-The [subject guide](complexity-theory/README.md) groups the 35 topics into seven areas. Follow an area for reading advice or a topic for the individual papers.
+The [subject guide](complexity-theory/README.md) groups the 41 topics into eight areas. Follow an area for reading advice or a topic for the individual papers.
 
 - **[Computation and information](complexity-theory/computation-and-information/README.md)** · [Boolean and arithmetic circuits](complexity-theory/computation-and-information/circuits/README.md) · [Counting and lower bounds for dense circuits](complexity-theory/computation-and-information/cnf-counting/README.md) · [Automata, search and proof systems](complexity-theory/computation-and-information/models-and-reductions/README.md) · [Sign-rank of projective incidence](complexity-theory/computation-and-information/sign-rank/README.md) · [Queries, testing and Boolean degree](complexity-theory/computation-and-information/query-complexity/README.md) · [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md)
 - **[Algebra and transforms](complexity-theory/algebra-and-transforms/README.md)** · [Computational number theory and lattice algorithms](complexity-theory/algebra-and-transforms/computational-number-theory/README.md) · [Discrete logarithms](complexity-theory/algebra-and-transforms/discrete-logarithms/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Fourier algorithms and convolution](complexity-theory/algebra-and-transforms/fourier-algorithms/README.md) · [Algebra multiplication and quivers](complexity-theory/algebra-and-transforms/algebra-multiplication/README.md) · [Quantum simulation and observables](complexity-theory/algebra-and-transforms/quantum-computation/README.md)
@@ -103,7 +103,7 @@ Choose the physical observable. Gibbs traces, equilibrium and temperature thresh
 | Looking for | Where to start |
 | --- | --- |
 | CNF | [Boolean formulas](complexity-theory/counting/sat/README.md) or [Cantor normal forms below ε₀](complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) |
-| Subexponential SAT | [Compare the algorithms and time–space bounds](complexity-theory/subexponential-sat/README.md), [the independent 3-SAT paper](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth.pdf) or [the later contraction theorem](complexity-theory/counting/sat/subexponential_sat/subexponential_sat.pdf) |
+| Subexponential SAT | [Compare the algorithms and time–space bounds](complexity-theory/subexponential-sat/README.md), [the independent 3-SAT paper](complexity-theory/subexponential-sat/sat-algorithms/claude-2o-n-3sat/eth.pdf), [incidence blocks](complexity-theory/counting/sat/subexponential_sat/subexponential_sat.pdf) or [balanced rectangular grids](complexity-theory/subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf) |
 | Counting | [Satisfying assignments](complexity-theory/counting/sat/README.md), [distinct projected outputs](complexity-theory/counting/projected-counting/README.md), [graph objects](complexity-theory/counting/graph-algorithms/README.md) or [equal ordinal expressions](combinatorics-and-probability/ordinal-expressions/README.md) |
 | Fourier transforms | [Cost of computing transforms](complexity-theory/algebra-and-transforms/fourier-algorithms/README.md), [analytic decay and peaks](analysis/fabius-rvachev/README.md) or [finite field spectra](combinatorics-and-probability/cayley-graphs/README.md) |
 | Knots | [Recognition from diagrams](unknot-recognition/README.md) or [indistinguishability from X-rays](geometry/tomography/README.md) |

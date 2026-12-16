@@ -4,11 +4,11 @@
 
 Start with the separate costs of streamed evaluation and cached tables. The choice of groups, separators or trees can depend on the observed mode weights. Look for charges for child tables as well as final products.
 
-For a multistage schedule start at [334](subexponential_sat_frontier/report.pdf). Compare the cached tree of [336](subsat_contraction_tree/report/report.pdf) with streamed separators in [337](sat_adaptive_contraction/adaptive_sat_review.pdf). Studies [342](sat_adaptive_bounds/report/report.pdf), [344](sat_adaptive_bounds/report/report.pdf) arrive at the same cached coefficients with different streaming results. For a later streamed bound see [357](../rectangular-contraction/eth_rectangular_portfolios/report.pdf).
+For a multistage schedule start at [334](subexponential_sat_frontier/report.pdf). Compare the cached tree of [336](subsat_contraction_tree/report/report.pdf) with streamed separators in [337](sat_adaptive_contraction/adaptive_sat_review.pdf). Studies [342](sat_adaptive_bounds/report/report.pdf), [344](sat_adaptive_bounds/report/report.pdf) arrive at the same cached coefficients with different streaming results. Compare the streamed estimates in [357](../rectangular-contraction/eth_rectangular_portfolios/report.pdf) and [360](balanced_grids/balanced_grids.pdf).
 
 ## Papers
 
-The 10 studies below refer to 9 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. The later [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf) gives stronger contraction bounds on overlapping inputs.
+The 11 studies below refer to 10 manuscripts in Part VII. The network coefficients use the [normalized wire scale](../README.md#compare-like-quantities) unless a different parameter is specified. Study 360 builds on the integral crossing construction in [Study 18](../../counting/sat/subexponential_sat/subexponential_sat.pdf). Its parameter J accounts for both vertex degrees and parallel wires.
 
 | Study | Problem and package | Where to start | Files |
 | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ The 10 studies below refer to 9 manuscripts in Part VII. The network coefficient
 | 344 | [Nine-group triangles and streamed separators](sat_adaptive_matrix_partition/README.md) | Theorems 4.2–4.4 and Section 5 of the joint paper cover balanced triangles and streamed separators. The isolated nine-group triangle factor is exactly √(57/175). | [PDF](sat_adaptive_bounds/report/report.pdf) · [TeX](sat_adaptive_bounds/report/report.tex) |
 | 345 | [Adaptive tree averaging and exact full-table width](sat_adaptive_tree_certificate/README.md) | Three trees give time and space coefficients below 30.892 and 30.754. A separate sharp width theorem applies to complete directed boundary tables. | [PDF](sat_adaptive_tree_certificate/report.pdf) · [TeX](sat_adaptive_tree_certificate/report.tex) |
 | 346 | [Sharp four-block contractions and adaptive separators](subexponential_sat_adaptive_four/README.md) | For the three four-block matchings the sharp Euclidean cost factor is √(244/75). The cached time coefficient is below 32.916. | [PDF](subexponential_sat_adaptive_four/report.pdf) · [TeX](subexponential_sat_adaptive_four/report.tex) |
+| 360 | [Balanced rectangular grids for exact tensor contraction](balanced_grids/README.md) | Theorem 1.1 gives time coefficients 2.184 streamed and 1.781 or 1.33533 cached on the $s/\sqrt{2\log_2 J}$ scale. Read on for SAT and spin systems. | [PDF](balanced_grids/balanced_grids.pdf) · [TeX](balanced_grids/balanced_grids.tex) · [Checks](balanced_grids/verify.py) |
 
 ## Related topics
 

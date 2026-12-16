@@ -2,7 +2,7 @@
 
 [Complexity theory](../../README.md) · [Tensor rank and conversion](../README.md) · [Theorem overview](../../complexity-overview.pdf) · [Overview source](../../complexity-overview.tex) · [Registry](../../../REGISTRY.md)
 
-Start with the graph minor condition, then inspect degree parity, cut capacities and decomposition at articulation points. For simulation of quantum circuits see Quantum simulation.
+Start with the graph minor condition, then inspect degree parity, cut capacities and decomposition at articulation points. For simulation of quantum circuits see [Quantum simulation](../../algebra-and-transforms/quantum-computation/README.md). For Boolean networks whose graphs grow with the wire count see [Study 360 on balanced rectangular grids](../../subexponential-sat/adaptive-contraction/balanced_grids/balanced_grids.pdf).
 
 **Reading order.** The minor threshold and parity law concern fixed graphs. For varying edge dimensions read the articulation results followed by the theta-network case.
 
