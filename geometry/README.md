@@ -10,7 +10,7 @@ Choose the geometric constraint or invariant, from volume, rigid motion and X-ra
 
 ### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (57)
 
-The [overview paper](tetrahedra/tetrahedra-overview.pdf) ([TeX](tetrahedra/tetrahedra-overview.tex)) traces the cube conjecture from the factor 9 down to 5.2427184045… in the unrestricted case. Follow the separate arguments for sharp projection bounds, centrally symmetric bodies, contact inequalities, reflected tetrahedra and four common sections.
+The [overview paper](tetrahedra/tetrahedra-overview.pdf) ([TeX](tetrahedra/tetrahedra-overview.tex)) traces the cube conjecture from the factor 9 down to 5.2427184045… in the unrestricted case. Follow the separate arguments for sharp projection bounds, centrally symmetric bodies, contact inequalities, reflected tetrahedra and four common sections. The [Lean 4 project](tetrahedra/Lean/README.md) formalizes the T09 bound and the exact cube minimum.
 
 ### [Shortest paths and rigid motion](convex-bodies/README.md) (2)
 

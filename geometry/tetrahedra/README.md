@@ -4,7 +4,7 @@
 
 How much more volume does a tetrahedron need to enclose a convex body in three dimensions? A cube needs a factor of **9/2**. The strongest unrestricted upper bound reported here is **14495514624/2764885219** (about **5.2427184045**). Under central symmetry the best reported bound is **54000/10997** (about **4.91043**).
 
-**[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map)
+**[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map) · [Lean 4 formalization of T09](Lean/README.md)
 
 The overview follows the arguments in 57 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 65 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
 
@@ -42,7 +42,7 @@ The overview follows the arguments in 57 papers, translates their notation and d
 | [T06 · Directional stability from three facet tilts](tetrahedral_directional_bound/README.md) | Uses signed support estimates from three extremal tilts to control deviations from the facet centroids of a nearly minimal enclosure. | [PDF](tetrahedral_directional_bound/tetrahedral_directional_bound.pdf) · [TeX](tetrahedral_directional_bound/tetrahedral_directional_bound.tex) | 2026-12-10 15:11:52 |
 | [T07 · Four families of tilted enclosures](tetrahedral_refinement/README.md) | Refines the directional control of facet centroids by comparing four families of tilted supporting tetrahedra. | [PDF](tetrahedral_refinement/tetrahedral_refinement.pdf) · [TeX](tetrahedral_refinement/tetrahedral_refinement.tex) | 2026-12-10 15:20:06 |
 | [T08 · Averaging near-minimal tetrahedra](tetrahedral_centroid_averaging/README.md) | Averages nearly minimizing configurations to strengthen the enclosure estimate obtained from directional control at the facet centroids. | [PDF](tetrahedral_centroid_averaging/tetrahedral_centroid_averaging.pdf) · [TeX](tetrahedral_centroid_averaging/tetrahedral_centroid_averaging.tex) | 2026-12-10 15:48:32 |
-| [T09 · Averaging near-minimal star contacts](tetrahedral_star_contacts/README.md) | Uses opposite supports in averaged star configurations to improve the estimate derived from near-minimal tetrahedra. | [PDF](tetrahedral_star_contacts/star_contacts.pdf) · [TeX](tetrahedral_star_contacts/star_contacts.tex) | 2026-12-10 15:51:45 |
+| [T09 · Averaging near-minimal star contacts](tetrahedral_star_contacts/README.md) | Uses opposite supports in averaged star configurations to improve the estimate derived from near-minimal tetrahedra. | [PDF](tetrahedral_star_contacts/star_contacts.pdf) · [TeX](tetrahedral_star_contacts/star_contacts.tex) · [Lean](Lean/README.md) | 2026-12-10 15:51:45 |
 | [T10 · Localization on the normal skeleton](tetrahedral_normal_skeleton/README.md) | Uses localization in the space of normals and linearized averaging over four stars to bound the ratio below 35/4. | [PDF](tetrahedral_normal_skeleton/tetrahedral_normal_skeleton.pdf) · [TeX](tetrahedral_normal_skeleton/tetrahedral_normal_skeleton.tex) | 2026-12-10 16:43:45 |
 
 ## Mixed areas, excursions and early contact bounds
