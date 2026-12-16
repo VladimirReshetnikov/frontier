@@ -4,7 +4,7 @@
 
 Use a manifest to recover the original layout of an unpacked delivery. The paths are relative to the repository root in the Git tag named by the file. Search for a package basename in the path column. The first two columns record the Windows modification time in UTC and Pacific time to seven fractional digits. Folder dates describe the directory supplied at intake. The original ZIP date cannot be inferred from them.
 
-The dated member index keeps the supplied hashes and names. Its filed paths follow the maintained copies, including the pairing examples in study 307 and the shared paper for studies 307–308. For an exact byte comparison use the ZIP in the recorded source tag. The undated bundle file map and package checksum lists use the current reading copies.
+The [dated member index](archives-2026-12-16-03-members.tsv) keeps the supplied hashes and names. Its filed paths follow the maintained copies. Several original paths can lead to the same revised paper. Its current bytes may differ from the supplied digest. For an exact byte comparison use the ZIP in the recorded source tag. The undated bundle file map and package checksum lists use the current reading copies.
 
 ## Sources with several papers
 

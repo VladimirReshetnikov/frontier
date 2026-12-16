@@ -8,6 +8,25 @@ For papers supplied together, see the [bundle directory](source-manifests/bundle
 
 For Dirichlet L-functions, use the [section finder](number-theory/analytic/dirichlet-grh/README.md) to jump to an argument, check its hypotheses or locate a source report.
 
+## Results and proof checks
+
+The [comparative overview](research-overview.pdf) follows selected arguments across ten subjects. The [paper directory](research-overview.pdf#page=14) links to the PDF, editable source and guide for each of 516 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+
+| Subject review | Where to start | Survey |
+| --- | --- | --- |
+| [Combinatorics and probability](combinatorics-and-probability/REVIEW.md) | Element frequencies in union-closed families through twenty billion sets | [p. 2](research-overview.pdf#page=2) |
+| [Number theory](number-theory/REVIEW.md) | Distinct roots versus multiplicity and ties in prime splitting | [p. 3](research-overview.pdf#page=3) |
+| [Ramsey theory](ramsey-theory/REVIEW.md) | Equal gcds under simultaneous colorings and thresholds on rotation orbits | [p. 4](research-overview.pdf#page=4) |
+| [Geometry beyond tetrahedra](geometry/REVIEW.md) | Hilbert–Schmidt enclosure for general derivative moduli | [p. 5](research-overview.pdf#page=5) |
+| [Analysis](analysis/REVIEW.md) | Signs of Bailey minors and a certified Barnes approximation | [p. 6](research-overview.pdf#page=6) |
+| [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 7](research-overview.pdf#page=7) |
+| [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 8](research-overview.pdf#page=8) |
+| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Multicoloring at separated scales and algebraic rigidity | [p. 9](research-overview.pdf#page=9) |
+| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 10](research-overview.pdf#page=10) |
+| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 11](research-overview.pdf#page=11) |
+
+See [comparisons across subjects](research-overview.pdf#page=12) for divisor laws, random spectra and knot tomography. The [verification notes](research-overview.pdf#page=13) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
+
 ## Browse by problem
 
 ### [Complexity theory and algorithms](complexity-theory/README.md) · 332 packages · 334 indexed papers · 363 studies
