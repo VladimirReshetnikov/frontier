@@ -5,11 +5,11 @@
 \setlength{\parskip}{5pt}
 \begin{document}
 \begin{center}
-{\Large\bf A 42-summand Barnes \(G\) derivative sampler}\\[4pt]
+{\Large\bf Midpoint certificates for the Barnes \(G\) derivative}\\[4pt]
 \textit{Finite rational certificate at 128 absolute bits}
 \end{center}
 
-For \(x\ge1\), write \(S_N(x)=\sum_{n=0}^N 2(n+1)/(n+x)^3\). We approximate the limit, the third log derivative of \(G(x)\), with 20 unchanged rows and a single 22-term endpoint correction. All data for evaluation on rational inputs are rational. The uniform unrounded error is \(<2^{-129}\).
+For \(x\ge1\), write \(S_N(x)=\sum_{n=0}^N 2(n+1)/(n+x)^3\). We approximate the limit, the third log derivative of \(G(x)\), with 20 unchanged rows and a single 22-term endpoint correction. All data for evaluation on rational inputs are rational. The uniform unrounded error is \(<2^{-129}\). A second construction on pages 3--4 uses 16 direct rows and a rational correction with unrounded error below $2^{-130}$.
 
 \section*{Evaluator}
 Put \(K=21,\ N=19,\ a=N+x+1/2\). For \(s=2,3\) set \(h_i=s-1+2i\) and compute
@@ -80,4 +80,92 @@ A Lean port can start with the fixed finite polynomial certificate and prove the
 \textbf{Sources.}
 \href{https://github.com/VladimirReshetnikov/ProveIt/blob/5d1655f0cbc2e3f260bd2585d87fe4e0efe7ed90/Logic/PrimitiveRecursiveArithmetic/Derivations/Lean/IPRADerivations/Analysis/Barnes/Logarithms/PositiveAxis/ThirdDerivative/CubicSeries/GaussianBarnesCanonicalThirdLogarithmTail.lean\#L23}{ProveIt finite-block tail at commit \texttt{5d1655f0}}.
 \href{https://dlmf.nist.gov/25.11\#iii}{NIST DLMF, Hurwitz zeta Euler--Maclaurin representations}.
+\newpage
+\section*{A rational correction with sixteen direct rows}
+Here is a second certificate. It uses $S_{15}$ and two polynomials in
+$u^2$ with 22 stored coefficients in all. Differentiating the quotient
+costs extra arithmetic, so this count alone says nothing about runtime.
+Put $A=33/2$, $c=x-1$, and $a=A+c$. Define
+\[
+ R(u)=\frac{uP(u^2)}{Q(u^2)},\qquad
+ H_x(u)=2R(u)+cR'(u),\qquad
+ \widehat S(x)=S_{15}(x)+H_x(a).
+\]
+The rational input algorithm below gives uniform error below $2^{-130}$
+before rounding. Rounding to the nearest multiple of $2^{-129}$ keeps
+the error below $2^{-129}$.
+
+\subsection*{Generating the coefficients}
+Use $\mu_i=(-1)^i a_{2,i}$ for $0\le i\le21$ from the centered
+difference recurrence and define the formal functional
+$\ell(z^i)=\mu_i$. Starting with $p_{-1}=0$, $p_0=1$, for
+$j=0,\ldots,10$ compute
+\[
+ p_{j+1}(z)=
+ \left(z-\frac{\ell(zp_j^2)}{\ell(p_j^2)}\right)p_j(z)
+ -\beta_jp_{j-1}(z),\quad
+ \beta_0=0,\qquad
+ \beta_j=\frac{\ell(p_j^2)}{\ell(p_{j-1}^2)}\quad (j>0).
+\]
+Set $Q(v)=-p_{11}(-v)=\sum_{k=0}^{11}q_kv^k$ and
+\[
+ P(v)=\sum_{j=0}^{10}v^j\sum_{k=j+1}^{11}q_k(-1)^{k-1-j}\mu_{k-1-j}.
+\]
+These finite steps seek a rational approximation matching the formal
+series at infinity. The leading coefficient of $Q$ is one. All the
+divisors above are positive and all coefficients of $Q$ are positive,
+as checked by exact arithmetic. The proof of the bound uses only the
+resulting polynomial identities.
+
+\subsection*{One constant and two positivity tests}
+Write $D(u)=(u+1/2)^2Q(u^2)Q((u+1)^2)$. The residual for the inverse
+square has a constant numerator,
+\[
+ D(u)\left((u+1/2)^{-2}-R(u)+R(u+1)\right)=E>0.
+\]
+This is a polynomial identity after cancellation. The left side has
+degree at most 45 before collecting terms. All coefficients of degrees
+1 through 45 vanish. Evaluating at $u=-1/2$ in the cleared polynomial
+gives $E=Q(1/4)^2$.
+\newpage
+With $u=A+y$, $W=u^{32}(u+1)^{32}$ and
+$B=2^{-130}A^{32}\big((u+1)^{32}-u^{32}\big)D(u)^2$, both
+polynomials
+\[
+ B-2E D(u) W,\qquad B+E\big(2D(u)-yD'(u)\big)W
+\]
+have all 124 coefficients strictly positive as polynomials in $y$.
+For a reproducible arithmetic proof, expand each shifted power by
+$[y^j](A+y)^k=\binom{k}{j}A^{k-j}$ and multiply the coefficient
+arrays by ordinary convolution. The function \texttt{certify} in
+\texttt{rational\_tail.py} performs precisely these tests over
+fractions, including the constant-numerator test. The checks involve
+no floating-point or special-function library.
+
+\subsection*{From the tests to a bound on every finite block}
+For row $n\ge16$, let $u=n+x-1/2$, so $u\ge a$ and $0\le c\le y$.
+Apply $2+c\,d/du$ to the residual identity divided by $D$, keeping
+$c$ constant. The derivative converts the inverse square to the cubic
+term in the Barnes row. The exact error is
+\[
+ \frac{2(n+1)}{(n+x)^3}-H_x(u)+H_x(u+1)
+ = E\frac{2D(u)-cD'(u)}{D(u)^2}.
+\]
+The expression decreases with $c$ because $D'(u)>0$. The two tests
+at $c=0$ and $c=y$, after division by $W D(u)^2$, therefore bound
+the absolute error by
+\[
+ 2^{-130} A^{32}\left(u^{-32}-(u+1)^{-32}\right).
+\]
+For $L$ successive rows starting at 16 the sum of these bounds is
+$2^{-130} A^{32}(a^{-32}-(a+L)^{-32})$. Since
+$H_x(a+L)\to0$, passage to the limit proves the claimed uniform
+bound. Strictness also holds for $a=A$ because even the first row
+has positive slack.
+
+\paragraph{A check at the left endpoint.}
+For $x=1$ the exact answer is $2\sum_{k\ge1}k^{-2}=\pi^2/3$,
+and the derivative term in $H_x$ vanishes. For $x>1$ the sign of
+that term matters. The polynomial tests certify the entire half-line
+including the transition away from $x=1$.
 \end{document}

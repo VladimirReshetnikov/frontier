@@ -1,6 +1,8 @@
 # Sharp gaps near every even resonance
 
-This note consolidates the earlier first-resonance calculation and proves
+[Topic](../README.md) · [PDF](even_resonances.pdf) · [TeX](even_resonances.tex)
+
+This note proves
 the right-hand local gap law at every even step ratio 2m and for every
 fixed number of positive frequencies. It includes a sparse sine
 positivity lemma, the exact local contact branch, the first two
@@ -14,6 +16,8 @@ extension to non-arithmetic perturbations. The proof uses no computation.
 - numeric_examples.py: illustrative high-precision solutions of the
   contact equations; requires mpmath.
 - checks.txt: output of both scripts.
+
+For the special case m = 1, the end of Section 5 gives a direct sine-power calculation and explains the exceptional cubic coefficient when K = 1. The [first-resonance checks](first_check_constants.py) cover K = 1 through 40. See also the [contact examples](first_numeric_examples.py) and [their output](first_checks.txt).
 
 Compile the PDF with pdflatex twice. The neighborhoods are qualitative.
 The result does not assume RH or GRH.

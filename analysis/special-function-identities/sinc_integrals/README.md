@@ -12,6 +12,6 @@ Run `pdflatex sinc_integrals_reconstructed.tex` twice here. The resulting PDF ha
 
 ## Nearby studies
 
-[Alternative Stirling coefficients by coefficient extraction](../stirling_taylor_coefficients/README.md)
+[Stirling coefficients by extraction, inversion and recurrence](../stirling_coefficient_formulas/README.md)
 
 Original PDF `Verify Integral Identities.pdf` · [Archive registry](../../../REGISTRY.md)

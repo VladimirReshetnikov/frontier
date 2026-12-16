@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **907 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **905 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -70,7 +70,7 @@ Choose the geometric constraint or invariant, from volume, rigid motion and X-ra
 - **Incidence, maps and invariants** · [Chow groups and abelian varieties over finite fields](geometry/algebraic-cycles/README.md) · [Dissections and color patterns](geometry/discrete-geometry/README.md) · [X-ray tomography of knots and links](geometry/tomography/README.md) · [Maps, paths and planar dust](geometry/maps-and-paths/README.md) · [Projection dimensions of self-similar measures](geometry/fractal-projections/README.md)
 - **Lattices and integral geometry** · [Ehrhart numerators and fractional matchings](geometry/lattice-polytopes/README.md) · [Integral Gram determinant minima](geometry/gram-extrema/README.md)
 
-### [Analysis and special functions](analysis/README.md) · 70 packages
+### [Analysis and special functions](analysis/README.md) · 68 packages
 
 Find analytic identities, special functions, approximation, transport and dynamical systems. For Fourier gaps, choose between the length of a zero-free interval and the smallest support of a measure that cancels specified frequencies.
 

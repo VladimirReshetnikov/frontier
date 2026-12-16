@@ -18,7 +18,7 @@ The tables below follow the subject matter. Original file modification times are
 ## See also in other topics
 
 - [Dyadic sampling of the Barnes cubic series](../barnes-sampling/barnes-cubic-dyadic/README.md) · [PDF](../barnes-sampling/barnes-cubic-dyadic/report.pdf) · [TeX](../barnes-sampling/barnes-cubic-dyadic/report.tex) · [Certified sampling of the Barnes G derivative](../barnes-sampling/README.md)
-- [A 42-term sampler for the Barnes G derivative](../barnes-sampling/barnes-midpoint-sampler/README.md) · [PDF](../barnes-sampling/barnes-midpoint-sampler/report.pdf) · [TeX](../barnes-sampling/barnes-midpoint-sampler/report.tex) · [Certified sampling of the Barnes G derivative](../barnes-sampling/README.md)
+- [Midpoint certificates for the Barnes G derivative](../barnes-sampling/barnes-midpoint-sampler/README.md) · [PDF](../barnes-sampling/barnes-midpoint-sampler/report.pdf) · [TeX](../barnes-sampling/barnes-midpoint-sampler/report.tex) · [Certified sampling of the Barnes G derivative](../barnes-sampling/README.md)
 
 
 ## Related topics

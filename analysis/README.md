@@ -1,14 +1,14 @@
 # Analysis and special functions
 
-[Library](../README.md) · [Source dates](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md) · [Theorem comparisons and exact checks](REVIEW.md)
 
 Find analytic identities, special functions, approximation, transport and dynamical systems. For Fourier gaps, choose between the length of a zero-free interval and the smallest support of a measure that cancels specified frequencies.
 
-**70 reading directories** · [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) · [Positive filters with prescribed transform zeros](positive-filters/README.md) · [Fourier zeros and minimal support radii](fourier-support/README.md) · [Spectral endpoints from sparse moments](spectral-moments/README.md) · [Laplace cancellation on short windows](cutoff-windows/README.md) · [Certified sampling of the Barnes G derivative](barnes-sampling/README.md) · [Fabius and Rvachev functions](fabius-rvachev/README.md) · [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) · [q-series, q-products and partitions](q-series/README.md) · [Infinite series and universal sampling](series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](special-function-identities/README.md) · [Lorentz degree and coefficient positivity](lorentz-degree/README.md) · [Numerical ranges and perturbation trace formulas](numerical-range/README.md) · [Regularity of optimal transport](optimal-transport/README.md) · [Rational and integral periodic orbits](rational-dynamics/README.md) · [Geometric sequences in small periodic sets](geometric-patterns/README.md)
+**68 reading directories** · [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) · [Positive filters with prescribed transform zeros](positive-filters/README.md) · [Fourier zeros and minimal support radii](fourier-support/README.md) · [Spectral endpoints from sparse moments](spectral-moments/README.md) · [Laplace cancellation on short windows](cutoff-windows/README.md) · [Certified sampling of the Barnes G derivative](barnes-sampling/README.md) · [Fabius and Rvachev functions](fabius-rvachev/README.md) · [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) · [q-series, q-products and partitions](q-series/README.md) · [Infinite series and universal sampling](series-and-sampling/README.md) · [Gamma asymptotics and sinc integrals](special-function-identities/README.md) · [Lorentz degree and coefficient positivity](lorentz-degree/README.md) · [Numerical ranges and perturbation trace formulas](numerical-range/README.md) · [Regularity of optimal transport](optimal-transport/README.md) · [Rational and integral periodic orbits](rational-dynamics/README.md) · [Geometric sequences in small periodic sets](geometric-patterns/README.md)
 
 ## Frequencies, moments and cancellation
 
-### [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) (5)
+### [Zero-free intervals of trigonometric polynomials](power-frequency-gaps/README.md) (4)
 
 The maximal interval on which a trigonometric polynomial avoids zero depends on the spacing of its allowed frequencies. Positive annihilating measures certify the limiting length.
 
@@ -41,7 +41,7 @@ Use the first group for values and inversion near the origin. For the Fourier tr
 
 ### [Lerch zeros and polylogarithms](lerch-polylogarithms/README.md) (5)
 
-The first two papers ask when zeros at consecutive orders coincide. The last package contains separate papers on Gaussian harmonic sums, angular zeros and rational Herglotz integrals.
+The first two papers ask when zeros at consecutive orders coincide. Three companion studies treat Gaussian harmonic sums, angular zeros and rational Herglotz integrals.
 
 ### [q-series, q-products and partitions](q-series/README.md) (7)
 
@@ -51,9 +51,9 @@ Look here for q-Pochhammer products, q-gamma, basic hypergeometric sums and Gaus
 
 These constructions prescribe many outcomes at once. Choose the harmonic series for algorithmic selection, the spreadsheet for row and diagonal sums, the shuffle for repeated rearrangements, or the signal for continuous sampling.
 
-### [Gamma asymptotics and sinc integrals](special-function-identities/README.md) (3)
+### [Gamma asymptotics and sinc integrals](special-function-identities/README.md) (2)
 
-Compare the two approaches to Stirling coefficients for the Gamma function. The final report studies absolute integrals of products of sinc functions.
+Use the Stirling paper for coefficient formulas and recurrences for the gamma function, or the sinc paper for absolute integrals of products.
 
 ### [Lorentz degree and coefficient positivity](lorentz-degree/README.md) (7)
 

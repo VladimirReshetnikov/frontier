@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 857 sources in 906 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 857 sources in 904 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1666,7 +1666,7 @@ For arithmetic progressions begin just above step ratio two, then use the fracti
 | 2026-12-03 10:51:55.4685729-08:00 | `power_frequency_gaps_2026-12-02` | [Zero-free intervals for power frequencies](analysis/power-frequency-gaps/power_frequency_gaps_2026-12-02/README.md) |
 | 2026-12-03 10:51:55.4970982-08:00 | `power_gap_extension` | [Rational covering certificates for square frequencies](analysis/power-frequency-gaps/power_gap_extension/README.md) |
 | 2026-12-16 09:18:57.8901679-08:00 | `kozma_oravecz_even_resonances_2026-11-28.zip` | [Zero-free gaps near all even resonances](analysis/power-frequency-gaps/kozma_oravecz_even_resonances_2026-11-28/README.md) |
-| 2026-12-16 09:18:57.8911745-08:00 | `kozma_oravecz_resonance_2026-11-28.zip` | [The zero-free gap just above resonance two](analysis/power-frequency-gaps/kozma_oravecz_resonance_2026-11-28/README.md) |
+| 2026-12-16 09:18:57.8911745-08:00 | `kozma_oravecz_resonance_2026-11-28.zip` | [The zero-free gap just above resonance two](analysis/power-frequency-gaps/kozma_oravecz_even_resonances_2026-11-28/README.md) |
 | 2026-12-16 09:18:57.9639969-08:00 | `proveit_wide_progression_minimax_2026-11-29.zip` | [A minimax law for wide zero-free progressions](analysis/power-frequency-gaps/proveit_wide_progression_minimax_2026-11-29/README.md) |
 
 ### [Positive filters with prescribed transform zeros](analysis/positive-filters/README.md)
@@ -1720,7 +1720,7 @@ The dyadic method groups 2²⁶−1 rows into 26 polynomial blocks. The midpoint
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-12-16 09:18:57.7878140-08:00 | `barnes-cubic-dyadic.zip` | [Dyadic sampling of the Barnes cubic series](analysis/barnes-sampling/barnes-cubic-dyadic/README.md) |
-| 2026-12-16 09:18:57.7891629-08:00 | `barnes-midpoint-sampler.zip` | [A 42-term sampler for the Barnes G derivative](analysis/barnes-sampling/barnes-midpoint-sampler/README.md) |
+| 2026-12-16 09:18:57.7891629-08:00 | `barnes-midpoint-sampler.zip` | [Midpoint certificates for the Barnes G derivative](analysis/barnes-sampling/barnes-midpoint-sampler/README.md) |
 
 ### [Fabius and Rvachev functions](analysis/fabius-rvachev/README.md)
 
@@ -1768,13 +1768,13 @@ The inversion paper uses the asymptotic expansion at zero. For the Fourier work,
 
 ### [Gamma asymptotics and sinc integrals](analysis/special-function-identities/README.md)
 
-The two Stirling reports answer the same coefficient question. The longer treatment compares several representations. The shorter one focuses on Taylor coefficients and Lagrange inversion.
+The Stirling paper derives the same coefficients from Lagrange inversion, Taylor expansion and a degree-halving recurrence.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
 | 2026-11-25 15:15:04.6089510-08:00 | `Verify Integral Identities.pdf` | [Absolute integrals of products of sinc functions](analysis/special-function-identities/sinc_integrals/README.md) |
 | 2026-11-25 15:27:33.3607783-08:00 | `Alternative Stirling Coefficients.pdf` | [Alternative expressions for the Stirling coefficients](analysis/special-function-identities/stirling_coefficient_formulas/README.md) |
-| 2026-11-25 15:29:22.4396492-08:00 | `Alternative Stirling Coefficients (2).pdf` | [Alternative Stirling coefficients by coefficient extraction](analysis/special-function-identities/stirling_taylor_coefficients/README.md) |
+| 2026-11-25 15:29:22.4396492-08:00 | `Alternative Stirling Coefficients (2).pdf` | [Alternative Stirling coefficients by coefficient extraction](analysis/special-function-identities/stirling_coefficient_formulas/README.md) |
 
 ### [Lorentz degree and coefficient positivity](analysis/lorentz-degree/README.md)
 
