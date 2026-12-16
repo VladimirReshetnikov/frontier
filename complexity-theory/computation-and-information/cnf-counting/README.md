@@ -17,7 +17,7 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | 52 | [Interactive proofs for dense model counting](dense_counting_interactive_proofs_2026-12-02/README.md) | Residual-scope compression and small-prime sum-check reduce honest-prover costs for dense 2-CNF, independent sets and fixed-color counting under a model-counting assumption. | [PDF](dense_counting_interactive_proofs_2026-12-02/paper.pdf) · [TeX](dense_counting_interactive_proofs_2026-12-02/paper.tex) |
 | 53 | [Signed rational counting with dense hard clauses](weighted_counting_transfer/README.md) | A digit-sum compiler separates hard-clause density and rational weight precision from the exponential parameter. Applications include postselected quantum computations. | [PDF](weighted_counting_transfer/paper.pdf) · [TeX](weighted_counting_transfer/paper.tex) |
 
-See also [41 · Clause-sensitive SAT and a circuit lower bound](../circuits/ai_theorem_consequences_2026-12-01/enp_circuits/paper.pdf).
+See also [41 · Clause-sensitive SAT and a circuit lower bound](../circuits/clause-sensitive-circuit-bounds/paper.pdf).
 
 ## Related topics
 

@@ -1,0 +1,777 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.04in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,fancyhdr,tikz,caption}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152E47}
+\definecolor{teal}{HTML}{006863}
+\definecolor{soft}{HTML}{EDF5F4}
+\definecolor{rust}{HTML}{A24927}
+\definecolor{mute}{HTML}{51687A}
+\hypersetup{pdftitle={Exponential ambiguity or exponentially many states},pdfsubject={Lower bounds for binary two-way finite automata},pdfauthor={OpenAI ChatGPT},colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{mute}State complexity of two-way automata}
+\fancyhead[R]{\sffamily\small\color{mute}Ambiguity and liveness}
+\fancyfoot[C]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheoremstyle{paper}{7pt}{6pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\proofname}{\color{teal}\textbf{Proof}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1.}\enspace}
+\newcommand{\one}{\mathsf{1NFA}}
+\newcommand{\two}{\mathsf{2NFA}}
+\newcommand{\dt}{\mathsf{2DFA}}
+\newcommand{\ut}{\mathsf{2UFA}}
+\newcommand{\Live}{\mathsf{Live}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\U}{\mathcal U}
+\newcommand{\M}{\mathcal M}
+\newcommand{\pr}{\preccurlyeq}
+\newcommand{\amb}{\operatorname{amb}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\tr}{\mathsf{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\row}{\rule{0pt}{2.7ex}}
+\newcommand{\head}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\mybox}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=teal},skip=5pt}
+\allowdisplaybreaks[1]
+\setcounter{tocdepth}{1}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent\head{AUTOMATA THEORY}\hfill{\small\sffamily\color{mute}Research manuscript \enspace/\enspace 16 December 2026}
+\par\vspace{9pt}\hrule height .75pt\vspace{17pt}
+{\noindent\color{ink}\fontsize{26}{29}\selectfont\bfseries
+Exponential ambiguity or\\[2pt] exponentially many states\par}
+\vspace{7pt}
+{\noindent\large\color{teal}A binary lower bound for two-way finite automata\par}
+\vspace{15pt}
+\noindent\textbf{Abstract.}
+A two-way automaton can revisit any input position. Can it use that freedom to replace an exponential number of accepting computations by a unique one, with only a polynomial increase in the number of states?
+We give a negative answer already for a one-way source over two letters.
+For every $m\ge8$ we construct an $m$-state binary nondeterministic automaton with one branching transition row. Every equivalent $s$-state two-way nondeterministic automaton satisfies at least one of the following alternatives.
+\begin{itemize}
+\item $2(s+1)\ge 1.145^{\,m-24}$.
+\item There are fixed words $p,q,r$, with $q\ne\eps$, such that $pq^k r$ has at least $2^k$ distinct accepting computations for every $k\ge1$.
+\end{itemize}
+\noindent
+Thus even allowing subexponential ambiguity gives worst-case state cost $2^{\Theta(m)}$. The same example requires $4(s+1)\ge1.2248^{\,m-18}$ for deterministic two-way recognition and $2(s+1)\ge1.07^{\,m-44}$ for unrestricted two-way recognition of its complement.
+
+\medskip
+\noindent
+The proof starts from the path and matching diagrams of the two OpenAI papers on relation liveness. We force a binary choice in each of many consecutive pairs of blocks. A path that revisits a pair still records which choice it made. Shortest traversals, a parity count for matchings and a weighted induction give the quantitative bounds. For sequential circuits with one read-only input head, the separation means that a one-way controller with $d+O(1)$ bits of memory and $O(d)$ gates per step can require $\Omega(2^d)$ memory bits under two-way unambiguous simulation.
+
+\vspace{7pt}
+\mybox{\textbf{What one extra arrow costs.} In the version with all states initial and final, deleting the extra arrow gives a language decidable by a deterministic two-way automaton in $O(m)$ states. Both versions require exactly $2^m$ states on a one-way deterministic machine.}
+\par\vspace{15pt}
+\noindent\head{Inside the proof}\par\smallskip
+\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rlr@{}}
+\hyperref[sec:binary]{The binary construction} & \pageref{sec:binary} &
+\quad\hyperref[sec:chains]{Shortest traversals} & \pageref{sec:chains}\\[2pt]
+\hyperref[sec:choice]{Forcing distinct runs} & \pageref{sec:choice} &
+\quad\hyperref[sec:matching]{Matching diagrams} & \pageref{sec:matching}\\[2pt]
+\hyperref[sec:grid]{Weighted induction} & \pageref{sec:grid} &
+\quad\hyperref[sec:circuits]{Sequential circuits} & \pageref{sec:circuits}\\[2pt]
+\hyperref[sec:paths]{Recurrent classes} & \pageref{sec:paths} &
+\quad\hyperref[sec:exact]{Exact binary encodings} & \pageref{sec:exact}
+\end{tabular*}
+\vfill
+\noindent{\small\color{mute}The numerical constants are lower bounds. Optimality refers to exponential order. This manuscript presents a mathematical proof and finite checks. It has not undergone peer review or formal verification.}
+\newpage
+
+\section{The result and the models}\label{sec:intro}
+A run of a one-way nondeterministic finite automaton ($\one$) chooses a successor at every letter. A word is accepted if some run starts in an initial state and ends in a final state. No empty moves are needed here. Write $\two$ for a two-way nondeterministic finite automaton and $\dt$ for its deterministic special case. The input lies between distinct endmarkers. The head starts on the left marker, has moves $-1,0,1$ and cannot leave the tape. Transition rules may be partial. Acceptance occurs on the first visit to an accepting state, even at time zero. An infinite run avoiding acceptance contributes nothing.
+
+Write $\amb_M(w)$ for the number of finite runs up to first acceptance, permitting infinity. An unambiguous machine ($\ut$) has $\amb_M(w)\le1$. Subexponential ambiguity means that the maximum over words of length $n$ is finite and bounded by $2^{o(n)}$ as $n\to\infty$. We will actually use only the absence of the following pattern.
+\begin{definition}\label{def:pattern}
+An \emph{exponential family of runs} consists of three words $p,q,r$ with $q$ nonempty such that
+\[
+                 \amb_M(pq^k r)\ \ge\ 2^k\qquad(k=1,2,\ldots).
+\]
+\end{definition}
+The words may depend on the target machine. In particular, this property makes no assertion about short inputs as a function of the number of states.
+
+\subsection{A pair of explicit binary automata}
+Use the state set $\mathbb Z/m\mathbb Z$ and letters $a,b$. The first letter increments the state. The second acts as the identity except for the rows in the following table. Indices are residues.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+State & Successors under $b$ in $M_m$ & Successors under $b$ in $M_m^-$\\
+\midrule
+$0$ & $\{1\}$ & $\{1\}$\\
+$1$ & $\{0\}$ & $\{0\}$\\
+$-2$ & $\varnothing$ & $\varnothing$\\
+$-1$ & $\{-1,-3\}$ & $\{-1\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All states are initial and final. In other words, a word belongs to $L_m=L(M_m)$ exactly when the product of its Boolean transition matrices has some nonzero entry. This makes $L_m$ closed under taking contiguous factors. Set $L_m^-=L(M_m^-)$.
+
+\begin{theorem}[Binary separation]\label{thm:main}
+For each $m\ge8$ the following bounds hold, with $s$ counting all target states.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item A $\two$ for $L_m$ with no exponential family of runs satisfies
+$2(s+1)\ge1.145^{m-24}$.
+\item A $\dt$ for $L_m$ or its complement satisfies $4(s+1)\ge1.2248^{m-18}$.
+\item Every $\two$ for the complement of $L_m$ satisfies $2(s+1)\ge1.07^{m-44}$.
+\end{enumerate}
+All three lower bounds continue to hold for the language obtained by taking state $6$ as the sole initial and sole final state of $M_m$.
+\end{theorem}
+
+\begin{theorem}[One extra arrow]\label{thm:easy}
+The minimal complete one-way deterministic automata of $L_m^-$ and $L_m$ each have exactly $2^m$ states. Both $L_m^-$ and its complement have $O(m)$-state two-way deterministic recognizers.
+\end{theorem}
+
+\noindent
+The subset construction supplies the $2^m$ upper bound for every one-way source, also after exchanging final and nonfinal subsets. Thus the worst-case order in all three conversions in Theorem~\ref{thm:main} is exponential. For a target convention requiring a positive-length accepting run, a fresh nonaccepting copy of the initial state that copies its outgoing transitions adds at most one state.
+
+\subsection{Relation liveness and a stronger form of the result}
+For a finite set $H$ of $h$ points write $\R_H$ for its monoid of binary relations, multiplied in path order. Thus $x(AB)y$ means $xAz$ and $zBy$ for some $z$. Put $I_F=\{(i,i):i\in F\}$ for $F\subseteq H$, $I=I_H$, and $E_{ij}=\{(i,j)\}$. Let $\E_H$ be generated by the following operations.
+\[
+  \text{Permutations of }H,\qquad I_{H\setminus\{i\}},\qquad
+  A_{ij}=I\cup E_{ij}\quad (i\ne j).
+\]
+In particular $\E_H$ contains all $I_F$ and $E_{ij}$. On an alphabet of relations, $\Live_H$ tests whether their ordered product is nonempty. The empty word is live.
+
+Here is the precise form of encoding we need. Let $W$ be a semigroup of nonempty words over a finite alphabet, with a multiplicative map $f:W\to\R_H$ whose image contains $\E_H$. There are fixed words $\lambda,\rho$, possibly empty. A machine solves the \emph{positive test} when it accepts $\lambda w\rho$ exactly for $f(w)\ne\varnothing$, for all $w\in W$. The \emph{negative test} accepts exactly for $f(w)=\varnothing$. There is no restriction on other words.
+
+\begin{theorem}[Quantitative liveness bounds]\label{thm:live}
+For $h\ge2$ the following inequalities hold for the tests above.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Target and test & Required inequality\\
+\midrule
+$\two$, positive, no exponential family of runs & $2(s+1)\ge 1.145^{h-18}$\\
+$\two$, negative, arbitrary ambiguity & $2(s+1)\ge 1.07^{h-38}$\\
+$\dt$, either test & $4(s+1)\ge 1.2248^{h-12}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first line it suffices to exclude exponential families entirely within the tested inputs.
+\end{theorem}
+
+\noindent
+This covers the original growing alphabet by taking $W$ to be all positive-length relation words. The proof below works with the smaller generating set as well. This distinction will allow the binary source to spend only six extra states.
+
+\subsection{Prior work and the scope of the improvement}
+Sakoda and Sipser introduced the state-succinctness problem for two-way automata \cite{SS}. Leung exhibited an exponential gap between unrestricted and polynomial ambiguity for \emph{one-way} machines over two letters \cite{Leung}. The target head in Theorem~\ref{thm:main} can revisit the input arbitrarily. Geffert and Pighizzini proved that unary two-way nondeterministic machines can be made unambiguous with polynomially many states \cite{GP}. In conjunction with their result, the binary theorem locates the threshold in alphabet size for a polynomial unambiguous simulation. The one-way output model in work on converting two-way automata to unambiguous finite automata \cite{PO} is also distinct.
+
+The two OpenAI manuscripts \cite{OAIC,OAID} supply the starting point. They give, respectively, $2(s+1)\ge 2^{\lfloor(h-2)/127\rfloor}$ for the negative test and $4(s+2)^2\ge 2^{\lfloor(h-2)/31\rfloor}$ for deterministic positive recognition over the full relation alphabet. We use their central construction of many additions through a common point and their two diagram models. The numerical improvements here use smaller induction losses, including a different local representation for deterministic machines. Most importantly, a deterministic lower bound alone says nothing about an unambiguous nondeterministic target.
+
+The \emph{frontier} overview \cite{Frontier} separates the bounded-alphabet question in study 31 from the algorithmic counting results in studies 18--30. Its automata paper \cite{Frontier31} checks the exact syntax of its encodings and obtains exponents $\Omega(\sqrt m)$ and $\Omega(m^{1/3})$ from its two-way and one-way sources. We examine that extra requirement in Section~\ref{sec:exact}. A linear-state binary simulation on well-formed blocks was already recorded in TheoremDB \cite{TDB}, there applied to a quadratic lower bound. Kriebel \cite{Kriebel} gives a strict adjacency encoding and the cubic one-way cost for that encoding. Simply combining a linear-state encoding with the OpenAI results already suggests exponential binary bounds for determinization and complementation. The ambiguity theorem, the quantitative estimates and the sparse pair above are the contributions at issue here.
+
+\para{Proof guide}
+Section~\ref{sec:binary} constructs the binary words. Section~\ref{sec:choice} explains how a missing relation entry forces exponential ambiguity. Section~\ref{sec:grid} gives the common induction, including its constants. Sections~\ref{sec:paths}--\ref{sec:chains} prove the path estimates needed for the two nondeterministic bounds. Section~\ref{sec:matching} gives the independent matching argument for the deterministic bound. Section~\ref{sec:circuits} translates state counts into memory requirements.
+
+\section{Programming relations with one branching row}\label{sec:binary}
+For $m=h+6$ put $H=\{6,\ldots,m-1\}$. We identify a word and its relation on $\mathbb Z/m\mathbb Z$ when there is no danger of confusion. In an exponent of $a$, a negative number means its nonnegative residue modulo $m$. The conjugate
+\[
+ b_i=a^{-i}ba^i
+\]
+swaps $i,i+1$, deletes $i-2$ and adds $i-1\to i-3$ to the remaining loops. The exceptional rows and the extra destination are distinct. Hence
+\[
+ D_x=b_{x+2}^2
+ \quad\text{deletes }x\text{ and adds }x+1\longrightarrow x-1
+\]
+with all other diagonal entries present. All of these are equalities of Boolean relations.
+\begin{lemma}[Six auxiliary states]\label{lem:six}
+The transition semigroup of $M_m$ contains every member of $\E_H$ as a relation supported entirely on $H\times H$.
+\end{lemma}
+\begin{proof}
+First form $E=D_5D_4D_3D_2D_1D_0$. The extra path $6\to4$ created by $D_5$ dies at $D_4$. Each later extra arrow has an already deleted source. It follows that $E=I_H$ on the whole state set.
+
+Throughout the rest of the proof surround each displayed program by $E$ on both sides. The program $b_6$ transposes $6,7$, and $D_6$ deletes $6$ since its extra destination is outside $H$. The program
+\[
+              b_5 b_4 b_5 b_3 b_5 b_4 a^{-1}
+\]
+cycles the active set backwards. To see the only nontrivial part, follow the possible positions of the path starting at $6$.
+\begin{center}
+\small
+\begin{tabular}{@{}c*{7}{c}@{}}
+\toprule
+Start & $b_5$ & $b_4$ & $b_5$ & $b_3$ & $b_5$ & $b_4$ & $a^{-1}$\\
+\midrule
+$6$ & $5$ & $4$ & $\{2,4\}$ & $\{0,2,3\}$ & $\{0,2\}$ & $0$ & $m-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every other active point stays fixed until the last letter. The cycle and transposition generate all permutations, since conjugation supplies adjacent transpositions.
+
+Finally $b_5D_6b_5$ parks $6$ at $5$, deletes the now vacant $6$, copies $7$ into $5$ and exchanges $5,6$ again. The remaining active points are fixed. Thus its restriction with the two $E$ factors is $A_{7,6}$. Conjugate this operation and the deletion by the permutations already obtained. This gives every generator, and all programs have positive length.
+\end{proof}
+
+Let $W$ consist of the nonempty words whose relations lie in $H\times H$. Under restriction to $H$ the resulting map $f$ meets the hypotheses of Theorem~\ref{thm:live}. For all states initial and final choose empty wrappers. For the single initial and final state $6$, take a prefix with relation $\{6\}\times H$ and a suffix with relation $H\times\{6\}$. For instance, follow $I_{\{6\}}$ by all additions $A_{6j}$, and use the reverse construction with $A_{j6}$ for the suffix. Consequently Theorem~\ref{thm:live} implies Theorem~\ref{thm:main}. In the single-start model the one extra successor is the only nondeterministic choice in the entire machine description.
+
+\begin{proof}[Proof of Theorem~\ref{thm:easy}]
+In the automaton without the extra arrow, $D_x$ simply deletes $x$. The following argument works for both machines. To reach any nonempty subset $S$ from the full set, keep a point $p\in S$ and visit $p-1,p-2,\ldots,p-(m-1)$ in this order. Apply $D_x$ at the unwanted points only. Its possible extra target $x-1$ is still present, so this deletes exactly $x$. The empty set is reachable by deleting all states in descending order, since at the last deletion the extra source is already gone.
+
+The product $D_{i-1}D_{i-2}\cdots D_{i-(m-1)}$ equals $I_{\{i\}}$. Its first extra path dies at the second deletion and all subsequent extra sources are gone. Thus any point of the symmetric difference of two reachable sets gives a distinguishing suffix. This proves the exact one-way counts.
+
+For the two-way algorithm on $M_m^-$, every letter is a partial injection. Try the possible starting states in order, following the unique path to the right. On a missing transition, move back over the successfully read prefix using the inverse partial injections. The state recovered at the left end is the trial's starting state. Increment it to initiate the next trial, rejecting after the last failure. A complete trial accepts. The head direction and $m$ state labels suffice, up to constant overhead. This machine always halts, so exchanging the answers also decides the complement.
+\end{proof}
+
+\para{Size of an explicit description}
+The two Boolean transition matrices use $2m^2$ bits in a dense representation. With successors listed explicitly, two rows per state and at most two successors per row use $O(m\log m)$ bits. Thus if $T$ is the latter list length, the lower bounds are $2^{\Omega(T/\log T)}$. These measurements concern explicit tables. A formula specifying the family by $m$ alone is much shorter.
+
+\section{From relation entries to distinct runs}\label{sec:choice}
+\subsection{Path diagrams}
+Following \cite{OAIC,MM}, let $\T_n$ be the monoid of path diagrams. Each end of a segment has $n$ entering and $n$ exiting labels. A positive label travels to the right and a negative one travels to the left. A diagram $z$ records four relations
+\[
+ F_z:+\to+,\qquad B_z:-\to-,\qquad
+ L_z:+\to-,\qquad R_z:-\to+ .
+\]
+Here $F,B$ cross the segment, while $L,R$ return at the left and right ends respectively. In a product, identify every exit at an internal boundary with the next entrance of the same label. Follow finite paths up to the first external exit. Grouping consecutive segments preserves the result, because any traversal can be expanded or contracted. This gives associativity. Write $z\sqsubseteq w$ for inclusion on all four relations, and $X^*$ for reflexive transitive closure. For example,
+\begin{align}
+ F_{uv}&=F_u(L_vR_u)^*F_v,&
+ L_{uv}&=L_u\cup F_u(L_vR_u)^*L_v B_u . \label{eq:prod}
+\end{align}
+Reflection exchanges left and right, positive and negative, $F$ and $B$, $L$ and $R$, and reverses the order of factors. This gives the other two formulas.
+
+For an $s$-state machine use $n=s+1$ labels per sign. At the first accepting configuration switch to the extra state and move deterministically to the right, exiting past the right marker in that state. Suppress all original continuations at accepting configurations. Local edges include any finite sequence of stay moves before the next crossing. The endmarkers are fixed factors, with an initial entry in the original initial state at the left. This modification gives a bijection between first-hit accepting runs and successful paths with full transition histories. The Boolean diagram $\tau(w)$ of a word forgets the histories. Equality of two diagrams allows substitution in every context. More generally any successful traversal can be replaced by one with the same entrance and exit. These assertions apply to each visit separately, even when a run crosses one boundary many times.
+
+\subsection{The two choices in a pair of blocks}
+Call a diagram edge of a word \emph{used} if it occurs on some successful path through that word in a context. To work only on tested inputs, allow as contexts $\lambda u$ on the left and $v\rho$ on the right with $u,v\in W\cup\{\eps\}$. We may use a word of $W$ in any such occurrence. If two representatives have the same diagram, their used edges coincide since all visits can be replaced. Thus this definition applies to any diagram in $S_0=\tau(W)$.
+
+\begin{lemma}[Forcing independent choices]\label{lem:choice}
+Suppose the positive test is solved and $U,V\in W$ have relations $P=f(U)$ and $A=f(V)$ satisfying
+\[
+              P^2=P,\qquad PA=AP=A,\qquad (x,y)\in A\setminus P.
+\]
+If every used edge of $\tau(U)$ is present in $\tau(V)$, the machine has an exponential family of runs entirely on tested inputs.
+\end{lemma}
+\begin{proof}
+Choose $X,Y\in W$ mapping to $E_{xx},E_{yx}$, respectively. For each bit vector of length $k$ form
+\[
+       \lambda X\, C_1Y\, C_2Y\,\cdots\, C_kY\, X\rho ,
+       \qquad C_i\in\{UV,VU\}.
+\]
+Each word is accepted since $E_{xx} A E_{yx}=E_{xx}$. Replacing any one pair by $UU$ makes the product zero.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+\tikzset{u/.style={draw=mute,fill=soft,rounded corners=1pt,minimum width=.79cm,minimum height=.56cm},
+v/.style={draw=teal,fill=teal!9,rounded corners=1pt,minimum width=.79cm,minimum height=.56cm}}
+\foreach \y/\labelx in {1.2/{choice 0},0/{choice 1}}{
+\node[anchor=east,text=mute] at (-.6,\y) {\labelx};
+\draw[->,mute] (1.55,\y)--(3.0,\y);
+\node[v] at (3.65,\y) {$V$};\node[v] at (4.56,\y) {$V$};}
+\node[u] at (0,1.2) {$U$};\node[v] at (.91,1.2) {$V$};
+\node[v] at (0,0) {$V$};\node[u] at (.91,0) {$U$};
+\fill[rust] (4.56,1.6) circle(2.3pt);\fill[rust] (3.65,.4) circle(2.3pt);
+\node[anchor=west] at (5.35,1.2) {second slot must use an edge outside $\tau(U)$};
+\node[anchor=west] at (5.35,0) {first slot must use an edge outside $\tau(U)$};
+\end{tikzpicture}
+\captionof{figure}{Each source pair is transferred to the same word $VV$. The dot indicates a property recoverable from the resulting run, including all return visits.}\label{fig:choice}
+\end{center}
+
+Take one successful run for every vector. Replace each $U$ slot by $V$ and realize every traversal there with exactly its old boundary labels. All the resulting runs are on
+\[
+                   \lambda X\,(VVY)^k X\rho .
+\]
+In each pair the substituted slot uses only edges belonging to $\tau(U)$. If the original $V$ slot also used only such edges, every visit to both slots could be realized on $UU$. This contradicts the failed test just proved. Thus exactly one slot per pair has some traversal outside $\tau(U)$.
+
+The segmentation of the final input is fixed and each run determines its list of first-exit traversals for each slot. The positions of the exceptional slots therefore recover the whole vector. Deterministic completion after acceptance preserves this distinction. Taking $p=\lambda X$, $q=VVY$, $r=X\rho$ proves the claim.
+\end{proof}
+
+\noindent
+The condition $PA=AP=A$ is important. Mere inclusion between two unrelated diagrams need not force the two possible orders to pass the same test.
+
+\subsection{The quotient that remembers relation entries}
+If $\tau(u)=\tau(v)$ for $u,v\in W$, then $f(u)=f(v)$. Indeed, words representing $E_{ii}$ and $E_{jj}$ on the two sides isolate entry $(i,j)$, and equal diagrams give the same answer for either test. Hence
+\[
+              \phi_0:S_0\longrightarrow \R_H,\qquad
+              \phi_0(\tau(u))=f(u)
+\]
+is a well-defined multiplicative map with image containing $\E_H$.
+
+For idempotents set $d\pr e$ if $de=ed=d$. If $d\pr e$ and $\phi_0(d)$ has an entry absent in $\phi_0(e)$, the negative test requires some edge of $e$ to be absent in $d$, by the same singleton contexts and monotonicity. For the positive test without an exponential family, Lemma~\ref{lem:choice} requires some \emph{used} edge of $e$ to be absent in $d$. This local fact is all that is needed for the induction. It remains valid when entries are restricted to any subset of $H$.
+
+\section{One induction for three state bounds}\label{sec:grid}
+We give the algebraic argument before proving its three estimates. Its input is a finite semigroup $S_0$ with a map $\phi_0$ as above. A matching representation for deterministic machines will give another such semigroup. A \emph{corner} at an idempotent $e$ means $eS_0e$, a monoid with identity $e$. Call $d\pr e$ nested under $e$. This is a partial order on idempotents and is unrelated to entrywise inclusion.
+
+\para{Why a chain helps}
+A single added arrow changes one answer. Conjugating by permutations moves this change to other entries. With $2t$ moved copies, we will produce $t^2$ consecutive changes, each of which still contains a smaller instance of the same problem. The essential inequality is that the \emph{sum} of the costs of these changes is bounded in terms of the $2t$ copies. Bounding the changes separately would give no amplification.
+
+\subsection{What the induction requires}
+For $a\pr e$ suppose we can measure a nonnegative integer $\loss_e(a)$, bounded above by $N$, with the following properties.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textbf{Detection.} If $\phi_0(a)$ has an entry absent in $\phi_0(e)$ then $\loss_e(a)\ge1$.
+\item \textbf{Restriction.} For $d,a\pr e$, any positive idempotent power $v$ of $dad$ satisfies $\loss_d(v)\le\loss_e(a)$.
+\item \textbf{Joint bound.} Suppose $a_1,\ldots,a_b$ are conjugates of $a\pr e$ by units in $eS_0e$. Let $b_0\pr e$. In the corner at $b_0$, form the monoid generated by all $b_0 w b_0$ where $w$ is a product of the $a_i$. If
+\[
+         b_\ell\pr b_{\ell-1}\pr\cdots\pr b_0
+\]
+is any chain in this monoid, then
+\begin{equation}
+         \sum_{j=1}^{\ell}\loss_{b_{j-1}}(b_j)
+                  \ \le\ C b\,\loss_e(a).                  \label{eq:joint}
+\end{equation}
+\end{enumerate}
+Here conjugation means multiplication by a unit and its inverse on the two sides. The constants to be proved are as follows.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Test & $N$ & $C$ & $t$ & $\alpha$\\
+\midrule
+Positive, no exponential family & $2(s+1)$ & $3/2$ & 9 & 1.145\\
+Negative, unrestricted & $2(s+1)$ & $3$ & 19 & 1.070\\
+Either, deterministic & $4(s+1)$ & $1$ & 6 & 1.2248\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Weighted induction]\label{lem:grid}
+Let $h\ge2$. If \textup{(a)--(c)} hold and $\phi_0(S_0)$ contains $\E_H$, then $N\ge\alpha^{h-2t}$ whenever $t$ is a positive integer, $\alpha>1$, and
+\begin{equation}
+   \sum_{i,j=1}^{t}\alpha^{\,1-i-j}
+       =\frac{\alpha(1-\alpha^{-t})^2}{(\alpha-1)^2}
+       \ \ge\ 2Ct.                                       \label{eq:rates}
+\end{equation}
+\end{lemma}
+
+\noindent
+The left sides for the table, in order, lie in $(27.019,27.020)$, $(114.302,114.303)$ and $(12.004,12.005)$. These inequalities follow by integer multiplication after clearing denominators. The supplied checks use exact fractions.
+
+\subsection{Two facts about corners}
+Every element of a finite semigroup has an idempotent positive power. In the eventually periodic sequence of powers take a sufficiently large multiple of its period. If $\phi:S\to M$ is onto and $Q$ is idempotent, choose a minimal idempotent preimage $d$ under $\pr$. Then $dSd$ maps unitally onto $QMQ$. A preimage there of any unit has an idempotent positive power with image $Q$. That power must be $d$ by minimality. Hence the preimage itself is a unit in $dSd$.
+
+For the second fact let $P$ be an idempotent relation on $H$, $i=I_F$ and $iPi=i$. Then $Q=PiP$ is idempotent and $Q\pr P$. On $Q\R_H Q$, restriction $Z\mapsto iZi$ is an isomorphism to $\R_F$ with inverse $A\mapsto PAP$. Indeed $Z=QZQ=P(iZi)P$ and
+\[
+        (PAP)(PBP)=PA(iPi)BP=PABP
+\]
+for relations $A,B$ supported on $F$. If the available image monoid $M$ contains $\E_H$ and $P\in M$, then $QMQ$ restricts to a monoid containing $\E_F$. Extend each permutation of $F$ by the identity outside, and restrict by $i$ on both sides. Do the same for deletions and elementary additions. This verifies explicitly why the full relation monoid need not be generated.
+
+\subsection{Proof of Lemma~\ref{lem:grid}}
+\begin{proof}
+Work throughout with corners $eS_0e$ whose map $\phi$ is obtained by restricting entries of $\phi_0$ to a current point set of size $h$, and is multiplicative there. Assume the image contains $\E_H$, the identity maps to $I_H$, and every permutation has a unit lift. At the start choose a minimal idempotent above $I_H$ to arrange this. In further restrictions the smaller corner of a corner is the same as the smaller corner in $S_0$.
+
+We prove by induction that any $a\pr e$ mapping to one addition $A_{xy}$ costs at least $\alpha^{h-2t}$. Such an $a$ exists by taking an idempotent power of a lift. For $2\le h\le2t$ property (a) suffices. For $h\ge2t+1$, choose disjoint points
+\[
+                  u_1,\ldots,u_t,\quad z,\quad v_1,\ldots,v_t.
+\]
+By permutation conjugation choose $2t$ copies $s_i,s'_j$ of $a$ mapping to $A_{u_i z},A_{zv_j}$ respectively. Lift $P_0=I_{H\setminus\{z\}}$ to an idempotent $b_0\pr e$. The product
+\[
+        g_{ij}=b_0s_i s'_j b_0
+        \quad\text{maps to}\quad P_0\cup E_{u_i v_j}.
+\]
+The new path goes through $z$, while the two outer factors remove $z$ from the endpoints.
+
+Process the $t^2$ pairs in lexicographic order, row first. At a step with pair $(i,j)$ replace the current idempotent $b$ by an idempotent positive power $b'$ of $b g_{ij} b$. Then $b'\pr b$. In the image we have $P=\phi(b)$ equal to $P_0$ with the preceding pairs added, and $P'=\phi(b')=P\cup E_{u_i v_j}$. Indeed no two extra pairs concatenate. All steps together cost at most $2Ct\,\loss_e(a)$ by (c).
+
+\begin{center}
+\begin{tikzpicture}[x=.46cm,y=.46cm,font=\small]
+\foreach \i in {1,...,6}{
+ \foreach \j in {1,...,6}{
+  \ifnum\i<3 \fill[mute!45] (\j,-\i) rectangle ++(1,-1);
+  \else\ifnum\i=3 \ifnum\j<4 \fill[mute!45] (\j,-\i) rectangle ++(1,-1);\fi\fi\fi
+  \draw[white,line width=.7pt] (\j,-\i) rectangle ++(1,-1);}
+ \node at (\i+.5,-.48) {\scriptsize$v_{\i}$};
+ \node at (.42,-\i-.5) {\scriptsize$u_{\i}$};}
+\fill[teal!13] (4,-3) rectangle (7,-7);
+\draw[step=1,mute!40,very thin] (1,-7) grid (7,-1);
+\draw[teal,line width=1pt] (4,-3) rectangle (7,-7);
+\fill[rust] (4.5,-3.5) circle (.23);
+\node[anchor=west,align=left,text width=8.1cm] at (8.6,-3.9) {At $(3,4)$ the shaded earlier pairs all meet a discarded row or column. Retain the entire outlined rectangle, including the current pair. The only other discarded point is $z$.};
+\end{tikzpicture}
+\captionof{figure}{The retained set depends on the position of the step. A uniform restriction to the two current endpoints would lose the early, more expensive terms.}
+\end{center}
+
+Specifically, discard $z$, the $i-1$ earlier row points and the $j-1$ earlier column points. For the remaining set $F$, of size $h-i-j+1$, put $i_F=I_F$. Then $i_F P i_F=i_F$. Inside $bS_0b$ choose a minimal idempotent $d$ above $Q=P i_F P$. This is possible since $i_F$ belongs to the current image. By the two corner facts, the map on $dS_0d$ restricted to $F$ has all the induction hypotheses, including the permutation lifts. As $PP'P=P'$,
+\[
+ i_F QP'Q i_F=i_F P' i_F= I_F\cup E_{u_i v_j}.
+\]
+An idempotent positive power $v$ of $db'd$ has this same restricted image. Part (b) at $b$ and the induction hypothesis show that
+\[
+             \loss_b(b')\ge\loss_d(v)\ge\alpha^{h-i-j+1-2t}.
+\]
+Summing and using \eqref{eq:rates} proves the induction. Applying it to the starting lift gives the bound on $N$.
+\end{proof}
+
+\section{Which paths must survive a replacement?}\label{sec:paths}
+The rest of the nondeterministic proof verifies the three properties of Section~\ref{sec:grid}. We use the recurrent classes of \cite{OAIC}. The two changes that matter are to group certain opposite directions in the negative test and to count only classes that occur on successful routes in the positive test.
+
+\subsection{Recurrence at an interface}
+Fix an idempotent diagram $e\in S_0$. At a join of two copies of $e$, a positive label can make alternating returns and reach another positive label. Write
+\[
+ K_e^+=(L_eR_e)^*,\qquad K_e^-=(R_eL_e)^*,\qquad
+ P_e^+=K_e^+ F_e K_e^+,\qquad P_e^-=K_e^- B_e K_e^- .
+\]
+Here $P_e^\pm$ are relations on labels, separate from the relations on $H$. For $w\in eS_0e$ put
+\[
+ U_e^+(w)=K_e^+ F_w K_e^+,\qquad U_e^-(w)=K_e^- B_w K_e^-.
+\]
+Suppress $+$ in computations with positive labels. From $e^2=e$ we obtain $F_eK_eF_e=F_e$ and $P_e^2=P_e$. A recurrent label is one with $xP_ex$. Mutual $P_e$-reachability partitions these labels into recurrent classes. Keep the two signs distinct and denote the collection by $\C_e$, of size at most $2n$.
+
+Since $w=ew=we$, both its return relations include those of $e$. Formula~\eqref{eq:prod} gives
+\[
+ F_e K_e F_w\subseteq F_w,\quad F_w K_e F_e\subseteq F_w,\qquad
+ P_e U_e(w),\ U_e(w)P_e\subseteq U_e(w).
+\]
+A class is \emph{missing} for $w$ if $xU_e(w)x$ fails for one, equivalently every, label in it. Loops surviving in two factors compose to a loop in their product, since the available return pairs at the join include those defining $K_e$. On the negative side the two factors occur in reverse order. In either sign the missing set of a product lies in the union of those of its factors. Taking positive powers cannot enlarge it.
+
+\begin{lemma}[Rectangles]\label{lem:rect}
+For any positive class with representative $x$ put
+\[
+ A_x=\{u:u F_e K_e x\},\qquad D_x=\{v:x K_e F_e v\}.
+\]
+These sets are independent of the representative. Their rectangles $A_x\times D_x$ lie in $F_e$ and cover it. If the class is not missing for $w$, then $A_x\times D_x\subseteq F_w$. The reflected assertions hold for negative classes.
+\end{lemma}
+\begin{proof}
+The equalities $F_e K_eP_e=F_eK_e$ and $P_eK_eF_e=K_eF_e$ give independence, and $F_eK_eF_e=F_e$ gives containment. To cover an edge, expand $F_e=F_e P_e^j F_e$ for $j>n$. Some label in the $P_e$ portion repeats, hence is recurrent by transitivity. The pieces on the two sides are contained in $F_eK_e$ and $K_eF_e$. For a surviving class insert $x K_e F_w K_e x$ at that label. The two absorption inclusions above put the resulting edge in $F_w$.
+\end{proof}
+
+\subsection{Opposite directions}
+Put $T_e^+=K_e^+L_e=L_eK_e^-$ and $T_e^-=K_e^-R_e=R_eK_e^+$. These are paths of returns that change direction. Pair a positive class represented by $x$ and a negative class represented by $y$ if
+\begin{equation}
+                        xT_e^+y,\qquad yT_e^-x.             \label{eq:pair}
+\end{equation}
+This is a partial pairing. In fact $P_e^+T_e^+P_e^-\subseteq T_e^+$ by $F_e K_e^+ L_e B_e\subseteq L_e$, the return formula for $e^2$. The reflected inclusion holds as well. Thus \eqref{eq:pair} propagates to all representatives. Two partners of a single class would communicate both ways by $K_e^\sigma$ on their common sign, so recurrence would put them in the same class. The resulting singleton and doubleton groups partition $\C_e$.
+
+A useful consequence is that two covered through edges belonging to one group can be crossed. For the same sign this is just the rectangle property. For opposite signs, $A_x\times D_y\subseteq L_e$ and $A_y\times D_x\subseteq R_e$, with the definitions reflected at $y$. For instance the first follows by inserting $xT_e^+ y$ to obtain a subrelation of $F_e K_e^+ L_e B_e$. The crossed route is now a return.
+
+\subsection{Used classes and the two losses}
+Call a signed class \emph{useful} if some edge in its rectangle is used, in the sense of Section~\ref{sec:choice}. If such an edge $uF_ev$ is covered by $x$, replace the realizing block by three copies. The full edge can now be routed as
+\[
+  u F_e K_e x\ \cdot\ x K_e F_e K_e x\ \cdot\ x K_e F_e v .
+\]
+Any prescribed witness of the middle recurrence can be used. The other visits expand because $e^3=e$. Likewise a two-copy expansion can pass through $x$ at the central interface. If $x$ has an opposite partner, \eqref{eq:pair} gives a nonempty closed walk of returns at that interface. Repeating this walk produces infinitely many successful runs. This works with any additional number of copies, since the through edge can first be expanded using idempotence and the fixed two-copy routing can be retained by grouping the added copies into one of its factors. More explicitly one can use $k+2$ copies, treating the last $k+1$ as one block with diagram $e$. Its repeated return walk is still a nonempty physical walk. Thus fixed exterior words and a positive-length word representing $e$ give Definition~\ref{def:pattern}. A deterministic final sweep cannot be part of a closed walk. We conclude that a useful class has no partner under the no-exponential-family hypothesis.
+
+For any $w\in eS_0e$ define the following two sets of missing objects.
+\begin{itemize}
+\item In the negative test, take each group containing at least one missing class.
+\item In the positive test, take each useful signed class that is missing.
+\end{itemize}
+Use the corresponding set $\M_e(w)$ and put $\loss_e(w)=|\M_e(w)|$. Both versions have the union property for products and are bounded by $2n$. Property (a) follows from Section~\ref{sec:choice} and Lemma~\ref{lem:rect}. Indeed returns always persist and every relevant through edge survives if no relevant object is missing.
+
+\section{Transport and shortest traversals}\label{sec:chains}
+\subsection{Transport of a common set}
+\begin{lemma}\label{lem:move}
+Suppose $e,d$ are idempotents, $u e v=d$ and $u,v\in S_0$. For either test and any set $J$ of objects at $e$, there exists one set $J'$ at $d$, of size at most $|J|$, such that
+\[
+        \M_d(uwv)\subseteq J'
+\]
+for all $w\in eS_0e$ with $\M_e(w)\subseteq J$ and $uwv\in dS_0d$.
+\end{lemma}
+\begin{proof}
+For every relevant signed class of $d$ choose a representative $x$ and a witness of $xP_d^\sigma x$. Expand its central through edge using $d=uev$. For every crossing of the middle $e$, choose a signed class covering that through edge. In the positive test each chosen class is useful. Indeed the chosen $d$ recurrence can be placed on a successful route by the three-copy expansion above. Replacing the middle copy by $uev$ then realizes the indicated $e$ crossing in a tested context. All choices of words are in $W$.
+
+Suppose two witnesses touch the same $e$ object. Cross their prefixes and suffixes at these two occurrences, using the crossed edges described after \eqref{eq:pair}. This is a valid first-exit path because no retained prefix or suffix passes an earlier outside exit. For same-sign $d$ witnesses the result, with the exterior $K_d$ pieces, is $xP_d^\sigma y$ and $yP_d^\sigma x$. They belong to one class. For opposite signs the result is $xT_d^+y$ and $yT_d^-x$ after ordering the labels by sign. They belong to one group, a case impossible for a useful class in the positive test. Thus each $e$ object can touch at most one $d$ object.
+
+Mark the $d$ objects whose witnesses touch $J$. This gives $J'$ with $|J'|\le |J|$. Every unmarked witness survives replacement of $e$ by $w$, since each through edge survives by its chosen rectangle and all returns persist. The marking was made independently of $w$.
+\end{proof}
+Taking $u=v=d$ for $d\pr e$ gives property (b), using the power rule. Conjugating by a unit in the $e$ corner costs at most the original loss, by applying the lemma with $d=e$ and mutually inverse $u,v$. Thus in property (c) the union of missing objects of the $b$ conjugates has size at most $b\,\loss_e(a)$. Transport once with $u=v=b_0$, then use the union property again. All chain members have their missing objects relative to $b_0$ in a \emph{single} set $J_0$ of at most this size. It remains to account for changing reference idempotents.
+
+\subsection{Paying for changes of reference}
+Consider a chain as in \eqref{eq:joint} with the common set $J_0$. For every initial signed class under consideration whose object is outside $J_0$, choose one \emph{protected label}. At each later stage $d$ such a label $p$ satisfies $p U_{b_0}^\sigma(d)p$. Returns only increase down the chain, so $p$ remains recurrent. If $d\pr e$ are consecutive stages, then
+\begin{equation}
+                       p U_e^\sigma(d)p.                    \label{eq:protect}
+\end{equation}
+Consequently no signed class containing a protected label is missing at that step. Call a signed class unprotected if it contains none of the chosen labels.
+
+For each new unprotected signed class (useful only, in the positive case), choose a representative $x$. Route its recurrence through
+\[
+                              d=d e d .
+\]
+Among routes for the central through edge, including the choice of that edge in $xP_d^\sigma x$, minimize the number of through crossings of $e$. Choose a covering old class for each such crossing. There are an odd number of crossings, alternating in direction, starting and ending in the new class's sign. We say the route \emph{touches} each chosen old class. A same-sign touch has the direction of the new class.
+
+For a small example, take $e$ to be the identity on positive labels $1,2$ and negative labels $-1,-2$. Let $d$ have just the three edges $1F_d2$, $2L_d(-1)$ and $(-1)R_d1$. Then $d^2=d$ and $2K_d1$. The single positive recurrent class contains both $1$ and $2$. In $d e d$, its through path must cross $e$ to the right at $2$, back at $-1$ and to the right at $1$. All three old classes are missing for $d$. This example explains the weight $1/3$ below.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item No old signed class occurs twice in this route. Otherwise the rectangle property replaces the portion from the first such entry to the second exit by a single through edge, shortening the route. Across distinct new signed classes of the same sign the old signed classes used are disjoint, by the crossing argument of Lemma~\ref{lem:move}. More generally, a touched old group can be used by only one new group.
+\item A same-sign touch uses an unprotected old class. In the positive case this holds even for an opposite-sign touch. To prove it, let a touched old class contain protected $p$. Besides the new route there is a comparison witness
+\[
+          p U_e^\sigma(d)\, p P_e^\sigma\,p U_e^\sigma(d)\,p ,
+\]
+where here $\sigma$ is the sign of $p$. This is a valid $d e d$ witness at $p$ by \eqref{eq:protect} and the inclusions $K_e^+\subseteq(L_eR_d)^*,(L_dR_e)^*\subseteq K_d^+$ (and their reflections). For example, if $pK_e i F_e j K_e p$ is the middle part in positive sign, then $i F_e K_e p$ and $p K_e F_e j$. Thus the central crossing belongs to the rectangle of $p$. Crossing the two witnesses puts $p$ in the new class if the signs agree. If the signs differ it gives that new class a partner, impossible for a useful class in the positive test. This proves the assertion. All touches in the positive proof are useful, by the same three-copy argument as before.
+\item A route with just one through crossing uses a nonmissing old class. For positive sign set $T=(L_eR_d)^*$ and $S=(L_dR_e)^*$. Such a witness has the form
+\[
+                 x K_d F_d T F_e S F_d K_d x.
+\]
+Factor the $F_e$ edge through a label $p$ of its chosen class as $F_e K_e\,p\,K_e F_e$. Since $F_d T F_e=F_d=F_e S F_d$, we obtain
+\[
+                       x K_d F_d K_e\,p\,K_e F_d K_d x .
+\]
+Starting at $p$ and joining the two parts at $x$ gives $p K_e F_d K_d F_d K_e p$, hence $pU_e(d)p$ by $d^2=d$. Reflection proves the other case.
+\end{enumerate}
+
+\para{Positive test}
+Let $s_e$ count useful unprotected signed classes at $e$, and set $\delta=\loss_e(d)$. All $\delta$ missing useful classes are unprotected. Give each of them weight $1/3$ and give each other useful unprotected class weight $1$. A new useful unprotected class uses either one nonmissing old class or at least three distinct old classes. All are useful and unprotected. Different new classes use disjoint old ones, since opposite-sign sharing would pair useful classes. Thus
+\[
+                       s_d\le s_e-\tfrac23\delta .
+\]
+At the initial stage $s_{b_0}=|J_0|$ if $J_0$ contains only useful classes, as we may assume. Summation yields the joint bound with $C=3/2$.
+
+\para{Negative test}
+Count every unprotected signed class. Give a group with $u>0$ unprotected signs potential $u+1$, and any other group potential zero. The initial potential is at most $3|J_0|$. Assign an old group to a new group if a new unprotected sign there uses an old class of that same sign. The assignment is single-valued by (i). Only unprotected signs are used in these assignments by (ii).
+
+Fix a new group with $u>0$ unprotected signs, and let its $l$ assigned old groups have $u_1,\ldots,u_l$ unprotected signs. Every new unprotected sign uses at least one distinct old sign of its own direction. Therefore $l\ge1$ and the decrease in potential here is
+\[
+                    \left(\sum_{i=1}^l u_i-u\right)+(l-1).
+\]
+If some assigned old group has no missing sign, the decrease already pays for all the assigned groups with a missing sign. If all have a missing sign, equality $\sum_i u_i=u$ is impossible. Indeed equality would require each new sign to use exactly one same-sign crossing, since the same-sign classes along and across these routes are distinct. An alternating route with only one crossing of its own sign has just one crossing in total. By (iii) all used signs would be nonmissing, and equality accounts for every old unprotected sign. Protected signs cannot be missing either. The decrease is thus at least $l$ in this case. Unassigned old groups pay for their own losses by their entire potential. Summation over the chain proves \eqref{eq:joint} with $C=3$.
+
+This proves the first two lines of Theorem~\ref{thm:live} by Lemma~\ref{lem:grid}. The distinction between counting a group once and protecting its two signs separately is necessary for the potential argument.
+
+\section{Deterministic machines and parity of matchings}\label{sec:matching}
+This section proves the last line of Theorem~\ref{thm:live}. It can be skipped if the ambiguity theorem is the only objective. We first reduce the degree of the local matching representation in \cite{OAID} by routing transitions to a common destination together. Then we replace a count of moved indices by a parity estimate.
+
+\subsection{Four ports per state at an interface}
+A degree-$k$ matching diagram pairs $k$ left and $k$ right ports in a perfect matching on $2k$ points. To multiply, glue equal indices on the adjoining sides, take the pairing of exterior endpoints along paths and discard closed components. This associative monoid is the Brauer monoid $\B_k$. Its identity joins every left index to the same right index.
+
+\begin{lemma}[Local representation]\label{lem:relay}
+An $s$-state $\dt$ admits a letter-by-letter matching representation of degree $4(s+1)$, with two fixed endmarker diagrams. A pair of ports on the outside left and a pair on the outside right are distinguished. Acceptance is equivalent to a connection between the two pairs.
+\end{lemma}
+\begin{proof}
+Redirect every accepting configuration to a fresh state that sweeps right and stops at a sink $t$ on the right marker. The resulting partial successor graph has $n=s+1$ states per cell. Regard each directed edge as an undirected edge, retaining multiplicities and loops. Membership in the set of configurations reaching $t$ is constant across each edge, by uniqueness of successors. This set is exactly the component of $t$. The component is a tree, since every vertex there except $t$ contributes one edge and $t$ contributes none.
+
+At each cell and for each available direction to a neighbor, introduce a local vertex for each possible destination state $q$. Give it the fixed successor $q$ in that neighbor. A transition from the current cell to that destination first goes to this local vertex, which we call a relay. All sources with the same direction and destination share it. Unused relays are leaves. Stay moves remain inside the cell. The modified graph is again a partial function and preserves reachability from the start to $t$. In particular the sink component is still a tree. At each internal boundary exactly $n$ relay edges go each way, independently of the two letters. The local incidence list at a cell depends only on its symbol.
+
+Attach one additional leaf edge at the start and one at $t$, leading to the two exterior boundaries. Give every edge two lanes, one in each traversal direction. At each vertex choose a cyclic order of its incidences, locally from the symbol and state indices. Join each arriving lane to the departure lane of the next incidence, with both incidences of a self-loop treated separately. Omit the joins at the two exterior leaves.
+
+A tree with at least one edge has a single tour of its directed lanes under this rule. This follows by deleting a leaf and reinserting its out-and-back trip at the prescribed position in the smaller tour. The base is a single edge. Thus when the test leaves are connected, opening the two joins splits a circle into two paths between them. If disconnected, no lane path connects the leaves. Other graph components are immaterial.
+
+Each internal boundary cuts $2n$ edges with two lanes apiece. Label the $4n$ ports by the direction of the relay, its destination and the travel direction of the lane. At the two exterior boundaries use two ports for the test leaves and pair the remaining $4n-2$ locally. Within each cell all internal lane tips have degree two after joins. Contract the resulting paths and discard circles. This gives the required local perfect matchings, since gluing before or after contraction gives the same paths. The argument also handles adjacent markers.
+\end{proof}
+
+\noindent
+The shared relays remove the need for a separate boundary slot for each ordered source--destination pair. Tree tours for reversible simulations are classical, including the linear-state constructions discussed in \cite{KO,MO}. Our use here is a direct letter-local matching representation.
+
+Let $S_0$ be the image of $W$ under multiplication of the body matchings. Equal matchings are interchangeable in all contexts, so the singleton argument of Section~\ref{sec:choice} gives the map $\phi_0$ for either test. We now construct the loss for this semigroup.
+
+\subsection{Reduction at an idempotent}
+The \emph{rank} of a diagram counts its through edges, each joining different sides. All other edges are called caps. Rank cannot increase under multiplication on either side, since the output's through paths are disjoint and must cross each factor. For $a\pr e$ set
+\[
+                         \loss_e(a)=\rk(e)-\rk(a).
+\]
+
+Here are the reduction facts from the matching argument of \cite{OAID}, with the connector described explicitly. Suppose $e^2=e$ has rank $r$. Write $X,Y$ for the sets of its left and right through endpoints, and $p:X\to Y$ for its through bijection. In $e\,\id\,e$ the inner right caps of the first copy and left caps of the second copy are connected by the middle identity edges. Call this the connector. Its paths join free endpoints of the two sets $Y,X$. They must all go from $Y$ to $X$, since the rank is still $r$. If their bijection is $\gamma$, then $p\gamma p=p$ in path order, so $\gamma=p^{-1}$.
+
+Every element of $e\B_k e$ retains the exterior caps of $e$. Delete these prescribed caps and label each remaining pair of positions $x,p(x)$ by the same index in $[r]$. This gives an injective rank-preserving map
+\[
+                   R_e:e\B_k e\longrightarrow\B_r .
+\]
+It sends $e$ to the identity and preserves products because the intervening connector implements $p^{-1}$. At $r=0$ the corner has one element. A full-rank matching is a permutation, and an idempotent permutation is the identity. Thus if $a\pr e$ and $\rk(a)=\rk(e)$ then $a=e$, proving detection. Units of a corner reduce to permutations.
+
+\subsection{A parity bound that survives reduction}
+For a partition $\cl$ of the index set define
+\[
+               w(\cl)=\sum_{D\in\cl}2\left\lfloor |D|/2\right\rfloor .
+\]
+Say that a matching respects $\cl$ if each paired edge uses indices from the same part. All products of such matchings respect $\cl$. In a part of odd size at least one left port must connect to the right, since left caps use two ports. Hence a respecting diagram $a$ of degree $k$ satisfies
+\begin{equation}
+                         k-\rk(a)\le w(\cl).                \label{eq:cost}
+\end{equation}
+
+\begin{lemma}[Parity and projection]\label{lem:parity}
+The following statements hold for matching diagrams.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item An idempotent $a$ respects a partition of weight exactly $k-\rk(a)$.
+\item The partition obtained by joining any finite family of partitions has weight at most the sum of their weights.
+\item Given $e^2=e$ and a partition $\cl$ on $k$ indices, one partition on the $\rk(e)$ reduced indices, of weight at most $w(\cl)$, is respected by all $R_e(eze)$ with $z$ respecting $\cl$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) On a common copy of the indices draw just the left and right caps of $a$ in different colors. This is the connector of $a\,\id\,a$ with the middle identity edges contracted. Every component is an alternating cycle or an alternating path, including isolated vertices. The cycles have even size. Each path must have a free left and a free right end by rank preservation in $a^2$. Its number of vertices is therefore odd. The connector bijection just proved says that the through edge of $a$ joins those very ends. Exactly one through edge belongs to each odd component and none to an even one. Taking the components as parts proves equality.
+
+(ii) For intersecting nonempty sets $A,B$ we have $|A\cup B|\le |A|+|B|-1$. Consequently
+\[
+  2\lfloor |A\cup B|/2\rfloor
+       \le 2\lfloor |A|/2\rfloor+2\lfloor |B|/2\rfloor .
+\]
+Merge intersecting parts until the remaining sets are disjoint. Singletons have zero weight.
+
+(iii) In the connector of $e\,\id\,e$, give a name to every path and also to every closed component. Project index $i$ to the name of the component containing the $i$th middle identity edge. For each part of $\cl$, join its image names into one part, taking transitive closure over intersections. Images cannot increase cardinality, so (ii) bounds the weight by $w(\cl)$. Now restrict the resulting partition to the path names, which are precisely the reduced indices.
+
+To check the assertion, replace the middle identity by $z$. The fixed caps remain inside their original named components. Each new middle edge connects names joined by the image of some part of $\cl$. Hence the reduced exterior connections can only pair indices in the same resulting part. Closed components have to be kept until after joining the names, since a modified path can travel through them.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=.85cm,y=.6cm,>=Stealth,font=\small]
+\foreach \x in {0,1,2,4,5,6,7,9}{
+\fill[ink] (\x,0) circle(2pt);}
+\foreach \x in {0,4,6}{\draw[teal,line width=1.25pt] (\x,0) to[bend left=54] (\x+1,0);}
+\foreach \x in {1,5}{\draw[rust,line width=1.25pt] (\x,0) to[bend right=54] (\x+1,0);}
+\draw[rust,line width=1.25pt] (4,0) to[bend right=50] (7,0);
+\draw[mute,dashed,thick] (0,0) to[bend left=67] (2,0);
+\draw[mute,dashed,thick] (9,0) .. controls (8.2,1) and (9.8,1) .. (9,0);
+\node at (1,-1.35) {$3\mapsto 2$};
+\node at (5.5,-1.35) {$4\mapsto 4$};
+\node at (9,-1.35) {$1\mapsto 0$};
+\end{tikzpicture}
+\captionof{figure}{The two colors encode the cap sets after identifying equally indexed ports. Dashed edges are through edges. The labels give component size and its contribution to the defect.}
+\end{center}
+
+\para{Restriction and joint bound}
+Work in the reduced coordinates at $e$. By Lemma~\ref{lem:parity}(i) the reduced $a$ respects a partition of weight $\loss_e(a)$. For a further $d\pr e$, apply (iii) in these coordinates to the idempotent $R_e(d)$. The reduction of $dad$ and all its powers respect a partition of at most this weight. Both reductions preserve rank, so \eqref{eq:cost} proves property (b).
+
+Each of the $b$ conjugates in (c) respects a relabeled partition of the same weight. Take the join and project at $R_e(b_0)$. Every generator in the $b_0$ corner and every product of them respects the resulting partition in the final coordinates. Its weight is at most $b\,\loss_e(a)$. The chain's total rank decrease telescopes to $\rk(b_0)-\rk(b_\ell)$, bounded by that weight. This is property (c) with $C=1$. Applying Lemma~\ref{lem:grid} with $N=4(s+1)$ finishes the deterministic proof of Theorem~\ref{thm:live} and hence the proof of Theorem~\ref{thm:main}.
+
+\section{Sequential circuits and finite witnesses}\label{sec:circuits}
+\subsection{A memory lower bound for a scanning algorithm}
+A useful circuit interpretation makes the resource being measured explicit. A controller has a fixed initial string of $b$ state bits, a read-only input head, and a fixed combinational circuit, reused at every tick. The circuit sees the current bits and symbol (including markers), and can choose the next bits, a move and a halt decision. It may use fresh nondeterministic choices. Count every bit retained between ticks, including the finite control. The head has no separate position input. The controller must work for every input length. Count accepting computations, with any different successor sequences distinct. Counting additional differences between choice strings only increases this count.
+
+\begin{corollary}[Exponential cost in memory bits]\label{cor:circuits}
+For each integer $d\ge3$ there is a binary language with a one-way controller using $d+O(1)$ state bits, $O(d)$ bounded-fan-in gates per tick and at most one binary choice at one state-symbol pair. Every equivalent two-way controller of subexponential ambiguity needs
+\[
+                 b\ \ge\ (\log_2 1.145)\,2^d-O(1)
+\]
+state bits. Deterministic controllers need at least $(\log_2 1.2248)\,2^d-O(1)$, and even unrestricted nondeterministic controllers for the complement need at least $(\log_2 1.07)\,2^d-O(1)$. In all three cases $O(2^d)$ bits and gates suffice.
+\end{corollary}
+\begin{proof}
+Use the single-start, single-final variant with $m=2^d$. Increment modulo $2^d$ uses a ripple carry, and the other letter requires comparisons with a constant number of indices and bitwise selection. The nondeterministic bit is consulted only on the branching row. The right marker tests equality to state $6$.
+
+A controller with $b$ bits gives a two-way machine with at most $2^b+O(1)$ states by tabulating the possible moves and using fixed halting states. Identical choices yielding the same move may be collapsed. The lower bounds follow from Theorem~\ref{thm:main}. Conversely keep the subset of possible states as $m$ bits. One input letter rotates it. The other permutes two bits, clears one and updates a destination by a Boolean OR. Selecting between the updates takes $O(m)$ gates. Final acceptance or its negation is one bit test.
+\end{proof}
+This is a space lower bound for a single reusable transition circuit even with unrestricted running time. The machine is not given an input-length-dependent circuit or additional writable storage. No lower bound for unrestricted acyclic circuits or separation between $\mathsf L$ and $\mathsf{NL}$ is implied.
+
+\subsection{How long might the ambiguous examples be?}
+The fixed words of Definition~\ref{def:pattern} can be very long. Here is an effective estimate for the binary construction.
+\begin{proposition}\label{prop:length}
+For either positive language of Theorem~\ref{thm:main}, if $2(s+1)<1.145^{m-24}$, words $p,q,r$ in Definition~\ref{def:pattern} can be chosen with
+\[
+           |p|+|q|+|r| \ \le\ 10\cdot 2^{m^2+4(s+1)^2}.
+\]
+\end{proposition}
+\begin{proof}
+Track both the source relation on the entire $m$-point set and the normalized target path diagram. There are at most $K=2^{m^2+4(s+1)^2}$ possible pairs. Every pair represented by a nonempty word has a representative of length at most $K$ by taking a shortest one and comparing its nonempty prefix products. This substitution preserves membership in $W$, the map $f$, and all possible first-exit traversals. Fixed wrappers may likewise be chosen short.
+
+To see that these substitutions suffice, examine the proof by contradiction. If a paired useful class occurs, the proof in Section~\ref{sec:paths} uses a left context, a right context and copies of one diagram. Shorten the two context words separately, allowing also the two wrappers, and shorten the repeated word. Its return cycle and successful routing still exist. Two extra copies suffice outside the variable power. Otherwise all estimates apply unless detection fails, giving precisely the construction of Lemma~\ref{lem:choice}. Shorten $X,Y,U,V$ and the wrappers before building the runs. Counting occurrences in the exterior words and in one repeated block gives the claimed bound in both cases.
+\end{proof}
+In particular one can read the conclusion as a uniform, though very small, lower bound on the exponential growth rate for each fixed pair $(m,s)$. The proof leaves a substantial gap between this length estimate and short-input lower bounds.
+
+\section{The cost of rejecting malformed encodings}\label{sec:exact}
+A separate question is whether the binary language must consist \emph{exactly} of well-formed encodings of live relation words. We now answer it for bounded numbers of crossings. A code maps each letter $R\in\R_H$ to a binary word $c(R)$ of one common positive length $L$ and extends by concatenation. Require that the image of $\Live_H$ be recognized exactly and that no dead word have a live encoding. The latter condition forces injectivity on letters by the two singleton contexts. Consequently $L\ge h^2$.
+
+Say a machine has crossing bound $r$ if, on each accepted input, there is an accepting run crossing each gap between successive tape cells at most $r$ times. This includes $r$ complete alternating sweeps. A one-way recognizer has bound one.
+\begin{theorem}[Exact coding]\label{thm:sweeps}
+For fixed $r\ge1$, minimizing over all such codes and recognizing machines gives the following state costs.
+\[
+\begin{array}{c|ccc}
+ r&1&2&\ge3\\ \hline
+ \text{minimum order}&\Theta(h^3)&\Theta(h^{3/2})&\Theta(h)
+\end{array}
+\]
+One family of codes of length $\Theta(h^2)$ attains all three upper bounds by complete sweeps. The linear lower bound holds without any crossing restriction.
+\end{theorem}
+
+\begin{proof}
+For every $i\in H$ fix an accepting run on the three blocks
+\[
+                      c(E_{ii})\,c(I)\,c(E_{ii}).
+\]
+It must visit the right marker, since otherwise appending one bit would preserve an accepting run on a malformed length. At each offset $t=0,\ldots,L-1$ from the left edge of the middle block, record the successive states just after crossing that cut. The first crossing goes right and directions alternate.
+
+All $hL$ sequences are distinct. If two coincide, splice the left portion of the first input to the right portion of the second, following the corresponding runs on their own sides. Each crossing leaves the machine in the correct state on the new side, and agreement of sequence lengths gives the same terminal side. Different offsets give total length $3L+t-t'$ not divisible by $L$. Equal offsets and unequal $i,j$ give the encoding of $E_{ii} I E_{jj}$, which is dead. Both conclusions contradict acceptance. Therefore for $s$ states,
+\[
+                          \sum_{j=1}^{r}s^j\ge hL\ge h^3 .
+\]
+For unrestricted crossings, two distinct relations must still have different path diagrams, by the singleton contexts. Their number is at most $2^{4(s+1)^2}$, giving $s\ge h/2-1$.
+
+For the upper bounds, divide the $h$ rows consecutively into groups of $b=\lceil\sqrt h\rceil$ rows, with the last group possibly shorter. There are $g=\lceil h/b\rceil$ groups. Use one token for each bit value and distinct tokens for the ends of a row, a group and a block. Each row consists of $h$ bit tokens and a row end. Append one group end to each group and one block end to each block. Encode these five tokens by different three-bit strings. The length is $3(h^2+h+g+1)$. Boundary alignment, invalid tokens and incomplete triples can be handled with constant extra control per state in either direction.
+
+On valid input a one-way path check uses $O(h)$ states. Initially choose a row. Count down the rows to skip, then count columns in the chosen row and guess a $1$ there. Remember its column through the rest of the block, using it as the row for the next block. These are successive modes using only one $h$-valued variable. Require one choice in every block and accept the empty word.
+
+With one sweep, combine this check with the exact token-position counter of size $O(h^2)$. With two sweeps, first combine it only with checking the number $g$ of groups per block. This costs $O(hg)$ states, and can enforce the basic delimiter grammar. On the return sweep, at every block end expect the last group first. Check its prescribed number $h-(g-1)b$ of rows, and then $b$ rows for each other group. Count the $h$ entries of each row simultaneously. The last-group flag, row counter and within-row position need $O(bh)$ states. The two checks together enforce the complete grammar and liveness. Malformed partial scans on one pass can never evade the other pass.
+
+With three sweeps use the first to check the basic grammar and the length of each row. The second counts rows per block and checks group ends after every $b$ rows and the final short group if present. In reverse order the required group breaks are a fixed function of the number of rows already read. The third performs the path check. Each sweep costs $O(h)$ states. Passes use disjoint state sets, so their sizes add.
+\end{proof}
+
+\noindent
+For $r=1$ the lower bound specializes to the singleton--identity argument in \cite{Kriebel}. The offset and the selected point are both needed in the count. More generally Theorem~\ref{thm:live} applies to each of the exact languages by taking the semigroup of coded nonempty words. Thus even under strict syntax the three-sweep source gives an exponential separation. The sparse source of Section~\ref{sec:binary} achieves it in one pass by defining the language directly on all input strings.
+
+\section{Checks, limitations and questions}\label{sec:checks}
+\para{What can be checked finitely}
+The accompanying \texttt{checks.py} uses only the Python standard library. It verifies the rational inequalities in \eqref{eq:rates} and constructs the programs of Lemma~\ref{lem:six} from the two actual letters for $2\le h\le24$. For $8\le m\le14$ it also performs a depth-first enumeration of reachable subsets using just the letters. As a check on the order of composition, with $2h$ active points split into two banks, project onto the first bank, add one arrow from first to second bank for each desired matrix entry, delete the first bank and interchange the banks. This realizes any relation on the first bank. The program checks all 530 Boolean matrices of orders one through three.
+
+For degrees one through four the program enumerates all $1,3,15,105$ matchings respectively. It finds $1,2,10,40$ idempotents, checks rank defects and the joined partitions of all pairs, and checks projection for each idempotent and each diagram with the partition generated by that diagram. It verifies multiplication after reduction on each entire small corner.
+
+The second script, \texttt{path\_checks.py}, builds first-exit paths by graph search. It exhausts the 16 diagrams with one label per direction, then tests all $65{,}536$ diagrams with two labels per direction for idempotence. All $12{,}821$ idempotents in that sweep are examined as steps below the identity. It also runs seeded tests at two, three and four labels per direction. Across the exhaustive and sampled cases, the recorded run examined $13{,}480$ nested steps, $81{,}487$ protected subsets, $24{,}553$ shortest routes and $44{,}644$ choices of a set for the transport bound. These totals count trials, including possible repeats. They test the local inequalities. Usefulness in arbitrary accepting contexts and the exponential family argument are established by the proofs.
+
+Run \texttt{python3 checks.py} and \texttt{python3 path\_checks.py} in the unpacked directory with Python 3.9 or later, keeping assertions enabled. The paper compiles independently of both scripts.
+
+\para{What is left open}
+The proof establishes the order of the worst-case state growth. Determining the best exponential rate is a different problem. In particular, can the positive-test exponent be brought up to the deterministic one? Is there a family for which allowing two-way motion and polynomial ambiguity saves only a subexponential factor over the one-way subset construction? Can the repeated word in Proposition~\ref{prop:length} always be taken much shorter? None of these questions is needed for the separation.
+
+\para{Attribution and verification}
+The proof of Theorem~\ref{thm:live} is given in full to separate the new arguments from the upstream results. The recurrent rectangles and the idea of using two lists of additions through one point come from \cite{OAIC,OAID}. The arguments about forced choices, the useful classes, the grouped potential, the parity estimate, the weighted restriction and the particular binary machine are the proposed extensions. The literature comparison is limited to the cited works and related searches. The machine-verified scope notes in the OpenAI repository cover the upstream statements. They do not certify the extensions here.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{3pt}
+\bibitem{SS} W.~J. Sakoda and M. Sipser.
+\href{https://doi.org/10.1145/800133.804357}{Nondeterminism and the size of two way finite automata}.
+\emph{STOC}, 275--286, 1978.
+
+\bibitem{Leung} H. Leung.
+\href{https://doi.org/10.1137/S0097539793252092}{Separating exponentially ambiguous finite automata from polynomially ambiguous finite automata}.
+\emph{SIAM J. Comput.} 27(4), 1073--1082, 1998.
+
+\bibitem{GP} V. Geffert and G. Pighizzini.
+\href{https://doi.org/10.1016/j.ic.2011.03.003}{Two-way unary automata versus logarithmic space}.
+\emph{Information and Computation} 209(7), 1016--1025, 2011.
+
+\bibitem{PO} S. Petrov and A. Okhotin.
+\href{https://doi.org/10.1016/j.ic.2022.104956}{On the transformation of two-way finite automata to unambiguous finite automata}.
+\emph{Information and Computation} 295, 104956, 2023.
+
+\bibitem{MM} P. Martin and V. Mazorchuk.
+\href{https://doi.org/10.7146/math.scand.a-15480}{Partitioned binary relations}.
+\emph{Mathematica Scandinavica} 113(1), 30--52, 2013.
+
+\bibitem{KO} M. Kunc and A. Okhotin.
+\href{https://doi.org/10.1016/j.ic.2020.104631}{Reversibility of computations in graph-walking automata}.
+\emph{Information and Computation} 275, 104631, 2020.
+
+\bibitem{MO} O. Martynova and A. Okhotin.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2021.52}{Lower bounds for graph-walking automata}.
+\emph{STACS}, LIPIcs 187, article 52, 2021.
+
+\bibitem{OAIC} OpenAI.
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/An-exponential-state-lower-bound-for-two-way-nondeterministic-complementation-September-25-2026}{An exponential state lower bound for two-way nondeterministic complementation}.
+Math Release preprint, 25 September 2026. See especially Sections 2--4 on path diagrams, losses along chains and amplification.
+
+\bibitem{OAID} OpenAI.
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/An-exponential-two-way-deterministic-state-lower-bound-for-one-way-liveness-September-25-2026}{An exponential two-way deterministic state lower bound for one-way liveness}.
+Math Release preprint, 25 September 2026.
+See Sections 2--4 and the \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/129.md}{formalization scope for family 129}.
+
+\bibitem{Frontier} V. Reshetnikov, repository maintainer.
+\href{https://github.com/VladimirReshetnikov/frontier/blob/4ef00d6aa4cf70ec984922f19261742873b5b5cb/complexity-theory/complexity-overview.tex}{Complexity theory and algorithms, overview of 38 studies}.
+\texttt{frontier}, revision \texttt{4ef00d6}, study 31 and Part IV.D.
+
+\bibitem{Frontier31} \texttt{frontier}, study 31.
+\href{https://github.com/VladimirReshetnikov/frontier/blob/4ef00d6aa4cf70ec984922f19261742873b5b5cb/complexity-theory/models-and-reductions/automata_logspace_nc_pit/automata_logspace_nc_pit.tex}{Fixed-alphabet two-way automaton succinctness, probabilistic coin-clock separation, and deterministic logspace spectral and noncommutative identity testing}.
+Theorem 1.1 and the discussion of faithful encodings.
+
+\bibitem{TDB} TheoremDB.
+\href{https://www.theoremdb.org/records/R816/}{The one-way-liveness bound transfers to a fixed binary alphabet}.
+Record R816, problem P2832, 2026. Online research note.
+
+\bibitem{Kriebel} A. Kriebel.
+\href{https://doi.org/10.5281/zenodo.23202966}{Binary consequences of relation-liveness automata lower bounds}.
+Preprint, 6 October 2026. \href{https://aleckriebel.com/research/binary-relation-liveness/}{Author's version and supplementary material}.
+\end{thebibliography}
+\end{document}

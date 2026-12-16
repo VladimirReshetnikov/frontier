@@ -6,7 +6,7 @@ Shows that many simultaneous grouping tests can miss a growing cost. A matching 
 
 The following studies share this manuscript. Each package retains its own supporting files.
 
-- [Study 180 · Grid routing and coarsening certificates](../tensor_geometry_results_2026-12-01/README.md) · The growing-group hierarchy includes explicit grid routings and certificates for the wider parameter range.
+- [Study 180 · Grid routing and coarsening certificates](coarsening-checks/README.md) · The growing-group hierarchy includes explicit grid routings and certificates for the wider parameter range.
 
 ## Supporting material
 
@@ -17,3 +17,7 @@ The following studies share this manuscript. Each package retains its own suppor
 - [verification](verification/README.md) · Recorded examples, numerical tests and verification resources
 - [MANIFEST.sha256](MANIFEST.sha256)
 - [formalization_plan.txt](formalization_plan.txt)
+
+## Supporting package
+
+[Coarsening checks](coarsening-checks/README.md) · [Shared sources](../../../../source-manifests/bundles/tensor_geometry_results_2026-12-01/README.md)

@@ -16,6 +16,6 @@ Studies the matching of charge across spherical boundaries, gravitational backre
 
 ## Nearby studies
 
-[Collapse clocks and regular spherical cores](../null-cone-gravity-extensions/README.md) · [Matter and interior continuation on null cones](../null_cone_gravity_extension/README.md)
+[Collapse clocks and regular spherical cores](../../../source-manifests/bundles/null-cone-gravity-extensions/README.md) · [Matter and interior continuation on null cones](../null_cone_gravity_extension/README.md)
 
 Original archive `null_cone_electric_flux.zip` · [Archive registry](../../../REGISTRY.md)

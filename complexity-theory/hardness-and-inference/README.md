@@ -4,13 +4,13 @@
 
 These papers ask which restrictions still allow hard counting or exact inference. Identify the graph class, precision, coupling, independence assumption or local observable first.
 
-This area houses **26 packages**. Its topic guides index **26 studies in 26 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section F, for the later studies.
+This area houses **31 packages**. Its topic guides index **31 studies in 31 papers**. Some studies are filed with a related subject. Study numbers match the overview.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |
 | [Matching and spanning tree hardness](matching-hardness/README.md) | 222–226 | Host restrictions, large girth, stochastic matching and overlaps between spanning trees. |
 | [Expected determinants and independence](expected-determinants/README.md) | 227–232 | Averaging random updates, precision thresholds, fixed couplings and limited independence. |
-| [Gaussian, optical and local inference](inference-hardness/README.md) | 233–239 | Gaussian marginals, orthants, observation laws and local transition probabilities. |
+| [Gaussian, optical and local inference](inference-hardness/README.md) | 233–239, 297–301 | Gaussian marginals, orthants, observation laws and local transition probabilities. |
 | [Spin systems and local observables](spin-models/README.md) | 240–247 | Ising correlations, fixed interactions, lattice geometry and boundary observations. |
 
 ## Related questions

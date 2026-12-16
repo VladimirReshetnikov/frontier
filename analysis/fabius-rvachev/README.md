@@ -25,6 +25,10 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Fourier valleys of the Fabius–Rvachev function](fabius_fourier_frontiers/README.md) | Investigates lower-tail fluctuations of the dyadic sinc product, long binary runs, moment matching and fractional energy. | [PDF](fabius_fourier_frontiers/fabius_fourier_frontiers.pdf) · [TeX](fabius_fourier_frontiers/fabius_fourier_frontiers.tex) | 2026-12-14 10:03:49 |
 | [Rare Fourier valleys of Rvachev functions](up_fourier_frontiers/README.md) | Studies large deviations in Fourier decay, extreme digit runs, and singular spectral measures for fractional derivatives of generalized Rvachev functions. | [PDF](up_fourier_frontiers/up_fourier_frontiers.pdf) · [TeX](up_fourier_frontiers/up_fourier_frontiers.tex) | 2026-12-14 09:43:51 |
 
+## Further studies
+
+- [Three universal Fabius derivatives and an obstruction at four](fabius-derivatives/README.md) · [PDF](fabius-derivatives/fabius.pdf) · [TeX](fabius-derivatives/fabius.tex) · A dense set of points realizes every real triple as limiting derivatives at orders n, 2n and 4n. Adding order 8n prevents all four derivatives from converging to one together.
+
 ## Related topics
 
 [Fourier algorithms and convolution](../../complexity-theory/algebra-and-transforms/fourier-algorithms/README.md) · [q-series, q-products and partitions](../q-series/README.md)

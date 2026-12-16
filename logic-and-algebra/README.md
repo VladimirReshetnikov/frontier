@@ -1,10 +1,12 @@
 # Logic, order and algebra
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md)
 
-Use this branch for set theory, computability, M26 and Diophantine equations, linear orders and eventual domination. For algebra over the omnific integers, follow the link to the surreal numbers collection below.
+Compare formal systems, computability and order with the algebraic structures used to encode them. For group representations and factorization lattices use the algebra topics below.
 
-## Choose a problem
+**15 reading directories** · [Set theory, computability and linear orders](foundations/README.md) · [Eventual domination and hyperoperators](growth-orders/README.md) · [Diophantine encodings of computation](diophantine-computability/README.md) · [Rational representations and direct finiteness of group algebras](group-representations/README.md) · [Factorization lattices of fields and covers](factorization-lattices/README.md)
+
+## Logic and computation
 
 ### [Set theory, computability and linear orders](foundations/README.md) (4)
 
@@ -18,9 +20,20 @@ These papers compare functions by their growth for all sufficiently large argume
 
 Both reports encode beeps of the 26-state Turing machine M26 by polynomial equations. Choose the first for the exact time of a ranked event and the second for universal solvability beyond a cutoff.
 
+
+## Algebraic structures
+
+### [Rational representations and direct finiteness of group algebras](group-representations/README.md) (2)
+
+The nilpotent group paper asks how small a rational matrix representation can be while its image fails to be virtually abelian. The simple group paper asks how the characteristic of the field affects one-sided inverses in a group algebra.
+
+### [Factorization lattices of fields and covers](factorization-lattices/README.md) (2)
+
+Which finite lattices can occur as the intermediate fields of an extension or the factorizations of a map of curves? Both constructions encode subgroup intervals, and their undecidability claims depend on the stated realization results for those intervals.
+
 ## Related topics
 
-[Omnific integers and Hahn series](../surreal-numbers/omnific-integers/README.md) · [The Riemann hypothesis in PRA and iPRA](../number-theory/riemann-hypothesis/README.md) · [Algorithms for ordinal arithmetic](../complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Combinatorics of ordinal expressions](../combinatorics-and-probability/ordinal-expressions/README.md)
+[Rational solutions, local solvability and cubic covers](../number-theory/diophantine-geometry/rational-points/README.md) · [Undecidability and counting of integral points](../number-theory/diophantine-geometry/integral-points/README.md) · [Chow groups and abelian varieties over finite fields](../geometry/algebraic-cycles/README.md) · [Rational and integral periodic orbits](../analysis/rational-dynamics/README.md)
 
 ## Related papers in complexity theory
 

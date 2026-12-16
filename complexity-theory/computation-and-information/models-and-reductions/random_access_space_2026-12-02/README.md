@@ -6,9 +6,13 @@ The paging and serial proofs share the RAM and one-head exponents. Their interfa
 
 The following studies share this manuscript. Each package retains its own supporting files.
 
-- [Study 55 · Serial replay and switching costs](../asymptotic_complexity_research_2026-12-02_2/README.md) · The replay argument treats cap-independent input access and a controller switching between multiple tapes.
+- [Study 55 · Serial replay and switching costs](serial-memory-checks/README.md) · The replay argument treats cap-independent input access and a controller switching between multiple tapes.
 
 ## Supporting material
 
 - [verification](verification/README.md) · Recorded examples, numerical tests and verification resources
 - [SOURCES.md](SOURCES.md)
+
+## Supporting package
+
+[Serial memory checks](serial-memory-checks/README.md) · [Shared sources](../../../../source-manifests/bundles/asymptotic_complexity_research_2026-12-02_2/README.md)

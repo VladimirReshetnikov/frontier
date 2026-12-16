@@ -1,0 +1,888 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.04in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,xcolor,fancyhdr,tikz,caption}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152E47}
+\definecolor{teal}{HTML}{006863}
+\definecolor{soft}{HTML}{EDF5F4}
+\definecolor{rust}{HTML}{A24927}
+\definecolor{mute}{HTML}{51687A}
+\hypersetup{pdftitle={Fixed powers, Kleene star and hidden positions},pdfsubject={State complexity of concatenation and projection},pdfauthor={OpenAI ChatGPT},colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{mute}Two-way state complexity}
+\fancyhead[R]{\sffamily\small\color{mute}Fixed powers and hidden positions}
+\fancyfoot[C]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheoremstyle{paper}{7pt}{6pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\proofname}{\color{teal}\textbf{Proof}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1.}\enspace}
+\newcommand{\one}{\mathsf{1NFA}}
+\newcommand{\two}{\mathsf{2NFA}}
+\newcommand{\dt}{\mathsf{2DFA}}
+\newcommand{\ut}{\mathsf{2UFA}}
+\newcommand{\Live}{\mathsf{Live}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\B}{\mathcal B}
+\newcommand{\C}{\mathcal C}
+\newcommand{\U}{\mathcal U}
+\newcommand{\M}{\mathcal M}
+\newcommand{\pr}{\preccurlyeq}
+\newcommand{\amb}{\operatorname{amb}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\tr}{\mathsf{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\row}{\rule{0pt}{2.7ex}}
+\newcommand{\head}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\mybox}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=teal},skip=5pt}
+\allowdisplaybreaks[1]
+\setcounter{tocdepth}{1}
+\raggedbottom
+
+\newcommand{\D}{\mathsf D}
+\newcommand{\N}{\mathsf N}
+\newcommand{\negN}{\mathsf C}
+\newcommand{\sx}{\operatorname{sc}}
+\newcommand{\err}{\sqrt{n\log n}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\XY}{\mathcal X}
+\newcommand{\dd}{\mathsf{2DFA}}
+\newcommand{\nn}{\mathsf{2NFA}}
+\newcommand{\od}{\mathsf{1DFA}}
+\newcommand{\on}{\mathsf{1NFA}}
+\newcommand{\starD}{D_{\star}}
+\newcommand{\projD}{D_{\exists}}
+\newcommand{\letp}{\mathsf p}
+\newcommand{\tok}[1]{\mathsf{#1}}
+\newcommand{\act}{\operatorname{act}}
+\newcommand{\LiveRel}{\operatorname{Live}}
+\newcommand{\side}{\mathsf}
+\newcommand{\logit}[1]{\log^{(#1)}}
+\newcommand{\tower}{T}
+\newcommand{\cw}{\mathbf{w}}
+\newcommand{\sh}{\operatorname{sh}}
+\newcommand{\vect}{\boldsymbol}
+\begin{document}
+\thispagestyle{empty}
+\noindent\head{AUTOMATA THEORY}\hfill{\small\sffamily\color{mute}Research manuscript \enspace/\enspace 16 December 2026}
+\par\vspace{9pt}\hrule height .75pt\vspace{16pt}
+{\noindent\color{ink}\fontsize{26}{29}\selectfont\bfseries
+Fixed powers, Kleene star\\[1pt] and hidden positions\par}
+\vspace{6pt}
+{\noindent\large\color{teal}How many states does a two-way automaton need to find the cuts?\par}
+\vspace{14pt}
+
+\noindent\textbf{Abstract.}
+A two-way machine can read a proposed factor many times if the endpoints are visible. In a concatenation it must also locate those endpoints. We prove that if $L_i$ is recognized by a finite monoid of size $m_i$, then a deterministic two-way automaton can recognize $L_1\cdots L_t$ with $(\prod_i 2m_i)^{O(1)}$ states. The exponent is absolute. In particular an $n$-state two-way deterministic automaton can be raised to any fixed power using $2^{O(n\log n)}$ states. This answers the square question in study 57 of the \emph{frontier} collection and narrows a gap in the work of Jir\'askov\'a and Okhotin.
+
+\medskip\noindent
+For Kleene star we determine the leading constant inside the double exponential. If $s$ is the worst deterministic two-way cost over binary languages, then
+\[
+ n-O(\sqrt{n\log n})\ \le\ \log_2\log_2 s\
+ \le\ n-\tfrac12\log_2 n+O(1).
+\]
+The lower bound already holds for deterministic sources that reverse direction only at endmarkers. With nondeterministic sources the leading term changes from $n$ to $(\log_2 3)n$.
+
+\medskip\noindent
+For each fixed $k\ge2$, alternating $k$ hidden choices gives exponential towers of height $k$ if each choice can mark two positions and $k+1$ if it can mark an arbitrary set. Both towers have bottom argument $n+o(n)$ for deterministic verifiers. With three choices, limiting each to one marked position lowers the height once more, to two.
+
+\medskip
+\mybox{\textbf{Two ideas drive the bounds.} On the upper-bound side, an interval product can be recovered from a running product and one left multiplier, even in a monoid without inverses. On the lower-bound side, a single input cut stores both the incoming and outgoing label of a graph edge. Most of their coordinates share the same states.}
+
+\vspace{10pt}
+\noindent\head{Guide to the proofs}\par\smallskip
+\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rlr@{}}
+\hyperref[sec:interval]{Products on intervals}&\pageref{sec:interval}&
+\quad\hyperref[sec:sharp]{The binary star construction}&\pageref{sec:sharp}\\[2pt]
+\hyperref[sec:fixed]{Concatenation and powers}&\pageref{sec:fixed}&
+\quad\hyperref[sec:tower]{Alternating hidden positions}&\pageref{sec:tower}\\[2pt]
+\hyperref[sec:compare]{Comparing large labels}&\pageref{sec:compare}&
+\quad\hyperref[sec:tests]{Finite checks and open questions}&\pageref{sec:tests}
+\end{tabular*}
+\vfill
+\noindent{\small\color{mute}The concatenation theorem uses reversible transducer results. The lower bounds for star and unrestricted masks use exponential lower bounds for relation liveness. Section~\ref{sec:prior} identifies the dependencies. The proofs in this manuscript have not been formally verified or peer reviewed.}
+\newpage
+
+\section{The state costs of hidden choices}\label{sec:main}
+Let $\D(L)$ and $\N(L)$ be the minimum numbers of states for deterministic and nondeterministic two-way finite automata for $L$, respectively. Write $\negN(L)=\N(\overline L)$. All machines have one read-only head, initially on the left endmarker. They can move either way or stay in place, cannot leave the endmarkers, and may have partial transitions. Acceptance means reaching an accepting state on some finite run. A nonhalting run does not accept. Our positive constructions of deterministic machines halt. We count states, with alphabet and transition table specified separately. Logarithms have base two.
+
+The simplest example of a hidden choice is a cut. For $L^2$ we must decide if there is a cut $i$ at which both the prefix and the suffix belong to $L$. For $L^*$ we may choose any number of cuts. Here is the resulting difference in growth. In this table the sources have at most $n$ deterministic two-way states and a binary alphabet. The entries concern the maximum of $\D$ over those sources.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Lower bound & Upper bound\\
+\midrule
+$L^t$, fixed $t\ge2$ & $2^{n-O(\err)}$ & $2^{O(tn\log(n+1))}$\\
+$L_1\cdots L_t$, fixed $t\ge2$ & $2^{n-O(\err)}$ & $2^{O(tn\log(n+1))}$\\
+$L^*$ & $2^{\,2^{n-O(\err)}}$ & $2^{\,O(2^n/\sqrt n)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the square and every fixed higher power fall on the singly exponential side of the question. We have not closed the logarithmic factor in the exponent of the first two rows.
+
+\begin{theorem}[Finite products]\label{thm:concat}
+Suppose that $L_i=\mu_i^{-1}(F_i)$, where $\mu_i:\Sigma^*\to M_i$ is a morphism to a finite monoid, $F_i\subseteq M_i$ and $|M_i|=m_i$. There is an absolute constant $c$ such that
+\[
+                 \D(L_1\cdots L_t)\ \le\ \prod_{i=1}^t(2m_i)^c.
+\]
+Consequently, for deterministic two-way operands with $n_i$ states, the bound is $2^{O(\sum_i n_i\log(n_i+1))}$. For nondeterministic two-way operands it is $2^{O(\sum_i n_i^2)}$. Both bounds are independent of the alphabet.
+\end{theorem}
+In particular for $t=2^{o(n)}$ the power bound is $2^{2^{o(n)}}$, strictly below the $2^{2^{\Theta(n)}}$ scale of star. The general statement also applies to monoids supplied by multiplication tables, for which it is polynomial in their direct product size when all $m_i\ge2$.
+
+\begin{theorem}[Leading term for star and projection]\label{thm:star}
+Let $\starD(n)$ be the worst $\D(L^*)$ with $\D(L)\le n$ on the binary alphabet. Let $\projD(n)$ be the analogous worst $\D$ after hiding a single bit at every position of a word over $\{a,b\}\times\{0,1\}$. For $s=\starD(n)$ or $\projD(n)$,
+\[
+             n-O(\err)\le\log\log s\le n-\tfrac12\log n+O(1).
+\]
+The same bounds hold for the worst $\negN$. The upper bound for star also holds over arbitrary finite alphabets.
+\end{theorem}
+
+\subsection{Alternating choices}
+Write $T_0(x)=x$ and $T_{i+1}(x)=2^{T_i(x)}$. A mask on a word of length $\ell$ is a string in $\{0,1\}^\ell$. Each step eliminates one such track by the operation
+\[
+                 K_b(L)=\{x:\ \nexists y,\ |y|_1\le b,\ (x,y)\in L\}.
+\]
+The notation $(x,y)$ means the letterwise pairing, and $b=\infty$ removes the weight restriction. In $K_b^k$ the verifier reads one visible binary track and $k$ binary masks. We take the first mask to be the outermost choice, eliminating the innermost first. Successive negations alternate the quantifiers. This is the usual set quantification on word positions with an optional cardinality bound.
+
+\begin{theorem}[One extra exponential]\label{thm:tower}
+Fix $k\ge2$. Let $S_{k,b}(n)$ be the largest $\D(K_b^k(L))$ over verifiers with at most $n$ deterministic two-way states. Then
+\begin{align*}
+ T_k(n-O_k(\err))&\le S_{k,2}(n)\le T_k(n-\tfrac12\log n+O_k(1)),\\
+ T_{k+1}(n-O_k(\err))&\le S_{k,\infty}(n)
+                         \le T_{k+1}(n-\tfrac12\log n+O_k(1)).
+\end{align*}
+The same inequalities hold for the largest $\N(K_b^k(L))$. In the second line, only the outermost mask needs unrestricted weight. The first line remains true with any fixed finite $b\ge2$, allowing constants to depend on $b$.
+\end{theorem}
+For $k=1$, the unrestricted case uses $\N(K_\infty(L))=\negN(\overline{K_\infty(L)})\le \D(K_\infty(L))$ and the projection bounds proved below. A fixed positive mask bound gives singly exponential growth as in the first two rows of the table. Importantly, $k$ is fixed before taking $n$ to infinity. A transition table can depend on the $2^{k+1}$ symbols of the verifier alphabet.
+
+\subsection{Prior work and proof dependencies}\label{sec:prior}
+Jir\'askov\'a and Okhotin \cite{JO}, Theorems 3--5 and Section 10, gave single-exponential lower and double-exponential upper bounds for balanced concatenation, square and star. Study 57 of \emph{frontier} \cite{WS} established the double-exponential order for star and two projections, including restricted finite dictionaries, and asked about the square. Our lower-bound source for star is a regular language that can be infinite. The improvement concerns the leading constant for unrestricted sources. Study 57 also treats the number of complete scans as a separate resource.
+
+Our main upper bound uses the composition and conversion theorems of Dartois, Fournier, Jecker and Lhote \cite{DFJL}. We use standard segment behavior and crossing-set techniques in the tradition of Shepherdson and Kapoutsis \cite{Shep,Kap}. The direction split in Section~\ref{sec:upper} is related to the small-alphabet simulations of Geffert and Okhotin \cite{GO1,GO2}. Our label construction adapts the ordered crossing sets of \cite[Section 4]{Kap}.
+
+For lower bounds on star and arbitrary masks we use two specific results of OpenAI \cite{OAIC,OAID}. On the alphabet of all relations on $h$ points let $\LiveRel_h$ mean that the product of the input relations is nonempty. Multiplication is in traversal order. The two results imply
+\begin{equation}\label{eq:import}
+           \D(\LiveRel_h),\ \negN(\LiveRel_h)\ \ge\ 2^{\Omega(h)}.
+\end{equation}
+Only this asymptotic form is needed. We give explicit reductions for the growing alphabets. The lower bounds for fixed powers and sparse masks, and all the upper bounds, are independent of \eqref{eq:import}. No new theorem in the preceding ambiguity manuscript is required here.
+
+Recursive addresses have a long history in the complexity of logic on words \cite{Meyer,FG}. Our question concerns the cost in two-way states for a specified number of masks, with only two selected positions allowed in each sparse mask. We compare the results to the cited work without claiming an exhaustive priority search.
+
+
+\section{Products on intervals without remembering all starts}\label{sec:interval}
+Let $M$ be a finite monoid of size $m$. Read a word $w=a_1\cdots a_\ell$, with each letter mapped into $M$. Use $[i,j]$ to denote the portion from cut $i$ to cut $j$, containing letters $a_{i+1},\ldots,a_j$. Its product is $\mu(i,j)$, including $\mu(i,i)=1$. Given a bit $P_i$ at each cut and $F\subseteq M$, we want the bits
+\begin{equation}\label{eq:convolve}
+    Q_j=\bigvee_{0\le i\le j}\bigl(P_i\land[\mu(i,j)\in F]\bigr).
+\end{equation}
+A direct left-to-right computation carries an arbitrary subset of $M$. Our construction instead uses several separate computations whose answers are combined by disjunction. The disjunction will commute with moving on to the next factor.
+
+A \emph{scan} reads an annotated word in a specified direction and computes one output annotation at each cell using a deterministic finite-state update. Output cells retain their original order. For cut annotations associate cut $i$ to the cell carrying $a_{i+1}$, with a special terminal cell for cut $\ell$. A scan can retain the underlying word or append a constant number of fields. We call a sequence of scans an \emph{observer} if its final annotation is one output bit per cut, in addition to the underlying input letters.
+
+\begin{lemma}[Distributing the starts]\label{lem:observer}
+There are at most $1+m^2+m^3$ observers, each using at most three scans with $(2m)^{O(1)}$ states per scan, such that the pointwise disjunction of their outputs is \eqref{eq:convolve}. For a fixed observer each output is a disjunction of a fixed subset of the $P_i$, where the subset may depend on the input word.
+\end{lemma}
+
+\subsection{A rank that allows left division}
+Put
+\[
+             r(x)=|Mx|,\qquad Mx=\{u x:u\in M\}.
+\]
+Then $Mxy=(Mx)y\subseteq My$, so
+\begin{equation}\label{eq:rank}
+ r(xy)\le\min(r(x),r(y)),\qquad
+ r(xy)=r(y)\ \Longrightarrow\ y=hxy\ \text{for some }h\in M .
+\end{equation}
+Indeed the inclusion becomes equality. This elementary fact is the only division property we use. As an example, for the monoid of maps of a $d$-element set, in path order, $Mx$ consists of the maps taking values in the image of $x$. Its cardinality is $|\operatorname{im} x|^d$. No map need be invertible.
+
+\subsection{Greedy boundaries}
+Fix an attainable rank $r$. Starting at $p_0=0$, end each block at the earliest strictly later cut at which its product has rank at most $r$. The completed blocks terminate at
+\[
+                 p_1<\cdots<p_s,\qquad D_i=\mu(p_{i-1},p_i).
+\]
+The remaining tail may be empty. The first scan computes the boundaries and records $D_i$ at each boundary $p_i$. The rule requiring a positive length applies even if $r=m$.
+
+If $i<j$ and $r(\mu(i,j))=r$, at least one completed boundary lies in $(i,j]$. Otherwise, appending the interval to the current unfinished block at $i$ would already lower its rank to at most $r$ by $j$. Let $p_u$ and $p_v$ be the first and last boundaries in $(i,j]$. Then
+\begin{equation}\label{eq:factor}
+          \mu(i,j)=X\,D_{u+1}\cdots D_v\,Y,\qquad
+           X=\mu(i,p_u),\quad Y=\mu(p_v,j).
+\end{equation}
+Every displayed whole block, and every nonempty consecutive product of those whole blocks, has rank exactly $r$. It has rank at most $r$ by construction and at least $r$ by \eqref{eq:rank} applied to the containing interval.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\fill[teal!10] (1.65,0) rectangle (3,.63);
+\fill[ink!10] (3,0) rectangle (9,.63);
+\fill[teal!10] (9,0) rectangle (10.15,.63);
+\draw[mute] (.35,0) rectangle (11.75,.63);
+\foreach \x/\name in {3/p_u,5/{p_{u+1}},7/{p_{u+2}},9/p_v}{
+\draw[ink] (\x,-.11)--(\x,.8);
+\node[above] at (\x,.8) {$\name$};}
+\foreach \x/\n in {1.65/i,10.15/j}{
+\draw[rust,line width=1.2pt] (\x,-.11)--(\x,.8);
+\node[above,rust] at (\x,.8) {$\n$};}
+\foreach \x/\n in {2.33/X,4/{D_{u+1}},6/{D_{u+2}},8/{D_v},9.56/Y}
+\node at (\x,.31) {$\n$};
+\draw[teal,|-|] (3,-.3)--(9,-.3);
+\node[teal,below] at (6,-.32) {one product $hC_v$};
+\end{tikzpicture}
+\captionof{figure}{A nonempty interval of the selected rank. The first boundary must be strictly past $i$. The last boundary can be $j$ itself, in which case $Y=1$.}
+\end{center}
+
+The second scan goes from right to left. It annotates each cut $i$ by the product $X_i$ up to its \emph{strictly next} boundary, or by $\bot$ if none exists. Start with $\bot$ at the last cut. When moving from $i+1$ to $i$, use the identity in place of the old value if $i+1$ is a boundary, then prepend $\mu(a_{i+1})$, with $\bot$ absorbing otherwise. Thus a cut which is itself a boundary is treated as a possible start of the following block.
+
+\subsection{Recovering a product in the middle}
+The final forward scan keeps a product $C_v$ at the most recent boundary. A block of rank below $r$ clears it. For a block of rank $r$, if the previous product is undefined or $r(C_{v-1}D_v)<r$, start a new stretch with $C_v=D_v$. Otherwise put $C_v=C_{v-1}D_v$. At each defined position
+\begin{equation}\label{eq:left}
+                         MC_v=MD_v .
+\end{equation}
+This follows by inclusion and equality of rank. In particular, if $D_a,\ldots,D_v$ have a product of rank $r$ and each has rank $r$, there is no restart strictly after $a$ through $v$. Indeed $MC_iD_{i+1}=MD_iD_{i+1}$, and the latter has size $r$ on each such adjacent pair. Choose $h\in M$ with $hC_a=D_a$ by \eqref{eq:left}. Then
+\begin{equation}\label{eq:leftmult}
+                   D_a\cdots D_v=hC_v .
+\end{equation}
+The same $h$ works at all later boundaries in the stretch. A computation that has fixed $h$ can therefore merge all eligible starts into a single bit.
+
+\begin{proof}[Proof of Lemma~\ref{lem:observer}]
+Include one observer for the empty interval, returning $P_j[1\in F]$. Fix $r$ and $X\in M$ for the others. During the final scan accumulate
+\[
+           B_u=\bigvee_{p_{u-1}\le i<p_u}(P_i\land[X_i=X]).
+\]
+At $p_u$ finalize this bit \emph{before} admitting $P_{p_u}$ into the next block. Also maintain $Y$, the running product since the most recent boundary, starting with $1$ there.
+
+For the case $u=v$, one observer outputs $B_v[XY\in F]$ at each cut from $p_v$ up to, but excluding, the next boundary. Before the first boundary output zero. Include the terminal cut if it falls in this range.
+
+For the case $u<v$, fix also $h\in M$. Keep an active bit initially zero. At $p_a$ clear it if the stretch restarts or the block has rank below $r$. If $C_a$ is defined, update it by taking its disjunction with
+\[
+                         B_{a-1}\land[hC_a=D_a],
+                         \qquad B_0=0 .
+\]
+This uses the previous completed bit, alongside the bit just finalized. At a cut $j$ with last boundary $p_v$, output one exactly when the bit is active and $XhC_vY\in F$. Undefined $C_v$ gives zero.
+
+Every activated start witnesses the actual product in \eqref{eq:factor} by \eqref{eq:leftmult}, proving soundness even if its total rank differs from the guessed rank. Conversely, for any contributing interval choose its true rank and $X$. When there is a whole middle block choose $a=u+1$ and $h$ from \eqref{eq:leftmult}. The start activates at $p_a$ and survives through $p_v$. This proves completeness.
+
+The scan stores a constant number of monoid elements, flags and boundary fields. All tests on monoid elements can be tabulated. The choices are one empty case, at most $m^2$ first cases and at most $m^3$ second cases. Only the disjunctions forming $B_u$ and the active bit depend on the input flags, giving the stated additivity.
+\end{proof}
+
+\section{Concatenation and fixed powers}\label{sec:fixed}
+
+\subsection{Implementing the scans}
+We use the following results of \cite[Theorems 1--3]{DFJL}. Reversible two-way transducers compose with the product of their state counts. A deterministic one-way transducer with $d$ states has an equivalent reversible two-way implementation with $36d^2$ states, and the codeterministic case costs $4d^2$. Reversibility here means that the transition system is deterministic in each time direction. It lets a consumer of a virtual output move backwards as well as forwards.
+
+For clarity, a backward scan in Lemma~\ref{lem:observer} produces its annotations in the order of the original tape. Implement it by reversing the cell sequence, scanning deterministically while emitting one annotated cell per cell, then reversing again. Reversal of a sequence is a constant-state reversible operation, or one can use the mirror transducers in \cite{DFJL}. Distinguished outer symbols permit an initial cell and a terminal cell. Each scan can have fixed initial and final states by using a fresh terminal symbol to finish. Prepending or appending these symbols and replacing a cut encoding by the next one takes constant-state sequential operations. The transition outputs may belong to large finite alphabets, a resource which is not charged here.
+
+\begin{proof}[Proof of Theorem~\ref{thm:concat}]
+Begin with the sole flag $P_0=1$. At stage $i$, \eqref{eq:convolve} computes the cuts that can terminate the first $i$ factors. After stage $t$ read the flag at the terminal cut. Since each observer preserves disjunctions of its inputs, the result equals a disjunction over tuples of one observer per stage. For example, if the first family is $(A_\alpha)$ and the second is $(B_\beta)$, the two-stage output is
+\[
+           \bigvee_\beta B_\beta\Bigl(\bigvee_\alpha A_\alpha(P)\Bigr)
+               =\bigvee_{\alpha,\beta} B_\beta(A_\alpha(P)).
+\]
+The identity holds pointwise for each fixed underlying word. The original letters remain on the annotated tape throughout.
+
+Fix a tuple. By reversible implementation the full sequence of at most $3t$ scans costs at most $\prod_i(2m_i)^{c_1}$ states with one absolute constant $c_1$. A final deterministic consumer records the last output bit. Each transduction is total, so the resulting test terminates on every input. Run these tests sequentially, returning to the left endmarker after a failed test. They use disjoint state sets, including their rewind states. There are at most $\prod_i(1+m_i^2+m_i^3)$ tests. This gives the asserted bound with an absolute exponent.
+
+For the automaton consequences take the first-exit behavior of an input segment. First redirect accepting configurations to a new deterministic rightward sweep, so that success means exiting the complete tape on the right in that state. With $s=n+1$ state labels, a segment has $2s$ entrance and $2s$ exit types. Its behavior is a partial function in the deterministic case, and a relation in the nondeterministic case. In the product of adjacent segments follow their behaviors between internal boundaries until the first external exit. Finite paths expand and contract exactly, which proves associativity. Empty segments give the identity. Fixed endmarker behaviors select the accepting subset. Thus we can use monoids of cardinalities at most $(2s+1)^{2s}$ and $2^{4s^2}$ respectively. Substitute these bounds in the first assertion.
+\end{proof}
+
+\subsection{A bounded number of marked positions}
+\begin{corollary}\label{cor:bounded}
+If $L$ is recognized by a monoid of size $m$, both existentially hiding at most $b$ marked positions and applying $K_b$ cost at most $(2m)^{O(b+1)}$ deterministic two-way states.
+\end{corollary}
+\begin{proof}
+For each $j\le b$ enumerate the $2j+1$ monoid values of the unmarked gaps and the individual marked letters. Retain tuples whose product is accepting. Each gap is a fiber of the unmarked morphism. Each marked-letter condition is a language of single letters, recognized by a constant-size monoid recording the prescribed test on a singleton and whether length is zero, one or larger. Apply Theorem~\ref{thm:concat} to the resulting alternating list of factors. Test all tuples by sequential disjunction and exchange the two halting answers for $K_b$. Empty gaps and $j=0$ are included.
+\end{proof}
+The argument also covers a bounded number of changes between modes of a hidden track, by enumerating their order and the products of the constant-mode pieces. In particular it does not rely on a bound on input length.
+
+
+\section{Upper bounds for an unrestricted number of cuts}\label{sec:upper}
+\begin{lemma}[Cuts through cells]\label{lem:cuts}
+On a fixed alphabet an $n$-state $\dd$ has an equivalent $\on$ of size $O(2^n/\sqrt n)$. For an $n$-state $\nn$ the corresponding bound is $O(3^n/\sqrt n)$. In each case the constant grows at most linearly with the alphabet size.
+\end{lemma}
+\begin{proof}
+Redirect acceptance into a final sweep as before and eliminate stays locally. A rule from a state at a letter now comprises any finite sequence of stay moves followed by one departure. This preserves reachability, and preserves determinism when present. Use $d=n+1$ state labels. A shortest accepting path in this graph is simple. At an interior cell record two sets of states, $P$ for visits entering from the left and leaving to the right, and $N$ for visits entering from the right and leaving to the left. They are disjoint and $|P|=|N|+1$. The latter holds by net passage from left to right. Visits that turn around in the cell contribute to neither set.
+
+Split the cell conceptually into two halves. Upon entry from the left, a leftward move returns on that half. A rightward move crosses the internal cut carrying the current state, then chooses an allowed right successor at the other half. Use the reflected rule for entry from the right. Thus the crossing type is sufficient to resume a computation. All visits have ordinary realizations on the unsplit cell.
+
+Between consecutive cell centers the entrance events into the region are the positive labels at the left boundary and negative labels at the right boundary. Require a bijection to the events leaving the region, using realizable finite traversals with no intermediate exit. The check allows any number of turns in the two adjacent halves. At the ends include an extra source event on the left, respectively a sink event on the right, and the fixed endmarker behavior. Test the empty word separately. On a simple accepting path these bijections are obtained by cutting the path. Conversely, glue any such choices at their common events. Every interior event has indegree and outdegree one. Following the source cannot enter a cycle, so it reaches the sink. Discard unused cycles. Expanding the selected traversals supplies an accepting run. The reconstructed run need not be simple.
+
+The $\on$ stores the last symbol and its record and guesses the next record upon seeing the next symbol. In the deterministic case there are $p$ states with a right departure and at most $d-p$ with a left departure on that symbol. The number of possible records is at most
+\[
+    \sum_j \binom{p}{j+1}\binom{d-p}{j}=\binom{d}{p-1}
+       \le \binom{d}{\lfloor d/2\rfloor}.
+\]
+Use zero for a binomial coefficient with a negative lower index. In the nondeterministic case the count is $[x^1](1+x+x^{-1})^d=O(3^d/\sqrt d)$. Indeed, the number $J$ of nonzero steps in a uniform random ternary walk has mean $2d/3$ and variance $2d/9$, so $\Pr[J<d/3]=O(1/d)$ by Chebyshev. For $J\ge d/3$ the largest conditional point probability is $O(d^{-1/2})$ by the central binomial estimate.
+\end{proof}
+
+\para{Consequences for star}
+A one-way nondeterministic machine can restart at each final state by an empty move and accept the empty input with an extra initial state. The subset construction then proves the star upper bound of Theorem~\ref{thm:star}, including the complementary language. Even if the alphabet grows, all ordinary records in a reachable subset refer to the same last symbol. The initial-state flags added by restart cost only constantly many bits. Store just its normalized transition table once, using $O(n\log(n+1))$ bits for deterministic sources or $O(n^2)$ for nondeterministic ones. Index the subset by the legal records for that table. The extra bits are negligible compared with the record bound.
+
+\para{Consequences for projection}
+With a fixed verifier alphabet guess the hidden bit in the $\on$ transition, then use the subset construction and complement if desired. For at most $b$ marked positions keep also a counter up to $b$. In particular a verifier with $k$ fixed binary masks and $n$ deterministic two-way states starts with a one-way nondeterministic representation on $O_k(2^n/\sqrt n)$ states.
+
+\section{Comparing large labels over a binary alphabet}\label{sec:compare}
+Two words on opposite sides of a cut specify labels. We arrange for a deterministic machine to compare the labels using essentially one state per bit. We then make one cut serve two comparisons, which is the extra step for star.
+
+\subsection{A triangular test}
+Take integers $r\ge1$, $d\ge2$. Here $d$ is the number of coordinates, unrelated to the temporary state count in Lemma~\ref{lem:cuts}. One coordinate uses $2r$ right-moving and $2r$ left-moving labels. A datum $F=(X,Y)$ consists of
+\[
+   X=(x_1<\cdots<x_r),\qquad Y=(y_1<\cdots<y_{r+1})
+\]
+from two copies of $[2r]$. Order the data lexicographically by
+$(y_1,-x_1,y_2,-x_2,\ldots,y_r,-x_r,y_{r+1})$, and rank them from $0$ to $A-1$, where
+\[
+                       A=\binom{2r}{r}\binom{2r}{r+1}.
+\]
+In this section the rank of a datum refers only to this list order.
+
+Place the following partial injections at the ends of a region with identity transport. At the left use $F$ and at the right use $G=(X',Y')$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Left end & Right end\\
+\midrule
+start $\mapsto y_1$ & $y'_j\mapsto x'_j$ for $1\le j\le r$\\
+$x_j\mapsto y_{j+1}$ for $1\le j\le r$ & $y'_{r+1}\mapsto$ finish\\
+\bottomrule
+\end{tabular}
+\end{center}
+An undefined turn fails. When $F=G$ the computation finishes. When $F<G$ the first difference is either $y_j<y'_j$, in which case $y_j$ is absent on the right, or $x_j>x'_j$, in which case $x'_j$ is absent on the left. The earlier entries agree, so the run reaches that failed turn. Thus finishing implies $F\ge G$. This is the ordered-set idea in \cite[Section 4]{Kap}. Only a one-sided implication is needed for unequal data.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.64cm,>=Stealth,font=\small]
+\foreach \x/\s in {0/left,5/right}{
+\draw[thick,mute] (\x,0)--(\x,4.7);
+\node[above,ink] at (\x,4.7) {\s};}
+\foreach \y/\t in {4.3/y_1,2.3/y_2,.3/y_3}{
+\draw[thick,teal,->] (0,\y)--node[above] {$\t$}(5,\y);}
+\foreach \y/\t in {3.3/x_1,1.3/x_2}{
+\draw[thick,ink,->] (5,\y)--node[above] {$\t$}(0,\y);
+\draw[ink] (5,\y+1) to[out=0,in=0] (5,\y);
+\draw[ink] (0,\y) to[out=180,in=180] (0,\y-1);}
+\node[left] at (0,4.3) {start};
+\node[right] at (5,.3) {finish};
+\node[anchor=west,text width=4.3cm,align=left] at (6.55,2.45) {With $r=2$ one successful coordinate uses five straight passages. The names on both sides of each passage agree in this example.};
+\end{tikzpicture}
+\captionof{figure}{A diagonal entry of the triangular test. A missing transition rejects at the first forbidden difference.}
+\end{center}
+
+\subsection{An equality test and a connected set of codes}
+Take a largest constant-sum layer
+\[
+       \cH=\{(z_1,\ldots,z_d)\in\{0,\ldots,A-1\}^d:
+                        z_1+\cdots+z_d=s_0\}.
+\]
+Run the coordinate tests successively. Every successful test gives a coordinate inequality, and the equal sums force all inequalities to be equalities. Equal codes always succeed. Furthermore
+\begin{equation}\label{eq:capacity}
+     H:=|\cH|\ \ge\ \frac{A^d}{d(A-1)+1},
+     \qquad \log H\ge4rd-O(d\log(r+1)+r+\log d).
+\end{equation}
+Indeed $\binom{2r}{r}\ge 2^{2r}/(2r+1)$ and $\binom{2r}{r+1}\ge\frac12\binom{2r}{r}$. The graph on $\cH$ joining pairs that differ in only two coordinates is connected. To approach any target tuple move one unit from an excess coordinate to a deficient coordinate. This stays within the allowed range and decreases the sum of absolute differences by two.
+
+\subsection{A fixed machine with programmable labels}
+A constant factor in states would change the leading term in Theorem~\ref{thm:star}. Use $d+2$ banks of $2r$ labels in each direction. On the left, test $i$ uses bank $\ell(i)=i$. On the right it uses
+\[
+           b(1)=d+1,\qquad b(2)=d+2,\qquad b(i)=i\quad(i>2).
+\]
+The two additional banks permit different data on opposite sides of a proposed cut. In every bank use the canonical $X^0=(1,\ldots,r)$ and $Y^0=(1,\ldots,r+1)$ on the respective signs. The turns are the fixed injections above, with the following chaining. The first test starts on the left. Finishing test $i$ on the right sends a distinct negative continuation label $c_i$ back to the left. On the left $c_i$ starts test $i+1$ if $i<d$, and $c_d$ accepts. There are no other turns.
+
+Pad the two pools to odd sizes $p,q$ by at most one unused label each. On ordinary letters the head keeps its direction. A word has an action $(P,Q)\in S_p\times S_q$ if its forward passage uses $P$ and its backward passage uses $Q^{-1}$. Both components then multiply in word order. Assign the two letters the actions
+\begin{equation}\label{eq:generators}
+         a=((1\,2\,\cdots\,p),(1\,2)),\qquad
+         b=((1\,2),(1\,2\,\cdots\,q)).
+\end{equation}
+Here the letter $b$ is distinct from the bank function $b(i)$. Squaring gives independent powers of the two odd cycles, hence the cycles themselves. Powers $a^p,b^q$ give independent transpositions. This generates the direct product. In fact programs in $(b\mid ab)^*$ suffice, since the finite group generated as a monoid by $b,ab$ contains $b^{-1}$ and hence $a$.
+
+We allow a preliminary deterministic grammar check and rewind. Each check below is a fixed regular test independent of $r,d$ and uses $O(1)$ additional states, or $O_k(1)$ for $k$ masks. The port computation halts even on programs giving unintended permutations. The map from the start and returning states to the emitted positive labels is injective, as are the right turn and both transports. The formal start has no predecessor. Hence the partial injection on successive left visits cannot enter a cycle from the start. The total state count is
+\begin{equation}\label{eq:budget}
+                   4r(d+2)+d+O(1).
+\end{equation}
+For sufficiently large budget $n$, take $r=\lfloor\sqrt{n\log n}\rfloor$ and the largest $d$ fitting \eqref{eq:budget}, reserving the fixed overhead in advance. Then $4rd=n-O(\err)$ and $d\log(r+1)=O(\err)$. Hence
+\begin{equation}\label{eq:H}
+                          H\ge 2^{n-O(\err)} .
+\end{equation}
+
+\subsection{The action at a proposed cut}\label{sec:gates}
+An edge $u\to v$ between codes is allowed in a layer of type $\phi\in S_d$ if they agree in all coordinates except possibly $\phi(1),\phi(2)$. The permutation $\phi$ assigns local test numbers to global coordinates. Define $G=G(\phi,u,v)$ in the direct product as follows.
+\begin{itemize}
+\item In bank $\ell(i)$ assign the datum of $v_{\phi(i)}$. In bank $b(i)$ assign the datum of $u_{\phi(i)}$. The assignments agree in shared banks.
+\item In a bank assigned $(X,Y)$, the positive permutation takes the ordered list $Y^0$ to $Y$, and the negative-coordinate permutation takes $X^0$ to $X$. Complete both within that bank and fix all continuations and padding.
+\end{itemize}
+This programs the destination on the left of a comparison and the source on the right. For consecutive layer types $\phi,\psi$ define a bridge $B_{\phi\psi}$. For $j=\psi^{-1}(\phi(i))$ it takes bank $\ell(i)$ to $b(j)$ in both components, preserving within-bank indices. In the negative component it also sends $c_i$ to $c_j$. Complete to permutations on the unused parts.
+
+\begin{lemma}[Comparison across a bridge]\label{lem:bridge}
+The fixed port machine on the action
+\[
+                  G(\phi,u,v)\, B_{\phi\psi}\, G(\psi,w,z)^{-1}
+\]
+accepts exactly when $v=w$.
+\end{lemma}
+\begin{proof}
+Test $i$ on the left communicates with test $j$ on the right. Positive labels first become those specified by $v_{\phi(i)}$ and on arrival are decoded by the inverse relabeling for $w_{\psi(j)}$. On return the right relabeling encodes the $X$-value and the left relabeling decodes it. The bridge is traversed inversely, so $c_j$ returns as $c_i$. Thus the triangular tests run in left order and compare the same global coordinate on both sides. The constant-sum argument proves the lemma.
+\end{proof}
+
+
+\section{A binary cut encoding and two uses of it}\label{sec:sharp}
+Write $U=(b\mid ab)^*$ for the program language of Section~\ref{sec:compare}. Introduce tags
+\[
+          S=aab,\qquad E=aaab,\qquad J=aaaab .
+\]
+The tokens $a^ib$ are parsed uniquely from the left by counting the run of $a$'s. Inserting a tag need never restrict the desired action of a word. For an action $G$ write $S[G]$ for $S$ followed by a program in $U$ giving the combined action $G$, and $[G]E$ for a program in $U$ followed by $E$ with that same combined action. Use $J[G]$ analogously. These words exist by \eqref{eq:generators}, including when the desired action is the identity.
+
+\subsection{Fixed powers already need a single exponential}
+Take the identity type and abbreviate $G(\id,x,x)$ by $G_x$ and $B_{\id\id}$ by $B$. A candidate for $x$ is the pair
+\[
+                     [G_x^{-1}]E\ \big|\ S[G_x] .
+\]
+The vertical line indicates a possible cut. Each complete candidate has identity action. Define a binary language $F$ as the union of the following three languages.
+\begin{enumerate}
+\item The singleton $\{\eps\}$.
+\item Words in $A_0 U(E S U)^* E$, where $A_0=a^5 b$ is a fresh tag.
+\item Words passing the fixed port test and having syntax $S U(E S U)^* J U E$.
+\end{enumerate}
+The disjoint initial tags and a constant-state grammar check suffice. For $V\subseteq\cH$ let $u_V$ be $A_0$ followed by the list of candidates in $V$ in any fixed order. Let $v_y=J[B]\,[G_y^{-1}]E$. On $u_Vv_y$ the only possible decomposition into nonempty factors from $F$ consists of an initial factor of type 2 and then one of type 3. Indeed only the first can consume $A_0$, and every type 3 consumes one $J$. The split must be at the indicated cut of a candidate. The second factor then has action $G_x B G_y^{-1}$. Thus for every $t\ge2$
+\[
+                   u_Vv_y\in F^t\quad\Longleftrightarrow\quad y\in V .
+\]
+Empty factors provide the padding for all $t$. This statement also holds when $V$ is empty.
+
+The $2^H$ prefixes need different deterministic segment behaviors. With $s$ target states there are at most $(2s+3)^{2s+2}$ such behaviors. Hence $s=\Omega(H/\log(H+1))$, proving the claimed lower bound for powers by \eqref{eq:H}. The grammar can instead require a single visible mask mark on the first letter of the chosen $S$. A deterministic machine then starts the port test at that marked cell, using it as a left endmarker and folding its letter action into the left turn. A backward arrival at that cell performs the inverse-direction action before the turn. The fixed unmarked prefix is ignored after validation. This gives the same prefix distinction for a single existentially selected position and its negation. Any fixed positive weight bound permits requiring exactly one mark. Even a nondeterministic target for this example needs $2^{\Omega(n)}$ states, because $2^H\le 2^{4(s+1)^2}$ by the same prefix distinction.
+
+\subsection{Unboundedly many factors}
+Now use just the port test on the single regular grammar
+\begin{equation}\label{eq:grammar}
+                        S U(E S U)^* J U(E S U)^* E .
+\end{equation}
+Call the resulting language $D$. All its nonempty tests are complete sweeps, including the grammar check and rewind. A grammar failure can be carried to the right endmarker before rejecting. There are no special alphabet symbols beyond $a,b$.
+
+Consider layers of directed edges between codes, each layer having a type as in Section~\ref{sec:gates}. An internal layer of type $\phi$ lists all its edges $u\to v$ in some fixed order, each as
+\[
+                     [G(\phi,u,v)^{-1}]E\ \big|\ S[G(\phi,u,v)] .
+\]
+Between layers of types $\phi,\psi$ put $J[B_{\phi\psi}]$. Include a first dummy layer with just the right half $S[G_x]$ of one loop at the desired start $x$, and a last dummy layer with just the left half $[G_y^{-1}]E$ of a loop at the desired finish $y$. Both dummy layers have identity type.
+
+\begin{center}
+\begin{tikzpicture}[x=.95cm,y=1cm,>=Stealth,font=\small]
+\foreach \x/\lab in {0/0,4/1,8/2}{
+\path[fill=ink!6] (\x,0) rectangle ++(3.3,.76);
+\draw[ink!50] (\x,0) rectangle ++(3.3,.76);
+\draw[ink!50] (\x+1.65,0)--++(0,.76);
+\node at (\x+.825,.38) {$G_{\lab}^{-1}$};
+\node at (\x+2.475,.38) {$G_{\lab}$};}
+\foreach \x in {1.65,9.65}{\draw[rust,very thick] (\x,-.18)--(\x,.98);
+\node[above,rust] at (\x,.99) {cut};}
+\draw[teal,line width=2pt] (3.65,0)--(3.65,.76);
+\node[above,teal] at (3.65,.86) {bridge};
+\draw[mute,|-|] (4,-.2)--(7.3,-.2);
+\node[below,mute] at (5.65,-.2) {identity};
+\draw[teal,|-|,thick] (1.65,-.82)--(9.65,-.82);
+\node[below,teal] at (5.65,-.85) {one factor with action $G_0 B G_2^{-1}$};
+\end{tikzpicture}
+\captionof{figure}{Unselected edges cancel. A cut exposes the inverse action to the preceding factor and the direct action to the following factor. Here the second layer contains an unselected candidate before the selected one.}
+\end{center}
+
+\begin{lemma}[Exact interpretation of cuts]\label{lem:path}
+On the encoded input, factorizations into $D$ are in bijection with paths from $x$ to $y$ choosing one listed edge per internal layer.
+\end{lemma}
+\begin{proof}
+Every factor ends in a full token, so successive parses stay aligned. By \eqref{eq:grammar} each factor consumes precisely one bridge and can end internally only at an $E$ followed by an $S$. Consequently exactly one edge is chosen in each internal layer. An empty internal layer precludes a factorization. Each wholly unselected candidate cancels. The factor between successive cuts therefore has exactly the action in Lemma~\ref{lem:bridge}, which checks that the first destination is the second source. The dummy layers test the first and last endpoints. The same reasoning constructs a unique factorization from any such path.
+\end{proof}
+
+\subsection{From restricted edges to arbitrary relations}
+Every loop is allowed in every type. The identity, every deletion of one point and every transposition of a pair joined in the connected graph of Section~\ref{sec:compare} are available layers. So is identity with a single directed edge on such a pair added. Transpositions along a connected graph generate all permutations. To exchange the endpoints of a simple path, move the first endpoint up to the penultimate vertex by adjacent swaps, exchange the last two, and undo the preliminary swaps. Conjugation therefore gives every elementary addition $I\cup\{(i,j)\}$ and all partial identities.
+
+Put $h=\lfloor H/2\rfloor$, and reserve two disjoint sets $A_1,\ldots,A_h$ and $B_1,\ldots,B_h$ of codes. Any relation $R$ on $[h]$ is realized entirely on the $A$-set by the following product.
+\begin{enumerate}
+\item Restrict to the $A$-set.
+\item For every $(i,j)\in R$ perform the addition $A_i\to B_j$.
+\item Restrict to the $B$-set and exchange $A_i$ and $B_i$ for every $i$.
+\end{enumerate}
+Added arrows cannot concatenate with one another, so there are no unintended entries. An unused extra point is removed by the restrictions. The full relation on the $A$-set before and after a product tests liveness between the fixed endpoints $A_1,A_1$.
+
+We need an actual word morphism for this test. Append a layer of all loops with identity type to every compiled relation. Starting just after a layer of identity type, output the bridge into the first compiled layer, that layer, the bridge into the next layer, and so on through the appended layer. This word depends on the relation alone. The first dummy half and the compiled initial full relation form a fixed prefix. The compiled final full relation, bridge and last dummy half form a fixed suffix. Thus \emph{all} inputs over the relation alphabet are interpreted correctly, including the empty word.
+
+\begin{lemma}[Changing alphabets]\label{lem:contract}
+If membership on $\lambda f(w)\rho$ agrees with a test on $w$, for fixed wrappers and a morphism $f$ with nonempty images of letters, an $s$-state two-way recognizer gives a two-way recognizer of the test with $O(s+1)$ states, preserving determinism when present.
+\end{lemma}
+\begin{proof}
+Normalize acceptance by a rightward sweep. Tabulate the first-exit relation of each letter image, using its state and entrance side. At the original markers use the combined behaviors of the corresponding wrapper and simulated endmarker. An exit moves the simulating head to the neighboring block with the appropriate entrance side. A final successful exit at the right becomes acceptance. All finite paths expand or contract. Undefined or nonterminating traversals have no exit. No bound on the lengths of the letter images enters the state count.
+\end{proof}
+Lemmas~\ref{lem:path} and \ref{lem:contract} and \eqref{eq:import} now give
+\[
+                        \D(D^*),\ \negN(D^*)\ \ge\ 2^{\Omega(H)}.
+\]
+This is the star lower bound in Theorem~\ref{thm:star}.
+
+\subsection{One bit per position}
+The same lower bound applies to hiding a bit track. On the paired alphabet use the bit to mark the first cell of the $S$ token at every chosen internal cut. A preliminary fixed regular test verifies the factor grammar, resetting it immediately before each marked cell. The first factor starts at the physical left, a mark on the first input cell is forbidden and every factor must be nonempty. At that stage the preliminary test ignores the port computation.
+
+With the mask still visible, perform each factor's port test in turn. A marked cell encountered from the left by a positive state is the right marker of the current factor. Encountered from the right in a negative state it is the left marker of its own factor, with the action of the first letter folded into that turn. Specifically, apply the negative action of that letter before the canonical left turn, and the positive action of that letter after the turn. This uses the original state sets. Upon successful completion at a left marker scan to the next marked cell in a separate constant-state mode, starting the next test there, or accept on reaching the physical right end. The first factor uses the ordinary left marker. Handle the empty input separately. This gives exactly $D^*$ upon projection, with $O(1)$ extra states, completing Theorem~\ref{thm:star}.
+
+\section{Nondeterministic sources and a ternary rate}\label{sec:ternary}
+The leading constant changes when the source can guess its next move.
+\begin{theorem}\label{thm:ternary}
+For binary languages $L$ with $\N(L)\le n$, let $s$ be the maximum of $\D(L^*)$, or alternatively the maximum of $\negN(L^*)$. Then
+\[
+   (\log 3)n-O(\err)\ \le\ \log\log s\
+                \le\ (\log 3)n-\tfrac12\log n+O(1).
+\]
+\end{theorem}
+\begin{proof}
+The upper bound follows from Lemma~\ref{lem:cuts}. To prove the lower bound, let each bank consist of $3r+1$ labels, shared between directions. Use disjoint sets $X,Y$ of sizes $r,r+1$ in a single bank, enumerated increasingly. There are
+\[
+                 A=\frac{(3r+1)!}{r!(r+1)!r!}
+                   =3^{3r+1}/r^{O(1)}
+\]
+choices, by the central multinomial estimate. The triangular implication depends only on the two sorted lists, so the same fixed-sum layer works. Use disjoint canonical sets $X^0,Y^0$ in each bank. Now one permutation inside a bank sends both lists to their prescribed lists, since the two domains and the two images are disjoint. The bridge is likewise one permutation on the shared labels and the $d$ continuations. The total number of labels is $m=(3r+1)(d+2)+d$.
+
+\para{Transport with a shared set of states}
+Number the labels $0,\ldots,m-1$. Let $C$ be the cycle in this order and let $S_0$ exchange $0,1$. Set $P_a=C$, $P_b=C S_0$ in path order. The two actions generate the full symmetric group, since $C^{-1}P_b=S_0$. The tokens $b,ab$ still generate the same group. The same grammar and tag corrections can be used.
+
+Imagine the gaps between cells joined by bijections on the labels. Moving to the right from cell $i$ applies the permutation $P_{w_i}$. Moving back from $i+1$ takes its inverse. For the first edge from the left marker use $C$. Regard the effective label there as the label just inside that first edge, so the extra $C$ is absorbed in the initial and returning turns. The product from effective left to right is exactly the word action.
+
+Only two helper states are needed to implement the backward moves. If the current label $z$ is outside $\{0,1\}$, the two candidate inverses agree at $z$ and the machine can move left in $C^{-1}(z)$. Otherwise move left in a helper indexed by $z$, read the symbol there, then take a compulsory stay to $P_{w_i}^{-1}(z)$. At the left marker take $C^{-1}$ in this last rule. The marker interprets a raw arriving label $u$ as $C(u)$ and sends a desired effective outgoing label directly to the first cell. At the right marker a returning turn uses the same backward rule. Interior configurations may choose either direction.
+
+\para{Why extra reversals do not create false positives}
+After contracting helper moves, the interior consists of disjoint bidirectional paths. Travel between opposite markers implements the word permutation or its inverse. An excursion ending at the same marker returns with precisely its starting effective label. At the left, outgoing labels lie in $Y^0$ in a bank, while legal returning labels lie in $X^0$ or the continuation set. These are disjoint, including the accepting continuation. At the right, arrivals must lie in $Y^0$ and departures in $X^0$ or the continuation set. Consequently a same-end excursion cannot be followed by a legal turn or acceptance. A successful computation goes between opposite ends at every stage, and contracting excursions gives exactly the original port test. Conversely a successful port test can use straight passages throughout.
+
+The deterministic grammar pass and helpers cost $O(1)$ states beyond $m$. Apply the construction of Section~\ref{sec:sharp} with the new, shared banks and use $r=\lfloor\sqrt{n\log n}\rfloor$ and the largest fitting $d$. We have $\log H\ge n\log 3-O(\err)$ by the same constant-sum count. The reduction to \eqref{eq:import} finishes the proof.
+\end{proof}
+The shared-label machine can have infinitely many accepting computations on one word. Its soundness argument uses only the existence of a successful path.
+
+\subsection{Positive nondeterministic recognition}
+The construction also determines the leading term when both source models are compared with a nondeterministic target on the positive language. This conclusion can be obtained without the imported exponential bounds.
+
+\begin{corollary}\label{cor:positive}
+Let $s$ be the worst $\N(L^*)$ for binary $L$ recognized by a source with at most $n$ states. Put $\gamma=1$ for deterministic sources and $\gamma=\log 3$ for nondeterministic sources. Then
+\[
+        \gamma n-O(\err)\ \le\ \log s\ \le\ \gamma n-\tfrac12\log n+O(1).
+\]
+\end{corollary}
+\begin{proof}
+The one-way nondeterministic construction before taking subsets gives the upper bound. For the lower bound, the compiled words for all $2^{h^2}$ relations have distinct first-exit behaviors in any recognizer of $D^*$. Indeed, if $R$ and $R'$ differ at $(i,j)$, insert the singleton relations $\{(i,i)\}$ and $\{(j,j)\}$ on their two sides inside the fixed wrappers of Section~\ref{sec:sharp}. The two products differ in liveness. Equal first-exit behaviors could not give different answers. Thus $2^{4(s+1)^2}\ge2^{h^2}$ and $s\ge h/2-1$. Use $h=\lfloor H/2\rfloor$ for the two code sets already constructed.
+\end{proof}
+
+In particular, for both source types the logarithm of the positive nondeterministic cost and the double logarithm of the deterministic cost have the same asymptotic slope. Both statements hold on the respective single families of examples just given.
+
+
+\section{Alternating hidden positions}\label{sec:tower}
+A single mask can name a path by pointing at every edge of the path. A mask with only two marks can still challenge equality at a particular address. We now show that these two possibilities differ by exactly one exponential in tower height. We first give the upper bounds except for the sharp two-mask case, then the witnesses. Section~\ref{sec:two} supplies the remaining upper bound.
+
+\subsection{Upper bounds by counting the last two steps}
+Put $W=O_k(2^n/\sqrt n)$ for the $\on$ bound of Lemma~\ref{lem:cuts} on a fixed verifier alphabet. For each unrestricted elimination, project the current one-way machine nondeterministically and take subsets to complement. A deterministic one-way machine can serve as the next nondeterministic one. After $k$ steps the bound is $T_k(W)$, as required. This also covers the case where some inner tracks are sparse, since counting to a fixed bound before projection costs a constant factor at that step, absorbable in the initial constant.
+
+For fixed $b$ and $k\ge3$, use subsets in the same way for the first $k-2$ eliminations. The result is a one-way automaton with
+\[
+              w\le T_{k-1}(n-\tfrac12\log n+O_{k,b}(1))
+\]
+states. Now guess the penultimate sparse mask with a counter. The resulting $\on$ has at most $(b+1)w$ states. Its Boolean transition monoid has size at most $2^{(b+1)^2 w^2}$. The same monoid recognizes the complement by changing the accepting subset of the monoid. Eliminate the final sparse mask by Corollary~\ref{cor:bounded}, at cost $2^{O_b(w^2)}$. Since $T_j(x+1)\ge T_j(x)^2$ for $j\ge2$ and $x\ge1$, the square in this bound costs only a constant at the bottom of the tower, giving
+\begin{equation}\label{eq:tupper}
+                     T_k(n-\tfrac12\log n+O_{k,b}(1)).
+\end{equation}
+For $k=2$ the same calculation only gives $2^{O_b(W^2)}$. The distinction matters if we want the leading coefficient one. We return to this point below.
+
+\subsection{Addresses and two-position challenges}
+Take $V_0=\cH$, the code set of \eqref{eq:H}, and put $V_{i+1}=\{0,1\}^{V_i}$. Fix an order on each set. A rank-$(i+1)$ object $X$ is written as a list of entries, one for each $z\in V_i$ in that order. An entry consists of an opening carrying the bit $X(z)$, a copy of the representation of $z$, and a closing token. We allow separate tags for the ranks up to the fixed bound $k$. For now work on such canonical inputs. The verifier does not have to establish that each address occurs exactly once.
+
+For a list of pairs of rank-$i$ objects consider the property that \emph{all} pairs are equal. At positive rank a challenge chooses one pair, one entry in each member, and requires opposite displayed bits. Let $G$ be this guard on the two marked openings. If the two selected entries have addresses $u,v$, the recursion is
+\begin{equation}\label{eq:rec}
+     \text{all pairs equal}\quad\Longleftrightarrow\quad
+      \neg\exists\text{ two marks }\bigl(G\ \land\ u=v\bigr).
+\end{equation}
+Indeed a difference has some common address, while opposite bits at a common address certify a difference. In the recursive call there is just one pair $(u,v)$. All masks have at most two marks, including when checking more than one candidate pair. A list with no pairs passes vacuously.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,>=Stealth]
+\foreach \y/\obj in {1.35/X,0/Y}{
+\node[ink] at (-.5,\y+.33) {$\obj$};
+\foreach \i in {0,1,2,3}{
+\draw[mute,fill=ink!4] (2.25*\i,\y) rectangle ++(2.02,.68);
+\node at (2.25*\i+1.28,\y+.34) {$z_{\i}$};}}
+\foreach \i/\a/\b in {0/0/0,1/1/1,2/1/0,3/0/0}{
+\node at (2.25*\i+.33,1.69) {$\a$};
+\node at (2.25*\i+.33,.34) {$\b$};}
+\foreach \y in {0,1.35}{
+\draw[rust,very thick] (4.83,\y+.34) circle (.24);
+\draw[teal,line width=1pt] (5.34,\y+.07) rectangle ++(.94,.54);}
+\draw[teal,<->] (5.81,.63)--(5.81,1.4);
+\node[anchor=west,text width=3.1cm] at (9,1) {The marks expose opposite bits. The next test compares the two addresses.};
+\end{tikzpicture}
+\captionof{figure}{A successful challenge to equality. The two marks need not specify the same list index. Equality of the selected addresses is itself tested.}
+\end{center}
+
+\para{Flattening the guards into one verifier}
+There is a small polarity issue in realizing \eqref{eq:rec} by literal iteration of $K_b$. Evaluate the guards in order from the outermost mask to the innermost. If a first invalid guard has $j$ inner masks remaining, return the constant $j\bmod 2$ from the base verifier. Each inner operation flips a constant, since its choice space is nonempty. The invalid choice therefore contributes false just inside its own quantifier. If all guards hold, return the bottom equality test. Backwards induction gives exactly \eqref{eq:rec}. Wrong numbers of marks, extra marks in data, incorrect fields and equal displayed bits are invalid choices. This convention also handles an unrestricted mask used for a two-mark challenge.
+
+For fixed $k$, the skeleton of these lists has fixed nesting depth. Finite control can track all open field types, selected flags, mark counts truncated at three, and the displayed bits. It can verify that the two next marks are immediate entries in the two previously selected addresses. For the first comparison in a list require that they come from the same pair. All these tests take $O_k(1)$ states, independently of the length of any field. A preliminary left-to-right scan can check the skeleton and determine the first failed guard, collecting a failure flag for each of the fixed number of levels. Ill-formed visible skeletons can be assigned a fixed answer. Only the behavior on canonical inputs will be used in the lower bound.
+
+\subsection{Binary encoding with no multiplicative loss}
+It is worth specifying why the last test needs no product of the port states with a decoder. Use the tokens $a^j b$ of Section~\ref{sec:sharp}, taking finitely many new indices $j\ge5$ for the visible syntax. Tokens $b,ab$ are free program space. For every ordinary syntax token choose a following program so that the combined action is identity. The grammar reads the token, then ignores a possibly empty sequence of program tokens. A first scan can check all mark positions by their location in a tagged token, holding the mark bit until the end of the token.
+
+For adjacent tests of rank-zero data take the identity type as before. We describe a normalized implementation usable at \emph{any} pair of marked bottom entries. Instead of using the same left and right bank names, fix $B=B_{\id\id}$ and let $G_z$ be the diagonal assignment of code $z$. Choose the bridge $B$ with the unused banks matched in pairs with their duplicates and all continuations fixed. Then
+\begin{equation}\label{eq:commute}
+                        B G_z=G_z B
+\end{equation}
+because duplicate banks have the same datum, with identical ordered completions. The other banks are fixed by $B$.
+
+At each bottom entry place its bit tag, corrected to identity, then the two halves $[G_z^{-1}]E\,S[G_z]$. The distinguished position of that entry is the first cell of $S$. It serves as its opening for the mask, immediately associated by the grammar with the preceding bit tag. Each unselected entry, including its two halves, has identity action. Between the two marked cuts for $x,y$ the action is $G_x G_y^{-1}$. To get $G_x B G_y^{-1}$ use \eqref{eq:commute} and fold a final $B$ into the right turn. Specifically the positive arrival is first sent through the positive component of $B$, and the negative departure through its inverse negative component. The canonical turn between them is unchanged. At the left marked cell include the action of the first letter of $S$ as in the one-bit construction. At the right marked cell stop before that letter.
+
+The machine finds the first distinguished cell by scanning to the first mark on the innermost track. During the ensuing comparison the sign of its state tells it which end it has reached. All intervening letters, including syntax, are processed by \eqref{eq:generators} alone, ignoring the other tracks. No counting or parsing accompanies the moving labels. The physical endmarkers are not reached during this comparison on a valid choice. The two distinguished cells delimit a nonempty segment; the initial checks can reject any bad layout. Hence the cost is \eqref{eq:budget} plus $O_k(1)$ states. This also makes the actions of very long unselected subfields harmless.
+
+\subsection{Lower bound for sparse masks}
+Apply $k$ challenges to two objects in $V_k$, separated by fixed punctuation. On these inputs $K_b^k(L)$ tests equality for every $b\ge2$. The machine for $L$ was described above. There are $|V_k|=T_k(H)$ equal pairs, and each mixed unequal pair is rejected. Any one-way nondeterministic machine needs at least $T_k(H)$ states, since two accepting runs sharing the same state at the common separation cut would accept a mixed pair. The separator may be included in the left field.
+
+An $s$-state two-way nondeterministic machine on binary words gives an $\on$ with at most $2^{O(s+1)}$ states by Lemma~\ref{lem:cuts}. Thus $s+1=\Omega(T_{k-1}(H))$. With \eqref{eq:H} this is $T_k(n-O_k(\err))$ for $k\ge1$. In particular it also holds for deterministic targets. This is an equality argument and uses neither of the imported liveness estimates.
+
+\subsection{An unrestricted outer mask}
+For $k\ge2$ let the vertices be $V_{k-1}$. A relation is a delimited layer listing its edges. An edge has an opening and two rank-$(k-1)$ fields for the source and destination. The concatenation of layer encodings is a morphism on relation words. The first mask must mark exactly one edge opening per layer. The remaining $k-1$ masks test that the destination of each chosen edge equals the source of the next chosen edge.
+
+In detail, the first two-mark challenge selects an entry of the destination field of a marked edge and an entry of the source field of the very next marked edge. The preliminary scan verifies consecutiveness by refusing an intervening selected edge. Opposite displayed bits are required as before. Later challenges concern just the two selected subaddresses. This realizes the list version of \eqref{eq:rec}, without materializing a separate list. The first invalid guard convention applies also to the path selection. The final verifier returns bottom equality on valid marks. Thus
+\[
+       K_\infty\bigl(K_2^{\,k-1}(L)\bigr)
+          \quad\text{on these inputs means that the product is empty.}
+\]
+Zero layers admit the empty selection and no conflicts. One empty layer admits no valid selection. The same assertions hold for $K_\infty^k$ by disallowing extra marks in the inner guards.
+
+An $\nn$ recognizing this language can now be contracted to one for the complement of liveness on $|V_{k-1}|=T_{k-1}(H)$ vertices. Equations \eqref{eq:import} and \eqref{eq:H} give at least $2^{\Omega(T_{k-1}(H))}=T_{k+1}(n-O_k(\err))$ states in lower-bound notation. This proves the unrestricted case and shows why only the outer mask needs unbounded weight. For one unrestricted mask, the directly projected star construction already gives the negative test upon applying $K_\infty$.
+
+
+\section{Two sparse masks at the sharp rate}\label{sec:two}
+The remaining task is to improve the $2^{O(W^2)}$ bound for two masks to $2^{O_b(W)}$. There are many sets of crossing events, but the transformations of these sets induced by fully specified words come from a much smaller family.
+
+\subsection{The monoid of the local verification}
+\begin{lemma}\label{lem:diagonal}
+For a fixed alphabet the $\on$ obtained from the $n$-state deterministic machine in Lemma~\ref{lem:cuts} can be chosen with $W=O(2^n/\sqrt n)$ states and a Boolean transition monoid of size $m\le 2^{O(n\log(n+1))}$.
+\end{lemma}
+\begin{proof}
+Use the records of that proof, plus a single initial state with no incoming transitions. Consider two records at two cell centers. The region between them has a deterministic first-exit behavior on at most $2(n+1)$ entrance and as many exit types. On each split cell the internal crossing carries the current state. On the second half the departing move is fixed. A return, when prescribed by the deterministic rule, takes place entirely in the first half encountered.
+
+We claim that the local checks all the way between the records succeed exactly when the segment behavior maps the prescribed entrances bijectively onto the prescribed exits. Necessity follows by gluing the local bijections as in Lemma~\ref{lem:cuts}, starting one path at each exterior entrance. No such path can enter a cycle or merge with another. Conversely suppose the exterior bijection exists. Its deterministic paths cannot share an internal configuration because their exits are different. No path can repeat a configuration, since it exits. At an intermediate center no two crossings can use the same label in opposite directions either, because its direction is fixed on that symbol. Thus the intermediate records are disjoint signed sets. Net flow at each intermediate center equals net flow one at the left. Cutting the paths gives all the required local bijections. The same argument applies when the first record is replaced by the initial adapter with its sole source.
+
+For a nonempty word $w=uc$, entered from a record on a previous letter $a$, the determining segment is the second half of $a$, the full segment $u$, and the first half of $c$. Its final record must have last symbol $c$. Hence the entire Boolean transition relation of $w$, simultaneously for all starting records, is determined by $c$ and the ordinary deterministic segment behavior of $u$. From the fresh initial state use the left adapter in place of the second half of $a$. The empty word contributes just the identity. The count in the proof of Theorem~\ref{thm:concat} gives the asserted bound.
+\end{proof}
+
+\subsection{Several levels of reachable sets}
+Write $SM$ for the forward image of $S\subseteq[W]$ under a Boolean relation $M$. At each letter let $M,N$ be two such relations and $V$ a fixed set for that letter. These data may be supplied as annotations. With $e\ge1$ levels consider the update
+\begin{equation}\label{eq:levels}
+  S'_0=S_0M\cup V,\qquad
+  S'_j=S_j M\cup S_{j-1}N\quad(1\le j< e).
+\end{equation}
+Assume all $M$ come from one relation monoid of size $m$. Fix an initial tuple $U$ and forbidden tuple $F$. For each flagged starting cut $i$ start at $U$ there. At cut $j\ge i$ call this start safe if all its sets are disjoint from the respective $F$-sets.
+
+\begin{lemma}[Intervals for triangular updates]\label{lem:graded}
+The flags indicating existence of a safe flagged start at each cut are the pointwise disjunction of at most $2^{O_e(W+\log(2m))}$ observers, each with $O_e(1)$ scans of at most $2^{O_e(W+\log(2m))}$ states. Each output preserves disjunctions of the input flags.
+\end{lemma}
+\begin{proof}
+Induct on $e$. Zero levels need just the prefix disjunction. Treat starts with $i=j$ separately, using only the test on $U$. For positive length apply the greedy construction of Section~\ref{sec:interval} to the lowest-level transformations $S\mapsto SM\cup V$. They belong to a monoid of at most $m2^W$ elements because composition retains that form. Include arbitrary $V$ in the monoid. Take the rank, boundaries $p_u$, block products $D_u$, stretches and running products $C_u$ in this monoid. For completeness we will choose the rank of the actual lowest-level interval transformation.
+
+\para{Testing a tuple at a boundary}
+Fix a tuple $Z$ of $e$ sets. At boundary $z=p_u$ compute two flags. The first asks whether there is a flagged start $i$ with $z$ its first strictly later boundary and with its tuple at $z$ contained componentwise in $Z$. The second asks the same question when $z$ is its second strictly later boundary. These tests concern the whole tuple.
+
+Start at $z$ with forbidden sets $B_j=[W]\setminus Z_j$ and a failure bit zero. Propagating a test one letter to the left replaces the forbidden sets by
+\[
+             M^{-1}(B_j)\ \cup\ N^{-1}(B_{j+1}),\qquad B_e=\varnothing ,
+\]
+where the inverse means existential preimage. Set the failure bit also if $V$ meets the old $B_0$. This is exactly the condition for avoiding the old forbidden sets after \eqref{eq:levels}. At a prospective start require no failure and disjointness from $U$ in all levels. A reverse scan maintains two tests for the first and second future boundaries. Before moving left from a boundary, discard the farther test, shift the nearer one into its place and insert the fresh test for this boundary. Missing boundaries give unavailable tests. A forward scan collects the disjunctions with the start flags in the corresponding blocks, delaying the second one by a block. Thus no tuple of transformations on the upper levels is stored.
+
+\para{No whole middle block}
+For intervals whose first and last boundaries coincide, initialize the tuple to $Z$ at every completed boundary. Use the corresponding first flag to filter the outputs. Propagate it by \eqref{eq:levels} until just before the next boundary or through the final cut if none. Output when the flag holds and $Z$ so advanced avoids $F$. This is sound because the actual starting tuple at the boundary is contained in $Z$ and all updates are monotone. It is complete upon choosing the exact tuple at that boundary.
+
+\para{At least one whole middle block}
+Use the second flag and let $z=p_a$ be the second strictly later boundary of the candidate start. For a true-rank interval the first whole middle block $D_a$ has the guessed rank and the stretch containing it continues up to the last boundary of the interval. A stretch from $p_l$ through $p_v$ is used on all cuts from $p_l$ up to but excluding the next reset or undefined boundary, including the final cut when there is no later boundary. Ignore portions with undefined running product.
+
+Fix one additional set $T\subseteq[W]$. At every $p_a$ in a stretch allow activation only when the second flag holds and
+\begin{equation}\label{eq:seed}
+                             T C_a=Z_0 ,
+\end{equation}
+where the product means evaluation of the lowest-level transformation. Such a choice exists for an exact tuple. Indeed $Z_0$ is in the image of $D_a$ because the interval contains this last whole block before $z$. By \eqref{eq:left}, $D_a=hC_a$ for some transformation $h$, so every output of $D_a$ is an output of $C_a$.
+
+At all cuts of that stretch, even before any activation, compute a common lowest-level value $L$ by starting at $TC_l$ and applying the lowest-level updates. At $p_a$ it equals $TC_a$. Therefore from every activation onward it is exactly the trajectory starting with $Z_0$ at that activation. The higher levels form an instance with one fewer level. Its first update is
+\[
+                             S'_1=S_1M\cup LN ,
+\]
+using $L$ just before the letter. Run the inductive observers on this annotated stretch, with activation flags, initial tuple $(Z_1,\ldots,Z_{e-1})$ and the corresponding forbidden sets. Keep their answers only where $L$ avoids $F_0$. All recursive scans reset at the marked ends of each stretch, in their respective scan directions. Different stretches use the same state sets. A stretch consisting of a single cut causes no problem.
+
+Soundness follows from componentwise containment at activation and monotonicity. For completeness choose the true rank, the exact $Z$ at the second boundary, and a seed from \eqref{eq:seed}. There is no intervening restart by the rank argument of Section~\ref{sec:interval}. The induction hypothesis supplies the required answer, including an empty residual interval.
+
+There are at most $m2^W$ rank choices, $2^{eW}$ tuple choices and $2^W$ seed choices per level. The scans store constantly many products and tuples for fixed $e$. Recursion reduces $e$, keeps the same monoid of $M$'s, and only changes the supplied union term. Thus the claimed exponential bounds follow. For each fixed choice all stretch boundaries, propagated sets and output filters are independent of the start flags. Flags enter only through disjunctions and fixed filters, proving additivity.
+\end{proof}
+
+\subsection{Eliminating the last two sparse masks}
+Start with the machine of Lemma~\ref{lem:diagonal}. Fix a visible input and, provisionally, its outer mask. As the inner mask ranges over weight at most $b$, maintain the sets of reachable states for each exact weight $0,\ldots,b$. The update is \eqref{eq:levels} with $e=b+1$, $V=\varnothing$, and $M,N$ the relations for inner bits zero and one, respectively, on the current visible and outer bits. Initially only level zero contains the initial state. The inner $K_b$ holds if all final sets avoid the accepting states.
+
+To search for an outer witness, enumerate its weight $t\le b$. There are $t+1$ gaps with outer bit zero, separated by $t$ letters with outer bit one. Choose a tuple bound for the end of each gap, requiring the last bound to avoid all accepting states. Choose also the visible symbols at the $t$ marked positions. For the first gap use the actual initial tuple. For a later gap use the preceding bound advanced by the chosen marked letter. Each gap tests containment in its proposed bound by taking the complementary forbidden tuple in Lemma~\ref{lem:graded}. Each marked position simply advances a flag by one cell if the chosen symbol matches.
+
+If these tests succeed, monotonicity gives containment at every boundary, hence the actual inner test succeeds. Conversely, for a successful witness take all bounds to be exact. Compose the additive observers for the gaps as in Theorem~\ref{thm:concat}, starting at cut zero, then test the terminal flag. Enumerate the external choices by sequential disjunction. Exchange the final answers for the outer $K_b$. The observer count, the reversible implementation and the tuple choices together cost
+\[
+               2^{O_b(W+\log(2m))}
+          \ \le\ 2^{O_b(2^n/\sqrt n)}
+          \ =\ T_2(n-\tfrac12\log n+O_b(1))
+\]
+in upper-bound notation. Here $\log m=O(n\log(n+1))$ by Lemma~\ref{lem:diagonal}. This finishes the two-mask case of \eqref{eq:tupper}, and with it the proof of Theorem~\ref{thm:tower}.
+
+\begin{corollary}[Leading constants at every fixed height]\label{cor:rate}
+Let $\logit{j}$ denote $j$ iterations of the base-two logarithm. For each fixed $k\ge2$ and $2\le b<\infty$,
+\[
+   \lim_{n\to\infty}\frac{\logit{k} S_{k,b}(n)}{n}
+   =\lim_{n\to\infty}\frac{\logit{k+1} S_{k,\infty}(n)}{n}=1 .
+\]
+Both limits hold also for nondeterministic target state counts.
+\end{corollary}
+
+
+\section{What changes if each mask can name only one position?}\label{sec:single}
+There is a second gap, below the two-position case. A single position can be chosen inside a factor or outside it. Keeping that distinction makes two successive eliminations cost only one exponential in monoid size.
+
+\begin{proposition}\label{prop:one}
+For $k=2j+1$ with fixed $j\ge1$,
+\[
+     T_{j+1}(n-O_k(\err))\ \le\ S_{k,1}(n)\
+           \le\ T_{j+1}(O_k(n\log(n+1))).
+\]
+The same bounds hold for the worst nondeterministic target. In particular at $k=3$, allowing one position, two positions or an arbitrary set gives three distinct heights, respectively two, three and four.
+\end{proposition}
+\begin{proof}
+Suppose $L$ is recognized by a monoid of size $m$ with accepting set $F$. Call the two masks outer and inner. The new language $K_1^2(L)$ fails on a word just when some outer choice defeats every inner choice, meaning that every resulting product lies outside $F$. Each track may be left completely unmarked.
+
+For a middle word $u$ record the following finite data.
+\begin{enumerate}
+\item Its completely unmarked product and the set of products with no outer mark and at most one inner mark.
+\item For each $(p,a,c)\in M^3$, a bit indicating that some \emph{single} outer mark in $u$ gives product $p$ with no inner mark, and that for this same outer mark, every product $q$ obtained by at most one inner mark in $u$ satisfies $a q c\notin F$. Include coincidence of marks.
+\end{enumerate}
+In a context $l u r$, an outer choice in the exterior or no outer choice can be evaluated using the first data alone, by considering an inner mark inside or outside $u$. For an outer choice inside, use the second data with $a,c$ the unmarked products of $l,r$. For each available $p$ check separately that no inner mark in either exterior can succeed with $p$ in the middle. These checks suffice since all exterior tests depend on the chosen interior outer mark only through $p$. This proves that equal records imply equivalence in every two-sided context. Such context equivalence is a monoid congruence, so the recognizing quotient has size at most $m2^{m+m^3}$. We need no multiplication rule on the records themselves.
+
+Start with the first-exit monoid of size $2^{O(n\log(n+1))}$. Apply this estimate to $j$ successive pairs from the inside, then use Corollary~\ref{cor:bounded} for the last operation. This proves the upper bound.
+
+For the lower bound take a list of members of $V_j$ followed by a target member. The outer mask proposes one list member. Two more masks per rank test its equality to the target. The equality rule this time is
+\[
+ \text{for each left entry there exists a right entry with the same bit
+ and equal addresses}.
+\]
+On canonical lists it is equivalent to equality, since each address occurs once on both sides. The rule is implemented by two successive negative existential operations. For a valid left mark the second choice must supply a matching right entry. Invalid marks are handled by the same first-failed-guard rule as before. At bottom the last two tracks each specify one comparison cell, so the binary comparison of Section~\ref{sec:tower} applies, using the two tracks jointly to identify the endpoints. All other syntax has identity action. The outermost answer is nonmembership of the target in the list.
+
+Each subset of $V_j$ yields a different prefix behavior, since a target in the symmetric difference distinguishes two subsets. A two-way nondeterministic target with $s$ states therefore satisfies $2^{4(s+1)^2}\ge 2^{|V_j|}$. Since $j\ge1$, the square root of $T_j(H)$ is at least $T_j(H/2)$ for sufficiently large $H$. Now use \eqref{eq:H}. This lower bound applies also to deterministic targets.
+\end{proof}
+
+\begin{remark}
+At $k=2$ the one-position prefix distinction alone would miss a useful special feature. The graded bound uses two successive sparse tracks but does not exploit the limit of one position in each. Proposition~\ref{prop:one} asserts the height for odd $k$ only. The behavior for general even one-position depth deserves a separate analysis.
+\end{remark}
+
+\section{Finite checks and open questions}\label{sec:tests}
+\subsection{Reproduction}
+The five accompanying scripts use the Python standard library. Run each with \texttt{python3} and assertions enabled. No check is needed to build the paper. Run \texttt{pdflatex} on \texttt{hidden\_cuts.tex} until the references stabilize. The figures and bibliography are embedded in the source.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.27\linewidth}p{.67\linewidth}@{}}
+\toprule
+Script & Scope of the recorded run\\
+\midrule
+\texttt{observer\_check.py}&
+All 16 relations on two points through word length four, all 27 maps on three points through length three, the cyclic group of order five through length five and seeded longer trials. In total 95,751 words and 2,500,244 intervals.\\[4pt]
+\texttt{graded\_check.py}&
+200 seeded words with one or two labels and one to three levels. The 3,825 intervals include empty ones. The check permits arbitrary lowest-level union terms.\\[4pt]
+\texttt{ports\_check.py}&
+90,580 triangular pairs, 2,628 bridge comparisons, and 24 binary star instances, of which 13 accept. The longest test has 816,426 letters. The script reserves an extra negative label before odd padding.\\[4pt]
+\texttt{wires\_check.py}&
+44,244 disjoint triangular pairs, direct configuration reachability on all 2,047 words through length ten, 500 code comparisons and 12 binary star instances, six of each answer.\\[4pt]
+\texttt{tower\_check.py}&
+912 address comparisons, 4,369 exhaustive relation words over two vertices, 1,500 sampled relation words and explicit checks of valid and invalid guards.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two interval scripts attach a different bit to each possible start, so agreement checks all choices of input flags by disjunction. They run many observers in parallel for convenience. This does not model the memory of the sequential construction. The port tests compare dynamically computed segmentations with graph reachability. The tower tests evaluate recursive predicates on small addresses, with ordinary bit strings as the bottom names. They do not compile a quantified verifier or check the numerical state complexity at large $n$. The reversible-transducer theorems and \eqref{eq:import} are mathematical inputs, not conclusions of any script.
+
+\subsection{Questions left by the bounds}
+\begin{enumerate}
+\item For binary squares, can the $\log n$ factor in the upper exponent be removed, or can the lower bound be raised above $2^{O(n)}$? The monoid construction charges the number of full segment behaviors, whereas the lower bound counts the labels that can be compared across one cut.
+\item Can the star lower bound approach the central binomial upper bound within a constant factor \emph{in the outer exponent}? The fixed-sum restriction and the duplicate banks both contribute to the current loss. Is the leading constant also attainable by finite dictionaries?
+\item How much can be saved when the number of factors grows with $n$? The finite-product upper and the star upper can be used separately for their respective operations. A star recognizer by itself does not count an exact number of factors.
+\item Can the one-position height be determined for every even number of masks? More generally, which combinations of position bounds and quantifier order allow a pair of eliminations to be combined?
+\end{enumerate}
+
+\para{Scope}
+These results concern one reusable finite control over all input lengths. The lower-bound encodings may be very long. In particular the reductions to liveness give no lower bound on polynomial-length inputs and no separation of standard deterministic and nondeterministic logspace. The claims of novelty refer to the bounds and proofs compared here. The literature search cannot establish global priority.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{4pt}
+\bibitem{JO}
+G. Jir\'askov\'a and A. Okhotin.
+\href{https://doi.org/10.1016/j.ic.2016.12.007}{On the state complexity of operations on two-way finite automata}.
+\emph{Information and Computation} 253 (2017), 36--63. See Sections 5--7 and 10.
+
+\bibitem{WS}
+\emph{frontier}, study 57.
+\href{https://github.com/VladimirReshetnikov/frontier/blob/5734449405c6cdcd970b899c4ce994dc9a13bcfd/complexity-theory/computation-and-information/models-and-reductions/word_segmentation/word_segmentation.tex}{The state cost of word segmentation}.
+V. Reshetnikov, repository maintainer, snapshot \texttt{5734449}. See Theorem 1.1 and the final questions.
+
+\bibitem{DFJL}
+L. Dartois, P. Fournier, I. Jecker and N. Lhote.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.113}{On reversible transducers}.
+\emph{ICALP 2017}, LIPIcs 80, article 113. Theorems 1--3.
+
+\bibitem{Shep}
+J. C. Shepherdson.
+\emph{The reduction of two-way automata to one-way automata}.
+IBM Journal of Research and Development 3 (1959), 198--200.
+
+\bibitem{Kap}
+C. Kapoutsis.
+\href{https://www.andrew.cmu.edu/user/cak/reads/2005-MFCS/main.pdf}{Removing bidirectionality from nondeterministic finite automata}.
+\emph{MFCS 2005}, LNCS 3618, 544--555. See Section 4.
+
+\bibitem{GO1}
+V. Geffert and A. Okhotin.
+\href{https://doi.org/10.1142/S0129054124420024}{Deterministic one-way simulation of two-way deterministic finite automata over small alphabets}.
+\emph{International Journal of Foundations of Computer Science} 37 (2026), 745--763.
+
+\bibitem{GO2}
+V. Geffert and A. Okhotin.
+\href{https://doi.org/10.1007/978-3-032-02602-6_13}{Simulating two-way nondeterministic finite automata over small alphabets by one-way nondeterministic automata}.
+\emph{CIAA 2025}, 180--192.
+
+\bibitem{OAIC}
+OpenAI.
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/An-exponential-state-lower-bound-for-two-way-nondeterministic-complementation-September-25-2026}{An exponential state lower bound for two-way nondeterministic complementation}.
+Math Release preprint, 25 September 2026. Theorem 1.1 and Section 5.
+
+\bibitem{OAID}
+OpenAI.
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/An-exponential-two-way-deterministic-state-lower-bound-for-one-way-liveness-September-25-2026}{An exponential two-way deterministic state lower bound for one-way liveness}.
+Math Release preprint, 25 September 2026.
+
+\bibitem{Meyer}
+A. R. Meyer.
+\href{https://people.csail.mit.edu/meyer/monadic-TM38.pdf}{Weak monadic second order theory of successor is not elementary-recursive}.
+MIT Project MAC Technical Memorandum 38, 1973.
+
+\bibitem{FG}
+M. Frick and M. Grohe.
+\href{https://doi.org/10.1016/j.apal.2004.01.007}{The complexity of first-order and monadic second-order logic revisited}.
+\emph{Annals of Pure and Applied Logic} 130 (2004), 3--31. See the recursive number encodings in \href{https://www.dcs.ed.ac.uk/home/mfrick/frickprints/mc.pdf}{Section 3 of the preprint}.
+\end{thebibliography}
+\end{document}
+

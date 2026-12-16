@@ -28,7 +28,7 @@ def find_tex_file(name: str, env: dict[str, str], fmt: str | None = None) -> str
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("source", nargs="?", type=Path,
-                        default=Path(__file__).resolve().parent / "../../gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.tex")
+                        default=Path(__file__).resolve().parent / "../../integral-gram-factors/gram_factorization.tex")
     args = parser.parse_args()
     source = args.source.resolve()
     if not source.is_file():
@@ -104,4 +104,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

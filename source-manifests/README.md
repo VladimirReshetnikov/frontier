@@ -4,9 +4,24 @@
 
 Use a manifest to recover the original layout of an unpacked delivery. The paths are relative to the repository root in the Git tag named by the file. Search for a package basename in the path column. The first two columns record the Windows modification time in UTC and Pacific time to seven fractional digits. Folder dates describe the directory supplied at intake. The original ZIP date cannot be inferred from them.
 
+## Sources with several papers
+
+Start with the [bundle directory](bundles/README.md) to find the separate papers, their data and their common build files. The [paper index](bundle-papers.tsv) has one row per paper or study attached to a split source. The [file map](bundle-files.tsv) pairs each member name with the filed path and SHA-256. For a consolidated manuscript the files at the listed directory may be checks or examples. The PDF and TeX columns point to the maintained text.
+
+The [chronological registry](../archives.tsv) keeps a single timestamp and digest for each arrival. Its directory is the primary reading location. Use the paper index for every other destination. The file map records the maintained layout of older papers after editorial work. Use the original Git tag for the exact delivered edition.
+
+The [reassembly program](reassemble.py) verifies the mapped copies and can place the files of one split source in their former relative positions. In particular, use it before following build instructions that address several papers at once. It requires Python 3 and an unused target path. It runs no package code.
+
+~~~powershell
+python source-manifests/reassemble.py --check
+python source-manifests/reassemble.py mathematical_research_notes ..\research-notes-copy
+~~~
+
 ## Deliveries
 
 - [16 December 2026](archives-2026-12-16-01.tsv) contains 204 unpacked packages in nine provisional groups and two ZIPs. The source tag is `archives-2026-12-16-01`. The 2,070 files include the two original archives.
+
+- [16 December 2026, second delivery](archives-2026-12-16-02.tsv) records 189 unpacked packages in 13 provisional groups, with five further divisions in number theory, and three ZIPs. The Git tag `archives-2026-12-16-02` preserves the 2,127 supplied files. The group names serve only to recover the original paths.
 
 ## Verifying the digests
 
@@ -16,6 +31,8 @@ Rows marked `folder` give directory times for the provisional groups and interna
 
 ## Package checksums
 
-For 142 packages the supplied instructions name a checksum list that was absent from the delivery. The library generated these lists during filing, using the original bytes of the 1,570 supplied members. They cover the delivered files only. The source snapshot in Git records which files were supplied. The lists establish a baseline at intake and do not authenticate the files against any earlier publication.
+In the first 16 December delivery, for 142 packages the supplied instructions name a checksum list that was absent from the delivery. The library generated these lists during filing, using the original bytes of the 1,570 supplied members. They cover the delivered files only. The source snapshot in Git records which files were supplied. The lists establish a baseline at intake and do not authenticate the files against any earlier publication.
 
 The generated filenames are `SHA256SUMS` (118), `SHA256SUMS.txt` (17), `MANIFEST.sha256` (5), `CHECKSUMS.sha256` (2).
+
+In the second delivery 93 missing checksum lists were regenerated over 1,298 supplied files. These are `SHA256SUMS` (68), `SHA256SUMS.txt` (19), `MANIFEST.sha256` (4), `CHECKSUMS.sha256` (2). For split sources, a list ending in `.original` records the hashes relative to the supplied package. Use the file map to check live paths.

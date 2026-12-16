@@ -4,16 +4,16 @@
 
 Start with the object being computed. Factoring, logarithms and ordinal arithmetic ask for explicit or compressed answers. Fourier transforms change bases, while convolution and algebra products also charge for multiplication.
 
-This area houses **39 packages**. Its topic guides index **44 studies in 41 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section B, for the later studies.
+This area houses **51 packages**. Its topic guides index **55 studies in 52 papers**. Some studies are filed with a related subject. Study numbers match the overview.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |
-| [Computational number theory and lattice algorithms](computational-number-theory/README.md) | 36–37, 73–79 | Finite fields, polynomial factoring, lattice counts, prime patterns and integral Gram factors. |
-| [Discrete logarithms](discrete-logarithms/README.md) | 34–35 | Binary fields, vector bundles and the elliptic-curve discrete logarithm problem. |
+| [Computational number theory and lattice algorithms](computational-number-theory/README.md) | 36–37, 73–79, 275–281 | Finite fields, polynomial factoring, lattice counts, prime patterns and integral Gram factors. |
+| [Discrete logarithms](discrete-logarithms/README.md) | 34–35, 282 | Binary fields, vector bundles and the elliptic-curve discrete logarithm problem. |
 | [Algorithms for ordinal arithmetic](ordinal-arithmetic/README.md) | 38 | Cantor normal form, indexed symbols, output length and bounds for ordinal products and powers. |
 | [Fourier algorithms and convolution](fourier-algorithms/README.md) | 06–11, 80–89 | Finite groups, abelian and nonabelian Fourier circuits, convolution and shared transforms. |
 | [Algebra multiplication and quivers](algebra-multiplication/README.md) | 90–100 | Path algebras, quivers, incidence products, radicals and invariant operators. |
-| [Quantum simulation and observables](quantum-computation/README.md) | 101–105 | Many-particle amplitudes, Pauli moments, interaction cycles and Hamiltonian energy. |
+| [Quantum simulation and observables](quantum-computation/README.md) | 101–105, 283–285 | Many-particle amplitudes, Pauli moments, interaction cycles and Hamiltonian energy. |
 
 ## Related questions
 

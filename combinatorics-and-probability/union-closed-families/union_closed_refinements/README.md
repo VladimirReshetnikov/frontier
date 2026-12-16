@@ -24,6 +24,6 @@ Uses the distribution of union representations to study families outside the cha
 
 ## Nearby studies
 
-[Marked edges, deletion costs and translates](../marked_abundance/README.md) · [The second entropy extremum](../union_closed_entropy_2026_11_25/README.md)
+[Marked edges, deletion costs and translates](../../../source-manifests/bundles/marked_abundance/README.md) · [The second entropy extremum](../union_closed_entropy_2026_11_25/README.md)
 
 Original archive `union_closed_refinements_2026-11-25.zip` · [Archive registry](../../../REGISTRY.md)

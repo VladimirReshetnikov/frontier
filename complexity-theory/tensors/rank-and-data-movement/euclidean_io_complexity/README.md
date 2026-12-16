@@ -4,7 +4,7 @@
 
 Use Section 2 for the two-level memory model, the square lower bound and the rectangular batch theorem. Theorem 2.5 distinguishes a cache-oblivious square algorithm with constant slack from packed tiles chosen with the cache parameters for rectangular batches. Even when the left matrix fits, charge for reading it and round the transfer count up to whole blocks.
 
-See [matrix batches](../../../algebra-and-transforms/fourier-algorithms/complexity_results/README.md) for the arithmetic comparison. The spectral estimates and transfer bounds concern different resources.
+See [matrix batches](../../../../source-manifests/bundles/complexity_results/README.md) for the arithmetic comparison. The spectral estimates and transfer bounds concern different resources.
 
 ## Archive Contents
 

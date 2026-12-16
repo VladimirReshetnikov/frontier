@@ -1,0 +1,13 @@
+# The sharp modulus for Hilbert–Schmidt enclosure
+
+[Topic](../README.md) · [PDF](papers/sharp_modulus.pdf) · [TeX](papers/sharp_modulus.tex)
+
+For a smooth cube of even dimension, a weighted Dini integral characterizes ellipsoid enclosure under the stated doubling condition on the derivative modulus. Divergence gives counterexamples.
+
+[Shared material and related papers](../../../source-manifests/bundles/proveit_rank_and_enclosure_2026-12-01/README.md) · `proveit_rank_and_enclosure_2026-12-01`
+
+## Subdirectories
+
+- [Code](code/README.md) · Programs for the constructions, computations and finite checks.
+- [Evidence](evidence/README.md) · Certificates and computed examples underlying the results.
+- [Papers](papers/README.md) · Main manuscript files and included sections.

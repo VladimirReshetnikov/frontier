@@ -1,0 +1,11 @@
+# Data · Entropy barriers and slow mixing under graph-pattern penalties
+
+[Up one level](../README.md) · [Paper guide](../README.md) · [PDF](../article.pdf) · [TeX](../article.tex) · [Theorem overview](../../../../complexity-theory/complexity-overview.pdf)
+
+Supporting data for the mathematical examples and computations.
+
+A uniform graphon deficit bound gives exponential trapping for samplers with bounded nonnegative pattern penalties and a positive centered free-energy level. The bipartite application uses the stated Sidorenko counterexample.
+
+## Files
+
+- [`H.json`](H.json)

@@ -25,14 +25,20 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
 | 54 | [Model checking, tropical systems and shortest paths](model_checking_tropical_shapley_apsp_2026-12-01/README.md) | Connects parity and mean-payoff games to model checking, max-plus systems and Shapley games. Separate reductions cover min-plus convolution and knapsack. | [PDF](model_checking_tropical_shapley_apsp_2026-12-01/paper.pdf) · [TeX](model_checking_tropical_shapley_apsp_2026-12-01/paper.tex) |
-| 55 | [Serial replay and switching costs](asymptotic_complexity_research_2026-12-02_2/README.md) | The replay argument treats cap-independent input access and a controller switching between multiple tapes. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX source](random_access_space_2026-12-02/paper.tex) |
+| 55 | [Serial replay and switching costs](random_access_space_2026-12-02/serial-memory-checks/README.md) | The replay argument treats cap-independent input access and a controller switching between multiple tapes. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX](random_access_space_2026-12-02/paper.tex) · [Shared files](../../../source-manifests/bundles/asymptotic_complexity_research_2026-12-02_2/README.md) |
 | 56 | [Space simulation by paging and replay](random_access_space_2026-12-02/README.md) | The paging and serial proofs share the RAM and one-head exponents. Their interface assumptions differ. | [PDF](random_access_space_2026-12-02/paper.pdf) · [TeX source](random_access_space_2026-12-02/paper.tex) |
 | 57 | [Two-way state costs of word segmentation](word_segmentation/README.md) | Kleene star, projection and identifying two letters incur double-exponential deterministic state costs. | [PDF](word_segmentation/word_segmentation.pdf) · [TeX](word_segmentation/word_segmentation.tex) |
 
-## Other papers in these packages
+## Further results · 264–265, 268–269
 
-- [Study 43 · Exact smooth circuits on positive-measure sets](asymptotic_complexity_research_2026-12-02_2/papers/smoothness_separation.pdf) in [Boolean and arithmetic circuits](../circuits/README.md)
-- [Study 164 · A parity law for tensor contraction](asymptotic_complexity_research_2026-12-02_2/papers/tensor_contraction.pdf) in [Tensor network contraction](../../tensors/networks/README.md)
+Study 265 answers the fixed-square question left in Study 57 and sharpens its binary Kleene-star rate. Compare Studies 31 and 264 for exact encodings versus ambiguity on unrestricted input. The binary-cycle construction below isolates the effect of adding one transition.
+
+| Study | Problem | Where to start | Files |
+| --- | --- | --- | --- |
+| 264 | [Ambiguity versus states in two-way automata](two_way_ambiguity/README.md) | A binary one-way source with a single branching row forces exponential growth of either state count or accepting computations in a two-way simulator. The paper also separates recognition from exact syntax checking. | [PDF](two_way_ambiguity/two_way_ambiguity.pdf) · [TeX](two_way_ambiguity/two_way_ambiguity.tex) |
+| 265 | [Fixed powers, Kleene star and hidden positions](hidden_cuts/README.md) | An interval-product argument bounds finite concatenation and fixed powers. Binary cut encodings give sharper double-exponential rates for Kleene star and tower bounds for alternating choices. | [PDF](hidden_cuts/hidden_cuts.pdf) · [TeX](hidden_cuts/hidden_cuts.tex) |
+| 268 | [Information complexity of Euclidean Ramsey recognition](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/README.md) | Under the tensor criterion, approximation-oracle recognition has the strong Weihrauch degree of deciding whether a binary stream has finitely many ones. Supplying the full ideal of coordinate relations instead gives a terminating algebraic algorithm. | [PDF](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/paper.pdf) · [TeX](../../../ramsey-theory/euclidean/ramsey-recognition/ramsey_recognition_research/paper.tex) |
+| 269 | [Binary cycles with one branching transition](binary-cycle-liveness/README.md) | A single branching row on a binary cycle suffices for exponential two-way determinization and complementation costs under the relation-liveness bounds. | [PDF](binary-cycle-liveness/binary_liveness.pdf) · [TeX](binary-cycle-liveness/binary_liveness.tex) · [Shared files](../../../source-manifests/bundles/distinguishing_primes_and_binary_automata/README.md) |
 
 ## Related topics
 

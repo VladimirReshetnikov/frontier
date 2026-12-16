@@ -22,6 +22,6 @@ Examines two triples sharing a pair, with threshold sizes depending on parity an
 
 ## Nearby studies
 
-[Nearly extremal triples and structured generators](../union_closed/README.md) · [Prescribed subsets, deletions and translates](../union_closed_abundance/README.md)
+[Nearly extremal triples and structured generators](../../../source-manifests/bundles/union_closed/README.md) · [Prescribed subsets, deletions and translates](../union_closed_abundance/README.md)
 
 Original archive `union-closed-results.zip` · [Archive registry](../../../REGISTRY.md)

@@ -4,12 +4,12 @@
 
 For strategic behavior choose equilibria and stochastic games. For feasible regions, relaxations and optimization algorithms choose integer, convex and semidefinite optimization.
 
-This area houses **13 packages**. Its topic guides index **16 studies in 14 papers**, including papers in shared packages filed elsewhere. Study numbers match the overview. See Part V, section G, for the later studies.
+This area houses **17 packages**. Its topic guides index **18 studies in 16 papers**. Some studies are filed with a related subject. Study numbers match the overview.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |
 | [Equilibria and stochastic games](games/README.md) | 248–255 | Rational equilibria in team games, policies, welfare and parametric stochastic games. |
-| [Integer, convex and semidefinite optimization](optimization/README.md) | 256–263 | Integer programs, convex search, semidefinite relaxations and regularization paths. |
+| [Integer, convex and semidefinite optimization](optimization/README.md) | 256–263, 302–303 | Integer programs, convex search, semidefinite relaxations and regularization paths. |
 
 ## Related questions
 

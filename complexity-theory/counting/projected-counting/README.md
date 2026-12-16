@@ -23,6 +23,13 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 | --- | --- | --- | --- |
 | 221 | [Prime-power projectors for local constraints](projected_constraint_counting/README.md) | Prime-power truth projectors enable conditional modular projected counting, relative approximation and almost-uniform generation for dense list-permutation systems and related predicates. | [PDF](projected_constraint_counting/paper.pdf) · [TeX](projected_constraint_counting/paper.tex) |
 
+## Further results · 295–296
+
+| Study | Problem | Where to start | Files |
+| --- | --- | --- | --- |
+| 295 | [Entropy barriers and slow mixing under graph-pattern penalties](../../../combinatorics-and-probability/spin-systems/bipartite_tempering_research/README.md) | A uniform graphon deficit bound gives exponential trapping for samplers with bounded nonnegative pattern penalties and a positive centered free-energy level. The bipartite application uses the stated Sidorenko counterexample. | [PDF](../../../combinatorics-and-probability/spin-systems/bipartite_tempering_research/article.pdf) · [TeX](../../../combinatorics-and-probability/spin-systems/bipartite_tempering_research/article.tex) |
+| 296 | [Simultaneous rank universality and independent sets](../../../number-theory/elliptic-ranks/simultaneous_rank_universality_2026-12-02/README.md) | Classifies simultaneous minimal ranks under the Goldfeld and low-corank inputs. Encoding independent sets shows that optimizing and counting common rank-zero subfields become hard for growing numbers of curves. | [PDF](../../../number-theory/elliptic-ranks/simultaneous_rank_universality_2026-12-02/paper.pdf) · [TeX](../../../number-theory/elliptic-ranks/simultaneous_rank_universality_2026-12-02/paper.tex) |
+
 ## Related topics
 
 [Graph algorithms and exact counting](../graph-algorithms/README.md) · [Permanents and Hamiltonian sums](../permanents/README.md) · [Integer constraints, flows and matroids](../integer-counting/README.md) · [Partition functions and interaction rank](../partition-functions/README.md)

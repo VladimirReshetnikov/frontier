@@ -26,6 +26,6 @@ The tables below follow the subject matter. Original file modification times are
 
 ## Related papers in complexity theory
 
-- [Displacement of a spectral quantile transition](../../complexity-theory/tensors/graph-tensors/proveit_boundary_and_capacity_2026-12-01/spectral_quantiles/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
-- [Truncation in simultaneous Euclidean couplings](../../complexity-theory/algebra-and-transforms/computational-number-theory/gram_and_transport_research_2026-11-30/sharp_transport/sharp_transport.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
+- [Displacement of a spectral quantile transition](../statistical-information/spectral-quantiles/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
+- [Truncation in simultaneous Euclidean couplings](../../analysis/optimal-transport/truncated-simultaneous-coupling/sharp_transport.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)
 - [Information in a binary channel summary](../../complexity-theory/computation-and-information/population-recovery/binary_information_channels_2026-12-03/paper.pdf) · [Channel inference and population recovery](../../complexity-theory/computation-and-information/population-recovery/README.md)

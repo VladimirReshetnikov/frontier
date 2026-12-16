@@ -1,10 +1,12 @@
 # Geometry and topology
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Source dates](../REGISTRY.md)
 
-Choose a constraint or measurement, from volume and rigid motion to X-rays, planar paths, maps or color patterns. For rigidity over the surreal numbers, follow the distance geometry link below.
+Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
-## Choose a problem
+**87 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md)
+
+## Convex geometry and motion
 
 ### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (65)
 
@@ -14,23 +16,46 @@ How large must a tetrahedron be to enclose a convex body relative to its volume?
 
 Both constructions use smooth convex surfaces close to spheres. One asks whether a shortest path can be computed. The other asks whether fitting orientations can be joined by continuous motion.
 
+### [Convex duality, entropy and Minkowski stability](convex-duality/README.md) (2)
+
+The Mahler paper relates volume products of convex bodies to the entropy and covariance of dual log-concave densities. The Minkowski paper asks how a change in surface area measures affects the corresponding cone-volume measures.
+
+### [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) (3)
+
+How quickly may the semiaxes of an ellipsoid decay if it must contain a rigid copy of every curve of unit length? The answer for curves contrasts with a flat square in Hilbert space meeting each translated Hilbert–Schmidt ellipsoid in zero area.
+
+### [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) (2)
+
+Droplets, tubes and slabs compete to minimize perimeter at fixed volume on a flat cubic torus. Assuming the cited classification, these papers determine how nesting constraints and weak Coulomb repulsion change the transitions between shapes.
+
+
+## Incidence, maps and invariants
+
+### [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) (2)
+
+These papers relate algebraic cycles over finite fields to the action of Frobenius. One computes ranks of Chow groups under a Tate hypothesis, while the other asks which classes generate the Chow rings of every power of an abelian variety.
+
+### [Dissections and color patterns](discrete-geometry/README.md) (3)
+
+Choose the rectangle problem to count subdivisions up to symmetry. Choose the bullseye problem to ask which colored point configurations can be realized by translation.
+
 ### [X-ray tomography of knots and links](tomography/README.md) (3)
 
 Study the ambiguity of X-ray measurements of wires and knots. For recognition from a knot diagram, see the separate unknot recognition collection.
-
-### [Dissections and color patterns](discrete-geometry/README.md) (2)
-
-Choose the rectangle problem to count subdivisions up to symmetry. Choose the bullseye problem to ask which colored point configurations can be realized by translation.
 
 ### [Maps, paths and planar dust](maps-and-paths/README.md) (4)
 
 Start with the globe for almost-everywhere metric preservation or the bowl for steepest descent. The dust studies distinguish the length of a path from the amount it must turn.
 
+### [Projection dimensions of self-similar measures](fractal-projections/README.md) (1)
+
+As the direction of projection varies, how many Hausdorff dimensions can the projected measure have? Under the one-dimensional entropy-rate premise, scalar self-similar measures have at most countably many projection dimensions, even with exact overlaps.
+
 ## Related topics
 
-[Surreal and surcomplex distance geometry](../surreal-numbers/distance-geometry/README.md) · [Unknot recognition](../unknot-recognition/README.md)
+[Algebraic anchors and Ramsey sets on spheres](../ramsey-theory/euclidean/ramsey-anchors/README.md) · [Metric cones and semidefinite constraints in Ramsey theory](../ramsey-theory/euclidean/ramsey-metrics/README.md) · [Regularity of optimal transport](../analysis/optimal-transport/README.md) · [Integer, convex and semidefinite optimization](../complexity-theory/games-and-optimization/optimization/README.md) · [Rational and integral periodic orbits](../analysis/rational-dynamics/README.md) · [Unknot recognition](../unknot-recognition/README.md)
 
 ## Related papers in complexity theory
 
 - [Recognizing generic global rigidity](../complexity-theory/matrices/graph-matrices/deterministic_global_rigidity/deterministic_global_rigidity.pdf) · [Graph structure and matrix algorithms](../complexity-theory/matrices/graph-matrices/README.md)
-- [Integral Gram factors with prescribed codimension](../complexity-theory/algebra-and-transforms/computational-number-theory/gram_and_transport_research_2026-11-30/gram_factorization/gram_factorization.pdf) · [Computational number theory and lattice algorithms](../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)
+- [Integral Gram factors with prescribed codimension](../complexity-theory/algebra-and-transforms/computational-number-theory/integral-gram-factors/gram_factorization.pdf) · [Computational number theory and lattice algorithms](../complexity-theory/algebra-and-transforms/computational-number-theory/README.md)

@@ -24,6 +24,6 @@ Treats regular systems without short incidence cycles and compares entropy bound
 
 ## Nearby studies
 
-[Unions of projective lines and local abundance](../union_closed_abundance_theorems/README.md) · [Joint laws of distinct unions](../union_closed_joint_laws/README.md)
+[Unions of projective lines and local abundance](../../../source-manifests/bundles/union_closed_abundance_theorems/README.md) · [Joint laws of distinct unions](../union_closed_joint_laws/README.md)
 
 Original archive `union_closed_extensions_2026-11-25.zip` · [Archive registry](../../../REGISTRY.md)
