@@ -13,7 +13,7 @@ Both main theorems are in [TemplateAndMain.lean](EnclosingTetrahedron/TemplateAn
 - [`EnclosingTetrahedron.enclosing_tetrahedron_bound`](EnclosingTetrahedron/TemplateAndMain.lean#L1151) proves that every compact convex `K ⊆ ℝ³` with nonempty interior satisfies `0 < minEnclosingVol K < (27000 / 3071) * (volume K).toReal`.
 - [`EnclosingTetrahedron.unitCube_minEnclosingVol`](EnclosingTetrahedron/TemplateAndMain.lean#L1595) proves `minEnclosingVol unitCube01 = 9 / 2` for the unit cube `[0, 1]³`.
 
-Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 27000/3071$. This is a consequence of the two statements.
+Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 27000/3071$. The [conjecture described on MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html) is that parallelepipeds, including the cube, attain this supremum.
 
 ## Build and check
 
