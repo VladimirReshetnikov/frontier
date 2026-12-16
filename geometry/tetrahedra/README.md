@@ -4,6 +4,8 @@
 
 How much more volume does a tetrahedron need to enclose a convex body in three dimensions? A cube needs a factor of **9/2**. The strongest unrestricted upper bound reported here is **14495514624/2764885219** (about **5.2427184045**). Under central symmetry the best reported bound is **54000/10997** (about **4.91043**).
 
+For the original question and the conjectured extremal case, see [Tetrahedron Circumscribing on Wolfram MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html).
+
 **[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map) · [Lean 4 formalization of T09](Lean/README.md)
 
 The overview follows the arguments in 57 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 65 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
