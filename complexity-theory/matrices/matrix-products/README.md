@@ -6,7 +6,7 @@ Compare verification with recovery of a low-rank error. For a long product or a 
 
 **Reading order.** Read low-rank verification before folded correction and the rank-residual paper. The last gives sharper bounds for integer inputs with cancellation.
 
-Study numbers follow [Parts V and VI of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
+Study numbers follow [Parts V, VI and VIII of the overview](../../complexity-overview.tex). Each title opens its package. The file links open the individual paper.
 
 | Study | Problem | What to look for | Files |
 | --- | --- | --- | --- |
@@ -31,8 +31,15 @@ The power-series study treats polynomial coefficients, composition and inversion
 | --- | --- | --- | --- |
 | 266 | [Power-series composition and polynomial matrix circuits](power_series_polynomial_matrix_complexity/README.md) | Two-scale Taylor expansion and Frobenius circuits give different composition bounds by characteristic. The polynomial matrix results compare multiplication, inversion and determinant costs over arbitrary fields. | [PDF](power_series_polynomial_matrix_complexity/power_series_polynomial_matrix_complexity.pdf) · [TeX](power_series_polynomial_matrix_complexity/power_series_polynomial_matrix_complexity.tex) |
 | 314 | [A scalar output from tied attention layers](attention-loss/README.md) | For tied softmax residual layers, a final token forces every reachable layer. Counts depend on the mask and the rational rank of inverse temperatures. Joint Hessians recover simultaneous products from one trajectory. | [PDF](attention-loss/papers/attention_loss_complexity.pdf) · [TeX](attention-loss/papers/attention_loss_complexity.tex) |
+| 361 | [Gated attention, ridge regression and conic optimization](attention_learning_optimization_complexity/README.md) | Segment products handle zero decay gates. Compare gated attention with tied softmax, then follow ridge regression, leave-one-out residuals and interior-point costs. See the parameter checks below. | [PDF](attention_learning_optimization_complexity/attention_learning_optimization_complexity.pdf) · [TeX](attention_learning_optimization_complexity/attention_learning_optimization_complexity.tex) · [Verifier](attention_learning_optimization_complexity/verify_attention_learning_optimization_complexity.py) |
+| 363 | [Polynomial matrix bases, multivariate series and Sylvester systems](polynomial_matrix_multivariate_sylvester_complexity/README.md) | Popov and Hermite forms, approximant and kernel bases, composition in several variables, Cauchy-like matrices and singular Sylvester and Stein systems. | [PDF](polynomial_matrix_multivariate_sylvester_complexity/polynomial_matrix_multivariate_sylvester_complexity.pdf) · [TeX](polynomial_matrix_multivariate_sylvester_complexity/polynomial_matrix_multivariate_sylvester_complexity.tex) · [Verifier](polynomial_matrix_multivariate_sylvester_complexity/verify_polynomial_matrix_multivariate_sylvester.py) |
 
 Studies 118 and 314 share one paper. Start with 314 for tied layers and exponential depth, or 118 for the variable-label loss and its Hessian. Compare the [entropy paper](../../computation-and-information/models-and-reductions/entropy_pressure/README.md) for logarithm counts.
+
+## Reading the applications of rectangular products
+
+- **Attention and learning.** Compare [Studies 118 and 314](attention-loss/README.md) on softmax layers with [Study 361](attention_learning_optimization_complexity/README.md) on gated causal products. The latter also computes ridge leverage scores and leave-one-out residuals. Its verifier imports NumPy and SymPy. In Catalog Input 1.2 the two logarithm terms sum to ln 9 before adding binary entropy, so the printed query exponent exceeds one. See [the overview, page 178](../../complexity-overview.pdf#page=178) for the limits of the sparse-query and optimization claims.
+- **Polynomial matrices.** Start with [Study 266](power_series_polynomial_matrix_complexity/README.md) for the basic circuit costs. [Study 363](polynomial_matrix_multivariate_sylvester_complexity/README.md) studies normal forms and multivariate series. Its Hermite staircase repeats input coefficients, so distinguish the cost of writing the output from an arithmetic lower bound. See [page 180](../../complexity-overview.pdf#page=180) for the field assumptions. Compare the order bases in [Study 362](../../algebra-and-transforms/algebra-multiplication/ore_holonomic_pade_complexity/README.md) for a different scalar reduction.
 
 ## Related topics
 

@@ -30,4 +30,6 @@ Compare the limits of finite semidefinite representability with quantitative low
 
 ## Related topics
 
+For rectangular matrix bounds in linear, semidefinite and sum-of-squares programming see [Study 361](../../matrices/matrix-products/attention_learning_optimization_complexity/README.md), Section 5. The [overview](../../complexity-overview.pdf#page=178) distinguishes the cost expressions from the claimed improvements.
+
 [Equilibria and stochastic games](../games/README.md) · [Computational number theory and lattice algorithms](../../algebra-and-transforms/computational-number-theory/README.md) · [Integer constraints, flows and matroids](../../counting/integer-counting/README.md)

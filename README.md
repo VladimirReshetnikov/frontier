@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **914 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **917 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,11 +10,11 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 329 packages · 331 indexed papers · 360 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 332 packages · 334 indexed papers · 363 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
-The [subject guide](complexity-theory/README.md) groups the 41 topics into eight areas. Follow an area for reading advice or a topic for the individual papers.
+The [subject guide](complexity-theory/README.md) groups the 41 topics into eight areas. Follow an area for reading advice or a topic for the individual papers. [Part VIII](complexity-theory/complexity-overview.pdf#page=177) connects gated attention and statistical learning with matrix methods for differential operators, polynomial bases and structured systems.
 
 - **[Computation and information](complexity-theory/computation-and-information/README.md)** · [Boolean and arithmetic circuits](complexity-theory/computation-and-information/circuits/README.md) · [Counting and lower bounds for dense circuits](complexity-theory/computation-and-information/cnf-counting/README.md) · [Automata, search and proof systems](complexity-theory/computation-and-information/models-and-reductions/README.md) · [Sign-rank of projective incidence](complexity-theory/computation-and-information/sign-rank/README.md) · [Queries, testing and Boolean degree](complexity-theory/computation-and-information/query-complexity/README.md) · [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md)
 - **[Algebra and transforms](complexity-theory/algebra-and-transforms/README.md)** · [Computational number theory and lattice algorithms](complexity-theory/algebra-and-transforms/computational-number-theory/README.md) · [Discrete logarithms](complexity-theory/algebra-and-transforms/discrete-logarithms/README.md) · [Algorithms for ordinal arithmetic](complexity-theory/algebra-and-transforms/ordinal-arithmetic/README.md) · [Fourier algorithms and convolution](complexity-theory/algebra-and-transforms/fourier-algorithms/README.md) · [Algebra multiplication and quivers](complexity-theory/algebra-and-transforms/algebra-multiplication/README.md) · [Quantum simulation and observables](complexity-theory/algebra-and-transforms/quantum-computation/README.md)

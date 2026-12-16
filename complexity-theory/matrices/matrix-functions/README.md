@@ -32,4 +32,6 @@ Studies 134 and 139 share a proof for one coefficient. Study 315 computes full p
 
 ## Related topics
 
+For the low-rank Gaussian log determinant and leave-one-out inference see [Study 361](../matrix-products/attention_learning_optimization_complexity/README.md). For consistency of singular Sylvester and Stein systems, compare [Study 363](../matrix-products/polynomial_matrix_multivariate_sylvester_complexity/README.md) with the single-entry question in Study 141.
+
 [Rectangular products and graph speedups](../matrix-algorithms/README.md) · [Product correction, chains and powering](../matrix-products/README.md) · [Graph structure and matrix algorithms](../graph-matrices/README.md) · [Sparse and structured linear algebra](../sparse-matrix-functions/README.md) · [Sign-rank of projective incidence](../../computation-and-information/sign-rank/README.md)

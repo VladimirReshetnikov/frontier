@@ -25,4 +25,6 @@ Read 108 for the ordered rebuilding schedule, then 316 for distances, faults and
 
 ## Related topics
 
+Compare the matrix query and witness models in Studies 109 and 111 with the sparse attention index in [Study 361](../matrix-products/attention_learning_optimization_complexity/README.md). The latter depends on the precise thin-product parameters.
+
 [Product correction, chains and powering](../matrix-products/README.md) · [Graph structure and matrix algorithms](../graph-matrices/README.md) · [Spectral invariants and matrix functions](../matrix-functions/README.md) · [Sparse and structured linear algebra](../sparse-matrix-functions/README.md)

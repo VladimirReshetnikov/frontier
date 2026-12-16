@@ -22,4 +22,6 @@ Study numbers follow [Part V of the overview](../../complexity-overview.tex). Ea
 
 ## Related topics
 
+For rectangular Cauchy-like operators and Moore–Penrose actions see [Study 363](../matrix-products/polynomial_matrix_multivariate_sylvester_complexity/README.md), Section 6. Compare its endpoint results with Studies 147 and 150 here.
+
 [Rectangular products and graph speedups](../matrix-algorithms/README.md) · [Product correction, chains and powering](../matrix-products/README.md) · [Graph structure and matrix algorithms](../graph-matrices/README.md) · [Spectral invariants and matrix functions](../matrix-functions/README.md)
