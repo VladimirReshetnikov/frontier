@@ -14,7 +14,7 @@
 \definecolor{red}{HTML}{A44528}
 \hypersetup{colorlinks=true,citecolor=sea,linkcolor=sea,urlcolor=blue,
 pdftitle={Counting satisfying assignments of shallow circuits},
-pdfauthor={OpenAI ChatGPT},pdfsubject={Unbounded fan-in, growing domains and sparse parity tests}}
+pdfauthor={},pdfsubject={Unbounded fan-in, growing domains and sparse parity tests}}
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{graytext}ALGORITHMS\quad\color{sea} / \quad SHALLOW CIRCUITS}
@@ -78,7 +78,7 @@ pdfauthor={OpenAI ChatGPT},pdfsubject={Unbounded fan-in, growing domains and spa
 \vspace{7pt}
 \noindent{\large\color{sea}Subexponential time with unrestricted AND and OR wiring}\par
 \vspace{9pt}
-\noindent{\color{graytext}OpenAI ChatGPT}\par
+
 \noindent{\color{sea}\rule{\linewidth}{1.2pt}}\par
 \medskip
 \noindent\textbf{Abstract.}
@@ -103,6 +103,10 @@ A related bound counts solutions of fixed-arity constraint problems
 with growing domains and unrestricted interactions. The algorithm also
 permits modular gates for one fixed prime power when their total
 number of input occurrences is charged to the gate budget.
+For a single bounded-width CNF layer, Theorem~\ref{th:signed}
+also permits signed binary weights on input choices and returns
+the sum at every prescribed score, including on an interval of
+Hamming weights.
 
 The reduction asks which signals a term of an expansion needs. At
 one layer, a sparse set of requests imposes an arbitrarily dense
@@ -274,6 +278,27 @@ the two side sizes. At larger densities, charging even a bit per
 clause becomes expensive. The logarithmic dependence in
 Corollary~\ref{cor:cnf} allows superlinear clause counts well beyond
 the range of this direct substitution.
+
+\paragraph{Exact counts at linear density.}
+For $m=O(n)$ the simpler reduction also sharpens the logarithmic
+factor. Let $V(x)$ consist of the violated clause indices. Impose
+$\neg y_j\lor\neg\ell$ for every literal $\ell$ of clause $j$.
+The support of $y$ may then be any subset of $V(x)$. The excess
+of even over odd choices is $(1-1)^{|V(x)|}$, including the value
+one for the empty set. A prefix XOR chain with its initial parity
+fixed to zero has a unique extension and uses four width-three
+clauses per step. Subtract the two counts with opposite final
+parities. Each formula has at most $n+2m+1$ variables, so the
+fixed-width counter gives exponent $O(n\log\log n/\sqrt{\log n})$
+in this regime. This is the reduction used for equilibrium
+selection in \emph{Total Search, Nash Equilibria, and Separation-Oracle
+Optimization After ETH and Strongly Polynomial Linear Programming}, Proposition~2.5. The same rate by input Hamming weight
+follows by adding a balanced binary sum of the original bits and
+fixing its output. It has $O(n)$ gates since level $i$ uses
+$O(n i/2^i)$ bit operations after padding to a power of two.
+Use equivalences to give each legal input a unique extension.
+The quantitative manuscript bound of~\cite{OAI} gives polynomial
+space. The time bound alone also follows from~\cite{Claude}.
 
 Nguyen~\cite{Nguyen} studies binary constraints of bounded primal
 degree, obtaining a bound uniform in the domain size. In
@@ -1289,6 +1314,13 @@ For the last assertion take one AND of complemented literals per
 clause. The promise on the requested $j$ puts no restriction on
 the true minimum or maximum number of violations.
 
+For bounded-arity predicates, \emph{Hitting Set at the SAT rate and the low end of the Max-SAT distribution},
+Theorem~2, gives another guarantee. With cap $u$, fixed arity
+and $N'=n+u$, its exponent is $O(N'\log\log N'/\sqrt{\log N'})$
+even for arbitrarily many predicates. Theorem~\ref{th:low}
+instead allows long clauses and shallow circuits. The hypotheses
+on the output list length and the cap must be checked separately.
+
 \subsection{A top calculation with moments}
 For an interval $I$ let $w_I=\sum_{i\in I} f_i(x)$.
 For $0\le a\le b$ put
@@ -1445,6 +1477,68 @@ even though the levels returned do not cover all assignments.
 
 
 \clearpage
+\clearpage
+\section{Signed weights on a restricted input family}\label{sec:signed}
+\begin{theorem}[Signed scores at depth one]\label{th:signed}
+Use the Boolean cube or the Hamming interval of
+Section~\ref{sec:layer} with a single bounded-width CNF gate.
+Suppose the number of input positions is polynomial in $N$.
+For each position $i$ give two signed integer weights $w_i(0),w_i(1)$
+in binary. For every prescribed additive input score with nonnegative
+local values polynomial in $N$, the sum of $\prod_i w_i(x_i)$ over
+accepted inputs at each score can be computed in polynomial space
+and deterministic bit time
+\[
+                   2^{O_r(NH/\sqrt{\log N})}L^{O_r(1)} .
+\]
+The polynomial bounds on positions and scores are fixed. Here $L$
+includes the explicit weights. Use the assumptions of
+Theorem~\ref{th:layer} at depth one with fixed prime two.
+\end{theorem}
+\begin{proof}
+If $\log L>N$, direct enumeration of the permitted words costs
+polynomial time in $L$. Otherwise we use the two rounds of integer
+reconstruction in \emph{Counting feedback vertex sets in subexponential
+parameterized time}, Lemma~8.1. Write $a$ for the number of positions.
+For any score, the absolute sum is bounded by
+$2^{N+\sum_i B_i}$ if each absolute local weight is at most $2^{B_i}$.
+Use enough distinct small primes $p$ to reconstruct the centered
+integer, taking the product larger than twice the bound. The first
+$N+\sum_i B_i+2$ primes suffice. Sieving to a polynomial in that
+number finds them. In particular $\log p=O(N)$.
+
+For fixed $p$, replace each weight by its representative in $[0,p-1]$.
+The corresponding unreduced sum has at most
+$N+a\lceil\log p\rceil+1$ bits, polynomial in $N$.
+Recover that integer first using a second list of small primes $u$
+of magnitude polynomial in $N$, then reduce it modulo $p$.
+The two lists may overlap. Each reconstruction uses residues of an
+integer, without any division in the outer residue ring.
+
+For each such $u$ forbid a choice by a unit clause whenever its
+representative vanishes modulo $u$. Among remaining choices write
+$w_i'(b)\equiv g^{e_i(b)}\pmod u$, using a generator of the
+multiplicative group. Trial of all candidates and tabulation of all
+powers cost polynomial time in $N$, even for the smallest prime.
+Let $D=1+a(u-1)$. If $s(x)$ is the required additive score, request
+the single combined score
+\[
+                     D s(x)+\sum_i e_i(x_i).
+\]
+Assign arbitrary zero exponents to the forbidden choices.
+Each local value remains polynomial in $N$, because the inner
+prime $u$ has polynomial magnitude even when the outer prime $p$
+is exponentially large in $N$. The same density parameter $B$
+suffices. Unit clauses only change the explicit CNF description. The lower digit is strictly below $D$ since it is at most $a(u-2)$. Multiply each count with lower digit $j$ by
+$g^j\bmod u$ and sum at fixed upper digit to obtain the required
+residue. Theorem~\ref{th:layer} applies without adding input
+positions. Both reconstructions, the score tables and sequential
+oracle calls take polynomial overhead and polynomial space.
+\end{proof}
+This construction uses unary weights. A factor on several bits
+requires a separate reduction before the logarithms can be added.
+It applies in particular to the active assignments in the
+bounded-degree and split deletion algorithms.
 \section{Finite checks and a worked circuit}\label{sec:tests}
 
 Consider the three-input formula

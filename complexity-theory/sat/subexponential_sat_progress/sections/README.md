@@ -1,6 +1,6 @@
 # Manuscript sections
 
-[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [SAT, Max-SAT and circuit counting](../../README.md) › [Subexponential SAT bounds per literal](../README.md)
+[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [SAT, Max-SAT and circuit counting](../../README.md) › [Compilation of finite-state constraints](../README.md)
 
 The manuscript separates the compiler interface, arithmetic and scheduling arguments into LaTeX inputs. Use the master source one level up.
 

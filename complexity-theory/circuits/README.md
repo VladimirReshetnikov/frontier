@@ -1,20 +1,20 @@
 # Boolean and arithmetic circuits
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-How many gates does a computation need? The first pair connects integer multiplication and shifting to routing. The other papers study grid sums, Ising partition functions and polynomial families.
+Start with arithmetic circuits for size and depth, then compare lower bounds for restricted polynomial families. For sharper dimension-only interval bounds see [Fourier circuits](../fourier-algorithms/fourier_depth/README.md).
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+## Papers
 
-## Reports
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Boolean circuits for multiplication and barrel shifting](sqrtlog_package/README.md) | Explores how conditional Fourier circuit bounds transfer to integer arithmetic and compares coding with routing in barrel shifters. | [PDF](sqrtlog_package/paper.pdf) · [TeX](sqrtlog_package/paper.tex) | 2026-12-14 16:54:32 |
-| [Boolean arithmetic and undirected network coding](boolean_arithmetic_network_coding/README.md) | Examines how size and depth bounds for Boolean integer arithmetic circuits relate to the Li–Li undirected network coding conjecture. | [PDF](boolean_arithmetic_network_coding/boolean_arithmetic_network_coding.pdf) · [TeX](boolean_arithmetic_network_coding/boolean_arithmetic_network_coding.tex) | 2026-12-14 13:58:45 |
-| [Box sums on multidimensional grids](box_circuits/README.md) | Analyzes how binary linear circuit size scales with dimension when summing every Cartesian product of prescribed intervals over a field. | [PDF](box_circuits/box_circuits.pdf) · [TeX](box_circuits/box_circuits.tex) | 2026-12-14 15:05:46 |
-| [Circuit complexity of Ising boundary spins](boundary_spins/README.md) | Studies arithmetic circuit lower bounds for the square-lattice Ising partition polynomial and contrasts exact spin marginals with weak-coupling approximations. | [PDF](boundary_spins/boundary_spins.pdf) · [TeX](boundary_spins/boundary_spins.tex) | 2026-12-14 19:50:02 |
-| [Complexity of the square Vandermonde permanent](vandermonde/README.md) | Studies VNP-completeness through arithmetic oracle reductions, Fourier specialization, and a matching identity, with applications to circuit bounds and exact counting. | [PDF](vandermonde/vandermonde.pdf) · [TeX](vandermonde/vandermonde.tex) | 2026-12-14 20:15:30 |
+| 01 | [From polynomial products to barrel shifters](sqrtlog_package/README.md) | Derive Boolean arithmetic from polynomial products and compare routing with coding. | [PDF](sqrtlog_package/paper.pdf) · [TeX](sqrtlog_package/paper.tex) |
+| 02 | [Shallow arithmetic and undirected network coding](boolean_arithmetic_network_coding/README.md) | Separate the constructive integer algorithms from the nonuniform finite-field result in Theorem 1.2(2). | [PDF](boolean_arithmetic_network_coding/boolean_arithmetic_network_coding.pdf) · [TeX](boolean_arithmetic_network_coding/boolean_arithmetic_network_coding.tex) |
+| 03 | [Permanent hardness with consecutive exponents](vandermonde/README.md) | Study permanent reductions with Vandermonde structure. | [PDF](vandermonde/vandermonde.pdf) · [TeX](vandermonde/vandermonde.tex) |
+| 04 | [Arithmetic hardness at a single spin](boundary_spins/README.md) | Track which partition functions retain arithmetic hardness after fixing a spin. | [PDF](boundary_spins/boundary_spins.pdf) · [TeX](boundary_spins/boundary_spins.tex) |
+| 05 | [Summing Cartesian products of intervals](box_circuits/README.md) | Analyze interval products on grids and density-dependent lower bounds. | [PDF](box_circuits/box_circuits.pdf) · [TeX](box_circuits/box_circuits.tex) |
 
 ## Related topics
 

@@ -6,7 +6,7 @@ This file records the exact external theorems imported by `split_polar_counts.te
 
 - **Source:** OpenAI Math Team, *The Exponential Time Hypothesis is False* (October 25, 2026).
 - **Pinned file:** `https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex`
-- **Theorem identifier:** `thm:tensor-contraction` (deterministic contraction of a closed scalar Boolean tensor network over $\mathbb{Z}/2^W\mathbb{Z}$ with maximum node Boolean degree $d_{\max}$ in time $2^{O_{d_{\max}}(E/\sqrt{\log E})}\operatorname{poly}(|V|, E, W)$ and space $\operatorname{poly}(|V|, E, W, 2^{d_{\max}})$).
+- The scalar case of `thm:tensor-contraction` uses $\mathbb{Z}/2^W\mathbb{Z}$ with $W=O(s)$, $O(s)$ Boolean wires and maximum degree at most $\lceil s^{9/10}\rceil$. With the stated local access it takes $2^{O(s/\sqrt{\log s})}$ time up to input polynomials and polynomial space.
 - **Formalization boundary:** `thm:tensor-contraction` is proved in the pinned LaTeX manuscript above; as documented in `https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/378.md`, the companion Lean 4 development in that repository formalizes a weaker `#k-SAT` bound with an additional $(\log\log)^2$ factor and without the polynomial-space guarantee.
 
 ## 2. Route B Leaf Engine (Unweighted Counting, Lean 4 Machine-Checked)
@@ -28,3 +28,7 @@ This file records the exact external theorems imported by `split_polar_counts.te
 - M. Cygan and M. Pilipczuk (2013), *Split vertex deletion meets vertex cover: new fixed-parameter and exact exponential-time algorithms*, Information Processing Letters 113(5–6), 179–182.
 - R. G. Downey and M. R. Fellows (1995), *Fixed-parameter tractability and completeness II: On completeness for $W[1]$*, Theoretical Computer Science 141(1–2), 109–131.
 - Y. Chen, J. Flum, and M. Grohe (2003), *Bounded nondeterminism and alternating logarithmic space*, CCC 2003, 240–251.
+
+## Long weights and sparse assignments
+
+The [two-stage reconstruction](../feedback_sets/feedback_sets.pdf) supplies separate bit accounting for large entries. The [bounded-degree argument](../bounded_degree_counts/bounded_degree_counts.pdf) treats the precision of each contracted network. The sharper Hamming-layer route uses [Theorem 10.1 on signed scores](../../sat/layer_count/layer_count.pdf) under its own assumptions.

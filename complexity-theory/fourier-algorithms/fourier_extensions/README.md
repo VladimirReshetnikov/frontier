@@ -1,53 +1,7 @@
-# Finite group Fourier transforms
+# Fast Fourier transforms beyond solvable groups
 
-Two research manuscripts dated 15 December 2026 and their common predecessor.
+[Topic](../README.md) · [Paper](bruhat_fft.pdf) · [LaTeX source](bruhat_fft.tex) · [Overview](../../complexity-overview.pdf)
 
-## Reading order
+Start with the [general finite-group bounds](../complexity_results/README.md). This paper treats groups with bounded or rank-one nonabelian composition factors. The triangular cell contributes data at repeated roots. The construction also covers subquotients of degree-two general linear groups over finite commutative rings.
 
-1. **bruhat_fft.pdf** proves a fast upper bound for groups whose nonabelian
-   composition factors have type PSL(2,q), with any fixed finite list of
-   other simple factors allowed. Start with Theorem 1 and Figure 1. The
-   paired transform in Section 5 explains why the result is uniform for
-   arbitrary direct products.
-2. **unrestricted_batches.pdf** proves the complementary direct-sum
-   lower bound for any number of transforms of common order, for all
-   finite groups and all choices of bases. Section 4.3 gives the
-   one-matrix-block example. Corollary 9 treats unequal orders.
-3. **references/finite_group_fft.pdf** is the preceding paper of
-   14 December, included as supplied for the results cited in both papers.
-   In particular, Sections 5 and 6 give the force identities used in the
-   second manuscript.
-
-The complexity model counts exact nonuniform arithmetic with complex
-constants. Both new manuscripts are research proofs. The cited preprints
-are mathematical inputs and the new arguments have not been formally
-verified. The matching logarithmic exponent does not remove the
-arbitrarily small positive slack in the upper bound.
-
-## Build the new manuscripts
-
-Both TeX files include their bibliographies and diagrams. In the
-extracted directory use Tectonic.
-
-    tectonic bruhat_fft.tex
-    tectonic unrestricted_batches.tex
-
-An initial build may download standard TeX packages. The PDFs can be read
-without installing anything.
-
-## Finite checks
-
-Use Python 3.9 or newer, with assertions enabled. Both scripts use only
-the standard library.
-
-    python3 check_bruhat.py
-    python3 check_folds.py
-
-For a short run on two fields use the following command.
-
-    python3 check_bruhat.py 4 5
-
-The first script checks the two-plane computation on fields of orders
-2, 3, 4, 5, 7, 8 and 9. The second checks 255 folded transforms. Both use
-exact arithmetic in auxiliary prime fields. They illustrate finite
-identities. The proofs of the asymptotic results are in the manuscripts.
+Compile the standalone source with pdfLaTeX. The [finite checks](check_bruhat.py) use exact arithmetic in auxiliary fields. Run with Python 3.9 or newer and assertions enabled. Passing 4 and 5 as arguments restricts the run to those two field orders. The [fold checks](check_folds.py) cover shifted grids and frequency selection for cyclic transforms.

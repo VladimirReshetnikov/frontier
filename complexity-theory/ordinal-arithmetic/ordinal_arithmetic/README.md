@@ -1,5 +1,10 @@
 # The complexity of ordinal arithmetic below ε₀
 
+[Topic](../README.md) · [Paper](ordinal_arithmetic.pdf) · [LaTeX source](ordinal_arithmetic.tex) · [Overview](../../complexity-overview.pdf)
+
+Use the corollary in Section 4 for equivalence with linear-time integer multiplication. Section 9 gives the linear work space option for length and symbol access.
+
+
 The paper develops ordinary ordinal addition, multiplication and exponentiation in hereditary Cantor normal form with binary coefficients. Page 2 links to the results by task. All sections and the bibliography are in one LaTeX file.
 
 ## Build the paper

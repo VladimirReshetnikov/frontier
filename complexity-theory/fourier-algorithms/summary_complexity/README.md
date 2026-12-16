@@ -2,7 +2,7 @@
 
 **Sharp input-mass bounds, nonlinear preprocessing, and almost square-root logarithmic speedups**
 
-Research manuscript prepared by OpenAI ChatGPT for Vladimir Reshetnikov, December 13, 2026.
+[Topic](../README.md) · [Paper](summary_complexity.pdf) · [LaTeX source](summary_complexity.tex)
 
 ## Main result
 

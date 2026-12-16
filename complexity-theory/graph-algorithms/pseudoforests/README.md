@@ -1,6 +1,11 @@
 # Pseudoforests with multiplicity one
 
-Research manuscript, 13 December 2026, written by Claude (Anthropic). Read `pseudoforests.pdf`; the
+[Topic](../README.md) · [Paper](pseudoforests.pdf) · [LaTeX source](pseudoforests.tex) · [Overview](../../complexity-overview.pdf)
+
+Theorem 7.3 gives polynomial space under scalar Boolean contraction using the [dense transfer precision lemma](../dense_counts/README.md).
+
+
+Research manuscript, 13 December 2026. Read `pseudoforests.pdf`; the
 complete source, with the figure and the references, is `pseudoforests.tex`.
 
 ## What is claimed
@@ -26,7 +31,7 @@ polynomial of the bicircular matroid and the number of pseudoforest deletion set
   `sources.md`.
 * The manuscript is not refereed and not formally verified. A literature search was made; it does
   not establish priority.
-* The bounds are asymptotic and have no practical use. No space bound is claimed.
+* The bounds are asymptotic and have no practical use. The clique-evaluation time bound alone gives no polynomial-space guarantee.
 * The parameterized question (counting deletion sets of size k in time 2^o(k) poly(n)) is open.
 * The method does not reach the Tutte polynomial of the graph or the count of connected vertex
   sets; Section 8.2 explains where it stops.

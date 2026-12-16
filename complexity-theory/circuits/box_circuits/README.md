@@ -1,6 +1,6 @@
 # Fast box sums on grids of arbitrary shape
 
-The 22-page manuscript proves a circuit-size bound for all Cartesian products
+The manuscript proves a circuit-size bound for all Cartesian products
 of interval lists. The main statement is Theorem 1.1. The only external
 asymptotic circuit input is the batched Fourier theorem stated in Section 2.
 The proof of the interval bound ends in Section 8. Sections 9–11 extend the

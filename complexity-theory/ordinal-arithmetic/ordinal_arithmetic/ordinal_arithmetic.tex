@@ -11,7 +11,7 @@
 \definecolor{muted}{HTML}{486172}
 \usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
 pdftitle={The complexity of ordinal arithmetic below epsilon zero},
-pdfauthor={ChatGPT},bookmarksnumbered=true]{hyperref}
+hypertexnames=false,bookmarksnumbered=true]{hyperref}
 \usepackage{bookmark,needspace}
 \usepackage{etoolbox}
 \pagestyle{fancy}\fancyhf{}
@@ -32,6 +32,8 @@ pdfauthor={ChatGPT},bookmarksnumbered=true]{hyperref}
 \newtheorem{cor}[thm]{Corollary}
 \newtheorem{prop}[thm]{Proposition}
 \newtheorem{ex}[thm]{Example}
+\newtheorem*{equivcor}{Corollary}
+\newtheorem*{spaceprop}{Proposition}
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{2.1pt plus .6pt minus .3pt}
 \setlist{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=1.65em}
@@ -878,16 +880,26 @@ superlinear lower bound follows. On the symbol-stream word RAM,
 Lemma~\ref{lem:word} gives $\Theta(L)$ work for each operation
 with $\Theta(\log(2+N+L))$-bit words to address working storage.
 
-\head{Equivalence of time scales.}
+\begin{equivcor}[Linear time and logarithmic scales]
+On deterministic multitape machines, linear-time integer multiplication,
+linear-time ordinal multiplication under an answer cap and linear-time
+ordinal exponentiation under the same cap are equivalent.
 For either multiplication or exponentiation and any fixed $\gamma\ge0$,
 an ordinal algorithm taking $O(T\log^\gamma(2+T))$ time under
 answer cap $T$ exists if and only if integer multiplication admits
 that time bound with $T$ the operand width.
-The geometric sum in Proposition~\ref{prop:finite} gives the upper
-direction, and
+\end{equivcor}
+\begin{proof}
+For the forward direction substitute the integer bound in
+Theorems~\ref{thm:mult} and~\ref{thm:emit}. The bit lengths charged to
+products sum to $O(T)$, so every logarithmic factor can be bounded
+by $O(\log^\gamma(2+T))$. For a finite base sum the geometric series
+in Proposition~\ref{prop:finite}. Conversely,
 \eqref{eq:hard} gives the reverse direction even on infinite inputs.
 For finite bases alone, integer squaring is an allowed power and
 $2xy=(x+y)^2-x^2-y^2$ gives the reduction with three calls.
+These reductions do not require a hardness assumption.
+\end{proof}
 
 \Needspace{6\baselineskip}
 \subsection{Total input length and the role of the finite tail}
@@ -2153,6 +2165,51 @@ sensitive cells, and even including the index $N=\Theta(u)$.
 This lower bound uses one input symbol per cell and includes preprocessing.
 Packing many input digits per word, or amortizing a prepared index
 over many online queries, changes the question.
+
+
+\subsection{Linear work space on tapes}
+\begin{spaceprop}[Length and symbol access with a space bound]
+For an infinite base, one can compute the exact length in $O(N^2)$
+tape steps or answer a symbol query in $O(N^3)$ tape steps using
+$O(N)$ work space in either case. The index has $O(N)$ bits.
+\end{spaceprop}
+\begin{proof}
+In~\eqref{eq:length} count $p$ by generating one summand of the
+prefix length at a time. Evaluate $K_i$ one at a time in the same
+fashion. There are $O(N)$ terms, each taking $O(N)$ steps by a
+direct cut and binary addition. Store the offsets $v_i$ with separators.
+Their total length is linear. Aggregate products in~\eqref{eq:F}
+use schoolbook multiplication on $O(N)$-bit integers by
+Theorem~\ref{thm:total}.
+
+To evaluate the digit sum in $F(J)$, charge one digit for each power
+of two $T\le hj+v_i$. Write $T=hq+R$, $1\le R\le h$.
+At this threshold every $j>q$ contributes $r$ digits, and $j=q$
+contributes $\#\{i:v_i\ge R\}$ if $1\le q\le J$.
+Smaller indices cannot contribute. Begin at $(q,R)=(0,1)$, double
+both entries and, if $2R$ using the old remainder exceeds $h$, add
+one to the doubled quotient and subtract $h$ from the doubled remainder.
+Stop as soon as $q>J$. Accumulate the number of full rows before
+multiplying by $r$. The $O(N)$ thresholds each require a linear scan.
+For comparison with $R$ read at most the shorter length plus one
+and rewind, charging the cost to the offset. Tally matches in unary
+and convert once per scan by amortized binary increments.
+This proves the length bound, including $J=0$.
+
+For a symbol query first remove the outer brackets and handle the
+terminal term separately. In the repeated case $a,b>0$, the $k$
+lowest blocks occupy $Z_0+F(k-1)$ symbols for $1\le k<b$ and
+$Z_0+F(b-1)-\Delta$ for $k=b$. The empty suffix has length zero.
+These lengths strictly increase, so binary search from the right
+uses $O(N)$ length calls and a constant number of index registers.
+In the single-block case there is no search. Stream the selected
+block past a counter. It has $O(N)$ terms with at most $O(N^2)$
+symbols each, since an exponent consists of the common prefix and a
+shifted input subtree. Regenerate the prefix as needed in $O(N^2)$
+steps per term, and form each product by schoolbook arithmetic.
+A countdown to the desired symbol takes amortized constant time per
+symbol. The $b=0$ case needs only a single prefix.
+\end{proof}
 
 \Needspace{9\baselineskip}
 \section{Tables of product lengths}\label{sec:table}

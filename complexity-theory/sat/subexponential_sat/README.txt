@@ -1,11 +1,6 @@
-Subexponential SAT by local parity tests and quadratic bounds
-14 December 2026
+SAT by parity tests, cyclic cores and tensor contraction
 
-Read subexponential_sat.pdf for the paper and references to the source
-manuscripts. The single LaTeX file includes the bibliography and both
-TikZ diagrams. Build with a recent TeX Live installation using
-
-    latexmk -pdf -interaction=nonstopmode -halt-on-error subexponential_sat.tex
+See README.md for the manuscript, weighted checks and cycle certificates.
 
 The four checks use Python 3.10 or newer and only the standard library.
 Keep the scripts together because check_grid imports check_crossing.
@@ -27,5 +22,3 @@ The programs check the following parts of the mathematical argument.
 The finite checks are intended to help reproduce the calculations in the
 paper. They cover individual reductions and estimates. They do not give
 an end-to-end implementation, formal verification, or time benchmarks.
-
-SHA256SUMS lists hashes for the seven other files and this README.

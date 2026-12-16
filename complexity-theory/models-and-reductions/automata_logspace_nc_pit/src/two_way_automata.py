@@ -3,7 +3,7 @@ Fixed-binary-alphabet and probabilistic two-way automata constructions and
 block-boundary contraction compilers (Theorems 1.1 and 1.2):
   1. Sakoda-Sipser One-Way Liveness OWL_h over growing alphabet R_{[h]} (1NFA, h+3 states).
   2. Two-pass binary 2NFA M_h^{bin} (2*h^2 + 12*h + 2 states over {0, 1}) and
-     one-way binary 1NFA N_h^{bin} (3*h^3 + h^2 + 3 states over {0, 1}).
+     one-way binary 1NFA N_h^{bin} (3*h^3 + h^2 + 2 states over {0, 1}).
   3. Exact Block-Boundary Automaton Contraction Compilers converting any s-state
      binary 2DFA or 2NFA over {0, 1} into a (2s + 2)-state 2DFA or 2NFA over R_{[h]}.
   4. Endmarker-Synchronized Coin-Clock 2PFA (h + 5 states) solved via exact Markov

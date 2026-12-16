@@ -14,7 +14,7 @@
 \definecolor{blue}{HTML}{275F91}
 \definecolor{muted}{HTML}{49616D}
 \definecolor{pale}{HTML}{EDF5F5}
-\hypersetup{pdftitle={Exact counting through multiplicity spectra},pdfauthor={OpenAI ChatGPT},pdfsubject={Projected model counting, exact statistical distance, and polynomial images}}
+\hypersetup{pdftitle={Exact counting through multiplicity spectra},pdfsubject={Projected model counting, statistical distance, polynomial images and quantum supports}}
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}EXACT COUNTING\quad /\quad MULTIPLICITY SPECTRA}
@@ -34,6 +34,11 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{inputthm}[theorem]{External input}
 \newtheorem{example}[theorem]{Example}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cost}{2^{O(\rho((D+1)S))}\poly((D+1)L)}
+\newcommand{\C}{\mathbb C}
 \newcommand{\N}{\mathbb N}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
@@ -65,9 +70,8 @@
 \vspace{16pt}
 \noindent{\fontsize{26}{30}\selectfont\bfseries\color{ink}Exact counting through\\[3pt]multiplicity spectra\par}
 \vspace{9pt}
-\noindent{\large\color{teal}Projected CNF, statistical distance, and polynomial images}\par
+\noindent{\large\color{teal}Boolean fibers, polynomial images and quantum measurements}\par
 \vspace{10pt}
-\noindent{\small OpenAI ChatGPT}\par
 \noindent{\color{teal}\rule{\linewidth}{1.2pt}}
 \medskip
 \noindent\textbf{Abstract.}
@@ -103,13 +107,10 @@ Boolean wires. The resulting bound is
 $\poly(H,t)2^{O((t+1)b/\sqrt{\log((t+1)b)})}$, where $b$ measures box widths;
 arbitrary coefficient heights and box translations enter only polynomially.
 
-\panel{\textbf{Contribution and dependencies.}
-The contribution is a parameter-sensitive exact reduction and its
-applications. Prony reconstruction, coefficient compression, and the
-external counting and multiplication encodings are credited separately.
-The new arguments are paper proofs with exact finite checks; they have
-not been formally verified or independently refereed. The supplied code
-implements the reduction with a small exhaustive counter for validation.}
+The same reconstruction counts the support of a partial measurement
+of a quantum circuit over fixed algebraic gates. We preserve interference
+within each outcome and sum out discarded bits independently in each replica.
+Even two positive probabilities suffice for a counting-hard instance.
 \clearpage
 \begingroup
 \small\setlength{\parskip}{0pt}\linespread{1}\selectfont
@@ -132,6 +133,19 @@ need not be known in advance, need not be small, and need not be equal.
 The main task is to discover them, or an annihilating polynomial for them,
 and certify that no other multiplicities were missed.
 
+
+\lab{The common principle.}
+On any finite set, let $a_x\ge0$ have $t$ distinct positive levels.
+In exact real arithmetic, the first $2t+1$ positive power sums suffice
+to discover $t$, certify a polynomial equal to the support indicator
+on these masses, and count any restriction given its first $t$ sums.
+With a valid upper bound $d$ on $t$, the first $2d$ sums suffice.
+Section~\ref{sec:moments} proves the reconstruction and
+Section~\ref{sec:sharp} proves both prefix lengths sharp, even for
+integer fibers. A polynomial can encode the levels implicitly.
+Recovering explicit frequencies uses root isolation for integral levels.
+For algebraic probabilities the support algorithm works entirely in
+a fixed number field.
 \begin{definition}[Multiplicity spectrum]
 For a finite relation $F\subseteq X\times Y$, put
 \[
@@ -166,7 +180,7 @@ visible variables and $m_1$ its number of other clauses. Put $t=t(F)$ and
 \[
  N=n+(2t+1)h,\qquad C=m_0+(2t+1)m_1.
 \]
-Using External Input~\ref{in:sat}, a deterministic algorithm computes
+Using External input~\ref{in:sat}, a deterministic algorithm computes
 $t$, $M(F)$ and its complete positive multiplicity histogram in
 \begin{equation}\label{eq:cnf-time}
  \poly(L,t)\,2^{O_k(\min\{R(N),S(C)\})}
@@ -242,7 +256,7 @@ with $t\le6$, and a family with $t=5$ and unbounded fiber sizes.
 Prony's method recovers finitely supported measures from moment data;
 Hankel formulations are classical and appear in the general algebraic
 framework of Kunis, R\"omer and von der Ohe~\cite{Prony}.
-The present algebra uses that framework over exact rational numbers.
+The present algebra uses that framework over exact rational numbers and fixed algebraic number fields.
 We do not claim a new general Prony algorithm. The proposed contribution
 is the combination of a width-preserving replica reduction, adaptive
 completeness without a spectrum promise, explicit bit-complexity bounds,
@@ -253,14 +267,12 @@ Projected model counting is an established problem. For example,
 Lagniez and Marquis~\cite{LM} use a recursive disjunctive decomposition
 and ordinary model counting. Our parameter measures the number of
 different completion counts, rather than graph width or the number of
-projected solutions. The source search conducted for this manuscript did
-not locate these specific parameter-dependent guarantees. This is a
-bounded novelty assessment, not a certification of priority.
+projected solutions.
 
-The supplied sampling manuscript~\cite{PriorProjection} already gives
+Theorem~12.2 of \cite{PriorProjection} gives
 exact projected sampling and randomized approximate counting without the
 present small-spectrum condition. We therefore emphasize deterministic
-exact counts and indexing here. The supplied dense-matrix
+exact counts and indexing here. The dense-matrix
 manuscript~\cite{PriorDense}, especially its cost-histogram construction,
 uses a positive variance certificate to establish completeness of output
 bins. That is related motivation. Its parameter counts distinct output
@@ -291,7 +303,9 @@ No external Lean build was replayed for this manuscript.
 
 \subsection{The model of computation}
 
-All counts are binary integers; all linear algebra is exact over $\Q$.
+For integer fibers all counts are binary integers and elimination takes
+place over $\Q$. Section~\ref{sec:quantum} specifies the representation
+for algebraic masses.
 Time bounds count bit operations, with a polynomial input factor.
 Calling an ordinary counter is an algorithmic subroutine, not a unit-cost
 oracle in the final bound. The number and sizes of all such calls are
@@ -309,7 +323,7 @@ in both the proof and the code.
 \section{Recovering the number of nonzero fibers}\label{sec:moments}
 
 This section is independent of SAT and tensor contraction. Let
-$a:X\to\N$ be a function on a finite set. Write its distinct positive
+$a:X\to\R_{\ge0}$ be a function on a finite set. Write its distinct positive
 values as $a_1<\cdots<a_t$, with frequencies $c_1,\ldots,c_t>0$.
 For $j\ge1$ define
 \begin{equation}\label{eq:moments}
@@ -427,7 +441,17 @@ $B$. Restricting $B$ removes visible points; it does not change any
 retained value $a_x$.
 \end{proof}
 
-This is an exact rational expression whose value is an integer. Its
+There is also a symmetric formula for $t>0$. Put
+$v=(p_i)_{1\le i\le t}$ and $A=(p_{i+j})_{1\le i,j\le t}$.
+The columns $(a_\ell^i)_{i=1}^t$ form an invertible scaled Vandermonde
+matrix $W$. Since $A=W\diag(c_\ell)W^{\mathsf T}$ and $v=Wc$,
+the coefficient vector of $P$ is $A^{-1}v$ and
+$M=v^{\mathsf T}A^{-1}v$. Indeed $W^{\mathsf T}A^{-1}v$ is the vector
+of ones. Moreover any trial polynomial $T$ of degree at most $r$ with
+$T(0)=0$ is a valid indicator exactly when
+$\sum_x a_x(1-T(a_x))^2=0$, testable from $2r+1$ moments.
+
+The value of~\eqref{eq:count} is an integer even for irrational masses. Its
 coefficients may have different signs. Positivity is needed to learn and
 certify the spectrum, not to evaluate the final expression. No numerical
 approximation or assumption about cancellation is used.
@@ -449,6 +473,7 @@ completeness certificate when the two-size property is not promised.
 
 \subsection{Bit complexity and the full histogram}\label{subsec:bits}
 
+For the rest of this subsection assume $a_x\in\N$.
 Suppose $|X|\le2^n$ and $a_x\le2^h$. Then
 \[
  0\le p_j\le2^{n+jh},\qquad
@@ -524,7 +549,7 @@ clause contributes one renamed copy per hidden block.
 \begin{proof}[Proof of Theorem~\ref{th:cnf-main}]
 Use Lemma~\ref{lem:compiler} for every moment requested by the adaptive
 algorithm. All queried orders satisfy $j\le2t+1$. Apply
-Input~\ref{in:sat} after routine duplicate removal, tracking any unused
+External input~\ref{in:sat} after routine duplicate removal, tracking any unused
 declared variables. The variable and clause resources are at most $N$
 and $C$ from the theorem. The rate functions are nondecreasing up to
 an absolute constant under our small-argument convention. Thus every
@@ -636,7 +661,11 @@ where $p_j^{\rm amb}=p_j$ for $j>0$. The ambient zeroth moment is
 known and includes zero fibers. This gives, for example, the number of
 outputs whose fiber size is at least a supplied threshold, the number
 with odd multiplicity, and counts within any selected spectrum levels.
-The same identity holds under visible prefixes.
+The same identity holds under visible prefixes. Choosing $g$ to be
+the indicator of any union of levels gives indexing and uniform
+sampling on that union via Proposition~\ref{prop:indexing}. This
+includes level zero. Selecting level $2^h$ in the original relation
+tests $\forall y\, F(x,y)$ on its $h$ hidden bits.
 
 The full histogram also gives exact symbolic information measures.
 Writing $Z=p_1>0$ for the total number of pairs, the output distribution
@@ -1035,7 +1064,7 @@ the constant one. For every box point,
  \|v(u)\|_1\le rB^D,\qquad
  \|v(u)-v(u')\|_1\le2rB^D.
 \]
-Apply Input~\ref{in:ft} to every coefficient vector, using
+Apply External input~\ref{in:ft} to every coefficient vector, using
 $N=1+2rB^D$. The new coefficient lengths are bounded by
 \begin{equation}\label{eq:compressed-height}
  4r^3+r(r+2)\log_2(1+2rB^D)+O(1)=O_{d,D}(b).
@@ -1096,7 +1125,7 @@ only on the fixed format. It can be evaluated in
 \begin{equation}\label{eq:moment-arith-cost}
  \poly(H,j)\,2^{O(S(jb))}
 \end{equation}
-bit operations and polynomial space using Input~\ref{in:btn}.
+bit operations and polynomial space using External input~\ref{in:btn}.
 \end{lemma}
 \begin{proof}
 Encode each coordinate $u_i$ canonically in
@@ -1116,7 +1145,7 @@ $P(u)-N(u)=P(u')-N(u')$ becomes
 $P(u)+N(u')=P(u')+N(u)$. All words still have $O(b)$ bits.
 Additions, comparisons, Boolean operations and range checks have
 bounded-fan-in ripple encodings with $O(b)$ wires and unique
-auxiliary values. Multiplications use Input~\ref{in:mul}.
+auxiliary values. Multiplications use External input~\ref{in:mul}.
 
 There are $O(j)$ copies of these fixed computations. Compare each
 map output with that of the first copy, routing shared words through
@@ -1134,7 +1163,7 @@ Then the precision is $O(s)$, the edge count is $O(s)$, and
 $O(b^{3/4})\le\ceil{s^{9/10}}$ once $b$ exceeds a fixed threshold.
 Increasing the constant handles bounded smaller $b$ uniformly; larger
 $j$ only helps the degree inequality. All other hypotheses of
-Input~\ref{in:btn} hold. This gives~\eqref{eq:moment-arith-cost}.
+External input~\ref{in:btn} hold. This gives~\eqref{eq:moment-arith-cost}.
 \end{proof}
 
 \begin{proof}[Proof of the polynomial-map part of Theorem~\ref{th:arithmetic-main}]
@@ -1260,6 +1289,449 @@ convenient short ordered label. The quotient theorem asserts their
 number and size histogram. It does not silently infer the polynomial-map
 indexing guarantee for arbitrary equivalence descriptions.
 
+\section{Circuit images and algebraic measurements}\label{sec:circuit-support}
+We now use $D$ for the number of distinct positive masses, $t$ for
+the moment order, $M_t$ for the power sum, and $q$ for the support
+polynomial $P$ in~\eqref{eq:projector}. Here $S$ denotes circuit size
+and $\rho(u)=u/\sqrt{\log_2\max\{16,u\}}$ denotes the rate function.
+Input and output positions are listed explicitly in the bit length $L$.
+
+\begin{theorem}[Boolean image services]\label{thm:images}
+For a bounded-fan-in Boolean circuit of size $S\ge 2$ counting inputs,
+outputs and gates, the exact image size, positive preimage histogram,
+counts under fixed output bits, indexing and finding one preimage of any
+supported output take deterministic time $\cost$ under
+External input~\ref{in:sat}. Uniform sampling takes this expected time
+for a nonempty image. Under External input~\ref{in:btn} the support
+services, including indexing, also admit space polynomial in $L$.
+\end{theorem}
+\begin{proof}[Time bound]
+Apply~\eqref{eq:circuit-time} and Section~\ref{sec:access}. Each
+moment uses $O(tS)$ clauses, hence costs
+\begin{equation}\label{eq:moment-rate}
+  2^{O(\rho(tS))}\poly(tL).
+\end{equation}
+Fixed output bits are substituted in every replica. To recover an
+input, pin the output and use one replica. Fix the original input bits
+in turn, maintaining a positive ordinary completion count. This takes
+$O(S)$ sparse queries. Pinning hidden bits can change multiplicities,
+so the global indicator is used only for visible restrictions.
+The space argument is in Section~\ref{sec:hardness}.
+\end{proof}
+
+\begin{theorem}[Exact quantum support]\label{thm:quantum}
+Fix a finite set of algebraic unitary gates of bounded arity.
+A circuit starts in \(\lvert0^N\rangle\), uses \(g\) gates, and measures
+a specified subset of its output qubits in the computational basis.
+Let \(p_x\) be its marginal output distribution,
+\(S=\max(2,N+g)\), and \(D=\abs{\{p_x:p_x>0\}}\).
+Under External input~\ref{in:sat}, one can compute
+\(\abs{\supp p}\), exact prefix support counts, and ranks and inverse
+ranks of supported strings in deterministic time
+\[
+                         \cost .
+\]
+The algorithm discovers \(D\).
+Uniform sampling from \(\supp p\) takes the corresponding expected time.
+Under External input~\ref{in:btn} these support services have polynomial
+space in \(L\) at the same rate.
+\end{theorem}
+
+The gate set is fixed: its field degree and algebraic descriptions are
+constants. A growing family of input-dependent rotations is outside
+this statement. A uniform support sample gives equal weight to each
+supported string; its law generally differs from \(p_x\).
+Support is defined in the specified measurement basis, and is not
+the rank of the density matrix.
+
+\section{Signed local computations from ordinary counts}\label{sec:weighted}
+The next encoding accounts for all algebraic coefficients in the
+quantum application.
+
+\begin{lemma}[Fixed signed tables]\label{lem:signed}
+A Boolean factor network with \(O(s)\) wires and vertices,
+constant degree, and local tables from a fixed finite collection
+of bounded integer tables has its contraction equal to the
+difference of two 3-CNF model counts.
+Both encodings have \(O(s)\) variables and clauses.
+Under External input~\ref{in:sat}, evaluation takes
+\(2^{O(\rho(s))}\poly(L)\) time.
+\end{lemma}
+\begin{proof}
+Let \(B\) bound all absolute local entries.
+For a vertex entry \(c\), introduce a constant number of bits
+encoding an unsigned integer \(u\), and impose
+\[
+                         0\le u<|c|,\qquad \sigma=\ind_{\{c<0\}}.
+\]
+There are exactly \(|c|\) local extensions, none if \(c=0\).
+The conditions involve constantly many bits and have fixed-size
+Boolean-circuit descriptions.
+Compute the parity of all \(\sigma\)'s by an XOR chain.
+For any assignment to original wires, the even-parity extensions
+minus the odd-parity extensions equal the product of local entries.
+
+A parsimonious Tseitin encoding gives each input assignment one
+extension to gate values. Pin all predicates true and the final
+parity respectively to zero and one. The resulting two 3-CNFs
+have \(O(s)\) clauses and variables, and their count difference
+is the required contraction. Apply the clause-count bound.
+\end{proof}
+
+Here \emph{fixed} bounds both arity and coefficient size independently
+of \(s\). The lemma is not being asserted for arbitrary
+input-dependent weighted tables.
+
+\subsection{Signed witnesses and cancellation}
+Suppose a verifier circuit outputs an acceptance bit \(b(x,y)\)
+and a sign bit \(\sigma(x,y)\). Put
+\[
+                    g_x=\sum_y b(x,y)(-1)^{\sigma(x,y)} .
+\]
+If the positive values of \(g_x^2\) have diversity \(D\), then
+\begin{equation}\label{eq:quant6.1}
+ \sum_x(g_x^2)^t
+ =\sum_{x,y_1,\ldots,y_{2t}}\prod_{i=1}^{2t}b(x,y_i)
+                                   (-1)^{\sum_i\sigma(x,y_i)}
+\end{equation}
+is computed by two sparse counts on \(O(tS)\) variables and clauses.
+The positive-spectrum theorem therefore computes
+\(\#\{x:g_x\ne0\}\) at the circuit rate.
+Cancellations inside a fiber are retained; the contributing
+paths need not all have positive weights.
+
+\section{Quantum probability moments with linear replica size}\label{sec:quantum}
+\subsection{Correct partial measurement}
+Let \(A_{x,z}\) be the final amplitude, where \(x\) is measured
+and \(z\) is discarded. The moments needed are
+\begin{equation}\label{eq:quant7.1}
+                M_t=\sum_xp_x^t,\qquad
+                p_x=\sum_z A_{x,z}\overline{A_{x,z}}.
+\end{equation}
+Take \(t\) independent ket--bra pairs of the circuit.
+At each measured output position identify all \(2t\) terminal bits.
+At a discarded position identify ket and bra only within its
+own pair, leaving different pairs independent.
+Contract all internal wires and pin the initial state to zero.
+The term-by-term expansion is \eqref{eq:quant7.1}.
+
+Identifying discarded outputs between pairs would instead compute
+\(\sum_{x,z}|A_{x,z}|^{2t}\), generally a different quantity.
+The verification suite tests this distinction independently.
+
+A gate has constantly many ports.
+Any large equality is replaced by a tree of ternary equality
+tensors, with a unique internal extension when the leaves agree.
+The network has \(O(tS)\) wires and vertices and constant degree.
+A prefix pin computes
+\begin{equation}\label{eq:quant7.2}
+                     M_t(u)=\sum_{x\text{ extends }u}p_x^t.
+\end{equation}
+These moments are not renormalized by the probability of the prefix.
+
+\subsection{Exact algebraic coefficients}
+\begin{lemma}[Algebraic moments from sparse counts]\label{lem:quantmom}
+For a fixed finite bounded-arity algebraic gate set, every moment
+in \eqref{eq:quant7.1} or \eqref{eq:quant7.2} is computable using a constant number of pairs
+of 3-CNF counts, each on \(O(tS)\) variables and clauses.
+Its exact number-field coordinates have \(O(tS)\) bits.
+\end{lemma}
+\begin{proof}
+If \(g=0\), the state is \(\lvert0^N\rangle\); its moments and
+prefix moments are computed directly. Otherwise proceed as follows.
+Let \(K_0\) be the number field generated by all gate entries
+and their conjugates. It is fixed and closed under conjugation.
+Choose an integral primitive element \(\theta\), let
+\(d=[K_0:\Q]\), and use \(1,\theta,\ldots,\theta^{d-1}\) as a basis.
+Its monic integer minimal polynomial gives fixed integer constants
+\[
+                  \theta^a\theta^b
+                       =\sum_{c=0}^{d-1}\mu_{ab}^c\theta^c.
+\]
+Choose a fixed positive integer \(\Delta\) clearing the coordinates
+of every gate entry and every conjugate gate entry into \(\Z[\theta]\).
+All resulting coordinates lie in a fixed finite set of integers.
+
+Scale each physical gate tensor by \(\Delta\).
+There are \(2tg\) such tensors, so the numerator contraction \(Z_t\)
+satisfies \(M_t=Z_t/\Delta^{2tg}\).
+Pins and equalities already have integer entries.
+
+To extract coordinate \(c\), append a basis-index leg to each
+scaled gate tensor; it returns the selected integer coordinate.
+Encode an index by \(\ceil{\log_2d}\) bits and reject invalid codes.
+A binary tree of tensors \(\mu_{ab}^c\) multiplies the selected basis
+elements. Pin its root to the desired coordinate.
+For \(d=1\), no basis-index bits are needed.
+Expanding the tree gives exactly the coefficient of \(\theta^c\)
+in \(Z_t\). Original Boolean wires remain unchanged.
+
+The augmented scalar network has \(O(tS)\) wires and constant
+degree, because \(d\) is fixed. All integer entries are fixed
+and bounded. Lemma~\ref{lem:signed} evaluates a coordinate by
+two sparse counts; only \(d\) coordinates are required.
+
+If the augmented network has \(E'\) edges, \(V'\) vertices, and
+entries bounded by \(B\ge1\), a coordinate has magnitude at most
+\[
+                            2^{E'}B^{V'}=2^{O(tS)}.
+\]
+The denominator \(\Delta^{2tg}\) also has \(O(tS)\) bits.
+Everything is exact and uniform for the chosen gate set.
+\end{proof}
+
+The argument does not replace algebraic gates by approximations
+or infer an exact zero probability from a small numerical amplitude.
+
+\subsection{Completing the time proof}
+\begin{proof}[Proof of Theorem~\ref{thm:quantum}, time part]
+Compute the adaptive moments through \(2D+1\) by
+Lemma~\ref{lem:quantmom}. Equation \eqref{eq:moment-rate} gives the time bound.
+The probabilities are nonnegative real values in \(K_0\);
+therefore Section~\ref{sec:moments} applies.
+Rank tests and elimination use exact field coordinates.
+
+The moment coordinates have \(O((D+1)S)\) bits.
+Determinant estimates, followed by inversion in the fixed number
+field, bound elimination heights polynomially in \(D,S,L\)
+(for example by a polynomial in \(D^2S+D\log(D+1)\)).
+The algebraic overhead is consequently polynomial.
+
+The same global \(q\) evaluates the restricted moments \eqref{eq:quant7.2}.
+Prefix counts, ranking and unranking follow as in
+Section~\ref{sec:access}. No number-field root extraction is
+needed for support services.
+\end{proof}
+
+Although \(K_0\) may not be a real field, the moments are real in
+the distinguished embedding and the unique solution \(q\) is
+real there. Positivity is a fact about these values, not an
+approximate ordering oracle.
+
+\section{Polynomial space and hardness at two levels}\label{sec:hardness}
+\subsection{Original-input polynomial space}
+For a scalarized network, choose \(P=O(tS)\) so that its exact
+coordinate has magnitude below \(2^{P-1}\).
+Subdivide every wire with a binary equality tensor, obtaining a
+bipartite network without changing the answer.
+External input~\ref{in:btn} contracts it modulo \(2^P\).
+The centered residue recovers the integer coordinate.
+This costs the time in \eqref{eq:moment-rate} and space polynomial in \(tS+L\).
+For sparse formulas the analogous network has only zero-one
+constraints. Join variable occurrences by ternary equality trees;
+this gives constant degree and \(O(tS)\) wires.
+
+The direct reconstruction stores a dimension-\(D\) matrix.
+For polynomial space in the \emph{original input}, use an explicit
+fallback: continue adaptive discovery only through \(H_{S+1}\).
+If this matrix is still nonsingular, then \(D>S\).
+Enumerate all outputs and evaluate their fibers or probabilities
+exactly using polynomial space. For Boolean circuits enumerate
+original inputs; for quantum circuits enumerate internal path
+assignments with one exact accumulator. No state vector is stored.
+The total time is \(2^{O(S)}\poly(L)\).
+
+Since \(D>S\), both the work before the cap and the exhaustive
+fallback fit
+\[
+                         2^{O(\rho((D+1)S))}\poly((D+1)L).
+\]
+All attempted replica descriptions and matrices have polynomial
+size. Repeated enumeration provides prefix counts and indexing too.
+This proves the space claims in
+Theorems~\ref{thm:images} and \ref{thm:quantum}.
+
+The capped procedure need not construct a huge-degree \(q\) or
+explicitly report a huge \(D\); it returns the requested support
+services by enumeration. The uncapped time algorithm discovers \(D\).
+
+\subsection{Full-measurement hardness}
+\begin{theorem}[Two positive probability levels]\label{thm:hard}
+Exact support counting under full computational-basis measurement
+is \(\#\mathrm{SAT}\)-hard even for a fixed real algebraic gate set
+and at most two distinct positive probabilities.
+\end{theorem}
+\begin{proof}
+Given \(F(x)\) on \(n\) Boolean variables, prepare uniform \(x\)
+by Hadamards. Reversibly compute \(F(x)\) with Toffoli and NOT,
+apply controlled Hadamard to a fresh qubit \(a\) using \(F(x)\)
+as control, and uncompute all work. The fixed gate set may include
+controlled Hadamard explicitly. The final nontrivial state is
+\begin{equation}\label{eq:quant8.1}
+              2^{-n/2}\sum_{x\in\bits^n}|x\rangle
+                                         H^{F(x)}|0\rangle.
+\end{equation}
+Each unsatisfying \(x\) has one supported output of probability
+\(2^{-n}\). Each satisfying \(x\) has two outputs of probability
+\(2^{-(n+1)}\). All work qubits are zero.
+Therefore
+\begin{equation}\label{eq:quant8.2}
+                         |\supp p|=2^n+\#F,\qquad D\le2.
+\end{equation}
+Subtracting \(2^n\) from the support count recovers \(\#F\).
+The reversible circuit has polynomial size.
+\end{proof}
+
+This is a function reduction with a known offset, not a
+parsimonious equality to \(\#F\). It shows that constant diversity
+need not describe a trivial quantum subclass.
+It is compatible with a subexponential upper bound.
+
+Similarly, projected CNF counting is \(\#\mathrm{SAT}\)-hard
+with \(D\le1\): for \(F(x,y)=G(x)\), every positive fiber has
+size \(2^m\), and its projected count is exactly \(\#G\).
+
+\section{Structured matchings and connected sets}\label{sec:structured}
+We use the simultaneous transfer bound in \cite{PriorDense}.
+Its transfer proposition is a further input, independent of the
+principal circuit theorems. For a matrix \(A\), put
+\[
+ P_A(a,b)=[z^b]\prod_i\left(\sum_jA_{ij}z_j\right)^{a_i},
+ \qquad Q_A(U,V)=\det A[U,V].
+\]
+The source gives width-\(O(n)\) factorizations for Toeplitz and
+finite-group convolution matrices, with its specified closures,
+into a constant number of small-block layers.
+
+\begin{inputthm}[Structured simultaneous transfers]\label{in:transfer}
+Work over the integers or modulo a positive integer, with entries
+and moduli of polynomial bit length. For the width-\(O(n)\)
+factorization classes in \cite{PriorDense}, a fixed number of \(P\)
+and \(Q\) transfers, each of total weight
+\(O(n)\), can be summed subject to coordinatewise boundary constraints
+on a fixed number of data per coordinate, polynomial-time computable
+coordinatewise weights of polynomial bit length, and a fixed number
+of linear total constraints, in
+\(2^{O(\rho(n))}\poly(L)\) time and polynomial space.
+\end{inputthm}
+
+This is Proposition~4.3 of \cite{PriorDense}.
+The number of transfers remains fixed, so all the following
+corollaries retain a fixed diversity bound.
+
+\subsection{Distinct matchable column sets}
+\begin{theorem}[Structured transversal bases]\label{thm:bases}
+Let \(A\in\bits^{n\times n}\) have a factorization covered by
+External input~\ref{in:transfer}. Fix a row set \(R\) of size \(k\), and
+put \(a_C=\per A[R,C]\) for \(k\)-subsets \(C\).
+If the positive \(a_C\) have diversity at most a fixed \(D_0\),
+then their number and complete matching-multiplicity histogram
+are computable in
+\[
+                       2^{O_{D_0}(\rho(n))}\poly_{D_0}(L)
+\]
+time and polynomial space. Exact prefix counts and expected-time
+uniform sampling of these column sets have the same bound.
+\end{theorem}
+\begin{proof}
+For binary vectors of weight \(k\),
+\(P_A(\ind_R,\ind_C)=\per A[R,C]\): a monomial using each selected
+column once chooses exactly a bijection. Hence
+\begin{equation}\label{eq:quant9.1}
+ M_t=\sum_{\substack{b\in\bits^n\\|b|=k}}
+                                  \prod_{\ell=1}^tP_A(\ind_R,b).
+\end{equation}
+Use \(t\) ordinary transfers, fix their input vectors to \(\ind_R\),
+and equate all output exponents coordinatewise to the same binary
+vector \(b\). Constrain its total to \(k\).
+For fixed \(t\le2D_0+1\), this is precisely the transfer input.
+Each \(C\) occurs once in the boundary sum, contributing \(a_C^t\).
+Apply the positive-moment theorem. The bound \(a_C\le k!\)
+controls bit lengths. Prefix conditions fix coordinates of \(b\).
+\end{proof}
+
+If the presented transversal matroid has rank \(k\), these are
+its bases. If its rank is smaller, there are no \(k\)-sets
+matchable to all of \(R\). Summing \(a_C\) alone counts matchings;
+\eqref{eq:quant9.1} removes their multiplicities from the count of column sets.
+
+\subsection{Connected induced vertex sets}
+\begin{theorem}[Structured induced connectivity]\label{thm:connected}
+Let \(G\) be a simple undirected \(n\)-vertex graph whose adjacency
+matrix has a factorization covered by External input~\ref{in:transfer}.
+Fix \(1\le k\le n\). For a \(k\)-set \(S\), let \(\tau(S)\) count
+spanning trees of \(G[S]\), with \(\tau(\{v\})=1\).
+If the positive \(\tau(S)\) have diversity at most a fixed \(D_0\),
+then one can exactly count connected induced \(k\)-sets,
+recover their spanning-tree-count histogram, and provide exact
+prefix counts and uniform generation in
+\[
+                       2^{O_{D_0}(\rho(n))}\poly_{D_0}(L)
+\]
+time and polynomial space. Generation is expected time; the
+other computations are deterministic.
+\end{theorem}
+\begin{proof}
+For each selected \(S\), use its least vertex \(r\) as root and
+put \(U=S\setminus\{r\}\). The cycle-cancellation lemma
+(Lemma~5.1) of \cite{PriorDense} gives the following identity,
+whose argument we include. For any matrix \(A\), the expression
+\begin{equation}\label{eq:quant9.2}
+ \sum_{T\subseteq U}(-1)^{|T|}\det A[T,T]\,
+       \prod_{j\in T}z_j\prod_{i\in U\setminus T}(Az)_i
+\end{equation}
+enumerates functions \(f:U\to[n]\) without directed cycles in \(U\),
+weighted by \(\prod_iA_{i,f(i)}z_{f(i)}\).
+For a fixed \(f\), each chosen directed cycle changes the sign
+once, so the coefficient sums to \((1-1)^c\), where \(c\) is
+its number of cycles.
+
+Require indegree zero at every unselected vertex.
+Then every arc stays in \(S\), and every nonroot vertex has one
+outgoing arc. With cycles forbidden, each trajectory ends at \(r\).
+These are exactly the spanning trees of \(G[S]\) oriented toward
+\(r\), with one orientation per tree.
+
+For the transfer encoding, let \(\eta_i\) be the shared selection
+bit, \(\sigma_i\) the determinant-selection bit, and \(b_i\) the
+output ordinary exponent. The input ordinary exponent is
+\[
+                        \eta_i-\ind_{\{i=r\}}-\sigma_i .
+\]
+Copy \(\sigma_i\) to both exterior boundaries and charge
+\((-1)^{\sigma_i}\). Require nonnegative ordinary exponents.
+The actual indegree is \(b_i+\sigma_i\), forced to zero if
+\(\eta_i=0\). Set \(\eta_r=1\), \(\eta_i=0\) for \(i<r\),
+and \(\sum_i\eta_i=k\). These are allowed coordinatewise tests
+and a total constraint.
+
+Take \(t\) independent ordinary/exterior pairs with the same
+\(\eta\), but their own determinant choices and internal data.
+For fixed \(S\), the product is \(\tau(S)^t\).
+Summing over \(r\) counts each \(S\) once and gives
+\begin{equation}\label{eq:quant9.3}
+                             M_t=\sum_{|S|=k}\tau(S)^t.
+\end{equation}
+For fixed \(t\), External input~\ref{in:transfer} applies.
+Now \(\tau(S)>0\) exactly characterizes connectedness.
+The bound \(\tau(S)\le k^k\) suffices for polynomial bit heights.
+Visible restrictions fix coordinates of \(\eta\), so the
+indexing consequences follow.
+\end{proof}
+
+These results require both the structured transfer input and
+fixed diversity. They do not give general connected-set counting
+on arbitrary graphs. Growing diversity would require reanalyzing
+the source's number of transfers and local degrees.
+
+\subsection{Exact lifting before moment reconstruction}
+The rank and positivity arguments operate on exact integer moments,
+not on their residues. The bounds
+\[
+ M_t\le \binom{n}{k}(k!)^t\quad\hbox{for matchings},\qquad
+ M_t\le \binom{n}{k} k^{kt}\quad\hbox{for trees}
+\]
+allow the modular factorizations in \cite{PriorDense} to use a
+polynomial-bit modulus large enough for unique nonnegative recovery.
+Recover the integer before constructing any Hankel matrix.
+For the rational Toeplitz factorization, clear the layers'
+denominators as in the source. If this replaces \(A\) by
+\(\lambda A\), the matching moment is multiplied by
+\(\lambda^{kt}\), and the tree moment by \(\lambda^{(k-1)t}\).
+In \eqref{eq:quant9.2}, the ordinary and determinant degrees add to \(k-1\)
+for every choice of \(T\). Divide by the known scale exactly.
+These operations have polynomial bit cost for fixed \(t\).
+
 \section{Worked examples}\label{sec:examples}
 
 \subsection{A cubic map with a small positive spectrum}
@@ -1369,6 +1841,52 @@ $M_{11}=6$, whereas alignment $b=a$ would give $M_{11}=10$.
 The full bivariate procedure extends this observation to many output
 words and a small number of positive levels.
 
+\subsection{Five objects, fourteen witnesses}
+For visible fiber list
+\[
+                         (0,0,1,1,4,4,4,0)
+\]
+the positive levels are \(1,4\), and
+\[
+                  (M_1,M_2,M_3,M_4,M_5)
+                         =(14,50,194,770,3074).
+\]
+The polynomial \(q(z)=5z/4-z^2/4\) gives
+\[
+                            K=(5M_1-M_2)/4=5.
+\]
+A uniform witness biases size-four fibers by a factor four.
+Exact prefix support counts followed by uniform unranking
+give every visible solution probability \(1/5\).
+
+\subsection{Irrational moments with an integer answer}
+Apply \(H,T,H\) in that order to the first qubit of \(|00\rangle\),
+then controlled Hadamard from it to the second.
+There is one outcome of probability
+\(\alpha=(2+\sqrt2)/4\), two of probability
+\(\beta=(2-\sqrt2)/8\), and one zero.
+Here
+\[
+ M_1=1,\qquad M_2=\frac{9+2\sqrt2}{16},\qquad
+ q(z)=(12+2\sqrt2)z-16z^2 .
+\]
+Therefore \((12+2\sqrt2)M_1-16M_2=3\) exactly.
+Both moments and interpolation coefficients may be irrational.
+The implementation uses \(\Q(\sqrt2)\), never floating point.
+
+\subsection{After forgetting matchings or trees}
+In a $5\times5$ matrix with rows $11100$, $01101$, $00101$,
+$11110$, $00000$, take the first four rows and require the first three
+columns. Adding column four forces the diagonal matching. With column
+five instead, column one can serve row one or four, leaving three
+matchings in either case.
+Uniform matching generation, followed by forgetting the matching,
+gives relative probabilities \(1:6\).
+Theorem~\ref{thm:bases} uses restricted moments \(1^t+6^t\) to count the
+two sets and generate them with equal probability.
+The connected-set theorem makes the same correction for
+the spanning-tree multiplicity of an induced subgraph.
+
 \section{Verification, provenance, and scope}\label{sec:verification}
 
 The proofs above establish reductions and their resource bounds for
@@ -1381,7 +1899,7 @@ for every imported subroutine.
 
 \subsection{What the implementation does}
 
-All Python programs use only the standard library and exact integer or
+The primary Python programs use only the standard library and exact integer or
 rational arithmetic. The reconstruction module receives a moment
 callback. It does not receive, enumerate, or assume the unknown list of
 fibers. It solves the shifted Hankel systems, evaluates the exact
@@ -1459,6 +1977,55 @@ checked by exact probability enumeration, not by a statistical
 goodness-of-fit test. The proof of general exactness is
 Proposition~\ref{prop:coupling}.
 
+\subsection{Circuit and measurement checks}
+The following files are in the \texttt{quantum/} directory.
+Every reference program uses exact integers, fractions, or
+\(\Q(\sqrt2)\). Fast source algorithms are external inputs;
+the small reference oracles enumerate exhaustively.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Program & Purpose\\
+\midrule
+\texttt{moments.py} & Exact rank discovery, indicator, restricted
+counts, and residual certificate.\\
+\texttt{classical.py} & Literal replica encoding, free variables,
+projection, rank and unrank.\\
+\texttt{spectrum.py} & Integer-root isolation and complete histograms,
+including hundreds-of-bit levels.\\
+\texttt{quantum.py} & Exact algebraic state vectors and independent
+signed paths for real gates.\\
+\texttt{algebra.py} & Fixed-field scalarization and integer signed
+tables represented by local witnesses.\\
+\texttt{structured.py} & Matching and spanning-tree fibers for
+the graph corollaries.\\
+\texttt{verify\_*.py} & Independent finite comparisons and
+reproducibly seeded tests.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Checks include 177 CNFs and 1,617 replica equalities; 276 fiber
+tables, 2,356 restricted counts, and 795 rank pairs;
+581 algebraic distributions and 1,402 restricted quantum counts;
+123 independent partial-measurement path identities;
+and all 278 Boolean functions on zero through three variables
+in the two-level hardness construction.
+Sixty-three partial-trace examples distinguish the correct wiring
+from erroneously equating discarded bits between replicas.
+
+The structured checks cover 112 Toeplitz matrices,
+677 fixed-row matching profiles, and all 31 symmetric Toeplitz
+graphs through order five. They compare 2,372 permanent values
+with an independent subset dynamic program and 682 induced-set
+tree-count cases with independent edge-subset tree enumeration
+(651 nonempty cofactor cases and 31 empty-set cases).
+The complete log includes integer-root and arithmetic checks.
+
+These checks validate the finite reductions. They do not implement
+the fast external algorithms, certify their proofs, or establish
+a practical speedup.
+
 \subsection{Dependency ledger}
 
 \begin{center}
@@ -1529,12 +2096,11 @@ and offsets; it only removes their lengths from the exponential
 factor. For general equivalence predicates, the result counts classes
 and their sizes and does not assume ordered labels are available.
 
-The literature comparison is targeted. Classical moment methods,
-projected counting, bounded integer optimization, and the supplied
-prior manuscripts were checked for the mechanisms used here. This
-does not establish absolute priority. The appropriate present claim
-is the explicitly proved parameter-sensitive reduction and its stated
-asymptotic consequences, subject to the cited external algorithms.
+The gate set is fixed; growing algebraic degrees or local
+arities require a different encoding analysis.
+The structured corollaries retain fixed diversity, matching
+their source's fixed number of transfers.
+
 
 \subsection{Directions suggested by the result}
 
@@ -1638,16 +2204,12 @@ NP-complete decision problems for binary quadratics.
 
 \bibitem{PriorProjection}
 \emph{Exact uniform sampling from projected solutions}.
-Prior research manuscript supplied with this task,
-\texttt{perfect\_projection(1).zip}, inspected 13 December 2026.
-This manuscript is background, not an input theorem to our proof.
+Companion paper on sampling and approximate counting, Theorems 10.1 and 12.2.
 
 \bibitem{PriorDense}
 \emph{Subexponential exact counting for dense structured matrices}.
-Prior research manuscript supplied during this task,
-\texttt{dense\_counts(1).zip}, inspected 13 December 2026.
-Section 10.1 supplies the variance-certificate comparison discussed
-in Section 1. It is not an input theorem to our proof.
+The simultaneous transfer proposition is used in
+Section~\ref{sec:structured}.
 \end{thebibliography}
 \endgroup
 

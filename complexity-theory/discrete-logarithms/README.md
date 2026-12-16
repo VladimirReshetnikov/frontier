@@ -1,17 +1,17 @@
 # Discrete logarithms
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-Choose by the underlying group. The binary-field package includes an English guide and extensive Lean sources. The elliptic curve manuscript is supplied as LaTeX sections with main.tex as the entry point.
+Choose by group. The binary-field package contains a [guide in English](binary-logarithms/README.en.md), an alternative [vector-bundle argument](binary-logarithms/paper/bundles/README.md) and Lean developments. Use the elliptic-curve paper for a point expressed in the subgroup of one generator.
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+## Papers
 
-## Reports
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Discrete logarithms in binary fields](binary-logarithms/README.md) | Describes a proposed polynomial-time algorithm for discrete logarithms in fields of characteristic two, with a Lean development and experiments. | [English guide](binary-logarithms/README.en.md) · [PDF](binary-logarithms/output/pdf/binary-logarithms.pdf) · [TeX](binary-logarithms/paper/binary-logarithms.tex) · [Lean](binary-logarithms/formal/README.md) | 2026-12-15 13:41:11 |
-| [Discrete logarithms on elliptic curves](hexagon-source/README.md) | Describes a proposed classical subexponential algorithm for elliptic curve discrete logarithms using elliptic nets, theta functions and lattice Gaussian sums. | [Main TeX](hexagon-source/main.tex) · [Abstract](hexagon-source/abstract.tex) | 2026-12-15 13:36:57 |
+| 34 | [Binary fields and the unknown logarithm scale](binary-logarithms/README.md) | Find orders and logarithms in binary fields. The main proof uses secants, the supplement uses bundles. | [PDF](binary-logarithms/output/pdf/binary-logarithms.pdf) · [TeX](binary-logarithms/paper/binary-logarithms.tex) |
+| 35 | [Isolating a logarithm on an elliptic curve](hexagon-source/README.md) | Trace the elliptic-net test, digit isolation and the assumptions on the field representation. | [PDF](hexagon-source/main.pdf) · [TeX](hexagon-source/main.tex) |
 
 ## Related topics
 

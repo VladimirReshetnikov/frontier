@@ -1,20 +1,17 @@
-# Deterministic Subexponential Exact Counting of Vertex Covers and Bounded-Degree Deletion Sets in Polynomial Space
+# Exact counting of vertex covers and bounded-degree deletion sets
 
-This archive contains the complete LaTeX manuscript, compiled PDF, and finite Python 3 verification suite for exact weighted counting of `#k-Bounded-Degree-r Deletion` and `#k-Vertex Cover` in deterministic subexponential time and polynomial space.
+[Topic](../README.md) · [Paper](bounded_degree_counts.pdf) · [LaTeX source](bounded_degree_counts.tex) · [Overview](../../complexity-overview.pdf)
 
-## Main Results
+Lemma 4.1 bounds active incidences by $(r+2)k'(\Delta+r)$. Theorems 1.1–1.4 use that linear bound for signed weights or an alternative unweighted algorithm. For the sharper sparse-assignment estimate in Theorem 8.1 use the [signed score theorem](../../sat/layer_count/README.md). It yields polynomial space and $2^{O_r(k(\log\log k)^2/\sqrt{\log k})}$ time up to polynomial factors, including endpoint weights on vertex covers.
 
-- **Theorem 1.1 (`#k-Bounded-Degree-r Deletion`, fixed $r \ge 0$, non-uniform caps $r_v \in \{0,\dots,r\}$, signed $B$-bit vertex weights):** Deterministic exact count vector $(F_0, \dots, F_k)$ in time $2^{O_r(k (\log\log k)^{2/3} / (\log k)^{1/6})} \cdot \mathrm{poly}(|I|)$ and polynomial space (Route A, conditional on OpenAI's scalar Boolean tensor contraction theorem).
-- **Theorem 1.2 (Edge-Weighted `#k-Vertex Cover`, $r = 0$, signed $B$-bit vertex and edge weights with $b_e(0,0)=0$):** Deterministic exact count vector in sharper time $2^{O(k (\log\log k)^{1/2} / (\log k)^{1/4})} \cdot \mathrm{poly}(|I|)$ and polynomial space.
-- **Theorem 1.3 (Route B, Lean-Verified `#k-SAT`):** Unweighted exact counting achieving the same asymptotic time bounds using only Anthropic's Lean 4 machine-checked `#k-SAT` theorem via a linear-size binary-adder-tree 3-CNF encoding.
-- **Theorem 1.4 & Corollary 1.5:** Exact lexicographic ranking, unranking, and uniform sampling of size-$k$ solutions; exact counting of Independent Vertex Covers; and exact computation of the bivariate edge-coverage polynomial $\sum_{|S|\le k} x^{|S|} y^{|E(G[S])|}$.
+For the [split deletion application](../split_polar_counts/README.md) the vertex-cover routine counts assignments with unit allowed-edge factors. See [long weights](../feedback_sets/README.md) for the precision argument and [finite checks](../../research_checks.py) for the active-incidence inequality.
 
 ## Archive Contents
 
 | File | Description |
 | :--- | :--- |
 | `bounded_degree_counts.tex` | Full LaTeX manuscript (self-contained proofs, TikZ pipeline figure, worked example). |
-| `bounded_degree_counts.pdf` | Compiled 13-page PDF manuscript. |
+| `bounded_degree_counts.pdf` | Compiled PDF manuscript. |
 | `branching.py` | Exact disjoint truncated-neighborhood branching, Rule 0 forcing, edge-weight absorption, and active/free kernel split. |
 | `tensor_model.py` | Route A bounded-degree Boolean tensor network analysis, modular $\mathbb{Z}/2^W\mathbb{Z}$ evaluation, signed lifting, and Newton interpolation. |
 | `cnf_encoder.py` | Route B linear-size binary adder tree Tseitin 3-CNF encoder and exact DPLL verifier. |
@@ -35,7 +32,3 @@ python3 -B verify.py
 # Recompile the PDF manuscript
 pdflatex bounded_degree_counts.tex && pdflatex bounded_degree_counts.tex
 ```
-
-## Proof-Boundary Note
-
-All combinatorial, algebraic, and circuit-encoding steps (disjoint branching, edge-weight absorption, active-kernel bounds, free-vertex factoring, bounded-degree tensor compilation, modular lifting/interpolation, 3-CNF adder-tree encoding, and self-reducible ranking/sampling) are proved self-containedly in the manuscript. Only the final leaf-evaluation primitive is imported (`thm:tensor-contraction` for Route A; `MainResults.MainTheorem` for Route B). The Python suite verifies the finite reductions exhaustively using reference evaluators rather than implementing the asymptotic external contraction routines.

@@ -1,5 +1,10 @@
 # Counting satisfying assignments of shallow circuits
 
+[Topic](../README.md) · [Paper](layer_count.pdf) · [LaTeX source](layer_count.tex) · [Overview](../../complexity-overview.pdf)
+
+Theorem 10.1 extends the one-layer bound to signed scores. See its applications to [degree caps](../../graph-algorithms/bounded_degree_counts/README.md) and [coloring](../../graph-algorithms/split_polar_counts/README.md).
+
+
 Research manuscript dated 13 December 2026. Read [the paper](layer_count.pdf) or build it from the single [LaTeX file](layer_count.tex). The diagrams and bibliography are embedded in the source.
 
 ## Main result
@@ -57,4 +62,3 @@ from circuit import examples, simulate
 histogram, diagnostics = simulate(*examples()[0])
 assert histogram == [0, 1, 2, 1]
 ```
-

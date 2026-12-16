@@ -267,7 +267,9 @@ def build_and_eval_psum_leaf_route_a(
     u_act = list(leaf.m_rem) + list(leaf.c_act) + list(leaf.i_act)
     m_act = len(u_act)
     max_abs = max([1] + [max(abs(weights[u][0]), abs(weights[u][1])) for u in u_act])
-    w_bits = m_act * (max_abs.bit_length() + 1) + 4
+    # A modulator vertex can be deleted or survive on either side.
+    # Reserve two bits per vertex for the at most 3**m_act choices.
+    w_bits = m_act * (max_abs.bit_length() + 2) + 4
     modulus = 1 << w_bits
     half_mod = 1 << (w_bits - 1)
 

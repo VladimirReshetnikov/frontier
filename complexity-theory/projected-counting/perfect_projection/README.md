@@ -1,5 +1,10 @@
 # Exact uniform sampling from projected solutions
 
+[Topic](../README.md) · [Paper](perfect_projection.pdf) · [LaTeX source](perfect_projection.tex) · [Overview](../../complexity-overview.pdf)
+
+Use [positive spectra](../fiber_spectra/README.md) when deterministic counts or indexing are required. This sampler avoids any small-diversity promise.
+
+
 The manuscript is in perfect_projection.pdf. The complete LaTeX source and bibliography are in perfect_projection.tex. The theorem and section numbers below refer to this edition.
 
 ## Results
@@ -58,4 +63,3 @@ pdflatex -interaction=nonstopmode -halt-on-error perfect_projection.tex
 ```
 
 Use a third pass if references need updating. No shell escape or bibliography processor is needed. Run `sha256sum -c SHA256SUMS` to check the packaged files before rebuilding.
-

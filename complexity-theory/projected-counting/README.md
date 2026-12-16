@@ -1,18 +1,17 @@
 # Projected counting and sampling
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-Many witnesses can represent the same output. These reports study how to count distinct outputs, recover the distribution of their multiplicities, or sample outputs uniformly.
+Start with the required output. Positive moments recover exact counts and level frequencies when diversity is small. The sampling algorithm uses an existence test and works even with many distinct positive multiplicities.
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+## Papers
 
-## Reports
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Projected counting through multiplicity spectra](fiber_spectra/README.md) | Uses collision moments to recover witness multiplicities in projected CNF counting, with applications to statistical distance and polynomial images. | [PDF](fiber_spectra/fiber_spectra.pdf) · [TeX](fiber_spectra/fiber_spectra.tex) | 2026-12-13 16:18:04 |
-| [Counting circuit images and quantum supports](spectral_counting/README.md) | Uses the number of distinct positive preimage sizes to parameterize projected counting, recover fiber histograms, and count possible quantum measurement outcomes. | [PDF](spectral_counting/spectral_counting.pdf) · [TeX](spectral_counting/spectral_counting.tex) | 2026-12-13 16:19:10 |
-| [Uniform sampling from projected solutions](perfect_projection/README.md) | Compares the oracle calls needed for exact uniform draws when a solver returns an arbitrary witness or only a yes-or-no answer. | [PDF](perfect_projection/perfect_projection.pdf) · [TeX](perfect_projection/perfect_projection.tex) | 2026-12-12 17:58:47 |
+| 22 | [Multiplicity spectra and quantum supports](fiber_spectra/README.md) | Recover distinct images, TV distance and quantum support by exact positive moments. | [PDF](fiber_spectra/fiber_spectra.pdf) · [TeX](fiber_spectra/fiber_spectra.tex) |
+| 23 | [Exact uniform draws from an unknown set](perfect_projection/README.md) | Draw one distinct output uniformly without a bound on fiber diversity. | [PDF](perfect_projection/perfect_projection.pdf) · [TeX](perfect_projection/perfect_projection.tex) |
 
 ## Related topics
 

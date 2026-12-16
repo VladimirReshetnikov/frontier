@@ -1,12 +1,12 @@
 # Frontier research library
 
-Browse **272 research packages** across **10 subjects** and **38 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **266 research packages** across **10 subjects** and **38 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 43 packages
+### [Complexity theory and algorithms](complexity-theory/README.md) · 37 packages · 38 papers
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
@@ -81,7 +81,7 @@ Classical mechanics, gravitational fields and null-cone models of quantum gravit
 
 A package keeps the original research files together. Some include several manuscripts. Open the topic guide to pick a paper, or the package README for details about proofs, code and verification. The [elliptic curve discrete logarithm study](complexity-theory/discrete-logarithms/hexagon-source/README.md) is distributed as LaTeX source only.
 
-Topic pages suggest a reading order. Registry dates come from the original ZIP files. Recorded checks and claims belong to the supplied reports. This catalog does not independently assess the mathematics.
+Topic pages suggest a reading order. Registry dates come from the original ZIP files. A reading copy may draw on more than one source. The registry tracks each original separately.
 
 Reports supplied as standalone PDFs have a separate editable source ending in `_reconstructed.tex`. These reconstructions focus on the mathematical content and omit chat prompts and unrelated page furniture. The original exports are preserved alongside them.
 

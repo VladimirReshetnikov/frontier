@@ -89,8 +89,12 @@ def check_kernel_bounds(
         assert len(leaf.overloaded) <= kr * (delta + r_max), (
             f"|H|={len(leaf.overloaded)} > k_rem*(delta+r)={kr * (delta + r_max)}"
         )
-        assert len(leaf.active_vertices) <= kr * (delta + r_max) ** 2, (
-            f"|U_act|={len(leaf.active_vertices)} exceeded quadratic bound"
+        incidences = sum(len(leaf.adj_und[v]) for v in leaf.overloaded)
+        assert incidences <= (r_max + 2) * kr * (delta + r_max), (
+            f"{incidences} incidences exceeded linear bound"
+        )
+        assert len(leaf.active_vertices) <= (r_max + 3) * kr * (delta + r_max), (
+            f"|U_act|={len(leaf.active_vertices)} exceeded linear bound"
         )
         if r_max == 0:
             assert len(leaf.active_vertices) <= kr * delta, (

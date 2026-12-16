@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-Each row represents one original ZIP or standalone PDF. Search for its exact filename, a research term or a report title. The study link opens the package guide. Topic headings open reading lists with links to the papers and their LaTeX sources.
+Each row represents one original ZIP or standalone PDF. Search for its exact filename, a research term or a report title. The study link opens the current package guide. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the original Windows file modification time, captured before extraction. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -35,7 +35,7 @@ Standalone PDF entries link to both the original export and a reconstructed TeX 
 
 ### [Fourier algorithms and convolution](complexity-theory/fourier-algorithms/README.md)
 
-The Bruhat FFT package includes the earlier finite group FFT as a reference. Read the solvable-group result first, then the extensions to other composition factors.
+For unrestricted batches see the [group transform paper](complexity-theory/fourier-algorithms/complexity_results/README.md). For the Bruhat construction see [rank-one groups](complexity-theory/fourier-algorithms/fourier_extensions/README.md).
 
 | Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
@@ -43,19 +43,19 @@ The Bruhat FFT package includes the earlier finite group FFT as a reference. Rea
 | 2026-12-14 17:00:45.3462917-08:00 | `fourier_depth.zip` | [Logarithmic-depth Fourier circuits over arbitrary fields](complexity-theory/fourier-algorithms/fourier_depth/README.md) |
 | 2026-12-14 20:51:03.6988243-08:00 | `complexity_results.zip` | [Group Fourier transforms and rectangular matrix batches](complexity-theory/fourier-algorithms/complexity_results/README.md) |
 | 2026-12-15 10:35:23.0267892-08:00 | `nonabelian_harmonic_complexity.zip` | [Fourier transforms on nonabelian groups](complexity-theory/fourier-algorithms/nonabelian_harmonic_complexity/README.md) |
-| 2026-12-15 11:28:46.5886799-08:00 | `fourier_extensions.zip` | [Finite group FFTs and batched lower bounds](complexity-theory/fourier-algorithms/fourier_extensions/README.md) |
+| 2026-12-15 11:28:46.5886799-08:00 | `fourier_extensions.zip` | [Bruhat FFTs and rank-one groups](complexity-theory/fourier-algorithms/fourier_extensions/README.md) |
 
 ### [SAT, Max-SAT and circuit counting](complexity-theory/sat/README.md)
 
-The four December 14 SAT archives arrived within six minutes. Compare cyclic cores with cycle surplus for incidence graphs. The per-literal and parity-test papers take different approaches to the bounds.
+Use biconnected incidence blocks for CNF. The finite-state compiler also accepts constraints specified by transition rules.
 
 | Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
 | 2026-12-13 14:55:23.2312176-08:00 | `sparse_outputs.zip` | [Hitting Set and sparse Max-SAT outputs](complexity-theory/sat/sparse_outputs/README.md) |
 | 2026-12-13 16:16:43.9196348-08:00 | `layer_count.zip` | [Counting solutions of shallow circuits](complexity-theory/sat/layer_count/README.md) |
-| 2026-12-14 16:55:55.0255377-08:00 | `sat_cyclic_core_2026-12-14.zip` | [SAT counting by cyclic core compression](complexity-theory/sat/sat_cyclic_core/README.md) |
-| 2026-12-14 16:56:46.2685601-08:00 | `subexponential_sat_progress.zip` | [Subexponential SAT bounds per literal](complexity-theory/sat/subexponential_sat_progress/README.md) |
-| 2026-12-14 16:57:28.1078735-08:00 | `subexponential_sat_cycles.zip` | [Cycle surplus and digit lifting in SAT](complexity-theory/sat/subexponential_sat_cycles/README.md) |
+| 2026-12-14 16:55:55.0255377-08:00 | `sat_cyclic_core_2026-12-14.zip` | [SAT counting by cyclic core compression](complexity-theory/sat/subexponential_sat/README.md) |
+| 2026-12-14 16:56:46.2685601-08:00 | `subexponential_sat_progress.zip` | [Compilation of finite-state constraints](complexity-theory/sat/subexponential_sat_progress/README.md) |
+| 2026-12-14 16:57:28.1078735-08:00 | `subexponential_sat_cycles.zip` | [Cycle surplus and digit lifting in SAT](complexity-theory/sat/subexponential_sat/README.md) |
 | 2026-12-14 17:01:13.8066425-08:00 | `subexponential_sat.zip` | [Subexponential SAT with local parity tests](complexity-theory/sat/subexponential_sat/README.md) |
 
 ### [Projected counting and sampling](complexity-theory/projected-counting/README.md)
@@ -64,7 +64,7 @@ The four December 14 SAT archives arrived within six minutes. Compare cyclic cor
 | --- | --- | --- |
 | 2026-12-12 17:58:47.0696725-08:00 | `perfect_projection.zip` | [Uniform sampling from projected solutions](complexity-theory/projected-counting/perfect_projection/README.md) |
 | 2026-12-13 16:18:04.4058932-08:00 | `fiber_spectra.zip` | [Projected counting through multiplicity spectra](complexity-theory/projected-counting/fiber_spectra/README.md) |
-| 2026-12-13 16:19:10.0544227-08:00 | `spectral_counting.zip` | [Counting circuit images and quantum supports](complexity-theory/projected-counting/spectral_counting/README.md) |
+| 2026-12-13 16:19:10.0544227-08:00 | `spectral_counting.zip` | [Counting circuit images and quantum supports](complexity-theory/projected-counting/fiber_spectra/README.md) |
 
 ### [Graph algorithms and exact counting](complexity-theory/graph-algorithms/README.md)
 
@@ -80,11 +80,11 @@ The four December 14 SAT archives arrived within six minutes. Compare cyclic cor
 
 ### [Automata, search and proof systems](complexity-theory/models-and-reductions/README.md)
 
-The December 5 sum-check notes are separate tests of the proposal. The hyphenated name uses a two-qubit example and the underscored name uses three qubits.
+For sum-check see the transcript examples in Section 3 and the linear readout bounds in Section 5.
 
 | Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
-| 2026-12-05 13:39:49.5791565-08:00 | `unitarity-and-sumcheck.zip` | [Two-qubit test of sum-check derandomization](complexity-theory/models-and-reductions/unitarity-and-sumcheck/README.md) |
+| 2026-12-05 13:39:49.5791565-08:00 | `unitarity-and-sumcheck.zip` | [Two-qubit test of sum-check derandomization](complexity-theory/models-and-reductions/unitarity_and_sumcheck/README.md) |
 | 2026-12-05 13:40:47.9554269-08:00 | `unitarity_and_sumcheck.zip` | [Three-qubit tests of sum-check recurrences](complexity-theory/models-and-reductions/unitarity_and_sumcheck/README.md) |
 | 2026-12-14 16:53:08.5167492-08:00 | `tfnp_equilibria_oracle_lp.zip` | [Total search, Nash equilibria, and oracle optimization](complexity-theory/models-and-reductions/tfnp_equilibria_oracle_lp/README.md) |
 | 2026-12-14 17:38:55.0438402-08:00 | `automata_logspace_nc_pit.zip` | [Two-way automata and logspace identity testing](complexity-theory/models-and-reductions/automata_logspace_nc_pit/README.md) |
@@ -98,12 +98,12 @@ The December 5 sum-check notes are separate tests of the proposal. The hyphenate
 
 ### [Algorithms for ordinal arithmetic](complexity-theory/ordinal-arithmetic/README.md)
 
-The fast multiplication paper names the Cantor normal form study as Part I. The last package has a task index on page 2 covering both output bounds and indexed access.
+The ordinal paper covers output sizes, indexed access and matrix batches. Its task index is on page 2.
 
 | Modified (Pacific) | Original file | Study |
 | --- | --- | --- |
-| 2026-12-12 15:16:47.7295697-08:00 | `cnf_complexity.zip` | [Complexity of Cantor normal form arithmetic](complexity-theory/ordinal-arithmetic/cnf_complexity/README.md) |
-| 2026-12-12 15:51:49.8643944-08:00 | `ordinal_acceleration.zip` | [Fast multiplication and ordinal powers](complexity-theory/ordinal-arithmetic/ordinal_acceleration/README.md) |
+| 2026-12-12 15:16:47.7295697-08:00 | `cnf_complexity.zip` | [Complexity of Cantor normal form arithmetic](complexity-theory/ordinal-arithmetic/ordinal_arithmetic/README.md) |
+| 2026-12-12 15:51:49.8643944-08:00 | `ordinal_acceleration.zip` | [Fast multiplication and ordinal powers](complexity-theory/ordinal-arithmetic/ordinal_arithmetic/README.md) |
 | 2026-12-12 16:34:21.6141659-08:00 | `ordinal_arithmetic.zip` | [Complexity of ordinal arithmetic below ε₀](complexity-theory/ordinal-arithmetic/ordinal_arithmetic/README.md) |
 
 ### [Computational number theory and lattice algorithms](complexity-theory/computational-number-theory/README.md)

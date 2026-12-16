@@ -1,20 +1,16 @@
 # Algorithms for ordinal arithmetic
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-Here CNF means Cantor normal form. Compare the two treatments of encoding and access costs below ε₀, then follow fast multiplication for batched operations. The related combinatorics papers count equivalent expressions.
+Here CNF means Cantor normal form. For the expanded output see Sections 2–6. For lengths, symbols, powers and the linear-space tradeoff see Sections 7–9. For dominance and ordered products use Sections 10–12.
 
-**Reading order.** The fast multiplication paper names the Cantor normal form study as Part I. The last package has a task index on page 2 covering both output bounds and indexed access.
+## Papers
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-## Reports
-
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Complexity of Cantor normal form arithmetic](cnf_complexity/README.md) | Analyzes addition, multiplication and exponentiation below ε₀ using fully expanded hereditary Cantor normal forms with binary coefficients. | [PDF](cnf_complexity/cnf_complexity.pdf) · [TeX](cnf_complexity/cnf_complexity.tex) | 2026-12-12 15:16:47 |
-| [Complexity of ordinal arithmetic below ε₀](ordinal_arithmetic/README.md) | Analyzes output lengths, multitape running times and direct access for addition, multiplication and exponentiation in hereditary Cantor normal form. | [PDF](ordinal_arithmetic/ordinal_arithmetic.pdf) · [TeX](ordinal_arithmetic/ordinal_arithmetic.tex) | 2026-12-12 16:34:21 |
-| [Fast multiplication and ordinal powers](ordinal_acceleration/README.md) | Applies fast integer multiplication to ordinal coefficients, indexed access to powers and batched computations in hereditary Cantor normal form. | [PDF](ordinal_acceleration/ordinal_acceleration.pdf) · [TeX](ordinal_acceleration/ordinal_acceleration.tex) | 2026-12-12 15:51:49 |
+| 38 | [Ordinal arithmetic, indexed access and length tables](ordinal_arithmetic/README.md) | Compare expansion, length, indexed access and ordered matrix products in Cantor normal form. | [PDF](ordinal_arithmetic/ordinal_arithmetic.pdf) · [TeX](ordinal_arithmetic/ordinal_arithmetic.tex) |
 
 ## Related topics
 

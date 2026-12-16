@@ -69,7 +69,7 @@ class LeafInstance:
         active_vertices: Sorted tuple of undecided vertices inside N_und[H].
         overloaded: Sorted tuple of overloaded vertices H (undecided or locked_kept).
         forced_deleted: Tuple of vertices committed to S on this branch (for disjointness audit).
-        forced_kept: Tuple of vertices committed to V \ S on this branch (for disjointness audit).
+        forced_kept: Tuple of vertices committed to remain on this branch (for disjointness audit).
     """
 
     k_rem: int
@@ -408,6 +408,12 @@ def generate_leaves(
         # Kernel-size pruning: each u in S_rem hits at most (delta + r_max) overloaded vertices.
         if len(overloaded) > kr * (delta + r_max):
             return
+        # Lemma 4.1 counts ordered overloaded-to-undecided incidences.
+        # A feasible deletion set pays for either deleted endpoint,
+        # leaving at most r_max surviving neighbors per kept center.
+        incidence_count = sum(len(adj_und_leaf[v]) for v in overloaded)
+        if incidence_count > (r_max + 2) * kr * (delta + r_max):
+            return
 
         active_set: Set[int] = set()
         for v in overloaded:
@@ -418,7 +424,7 @@ def generate_leaves(
 
         # For r = 0, every active edge must be covered by S_rem, and each vertex has deg <= delta - 1.
         if r_max == 0:
-            m_act = sum(len(adj_und_leaf[v]) for v in overloaded) // 2
+            m_act = incidence_count // 2
             if m_act > kr * (delta - 1):
                 return
 

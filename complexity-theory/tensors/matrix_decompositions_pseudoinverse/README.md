@@ -1,5 +1,10 @@
 # Exact Asymptotic Complexity Laws for Matrix Decompositions and Moore–Penrose Pseudoinversion
 
+[Topic](../README.md) · [Paper](matrix_decompositions_pseudoinverse.pdf) · [LaTeX source](matrix_decompositions_pseudoinverse.tex) · [Overview](../../complexity-overview.pdf)
+
+For a square input the exponent saving peaks at rank exponent $1/\sqrt3$ and equals $1-\sqrt3/2$. The upper exponents have arbitrarily small fixed slack.
+
+
 Companion code and verification suite for the paper:
 
 > **Exact Asymptotic Complexity Laws for Rank-Profile Matrix Decompositions, Rectangular QR and Complete Orthogonal Factorization, Moore–Penrose Pseudoinversion, and Polynomial Hermite Normal Forms**

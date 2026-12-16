@@ -11,9 +11,9 @@ Provides:
 2. JetElement: Exact characteristic-free local quotient algebra
    J = K[dX, dY] / ((dX)^2, (dY)^2) verifying Lemma 2.1 (localization-to-jet
    ring homomorphism and rank/dimension bounds on cache-epoch bilinear forms).
-3. tripod_io_lower_bound: Exact optimizer for the tripod spectral lower bound
+3. tripod_io_lower_bound: Numerical grid for the tripod spectral lower bound
    sup_{a in A} sum_i (A_i K_i / 3M)^{a_1} (K_i C_i / 3M)^{a_2} (C_i A_i / 3M)^{a_3}
-   across square, rectangular, and one-matrix-in-cache regimes (Theorem 2.3).
+   on the normalized surface D_*(a)=1 (Theorem 2.4).
 4. EpochCheckpointedProgram: External-memory epoch-checkpointed reverse-mode
    automatic differentiation computing exact gradients of det(A) and tr(A^{-1})
    on a 6M-register cache in O(Q + n^2/B) block I/Os (Theorem 3.1 & Theorem 3.2).
@@ -203,12 +203,28 @@ def tripod_io_lower_bound(
     batches: Sequence[Tuple[int, int, int]], M: int, B: int, grid_res: int = 120
 ) -> Tuple[float, Tuple[float, float, float]]:
     """
-    Computes the tripod curved-simplex supremum in Theorem 2.3:
-      Phi_sup = sup_{a in A} sum_i (A_i K_i / (3M))^{a_1} (K_i C_i / (3M))^{a_2} (C_i A_i / (3M))^{a_3}
-    over A = {a >= 0 : D_*(a) <= 1}, returning (M/(2B) * Phi_sup, argmax_a).
+    Sample Theorem 2.4's normalized surface D_*(a) = 1.
+
+    Return the tripod term M/(2B) times the largest sampled sum when
+    the sum exceeds 1, else zero, and the maximizing sampled arms.
+    The scan term is separate. This floating-point estimate need not
+    attain the exact maximum for a general batch.
     """
+    if not 1 <= B <= M or grid_res < 1:
+        raise ValueError("Expected 1 <= B <= M and grid_res >= 1")
+    if not batches or any(min(t) < 1 for t in batches):
+        raise ValueError("Expected a nonempty batch of positive dimensions")
+    # A single vertex simultaneously maximizes the terms when every
+    # product has a thin side and the same index has a largest volume.
+    # Compare the aggregate with the threshold using integers.
+    volumes = [(a * k, k * c, c * a) for a, k, c in batches]
+    if all(min(v) <= 3 * M for v in volumes):
+        for j in range(3):
+            if all(v[j] == max(v) for v in volumes):
+                total = sum(v[j] for v in volumes)
+                arms = tuple(float(i == j) for i in range(3))
+                return (total / (6 * B) if total > 3 * M else 0.0), arms
     candidates: List[Tuple[float, float, float]] = [
-        (0.0, 0.0, 0.0),
         (1.0, 0.0, 0.0),
         (0.0, 1.0, 0.0),
         (0.0, 0.0, 1.0),
@@ -219,30 +235,25 @@ def tripod_io_lower_bound(
         candidates.append((float(t), 0.0, float(1.0 - t)))
         candidates.append((0.0, float(t), float(1.0 - t)))
 
-    ks = np.linspace(0.01, 0.99, grid_res)
-    for u1 in ks:
-        for u2 in ks:
-            if u1 + u2 >= 0.995:
-                continue
-            u3 = 1.0 - u1 - u2
+    for u1 in range(1, grid_res):
+        for u2 in range(1, grid_res - u1):
+            u3 = grid_res - u1 - u2
             d = tripod_rate_D_star(float(u1), float(u2), float(u3))
             candidates.append((float(u1 / d), float(u2 / d), float(u3 / d)))
 
     best_val = -1.0
-    best_a = (0.0, 0.0, 0.0)
+    best_a = candidates[0]
     denom = 3.0 * M
     for a1, a2, a3 in candidates:
-        total = 0.0
-        for A_i, K_i, C_i in batches:
-            r1 = (A_i * K_i) / denom
-            r2 = (K_i * C_i) / denom
-            r3 = (C_i * A_i) / denom
-            total += (r1 ** a1) * (r2 ** a2) * (r3 ** a3)
+        total = math.fsum(
+            (v1 / denom) ** a1 * (v2 / denom) ** a2 * (v3 / denom) ** a3
+            for v1, v2, v3 in volumes
+        )
         if total > best_val:
             best_val = total
             best_a = (a1, a2, a3)
 
-    io_bound = (M / (2.0 * B)) * best_val if best_val > 1.0 else 0.0
+    io_bound = (M / (2.0 * B)) * best_val if best_val > 1.0 + 1e-12 else 0.0
     return io_bound, best_a
 
 

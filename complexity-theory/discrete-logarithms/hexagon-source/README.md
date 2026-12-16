@@ -6,7 +6,7 @@ Describes a proposed classical subexponential algorithm for elliptic curve discr
 
 [Main TeX](main.tex) · [Abstract](abstract.tex)
 
-This archive contains LaTeX sources only. Start with the abstract and introduction, then use the chapter order in the main file.
+[Read the compiled paper](main.pdf). Start with the abstract and introduction, then use the chapter order in the main file.
 
 ## Manuscript sections
 

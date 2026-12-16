@@ -1,6 +1,6 @@
 # Companion code
 
-[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [SAT, Max-SAT and circuit counting](../../README.md) › [Subexponential SAT bounds per literal](../README.md)
+[Library](../../../../README.md) › [Complexity theory and algorithms](../../../README.md) › [SAT, Max-SAT and circuit counting](../../README.md) › [Compilation of finite-state constraints](../README.md)
 
 The CNF compiler, rational arithmetic and schedule checkers produce the certificates for the per-literal analysis. Start with the driver.
 

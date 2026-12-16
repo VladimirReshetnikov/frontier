@@ -1,27 +1,22 @@
 # Graph algorithms and exact counting
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-For vertex deletions, choose the class that should remain after deletion. For paths or tours, distinguish finding a long path from summing weights or listing distinct costs.
+Choose the class that must remain after vertex deletion. For paths and tours, distinguish finding a witness, listing distinct weights and counting every object. The bounded-degree and split papers share a vertex-cover routine and the signed [Hamming-layer method](../sat/layer_count/README.md).
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+## Papers
 
-## Deletion sets and structural parameters
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Counting vertex covers and bounded-degree deletions](bounded_degree_counts/README.md) | Develops parameterized algorithms for exact weighted counts of vertex deletions that leave a graph of bounded maximum degree. | [PDF](bounded_degree_counts/bounded_degree_counts.pdf) · [TeX](bounded_degree_counts/bounded_degree_counts.tex) | 2026-12-14 11:38:15 |
-| [Counting feedback vertex sets](feedback_sets/README.md) | Develops a disjoint reduction for subexponential parameterized counting of weighted and independent vertex deletions that break all graph cycles. | [PDF](feedback_sets/feedback_sets.pdf) · [TeX](feedback_sets/feedback_sets.tex) | 2026-12-12 18:37:39 |
-| [Counting pseudoforests without multiplicity](pseudoforests/README.md) | Uses signed root choices to count induced pseudoforests and deletion sets and to evaluate the Tutte polynomial of a bicircular matroid. | [PDF](pseudoforests/pseudoforests.pdf) · [TeX](pseudoforests/pseudoforests.tex) | 2026-12-13 16:56:31 |
-| [Counting split graph deletions and colorings](split_polar_counts/README.md) | Uses Euler characteristic identities to count split and pseudo-split vertex deletions and studies graph coloring parameterized by vertex cover. | [PDF](split_polar_counts/split_polar_counts.pdf) · [TeX](split_polar_counts/split_polar_counts.tex) | 2026-12-14 13:00:22 |
-
-## Paths, tours and structured matrices
-
-| Study and package guide | Problem | Open | ZIP modified |
-| --- | --- | --- | --- |
-| [Long paths, cycles and detours](long_paths/README.md) | Studies deterministic parameterized algorithms for finding long paths and cycles in undirected graphs, including paths exceeding the shortest distance by a prescribed amount. | [PDF](long_paths/long_paths.pdf) · [TeX](long_paths/long_paths.tex) | 2026-12-12 17:59:47 |
-| [Distinct costs of Hamiltonian tours](tour_spectra/README.md) | Studies output-sensitive enumeration of tour costs and witnesses for asymmetric traveling salesman instances with signed binary arc costs. | [PDF](tour_spectra/tour_spectra.pdf) · [TeX](tour_spectra/tour_spectra.tex) | 2026-12-12 17:34:39 |
-| [Exact counting for dense structured matrices](dense_counts/README.md) | Studies subexponential algorithms for permanents, weighted Hamiltonian cycles and graceful labelings using Toeplitz and finite group convolution matrices. | [PDF](dense_counts/dense_counts.pdf) · [TeX](dense_counts/dense_counts.tex) | 2026-12-13 15:31:42 |
+| 24 | [Deletion to prescribed degrees and vertex covers](bounded_degree_counts/README.md) | Use active incidences or a sparse Hamming layer to count signed deletions at fixed degree caps. | [PDF](bounded_degree_counts/bounded_degree_counts.pdf) · [TeX](bounded_degree_counts/bounded_degree_counts.tex) |
+| 25 | [Counting every deletion that breaks all cycles](feedback_sets/README.md) | Count all feedback vertex sets, with signed weights and long-path compression. | [PDF](feedback_sets/feedback_sets.pdf) · [TeX](feedback_sets/feedback_sets.tex) |
+| 26 | [Pseudoforests and the bicircular Tutte polynomial](pseudoforests/README.md) | Compute bicircular Tutte and induced pseudoforest coefficients in polynomial space. | [PDF](pseudoforests/pseudoforests.pdf) · [TeX](pseudoforests/pseudoforests.tex) |
+| 27 | [Split partitions, deletion counts and coloring](split_polar_counts/README.md) | Count each deletion once. For coloring, compare sparsity with the number of distinct outside profiles (neighborhood and color list). | [PDF](split_polar_counts/split_polar_counts.pdf) · [TeX](split_polar_counts/split_polar_counts.tex) |
+| 28 | [Paths, cycles and excess over shortest distance](long_paths/README.md) | Find paths and cycles by length or by excess over shortest distance. | [PDF](long_paths/long_paths.pdf) · [TeX](long_paths/long_paths.tex) |
+| 29 | [Distinct tour costs on arbitrary digraphs](tour_spectra/README.md) | Enumerate distinct Hamiltonian tour costs and witnesses without matrix structure. | [PDF](tour_spectra/tour_spectra.pdf) · [TeX](tour_spectra/tour_spectra.tex) |
+| 30 | [Permanents and tours in dense structured matrices](dense_counts/README.md) | Get multiplicities for structured tours, or use simultaneous transfers to count matchings. | [PDF](dense_counts/dense_counts.pdf) · [TeX](dense_counts/dense_counts.tex) |
 
 ## Related topics
 

@@ -1,41 +1,21 @@
-import math
 #!/usr/bin/env python3
-"""
-Verification and Reference Implementation Suite for:
-  "Polynomial-Time Discrete Logarithms in Small Characteristic, Algebraic Matrix
-   Orbits, and Factor-Free Elliptic Curve Relation Lattices"
+"""Finite examples for small characteristic, matrix orbits, and elliptic relations.
 
-Verifies all four main theorems of the paper computationally:
-  Suite 1 (Theorems 1.1, 2.1, 3.1):
-    - Odd-characteristic modulo-L^2 secant Gram symmetry M_r^T W M_{r'} = M_{r'}^T W M_r,
-      orthogonality M_r^T W Psi = 0 (mod L^2), and exact norm Psi^T W Psi = L * unit (mod L^2)
-      via quadratic eigenline discriminant cancellation Delta(F, G') = B_0(F, G')^2 - 4 det(F) det(G').
-    - Multi-coset (T_1 / 2 T_1) rank-2 bundle / circle system and single-grid (T_0 = 2 T_1)
-      system over k = F_25 (p = 5, s = 5, d = 6, L = 31), recovering true discrete logarithms
-      in J = F_{25^6}^* modulo 31 up to a common unit and solving end-to-end DLP in F_{5^3}^*.
-    - Odd-characteristic two-round common-power polynomial interpolation decoder D(z^s) = R(z) A(z)
-      recovering arbitrary exponents x in [0, q^d - 1) in the presence of an unknown multiplier.
-  Suite 2 (Theorem 1.2):
-    - Universal algebraic decision-tree lower bound B(s) = 2^{floor(s/2)} + 2^{floor((s-1)/2)}
-      verified against exact Bellman-optimality DP over multiplication/equality-test trees.
-    - Sublinear-in-p deterministic Weil-Legendre shifted quadratic-character coordinate hashing
-      uniquely separating all elements of F_p in O(log p) tests across odd primes.
-  Suite 3 (Theorem 1.3):
-    - Factor-free deterministic matrix semigroup solver A^x = B and exact transient/period
-      extractor (tau(A), e(A)) in M_m(F_{p^n}) via Fitting decomposition, Frobenius primary
-      extension towers, base-p unipotent digit extraction, and pairwise extended-GCD merging.
-    - Commuting matrix multiplicative relation lattice Lambda_mult(A_1, ..., A_r) <= Z^r
-      in GL_m(F_{p^n}) verified against exhaustive group enumeration.
-  Suite 4 (Theorem 1.4):
-    - Rank-s regularized elliptic nets W_v and division-free telescoping gate weights Omega(v)
-      combined with 2D/3D balanced base-B sphere isolation on non-cyclic bicyclic elliptic
-      curves E(F_q) ~= Z/N_1 Z x Z/N_2 Z, recovering exact bicyclic invariant factors, full
-      HNF relation lattices Lambda_E(P_1, P_2, P_3) <= Z^3, and multi-base ECDLP solutions.
-    - Quaternion double-distortion Weil-pairing reduction on supersingular elliptic curves
-      demonstrating why two non-commuting trace-zero endomorphisms (psi_1, psi_2) eliminate
-      eigenvector blind spots in E[ell] ~= F_ell^2.
+1. Test secant identities modulo 31^2, construct the scaled circle table
+   over F_25, decode five sampled exponents over F_(81^2), and test a
+   block kernel computation modulo 360.
+2. Compare a decision-tree recurrence with a closed form through depth 21
+   and separate the elements of selected prime fields by character values.
+3. Check one singular matrix orbit and a lattice of commuting matrices.
+4. Check regularized gate values, isolate a witness on a finite sphere,
+   and compare two distortion maps on the 5-torsion.
+
+These examples do not establish asymptotic bounds or supply the general
+elliptic evaluation hypotheses.
 """
 
+import math
+from functools import lru_cache
 from collections import Counter
 from itertools import combinations_with_replacement, product
 from math import gcd
@@ -370,7 +350,7 @@ def velu_quotient_short(E: EllipticCurveOdd, H_pts):
 # =============================================================================
 
 def run_suite_1():
-    print("=== SUITE 1: Odd-Characteristic Polynomial-Time DLP & Modulo-L^2 Secant Symmetry ===")
+    print("=== SUITE 1: Odd-Characteristic Examples & Modulo-L^2 Secant Symmetry ===")
     k = Fp2(5, 2)
     sq_k = {k.sq(x) for x in k.elems}
     delta = next(x for x in k.elems if x not in sq_k)
@@ -587,7 +567,7 @@ def run_suite_1():
             for t0 in twice_T1:
                 covered.add(E1_k2.add(b, t0))
 
-    # 2. Direct Modulo-L^2 Secant Gram & Norm Verification (Theorem 3.1(b)):
+    # 2. Direct Modulo-L^2 Secant Gram & Norm Verification:
     b0 = next(b for b in coset_reps if b is not None)
     omega0 = next(t for t in Gamma if trace_map[t] == b0)
     base0 = E1_k2.add(diff_map[omega0], E1_k2.neg(R_star))
@@ -674,7 +654,7 @@ def run_suite_1():
             assert np.array_equal(G12, G21), "Secant Gram symmetry failed in odd characteristic!"
     print(f"  [PASS] Odd-characteristic Secant Gram symmetry M_r^T W M_{{r'}} == M_{{r'}}^T W M_r (mod {L2}) verified across all 662x662 entries!")
 
-    # 3. End-to-end DLP solver in F = F_{5^3}^* (|F^*| = 124 = 4 * 31) using the 4-coset table:
+    # 3. Recover a scaled table from four cosets over F_25:
     def solve_circle_table(b_list):
         ncols = len(reps)
         rows_mod_L = []
@@ -763,10 +743,7 @@ def run_suite_1():
         b_table[z_k] = (scale * (d_full[V] - d_full[None])) % L
     print(f"  [PASS] Recovered scaled logarithm table on {len(b_table)} abscissas of E^tw(F_25) (rank 1 over Z/31Z)")
 
-    # 4. Verify Odd-Characteristic Two-Round Common-Power Interpolation Decoder (Theorem 2.1):
-    # Test over p = 3, s = 9, q = 81 (with d = 2, J = F_{81^2}) AND direct p = 5 system D(z^s) = R(z) A(z)!
-    # Let's test over p = 3, s = 27, q = 729? Even faster: p = 3, s = 27 -> q = 729, or p = 3, s = 9, d = 2 -> J = F_{81^2}!
-    # Let's test exact two-round interpolation D(z^s) = R(z) A(z) over F_{p^e} in odd characteristic p = 3!
+    # 4. Two-round interpolation over F_81 and its quadratic extension.
     # Build F_81 = F_3[t]/(t^4 + t + 2) and J = F_{81}[u]/(u^2 - t) = F_{81^2} (s = 9, q = 81, d = 2, N = 81^2 - 1 = 6560)!
     class PrimeField:
         def __init__(self, p_val):
@@ -818,6 +795,9 @@ def run_suite_1():
     F3 = PrimeField(3)
     # x^4 + x + 2 is primitive over F_3 (3^4 - 1 = 80)
     k81 = PolyExtField(F3, [2, 1, 0, 0, 1])
+    # Memoize the small base field only. Each binary table has at most 81^2 entries.
+    for op in ("add", "sub", "mul", "neg", "inv"):
+        setattr(k81, op, lru_cache(maxsize=81**2)(getattr(k81, op)))
     k81_elems = [tuple(c) for c in product(range(3), repeat=4)]
     assert k81.pow((0, 1, 0, 0), 80) == k81.one and k81.pow((0, 1, 0, 0), 40) != k81.one
     t_gen = (0, 1, 0, 0)
@@ -827,14 +807,14 @@ def run_suite_1():
     s_dec, d_dec, q_dec = 9, 2, 81
     N_dec = q_dec ** d_dec - 1
 
-    # Take Kummer twist sample set Omega = {z in k81^* : z(z^2 + z + t_gen^2) is nonsquare in k81^*}
-    # Notice (t_gen^2)^9 = t_gen^18; to make z -> z^9 preserve Omega (or map Omega_Y to Omega_{Y'}),
-    # take curve Y over F_9 (so coefficients lie in F_9 = {x in k81 : x^9 = x})!
-    # An element of order 8 in k81^* is t_gen^10 in F_9^* \ (F_9^*)^2? Wait: every element of F_9^* is a square in F_81^*!
-    # Even simpler: f_Y(z) = z^3 - z (defined over F_3 subset F_9!), then f_Y(z^9) = f_Y(z)^9, and since 9 is ODD,
-    # f_Y(z^9) is a nonsquare in F_81^* IFF f_Y(z)^9 is a nonsquare in F_81^* IFF f_Y(z) is a nonsquare in F_81^*!!
-    Omega_81 = [z for z in k81_elems if z != k81.zero and k81.pow(k81.sub(k81.pow(z, 3), z), 40) != k81.one]
-    print(f"  Kummer twist sample set |Omega| on y^2 = z^3 - z over F_81: {len(Omega_81)} (> d*s = {d_dec*s_dec})")
+    # On y^2 = z^3 - z, Frobenius z -> z^9 permutes the nonsquare fibers.
+    # Euler's criterion gives -1 there. A zero at a branch point gives 0.
+    Omega_81 = [z for z in k81_elems
+                if k81.pow(k81.sub(k81.pow(z, 3), z), 40) == k81.neg(k81.one)]
+    squares = {k81.mul(y, y) for y in k81_elems}
+    assert set(Omega_81) == {z for z in k81_elems if k81.sub(k81.pow(z, 3), z) not in squares}
+    assert {k81.pow(z, s_dec) for z in Omega_81} == set(Omega_81)
+    print(f"  Kummer twist sample set |Omega| on y^2 = z^3 - z over F_81: {len(Omega_81)} (> 2*d*s = {2*d_dec*s_dec})")
     assert len(Omega_81) > 2 * d_dec * s_dec
 
     def solve_min_deg_D(R_tab, U_max, V_max):
@@ -918,7 +898,7 @@ def run_suite_1():
         z_anc = Omega_81[0]
         inv_R_anc = J_81.inv(R_orig[z_anc])
 
-        # Two-round search with translation offsets (Proposition 23.1 / Theorem 2.1):
+        # Two-round search with translation offsets:
         recovered_x = None
         # Step size r_step = 2 on [0, s_dec)
         offsets = [0, 2, 4, 6, 8]
@@ -972,7 +952,7 @@ def run_suite_1():
         assert recovered_x == x_true, f"Decoder failed on trial {trial}: expected {x_true}, got {recovered_x}"
     print("  [PASS] Odd-characteristic (p=3, F_{81^2}) Two-Round Common-Power Decoder recovered all 5 random exponents with unknown multipliers!")
 
-    # 5. Verify Recursive Divide-and-Conquer Block Kernel Extraction over Z/LZ (Proposition 4.3):
+    # 5. Verify Recursive Divide-and-Conquer Block Kernel Extraction over Z/LZ:
     # Spectral radius of [[4, 1], [1, 2]] is 3 + sqrt(2) ~= 4.4142 < 2^{9/4} ~= 4.7568 (log_2(3+sqrt(2)) ~= 2.1422 < 2.25).
     def bezout_2x1(a1_v: int, a2_v: int, L_mod: int):
         a1_v %= L_mod
@@ -1080,7 +1060,7 @@ def run_suite_1():
                   for c0 in range(mod_pp) for c1 in range(mod_pp)
                   for c2 in range(mod_pp) for c3 in range(mod_pp)}
         assert true_k == span_k
-    print("  [PASS] Recursive O(c^{9/4+o(1)}) block kernel extraction verified over Z/360Z (mod 2^3, 3^2, 5)!")
+    print("  [PASS] Recursive block kernel extraction verified over Z/360Z (mod 2^3, 3^2, 5)!")
 
 
 # =============================================================================
@@ -1111,7 +1091,7 @@ def run_suite_2():
 
     for s in range(0, 22):
         assert C_dp(0, s) == B_closed(s), f"Mismatch at s={s}: DP={C_dp(0,s)} vs B={B_closed(s)}"
-    print("  [PASS] Exact Bellman DP matches closed-form bound B(s) = 2^{floor(s/2)} + 2^{floor((s-1)/2)} for all 0 <= s <= 21!")
+    print("  [PASS] Exact Bellman DP matches B(0) = 1 and B(s) = 2^{floor(s/2)} + 2^{floor((s-1)/2)} for 1 <= s <= 21!")
 
     # 2. Verify deterministic Weil-Legendre shifted character hashing separates all elements of F_p in O(log p) tests:
     for p in [17, 31, 61, 127, 257, 521]:
@@ -1410,7 +1390,7 @@ def factor_monic_berlekamp(f_poly, p: int, F):
 
 def solve_matrix_semigroup_dlp(A, B, p: int):
     """
-    Deterministic factor-free solver for A^x = B and (tau(A), e(A)) in M_m(F_p) (Theorem 1.3).
+    Deterministic factor-free solver for A^x = B and (tau(A), e(A)) in M_m(F_p).
     """
     m = A.shape[0]
     A = A.copy() % p
@@ -1466,7 +1446,7 @@ def solve_matrix_semigroup_dlp(A, B, p: int):
         K_ext = type("Kext", (), {})()
         d_ext = len(g_irred) - 1
         N_ord = (p ** d_ext) - 1
-        # Deterministic evaluation in K_i (backed in asymptotic regime by Theorem 1.1)
+        # Deterministic evaluation in K_i
         cur_p = [1]
         ord_b, hit_x = None, None
         for idx_e in range(N_ord + 1):
@@ -1712,7 +1692,7 @@ class RegularizedEllipticNet:
     """
     Reference implementation of Stange's confluent elliptic net W_v (eq. 1.2)
     and Zhang's regularized division quotient C_{b, v} & telescoping gate weight
-    Omega(v) (Proposition 1.2) for arbitrary rank s >= 1 over F_p (p > 3).
+    Omega(v) for arbitrary rank s >= 1 over F_p (p > 3).
     """
     def __init__(self, p: int, a4: int, a6: int, points: list):
         self.p = p
@@ -1938,7 +1918,7 @@ class RegularizedEllipticNet:
         return total
 
     def Omega(self, v: tuple, chain_endpoints: list) -> int:
-        """Division-free telescoping gate weight Omega(v) (eq. 1.10 / Proposition 1.2)."""
+        """Division-free telescoping gate weight Omega(v)."""
         p = self.p
         v = tuple(int(x) for x in v)
         t = len(chain_endpoints) - 1
@@ -1969,9 +1949,9 @@ def run_suite_4():
     # 1. Verify Example 1.3 of Zhang (y^2 = x^3 + x + 1 over F_13, P=(4,2) of order 9, chain [0, 1, 4, 9])!
     net13 = RegularizedEllipticNet(13, 1, 1, [(4, 2)])
     assert [net13.Omega((i,), [0, 1, 4, 9]) for i in (0, 1, 8, 9)] == [10, 0, 0, 4]
-    print("  [PASS] Reproduced rank-1 regularized gate weight table Omega(0..9) = [10, 0, 0, 4] on y^2 = x^3 + x + 1 / F_13!")
+    print("  [PASS] Reproduced rank-1 regularized gate weights at indices [0, 1, 8, 9] with values [10, 0, 0, 4] on y^2 = x^3 + x + 1 / F_13!")
 
-    # 2. Non-cyclic Bicyclic Elliptic Curve Relation Lattice & Multi-Base DLP (Theorem 1.4(a)):
+    # 2. Non-cyclic Bicyclic Elliptic Curve Relation Lattice & Multi-Base DLP:
     # Find a prime p and curve y^2 = x^3 + a4 x + a6 over F_p whose odd-order subgroup has BICYCLIC 3-torsion Z/3Z x Z/9Z or Z/3Z x Z/3Z or Z/5Z x Z/5Z!
     # Take p = 31 (31 == 1 mod 3): find E(F_31) ~= Z/3Z x Z/9Z (order 27, odd & coprime to 31!) or Z/3Z x Z/12Z -> odd block Z/3Z x Z/3Z (order 9) or p = 37 (order 27 or 45: Z/3Z x Z/15Z)!
     bicyclic_found = None
@@ -2068,7 +2048,7 @@ def run_suite_4():
     assert found_witness == (true_u2, true_u1, 1)
     print(f"  [PASS] 3D balanced base-5 sphere query isolated unique multi-base witness (u2, u1, m_3) = {found_witness} on non-cyclic curve (where 1D ECDLP [i]G2 = P3 has NO solution)!")
 
-    # 3. Quaternion Double-Distortion Supersingular Weil Pairing (Theorem 1.4(b)):
+    # 3. Quaternion Double-Distortion Supersingular Weil Pairing:
     # Consider supersingular E_0 : y^2 = x^3 + x over F_p with p = 19 (19 == 3 mod 4, so E_0 is supersingular!)
     # Over F_{19^2} = F_19[i]/(i^2 + 1), #E_0(F_{19^2}) = (19 + 1)^2 = 400 = 16 * 25 -> E_0[5](F_{19^2}) ~= F_5 x F_5!
     # Note two non-commuting endomorphisms in End_{F_{19^2}}(E_0):

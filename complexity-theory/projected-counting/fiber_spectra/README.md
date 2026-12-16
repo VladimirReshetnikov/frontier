@@ -1,49 +1,10 @@
 # Exact counting through multiplicity spectra
 
-**Projected CNF, statistical distance, and polynomial images**  
-Research manuscript dated 13 December 2026.
+[Topic](../README.md) · [Paper](fiber_spectra.pdf) · [LaTeX source](fiber_spectra.tex) · [Overview](../../complexity-overview.pdf)
 
-The complete paper is `fiber_spectra.pdf`. Its standalone source is
-`fiber_spectra.tex`; the distributed source does not require separate section
-files. The proposed contribution is a parameter-sensitive exact reduction,
-with explicit dependencies on the published counting and arithmetic
-encoding theorems listed in `SOURCES.md` and the paper.
+Use Sections 1–5 to count projected CNF solutions and recover positive fiber sizes from collision moments. A visible-only clause needs one copy. Section 6 treats joint profiles, total variation and coupling. Section 7 proves the sharp prefix bounds. Section 8 handles polynomial images.
 
-## Main result
-
-For a relation `F(x,y)`, let `a_x` count the hidden witnesses of visible word
-`x`. The parameter `t` is the number of **different positive values** of
-`a_x`, not the number of visible outputs and not the largest fiber size.
-
-The algorithm learns and certifies `t` adaptively. It obtains the exact
-projected count and full multiplicity histogram from precisely the first
-`2t+1` positive collision moments when the relation is nonempty. Each
-moment is an ordinary count of a formula that shares the visible variables
-and replicates only the hidden variables. No bound on `t` is an input.
-
-For fixed-width CNF, set `N = n+(2t+1)h` and
-`C = m0+(2t+1)m1`, where `m0` counts visible-only clauses. With the cited
-ordinary counting algorithm, the time is
-
-    poly(L,t) * 2^O(min{N log log N / sqrt(log N), C / sqrt(log C)}).
-
-Logarithms are regularized at small arguments in the paper. The polynomial
-factor charges all declared variables, the answers, and exact rational
-algebra. Constant `t` gives the usual subexponential ordinary-counting rate
-even if the positive fibers themselves are exponentially large.
-
-The same indicator polynomial supports counts under visible prefixes,
-ranking, unranking, and exactly uniform distinct-output sampling. Mixed
-moments give exact joint multiplicity histograms, total variation distances,
-and maximal couplings. The arithmetic application counts distinct
-fixed-format polynomial images and semialgebraic equivalence classes in
-
-    poly(H,t) * 2^O((t+1)b / sqrt(log((t+1)b))),
-
-where `b` measures box widths. Arbitrary coefficient heights and box offsets
-enter only the polynomial factor. The full paper proves the encoding,
-compression, bit bounds, exact stopping certificate, and sharp consecutive
-moment-prefix bounds.
+For circuit images, signed tables and algebraic measurements, start with Sections 9–12. Section 13 applies simultaneous transfers to matchings and connected sets. See the [quantum and structured checks](quantum/README.md). For a single uniform output with unbounded diversity, see [uniform projection](../perfect_projection/README.md).
 
 ## Reproduce the exact checks
 
@@ -155,7 +116,7 @@ answer can then be wrong. The paper and tests demonstrate this boundary.
 | `example.py` | Writes the machine-readable example certificate |
 | `example_certificate.json` | Exact moments, polynomial coefficients, histograms, TV |
 | `CHECKS.txt` | Recorded verification output |
-| `SOURCES.md` | Source snapshots, dependencies, and prior-manuscript comparison |
+| `SOURCES.md` | Source snapshots, dependencies, and related work |
 | `Makefile` | Standard build and verification commands |
 | `SHA256SUMS` | SHA-256 checksums of all other distributed files |
 

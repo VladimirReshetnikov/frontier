@@ -1,66 +1,50 @@
 # Complexity theory and algorithms
 
-[Library](../README.md) · [Archive registry](../REGISTRY.md)
+[Library](../README.md) · [Source archive dates](../REGISTRY.md) · [Overview PDF](complexity-overview.pdf) · [Overview LaTeX source](complexity-overview.tex)
 
-Start here for running time, circuit size, space, communication and reductions. For a counting problem, first identify what is counted and whether different witnesses for one solution are distinct.
-
-## Theorem overview
-
-[Read the overview](complexity-overview.pdf) · [Edit the LaTeX source](complexity-overview.tex)
-
-Compare the main results of 45 manuscripts in 43 packages across the ten topics below. The overview identifies the computational models, hypotheses and imported bounds behind the results. It reports the authors’ claims without independently verifying the proofs. Each entry links to the corresponding manuscript.
-
-**Part IV, pages 28–34**, traces the external results from OpenAI, Anthropic and Hexagon to the papers that use them. See the [correction to study 36](models-and-reductions/tfnp_equilibria_oracle_lp/CORRECTION.md) for the revised equilibrium selection result, proof and tests.
-
-## Comparing results
-
-The [results audit](RESULTS-AUDIT.md) compares the 45 studies and the binary-logarithm supplement. Study numbers follow the overview. Check the [errors and qualifications](RESULTS-AUDIT.md#errors-and-qualifications) before reusing a proof, especially in studies 18, 35, 36 and 42.
-
-- [Merge recommendations](RESULTS-AUDIT.md#merge-recommendations) explain which arguments can be presented together and which deserve separate treatments.
-- [Repeated results](RESULTS-AUDIT.md#repeated-results) and [stronger results](RESULTS-AUDIT.md#stronger-results-and-limits) compare the hypotheses, resource bounds and scope of each overlap.
-- [Deductions across papers](RESULTS-AUDIT.md#deductions-across-papers) give seven further arguments. The [study index](RESULTS-AUDIT.md#study-index) links each paper to the relevant findings. Run the [exact checks](audit_checks.py) to reproduce the finite examples and textual comparisons.
+The overview covers **38 main papers in 37 packages** and a vector-bundle supplement. Each numbered entry links to a manuscript and identifies its hypotheses. Part IV traces the external inputs from OpenAI, Anthropic and Hexagon. The statements are research claims. The [finite checks](research_checks.py) verify selected identities and boundary cases, including the interval for the binary wreath exponent.
 
 ## Choose a problem
 
-### [Boolean and arithmetic circuits](circuits/README.md) (5)
+### 01–05 · [Boolean and arithmetic circuits](circuits/README.md)
 
-How many gates does a computation need? The first pair connects integer multiplication and shifting to routing. The other papers study grid sums, Ising partition functions and polynomial families.
+Start with arithmetic circuits for size and depth, then compare lower bounds for restricted polynomial families. For sharper dimension-only interval bounds see [Fourier circuits](fourier-algorithms/fourier_depth/README.md).
 
-### [Tensors, matrices and data movement](tensors/README.md) (6)
+### 06–11 · [Fourier algorithms and convolution](fourier-algorithms/README.md)
 
-Look here for contraction exponents, tensor rank, structured transforms and the cost of linear algebra. For transfers between memory levels, start with the paper on communication costs.
+Choose between computing a transform, multiplying in the group algebra and sharing a circuit across many inputs. For finite groups, start with the general transform and batch bounds, then use the Bruhat construction for additional composition factors.
 
-### [Fourier algorithms and convolution](fourier-algorithms/README.md) (5)
+### 12–17 · [Tensors, matrices and data movement](tensors/README.md)
 
-The problem here is the cost of computing a transform. Start with the finite group papers for representation-theoretic methods, or the arbitrary-field paper for circuit depth. Two packages pair a group FFT paper with a paper on batches.
+Identify the resource being charged. The papers cover tensor rank, arithmetic operations, word and bit costs, and transfers between memory levels. For joint rather than separate rectangular products, see [matrix batches](fourier-algorithms/complexity_results/matrix_batches.pdf).
 
-### [SAT, Max-SAT and circuit counting](sat/README.md) (6)
+### 18–21 · [SAT, Max-SAT and circuit counting](sat/README.md)
 
-Find algorithms for Boolean satisfiability and counting assignments here. Follow the cycle papers for sparse incidence graphs, the per-literal work for unrestricted clause width, and the last two papers for related constraints.
+For CNF, start with the parity and incidence paper. For ordered finite-state constraints, use the compiler. The Hamming-layer paper supplies the weighted score method used in graph deletion and coloring. See also [equilibrium selection](models-and-reductions/tfnp_equilibria_oracle_lp/README.md) for the linear-clause reduction.
 
-### [Projected counting and sampling](projected-counting/README.md) (3)
+### 22–23 · [Projected counting and sampling](projected-counting/README.md)
 
-Many witnesses can represent the same output. These reports study how to count distinct outputs, recover the distribution of their multiplicities, or sample outputs uniformly.
+Start with the required output. Positive moments recover exact counts and level frequencies when diversity is small. The sampling algorithm uses an existence test and works even with many distinct positive multiplicities.
 
-### [Graph algorithms and exact counting](graph-algorithms/README.md) (7)
+### 24–30 · [Graph algorithms and exact counting](graph-algorithms/README.md)
 
-For vertex deletions, choose the class that should remain after deletion. For paths or tours, distinguish finding a long path from summing weights or listing distinct costs.
+Choose the class that must remain after vertex deletion. For paths and tours, distinguish finding a witness, listing distinct weights and counting every object. The bounded-degree and split papers share a vertex-cover routine and the signed [Hamming-layer method](sat/layer_count/README.md).
 
-### [Automata, search and proof systems](models-and-reductions/README.md) (4)
+### 31–33 · [Automata, search and proof systems](models-and-reductions/README.md)
 
-These problems compare computational models and the information available to an algorithm or verifier. The two sum-check notes examine different quantum circuits and have nearly identical filenames.
+Check the available information first. The papers distinguish a faithful alphabet encoding, explicit circuits, a violated constraint and a single message in an interactive proof.
 
-### [Discrete logarithms](discrete-logarithms/README.md) (2)
+### 34–35 · [Discrete logarithms](discrete-logarithms/README.md)
 
-Choose by the underlying group. The binary-field package includes an English guide and extensive Lean sources. The elliptic curve manuscript is supplied as LaTeX sections with main.tex as the entry point.
+Choose by group. The binary-field package contains a [guide in English](discrete-logarithms/binary-logarithms/README.en.md), an alternative [vector-bundle argument](discrete-logarithms/binary-logarithms/paper/bundles/README.md) and Lean developments. Use the elliptic-curve paper for a point expressed in the subgroup of one generator.
 
-### [Algorithms for ordinal arithmetic](ordinal-arithmetic/README.md) (3)
+### 36–37 · [Computational number theory and lattice algorithms](computational-number-theory/README.md)
 
-Here CNF means Cantor normal form. Compare the two treatments of encoding and access costs below ε₀, then follow fast multiplication for batched operations. The related combinatorics papers count equivalent expressions.
+Start with the lattice paper for exact lattice counts and the monograph for convolution, primality and relations among group elements. Check the computational model and cited inputs for each theorem.
 
-### [Computational number theory and lattice algorithms](computational-number-theory/README.md) (2)
+### 38 · [Algorithms for ordinal arithmetic](ordinal-arithmetic/README.md)
 
-Use the lattice paper for exact sums over rational polytopes. The monograph connects algebraic complexity, discrete logarithms and arithmetic groups. Consult its stated assumptions and external results before using any claimed running times.
+Here CNF means Cantor normal form. For the expanded output see Sections 2–6. For lengths, symbols, powers and the linear-space tradeoff see Sections 7–9. For dominance and ordered products use Sections 10–12.
 
 ## Related topics
 

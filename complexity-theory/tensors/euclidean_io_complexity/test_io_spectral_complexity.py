@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive Automated Test & Benchmark Suite for io_spectral_complexity.py.
-Verifies every algebraic lemma, numerical invariant, and external-memory I/O bound.
+Finite examples for io_spectral_complexity.py.
 """
 
 from fractions import Fraction
@@ -127,11 +126,28 @@ def test_tripod_curved_simplex() -> None:
     # 2. Degenerate One-Matrix-In-Cache regime: A=16, K=16 (AK = 256 <= 3M = 576!), C=4096
     A, K, C = 16, 16, 4096
     lb_rect, best_a_rect = tripod_io_lower_bound([(A, K, C)], M, B, grid_res=80)
-    # Since AK / 3M = 256 / 576 < 1, optimal sets a1 = 0, and max_{a2+a3 <= 1} (KC/3M)^{a2} (CA/3M)^{a3} = KC/3M = 65536/576!
+    # AK <= 3M, and KC = CA > 3M, so a maximizing vertex has a1 = 0.
     expected_stream = (M / (2.0 * B)) * ((K * C) / (3.0 * M))  # = KC / (6B)
     assert abs(best_a_rect[0]) < 1e-9
     assert abs(lb_rect - expected_stream) / expected_stream < 1e-6
     print(f"  [PASS] One-matrix-in-cache (A={A}, K={K}, C={C}, AK <= 3M): a1={best_a_rect[0]:.4f} (automatic boundary collapse!), Q >= {lb_rect:,.1f}")
+
+    # 3. With J scalar products Psi = J/(3M). The strict threshold
+    # applies to the sum, even when every individual volume is tiny.
+    for count in (1, M, 3 * M - 1, 3 * M, 3 * M + 1, 6 * M):
+        bound, arms = tripod_io_lower_bound([(1, 1, 1)] * count, M, B)
+        assert math.isclose(tripod_rate_D_star(*arms), 1.0)
+        assert bound == (count / (6 * B) if count > 3 * M else 0.0)
+
+    # 4. When all volumes are small the first volume can be largest.
+    bound, arms = tripod_io_lower_bound([(16, 16, 1)], M, B)
+    assert bound == 0.0 and arms == (1.0, 0.0, 0.0)
+
+    # 5. Conflicting maximizing vertices force the grid path. The sum
+    # is at most (16 + 16) / (3M) throughout the normalized surface.
+    bound, arms = tripod_io_lower_bound([(4, 4, 1), (1, 4, 4)], M, B)
+    assert bound == 0.0 and math.isclose(tripod_rate_D_star(*arms), 1.0)
+    print("  [PASS] Normalized scalar batches, strict threshold and heterogeneous small volumes")
 
 
 def test_epoch_adjoint_baur_strassen() -> None:

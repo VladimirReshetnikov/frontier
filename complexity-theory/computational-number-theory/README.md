@@ -1,17 +1,17 @@
 # Computational number theory and lattice algorithms
 
-[Library](../../README.md) › [Complexity theory and algorithms](../README.md) · [Archive registry](../../REGISTRY.md)
+[Complexity theory](../README.md) · [Theorem overview](../complexity-overview.pdf) · [Source archive dates](../../REGISTRY.md)
 
-Use the lattice paper for exact sums over rational polytopes. The monograph connects algebraic complexity, discrete logarithms and arithmetic groups. Consult its stated assumptions and external results before using any claimed running times.
+Start with the lattice paper for exact lattice counts and the monograph for convolution, primality and relations among group elements. Check the computational model and cited inputs for each theorem.
 
-The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
+## Papers
 
-## Reports
+The numbers match the [overview](../complexity-overview.tex). Follow a title for supporting programs and data.
 
-| Study and package guide | Problem | Open | ZIP modified |
+| Study | Problem | Where to start | Files |
 | --- | --- | --- | --- |
-| [Exact lattice counts via dual characters](exact_lattice_count/README.md) | Counts lattice points and mixed moments in rational polytopes by grouping dual characters by scale and tracking the binary size of the offsets. | [PDF](exact_lattice_count/exact_lattice_count.pdf) · [TeX](exact_lattice_count/exact_lattice_count.tex) | 2026-12-15 18:52:00 |
-| [Algebraic and number-theoretic complexity](post2026_algebraic_complexity_monograph/README.md) | A monograph connecting nonabelian harmonic analysis, modular tensor problems, discrete logarithms in small characteristic and relation lattices for commutative groups. | [PDF](post2026_algebraic_complexity_monograph/post2026_algebraic_complexity_monograph.pdf) · [TeX](post2026_algebraic_complexity_monograph/post2026_algebraic_complexity_monograph.tex) | 2026-12-15 18:48:55 |
+| 36 | [Lattice point counts with large rational offsets](exact_lattice_count/README.md) | Use Gaussian sums to count lattice points in rational polytopes. | [PDF](exact_lattice_count/exact_lattice_count.pdf) · [TeX](exact_lattice_count/exact_lattice_count.tex) |
+| 37 | [From group convolution to relation lattices](post2026_algebraic_complexity_monograph/README.md) | Check the field assumptions, Hecke corners, prime witnesses and elliptic relation hypotheses. | [PDF](post2026_algebraic_complexity_monograph/post2026_algebraic_complexity_monograph.pdf) · [TeX](post2026_algebraic_complexity_monograph/post2026_algebraic_complexity_monograph.tex) |
 
 ## Related topics
 

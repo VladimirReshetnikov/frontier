@@ -6,7 +6,7 @@ This document pins the exact external computational primitives imported by `boun
 
 - **Source:** OpenAI Math Team, *The Exponential Time Hypothesis is False* (October 25, 2026).
 - **Pinned file:** `https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex`
-- **Theorem identifier:** `thm:tensor-contraction` (scalar Boolean tensor network contraction over $\mathbb{Z}/2^W\mathbb{Z}$ with bounded local Boolean degree $d_{\max}$ in deterministic time $2^{O_{d_{\max}}(E/\sqrt{\log E})}\mathrm{poly}(|V|, E, W)$ and polynomial space).
+- The scalar case of `thm:tensor-contraction` uses $\mathbb{Z}/2^W\mathbb{Z}$ with $W=O(s)$, $O(s)$ Boolean wires and maximum degree at most $\lceil s^{9/10}\rceil$. With the stated local access it takes $2^{O(s/\sqrt{\log s})}$ time up to input polynomials and polynomial space.
 - **Scope note:** This polynomial-space contraction theorem is proved in the pinned LaTeX preprint manuscript above; the companion Lean 4 formalization in the same repository (`lean/docs/378.md`) establishes a weaker `#k-SAT` endpoint with an additional $(\log\log)^2$ factor.
 
 ## 2. Imported Primitive for Route B (Unweighted Counting, Lean 4 Machine-Checked)
@@ -22,3 +22,7 @@ This document pins the exact external computational primitives imported by `boun
 - *Subexponential parameterized algorithms for graph modification* (Dec 7, 2026): `https://arxiv.org/html/2612.04656v2` (decision FVS with hitting constraints).
 - OpenAI Math Team, *The Logarithmic Exponent of Integer Multiplication on Tapes* (Nov 24, 2026): `https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf`.
 - J. Alman and V. Vassilevska Williams, *Subquadratic 3SUM and Subcubic APSP* (Oct 5, 2026): `https://arxiv.org/abs/2610.06783`.
+
+## Long weights and sparse assignments
+
+The [two-stage reconstruction](../feedback_sets/feedback_sets.pdf) supplies separate bit accounting for large entries. The [bounded-degree argument](../bounded_degree_counts/bounded_degree_counts.pdf) treats the precision of each contracted network. The sharper Hamming-layer route uses [Theorem 10.1 on signed scores](../../sat/layer_count/layer_count.pdf) under its own assumptions.

@@ -30,6 +30,10 @@ These instructions apply to every directory in this repository. The library stor
 - Preserve original member bytes, names, line endings and executable flags. Keep original documentation and checksum files intact. If an author guide needs more context, put the additional reading guidance in the topic index or a linked companion guide.
 - For a standalone PDF, make one descriptive package directory. Preserve the PDF and reconstruct an editable, standalone LaTeX source ending in `_reconstructed.tex`. Omit prompts, chat controls and unrelated headers or footers. Preserve the mathematical meaning, hypotheses, proof steps, examples and references. Exact pagination and typography are secondary. Compile the source in a separate build directory, check the formulas against the PDF and identify the reconstruction in the guide.
 
+## Maintaining edited papers
+
+The preservation rules above apply to intake. When the user asks for substantive revisions, keep the tagged inputs intact. Maintain one reading copy of each resulting paper, with its editable sources, supporting data and checks. Update all affected links, bibliographic references, checksum lists and overview entries, and rebuild the PDFs. Keep a separate dated registry row for every source even when several rows now point to one package. Use Git history for the superseded text.
+
 ## Maintain navigation and chronology
 
 - Every content directory, from the repository root through code, figures, datasets, logs and other supporting folders, must have a meaningful `README.md`. Git’s private metadata is outside the collection. Explain what belongs there, what files answer which questions and where to start. Link the parent, child guides, main manuscript or source and relevant neighboring work as appropriate.

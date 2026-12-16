@@ -1,25 +1,34 @@
-# Subexponential SAT with local parity tests
+# Subexponential SAT by parity tests, cyclic cores and tensor contraction
 
-[Library](../../../README.md) › [Complexity theory and algorithms](../../README.md) › [SAT, Max-SAT and circuit counting](../README.md)
+[Topic](../README.md) · [Paper](subexponential_sat.pdf) · [LaTeX source](subexponential_sat.tex) · [Overview](../../complexity-overview.pdf)
 
-Combines parity tests and quadratic estimates to study explicit counting bounds, sparse incidence graphs, and the cost of crossings.
+For fixed-width formulas, use Theorem 1.1 and the density parameter. For arbitrary-width CNF, use the largest cycle rank of a biconnected incidence block in Theorem 1.2. Theorem 9.1 extends this parameter to signed variable and clause weights. Corollary 9.2 applies the contraction costs to the [finite-state compiler](../subexponential_sat_progress/README.md).
 
-[PDF](subexponential_sat.pdf) · [TeX](subexponential_sat.tex)
+- Theorem 4.1 gives the quantitative contraction interface. Sections 9–12 explain precision, exact signed reconstruction and weighted constraints.
+- For tree pruning, path compression and digit lifting, see the cyclic construction and the [certificates](cycles/README.md).
+- For [weighted examples](weighted/README.md), compare bridge messages, transfer matrices and modular reconstruction. A weighted sum can vanish by cancellation.
 
-The finite checks address bounds, crossings, grids and host graphs. The original text guide covers the build.
+Build the manuscript with pdfLaTeX and repeat until references stabilize. The [recorded checks](checks.txt) cover finite examples, including the crossing and host inequalities.
 
-## Companion files
+## Checking the constants
 
-- [README.txt](README.txt)
-- [check_bounds.py](check_bounds.py)
-- [check_crossing.py](check_crossing.py)
-- [check_grid.py](check_grid.py)
-- [check_hosts.py](check_hosts.py)
-- [checks.txt](checks.txt)
-- [SHA256SUMS](SHA256SUMS)
+The four checks use Python 3.10 or newer and only the standard library.
+Keep the scripts together because check_grid imports check_crossing.
+Run in this directory, with Python assertions enabled.
 
-## Nearby studies
+    python3 -B check_hosts.py
+    python3 -B check_crossing.py
+    python3 -B check_grid.py
+    python3 -B check_bounds.py
 
-[Cycle surplus and digit lifting in SAT](../subexponential_sat_cycles/README.md)
+The captured results are in checks.txt. Random samples use fixed seeds.
+The programs check the following parts of the mathematical argument.
 
-Original archive `subexponential_sat.zip` · [Archive registry](../../../REGISTRY.md)
+    check_hosts.py       Compressed parity queries and exact Boolean counts
+    check_crossing.py    Integral pairing, shifts, telescoping and rank caps
+    check_grid.py        Both factorizations on small four-site networks
+    check_bounds.py      Affine-plane certificate and coefficient inequalities
+
+The finite checks are intended to help reproduce the calculations in the
+paper. They cover individual reductions and estimates. They do not give
+an end-to-end implementation, formal verification, or time benchmarks.

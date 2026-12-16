@@ -1,10 +1,12 @@
-# Earlier vector bundle argument
+# Vector-bundle argument
+
+[Read the supplement](binary-logarithms.pdf)
 
 [Library](../../../../../README.md) › [Complexity theory and algorithms](../../../../README.md) › [Discrete logarithms](../../../README.md) › [Discrete logarithms in binary fields](../../README.md)
 
 [Up to paper](../README.md)
 
-This mathematical supplement presents an earlier approach with its own notation, pairing argument and verification scope. The main manuscript in the parent directory uses secants.
+This mathematical supplement presents an alternative proof with its own notation, pairing argument and verification scope. The main manuscript in the parent directory uses secants.
 
 ## Files
 

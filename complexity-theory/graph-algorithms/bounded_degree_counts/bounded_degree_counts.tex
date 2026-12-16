@@ -10,7 +10,7 @@
 \usepackage{fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
-\usepackage[hidelinks,pdfauthor={Research Manuscript},pdftitle={Deterministic Subexponential Exact Counting of Vertex Covers and Bounded-Degree Deletion Sets in Polynomial Space}]{hyperref}
+\usepackage[hidelinks,pdfauthor={},pdftitle={Exact counting of vertex covers and bounded-degree deletion sets}]{hyperref}
 
 \definecolor{accentblue}{HTML}{1B4F72}
 \definecolor{softbg}{HTML}{F4F6F9}
@@ -44,38 +44,40 @@
 \newcommand{\ETN}{E_{\mathrm{TN}}}
 \newcommand{\krem}{k_{\mathrm{rem}}}
 
-\title{\bfseries Deterministic Subexponential Exact Counting of Vertex Covers and Bounded-Degree Deletion Sets in Polynomial Space}
-\author{Vladimir Reshetnikov \and AI-Assisted Research Collaboration}
-\date{December 14, 2026}
+\setlength{\emergencystretch}{3em}
+\title{\bfseries Exact counting of vertex covers and bounded-degree deletion sets}
+\author{}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Following the October 2026 refutation of the Exponential Time Hypothesis (ETH), subexponential parameterized \emph{decision} algorithms running in time $2^{o(k)}\poly(n)$ were recently established for $k$-\textsc{Vertex Cover} and several graph modification problems. Exact \emph{counting}---computing the number (or arbitrary signed weighted sum) of all valid solutions of size at most $k$---is substantially more constrained: standard decision reductions, non-disjoint branching rules, and kernelization procedures that discard redundant witnesses all fail to preserve exact multiplicities.
-
-We prove that for every fixed integer $r \ge 0$, exact weighted counting for \textsc{\#$k$-Bounded-Degree-$r$ Deletion} (with arbitrary non-uniform degree caps $r_v \in \{0,\dots,r\}$ and arbitrary signed $B$-bit integer vertex weights) can be solved deterministically in subexponential time
-\[
-  2^{O_r\bigl(k\,(\log\log k)^{2/3} / (\log k)^{1/6}\bigr)} \cdot \poly(|I|)
-\]
-and \emph{polynomial space}. For the fundamental special case $r = 0$ (\textsc{\#$k$-Vertex Cover}), we obtain a sharper exponent and simultaneously handle arbitrary signed $B$-bit \emph{edge weights} $b_e:\{0,1\}^2\to\Z$ (with $b_e(0,0)=0$) in deterministic time
-\[
-  2^{O\bigl(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\bigr)} \cdot \poly(|I|)
-\]
-and polynomial space. As immediate consequences, we obtain deterministic subexponential polynomial-space algorithms for exact counting of \textsc{Independent Vertex Covers}, exact computation of the bivariate edge-coverage polynomial $\sum_{|S|\le k} x^{|S|} y^{|E(G[S])|}$, and exact lexicographic ranking, unranking, and uniform sampling of size-$k$ solutions via self-reducibility.
-
-Our proof combines four self-contained ingredients: (1) an exact \emph{disjoint truncated-neighborhood branching} tree that partitions all valid deletion sets into $\exp(O_r(k \log \Delta / \Delta))$ pairwise disjoint leaves while absorbing decided edge weights into unary vertex weights; (2) an \emph{active-kernel / free-vertex factorization} proving that every surviving leaf has at most $k(\Delta+r)$ overloaded vertices, at most $k(\Delta+r)^2$ active variables (and at most $k(\Delta-1)$ active edges for $r=0$), while all remaining vertices factor out cleanly via polynomial multiplication; (3) a \emph{bounded-degree binary-tree Boolean tensor network} (Route~A) with $O(\log(r+2))$-bit capped counters, evaluated modulo $2^W$ via the polynomial-space scalar Boolean tensor contraction theorem and lifted to $\Z[z]$ by Newton interpolation; and (4) an alternative linear-size binary-adder-tree \textsc{\#3-SAT} encoding (Route~B) for unweighted counting that rests exclusively on the Lean~4 machine-checked \textsc{\#$k$-SAT} theorem. All finite components of both routes are verified exhaustively by an accompanying Python suite.
+For every fixed degree cap $r$, we count all deletions of size at
+most $k$ that leave each vertex within its own cap. Vertex weights
+may be signed binary integers. On vertex covers we also allow signed
+edge factors. A disjoint decomposition bounds the active incidence
+count by $(r+2)k'(\Delta+r)$ for remaining budget $k'$ and branch
+threshold $\Delta$. Under scalar Boolean contraction this yields time
+$2^{O_r(k\sqrt{\log\log k}/(\log k)^{1/4})}\poly(|I|)$ in polynomial
+space. The same time bound for unit weights follows separately from
+exact counting of bounded-width CNF. Under layered counting with a
+Hamming interval, the exponent improves to
+$O_r(k(\log\log k)^2/\sqrt{\log k})$ with polynomial space.
+We also give exact indexing and uniform sampling.
 \end{abstract}
 
 \section{Introduction and Main Results}
 
-The refutation of the Exponential Time Hypothesis (ETH) in October 2026~\cite{openai2026eth,anthropic2026formal} fundamentally reshaped parameterized complexity. In particular, deterministic algorithms now count satisfying assignments of $k$-CNF formulas with $n$ variables and $m$ clauses in time $2^{O(\min\{k^2 n\log\log n / \sqrt{\log n},\; k m/\sqrt{\log m}\})}$~\cite{anthropic2026formal}, and contract bounded-degree scalar Boolean tensor networks with $E$ Boolean wires over $\Z/2^W\Z$ in deterministic time $2^{O(E/\sqrt{\log E})}\poly(W)$ and \emph{polynomial space}~\cite{openai2026eth}.
+The refutation of the Exponential Time Hypothesis (ETH) in October 2026~\cite{openai2026eth,anthropic2026formal} fundamentally reshaped parameterized complexity. In particular, deterministic algorithms now count satisfying assignments of $k$-CNF formulas with $n$ variables and $m$ clauses in time $2^{O(\min\{k^2 n\log\log n / \sqrt{\log n},\; k m/\sqrt{\log m}\})}$~\cite{anthropic2026formal}, while the scalar Boolean contraction result of~\cite{openai2026eth} yields the long-weight bound proved in Theorem~\ref{thm:tensor-contraction}.
 
 Shortly thereafter, subexponential parameterized \emph{decision} algorithms running in time $2^{o(k)}\poly(n)$ were obtained for $k$-\textsc{Vertex Cover}, $k$-\textsc{Hitting Set}, and several graph modification problems~\cite{aftereth2026,graphmod2026}. However, the passage from \emph{decision} to \emph{exact weighted counting} is non-trivial:
 \begin{enumerate}
   \item \textbf{Disjointness of branching.} Classic decision branching for $k$-\textsc{Bounded-Degree-$r$ Deletion} (e.g., picking an overloaded star and branching on deleting one of its vertices) overlaps heavily across branches. Exact counting requires a strict \emph{partition} of the solution space $\mathcal{S}_{\le k}(G)$.
   \item \textbf{Preservation of free vertices.} Standard decision kernelization deletes isolated or low-degree vertices without tracking their combinatorial contribution. In exact counting, every undecided vertex outside the active constraint core contributes a multiplicative factor $(a_w(0) + a_w(1)z)$ to the generating polynomial, and for $r=0$ with edge weights, edges crossing the decided/undecided boundary must be absorbed without breaking factorization.
-  \item \textbf{Arbitrary signed weights and polynomial space.} Reducing weighted counting directly to unweighted \textsc{\#3-SAT} via bit-expansion blows up variable counts or loses polynomial space. By contrast, contracting a bounded-degree Boolean tensor network directly over $\Z/2^W\Z$ preserves arbitrary signed $B$-bit weights and runs in polynomial space.
+  \item \textbf{Long weights.} Vertex and edge weights can use far more
+bits than there are active vertices. Theorem~\ref{thm:tensor-contraction}
+separates their bit cost from the network size in the exponent.
 \end{enumerate}
 
 \subsection{Problem Definitions}
@@ -99,7 +101,7 @@ We write $|I| = n + m + B$ for the input encoding size.
 \begin{theorem}[Weighted \textsc{\#$k$-Bounded-Degree-$r$ Deletion} in Polynomial Space]\label{thm:main-general}
 Fix an integer $r \ge 0$. Conditional on the scalar Boolean tensor contraction theorem (Theorem~\ref{thm:tensor-contraction}), there is a deterministic algorithm that, given a simple graph $G=(V,E)$, non-uniform degree caps $r_v \in \{0,\dots,r\}$, signed $B$-bit vertex weights $a_v(0), a_v(1) \in \Z$, and an integer $k \ge 4$, computes the exact weighted count vector $(F_0, \dots, F_k)$ of \eqref{eq:weighted-def} in time
 \[
-  2^{O_r\!\left(k\,(\log\log k)^{2/3} / (\log k)^{1/6}\right)} \cdot \poly(|I|)
+  2^{O_r\!\left(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\right)} \cdot \poly(|I|)
 \]
 and deterministic space $\poly(|I|)$.
 \end{theorem}
@@ -113,15 +115,19 @@ and deterministic space $\poly(|I|)$.
 \end{theorem}
 
 \begin{theorem}[Route B: Unweighted Exact Counting from Lean-Verified \textsc{\#$k$-SAT}]\label{thm:main-route-b}
-Fix an integer $r \ge 0$. Conditional solely on the Lean~4 machine-checked \textsc{\#$k$-SAT} theorem (Theorem~\ref{thm:anthropic-ksat}), there is a deterministic algorithm that computes the exact unweighted count vector $(|\mathcal{S}_0(G,\mathbf{r})|, \dots, |\mathcal{S}_k(G,\mathbf{r})|)$ in time
-\begin{align*}
-  2^{O_r\!\left(k\,(\log\log k)^{2/3} / (\log k)^{1/6}\right)} \cdot \poly(n+m) &\qquad\text{for } r \ge 1, \\
-  2^{O\!\left(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\right)} \cdot \poly(n+m) &\qquad\text{for } r = 0.
-\end{align*}
+Fix $r\ge0$. Under Theorem~\ref{thm:anthropic-ksat} alone,
+one can compute the exact unweighted vector of counts
+$(|\mathcal S_0|,\ldots,|\mathcal S_k|)$ in time
+\[
+     2^{O_r(k\sqrt{\log\log k}/(\log k)^{1/4})}\poly(n+m).
+\]
 \end{theorem}
 
 \begin{theorem}[Exact Ranking, Unranking, and Uniform Sampling]\label{thm:main-sampling}
-Under the hypothesis of Theorem~\ref{thm:main-general}, for every fixed $r \ge 0$, exact lexicographic ranking, exact lexicographic unranking, and exact uniform random sampling of valid size-$k$ bounded-degree-$r$ deletion sets run in time $2^{O_r(k(\log\log k)^{2/3}/(\log k)^{1/6})}\poly(n+m)$ (and $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}\poly(n+m)$ for $r=0$) and polynomial space.
+Under the hypothesis of Theorem~\ref{thm:main-general}, exact ranking,
+unranking and uniform sampling for size-$k$ deletion sets have the
+same running-time order and polynomial space. Sampling time is
+expected when randomness consists of fair bits.
 \end{theorem}
 
 \begin{corollary}[Independent Vertex Covers and Bivariate Edge-Coverage Polynomial]\label{cor:ivc-bivariate}
@@ -132,27 +138,38 @@ Under Theorem~\ref{thm:tensor-contraction}, both (i) the exact number of \emph{i
 can be computed deterministically in time $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}\poly(n+m)$ and polynomial space.
 \end{corollary}
 
+\paragraph{A third evaluation method.}
+With layered counting, Theorem~\ref{thm:scores} gives exponent
+$O_r(k(\log\log k)^2/\sqrt{\log k})$ for the signed problem,
+including the edge-weighted cover case. This route counts words
+with few ones. It has a different computational input from either
+of the preceding two bounds.
 \begin{table}[t]
 \centering
 \small
 \renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\textwidth}{@{}l l l c X@{}}
 \toprule
-\textbf{Problem} & \textbf{Weights} & \textbf{Running Time ($\cdot\poly(|I|)$)} & \textbf{Space} & \textbf{External Input} \\
+\textbf{Problem} & \textbf{Weights} & \textbf{Running Time ($\cdot\poly(|I|)$)} & \textbf{Space} & \textbf{Result} \\
 \midrule
-\textsc{\#$k$-BDD-$r$} ($r\ge 1$) & Signed vertex & $2^{O_r(k(\log\log k)^{2/3}/(\log k)^{1/6})}$ & $\poly(|I|)$ & Thm.~\ref{thm:tensor-contraction} (Route A) \\
-\textsc{\#$k$-Vertex Cover} ($r=0$) & Signed V + E & $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & $\poly(|I|)$ & Thm.~\ref{thm:tensor-contraction} (Route A) \\
-Unweighted \textsc{\#$k$-BDD-$r$} & Unit & $2^{O_r(k(\log\log k)^{2/3}/(\log k)^{1/6})}$ & Unspecified & Thm.~\ref{thm:anthropic-ksat} (Route B, Lean~4) \\
-Unweighted \textsc{\#$k$-VC} ($r=0$) & Unit & $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & Unspecified & Thm.~\ref{thm:anthropic-ksat} (Route B, Lean~4) \\
-Rank / Unrank / Sample & Unit & Matches Route A above & $\poly(|I|)$ & Thm.~\ref{thm:tensor-contraction} (self-reduction) \\
+\textsc{\#$k$-BDD-$r$} ($r\ge 1$) & Signed vertex & $2^{O_r(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & $\poly(|I|)$ & Route A \\
+\textsc{\#$k$-Vertex Cover} ($r=0$) & Signed V + E & $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & $\poly(|I|)$ & Route A \\
+Unweighted \textsc{\#$k$-BDD-$r$} & Unit & $2^{O_r(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & Unspecified & Route B \\
+Unweighted \textsc{\#$k$-VC} ($r=0$) & Unit & $2^{O(k(\log\log k)^{1/2}/(\log k)^{1/4})}$ & Unspecified & Route B \\
+\textsc{Sparse words} & Signed & $2^{O_r(k(\log\log k)^2/\sqrt{\log k})}$ & $\poly(|I|)$ & Thm.~\ref{thm:scores} \\
+Rank / Unrank / Sample & Unit & Routes A or signed scores & $\poly(|I|)$ & Thm.~\ref{thm:main-sampling} \\
 \bottomrule
 \end{tabularx}
-\caption{Summary of main results. All algorithms are deterministic and exact.}
+\caption{Summary of main results. Counts are deterministic. Sampling time is expected.}
 \label{tab:summary}
 \end{table}
 
-\paragraph{Provenance and Proof Boundaries.}
-We maintain a strict separation between what is proved from scratch in this manuscript and what is imported from external 2026 results. Sections~\ref{sec:branching}--\ref{sec:applications} prove every combinatorial, algebraic, and circuit-encoding step self-containedly: disjoint truncated-neighborhood branching, edge-weight absorption, tight active-kernel bounds, free-vertex polynomial factoring, bounded-degree binary-tree Boolean tensor network compilation, modular lifting and Newton interpolation, linear-size binary adder tree 3-CNF compilation, and self-reducible ranking/sampling. Only the final leaf-evaluation primitive is imported: Route~A imports OpenAI's polynomial-space scalar Boolean tensor contraction theorem (\texttt{thm:tensor-contraction} in~\cite{openai2026eth}), while Route~B imports Anthropic's Lean~4 machine-checked \textsc{\#$k$-SAT} theorem (\texttt{MainResults.MainTheorem} in~\cite{anthropic2026formal}). The accompanying Python verification suite exhaustively tests every finite reduction, disjointness invariant, kernel bound, modular interpolation, 3-CNF encoding, and rank/unrank bijection on small instances using reference evaluators in place of the asymptotic external routines.
+\paragraph{Dependencies.}
+The branching and the decomposition of each leaf are combinatorial.
+Route A uses scalar contraction through the precision argument below,
+Route B uses bounded-width model counts, and the third route uses
+layered counts. The signed routes use polynomial-space inputs.
 
 \section{Preliminaries and Imported Computational Primitives}\label{sec:prelims}
 
@@ -160,7 +177,9 @@ Throughout, $\log$ denotes $\log_2$ and $\ln$ denotes the natural logarithm. For
 
 \subsection{External Computational Primitives}
 
-\begin{theorem}[Scalar Boolean Tensor Contraction~{\cite{openai2026eth}}]\label{thm:tensor-contraction}
+\begin{theorem}[Scalar contraction with long entries]\label{thm:tensor-contraction}
+Assume the Boolean contraction theorem of~\cite{openai2026eth} with
+its linear precision bound.
 Let $\mathcal{N} = (V_{\mathcal{N}}, E_{\mathcal{N}}, \{T_x\}_{x \in V_{\mathcal{N}}})$ be a closed (scalar) Boolean tensor network whose edges $e \in E_{\mathcal{N}}$ take values in $\{0,1\}$, where every node $x \in V_{\mathcal{N}}$ has incident Boolean degree at most $d_{\max}$ and tensor entries $T_x \in (\Z/2^W\Z)^{2^{\deg(x)}}$ specified in binary. Suppose $|E_{\mathcal{N}}| \ge 4$. Then the exact scalar contraction value
 \[
   Z(\mathcal{N}) \;=\; \sum_{\sigma \in \{0,1\}^{E_{\mathcal{N}}}} \;\prod_{x \in V_{\mathcal{N}}} T_x\bigl(\sigma|_{\delta(x)}\bigr) \pmod{2^W}
@@ -172,8 +191,49 @@ can be computed deterministically in time
 and deterministic space $\poly(|V_{\mathcal{N}}|, |E_{\mathcal{N}}|, W, 2^{d_{\max}})$.
 \end{theorem}
 
-\begin{remark}[Dependency on $d_{\max}$ and Scope Boundary]\label{rem:scope}
-In our Route~A construction for fixed $r \ge 0$, the maximum Boolean degree of any tensor node is $d_{\max} = \max(3, 3\lceil\log_2(r+2)\rceil)$, which is an absolute constant depending only on $r$ (and $d_{\max} \le 3$ for $r=0$). Note that Theorem~\ref{thm:tensor-contraction} is proved in the pinned preprint manuscript~\cite{openai2026eth} (\texttt{quantitative-reduction.tex}), whereas the Lean~4 companion in that repository covers a weaker \textsc{\#$k$-SAT} endpoint with an additional $(\log\log)^2$ factor. For readers seeking an unconditional reduction from a Lean~4 machine-checked theorem, Route~B uses Theorem~\ref{thm:anthropic-ksat} below.
+\begin{proof}
+Here is the reduction to that input, using the long-entry argument
+of \emph{Counting feedback vertex sets in subexponential parameterized
+time}, Lemma~8.1. The imported network is bipartite, with $O(s)$
+Boolean wires, polynomially many vertices in $s$, maximum degree
+$\lceil s^{9/10}\rceil$ or smaller and initial precision $O(s)$.
+It permits polynomial-time, polynomial-space entry algorithms.
+Fix the degree bound $d_{\max}$. First factor isolated vertices and
+subdivide every wire by an equality node, including any loops. Lift
+entries to $[0,2^W)$ and let $s$ be the new wire count, up to
+constant padding. The exact integer sum has at most
+$s+W|V_{\mathcal N}|+1$ bits, allowing for the binary subdivision
+tables. If the logarithm of the explicit input length exceeds $s$,
+enumerate all wire assignments directly.
+
+Otherwise reconstruct this integer using sufficiently many small
+primes $p$ of polynomial magnitude in the input length. For each
+$p$ replace entries by their representatives modulo $p$. The
+unreduced sum then has $O(s^2)$ bits since $\log p=O(s)$ and
+there are $O(s)$ nonisolated sites. Reconstruct it first with
+primes $q$ of magnitude polynomial in $s$. In both rounds one
+more prime than the bit bound suffices, using the initial primes,
+obtainable by sieving to a polynomial limit.
+
+For fixed $q$, pack sites on each side separately into groups of
+total degree at most $\lceil s^{4/5}\rceil$. Consecutive maximal
+groups together exceed capacity, so only $O(s^{1/5})$ groups are
+needed. No edge is internal to a group. Its entry is the product of
+the local representatives, reduced modulo $q$ and taken in $[0,q)$.
+Compute this product on demand. A nonnegative grouped sum is bounded
+by $2^s q^{O(s^{1/5})}$, so linear initial precision suffices for
+exact recovery by the imported theorem. Reduce modulo $q$, apply
+the inner reconstruction, reduce modulo $p$, reconstruct the
+outer sum and reduce modulo $2^W$. All steps beyond the scalar
+contraction take polynomial resources. Process moduli sequentially.
+\end{proof}
+
+\begin{remark}[Formalization boundary]
+The scalar theorem here uses the manuscript. Its linked Lean scope
+for fixed-width CNF states polynomial space and exponent
+$O_r(n(\log\log n)^2/\sqrt{\log n})$ on canonical inputs.
+The general manuscript rate has one fewer iterated logarithm.
+Route B uses the separate model-counting theorem below.
 \end{remark}
 
 \begin{theorem}[Lean-Formalized \textsc{\#$k$-SAT}~{\cite[\texttt{MainResults.MainTheorem}]{anthropic2026formal}}]\label{thm:anthropic-ksat}
@@ -308,13 +368,16 @@ Let $\Eact$ denote the set of incidences $\{(v, u) : v \in H,\, u \in N_U(v)\}$ 
 \label{fig:pipeline}
 \end{figure}
 
-\begin{lemma}[Tight Active-Kernel Bounds]\label{lem:kernel}
+\begin{lemma}[Linear active incidence bound]\label{lem:kernel}
 If leaf $\ell$ admits at least one valid completion $S_{\mathrm{rem}} \subseteq U$ of size $|S_{\mathrm{rem}}| \le \krem$, then:
 \begin{enumerate}
-  \item $|H| \le \krem (\Delta + r)$, $|\Uact| \le \krem (\Delta + r)^2$, and $|\Eact| = \sum_{v \in H} \degund(v) \le \krem (\Delta + r)(\Delta + r - 1)$.
+  \item $|H|\le\krem(\Delta+r)$,
+$|\Eact|\le(r+2)\krem(\Delta+r)$ and
+$|\Uact|\le(r+3)\krem(\Delta+r)$.
   \item When $r = 0$, $L = \emptyset$, $H = \Uact$, $|\Uact| \le \krem \Delta$, and the number of undirected active edges satisfies $|E(G[\Uact])| \le \krem (\Delta - 1)$.
 \end{enumerate}
-Consequently, any leaf violating $|H| > \krem(\Delta + r)$ (or $|E(G[\Uact])| > \krem(\Delta - 1)$ for $r=0$) has zero valid completions and is safely pruned.
+A leaf violating any of these bounds can be pruned before its
+counting step. No witness of feasibility is needed for this test.
 \end{lemma}
 
 \begin{proof}
@@ -328,13 +391,28 @@ Summing these three contributions, the $r'_u$ terms cancel identically:
 \[
   \bigl|(\{u\} \cup N_G(u)) \cap H\bigr| \;\le\; 1 + (\Delta + r'_u - 1) + (r - r'_u) \;=\; \Delta + r.
 \]
-Since $|S_{\mathrm{rem}}| \le \krem$ and every $v \in H$ is hit by at least one $u \in S_{\mathrm{rem}}$, we conclude $|H| \le \krem(\Delta + r)$. Each $v \in H$ has $\degund(v) \le \Delta + r'_v - 1 \le \Delta + r - 1$, giving $|\Eact| \le |H|(\Delta + r - 1) \le \krem(\Delta + r)(\Delta + r - 1)$ and $|\Uact| \le |H| + |\Eact| \le \krem(\Delta + r)^2$.
+Summing the hit count over $S_{\mathrm{rem}}$ gives
+$|H|\le\krem(\Delta+r)$. Now count the ordered incidences $(v,u)$
+with $v\in H$ and $u\in N_U(v)$ using the same feasible completion.
+There are at most $\krem(\Delta+r-1)$ with $v$ deleted. Of the
+others, at most $\krem(\Delta+r-1)$ have $u$ deleted, by the
+preceding bound on neighbors of $u$ in $U\cup L$. In every
+remaining incidence both endpoints are kept. Feasibility permits at
+most $r$ such neighbors at each $v$. Consequently
+\[
+ \sum_{v\in H}\degund(v)
+ \le 2\krem(\Delta+r-1)+r|H|
+ \le (r+2)\krem(\Delta+r).
+\]
+The active vertex bound follows by adding $|H|$ to the incidence
+count. If $r=0$, counting each active edge once only decreases
+this bound.
 
 When $r = 0$, every vertex in $F_K$ has $r'_v = 0$ and immediately forces all its undecided neighbors into $F_D$ during propagation, so $L = \emptyset$. Every $u \in U$ with $\degund(u) \ge 1$ lies in $H$, so $H = \Uact$ and every edge inside $U$ has both endpoints in $\Uact$. Since every edge in $E(G[\Uact])$ must be covered by $S_{\mathrm{rem}}$ and each $u \in S_{\mathrm{rem}}$ has $\degund(u) \le \Delta - 1$, we get $|E(G[\Uact])| \le \krem(\Delta - 1)$ and $|\Uact| \le \krem \Delta$.
 \end{proof}
 
 \begin{lemma}[Exact Free-Vertex Factorization]\label{lem:free-factor}
-For any leaf $\ell \in \mathcal{L}$, a subset $S_{\mathrm{rem}} \subseteq U$ is a valid completion of $\ell$ if and only if $S_{\mathrm{act}} = S_{\mathrm{rem}} \cap \Uact$ satisfies every degree constraint in $H$. In particular, the leaf generating polynomial $P_\ell(z) = \sum_{j=0}^{\krem} c_{\ell,j} z^j$ factors as
+For any leaf $\ell \in \mathcal{L}$, a subset $S_{\mathrm{rem}} \subseteq U$ of size at most $\krem$ is a valid completion of $\ell$ if and only if $S_{\mathrm{act}} = S_{\mathrm{rem}} \cap \Uact$ satisfies every degree constraint in $H$. In particular, the leaf generating polynomial $P_\ell(z) = \sum_{j=0}^{\krem} c_{\ell,j} z^j$ factors as
 \[
   P_\ell(z) \;\equiv\; P_{\mathrm{act}}(z) \cdot \prod_{w \in \Vfree} \bigl(\tilde{a}_w(0) + \tilde{a}_w(1)\,z\bigr) \pmod{z^{\krem + 1}},
 \]
@@ -370,9 +448,12 @@ Set $b_r = \lceil \log_2(r + 2) \rceil$, so every capped count in $\{0, 1, \dots
 \end{enumerate}
 \begin{itemize}
   \item \textbf{Maximum Boolean degree:} $d_{\max} = \max(3,\, 3 b_r) = O(\log(r+2))$, a constant for fixed $r$.
-  \item \textbf{Total Boolean edges:} The fan-out trees use at most $\sum_{u \in \Uact} (2 c_u - 1) \le 2|\Eact| + 2|H|$ Boolean edges, and the reduction trees use at most $\sum_{v \in H} d_v b_r = b_r |\Eact|$ Boolean edges. By Lemma~\ref{lem:kernel},
-  \[
-    \ETN \;\le\; (b_r + 2)|\Eact| + 2|H| \;=\; O\!\left(b_r \cdot k (\Delta + r)^2\right).
+  \item \textbf{Boolean wire count.} Fan-out costs at most
+$2|\Eact|+2|H|$ wires. Each capped tree has $d_v$ output
+bundles from conversions and $d_v-1$ from internal additions,
+including the root output. By Lemma~\ref{lem:kernel},
+\[
+ \ETN\le (2b_r+2)|\Eact|+2|H|=O_r(k\Delta).
   \]
 \end{itemize}
 
@@ -385,7 +466,7 @@ where $B_{\mathrm{eff}} = B$ for $r \ge 1$ and $B_{\mathrm{eff}} = (n + 1) B$ fo
 \end{lemma}
 
 \begin{proof}
-Because every copy tensor enforces equality and every capped addition tensor $T_{\mathrm{add}}$ is a deterministic function of its children, each assignment $x \in \{0,1\}^{\Uact}$ induces a unique nonzero internal wire configuration if and only if $x$ satisfies every constraint $v \in H$, in which case the product of node tensors equals the exact weight of $x$ times $z^{|x|}$ modulo $2^W$. For $r = 0$, each vertex $u \in \Uact$ absorbs at most $n$ edge weights during branching, so $|\tilde{a}_u(s)| < 2^{(n+1)B} = 2^{B_{\mathrm{eff}}}$. Each of the $2^{|\Uact|}$ terms in $P_{\mathrm{act}}(z)$ has magnitude strictly less than $(2^{B_{\mathrm{eff}}} |\Uact|)^{|\Uact|} \cdot (2^B)^{|E(G[\Uact])|}$, so $|P_{\mathrm{act}}(z)| < 2^{W-1}$. Since $\deg(P_{\mathrm{act}}) \le |\Uact|$, the $|\Uact|+1$ exact integer evaluations uniquely determine all integer coefficients of $P_{\mathrm{act}}(z)$ via Newton divided differences in $\poly(|\Uact|, W) = \poly(|I|)$ time and space.
+Because every copy tensor enforces equality and every capped addition tensor $T_{\mathrm{add}}$ is a deterministic function of its children, each assignment $x \in \{0,1\}^{\Uact}$ has exactly one configuration satisfying the structural tensors if and only if $x$ satisfies every constraint $v \in H$, in which case the product of node tensors (possibly zero) equals the exact weight of $x$ times $z^{|x|}$ modulo $2^W$. For $r = 0$, each vertex $u \in \Uact$ absorbs at most $n$ edge weights during branching, so $|\tilde{a}_u(s)| < 2^{(n+1)B} = 2^{B_{\mathrm{eff}}}$. If $\Uact$ is empty, take $P_{\mathrm{act}}=1$. Otherwise each of the $2^{|\Uact|}$ terms in $P_{\mathrm{act}}(z)$ has magnitude strictly less than $(2^{B_{\mathrm{eff}}} |\Uact|)^{|\Uact|} \cdot (2^B)^{|E(G[\Uact])|}$, so $|P_{\mathrm{act}}(z)| < 2^{W-1}$. Since $\deg(P_{\mathrm{act}}) \le |\Uact|$, the $|\Uact|+1$ exact integer evaluations uniquely determine all integer coefficients of $P_{\mathrm{act}}(z)$ via Newton divided differences in $\poly(|\Uact|, W) = \poly(|I|)$ time and space.
 \end{proof}
 
 \subsection{Proofs of Theorems~\ref{thm:main-general} and~\ref{thm:main-vc}}
@@ -404,23 +485,26 @@ By Lemma~\ref{lem:disjoint}, the final accumulator equals $(F_0, \dots, F_k)$.
 
 For the running time, if $k$ is smaller than a constant $k_0(r)$ (so that our choice of $\Delta$ below would violate Lemma~\ref{lem:leaf-count}), we simply set $\Delta = \Delta_0(r)$ and solve in $\poly(|I|)$ time. For $k \ge k_0(r)$, choose
 \[
-  \Delta \;=\; \bigl\lceil (\log k)^{1/6} (\log\log k)^{1/3} \bigr\rceil.
+  \Delta=\left\lceil(\log k)^{1/4}\sqrt{\log\log k}\right\rceil.
 \]
 Then $\Delta = \omega(\log \Delta)$, so Lemma~\ref{lem:leaf-count} applies and bounds the number of leaves by
 \[
   |\mathcal{L}| \;\le\; \exp\!\left(O_r\!\left(\frac{k \log\Delta}{\Delta}\right)\right)
-  \;=\; 2^{O_r\!\left(k\,(\log\log k)^{2/3} / (\log k)^{1/6}\right)}.
+  \;=\; 2^{O_r\!\left(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\right)}.
 \]
-At each leaf, $\ETN = O_r(k \Delta^2)$, so $\sqrt{\log \ETN} = \Omega(\sqrt{\log k})$ (if $\ETN < k^{1/2}$ then $\ETN / \sqrt{\log \ETN} = O(k^{1/2})$ is already negligible). By Theorem~\ref{thm:tensor-contraction} with constant $d_{\max} = \max(3, 3b_r)$, each leaf contraction takes time
+Each surviving leaf has $\ETN=O_r(k\Delta)$. The function
+$t/\sqrt{\log t}$ is increasing for $t\ge 4$. Evaluate smaller
+instances directly. Theorem~\ref{thm:tensor-contraction} thus
+gives a per-leaf time bound
 \[
-  2^{O_r\!\left(k \Delta^2 / \sqrt{\log k}\right)} \cdot \poly(|I|)
-  \;=\; 2^{O_r\!\left(k\,(\log\log k)^{2/3} / (\log k)^{1/6}\right)} \cdot \poly(|I|).
+  2^{O_r(k\Delta/\sqrt{\log k})}\poly(|I|)
+  \;=\; 2^{O_r\!\left(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\right)} \cdot \poly(|I|).
 \]
 Multiplying $|\mathcal{L}|$ by the per-leaf time yields the stated bound. Because depth-first traversal stores only the active root-to-leaf path (of length at most $k$), the current leaf tensor network of size $\poly(|I|)$, and the running accumulator of $k+1$ integers of bit-length $O(n(B+1))$, and because Theorem~\ref{thm:tensor-contraction} runs in $\poly(|I|)$ space, total space is $\poly(|I|)$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main-vc}]
-For $r = 0$, the exact same algorithm applies with edge-weight absorption (Lemma~\ref{lem:disjoint}) and the sharper tensor-network wire bound $\ETN = O(k\Delta)$ from Case~1 above. Choosing
+For $r = 0$, the exact same algorithm applies with edge-weight absorption (Lemma~\ref{lem:disjoint}) and the specialized tensor-network wire bound $\ETN = O(k\Delta)$ from Case~1 above. Choosing
 \[
   \Delta \;=\; \bigl\lceil (\log k)^{1/4} (\log\log k)^{1/2} \bigr\rceil
 \]
@@ -428,12 +512,14 @@ balances the branching exponent $O(k \log\Delta / \Delta)$ against the contracti
 \[
   2^{O\!\left(k\,(\log\log k)^{1/2} / (\log k)^{1/4}\right)} \cdot \poly(|I|)
 \]
-and deterministic space $\poly(|I|)$.
+and deterministic space $\poly(|I|)$. Here the accumulator bit
+bound is $O(n+(n+m)B)$ because each term contains at most one
+weight per vertex and one weight per edge.
 \end{proof}
 
 \section{Route B: Linear-Size Binary Adder Tree 3-CNF Encoding}\label{sec:route-b}
 
-For unweighted counting ($a_v \equiv (1,1)$, $b_e \equiv 1$), we can replace Theorem~\ref{thm:tensor-contraction} with the Lean~4 machine-checked \textsc{\#$k$-SAT} theorem (Theorem~\ref{thm:anthropic-ksat}) without losing the asymptotic exponent.
+For unweighted counting ($a_v \equiv (1,1)$, $b_e=1$ on the three allowed patterns), we can replace Theorem~\ref{thm:tensor-contraction} with the Lean~4 machine-checked \textsc{\#$k$-SAT} theorem (Theorem~\ref{thm:anthropic-ksat}) without losing the asymptotic exponent.
 
 \begin{lemma}[Linear-Size Tseitin Bit-Sum Encoding]\label{lem:adder-tree}
 Given $N \ge 1$ Boolean variables $y_1, \dots, y_N$, there is a 3-CNF Tseitin encoding of a balanced ripple-carry binary adder tree that introduces $O(N)$ auxiliary Boolean variables and $O(N)$ clauses of width at most $3$, such that for every assignment to $(y_1, \dots, y_N)$ there is a \emph{unique} satisfying extension to the auxiliary variables, and the output bit-vector $(s_0, \dots, s_{\lfloor \log_2 N \rfloor})$ equals $\sum_{i=1}^N y_i$ in binary.
@@ -455,7 +541,15 @@ At each surviving leaf $\ell \in \mathcal{L}$ and each integer $0 \le j' \le \mi
   \item \emph{Exact cardinality:} Use Lemma~\ref{lem:adder-tree} to sum $\{x_u : u \in \Uact\}$ in $O(|\Uact|)$ clauses and fix the output bits to the binary representation of $j'$.
   \item \emph{Degree constraints:} For $r = 0$, add the 2-clause $(x_u \lor x_v)$ for every edge $\{u,v\} \in E(G[\Uact])$, using $|E(G[\Uact])| \le k\Delta$ clauses. For $r \ge 1$, for each $v \in H$, introduce negated helper bits $y_u \leftrightarrow \neg x_u$ for $u \in N_U(v)$, sum them via Lemma~\ref{lem:adder-tree} in $O(\degund(v))$ clauses, encode the binary comparator $\text{sum} \le r'_v$ in $O(\log(\degund(v)+2))$ clauses (producing flag $f_v$), and add the clause $(x_v \lor f_v)$ if $v \in U$ or the unit clause $(f_v)$ if $v \in L$.
 \end{enumerate}
-Because all auxiliary variables are functionally determined by $\{x_u : u \in \Uact\}$, the number of satisfying assignments of $\Phi_{\ell, j'}$ equals the exact coefficient $[z^{j'}]P_{\mathrm{act}}(z)$. The total clause count is $M = O(|\Uact| + |\Eact|) = O(k(\Delta+r)^2)$ for $r \ge 1$ and $M = O(k\Delta)$ for $r = 0$. Applying Theorem~\ref{thm:anthropic-ksat} to each $\Phi_{\ell, j'}$ and balancing $\Delta$ identically to Section~\ref{sec:route-a} proves Theorem~\ref{thm:main-route-b}.
+Every original assignment has uniquely determined gate bits.
+Consequently the count equals $[z^{j'}]P_{\mathrm{act}}$.
+Handle the empty active set directly. Otherwise the clause
+count is $O_r(|\Uact|+|\Eact|)=O_r(k\Delta)$ by
+Lemma~\ref{lem:kernel}. Remove repeated clauses, restore free
+variables by powers of two, and solve constant-size cases directly.
+Apply the clause branch of Theorem~\ref{thm:anthropic-ksat}, then
+convolve with the free factors as in Route A. The same choice of
+$\Delta$ proves the bound.
 \end{proof}
 
 \section{Applications: Independent Vertex Covers, Bivariate Polynomials, and Exact Sampling}\label{sec:applications}
@@ -473,9 +567,77 @@ Order $V = \{0, 1, \dots, n-1\}$ and identify each $S \subseteq V$ with its char
   \item \textbf{Ranking:} Given $S \in \mathcal{S}_k(G, \mathbf{r})$, compute $\mathrm{rank}(S) = \sum_{t:\, \chi(S)_t = 1} C(\chi(S)_{0..t-1} \cdot 0)$.
   \item \textbf{Uniform sampling:} Draw $\mathrm{idx}$ uniformly from $\{0, \dots, C(\emptyset) - 1\}$ and return $\mathrm{unrank}(\mathrm{idx})$.
 \end{itemize}
-Each operation makes at most $n + 1$ calls to the counting oracle and reuses workspace across calls, preserving both the subexponential time bound and polynomial space.
+Each operation makes at most $n+1$ calls to the counting oracle
+and reuses workspace. For an empty family report absence. Otherwise
+a uniform rank takes fewer than two trials in expectation by rejection
+from the next power of two. To index a family through budget $k$,
+sum the allowed coefficients at each prefix. This argument applies
+to any deletion family with a pinned counting procedure, including
+the split and pseudo-split deletion families.
 \end{proof}
 
+\section{Sparse deletion words and signed scores}\label{sec:score}
+\begin{theorem}[Counting by entropy]\label{thm:scores}
+Under the assumptions of Theorem~10.1 of \emph{Counting satisfying assignments of shallow circuits}, for fixed $r$ the weighted count vectors in
+Theorems~\ref{thm:main-general} and~\ref{thm:main-vc} can be computed in
+polynomial space and time
+\[
+            2^{O_r(k(\log\log k)^2/\sqrt{\log k})}\poly(|I|).
+\]
+The same time order applies to the indexing tasks in Section~7.
+\end{theorem}
+\begin{proof}
+Use $\Delta=\lceil\sqrt{\log k}\rceil$ for sufficiently large $k$.
+Lemma~\ref{lem:leaf-count} gives branch exponent
+$O_r(k\log\log k/\sqrt{\log k})$. Keep one deletion bit per
+active vertex. For each $v\in H$ and each set $A$ of $r'_v+1$
+undecided neighbors impose
+\[
+                  x_v\ \lor\ \bigvee_{u\in A}x_u ,
+\]
+omitting $x_v$ for locked vertices. A kept center satisfies all its
+clauses exactly when its remaining cap holds. The number of clauses
+is polynomial for fixed $r$ and the width is at most $r+2$.
+
+There are $t=O_r(k\Delta)$ bits. Restrict their Hamming weight to
+$[0,\min(t,\krem)]$. If $t\le 2k$ there are at most $2^{2k}$ words.
+Otherwise their number is bounded by $(ek^{-1}t)^k$. In either
+case $N=\Theta_r(k\log\log k)$ is a sufficient binary entropy
+budget, with density parameter $O_r(\log k)$. These parameters
+can be chosen by computing the binomial sum, rounding its logarithm
+up, and padding to at least $k\lceil\log\log k\rceil$.
+The one-layer theorem gives $H=O_r(\log\log k)$.
+Score each deletion once and use its signed unary weights. The
+theorem returns the entire active polynomial through budget
+$\krem$ with exponent $O_r(NH/\sqrt{\log N})$. Restore the
+free factors, prefix weights and committed degrees as in Section~5.
+
+For edge-weighted covers, include all active unary and edge
+tables in the score theorem's first reconstruction. In detail,
+write $h$ for the total number of factors and $B_i$ for an upper
+bound on the bit length of factor $i$, including any absorbed
+weights. A coefficient has magnitude at most $2^{N+\sum_i B_i}$.
+If the input length exceeds $2^N$ enumerate the permitted words
+directly. Otherwise each outer prime $p$ has $\log p=O(N)$.
+Replacing every entry by its representative modulo $p$ gives a
+nonnegative integer total of at most
+$N+h\lceil\log p\rceil+1$ bits, polynomial in $N$ since
+$h=O(k\Delta)$. Only inside the second reconstruction do we
+factor the edge tables. For a small inner prime $q$ let
+$b_{ij}$ be each entry after taking the outer representatives and
+reducing modulo $q$. The cover clause forbids $00$. If $b_{11}\ne0$
+then on allowed pairs the edge weight is the product of the unaries
+\[
+  (u_0,u_1)=(b_{01}/b_{11},1),\qquad
+  (v_0,v_1)=(b_{10},b_{11}).
+\]
+If $b_{11}=0$ also forbid $11$, since that pair now contributes
+zero. Take $(u_0,u_1)=(b_{01},b_{10})$ and $(v_0,v_1)=(1,1)$.
+In either case the product is exact in the field on every
+remaining pair. Disallowing a zero term preserves the residue. Multiply the unaries together modulo $q$ before
+forming the logarithmic score. No division is performed over the
+integers or across different moduli. This proves the edge case.
+\end{proof}
 \section{Finite Verification Suite and Worked Example}\label{sec:verification}
 
 The accompanying Python~3 verification suite (comprising \texttt{branching.py}, \texttt{tensor\_model.py}, \texttt{cnf\_encoder.py}, \texttt{sampling.py}, and \texttt{verify.py}) implements the exact disjoint branching, kernel decomposition, tensor-network structural analysis, modular $\Z/2^W\Z$ lifting and Newton interpolation, Route~B 3-CNF adder-tree encoding, and exact rank/unrank/sampling algorithms. Running \texttt{python3 -B verify.py} (full transcript in \texttt{checks.txt}) passes every check with zero discrepancies:
@@ -519,8 +681,20 @@ uniform cap $r=1$, budget $k=5$, and threshold $\Delta=3$. Vertex $0$ has $\deg(
 \section{Discussion, Obstructions, and Open Problems}\label{sec:open}
 
 \begin{enumerate}
-  \item \textbf{Obstruction for Exact \textsc{\#$k$-$3$-Hitting Set}.} While decision $k$-$3$-\textsc{Hitting Set} admits a $2^{o(k)}\poly(n)$ algorithm~\cite{aftereth2026}, our active-kernel method encounters a sharp obstruction for exact counting. Take a core $C$ of $k$ vertices and, for every unordered pair $\{u,v\} \subseteq C$, attach a private vertex $w_{u,v}$ forming the hyperedge $\{u, v, w_{u,v}\}$. Every vertex in $C$ has degree $k - 1$, and every private vertex $w_{u,v}$ has degree $1$, yet $\Theta(k^2)$ distinct private vertices participate in active hyperedges even after branching on high-degree vertices. Obtaining an exact $2^{o(k)}\poly(n)$ counter for \textsc{\#$k$-$3$-Hitting Set} therefore requires either a structural compression of degree-$1$ private witnesses or a subexponential-in-$k$ contraction of $\Theta(k^2)$-variable sparse hypergraphs.
-  \item \textbf{Sharpening the Exponent for $r \ge 1$.} For $r = 0$, the edge bound $|E(G[\Uact])| \le \krem(\Delta - 1)$ yields $\ETN = O(k\Delta)$ and exponent $(\log k)^{-1/4}$, whereas for $r \ge 1$ our incidence bound $|\Eact| \le \krem(\Delta + r)^2$ yields exponent $(\log k)^{-1/6}$. Can one design a disjoint decomposition for $r \ge 1$ whose active tensor network has only $O_r(k\Delta)$ Boolean wires?
+  \item \textbf{Counting hitting sets.} Even a rank-three
+hypergraph can have a hitting set of size $k$ and $\binom{k}{2}$
+additional vertices of degree one. For instance, add a different
+private vertex to each pair of a $k$-vertex core. The size of the
+hitting set alone therefore gives no linear bound on the number
+of incident vertices. The decoder in \emph{Hitting Set at the SAT
+rate and the low end of the Max-SAT distribution}, Theorem~1,
+solves the decision problem. Counting its descriptions can give
+several copies of a single set. Can one count distinct hitting sets
+of size at most $k$ with an exponent sublinear in $k$?
+  \item \textbf{Entropy cost.} An exponent of order
+$k\log\log k/\sqrt{\log k}$ would save one further iterated
+logarithm. The current encoding pays once for the number of sparse
+words and once for the layer calculation.
   \item \textbf{Machine-Checked Polynomial-Space Contraction.} Formalizing Theorem~\ref{thm:tensor-contraction} in Lean~4 would unify Route~A and Route~B, placing weighted polynomial-space exact counting on a single machine-checked foundation.
 \end{enumerate}
 
@@ -552,7 +726,7 @@ arXiv:2612.04656, December 7, 2026.
 OpenAI Math Team.
 \emph{The Logarithmic Exponent of Integer Multiplication on Tapes}.
 Preprint manuscript, November 24, 2026.
-\url{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf}.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf}{Manuscript at the cited revision}.
 
 \bibitem{alman2026}
 J.~Alman and V.~Vassilevska Williams.
