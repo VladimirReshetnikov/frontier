@@ -1,5 +1,13 @@
 # A Cantor Space of Surreal Subfields
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+Section 14 proves a component criterion for every real closed source embeddable in the ambient field. Exhausting by finite coordinate fields supplies a compatible transcendence basis. The resulting embedding locus is open at finite transcendence degree, complete Fσ at finite rank with infinite transcendence degree, and analytic-complete at infinite rank. Finite dimension at each rank decides generic presence. Two independently sampled fields in the full family are almost surely incomparable. This resolves the first three questions of Section 13.
+
+## Manuscript guide
+
 **Finite supports, universal embeddings, and two generic regimes**
 
 A research report dated 3 October 2026, built from one manuscript on the
@@ -298,7 +306,7 @@ No statement, proof, number or non-claim of the manuscript was changed.
 README.md                    this guide (replaces the delivered README.md, staged under this name)
 SOURCE_AND_CLAIM_AUDIT.md    delivered source and claim audit: sources used, pin, files inspected, external inputs, excluded claims
 article.tex                  the report (delivered article.tex; labels prefixed, type hints, [write] notes)
-article.pdf                  compiled report, 32 pages (unnumbered title page, then pages 1-31)
+article.pdf                  compiled report, 35 pages
 code/build.sh                delivered build: runs the finite checks, then three pdfLaTeX passes, in its own directory
 code/finite_checks.py        exact finite checks with integers and fractions (standard library)
 data/finite_checks.json      recorded run of finite_checks.py (Python 3.13.5, 25,378 checks, seed 20261003)

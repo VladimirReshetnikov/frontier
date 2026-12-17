@@ -1,12 +1,20 @@
 # Surreal Scales in Quantum Theory and Gauge Models
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+The unequal-rate bounds `qgs:cor:unequalclassical` and `qgs:hol:thm:tworates` separate optimization over mixed input pairs from the problem of two fixed pure inputs. A diagonal construction attains the first bound. Positive semidefinite success and failure Gram matrices give exact feasibility for the second. The sharper query frontier uses the overlap constraint in addition to trace-distance contraction.
+
+## Manuscript guide
+
 **Rare-event shadows, postselection cost, exact elimination, soft modes, holonomy discrimination, and quaternionic curvature**
 Merged research report, 23 September 2026, from four manuscripts written
 independently on that day. Prepared for Vladimir Reshetnikov.
 
 ```
 article.tex      the report, standalone LaTeX with an internal bibliography
-article.pdf      the compiled report, 107 pages
+article.pdf      the compiled report, 108 pages
 README.md        this guide
 03-observable-limits-source_audit.md      source 03's own source and novelty audit, as delivered
 08-quantum-operations-RESEARCH_AUDIT.md   source 08's own research and evidence audit, as delivered
@@ -110,8 +118,7 @@ a Hahn field on a fixed ordinary manifold.
    modulo every `ε^N` with orthogonal conditional shadows. Proposition 5.8: any
    ordinary channel hides in a rare branch with identical complete shadows.
 2. **Cost (Section 6).** Theorem 6.1, sharp; Corollary 6.2 (source 03's weaker
-   bound); Remark 6.3: the classical case gives `δ/max(P(B),Q(B))`, halving the
-   bound `2δ/b` of `fsp:thm:stability`; Corollary 6.4 valuation budget;
+   bound); Remark 6.3: the classical case gives `δ/max(P(B),Q(B))`, as in `fsp:thm:stability`; Corollary 6.4 valuation budget;
    Corollary 6.5 calibration cost; Proposition 6.6 finite copies; Theorem 6.7
    one-sided concentration `p_max = dλ_d`, Example 6.8 a Bell pair behind a
    product shadow.
@@ -215,8 +222,7 @@ conditioning on standard-probability-zero events (`phys:app:nonclaims`) is
 
 **[surreal/finite-surreal-probability](../../surreal/finite-surreal-probability/).**
 Commutative antecedents: `fsp:thm:skeleton` is the diagonal case of Theorem 5.1;
-Theorem 6.1 improves `fsp:thm:stability` by a factor two (Remark 6.3; not a
-correction, since that report does not claim sharpness); `fsp:thm:multisoft` is
+Theorem 6.1 recovers `fsp:thm:stability` for diagonal states (Remark 6.3). `fsp:thm:multisoft` is
 the classical content of Theorem 8.5.
 
 **[surcomplex/spectral-theory](../../surcomplex/spectral-theory/).**

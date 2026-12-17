@@ -1,5 +1,13 @@
 # Exponential Relations over Omnific Integers
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+For an indexed family containing an irrational scalar, `exr:thm:indexed` identifies the exact joint degree of polynomial signs and the set of rational-slope indices. A uniformly computable list can have decidable polynomial signs while rationality realizes any computably enumerable degree. This answers research question 2. The finite-tail theorem uses logarithmic derivatives to extend independence to all finite-support infinitesimal tails. Unrestricted tails can still cause relations.
+
+## Manuscript guide
+
 **Exact toric kernels, decidable fragments, and one-scale elementary cores**
 
 This is a single-source research report dated 23 September 2026. It is built
@@ -16,8 +24,7 @@ formalization are pending.**
 
 ```
 article.tex                the report, standalone LaTeX with an internal bibliography
-article.pdf                the compiled report, 39 pages (unnumbered title page,
-                           contents pages 1–2, then pages 3–38)
+article.pdf                the compiled report, 41 pages
 README.md                  this guide
 SOURCE_AUDIT.md            the source's source-and-claim audit, as delivered
 code/checks.py             the source's exact finite checks (standard library only), as delivered
@@ -165,7 +172,7 @@ of halting.
   integer solutions (the anchored corollary).
 - **Procedure and checks (Section 13).** A terminating four-step decision
   pipeline (partition enumeration, coordinate split, two-sort elimination);
-  a formalization path. **Research questions 1–11** (Section 14) are open.
+  a formalization path. Section 14 lists eleven research questions and points to the results on scalar graphs and parameter families.
 
 ## What the report does not claim
 

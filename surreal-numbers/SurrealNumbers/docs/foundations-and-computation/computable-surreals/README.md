@@ -1,5 +1,13 @@
 # Computable surreal numbers — merged and reconciled report
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+The single-square construction in Section 5 realizes every computably enumerable Turing degree with a decidable left-finite support and zero–one coefficients. Two displaced points in each occupied base-five block allow extraction of its membership bit and the membership oracle also suffices to compute every coefficient. The earlier base-four pair already has singleton fibers. Knowing their sizes alone gives no stopping rule.
+
+## Manuscript guide
+
 This package contains one integrated mathematical report, not a concatenation
 of the three input PDFs. It preserves their distinct representations, supplies
 an explicit reconciliation ledger, retains complementary proofs, and separates
@@ -7,7 +15,7 @@ mathematical existence from uniform algorithms.
 
 ## Files
 
-- `article.pdf`: the 51-page unified report, with linked contents and bibliography.
+- `article.pdf`: the 52-page unified report, with linked contents and bibliography.
 - `article.tex`: complete editable LaTeX source; no external bibliography or graphics.
 - `MERGE_NOTES.md`: a short account of the principal reconciliation decisions.
 - `code/run_all.py`: runs all four verification suites and writes their logs.

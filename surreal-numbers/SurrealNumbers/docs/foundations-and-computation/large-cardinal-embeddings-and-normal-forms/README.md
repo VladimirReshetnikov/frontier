@@ -1,5 +1,13 @@
 # Critical-Point Defects in Surreal Arithmetic
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+Theorem `lce:thm:disjoint` answers Question 21.6. Retaining every contributor to one selected coefficient at each stage and reflecting the critical-point witness proves linear disjointness of the two image fields over the common short-series image. This needs no assumption that the target model is closed under κ-sequences. The example after the question shows that missing support locations alone do not determine transcendence degree.
+
+## Manuscript guide
+
 **Large-cardinal embeddings, exact support thresholds, descent to the target model, omnific independence, surcomplex fields, omnific integers, and measurable first failures of summation**
 Merged research report, 23 September 2026, built from four manuscripts:
 three of batch 30 (manuscripts 06, 07 and 09, placed in `21375f8`; they keep
@@ -13,8 +21,7 @@ report has a Lean implementation mapping, and the report was not refereed.
 
 ```
 article.tex                                 the report, standalone LaTeX with an internal bibliography
-article.pdf                                 the compiled report, 109 pages (unnumbered title page,
-                                            front matter i–iv, then pages 1–104)
+article.pdf                                 the compiled report, 110 pages
 README.md                                   this guide
 06-critical-supports-PROOF_STATUS.md        source 06's proof status and source audit, as delivered
 07-critical-point-defects-PROOF_STATUS.md   source 07's proof, provenance and verification status, as delivered
@@ -366,9 +373,7 @@ Appendix C. In brief:
   above `κ` needs an index set of size `κ`; `j(κ)` is inaccessible in `M`, not
   asserted in `V`; `H_j(No) ⊄ No^M` and `J(No) ≠ No^M` are not identifications
   (both fail for a normal-measure ultrapower).
-- Transcendence, not linear disjointness, between the image fields; the
-  independence theorem is over the domain equalizer and does not decide
-  Question 21.6.
+- Independence over the domain equalizer and disjointness over its image use separate arguments.
 - The finite checks test finite identities only.
 - Merge: Remark 2.9 covers inner models with the same reals only and leaves
   `dsn:q:support` open (batch 93: the definable-surreals report's Part III
@@ -471,7 +476,7 @@ Section 20.3 gives these with labels.
   (`isc:thm:sliceddisjoint`) to Question 21.6 without answering it: the note
   added after Question 21.6 (batch 31) records that `H_j(No)` is the full
   Hahn field on the subgroup `J(No)`, while neither `J(No)` (Theorem 8.6) nor
-  `C_j` is a full Hahn field. Question 21.6 stays open.
+  `C_j` is a full Hahn field. The critical-point argument in this report answers Question 21.6.
 - [`surreal-self-embeddings`](../../surreal/surreal-self-embeddings/)
   (`sse:`, batch 84). Its Part II (source 02) re-proves Proposition 2.10
   independently under the same hypothesis, writing `𝒥_j` for `J`

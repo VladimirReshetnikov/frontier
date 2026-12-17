@@ -1,5 +1,13 @@
 # Notations for Omnific Integers
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+The leading polynomial bounds candidate ordinary roots, and the full field test is necessary after cancellation. The new support spectrum in `onot:grid:cor:alltypes` realizes every ordinal below ω^ω by a depth-two omnific expression. Separated translates concatenate blocks in Cantor normal form. This classifies order types while leaving restrictions on the actual exponents and coefficients.
+
+## Manuscript guide
+
 **Holonomic towers, shielded and rational–omega calculi, and the complexity of equality**
 Merged research report, 23 September 2026, from three manuscripts written
 independently on the same day (batch 27, placed in `a4dcb91`): 08 (the base),
@@ -7,7 +15,7 @@ independently on the same day (batch 27, placed in `a4dcb91`): 08 (the base),
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 69 pages
+article.pdf   the compiled report, 70 pages
 README.md     this guide
 08-holonomic-towers-PROVENANCE.md   source 08's provenance and review record, as delivered
 09-rational-omega-CLAIMS.md         source 09's claim and evidence ledger, as delivered

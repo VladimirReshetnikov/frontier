@@ -1,5 +1,13 @@
 # Surreal Scalars in Theoretical Physics
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+The new estimate in `phys:prop:crossover` controls relative error on growing intervals with JR/m tending to zero, and on the entire positive ray for E² = 1 as J/m tends to zero. Factoring the radicand before integration justifies matching the radial and nonradial clocks. This is an estimate for an ordinary Schwarzschild quadrature. It leaves the curvature pole intact.
+
+## Manuscript guide
+
 **Black-Hole Singularities, Asymptotic Structure, and the Limits of Replacing
 the Scalar Field**
 
@@ -9,7 +17,7 @@ delivered.
 
 ```
 article.tex   the merged report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled 79-page report
+article.pdf   the compiled 80-page report
 README.md     this guide
 code/         the three source verification programs, unmodified
 data/         the three recorded verification records, unmodified
@@ -189,8 +197,7 @@ ledger and a curvature appendix — **is printed once**.
   report rather than paper over**.
 * **14 — black-hole singularity limits.** The **small-angular-momentum
   crossover**: `r ~ ((5/2)√(2m)|j|s)^(2/5)`, `K ~ s^(−12/5)`, the exact
-  dimensionless quadrature, its `J/m → 0` limit uniform *only on bounded
-  positive intervals*, `Φ(R) = ∫₀^R u^(3/2)/√(1+u²)du` with `(2/5)R^(5/2)` and
+  dimensionless quadrature, its `J/m → 0` limit on bounded positive intervals, `Φ(R) = ∫₀^R u^(3/2)/√(1+u²)du` with `(2/5)R^(5/2)` and
   `(2/3)R^(3/2)` endpoints, and the `α ≶ (3/2)β` sector tests; the
   order-theoretic proof that a leading pole stays unlimited in **any** ordered
   extension fixing `R`; the loss-of-control section, promoted here to Section
@@ -348,7 +355,7 @@ it. In outline:
   oscillatory Kasner interiors may admit no single well-ordered expansion, and
   a Schwarzschild Puiseux law licenses no inference about generic interiors.
   Generic Jacobi rates do not apply to every Jacobi field; the crossover limit
-  is uniform only on bounded positive intervals. The architecture, the stages,
+  has the relative error estimates described above. The architecture, the stages,
   the benchmarks, the projects and the proposed module names are **proposals**,
   not descriptions of existing modules.
 

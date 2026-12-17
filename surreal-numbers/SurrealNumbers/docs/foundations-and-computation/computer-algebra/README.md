@@ -1,5 +1,13 @@
 # Surreal and Surcomplex Numbers in Symbolic Computer Algebra
 
+[PDF](article.pdf) · [LaTeX source](article.tex) · [Topic guide](../README.md)
+
+## Results to look for
+
+The exact precision threshold in `cas:sub-rootperturbation` counts roots in a specified closed ball by the degree of a normalized reduction, including repeated roots. Below that threshold a constant perturbation clears the ball. The separate multivariate continuation criterion needs the infinitesimal polydisc hypothesis from the analytic geometry theorem. The example with center t⁻¹ shows why coefficient and inverse-Jacobian bounds alone cannot certify unbounded centers.
+
+## Manuscript guide
+
 **Exact Representation Tiers, Effective Cores, Certified Supports, Analytic and
 Contour Layers, Branch and Phase Conventions, and Three Delivered Wolfram
 Prototypes**
@@ -50,7 +58,7 @@ The merge rule was **union, not selection**:
 | Path | What it is |
 |---|---|
 | `article.tex` | The merged report. Standalone LaTeX, internal `thebibliography` (40 entries), no external `.bib`, no graphics. Every `\label` carries the prefix `cas:`. |
-| `article.pdf` | Built output (96 pages). |
+| `article.pdf` | Built output (97 pages). |
 | `code/` | The executable files of all three delivered prototypes. **Ships verbatim, including the defective one.** |
 | `data/` | The recorded verification reports of the prototypes. **Ships verbatim.** |
 
