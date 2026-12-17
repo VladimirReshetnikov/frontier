@@ -5,13 +5,20 @@ import EnclosingTetrahedron.MixedVolume
 import EnclosingTetrahedron.Normalization
 import EnclosingTetrahedron.DirectionalBounds
 import EnclosingTetrahedron.TemplateAndMain
+import EnclosingTetrahedron.Six
+import EnclosingTetrahedron.Partition104
 
 /-!
 # EnclosingTetrahedron — Universal Tetrahedral Enclosure Bound in ℝ³
 
-Facade module importing the self-contained formalization and refinement of
-`Geometry/EnclosingTetrahedron/docs/report.tex`:
+The default library contains no externally trusted arithmetic declarations.
 
+- `EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_stars`:
+  Two choices of gaps and tilted tetrahedra give the factor `6750 / 1129`.
+- `EnclosingTetrahedron.enclosing_tetrahedron_bound_six`:
+  The corresponding factor-six statement.
+- `EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_product`:
+  The analytic bound `9 / ∛2` from Sections 2–4 of T37.
 - `EnclosingTetrahedron.enclosing_tetrahedron_bound_sharper`:
   Retuning the rational parameters yields an upper bound of `33750 / 3839`.
 - `EnclosingTetrahedron.enclosing_tetrahedron_bound`:
