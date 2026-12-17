@@ -19,9 +19,13 @@ python source-manifests/reassemble.py --check
 python source-manifests/reassemble.py mathematical_research_notes ..\research-notes-copy
 ~~~
 
+## Papers written in this library
+
+The [index of original studies](native-papers.tsv) records a directory, PDF, editable TeX and title for each paper written here without an incoming delivery. Use Git history for the dates and versions of these papers. The archive registry and its modification times describe only supplied material.
+
 ## Survey directory
 
-The [directory check](check_directory.py) compares the [survey source](../research-overview.tex) with the union of the [chronological registry](../archives.tsv) and [split-paper index](bundle-papers.tsv). It counts a shared reading directory once. Complexity theory and tetrahedra have separate surveys.
+The [directory check](check_directory.py) compares the [survey source](../research-overview.tex) with the union of the [chronological registry](../archives.tsv), [split-paper index](bundle-papers.tsv) and [original studies](native-papers.tsv). It counts a shared reading directory once. Complexity theory and tetrahedra have separate surveys.
 
 After staging changes, run `python source-manifests/check_directory.py`. It checks the subject counts and topic assignments and looks for missing or repeated packages. It compares PDF, TeX and guide paths with the exact spelling in Git. Inspect the rebuilt PDF separately for page breaks and link destinations.
 

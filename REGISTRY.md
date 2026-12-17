@@ -12,6 +12,8 @@ For unpacked folders the timestamp is the directory modification time. The [sour
 
 Standalone PDF entries link to both the original export and a reconstructed TeX source. The file count in the TSV is one for these entries. ZIP counts cover the original extracted members. The initial snapshot stores originals at its root. Later batches keep their originals under `incoming/` in the recorded Git tag.
 
+Papers written directly in the repository have a [separate index](source-manifests/native-papers.tsv). Git records their versions. They have no incoming archive timestamp.
+
 ## [Complexity theory and algorithms](complexity-theory/README.md)
 
 ### [Computation and information](complexity-theory/computation-and-information/README.md)

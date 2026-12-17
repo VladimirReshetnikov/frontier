@@ -4,7 +4,7 @@
 
 ## Omnific integers
 
-The five papers use different finiteness assumptions. A finite tuple, a set of generators and the full proper class must be kept separate.
+The five algebra papers use different finiteness assumptions. A finite tuple, a set of generators and the full proper class must be kept separate.
 
 1. [Polynomial towers](omnific-integers/omnific_towers/omnific_towers.pdf) place each finite tuple in finitely many polynomial extensions. This gives a setting for specializing a finite system even though a single support can meet infinitely many scales.
 2. [Refinement](omnific-integers/omnific_refinement/omnific_refinement.pdf) asks whether an equality of two products has a common rectangular refinement. Check the constant domain and each relevant convex quotient separately. The divisor-class calculation concerns the quotient by series supported away from zero.
@@ -25,3 +25,13 @@ The [separated-scales paper](distance-geometry/surcomplex_coloring/surcomplex_co
 The new uniform estimate uses $t=lq+r$ and disjoint palettes to obtain $f(t)\le A t+D$ where $A=f(q)/q$ and $D$ is the largest remainder cost after subtracting $Ar$. Iteration bounds every starting multiplicity by the same geometric error after normalization. Thus the $k$th root of $f^{\,k}(b)/b$ converges uniformly in $b$, including multiplicities selected after $k$. Convergence of the unrooted normalized iterates in the stated corollary requires finite attainment of the fractional infimum. No such attainment is assumed for the root limit.
 
 The calculation uses the paper’s finite-target theorem and density identity as inputs. The survey compares the dependencies of the algebraic and geometric papers without certifying their external inputs.
+
+## What does a finite coloring have to contain?
+
+[Ramsey theory at separated surreal scales](distance-geometry/ramsey-scales/ramsey_scales.pdf) extends the graph question to constraints on ordered simplices. The restriction to at most $n$ vertices in dimension $n$ leaves a circle on which one vertex can move while preserving every other distance. After projection the errors at distinct residues are pairwise orthogonal. Averaging along the circle replaces one factor at a time. Pairwise orthogonality alone would not imply independence of all the errors.
+
+The proof uses OpenAI’s algebraic-plane character theorem. The bound for equilateral triangles in real three-space has two parts. A shared face of two tetrahedra gives a density bound of $11/26$, enough to exclude seven colors at two separated surreal scales. [The integer certificate](distance-geometry/ramsey-scales/verify_triangle.py) checks the stronger kernel estimate yielding $133/333$. It uses a second-derivative bound between the grid points. The seven-color theorem does not require this computation.
+
+[Which triangles are Ramsey over the surreal numbers?](distance-geometry/ramsey-triangles/ramsey_triangles.pdf) fixes the triangle and allows dimension to grow with the color count. When one leg is infinitesimal, standard parts at the largest scale can erase its direction. Two triangles with the same collapsed image can therefore have opposite answers. The circumradius divided by diameter detects this difference. For a larger pattern, the circumsphere condition must hold on every subset. Four Ramsey faces need not make a Ramsey tetrahedron. In the omnific lattice every realizable regular simplex edge length is classified by the parity of the constant term of its square.
+
+[Ramsey patterns on the omnific integers](omnific-integers/monomial-patterns/monomial_patterns.pdf) asks about translations in the additive group, where rotations would change the problem. A monochromatic three-term progression with step $\omega^\alpha-\omega^\beta$ is unavoidable in two colors once five distinct positive exponents are available. For a general integer matrix, the separate test for all set-sized palettes reads the rows after common column shifts and erasure of zeros. A translation can add a site that is absent from the matrix. Dropping this possibility changes the answer. The [finite checks](omnific-integers/monomial-patterns/check_patterns.py) verify the five-site obstruction, a necessary extra column and examples of the graph reduction.

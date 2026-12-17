@@ -38,3 +38,7 @@ Under the stated Falconer distance hypothesis, a countable analytic coloring of 
 ## Related topics
 
 [Projection dimensions of self-similar measures](../../geometry/fractal-projections/README.md) · [Dissections and color patterns](../../geometry/discrete-geometry/README.md) · [Integer, convex and semidefinite optimization](../../complexity-theory/games-and-optimization/optimization/README.md) · [Automata, search and proof systems](../../complexity-theory/computation-and-information/models-and-reductions/README.md)
+
+## Beyond real coordinates
+
+In the surreal collection, [fixed triangles in growing dimension](../../surreal-numbers/distance-geometry/ramsey-triangles/README.md) treats circumradii, almost flat triangles and an obstruction for tetrahedra. [Several scales in fixed dimension](../../surreal-numbers/distance-geometry/ramsey-scales/README.md) also gives a real three-space bound for sets avoiding equilateral triangles and finite witnesses for sufficiently separated real scales.

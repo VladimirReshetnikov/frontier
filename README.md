@@ -1,16 +1,16 @@
 # Frontier research library
 
-Browse **905 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **908 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
-For papers supplied together, see the [bundle directory](source-manifests/bundles/README.md) or [paper-to-source index](source-manifests/bundle-papers.tsv). A single arrival can supply papers in several subjects.
+For papers supplied together, see the [bundle directory](source-manifests/bundles/README.md) or [paper-to-source index](source-manifests/bundle-papers.tsv). A single arrival can supply papers in several subjects. [Studies written in the library](source-manifests/native-papers.tsv) have their own index.
 
 For Dirichlet L-functions, use the [section finder](number-theory/analytic/dirichlet-grh/README.md) to jump to an argument, check its hypotheses or locate a source report.
 
 ## Results and proof checks
 
-The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=37) links to the PDF, editable source and guide for each of 516 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=39) links to the PDF, editable source and guide for each of 519 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
 
 | Subject review | Where to start | Survey |
 | --- | --- | --- |
@@ -21,11 +21,11 @@ The [illustrated overview](research-overview.pdf) introduces problems from ten s
 | [Analysis](analysis/REVIEW.md) | Signs of Bailey minors and a certified Barnes approximation | [p. 14](research-overview.pdf#page=14) |
 | [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 17](research-overview.pdf#page=17) |
 | [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 19](research-overview.pdf#page=19) |
-| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Multicoloring at separated scales and algebraic rigidity | [p. 21](research-overview.pdf#page=21) |
-| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 24](research-overview.pdf#page=24) |
-| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 27](research-overview.pdf#page=27) |
+| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Triangles, monomial progressions and rigidity at separated scales | [p. 21](research-overview.pdf#page=21) |
+| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 26](research-overview.pdf#page=26) |
+| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 29](research-overview.pdf#page=29) |
 
-See [comparisons across subjects](research-overview.pdf#page=30) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=33) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=36) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
+See [comparisons across subjects](research-overview.pdf#page=32) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=35) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=38) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
 
 ## Browse by problem
 
@@ -104,9 +104,9 @@ Compare formal systems, computability and order with the algebraic structures us
 - **Logic and computation** · [Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Diophantine encodings of computation](logic-and-algebra/diophantine-computability/README.md)
 - **Algebraic structures** · [Rational representations and direct finiteness of group algebras](logic-and-algebra/group-representations/README.md) · [Factorization lattices of fields and covers](logic-and-algebra/factorization-lattices/README.md)
 
-### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 10 packages
+### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 13 packages
 
-Divisibility and matrix groups over the omnific integers, distance rigidity, near-isometries and colorings in surreal and surcomplex spaces.
+Divisibility and matrix groups over the omnific integers, distance rigidity and near-isometries. For Ramsey theory see [triangles in growing dimension](surreal-numbers/distance-geometry/ramsey-triangles/README.md), [several scales in fixed dimension](surreal-numbers/distance-geometry/ramsey-scales/README.md) and [progressions on monomials](surreal-numbers/omnific-integers/monomial-patterns/README.md).
 
 [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md) · [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
 

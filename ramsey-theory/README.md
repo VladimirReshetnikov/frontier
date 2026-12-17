@@ -40,6 +40,10 @@ Look up finite point configurations by their parametrization. The metric cone, a
 
 [Algebraic anchors and Ramsey sets on spheres](euclidean/ramsey-anchors/README.md) · [Ramsey samples of rotations and trigonometric curves](euclidean/ramsey-orbits/README.md) · [Helly numbers and generic Euclidean Ramsey thresholds](euclidean/ramsey-thresholds/README.md) · [Euclidean Ramsey recognition and derivative tests](euclidean/ramsey-recognition/README.md) · [Metric cones and semidefinite constraints in Ramsey theory](euclidean/ramsey-metrics/README.md) · [Fractal distance sets and Ramsey colorings](euclidean/fractal-ramsey/README.md)
 
+## Colorings of surreal numbers and omnific integers
+
+The [surreal number collection](../surreal-numbers/README.md) houses three related papers. Choose [fixed triangles in growing dimension](../surreal-numbers/distance-geometry/ramsey-triangles/README.md), [several scales in fixed dimension](../surreal-numbers/distance-geometry/ramsey-scales/README.md) or [arithmetic patterns on powers of omega](../surreal-numbers/omnific-integers/monomial-patterns/README.md).
+
 ## Related topics
 
 [Hamming weights and conditional variance on the Boolean cube](../combinatorics-and-probability/boolean-cube/README.md) · [Equitable partitions and singular values of bipartite graphs](../combinatorics-and-probability/spectral-design/README.md) · [Prime progressions, polynomial grids and additive representations](../number-theory/prime-patterns/README.md) · [Dissections and color patterns](../geometry/discrete-geometry/README.md) · [Projection dimensions of self-similar measures](../geometry/fractal-projections/README.md)

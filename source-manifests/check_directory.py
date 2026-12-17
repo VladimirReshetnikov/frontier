@@ -1,4 +1,4 @@
-"""Check the survey directory against the library's two package indexes.
+"""Check the survey directory against the library's package indexes.
 
 Run after staging new papers. Requires Python 3.9+ and Git. It reads the
 working copies of the tables and TeX, checking path spelling against Git.
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def packages():
-    for table in ("archives.tsv", "source-manifests/bundle-papers.tsv"):
+    for table in ("archives.tsv", "source-manifests/bundle-papers.tsv", "source-manifests/native-papers.tsv"):
         with (ROOT / table).open(encoding="utf-8-sig", newline="") as source:
             for item in csv.DictReader(source, delimiter="\t"):
                 package = item["directory"]
@@ -67,7 +67,7 @@ def check(tex, expected, tracked):
         if found[package] != int(package in expected):
             errors.append(f"{package} has {found[package]} entries, expected {int(package in expected)}")
     if Counter(subjects.values()) != Counter(totals.keys()):
-        errors.append("The subject table does not match the two indexes")
+        errors.append("The subject table does not match the package indexes")
     return errors, len(topics)
 
 
@@ -77,9 +77,24 @@ def main():
     expected = set(packages())
     tex = (ROOT / "research-overview.tex").read_text(encoding="utf-8")
     errors, topic_count = check(tex, expected, tracked)
+    with (ROOT / "source-manifests/native-papers.tsv").open(encoding="utf-8-sig", newline="") as source:
+        seen = set()
+        for item in csv.DictReader(source, delimiter="\t"):
+            folder = item["directory"]
+            if folder in seen:
+                errors.append(f"Repeated original study {folder}")
+            seen.add(folder)
+            if f"{folder}/README.md" not in tracked or not item["title"].strip():
+                errors.append(f"Missing guide or title for {folder}")
+            for key in ("pdf", "tex"):
+                path = item[key]
+                if path not in tracked or not path.startswith(folder + "/") or not path.endswith("." + key):
+                    errors.append(f"Missing or misplaced {key} for {folder}")
+            if folder in expected and ("}{" + item["pdf"] + "}{" + item["tex"] + "}") not in tex:
+                errors.append(f"The directory lists different files for {folder}")
     if errors:
         sys.exit("\n".join(errors))
-    print(f"Checked {len(expected)} packages in {topic_count} topics against both indexes.")
+    print(f"Checked {len(expected)} packages in {topic_count} topics against all three indexes.")
 
 
 if __name__ == "__main__":

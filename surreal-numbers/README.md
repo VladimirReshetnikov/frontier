@@ -6,15 +6,23 @@ This collection brings together the algebra and geometry of Conway’s surreal n
 
 ## Choose a problem
 
-### [Omnific integers and Hahn series](omnific-integers/README.md) (5)
+### [Omnific integers and Hahn series](omnific-integers/README.md) (6)
 
-The five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
+The first five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
 
 For the connection to surcomplex numbers, see Paper III, [Common multiples of omnific integers](omnific-integers/omnific_intersections/README.md). It uses intersections of principal ideals to study surcomplex involutions.
 
-### [Surreal and surcomplex distance geometry](distance-geometry/README.md) (5)
+### [Surreal and surcomplex distance geometry](distance-geometry/README.md) (7)
 
-Read the first three papers in order for rigidity over the surreal numbers, beginning in the surcomplex plane. The extension paper also treats Euclidean near-isometries. For chromatic numbers, go to the final paper.
+Read the first three papers in order for rigidity over the surreal numbers, beginning in the surcomplex plane. The extension paper also treats Euclidean near-isometries. For chromatic numbers, start with [coloring the surcomplex plane](distance-geometry/surcomplex_coloring/README.md).
+
+## Three Ramsey questions
+
+- Which exact triangles can a coloring avoid in every dimension? The [triangle classification](distance-geometry/ramsey-triangles/README.md) also treats realizable edge lengths in the omnific lattice.
+- What changes when the dimension is fixed? [Separated scales](distance-geometry/ramsey-scales/README.md) treats simultaneous constraints on one color, many lengths and several shapes.
+- Which steps force an arithmetic progression? [Monomial patterns](omnific-integers/monomial-patterns/README.md) starts with five powers of $\omega$ and two colors.
+
+See the [Ramsey theory guide](../ramsey-theory/README.md) for neighboring problems over the reals and integers.
 
 ## Related topics
 

@@ -20,3 +20,5 @@ These papers ask when colorings or graph constraints force progressions in the i
 ## Related topics
 
 [Canonical equal-GCD tuples and sunflower capacity](../equal-gcd-ramsey/README.md) · [Off-diagonal Ramsey numbers and clique constraints](../graph-ramsey/README.md) · [Fractal distance sets and Ramsey colorings](../euclidean/fractal-ramsey/README.md)
+
+For progressions with step $\omega^\alpha-\omega^\beta$ and the finite word test for arbitrary set-sized palettes, see [Ramsey patterns on the omnific integers](../../surreal-numbers/omnific-integers/monomial-patterns/README.md).

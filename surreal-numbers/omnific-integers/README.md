@@ -2,7 +2,7 @@
 
 [Library](../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../README.md) · [Archive registry](../../REGISTRY.md)
 
-The five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
+The five algebra papers in the table are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
 
 **Reading order.** The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
 
@@ -17,6 +17,12 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Common multiples of omnific integers](omnific_intersections/README.md) | Classifies intersections of principal ideals in Conway’s omnific integers and their Gaussian extension, with applications to surcomplex involutions. | [PDF](omnific_intersections/omnific_intersections.pdf) · [TeX](omnific_intersections/omnific_intersections.tex) | 2026-12-12 13:16:12 |
 | [Rank and quotients of omnific matrix groups](omnific_matrix_groups/README.md) | Compares two-row and larger special linear groups through free quotients, homomorphisms to set-sized groups, commutator length and algebraic K-theory. | [PDF](omnific_matrix_groups/omnific_matrix_groups.pdf) · [TeX](omnific_matrix_groups/omnific_matrix_groups.tex) | 2026-12-12 14:05:20 |
 | [Shear lengths over the omnific integers](omnific_lengths/README.md) | Studies the shortest factorizations of matrices into shears, commutators and unipotents using differential forms on polynomial loops. | [PDF](omnific_lengths/omnific_lengths.pdf) · [TeX](omnific_lengths/omnific_lengths.tex) | 2026-12-12 14:41:00 |
+
+## Ramsey patterns
+
+[Ramsey patterns on the omnific integers](monomial-patterns/README.md) asks what colorings can prevent when the step transfers a unit between two powers of $\omega$. Five powers are necessary and sufficient to force a three-term progression with two colors. The paper also gives a word test and proves that recognizing patterns forced for every set-sized palette is NP-complete. [PDF](monomial-patterns/monomial_patterns.pdf) · [TeX](monomial-patterns/monomial_patterns.tex) · [Finite checks](monomial-patterns/check_patterns.py)
+
+For distances in the omnific lattice, see [the parity theorem](../distance-geometry/ramsey-triangles/ramsey_triangles.pdf#page=11). Related integer problems appear in [arithmetic Ramsey theory](../../ramsey-theory/arithmetic-ramsey/README.md).
 
 ## Related topics
 
