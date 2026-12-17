@@ -16,19 +16,23 @@ namespace EnclosingTetrahedron
 
 noncomputable section
 
-/-! ### Exact rational parameters -/
+/-! ### Exact rational parameters
 
-def R_val : ℝ := 3071 / 1000
+The same estimates as in T09 allow a slightly larger volume threshold.
+The rational witnesses below are checked by the lemmas in this module.
+-/
+
+def R_val : ℝ := 30712 / 10000
 def l_val : ℝ := 3069 / 1000
-def b_val : ℝ := 4621 / 1000
-def B0_val : ℝ := 4642 / 1000
-def B1_val : ℝ := 46285 / 10000
+def b_val : ℝ := 462098 / 100000
+def B0_val : ℝ := 46443 / 10000
+def B1_val : ℝ := 46308 / 10000
 
 def Hstar_cubed : ℝ := 4320 / 13
 def Hbar_fn (B L : ℝ) : ℝ := (11 * B + 30 + 3 * L) / 13
 
-def E_R : ℝ := 105970 / 1000000
-def G_R : ℝ := 20023 / 1000000
+def E_R : ℝ := 106122 / 1000000
+def G_R : ℝ := 20074 / 1000000
 def E_l : ℝ := 104446 / 1000000
 def G_l : ℝ := 19509 / 1000000
 
@@ -36,8 +40,8 @@ def d_cap : ℝ := 7797 / 10000
 def M_cap : ℝ := 756 / 1000
 def a_max : ℝ := 1 + (2 * (B0_val - 3) - 3 * d_cap) / 3
 
-def eta_new : ℝ := 56069 / 100000
-def z_new : ℝ := 9455 / 10000
+def eta_new : ℝ := 56054 / 100000
+def z_new : ℝ := 9453 / 10000
 def c0_new : ℝ := 1764 / 1000
 def h_star : ℝ := 1 - M_cap * (1 - z_new)
 def sigma_new : ℝ := (h_star - eta_new) / z_new
@@ -51,7 +55,7 @@ def Delta_val : ℝ := Hbar_val - h0_floor
 def H_max_val : ℝ := h0_floor + 4 * Delta_val
 def x_ratio : ℝ := H_max_val / h0_floor
 def mu_val : ℝ := (1 + x_ratio + x_ratio ^ 2) * (Delta_val / h0_floor)
-def delta_bound : ℝ := 80 / 1000
+def delta_bound : ℝ := 91 / 1000
 
 /-! ### The cubic `C_fun` and `gamma_fun` -/
 
@@ -265,10 +269,10 @@ theorem cert_prop_new_theta2z : h_star ^ 3 < kappa_new ^ 3 * z_new := by
 theorem cert_sigma_lt_M : sigma_new < M_cap := by
   norm_num [sigma_new, h_star, M_cap, z_new, eta_new]
 
-theorem cert_lam_new_eq : lam_new = 76169679 / 189100000 := by
+theorem cert_lam_new_eq : lam_new = 190396031 / 472650000 := by
   norm_num [lam_new, eta_new, sigma_new, h_star, M_cap, z_new]
 
-theorem cert_c_new_eq : c_new = 53216721 / 189100000 := by
+theorem cert_c_new_eq : c_new = 133167569 / 472650000 := by
   norm_num [c_new, eta_new, sigma_new, h_star, M_cap, z_new]
 
 theorem cert_quad_l : R_val < l_val * (lam_new * B1_val - c_new * l_val) := by
@@ -282,10 +286,10 @@ theorem cert_quad_R : R_val < R_val * (lam_new * B1_val - c_new * R_val) := by
 theorem cert_h0_floor : h0_floor ^ 3 < Hstar_cubed := by
   norm_num [h0_floor, Hstar_cubed]
 
-theorem cert_Hbar_eq : Hbar_val = 180253 / 26000 := by
+theorem cert_Hbar_eq : Hbar_val = 17337 / 2500 := by
   norm_num [Hbar_val, Hbar_fn, B1_val, R_val]
 
-theorem cert_H_max_eq : H_max_val = 9037289 / 1300000 := by
+theorem cert_H_max_eq : H_max_val = 695973 / 100000 := by
   rw [H_max_val, Delta_val, cert_Hbar_eq]
   norm_num [h0_floor]
 

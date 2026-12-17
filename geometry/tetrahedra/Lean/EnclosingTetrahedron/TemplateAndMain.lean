@@ -10,8 +10,8 @@ This module formalizes Sections 6–8 of `report.tex`:
   `< M_cap = 0.756` in `oppTet K`) and **Proposition 7** (`improved_B_bound`: `B_param K < B1_val`).
 - **Section 7**: Template `U_template i`, explicit star-contact geometry (`starTet_eq_vadd_smul`,
   `starCentroidTet_eq`), **Lemma 8** (`template_inclusions`), mean-deficit Cauchy–Schwarz bound,
-  and **Theorem 1** (`enclosing_tetrahedron_bound`: `0 < minEnclosingVol K` and
-  `minEnclosingVol K < (27000 / 3071) * (volume K).toReal`).
+  and **Theorem 1** (`enclosing_tetrahedron_bound_sharper`: `0 < minEnclosingVol K` and
+  `minEnclosingVol K < (33750 / 3839) * (volume K).toReal`).
 - **Section 8**: Unit cube lower endpoint (`unitCube_minEnclosingVol`: `minEnclosingVol unitCube01 = 9/2`).
 -/
 
@@ -1145,12 +1145,12 @@ theorem template_inclusions :
     exact hp_step hp
 
 set_option maxHeartbeats 400000 in
-/-- **Theorem 1 (`thm:main` of `report.tex`):**
+/-- **Refinement of Theorem 1 (`thm:main` of `report.tex`):**
 For every 3D compact convex body `K ⊆ ℝ³` with nonempty interior,
-`0 < minEnclosingVol K` and `minEnclosingVol K < (27000 / 3071) * (volume K).toReal`. -/
-theorem enclosing_tetrahedron_bound {K : Set (Rd 3)}
+`0 < minEnclosingVol K` and `minEnclosingVol K < (33750 / 3839) * (volume K).toReal`. -/
+theorem enclosing_tetrahedron_bound_sharper {K : Set (Rd 3)}
     (hKcomp : IsCompact K) (hKconv : Convex ℝ K) (hKint : (interior K).Nonempty) :
-    0 < minEnclosingVol K ∧ minEnclosingVol K < (27000 / 3071 : ℝ) * (volume K).toReal := by
+    0 < minEnclosingVol K ∧ minEnclosingVol K < (33750 / 3839 : ℝ) * (volume K).toReal := by
   have ⟨_, _, _, _, hmin_pos⟩ := exists_min_enclosing_tetrahedron hKcomp hKint
   refine ⟨hmin_pos, ?_⟩
   obtain ⟨K', hK'comp, hK'conv, hPK', hK'S, hminK', hratio, hsup_v, h3L, hLr⟩ :=
@@ -1169,7 +1169,7 @@ theorem enclosing_tetrahedron_bound {K : Set (Rd 3)}
   -- Equivalently, prove `R_val < r := (volume K').toReal / (8/3)` by contradiction!
   suffices hR_lt_r : R_val < (volume K').toReal / (8 / 3) by
     rw [← div_lt_iff₀ hKvol_pos, hratio]
-    have h27 : (27000 / 3071 : ℝ) = 27 / R_val := by norm_num [R_val]
+    have h27 : (33750 / 3839 : ℝ) = 27 / R_val := by norm_num [R_val]
     rw [h27]
     exact div_lt_div_of_pos_left (by norm_num) (by norm_num [R_val]) hR_lt_r
   by_contra hrR; push Not at hrR
@@ -1461,6 +1461,14 @@ theorem enclosing_tetrahedron_bound {K : Set (Rd 3)}
     nlinarith [cert_final_coeff1_pos, cert_final_coeff2_pos,
       show (0 : ℝ) < l_val by norm_num [l_val], show (0 : ℝ) < b_val by norm_num [b_val]]
   linarith [cert_final_contradiction]
+
+/-- The original T09 bound follows by comparison of the two rational constants. -/
+theorem enclosing_tetrahedron_bound {K : Set (Rd 3)}
+    (hKcomp : IsCompact K) (hKconv : Convex ℝ K) (hKint : (interior K).Nonempty) :
+    0 < minEnclosingVol K ∧ minEnclosingVol K < (27000 / 3071 : ℝ) * (volume K).toReal := by
+  obtain ⟨hpos, hlt⟩ := enclosing_tetrahedron_bound_sharper hKcomp hKconv hKint
+  exact ⟨hpos, hlt.trans_le (mul_le_mul_of_nonneg_right
+    (by norm_num : (33750 / 3839 : ℝ) ≤ 27000 / 3071) ENNReal.toReal_nonneg)⟩
 
 /-! ### Section 8: Lower endpoint `m([0, 1]³) = 9 / 2` -/
 

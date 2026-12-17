@@ -7,5 +7,6 @@ Prints the axiom dependencies of the main public theorems. Only the standard Lea
 `[propext, Classical.choice, Quot.sound]` should appear.
 -/
 
+#print axioms EnclosingTetrahedron.enclosing_tetrahedron_bound_sharper
 #print axioms EnclosingTetrahedron.enclosing_tetrahedron_bound
 #print axioms EnclosingTetrahedron.unitCube_minEnclosingVol
