@@ -1,8 +1,33 @@
-# Proof modules for T09
+# Proof modules for enclosing tetrahedra
 
 [Project and build instructions](../README.md) · [Public module](../EnclosingTetrahedron.lean) · [T09 manuscript](../../tetrahedral_star_contacts/star_contacts.pdf)
 
-Start with [TemplateAndMain.lean](TemplateAndMain.lean) for the final statements. For the geometric foundations, follow the modules below. The section and equation numbers follow [the paper](../../tetrahedral_star_contacts/star_contacts.tex).
+## From barycentric gaps to a factor below six
+
+Start with [Six.lean](Six.lean) for the main theorem or the [mathematical guide](../GAP-STARS.md) for the motivation and all thresholds. The two analytic arguments share the normalization, joint maximization and mixed-area calculation.
+
+| Module | Role in the argument |
+| --- | --- |
+| [BalancedSupports.lean](BalancedSupports.lean) | Turns the minimum enclosure volume into a cubic inequality for four balanced normals. |
+| [GapProducts.lean](GapProducts.lean) | Maximizes the product of twelve barycentric gaps and takes the four first variations. |
+| [GapDeterminant.lean](GapDeterminant.lean) | Expands the tangent determinant into 64 terms and proves the product and triangle bounds by AM–GM. |
+| [GapTangent.lean](GapTangent.lean) | Applies the slack formula to bound the tangent determinant by 64. |
+| [HullRep.lean](HullRep.lean) | Eliminates the simplex coordinates to give a finite half-space description even for a degenerate hull. |
+| [EdgeCut.lean](EdgeCut.lean) | Finds the five possible normal rays of the sum of the reference simplex with a truncation. |
+| [EdgeProjections.lean](EdgeProjections.lean) | Uses that cut to measure each part of a normal arc. Proves the six-support bound including ties and lower-dimensional hulls. |
+| [GapCorners.lean](GapCorners.lean) and [GapBound.lean](GapBound.lean) | Close the triangle argument for the analytic bound in [T37](../../tetrahedral_gap_products/tetrahedral_gap_products.tex). |
+| [GapCap.lean](GapCap.lean) | Bounds any one entry from the product and row sums. |
+| [TiltedGapStars.lean](TiltedGapStars.lean) | Bounds the sum of four independently tilted star tests by twice the six-support sum. |
+| [StarEstimates.lean](StarEstimates.lean) | Checks the three choices of coefficients by polynomial inequalities over the reals. |
+| [Six.lean](Six.lean) | Chooses between opposite supports and the joint maximizer and obtains 6750/1129. |
+
+## Arithmetic and trust
+
+[ConditionalBounds.lean](ConditionalBounds.lean) converts normalized lower bounds to enclosure ratios. Its statements for T57 and T58 require explicit hypotheses. [Partition104.lean](Partition104.lean) states the T57 inequality for the 65 partitions and proves the reserve calculation under that hypothesis. The [external replay](../External/README.md) supplies the arithmetic hypothesis only during an optional run. [Audit.lean](Audit.lean) rejects unexpected dependencies in the default proofs.
+
+## Foundations and T09
+
+The section and equation numbers below follow [the T09 paper](../../tetrahedral_star_contacts/star_contacts.tex).
 
 | Module | Role in the argument |
 | --- | --- |
@@ -13,4 +38,3 @@ Start with [TemplateAndMain.lean](TemplateAndMain.lean) for the final statements
 | [Normalization.lean](Normalization.lean) | Defines the minimum-volume problem. Proves existence, facet-centroid contact (Lemma 2) and affine normalization to `P_tet ⊆ K' ⊆ S_tet` with `minEnclosingVol K' = 72`. |
 | [DirectionalBounds.lean](DirectionalBounds.lean) | Derives the four tilted stars, intercept and centroid estimates, mixed-volume comparison and initial localization in Sections 3–5 (Lemmas 3–5). |
 | [TemplateAndMain.lean](TemplateAndMain.lean) | Proves the barycentric cap and improved width bound in Section 6. Establishes the template inclusions in Section 7 (Lemma 8, equation 19), closes Theorem 1 using the estimates of Sections 7–8 and proves the cube result of Section 9. |
-| [Audit.lean](Audit.lean) | Imports the public module and prints the axiom dependencies of the general bound and the exact cube theorem. |

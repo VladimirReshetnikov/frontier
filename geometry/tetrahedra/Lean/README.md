@@ -2,19 +2,26 @@
 
 [Tetrahedra guide](../README.md) · [T09 paper](../tetrahedral_star_contacts/star_contacts.pdf) · [Paper source](../tetrahedral_star_contacts/star_contacts.tex) · [Lean entry point](EnclosingTetrahedron.lean) · [Proof modules](EnclosingTetrahedron/README.md)
 
-This Lake project formalizes **T09, A Further Improvement of the Universal Tetrahedral Enclosure Bound via Averaged Near-Minimal Star Contacts**. It sharpens the bound from T09 by changing the rational parameters and proves the exact minimum for the unit cube. The [overview](../tetrahedra-overview.pdf) follows later improvements beyond the scope of this formalization.
+The strongest result in the default build gives a factor of **6750/1129**, about **5.97874**. The proof combines opposite supporting points with the joint gap maximizer from [T37](../tetrahedral_gap_products/tetrahedral_gap_products.tex). Both choices give four inequalities from tilted tetrahedra. Switching between them keeps the largest gap under control.
+
+Start with the [proof guide](GAP-STARS.md) for the derivation and [Six.lean](EnclosingTetrahedron/Six.lean) for the final argument. The proof uses only the standard Lean axioms. The [optional external check](External/README.md) independently replays a partition estimate in T57. The stronger bound reported in [T58](../tetrahedral_john_duality/README.md) remains outside the formalized results.
 
 ## Main results
 
 In [Normalization.lean](EnclosingTetrahedron/Normalization.lean), `minEnclosingVol K` is the infimum of the volumes of tetrahedra containing `K`. Each tetrahedron is the convex hull of four affinely independent points. The module also proves that a minimum exists for compact sets with nonempty interior.
 
-The main theorems are in [TemplateAndMain.lean](EnclosingTetrahedron/TemplateAndMain.lean).
+All names below belong to the namespace `EnclosingTetrahedron`.
+
+- [`enclosing_tetrahedron_bound_gap_stars`](EnclosingTetrahedron/Six.lean) proves `minEnclosingVol K ≤ (6750 / 1129) * (volume K).toReal`. The factor-six corollary is `enclosing_tetrahedron_bound_six`.
+- [`enclosing_tetrahedron_bound_gap_product`](EnclosingTetrahedron/GapBound.lean) gives the independent analytic bound $9/\sqrt[3]{2}$ of T37, Sections 2–4. The proof uses a triangle of large weight in the directed gap matrix.
+
+The original T09 proof, its rational refinement and the cube result remain in [TemplateAndMain.lean](EnclosingTetrahedron/TemplateAndMain.lean).
 
 - [`EnclosingTetrahedron.enclosing_tetrahedron_bound_sharper`](EnclosingTetrahedron/TemplateAndMain.lean#L1151) proves that every compact convex `K ⊆ ℝ³` with nonempty interior satisfies `0 < minEnclosingVol K < (33750 / 3839) * (volume K).toReal`.
 - [`EnclosingTetrahedron.enclosing_tetrahedron_bound`](EnclosingTetrahedron/TemplateAndMain.lean#L1466) recovers the T09 factor `27000 / 3071` as a corollary.
 - [`EnclosingTetrahedron.unitCube_minEnclosingVol`](EnclosingTetrahedron/TemplateAndMain.lean#L1603) proves `minEnclosingVol unitCube01 = 9 / 2` for the unit cube `[0, 1]³`.
 
-Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 33750/3839$. The [conjecture described on MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html) is that parallelepipeds, including the cube, attain this supremum.
+Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 6750/1129$. The [conjecture described on MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html) is that parallelepipeds, including the cube, attain this supremum.
 
 ## Build and check
 
@@ -28,19 +35,24 @@ lake build
 
 The [toolchain](lean-toolchain) selects Lean 4.32.0. The [Lake configuration](lakefile.toml) requires Mathlib v4.32.0 and the [manifest](lake-manifest.json) pins its transitive dependencies. The cache command downloads prebuilt dependencies. Lake stores downloads and generated build files in the ignored `.lake/` directory.
 
-The default build includes [Audit.lean](EnclosingTetrahedron/Audit.lean). To display the dependencies of these three theorems again, run this from the same directory after building.
+With the dependencies already present, `lake build EnclosingTetrahedron.Six` checks just the new bound and its prerequisites. Use `import EnclosingTetrahedron.Six` to access it without loading the older tilted-star estimates or the T57 partition statement.
+
+The default build includes [Audit.lean](EnclosingTetrahedron/Audit.lean). To display the dependencies of the six main theorems again, run this from the same directory after building.
 
 ```sh
 lake env lean EnclosingTetrahedron/Audit.lean
 ```
 
-Each `#print axioms` should list only `propext`, `Classical.choice` and `Quot.sound`. The commands print the dependencies for inspection. An unexpected axiom does not automatically fail the build.
+Each `#print axioms` should list only `propext`, `Classical.choice` and `Quot.sound`. The audit also checks the transitive dependencies of the principal intermediate results. An unexpected axiom fails the build. The optional Python driver uses its own allowlist and creates its one additional declaration in a temporary file.
 
 To use the results in this project, import the [public module](EnclosingTetrahedron.lean).
 
 ```lean
 import EnclosingTetrahedron
 
+#check EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_stars
+#check EnclosingTetrahedron.enclosing_tetrahedron_bound_six
+#check EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_product
 #check EnclosingTetrahedron.enclosing_tetrahedron_bound_sharper
 #check EnclosingTetrahedron.enclosing_tetrahedron_bound
 #check EnclosingTetrahedron.unitCube_minEnclosingVol
@@ -48,4 +60,4 @@ import EnclosingTetrahedron
 
 ## Source and reading order
 
-The project builds on [ProveIt at revision 734ca6d](https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Geometry/EnclosingTetrahedron/Lean). References to `report.tex` in their comments correspond to [star_contacts.tex](../tetrahedral_star_contacts/star_contacts.tex) here. The [module guide](EnclosingTetrahedron/README.md) maps the proof to the section numbers in that paper. The new normalized volume threshold is `3.0712`. [Certificates.lean](EnclosingTetrahedron/Certificates.lean) checks the updated rational witnesses directly in Lean. The paper's separate [Python verifier](../tetrahedral_star_contacts/verify.py) checks the original paper constants and template geometry.
+The project builds on [ProveIt at revision 734ca6d](https://github.com/VladimirReshetnikov/ProveIt/tree/734ca6d57353663146439e54b2dacb56b54c7079/Geometry/EnclosingTetrahedron/Lean). References to `report.tex` in the inherited modules correspond to [star_contacts.tex](../tetrahedral_star_contacts/star_contacts.tex) here. The [module guide](EnclosingTetrahedron/README.md) maps the proof to the section numbers in that paper. For the T09 refinement alone the normalized volume threshold is `3.0712`. [Certificates.lean](EnclosingTetrahedron/Certificates.lean) checks the updated rational witnesses directly in Lean. The paper's separate [Python verifier](../tetrahedral_star_contacts/verify.py) checks the original paper constants and template geometry.
