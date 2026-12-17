@@ -1,28 +1,36 @@
-# Checking the four-dimensional enclosure bounds
+# Checking the four-dimensional bounds
 
-[T59 package](../README.md) · [Paper](../enclosing_simplices_R4.pdf) · [LaTeX](../enclosing_simplices_R4.tex) · [Enclosure studies](../../README.md)
+[Paper guide](../README.md) · [LaTeX](../enclosing_simplices_R4.tex) · [Lean build and theorem guide](../../Lean/README.md)
 
-The [archived output](certificate_output.txt) combines two checks. Use the [original checksums](../SHA256SUMS) to verify the supplied files. The general upper bound in Theorem 1.1 relies on the geometric proof in the paper. The programs check specific computations and examples.
+## Proofs in Lean
 
-## Integer certificates
+From the [Lean project](../../Lean/README.md), run `lake build`. The prism and cone laws in [SimplexRatios](../../Lean/EnclosingTetrahedron/SimplexRatios.lean) concern actual enclosing volumes. [SimplexHull](../../Lean/EnclosingTetrahedron/SimplexHull.lean) proves the convex hull interpretation.
 
-Build [verify_certificates_R4.cpp](verify_certificates_R4.cpp) with a C++17 compiler that supports signed 128-bit integers. From this directory in PowerShell, run
+[CommonSections](../../Lean/EnclosingTetrahedron/CommonSections.lean) checks the four polynomial expansions and sums the row bounds for Section 4. [FiveSections](../../Lean/EnclosingTetrahedron/FiveSections.lean) proves the exact optimum in Section 5. Their `Data` structures list the inputs. Deriving these inputs for convex bodies and using mixed-volume monotonicity are paper arguments.
 
-```powershell
-g++ -std=c++17 -O3 verify_certificates_R4.cpp -o "$env:TEMP/frontier-T59.exe"
-& "$env:TEMP/frontier-T59.exe"
+## External integer check for central symmetry
+
+Build [verify_certificates_R4.cpp](verify_certificates_R4.cpp) here with GCC supporting signed 128-bit integers. Run the executable and compare with [certificate_output.txt](certificate_output.txt).
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -ftrapv verify_certificates_R4.cpp -o verify4
+./verify4
 ```
 
-| Output label | Scope | Calculation |
-| --- | --- | --- |
-| D · Theorem 1.4 | Central symmetry | 209 intervals in S and 166,027 segments give H ≥ 489/50 and ratio ≤ 12800/489. |
-| B · Theorem 1.2 | Opposite simplex scale ν ≤ 8/9 | 395 intervals in A and 14,551 segments give H ≥ 169/20 and ratio ≤ 5120/169. |
-| E · Theorem 1.5 | Equal volumes, ν = 1 | The comparison 3691⁴ < 80⁴ × 43³ × 57 yields ratio < 51200/1627 in the paper’s argument. |
+Part 1 brackets selected constants of the continuous family (including κ = 1/19) and the equal-volume estimate. The stronger rational estimate in Section 4 uses κ = 33/625 and is checked in Lean.
 
-**Read the threshold in the code.** The opening comment for D contains a stale value of 1959/200 and an incorrect decimal. The implemented target of 9,780,000 in millionths agrees with the paper and the log at **489/50 = 9.78**. Both the optimized build and a second GCC build with `-O2 -ftrapv` reproduced the integer output.
+Part 2 recomputes the subdivision for Section 6. Of 6,305 tree nodes, 560 are pruned as infeasible and 2,593 are certified leaves. Together with the geometric reduction this gives H₂ ≥ 247/25, hence a ratio at most 6400/247. This calculation is external to Lean. It requires no stored tree.
 
-## Numerical checks
+## Numerical examples
 
-Run `python verify_identities_and_benchmarks.py` with NumPy and SciPy installed and assertions enabled. The [script](verify_identities_and_benchmarks.py) tests cube enclosures, the twenty-gap determinant, the thirty-arc identity and benchmarks for special bodies.
+Run the following with Python, NumPy and SciPy, with assertions enabled.
 
-The thirty-arc calculation estimates slopes on a grid of 10,001 points. The archived arc estimate was 6.000062 and the local rerun gave 6.000067. Both are within the script’s tolerance of 0.0001 of the geometric value 6.000000. As a cross-check, splitting each arc at pairwise intersections of its affine functions and integrating the squared active slope over each interval gave agreement within 10⁻⁸. This last check used a separate local calculation.
+```sh
+python verify_gap_examples.py
+python verify_identities_and_benchmarks.py
+```
+
+- [Gap and arc examples](verify_gap_examples.py) compare the mixed volume from a polynomial fit with an integral over the linear pieces of the thirty support functions. The test polytope exercises changes of slope. Its frame need not minimize enclosing volume.
+- [Sections and benchmarks](verify_identities_and_benchmarks.py) samples the scalar inequalities and tests determinants, energy estimates and numerical optimizations for a tetrahedral prism and a cube pyramid. The optimizations can vary by platform.
+
+The Python results are consistency checks. They do not enter any proof.

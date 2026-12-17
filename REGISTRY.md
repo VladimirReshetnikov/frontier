@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 864 sources in 978 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 864 sources in 977 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1495,7 +1495,7 @@ For stick sums, distinguish independent environments in the intersection theorem
 
 ### [Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md)
 
-The 68 dated sources lead to 60 papers. T01–T58 study tetrahedra in three dimensions. T59 extends the gap method to enclosing 4-simplices and applies the earlier bounds to prisms. T60 cites T59, improves the four-dimensional estimates and gives exact prism and cone formulas in every dimension d ≥ 2. The [successor map](geometry/tetrahedra/README.md#review-and-successor-map) explains the eight redirected sources. The December 15 *Four sections* strengthens the December 12 computation from 1800/341 to 540/103. T56–T58 build on the December 15 calculation. T58 adds a separate estimate for nearly isotropic shapes. See the [overview](geometry/tetrahedra/tetrahedra-overview.pdf) for the parallel lines of research.
+The 68 dated sources lead to 59 papers. T01–T58 study tetrahedra in three dimensions. T59 and T60 share one paper on enclosing 4-simplices. The two entries distinguish the twenty-gap argument from the five-section bounds and exact product laws. The [successor map](geometry/tetrahedra/README.md#review-and-successor-map) explains the eight redirected sources. The December 15 *Four sections* strengthens the December 12 computation from 1800/341 to 540/103. T56–T58 build on the December 15 calculation. T58 adds a separate estimate for nearly isotropic shapes. See the [overview](geometry/tetrahedra/tetrahedra-overview.pdf) for the parallel lines of research.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -1565,8 +1565,8 @@ The 68 dated sources lead to 60 papers. T01–T58 study tetrahedra in three dime
 | 2026-12-15 13:30:38.9131809-08:00 | `tetrahedral_margins.zip` | [Tighter margins for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_margins/README.md) |
 | 2026-12-15 18:04:17.8998525-08:00 | `tetrahedral_cyclic_cones.zip` | [Cyclic edge cones for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_cyclic_cones/README.md) |
 | 2026-12-16 20:04:50.2403192-08:00 | `tetrahedral_john_duality.zip` | [T58 · Section-John duality and coupled curvature](geometry/tetrahedra/tetrahedral_john_duality/README.md) |
-| 2026-12-17 11:07:59.8937100-08:00 | `enclosing_simplices_R4.zip` | [T59 · Enclosing simplices in four dimensions](geometry/tetrahedra/enclosing_simplices_R4/README.md) |
-| 2026-12-17 14:16:12.7687948-08:00 | `enclosing_simplices_R4_improved.zip` | [T60 · Five sections, prisms and cones](geometry/tetrahedra/enclosing_simplices_R4_improved/README.md) |
+| 2026-12-17 11:07:59.8937100-08:00 | `enclosing_simplices_R4.zip` | [T59 · Four dimensions, twenty gaps](geometry/tetrahedra/enclosing_simplices_R4/README.md) |
+| 2026-12-17 14:16:12.7687948-08:00 | `enclosing_simplices_R4_improved.zip` | [T60 · Five sections, prisms and cones](geometry/tetrahedra/enclosing_simplices_R4/README.md) |
 
 ### [Shortest paths and rigid motion](geometry/convex-bodies/README.md)
 

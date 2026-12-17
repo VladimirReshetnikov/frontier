@@ -10,12 +10,12 @@ For the original question and the conjectured extremal case, see [Tetrahedron Ci
 
 The [Lean proof guide](Lean/GAP-STARS.md) explains a separate analytic route to **1350/229** (about **5.89520**) using two choices of four points. The formal proof uses no numerical certificate. A [standalone check](Lean/External/README.md) covers one of the arithmetic lemmas in T57.
 
-The overview follows the arguments in 60 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 68 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
+The overview follows the arguments in 59 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 68 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
 
 - **Exact cases and obstructions** · Start with T01–T04 for the cube, prisms, stability and projections. Continue with T38 and T40 on symmetry, T39 on bodies between a cube and its edge-tangent rhombic dodecahedron, T46 on nonunique minima, T49 on trapezoids and T50 on cube–octahedron intersections.
 - **How the bounds fell** · T05–T10 move facets. T11–T36 turn mixed areas into contact inequalities. T37 changes the optimization and predates the last two depth papers. T43 is followed chronologically by T03–T04. T44–T45 introduce contact-plane closure and reflected images.
 - **Current estimates** · T47–T54 use projected areas, endpoints, cycles and cuts. T54 gives the central-symmetry bound. T55 is the December 15 version of *Four sections*. T56–T58 reuse its finite calculation. T58 treats nearly isotropic shapes separately and improves the estimate on the exterior. Its [verification notes](tetrahedral_john_duality/verification/README.md) and [inherited calculation](tetrahedral_john_duality/inherited/README.md) document the two dependencies. See T53 for the converse of the common-section lemma.
-- **Four dimensions** · Start with [T60](#four-dimensional-extension) for the current estimates and exact prism and cone formulas. [Pages 23–24 of the overview](tetrahedra-overview.pdf#page=23) trace the argument from T59 to T60.
+- **Four dimensions** · Read the [joint T59–T60 paper](#four-dimensional-extension) or [pages 23–24 of the overview](tetrahedra-overview.pdf#page=23) for five common sections, the twenty gaps and exact prism and cone ratios.
 
 **Jump to a section**
 
@@ -143,14 +143,13 @@ The two supplied guides under T58’s `inherited/` retain the T57 breadcrumb lab
 
 ## Four-dimensional extension
 
-T59 extends the twelve gaps of [T37](tetrahedral_gap_products/README.md) to twenty. Its six-parameter family of optimal enclosures of the 4-cube gives a higher-dimensional instance of the nonuniqueness studied in [T46](tetrahedral_barriers/README.md). For prisms, T59 gives an upper bound using T58 for general bases and T54 for centrally symmetric ones.
+[Minimum-volume enclosing simplices in four dimensions](enclosing_simplices_R4/README.md) brings the two methods together. T59 extends the twelve gaps of [T37](tetrahedral_gap_products/README.md) to twenty. T60 controls ten projected areas using just five section heights. The resulting upper bound is **256000000/8135759** for all bodies. Equal opposite volumes give a bound below **26.08154**. Central symmetry permits a separate integer check giving **6400/247**.
 
-[T60](tetrahedra-overview.pdf#page=24) cites T59 as its starting point. Its five common sections improve the general bound from about 40.89236 to 31.46603. For equal volumes of the two opposing simplices it gives 26.08154 analytically. Under central symmetry a separate certificate lowers this to 6400/247. Theorem 1.5 also settles the missing lower bounds for prisms and cones. In four dimensions a prism has exactly 64/27 times its base’s ratio, while a cone has the same ratio as its base.
+A prism over a three-dimensional body has exactly 64/27 times the base ratio. A cone preserves the ratio. The [Lean development](Lean/README.md) proves these laws in arbitrary dimension at unit height, the exact 4-cube ratio 32/3 and two finite inequalities used in the section method.
 
-| Study and package guide | Problem | Open | ZIP modified |
-| --- | --- | --- | --- |
-| [T59 · Enclosing simplices in four dimensions](enclosing_simplices_R4/README.md) | Reports an exact ratio of 32/3 for the 4-cube, an analytic upper bound of 64/⁴√6 for general bodies and a certificate-assisted bound of 12800/489 under central symmetry. | [PDF](enclosing_simplices_R4/enclosing_simplices_R4.pdf) · [TeX](enclosing_simplices_R4/enclosing_simplices_R4.tex) · [Checks](enclosing_simplices_R4/verification/README.md) | 2026-12-17 11:07:59 |
-| [T60 · Five sections, prisms and cones](enclosing_simplices_R4_improved/README.md) | Uses a tangent inequality for five sections, a planar pentagon inequality for symmetry and a determinant expansion for prisms and cones in all dimensions d ≥ 2. | [PDF](enclosing_simplices_R4_improved/enclosing_simplices_R4_improved.pdf) · [TeX](enclosing_simplices_R4_improved/enclosing_simplices_R4_improved.tex) · [Checks](enclosing_simplices_R4_improved/verification/README.md) | 2026-12-17 14:16:12 |
+| Study | Files | ZIP modification times (Pacific) |
+| --- | --- | --- |
+| [T59–T60 · Enclosing 4-simplices](enclosing_simplices_R4/README.md) | [PDF](enclosing_simplices_R4/enclosing_simplices_R4.pdf) · [TeX](enclosing_simplices_R4/enclosing_simplices_R4.tex) · [Checks](enclosing_simplices_R4/verification/README.md) | 2026-12-17 11:07:59 and 14:16:12 |
 
 ## Review and successor map
 
