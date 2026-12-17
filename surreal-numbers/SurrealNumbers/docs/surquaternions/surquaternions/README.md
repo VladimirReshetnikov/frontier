@@ -2,7 +2,7 @@
 
 ## Algebra, Infinitesimal Geometry, and Support-Controlled Analysis
 
-`article.pdf` (63 pages) and `article.tex` are one **merged** research report on Hamilton's
+`article.pdf` (64 pages) and `article.tex` are one **merged** research report on Hamilton's
 quaternion division algebra over the surreal numbers,
 
     H_No = No + No i + No j + No k,     i^2 = j^2 = k^2 = ijk = -1,
@@ -194,8 +194,7 @@ The headline ones:
   **determinantal singular-scale theorem and its positive Cauchy–Binet argument use
   commutative minors** and cannot be transferred unchanged. This report proves no
   quaternionic determinant version. For matrices only `w(AB) >= w(A) + w(B)` holds.
-* The cluster/block multiscale spectral calculus is a *direction*: one rank-one instance is
-  proved, with no optimal block constant.
+* Theorem `squat:thm:clusters` controls entire separated spectral clusters even through internal collisions. The bound uses the gap to the other eigenvalues. The proof gives a convergent Hahn expansion for the invariant graph and projectors. No optimal block constant is claimed.
 * `Exp_rad` depends on a **chosen** normalization, is not an everywhere Hahn-summed power
   series, is not a homomorphism on noncommuting arguments, and has no kernel and no
   preferred logarithm. `Exp_m` gives a bijection, not a group isomorphism.
@@ -219,7 +218,7 @@ The headline ones:
 * Each accompanying script **rewrites its own result file** beside itself by default, so an
   in-place re-run destroys the delivered record.
 
-Six research directions are left explicitly open (Section 18).
+Section 18 distinguishes the cluster result from the remaining research directions.
 
 ## Code, data, and independent reproduction
 
@@ -267,7 +266,7 @@ Inspect `article.log` before running `latexmk -c article.tex`, which removes
 auxiliary files. The revised PDF was built in a temporary directory with three `pdflatex` passes.
 Both the 61-page baseline and the revised build are clean: **no errors, no LaTeX warnings, no
 undefined references or citations, no multiply-defined labels, no duplicate PDF
-destinations, and no overfull or underfull boxes**, giving a 63-page PDF. The front matter
+destinations, and no overfull or underfull boxes**, giving a 63-page PDF in the source project. The front matter
 uses roman page numbers with `pageanchor=false` across the title page, which is what keeps
 the title page from producing a duplicate `page.1` destination. The earlier merged
 build mentioned an infinite-glue note; it did not occur in either build for this review.

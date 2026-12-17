@@ -1,5 +1,8 @@
 # Hahn-Valued Measures and Probability
 
+The section **Extensions to general events and alphabets** proves three further results. Individual Hahn values and countably additive coefficients imply a common well-ordered support on every sigma-algebra. Bounded atomic width gives the strong extension criterion for standard Borel coordinates. For independent countable alphabets, sum $|u|^2/(p+|u|)$ at every exponent over all sites and symbols, taking the zero-over-zero term as zero. Here $p$ is the baseline mass and $u$ its perturbation coefficient. Finiteness at each exponent is necessary and sufficient. This includes symbols with zero baseline mass. Questions 36.1, 36.8 and 36.10 and the independent part of 36.13 are addressed by these results.
+
+
 **Strong atomicity, coefficientwise extension, and hidden negative mass**
 Merged research report, 22 September 2026, from five manuscripts. Sources 10,
 11 and 15 were written independently on that day, all pinned to repository
@@ -12,7 +15,7 @@ four-source version (86 pages) before writing.
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 106 pages
+article.pdf   the compiled report, 109 pages
 README.md     this guide
 10-strong-hahn-measures-provenance.md                    source 10: repository and literature audit at its pin
 15-infinite-products-of-probabilities-RESEARCH_AUDIT.md  source 15: repository and literature audit at its pin
@@ -256,8 +259,7 @@ place where the report keeps it. In particular:
   are supplied, and is not a decision procedure for rows. Its imaginary test is
   for real rows only; its complex version asserts no positivity. Deterministic
   coordinates are handled only by Theorem 33.5, which is the merge's, not
-  source 17's; Markov dependence and finite alphabets without lower atom
-  bounds remain open (Question 36.13). Its linear/quadratic split and
+  source 17's; the dependent case remains open (Question 36.13). Its linear/quadratic split and
   symmetrization are classical; its 4,670 finite checks prove no infinite
   statement.
 - The finite spectral theorem, Cauchy–Binet, Vandermonde interpolation,
@@ -368,7 +370,7 @@ source 17 answers Question 36.7 and adds Question 36.13.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The PDF has 106 pages. The build has no errors, no LaTeX or package warnings,
+The source project recorded 106 pages. That build had no errors, no LaTeX or package warnings,
 no undefined or multiply defined references, and no overfull or underfull
 boxes. (The checks table of Section 37 is a `longtable`, since with five rows it
 no longer fits on one page.)

@@ -13,7 +13,7 @@ source, and nothing here was selected out of a larger body of work.
 ```
 article.tex        the report, standalone LaTeX with an internal bibliography
                    (delivered as surreal_probability.tex, renamed on placement)
-article.pdf        the compiled report, 53 pages
+article.pdf        the compiled report, 52 pages
 README.md          this guide
 RESEARCH_AUDIT.md  the manuscript's own repository, literature and evidence audit, as delivered
 code/verify.py     exact finite checks in Q(t) (Python 3.10+, standard library only)
@@ -88,7 +88,7 @@ sets; no law on the class `No` is constructed.
    breaking.
 3. **Bayes at every scale.** Minimum-plus valuation rule with coefficient tie
    breaking (Theorem 5.1; Example 5.2, rare evidence reversing the dominant
-   hypothesis); absolute and valuation-sensitive conditioning stability, a sufficient
+   hypothesis); the exact conditional variation bound $\min(1,\delta/\max(P(B),Q(B)))$ for positive conditioning masses, with examples attaining every feasible triple, and a sufficient
    precision contract `v(p_i − q_i) > β + λ` (Theorem 5.3); infinite prior
    logits survive finitely many bounded-real increments (Section 5.3).
 4. **Logits and softmax.** `σ` and `logit` are inverse increasing bijections
@@ -248,12 +248,12 @@ finite side and at its interfaces, and answers none of its Questions (Section
 the strong rule is its Definition 2.8 (`meas:def:strong`). Example 10.2 is an
 instance of its Theorem 4.2 (`meas:thm:atomic`); the finite-shadow and
 atomicity facts quoted in Section 10.2 are its Corollaries 4.5 and 4.6
-(`meas:cor:two-axioms`, `meas:cor:shadow`). **Theorems 12.1 and 12.2 are the
-cases `p = t` and `p = 1/2 + t` of its Corollary 23.1 (`meas:cor:iid`)**:
-an i.i.d. Bernoulli law has a coefficientwise signed extension iff its bias
-is real. Its proof uses the same mechanisms (first-coefficient variation `2n`;
-a `√n` lower bound from Hölder and fourth-power expectations, its Lemma 20.3,
-`meas:lem:L1lower`). Neither coin law is strong either (its Corollary 10.3 and
+(`meas:cor:two-axioms`, `meas:cor:shadow`). **Theorem 12.1** evaluates first-coefficient variation for every
+nonreal repeated bias as twice the row length times the absolute leading
+perturbation times the largest atom of the preceding binomial row. This
+gives the Bernoulli classification (`meas:cor:iid`) in one calculation,
+including the two endpoints. Theorem 12.2 specializes to the fair coin.
+Neither coin law is strong either (its Corollary 10.3 and
 Example 10.4). Its non-claims 10.1 and 15.1 say that its negative results do not exclude
 finitely additive or ultrafilter probability; Corollary 13.3 here constructs
 regular finitely additive all-subsets laws for those same coin data.
@@ -824,3 +824,5 @@ All 2,545 cited source labels resolve; the independent index still checks
 2,298 entries in 48 sources, and all 973 local Markdown destinations in 108
 files resolve. The reviewed probability source and 53-page PDF are preserved;
 this integration adds no Lean mapping for that report.
+
+For the related postselection bound see [quantum and gauge reductions](../../physics/quantum-and-gauge-scale-reductions/README.md). The [Hahn measure paper](../hahn-valued-measures-and-probability/README.md) gives one exact coefficientwise extension test for independent countable alphabets, including zero baseline masses.

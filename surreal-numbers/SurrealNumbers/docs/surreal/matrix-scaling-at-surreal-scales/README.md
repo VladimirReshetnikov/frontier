@@ -14,7 +14,7 @@ source, and nothing here was selected out of a larger body of work.
 ```
 article.tex        the report, standalone LaTeX with an internal bibliography
                    (delivered as surreal_matrix_scaling.tex, renamed on placement)
-article.pdf        the compiled report, 33 pages
+article.pdf        the compiled report, 35 pages
 README.md          this guide
 PROOF_AUDIT.md     the manuscript's own proof-dependency and self-review record, as delivered
 SOURCE_AUDIT.md    the manuscript's own repository and literature audit, as delivered
@@ -173,11 +173,8 @@ and all are collected in Section 1.4 as (N1)–(N12).
   uniform algorithm on arbitrary surreal names. The finite checks do not prove
   strong summability, arbitrary-rank existence or surreal transport, and
   compilation is not a proof check.
-- **Open.** The three questions of Section 13.3: sharp two-edge propagation on
-  a general support graph (the chain theorem settles one family); which
-  surcomplex base weights keep a unique integral branch; and convergence and
-  complexity of alternating normalization over higher-rank valued fields,
-  with a global surcomplex scaling theorem for arbitrary complex kernels.
+- **Phase criterion and two-edge transfer.** Theorems `scale:thm:phase` and `scale:thm:pair` give an exact determinant test for integral formal normalization and a sharp signed polynomial formula for the best uniform coordinate gain on any closed infinitesimal ball. The formula permits ties and cancellations.
+- **Open.** Convergence and complexity of alternating normalization over higher-rank fields and global surcomplex scaling for arbitrary kernels remain separate questions.
 
 ## Words used differently elsewhere
 

@@ -130,3 +130,7 @@ The exact sign rule was checked against printed page 37. The arXiv record says
 that v2 is an extended version of the published *A Monotone Infinitary Operation
 on Ordinals*, Mathematical Logic Quarterly 72 (2026), DOI 10.1002/malq.70019.
 The extended source, not merely the shortened published article, is the target.
+
+### Real constants and extensions of a prefix
+
+Theorem `thm:reals` gives $\mathsf B(x,x,\ldots)=\omega x$ for every real $x$. If all but finitely many strings equal a short prefix $r$ and the others extend $r$ by real suffixes, add the numerical values of the suffixes to $\omega r$. For example, replacing one term of a constant family of ones by $3/4$ gives $\omega-1/2$. Arbitrary nonreal constants remain outside this result.

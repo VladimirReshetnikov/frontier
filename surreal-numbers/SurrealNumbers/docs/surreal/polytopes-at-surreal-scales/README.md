@@ -1,5 +1,7 @@
 # Polytopes at Surreal Scales
 
+Theorem 159.3 gives a shortest chain of exposed faces by taking all supporting directions at once. The semialgebraic certificates distinguish exact minimality from a bound on the number of steps.
+
 **Lifting compression, truncation histories, affine residues, lattice counts, invisible extension complexity, mixed-volume tomography and realization, contact depth, omnific integer hulls, and infinite presentations**
 
 This is a research report dated 30 September 2026, built from twelve
@@ -55,8 +57,7 @@ priority or the solution of a named published problem.
 ```
 README.md                                                     this guide
 article.tex                                                   the report: standalone LaTeX, internal bibliography
-article.pdf                                                   the compiled report, 353 pages (unnumbered title page,
-                                                              contents pages 1-7, then pages 8-352)
+article.pdf                                                   the compiled report, 354 pages
 02-transfinite-scales-proof_audit.md                          02's proof audit (delivered as notes/proof_audit.md)
 02-transfinite-scales-sources.md                              02's source notes (delivered as notes/sources.md)
 05-finite-scale-liftings-PROOF_REVIEW.md                      05's proof review
@@ -269,7 +270,7 @@ labels are `poly:` followed by the delivered name; the others carry a
 sub-prefix before the delivered name: 02 `poly:ts:` (69 labels), 03
 `poly:ehr:` (62), 04 `poly:bao:` (57), 06 `poly:mv:` (70), 07 `poly:ic:`
 (75); 08 `poly:tom:` (78), 10 `poly:trop:` (77), 09 `poly:fmv:` (71 of 75),
-11 `poly:cd:` (50), 12 `poly:oih:` (77), 13 `poly:bf:` (43). The batch-58
+11 `poly:cd:` (50), 12 `poly:oih:` (77), 13 `poly:bf:` (44). The batch-58
 write kept all 385 delivered labels and added 46, for 431; **none of these
 431 was renamed or deleted, and none changed its printed number** (checked
 against the `.aux` of a build of the committed batch-58 text). The batch-59
