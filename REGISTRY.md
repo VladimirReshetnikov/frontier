@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 858 sources in 973 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 859 sources in 974 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1494,7 +1494,7 @@ For stick sums, distinguish independent environments in the intersection theorem
 
 ### [Minimum-volume enclosing tetrahedra](geometry/tetrahedra/README.md)
 
-The 65 dated sources lead to 57 papers. The [successor map](geometry/tetrahedra/README.md#review-and-successor-map) explains the eight redirected sources. The December 15 *Four sections* strengthens the December 12 computation from 1800/341 to 540/103. Both later refinements use the December 15 calculation. See the [overview](geometry/tetrahedra/tetrahedra-overview.pdf) for the parallel lines of research.
+The 66 dated sources lead to 58 papers. The [successor map](geometry/tetrahedra/README.md#review-and-successor-map) explains the eight redirected sources. The December 15 *Four sections* strengthens the December 12 computation from 1800/341 to 540/103. T56–T58 build on the December 15 calculation. T58 adds a separate estimate for nearly isotropic shapes. See the [overview](geometry/tetrahedra/tetrahedra-overview.pdf) for the parallel lines of research.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -1563,6 +1563,7 @@ The 65 dated sources lead to 57 papers. The [successor map](geometry/tetrahedra/
 | 2026-12-15 12:35:13.7760006-08:00 | `tetrahedral_four_sections (1).zip` | [Four sections of a convex body, December 15](geometry/tetrahedra/tetrahedral_four_sections_2026-12-15/README.md) |
 | 2026-12-15 13:30:38.9131809-08:00 | `tetrahedral_margins.zip` | [Tighter margins for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_margins/README.md) |
 | 2026-12-15 18:04:17.8998525-08:00 | `tetrahedral_cyclic_cones.zip` | [Cyclic edge cones for tetrahedral enclosure](geometry/tetrahedra/tetrahedral_cyclic_cones/README.md) |
+| 2026-12-16 20:04:50.2403192-08:00 | `tetrahedral_john_duality.zip` | [T58 · Section-John duality and coupled curvature](geometry/tetrahedra/tetrahedral_john_duality/README.md) |
 
 ### [Shortest paths and rigid motion](geometry/convex-bodies/README.md)
 

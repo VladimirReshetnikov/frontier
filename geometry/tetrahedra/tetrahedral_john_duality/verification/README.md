@@ -1,0 +1,13 @@
+# Exact-Arithmetic Verification Suite
+
+All C++17 programs require assertions enabled (`#ifdef NDEBUG` triggers `#error`) and compile cleanly under `g++ -O3 -std=c++17` with integer-overflow sanitizers (`-fsanitize=signed-integer-overflow -fno-sanitize-recover=all`). All Python scripts use exact `fractions.Fraction` rational arithmetic and require assertions enabled (do not pass `-O`).
+
+- `run_checks.sh`: Compiles and runs all seven exact verification suites in order. Reference output is stored in `checks.txt`.
+- `first.sh`: Compiles and replays Pass 1 ($R_0 = 9/2$, $65{,}555$ terminal leaves, maximum depth $36$) from `../inherited/verify.cpp` (`first.txt` stores reference output).
+- `constants_check.py`: Exact rational proof of the $242e$ Double Parallelogram reserve, Cases 1--2 of the $+231e$ exterior bound, the von Neumann trace threshold $\lambda_{\min}(M) > (21 - 6\sqrt{6})/25$ ($p_{ij} > 0$ for all $\delta \ge 0.48$), the $140\delta$ partition transfer to $H_P \ge 11059540903/2147483648$ ($v_3 \le 57982058496/11059540903$), near-equal stability $1 - \nu \le 3/400000$, and the competing-direction trade-off for $A \le 4799/1250$.
+- `john_cycle_check.py`: Exact rational verification of the skew-invariant identity $\sum_{k \ne j}\beta_{jk} = 4 n_j^\mathsf{T} M^{-1} n_j$, division-free cofactor scaling, signed section floor $x_j \ge -B_j^{\mathrm{John}}(M,t_{\mathrm{hi}})$, and the John-closed deformed-simplex directed $3$-cycle determinant identity $\Delta(u_0,u_1,u_2,W_k) = \mu_0\mu_1\mu_2(1 + \rho_0\rho_1\rho_2)$.
+- `exterior_231.cpp`: Pure 64/128-bit outward-rounded integer branch-and-bound certificate proving $\mathcal{U} \ge (R_{\mathrm{FS}} + 231e)s$ across all Pass-2 boxes with $b = w = 2^{-15}$ intersecting $\mathcal{M} \setminus \mathcal{N}(3/64)$.
+- `partitions_140.cpp`: Pure 64/128-bit integer branch-and-bound certificate proving the $140\delta$ combined determinant + $27\,\Delta_{\mathrm{det3}}$ minor-cancellation reserve across all $65$ surjective partitions.
+- `far_asym.cpp`: Pure 64/128-bit integer certificate over all $38{,}159$ symmetry-reduced $4$-state patterns with asymmetric upper split $\lambda \in (0,1)$ and sub-interval exceptional-width bounds proving $H_P \ge 5.40001$ on $A \in [4799/1250, 387/100]$.
+- `skew.py` & `skew.txt`: Exact rational replay of the $137$-leaf equal-opposite four-section certificate ($3 + D = 5.46$) certifying $\max b = 20239/10000$.
+- `tiers_john.cpp`: Pure 64/128-bit outward-rounded integer verifier for $\mathcal{N}(B)$ with division-free cofactor John-contact floors, upper section-sum propagation, and $\sqrt{t}$-graded scale intervals.

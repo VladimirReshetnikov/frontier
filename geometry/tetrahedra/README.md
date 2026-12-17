@@ -2,17 +2,17 @@
 
 [Library](../../README.md) › [Geometry and topology](../README.md) · [Archive registry](../../REGISTRY.md)
 
-How much more volume does a tetrahedron need to enclose a convex body in three dimensions? A cube needs a factor of **9/2**. The strongest unrestricted upper bound reported here is **14495514624/2764885219** (about **5.2427184045**). Under central symmetry the best reported bound is **54000/10997** (about **4.91043**).
+How much more volume does a tetrahedron need to enclose a convex body in three dimensions? A cube needs a factor of **9/2**. The strongest unrestricted upper bound reported here is **57982058496/11059540903** (about **5.2427183917**). Under central symmetry the best reported bound is **54000/10997** (about **4.91043**).
 
 For the original question and the conjectured extremal case, see [Tetrahedron Circumscribing on Wolfram MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html).
 
 **[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map) · [Lean 4 formalization of T09](Lean/README.md)
 
-The overview follows the arguments in 57 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 65 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
+The overview follows the arguments in 58 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 66 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
 
 - **Exact cases and obstructions** · Start with T01–T04 for the cube, prisms, stability and projections. Continue with T38 and T40 on symmetry, T39 on bodies between a cube and its edge-tangent rhombic dodecahedron, T46 on nonunique minima, T49 on trapezoids and T50 on cube–octahedron intersections.
 - **How the bounds fell** · T05–T10 move facets. T11–T36 turn mixed areas into contact inequalities. T37 changes the optimization and predates the last two depth papers. T43 is followed chronologically by T03–T04. T44–T45 introduce contact-plane closure and reflected images.
-- **Current estimates** · T47–T54 use projected areas, endpoints, cycles and cuts. T54 gives the central-symmetry bound. T55 is the December 15 version of *Four sections*. T56 and T57 reuse its finite calculation. See T53 for the converse of the common-section lemma.
+- **Current estimates** · T47–T54 use projected areas, endpoints, cycles and cuts. T54 gives the central-symmetry bound. T55 is the December 15 version of *Four sections*. T56–T58 reuse its finite calculation. T58 treats nearly isotropic shapes separately and improves the estimate on the exterior. Its [verification notes](tetrahedral_john_duality/verification/README.md) and [inherited calculation](tetrahedral_john_duality/inherited/README.md) document the two dependencies. See T53 for the converse of the common-section lemma.
 
 **Jump to a section**
 
@@ -133,6 +133,9 @@ The overview follows the arguments in 57 papers, translates their notation and d
 | [T55 · Four sections of a convex body, December 15](tetrahedral_four_sections_2026-12-15/README.md) | Gives an unrestricted bound of 540/103 and examines equal-volume enclosures with reversed normals. | [PDF](tetrahedral_four_sections_2026-12-15/tetrahedral_four_sections.pdf) · [TeX](tetrahedral_four_sections_2026-12-15/tetrahedral_four_sections.tex) | 2026-12-15 12:35:13 |
 | [T56 · Tighter margins for tetrahedral enclosure](tetrahedral_margins/README.md) | Tracks correlations between affine factors in the four-section computation and studies how the opposite enclosure’s volume affects the ratio bound. | [PDF](tetrahedral_margins/tetrahedral_margins.pdf) · [TeX](tetrahedral_margins/tetrahedral_margins.tex) | 2026-12-15 13:30:38 |
 | [T57 · Cyclic edge cones for tetrahedral enclosure](tetrahedral_cyclic_cones/README.md) | Studies how directed cycles, conical lifting via Farkas’ lemma, and exact rational certificates refine bounds for minimum-volume enclosing tetrahedra. | [PDF](tetrahedral_cyclic_cones/tetrahedral_cyclic_cones.pdf) · [TeX](tetrahedral_cyclic_cones/tetrahedral_cyclic_cones.tex) | 2026-12-15 18:04:17 |
+| [T58 · Section-John duality and coupled curvature](tetrahedral_john_duality/README.md) | Uses contact normals to control signed sections. Combining two quadratic identities with a curvature bound gains another 54 units of 2⁻³² in the lower bound on Hₚ relative to T57. | [PDF](tetrahedral_john_duality/tetrahedral_john_duality.pdf) · [TeX](tetrahedral_john_duality/tetrahedral_john_duality.tex) | 2026-12-16 20:04:50 |
+
+The two supplied guides under T58’s `inherited/` retain the T57 breadcrumb label “Cyclic edge cones”. Their parent links open T58. The archived traversal code, output and four-section reference in that directory match T57’s copies.
 
 ## Review and successor map
 

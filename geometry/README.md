@@ -4,13 +4,13 @@
 
 Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
-**81 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md) · [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) · [Integral Gram determinant minima](gram-extrema/README.md)
+**82 reading directories** · [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) · [Shortest paths and rigid motion](convex-bodies/README.md) · [Convex duality, entropy and Minkowski stability](convex-duality/README.md) · [Ellipsoid enclosure of curves and surfaces](ellipsoid-enclosure/README.md) · [Isoperimetric phase transitions on the cubic torus](torus-isoperimetry/README.md) · [Chow groups and abelian varieties over finite fields](algebraic-cycles/README.md) · [Dissections and color patterns](discrete-geometry/README.md) · [X-ray tomography of knots and links](tomography/README.md) · [Maps, paths and planar dust](maps-and-paths/README.md) · [Projection dimensions of self-similar measures](fractal-projections/README.md) · [Ehrhart numerators and fractional matchings](lattice-polytopes/README.md) · [Integral Gram determinant minima](gram-extrema/README.md)
 
 ## Convex geometry and motion
 
-### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (57)
+### [Minimum-volume enclosing tetrahedra](tetrahedra/README.md) (58)
 
-The [overview paper](tetrahedra/tetrahedra-overview.pdf) ([TeX](tetrahedra/tetrahedra-overview.tex)) traces the cube conjecture from the factor 9 down to 5.2427184045… in the unrestricted case. Follow the separate arguments for sharp projection bounds, centrally symmetric bodies, contact inequalities, reflected tetrahedra and four common sections. The [Lean 4 project](tetrahedra/Lean/README.md) formalizes the T09 bound and the exact cube minimum.
+The [overview paper](tetrahedra/tetrahedra-overview.pdf) ([TeX](tetrahedra/tetrahedra-overview.tex)) traces the cube conjecture from the factor 9 down to 5.2427183917… in the unrestricted case. Follow the separate arguments for sharp projection bounds, centrally symmetric bodies, contact inequalities, reflected tetrahedra and four common sections. The [Lean 4 project](tetrahedra/Lean/README.md) formalizes the T09 bound and the exact cube minimum.
 
 ### [Shortest paths and rigid motion](convex-bodies/README.md) (2)
 

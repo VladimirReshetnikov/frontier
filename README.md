@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **977 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **978 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -81,7 +81,7 @@ Browse graphs, codes, finite vector spaces and random structures. For a statisti
 - **Finite groups, matrices and codes** · [Rank and nullity laws over finite fields](combinatorics-and-probability/matrix-rank-laws/README.md) · [Schur powers, interpolation and code distance](combinatorics-and-probability/schur-products/README.md) · [Testing dependence in symplectic graph observations](combinatorics-and-probability/symplectic-observations/README.md) · [Spanning by translates and cyclic coverings](combinatorics-and-probability/translate-selection/README.md) · [Extremal sums of complex Hadamard networks](combinatorics-and-probability/hadamard-networks/README.md) · [Smith torsion of bipartite cacti](combinatorics-and-probability/cactus-torsion/README.md)
 - **Probability and inference** · [Probability and statistical information](combinatorics-and-probability/probability/README.md) · [Information inequalities and experimental design](combinatorics-and-probability/statistical-information/README.md) · [Integer mixtures and causal discovery](combinatorics-and-probability/integer-unmixing/README.md) · [Gaussian partitions and noise stability](combinatorics-and-probability/gaussian-partitions/README.md) · [Broadcasting and reconstruction on trees](combinatorics-and-probability/tree-reconstruction/README.md) · [Ising models and sampling barriers](combinatorics-and-probability/spin-systems/README.md) · [Random sets, spectral samples and matrix rank](combinatorics-and-probability/random-structures/README.md)
 
-### [Geometry and topology](geometry/README.md) · 81 packages
+### [Geometry and topology](geometry/README.md) · 82 packages
 
 Choose the geometric constraint or invariant, from volume, rigid motion and X-rays to algebraic cycles, convex stability, torus isoperimetry and the dimensions of projections.
 
