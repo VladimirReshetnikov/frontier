@@ -32,6 +32,12 @@ The [sequel](square-lengths/README.md) takes up the questions in Section 9 of th
 
 [PDF](square-lengths/square_lengths.pdf) · [TeX](square-lengths/square_lengths.tex) · [Exact checks](square-lengths/check_lengths.py)
 
+## When do common powers give a sum of squares?
+
+[Power substitutions for nonnegative bivariate polynomials](power-substitutions/README.md) continues the finite-support study. The answer is affirmative in bidegree at most $(2,2)$ and whenever the Newton edges having a positive zero are parallel. Even strictly positive sextics can require arbitrarily large powers. The general real case remains open here.
+
+[PDF](power-substitutions/power_substitutions.pdf) · [TeX](power-substitutions/power_substitutions.tex) · [Checks](power-substitutions/check_powers.py)
+
 ## Ramsey patterns
 
 [Ramsey patterns on the omnific integers](monomial-patterns/README.md) asks what colorings can prevent when the step transfers a unit between two powers of $\omega$. Five powers are necessary and sufficient to force a three-term progression with two colors. The paper also gives a word test and proves that recognizing patterns forced for every set-sized palette is NP-complete. [PDF](monomial-patterns/monomial_patterns.pdf) · [TeX](monomial-patterns/monomial_patterns.tex) · [Finite checks](monomial-patterns/check_patterns.py)

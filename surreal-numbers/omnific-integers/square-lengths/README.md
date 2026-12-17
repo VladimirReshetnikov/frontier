@@ -17,6 +17,8 @@ The numbers refer to the [questions in Section 9](../omnific_squares/omnific_squ
 | 5. Minimal denominators | [Theorem 12](square_lengths.pdf#page=10) gives scale invariance even for arbitrary supports. [Corollary 13](square_lengths.pdf#page=11) gives a threshold for finite supports in terms of layer lengths. |
 | 6. Other forms | [Two-square descent](square_lengths.pdf#page=5) bounds the root degree by two. [Page 4](square_lengths.pdf#page=4) treats integral positive definite forms by rotation, and [pages 8–9](square_lengths.pdf#page=8) handle several scales. |
 
+For the bivariate question in Section 11, see [Power substitutions for nonnegative bivariate polynomials](../power-substitutions/README.md). It gives positive results by Newton polygon and bidegree, and rules out a degree-only bound on successful powers.
+
 ## Proof status and reproduction
 
 These are written proofs. Passing from infinite summands to finite outer sums uses [Abramov’s polynomial presentation](https://github.com/gaearon/conway-refinement), also proved in Section 3 of [Paper I](../omnific_towers/omnific_towers.tex). No Lean proof of the new statements is included.
