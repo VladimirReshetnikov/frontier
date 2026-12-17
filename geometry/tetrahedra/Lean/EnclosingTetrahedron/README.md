@@ -17,9 +17,10 @@ Start with [Six.lean](Six.lean) for the main theorem or the [mathematical guide]
 | [EdgeProjections.lean](EdgeProjections.lean) | Uses that cut to measure each part of a normal arc. Proves the six-support bound including ties and lower-dimensional hulls. |
 | [GapCorners.lean](GapCorners.lean) and [GapBound.lean](GapBound.lean) | Close the triangle argument for the analytic bound in [T37](../../tetrahedral_gap_products/tetrahedral_gap_products.tex). |
 | [GapCap.lean](GapCap.lean) | Bounds any one entry from the product and row sums. |
+| [GapLoss.lean](GapLoss.lean) | Uses two tangents to the logarithm to bound the sum of four losses from large column maxima. |
 | [TiltedGapStars.lean](TiltedGapStars.lean) | Bounds the sum of four independently tilted star tests by twice the six-support sum. |
-| [StarEstimates.lean](StarEstimates.lean) | Checks the three choices of coefficients by polynomial inequalities over the reals. |
-| [Six.lean](Six.lean) | Chooses between opposite supports and the joint maximizer and obtains 6750/1129. |
+| [StarEstimates.lean](StarEstimates.lean) | Verifies the determinant bounds at the endpoints and interpolates in the row sum. |
+| [Six.lean](Six.lean) | Chooses between opposite supports and the joint maximizer and obtains 1350/229. |
 
 ## Arithmetic and trust
 

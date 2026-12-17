@@ -13,6 +13,8 @@ import EnclosingTetrahedron.Partition104
 
 The default library contains no externally trusted arithmetic declarations.
 
+- `EnclosingTetrahedron.enclosing_tetrahedron_bound_joint_stars`:
+  Joint control of four column maxima gives the factor `1350 / 229`.
 - `EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_stars`:
   Two choices of gaps and tilted tetrahedra give the factor `6750 / 1129`.
 - `EnclosingTetrahedron.enclosing_tetrahedron_bound_six`:

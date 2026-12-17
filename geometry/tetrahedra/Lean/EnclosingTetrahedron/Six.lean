@@ -1,16 +1,14 @@
 import EnclosingTetrahedron.GapBound
-import EnclosingTetrahedron.GapCap
+import EnclosingTetrahedron.GapLoss
 import EnclosingTetrahedron.StarEstimates
 import EnclosingTetrahedron.TiltedGapStars
 
 /-!
 # A factor below six from two choices of contact points
 
-Use opposite supports when the opposite enclosure is sufficiently far
-above the minimum. In the remaining cases we need
-smaller gaps than those contacts guarantee. The joint optimum of T37
-has product at least one and small row sums, so every entry is bounded.
-Both systems feed the very same four determinant estimates.
+At opposite scale at least 783/250, use opposite supports. Below this
+threshold, approximate log by two tangents at the joint gap maximizer.
+The resulting bound controls all four column maxima together.
 -/
 
 open MeasureTheory Set
@@ -57,22 +55,69 @@ private theorem heights {K : Set (Rd 3)} (hc : IsCompact K) (hp : P_tet ⊆ K)
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
     ring
 
+/-- Combine the column losses with the four determinant bounds.
+The total price is a quadratic in the excess row sum S - 3. -/
+private theorem joint_stars {a c : Fin 4 → ℝ} {A S : ℝ}
+    (hs : ∑ i, a i = A + 3) (hA : A ≤ 783/250) (hS : 3 ≤ S) (hSA : S ≤ A)
+    (hc : ∀ i, 6/5 ≤ c i ∧ c i ≤ 2 ∧ (c i = 6/5 ∨ c i ≤ a i))
+    (hl : ∑ i, gapLoss (c i) ≤ 4 * (20/19*S - 3*(1 + 41/800))) :
+    ∃ d D : Fin 4 → ℝ, (∀ i, 0 ≤ d i) ∧ (∀ i, 0 ≤ S - c i + d i) ∧
+      (∀ i, (D i)^3 ≤ 27 * (c i)^2 * (S - c i + d i)) ∧
+      229/25 ≤ S * (A - 3) + ∑ i, (c i * (a i - A) - d i * a i + D i) := by
+  let s := S - 3
+  have h0 : 0 ≤ s := sub_nonneg.mpr hS
+  have h1 : s ≤ 33/250 := by unfold s; linarith
+  let w := 23/25 - 7/4*s
+  let B := 103/25 + 37/50*s
+  let D (i) := B + (c i - 6/5)*(783/250-c i) - w * gapLoss (c i)
+  refine ⟨fun _ => 0, D, fun _ => le_rfl, fun i => by linarith [(hc i).2.1], ?_, ?_⟩
+  · intro i
+    obtain ⟨hx, hu, _⟩ := hc i
+    rw [add_zero, show S - c i = 3+s-c i by unfold s; ring]
+    unfold D gapLoss
+    split
+    next he =>
+      rw [le_antisymm he hx, sub_self, zero_mul, add_zero, mul_zero, sub_zero]
+      exact baseline_cube h0 h1
+    next => exact joint_cube h0 h1 hx hu
+  have row (i) : 6/5*(a i - A) + B - w * gapLoss (c i) ≤
+      c i * (a i - A) - 0 * a i + D i := by
+    unfold D
+    obtain ⟨hx, _, he | he⟩ := hc i
+    · rw [he]
+      linarith
+    · linarith only [mul_nonneg (sub_nonneg.mpr hx)
+        (show 0 ≤ a i - c i + (783/250 - A) by linarith)]
+  have tot := Finset.sum_le_sum (s := Finset.univ) fun i _ => row i
+  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+    Finset.sum_sub_distrib, hs] at tot
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Nat.cast_ofNat] at tot
+  have cost := mul_le_mul_of_nonneg_left hl (show 0 ≤ w by unfold w; linarith)
+  have worst := mul_nonneg (sub_nonneg.mpr hA) (show 0 ≤ 3/5 - s by linarith)
+  have sq := sq_nonneg (s - 1/20)
+  unfold B w s at *
+  linarith only [tot, cost, worst, sq, h1, h0]
+
 /-- Improved normalized volume estimate from the two gap systems. -/
-theorem normalized_lower_gap_stars : NormalizedLower (1129 / 250) := by
+theorem normalized_lower_joint_stars : NormalizedLower (229 / 50) := by
   intro K hc hv hp _ hm hu hA hAr
-  by_cases hlarge : 1129 / 250 ≤ L_param K
+  by_cases hlarge : 229 / 50 ≤ L_param K
   · exact hlarge.trans hAr
   obtain ⟨a, p, ha, hs, hy, hmem, he⟩ := heights hc hp hu
   have aux (q : Fin 4 → Rd 3) (hq : ∀ i, q i ∈ K)
       (hg : ∀ i j, i ≠ j → 0 ≤ gap q i j)
       (S : ℝ) (hrow : ∀ i, ∑ j, gap q i j = S)
       (c : Fin 4 → ℝ) (hcap : ∀ i j, gap q j i ≤ c i)
-      (hb : ∃ d D, StarBudget a (L_param K) S c d D) :
-      1129/250 ≤ (volume K).toReal / (8/3) := by
+      (hb : ∃ d D : Fin 4 → ℝ, (∀ i, 0 ≤ d i) ∧ (∀ i, 0 ≤ S - c i + d i) ∧
+        (∀ i, (D i)^3 ≤ 27 * (c i)^2 * (S - c i + d i)) ∧
+        229/25 ≤ S * (L_param K - 3) +
+          ∑ i, (c i * (a i - L_param K) - d i * a i + D i)) :
+      229/50 ≤ (volume K).toReal / (8/3) := by
     obtain ⟨d, D, hd, hpos, hD, hlo⟩ := hb
     have hbound := GapStar.bound hc hp hm hy hs hrow (gap_self q) c d D hcap hd hpos hD
     linarith only [hlo.trans (hbound.trans (gap_support_sum hc hv hp hq hg))]
-  by_cases h : 151/50 ≤ L_param K ∧ ((∀ i, a i ≤ 11/5) ∨ 25/8 ≤ L_param K)
+  by_cases h : 783/250 ≤ L_param K
   · have hrow (i) : ∑ j, gap p i j = L_param K := by
       rw [gap_row_sum]
       have hh : ∑ j, (1 - baryP j (p j)) = ∑ j, a j :=
@@ -80,16 +125,14 @@ theorem normalized_lower_gap_stars : NormalizedLower (1129 / 250) := by
       rw [Finset.sum_sub_distrib, hs] at hh
       norm_num at hh
       linarith
-    refine aux p hmem ?_ _ hrow a ?_ (star_budget_direct ha hs h.1 (le_of_not_ge hlarge) h.2)
+    refine aux p hmem ?_ _ hrow a ?_ (direct_stars ha hs h (le_of_not_ge hlarge))
     · intro i j _
       unfold gap
       linarith [(hy _ (hmem i) j).2, he j]
     · intro i j
       unfold gap
       linarith [(hy _ (hmem j) i).1, he i]
-  have hA' : L_param K ≤ 25 / 8 := by
-    by_contra! hgt
-    exact h ⟨by linarith, Or.inr hgt.le⟩
+  have hA' : L_param K ≤ 783/250 := le_of_not_ge h
   obtain ⟨q, hq, hg, ht⟩ := exists_gap_tangent hc hv hp
   have hprod := gapProduct_ge_one hg (gapDet_le hm ht)
   let S := 1 - ∑ i, baryP i (q i)
@@ -100,20 +143,24 @@ theorem normalized_lower_gap_stars : NormalizedLower (1129 / 250) := by
     norm_num at hh
     unfold S
     linarith
-  obtain ⟨hS, hcap⟩ := gap_cap hg (gap_self q) hrow hprod
-  by_cases hsmall : S ≤ 151 / 50
-  · have hcap' := gap_cap_small hg (gap_self q) hrow hprod hsmall
-    exact aux q hq (fun i j hij => (hg i j hij).le) S hrow _
-      (fun i j => hcap' j i) (star_budget_small hs hA hA' hS)
-  have hbig : 151 / 50 ≤ S := le_of_not_ge hsmall
-  have hx : ∃ i, 11/5 ≤ a i := by
-    by_contra! hx
-    exact h ⟨hbig.trans hSA, Or.inl (fun i => (hx i).le)⟩
-  have hb := star_budget_capped ha hs hA hA' hbig hSA hx
-  refine aux q hq (fun i j hij => (hg i j hij).le) S hrow _ (fun i j => le_min ?_ ?_) hb
-  · unfold gap
+  have hS := (gap_cap hg (gap_self q) hrow hprod).1
+  have hcol (i j) : gap q j i ≤ a i := by
+    unfold gap
     linarith [(hy _ (hq j) i).1, (hy _ (hq i) i).2]
-  exact hcap (hSA.trans hA') j i
+  obtain ⟨c, hcap, hc', hl⟩ := gap_loss_bound hg (gap_self q) hrow hprod (hSA.trans hA') hcol
+  exact aux q hq (fun i j hij => (hg i j hij).le) S hrow c hcap
+    (joint_stars hs hA' hS hSA hc' hl)
+
+/-- Joint control of the column maxima gives a ratio at most 1350/229. -/
+theorem enclosing_tetrahedron_bound_joint_stars {K : Set (Rd 3)} (hc : IsCompact K)
+    (hv : Convex ℝ K) (hi : (interior K).Nonempty) :
+    minEnclosingVol K ≤ (1350/229 : ℝ) * (volume K).toReal := by
+  convert of_normalized (by norm_num) normalized_lower_joint_stars hc hv hi using 1
+  norm_num
+
+theorem normalized_lower_gap_stars : NormalizedLower (1129/250) := by
+  intro K hc hv hp hsub hm hu hA hAr
+  exact le_trans (by norm_num) (normalized_lower_joint_stars K hc hv hp hsub hm hu hA hAr)
 
 /-- The two choices of contact points give a ratio at most 6750/1129. -/
 theorem enclosing_tetrahedron_bound_gap_stars {K : Set (Rd 3)} (hc : IsCompact K)

@@ -2,7 +2,7 @@
 
 [Tetrahedra guide](../README.md) · [T09 paper](../tetrahedral_star_contacts/star_contacts.pdf) · [Paper source](../tetrahedral_star_contacts/star_contacts.tex) · [Lean entry point](EnclosingTetrahedron.lean) · [Proof modules](EnclosingTetrahedron/README.md)
 
-The strongest result in the default build gives a factor of **6750/1129**, about **5.97874**. The proof combines opposite supporting points with the joint gap maximizer from [T37](../tetrahedral_gap_products/tetrahedral_gap_products.tex). Both choices give four inequalities from tilted tetrahedra. Switching between them keeps the largest gap under control.
+The strongest result in the default build gives a factor of **1350/229**, about **5.89520**. The proof combines opposite supporting points with the joint gap maximizer from [T37](../tetrahedral_gap_products/tetrahedral_gap_products.tex). Both choices give four inequalities from tilted tetrahedra. Two tangent lines to the logarithm control the combined effect of the four largest gaps, one per column.
 
 Start with the [proof guide](GAP-STARS.md) for the derivation and [Six.lean](EnclosingTetrahedron/Six.lean) for the final argument. The proof uses only the standard Lean axioms. The [optional external check](External/README.md) independently replays a partition estimate in T57. The stronger bound reported in [T58](../tetrahedral_john_duality/README.md) remains outside the formalized results.
 
@@ -12,7 +12,7 @@ In [Normalization.lean](EnclosingTetrahedron/Normalization.lean), `minEnclosingV
 
 All names below belong to the namespace `EnclosingTetrahedron`.
 
-- [`enclosing_tetrahedron_bound_gap_stars`](EnclosingTetrahedron/Six.lean) proves `minEnclosingVol K ≤ (6750 / 1129) * (volume K).toReal`. The factor-six corollary is `enclosing_tetrahedron_bound_six`.
+- [`enclosing_tetrahedron_bound_joint_stars`](EnclosingTetrahedron/Six.lean) proves `minEnclosingVol K ≤ (1350 / 229) * (volume K).toReal`. The weaker factor `6750/1129` follows as `enclosing_tetrahedron_bound_gap_stars`. The factor-six corollary is `enclosing_tetrahedron_bound_six`.
 - [`enclosing_tetrahedron_bound_gap_product`](EnclosingTetrahedron/GapBound.lean) gives the independent analytic bound $9/\sqrt[3]{2}$ of T37, Sections 2–4. The proof uses a triangle of large weight in the directed gap matrix.
 
 The original T09 proof, its rational refinement and the cube result remain in [TemplateAndMain.lean](EnclosingTetrahedron/TemplateAndMain.lean).
@@ -21,7 +21,7 @@ The original T09 proof, its rational refinement and the cube result remain in [T
 - [`EnclosingTetrahedron.enclosing_tetrahedron_bound`](EnclosingTetrahedron/TemplateAndMain.lean#L1466) recovers the T09 factor `27000 / 3071` as a corollary.
 - [`EnclosingTetrahedron.unitCube_minEnclosingVol`](EnclosingTetrahedron/TemplateAndMain.lean#L1603) proves `minEnclosingVol unitCube01 = 9 / 2` for the unit cube `[0, 1]³`.
 
-Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 6750/1129$. The [conjecture described on MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html) is that parallelepipeds, including the cube, attain this supremum.
+Taking the supremum of the volume ratio over all such bodies gives the interval $9/2 \le v_* \le 1350/229$. The [conjecture described on MathWorld](https://mathworld.wolfram.com/TetrahedronCircumscribing.html) is that parallelepipeds, including the cube, attain this supremum.
 
 ## Build and check
 
@@ -37,7 +37,7 @@ The [toolchain](lean-toolchain) selects Lean 4.32.0. The [Lake configuration](la
 
 With the dependencies already present, `lake build EnclosingTetrahedron.Six` checks just the new bound and its prerequisites. Use `import EnclosingTetrahedron.Six` to access it without loading the older tilted-star estimates or the T57 partition statement.
 
-The default build includes [Audit.lean](EnclosingTetrahedron/Audit.lean). To display the dependencies of the six main theorems again, run this from the same directory after building.
+The default build includes [Audit.lean](EnclosingTetrahedron/Audit.lean). To display the dependencies of the seven main theorems again, run this from the same directory after building.
 
 ```sh
 lake env lean EnclosingTetrahedron/Audit.lean
@@ -50,6 +50,7 @@ To use the results in this project, import the [public module](EnclosingTetrahed
 ```lean
 import EnclosingTetrahedron
 
+#check EnclosingTetrahedron.enclosing_tetrahedron_bound_joint_stars
 #check EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_stars
 #check EnclosingTetrahedron.enclosing_tetrahedron_bound_six
 #check EnclosingTetrahedron.enclosing_tetrahedron_bound_gap_product
