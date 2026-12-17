@@ -1,5 +1,7 @@
 # The surreal and surcomplex reports
 
+For current theorem statements, corrections and comparisons, start with the [mathematical review](RESULTS.md). The [catalogue](manifest.pdf) includes an entry for every report. The [additional checks](verify_examples.py) cover selected examples with rational or integer data.
+
 This collection has **69 research reports in five families**. Start with the
 reading routes below, use the [notation guide](NOTATION.md) when moving between
 reports, and consult the [typeset catalogue](manifest.pdf)

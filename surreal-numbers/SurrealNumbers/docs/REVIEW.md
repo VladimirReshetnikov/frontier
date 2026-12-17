@@ -1,5 +1,7 @@
 # Exposition and proof review record
 
+See the [mathematical review](RESULTS.md) for the current reading copies. This earlier editorial ledger describes the source project. Its build counts, section numbers and open-question assessments refer to the manuscripts at the time of each entry.
+
 This records the scope of the September 22, 2026 documentation review. It is
 separate from [Lean coverage](FORMALIZATION.md): an expanded mathematical proof,
 a finite regression check and a compiled Lean theorem are different evidence.

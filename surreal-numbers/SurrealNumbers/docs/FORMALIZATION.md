@@ -1,5 +1,7 @@
 # Formalization coverage and dependency ledger
 
+The [mathematical review](RESULTS.md) identifies later generalizations and corrections. This ledger records the original formalization scope. A declaration supports only the hypotheses and conclusion it actually states. A shared name or label does not extend its coverage to a stronger theorem.
+
 The objective is to formalize **all mathematical results in the repository's
 surreal, surcomplex and omnific-integer documents**, including their hypotheses and size
 restrictions. This ledger starts from the main reports; it is not a reduction

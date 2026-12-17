@@ -1,5 +1,9 @@
 # Surreal numbers, surcomplex numbers and omnific integers
 
+[Review of all 69 SurrealNumbers papers](SurrealNumbers/docs/RESULTS.md) · [Catalogue PDF](SurrealNumbers/docs/manifest.pdf) · [Catalogue TeX](SurrealNumbers/docs/manifest.tex)
+
+Start with the review for proof corrections, stronger results and the relationship between the probability, arithmetic, operator and field-theory papers.
+
 [Library](../README.md) · [Archive registry](../REGISTRY.md) · [Results and proof checks](REVIEW.md)
 
 This collection brings together the algebra and geometry of Conway’s surreal numbers and their extensions. Start with the omnific integers for divisibility and matrix groups, or with distance geometry for the surcomplex plane and surreal three-space.

@@ -8,7 +8,13 @@ The [project](../../../surreal-numbers/SurrealNumbers/README.md) joins 69 separa
 - [Lean modules](../../../surreal-numbers/SurrealNumbers/Surreal/README.md) · [Formalization ledger](../../../surreal-numbers/SurrealNumbers/docs/FORMALIZATION.md) · [Exposition review](../../../surreal-numbers/SurrealNumbers/docs/REVIEW.md)
 - [Supplied project workflow](source-workflow.txt) is a historical document from the source project. Reassembly restores the name `AGENTS.md`. The project's references to commits in its earlier repository are independent of this library's Git history.
 
-The single unpacked folder had modification time `2026-10-03T09:59:33.1225535-07:00`. The tag `archives-2026-12-16-07` preserves all 2,704 files under `incoming/SurrealNumbers/`. The [source index](../../bundle-papers.tsv) records one main article per directory. The original file tree can be reconstructed with [reassemble.py](../../reassemble.py) using the bundle name `SurrealNumbers`. Navigation files added during filing are outside the digest.
+The single unpacked folder had modification time `2026-10-03T09:59:33.1225535-07:00`. The tag `archives-2026-12-16-07` preserves all 2,704 files under `incoming/SurrealNumbers/`. The [source index](../../bundle-papers.tsv) records one main article per directory. The maintained files can be restored to the original layout with [reassemble.py](../../reassemble.py) using the bundle name `SurrealNumbers`. Navigation files added during filing are outside the digest.
+
+The [mathematical review](../../../surreal-numbers/SurrealNumbers/docs/RESULTS.md) covers the current reading edition. The file map checks that edition. For the exact delivered bytes use the [dated inventory](../../archives-2026-12-16-07.tsv) and the tag above. From the repository root, choose an unused output name for the following command.
+
+~~~powershell
+git archive --format=zip --output=../SurrealNumbers-original.zip archives-2026-12-16-07:incoming/SurrealNumbers
+~~~
 
 Some supplied Markdown links point to neighboring projects in the original checkout. The deliveries named `SetTheory/Cardinals`, `Analysis/Transseries` and `Computability/HilbertTenthProblem` were not included. Their references are preserved in the supplied text. The papers and the shared Lean project are available here.
 

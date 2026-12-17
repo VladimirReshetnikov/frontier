@@ -1,5 +1,9 @@
 # Surreal
 
+[Mathematical review of the 69 papers](docs/RESULTS.md) · [Catalogue](docs/manifest.pdf) · [TeX](docs/manifest.tex)
+
+The review compares related results, identifies strengthened theorems and links the revised texts. The formalization record describes the original statements covered by the Lean project.
+
 Research on surreal numbers, surcomplex numbers and omnific integers: a
 collection of research reports in [`docs/`](docs/README.md), and a Lean 4
 formalization of their theorems that proceeds from foundational lemmas to
