@@ -10,22 +10,22 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Results and proof checks
 
-The [comparative overview](research-overview.pdf) follows selected arguments across ten subjects. The [paper directory](research-overview.pdf#page=14) links to the PDF, editable source and guide for each of 516 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=37) links to the PDF, editable source and guide for each of 516 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
 
 | Subject review | Where to start | Survey |
 | --- | --- | --- |
 | [Combinatorics and probability](combinatorics-and-probability/REVIEW.md) | Element frequencies in union-closed families through twenty billion sets | [p. 2](research-overview.pdf#page=2) |
-| [Number theory](number-theory/REVIEW.md) | Distinct roots versus multiplicity and ties in prime splitting | [p. 3](research-overview.pdf#page=3) |
-| [Ramsey theory](ramsey-theory/REVIEW.md) | Equal gcds under simultaneous colorings and thresholds on rotation orbits | [p. 4](research-overview.pdf#page=4) |
-| [Geometry beyond tetrahedra](geometry/REVIEW.md) | Hilbert–Schmidt enclosure for general derivative moduli | [p. 5](research-overview.pdf#page=5) |
-| [Analysis](analysis/REVIEW.md) | Signs of Bailey minors and a certified Barnes approximation | [p. 6](research-overview.pdf#page=6) |
-| [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 7](research-overview.pdf#page=7) |
-| [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 8](research-overview.pdf#page=8) |
-| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Multicoloring at separated scales and algebraic rigidity | [p. 9](research-overview.pdf#page=9) |
-| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 10](research-overview.pdf#page=10) |
-| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 11](research-overview.pdf#page=11) |
+| [Number theory](number-theory/REVIEW.md) | Distinct roots versus multiplicity and ties in prime splitting | [p. 5](research-overview.pdf#page=5) |
+| [Ramsey theory](ramsey-theory/REVIEW.md) | Equal gcds under simultaneous colorings and thresholds on rotation orbits | [p. 8](research-overview.pdf#page=8) |
+| [Geometry beyond tetrahedra](geometry/REVIEW.md) | Hilbert–Schmidt enclosure for general derivative moduli | [p. 11](research-overview.pdf#page=11) |
+| [Analysis](analysis/REVIEW.md) | Signs of Bailey minors and a certified Barnes approximation | [p. 14](research-overview.pdf#page=14) |
+| [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 17](research-overview.pdf#page=17) |
+| [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 19](research-overview.pdf#page=19) |
+| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Multicoloring at separated scales and algebraic rigidity | [p. 21](research-overview.pdf#page=21) |
+| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 24](research-overview.pdf#page=24) |
+| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 27](research-overview.pdf#page=27) |
 
-See [comparisons across subjects](research-overview.pdf#page=12) for divisor laws, random spectra and knot tomography. The [verification notes](research-overview.pdf#page=13) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
+See [comparisons across subjects](research-overview.pdf#page=30) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=33) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=36) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
 
 ## Browse by problem
 
