@@ -12,7 +12,7 @@ proved once in the collection, in the measures report (see below).
 
 ```
 article.tex        the report, standalone LaTeX with an internal bibliography
-article.pdf        the compiled report, 33 pages (title, contents, 31 numbered pages)
+article.pdf        the compiled report, 33 pages
 README.md          this guide
 research_audit.md  the source's own repository and literature audit, as delivered
 code/              verify.py (exact SymPy checks), build.sh (the source's build script)
@@ -135,7 +135,7 @@ source made them, and 3 added when the report joined the collection. In brief:
 - **No matrix-valued null-ideal criterion**, no full-disk classification.
   The two-exponent matrix case is now `hnd:thm:measure` of
   [hidden-negative-hermitian-directions](../hidden-negative-hermitian-directions/);
-  more exponents remain open there (`hnd:q:morescales`).
+  the general criterion there (`hnd:thm:allscales`) tests scalar measures on a prescribed sumset of exponents.
 - The finite checks prove nothing quantified over all sizes, all Borel sets,
   all holomorphic functions or arbitrary supports.
 - The identity-block congruence in Theorem 3.3 is not asserted for arbitrary

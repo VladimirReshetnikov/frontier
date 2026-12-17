@@ -1,5 +1,7 @@
 # Sharp Moment Reconstruction at Surreal Scales
 
+Theorems 7.4 and 8.2 separate two uncertainty questions. The first characterizes exactly when the derivative gives the whole inverse region. The second tests whether every allowed measurement admits a strictly labelled reconstruction after extending the field.
+
 **Collision geometry, optimal precision, and Hahn-supported inversion**
 Single-source research report, 22 September 2026, built from one manuscript
 (number 13 of batch 18) whose repository comparison is pinned at `4cf691c`.
@@ -12,7 +14,7 @@ Valuation localization and the remaining precision estimates are pending.
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 26 pages
+article.pdf   the compiled report, 30 pages
 README.md     this guide
 code/         verify.py, the exact finite SymPy checks (unmodified)
 data/         verification.txt       the recorded run of code/verify.py
@@ -20,8 +22,7 @@ data/         verification.txt       the recorded run of code/verify.py
               requirements.txt       the tested SymPy version
 ```
 
-Every label in `article.tex` carries the prefix `prony:` (75 labels: the
-manuscript's 69, all kept, and 6 added on placement).
+Every label in `article.tex` carries the prefix `prony:`.
 
 ## Why the directory says "Prony"
 
@@ -169,11 +170,8 @@ Sections 1, 2, 7, 8, 9, 10 and 11 and Appendices A–B:
 3. The threshold is optimal for the **strict-ball labelling guarantee**, not
    for the bare existence of some realization; failure at the threshold need
    not be a collision or a loss of positivity.
-4. The `q_i`-improved weight bound holds for the tangent map, and for the
-   whole nonlinear set only under the extra finite criterion, which is not
-   claimed optimal; Proposition 9.1 shows the improvement can fail.
-5. Theorem 8.1 is a **sufficient** certificate only, not the exact admissible
-   precision region.
+4. Theorem 7.4 characterizes exact inverse lattices, including correlated errors. For uniform errors above the strict labelling threshold the test permits equality of the scaled nonlinear valuations with zero. Example 7.5 exhibits the endpoint.
+5. Theorem 8.1 gives a quick sufficient condition. Theorem 8.2 retains cancellations in the determinant and cofactor numerators. It gives an exact test over algebraically closed Hahn fields and for guarantees stable under extension.
 6. The reconstruction is a mathematical construction, **not an unconditional
    Turing algorithm** on surreal inputs, and its support control is relative:
    the output is not claimed to use only the supports of the raw moment
@@ -222,9 +220,7 @@ Sections 1, 2, 7, 8, 9, 10 and 11 and Appendices A–B:
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The reviewed build gives 27 pages with zero errors, zero LaTeX or package
-warnings, zero undefined references or citations, zero multiply defined
-labels and no overfull or underfull boxes. `data/build_summary.txt` is the
+The revised PDF has 30 pages. `data/build_summary.txt` is the
 source package's own record and reports 22 pages: that is the manuscript
 before the placement additions.
 

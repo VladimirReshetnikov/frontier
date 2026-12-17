@@ -1,5 +1,14 @@
 # Automorphisms of the Surcomplex Numbers
 
+**Current results in the [paper](article.pdf) and [source](article.tex)**
+
+- Theorem 7.3 characterizes fine continuity by preservation of a nontrivial coarsening of the Hahn valuation. Any set-indexed group of continuous automorphisms has a common such coarsening. Explicit involutions separate valuation preservation, continuity and arbitrary field symmetry.
+- Theorem 23.4 classifies every valued involution by its residue action, including those moving the embedded constants. It proves that every field conjugator between two valued involutions is valued and that there are exactly 2^𝔠 types. The proof recovers the outer valuation from the natural value group even with non-Archimedean coefficients. The arithmetic norm method also controls the support and preserves the Gaussian integer ring.
+- [Common multiples and real forms](../../../../omnific-integers/omnific_intersections/omnific_intersections.pdf) answers Question 39.1 and the automatic-valuation question negatively for valuation preservation and positively for existence and multiplicity of nonvalued real forms. A proper class of mutually nonconjugate involutions preserves the Gaussian ring. Their fixed rings classify arithmetic conjugacy.
+- The [short-support family](../first-kappa-coefficients/article.pdf) has no valued representatives. Its natural value groups have dense rank, which distinguishes it from the displayed nonvalued arithmetic family. Ring-preserving representatives for these short-support types remain undecided here.
+
+The source and batch notes below describe the individual contributions.
+
 **Real forms, Hahn symmetries, valuation, rigidity, and finite symmetry descent**
 Three-source research report. Author lines: research article prepared with
 ChatGPT (source 01); research article prepared with ChatGPT for Vladimir
@@ -29,7 +38,7 @@ in the article.
 
 ```
 article.tex                                        the report, standalone LaTeX with an internal bibliography
-article.pdf                                        the compiled report, 90 pages (title, contents i–iii, pages 1–86)
+article.pdf                                        the compiled report, 94 pages
 README.md                                          this guide
 02-finite-symmetry-descent-SOURCE_AND_PROOF_AUDIT.md   source 02: source and proof audit, as delivered
 03-gaussian-real-forms-SOURCES.md                  source 03: source and claim audit, as delivered
@@ -154,12 +163,7 @@ Section and theorem numbers are those of the build.
   Aut_exp(No)} ⊊ G_No`, strict by `S_q` (`q` rational, `≠ 1`). Whether
   `{id, c} ⊊ Aut_L(K)`, i.e. whether `Aut_exp(No)` is nontrivial, is not
   decided.
-- **Questions (Section 14):** the image of exponential automorphisms in the
-  value group (the rigidity report's Question 13.1); omega-map compatibility
-  (KKS Questions 5.6, 5.7); effective descriptions inside `U`; real-form and
-  continuity classifications. The real-form classification is now **partly
-  answered** by source 02 (status note in Section 14): the valued,
-  `Oz[i]`-preserving case is classified. The rest is open.
+- Section 14 discusses the image of exponential automorphisms, omega-map compatibility and effective descriptions in the leading-term kernel. Theorems 7.3 and 23.4 address fine continuity and all valued involutions. Classifying all pure-field real forms remains open.
 
 ### Source 02 (Sections 16–30)
 
@@ -230,12 +234,10 @@ coefficient, `M_ρ` the coefficientwise lift of `ρ ∈ Aut(k)`.
   symmetries) is **answered** yes by `opa:as:thm:gaussian` (status note). The
   source's second question (does every automorphism of `Oz[i]` preserve the
   valuation?) is `opa:as:q:gaussian` of the omnific-preserving report and is
-  printed as a paragraph, not as a new question; open. Questions 29.2–29.9
-  (non-full and bounded-support fields, partial divisibility, infinite
-  groups, added exponential/derivation/simplicity structure, non-Archimedean
-  plain fixed fields, definability of the standard real form, effective
-  inversion, formal verification) are open; Question 29.8 (effective
-  inversion) is **partly addressed** by source 03 (status note).
+  answered negatively even for involutions. Question 29.6 is answered by
+  Theorem 23.4 for all set-sized real closed coefficient fields. Questions
+  29.2–29.5, 29.7 and 29.9 remain research directions. Source 03 partly
+  addresses Question 29.8 on effective inversion.
 
 ### Source 03 (Sections 31–40)
 
@@ -293,12 +295,10 @@ numbered statements. Notation: `k` is an **arbitrary** field in Sections 32–33
   `Z[i] + 𝓘`-preserving involution moving the real-coefficient field, with
   normalizer `T_{i/2}`; [merge] it belongs to the same family as source 02's
   example (26.2).
-- **Questions (Section 39).** Merged into existing questions: its Questions
-  1–2 (`opa:as:q:gaussian` with the involution clause), 4
-  (Question 29.3), 5 (`opa:as:q:otherrings`), 10 (Question 29.5), 12
-  (Question 29.9); open. Question 39.4 (which `F((t^No))` are `≅ No`,
-  non-Archimedean `F`) is **answered** (never), by Theorem 24.4. New and open:
-  39.1 (nonvalued `Oz[i]`-preserving real forms; more than `2^𝔠`?), 39.2
+- **Questions in Section 39.** The automatic-valuation and counting questions
+  are settled in the answer to Question 39.1. Theorem 24.4 answers Question
+  39.4 negatively for non-Archimedean coefficient fields. Further questions
+  include 39.2
   (positive characteristic), 39.3 (elementary equivalence of the `R_F`), 39.5
   (effective normalizers with certified support bounds), 39.6 (Hermitian and
   norm descent).
@@ -502,10 +502,9 @@ and 6 added in the merge. In brief:
   Questions 5.6–5.7 were not rechecked; nontriviality of `Aut_exp(No)` and
   exponentiality of `S_a|No` for non-rational `a` are not decided; relations
   in Section 1.5 transfer no theorem between topologies or derivative notions.
-- Source 02: no proof that an arbitrary automorphism of `Oz[i]` preserves the
-  valuation (open, `opa:as:q:gaussian`) — the summation half is settled for
-  valued ones by the collection, not by source 02; no classification of all
-  real forms of plain `No[i]`, and the `2^𝔠` upper bound is for `𝒢` only;
+- Source 02 assumes valuation preservation. General Gaussian involutions
+  can violate it. The upper bound of 2^𝔠 extends to all valued involutions,
+  and fails without that assumption. The source contains
   nothing on exponentials, derivations or simplicity; no infinite or
   profinite groups and no `H¹` for infinite groups; the outer valuation equals
   the natural one only for Archimedean `F`; Artin–Schreier is used only in
@@ -530,17 +529,16 @@ and 6 added in the merge. In brief:
   Hilbert 90 for characters, constant-term retractions) not claimed new, and
   the finite-quotient and equation results are not a new retraction theorem;
   the collection's reconstruction and automatic strongness are reproduced
-  with attribution. Valuation preservation is **assumed**; automatic valuation
-  preservation for automorphisms (or involutions) of `Oz[i]` is unresolved;
-  the classification is complete only in the valued Gaussian sector. The
+  with attribution. Valuation preservation is **assumed** in its arithmetic
+  classification and fails for some Gaussian involutions. The
   normalizer is canonical only relative to the monomial section; no finite
   list of parameters classifies the coefficient fields; "geometric" means no
   analytic limit and no surcomplex exponential. The formal-inversion theorem
   (BKKPS Theorem 3.11 / Proposition 1.45) is **imported**; strongness is not
   inferred from continuity. Archimedean does not mean `≅ R`;
   `Frac(R_F) = No_F` uses the class bound on `No` and is not claimed for
-  set-sized support rings; the `2^𝔠` upper bound holds only in the valued
-  Gaussian sector (none for pure-field involutions); equal finite quotients
+  set-sized support rings. The bound of 2^𝔠 extends to all valued
+  involutions. Equal finite quotients
   and `Z`-equation solvability do not imply elementary equivalence, and
   disequations, order constraints and nonordinary coefficients are not
   covered; the rational-cut invariant is not claimed first-order definable;
@@ -592,7 +590,8 @@ report is not edited here. Source 03 (batch 34) reproves `opa:as:thm:detect`
 (binary-witness route), `opa:as:thm:ctiso` and `opa:as:thm:gaussian` with
 credit, asks `opa:as:q:gaussian` again with an involution-only clause and a
 nonvalued counting variant (Question 39.1), and asks `opa:as:q:otherrings`
-again (the intersection `∩ n𝔬` must vanish); both stay open. Batch 34 added
+again (the intersection `∩ n𝔬` must vanish). The latter wider question
+remains open. Batch 34 added
 three "Related (batch 34)" paragraphs here: after Theorem 4.2, its
 `opa:es:prop:character` is the phase twist `P_{−2π}` (with `ℓ = [g]_0`) and
 also preserves `Oz[i]`, so adding that condition still does not recover the
@@ -685,9 +684,9 @@ global choice it transports an inner model's conjugation to real forms of
 `No[i]` that have no set-sized cofinal subset and are not conjugate to `c`
 (by the easy direction of `saut:prop:conjugacycriterion`), separates several
 such forms by an external gap invariant, and lets them agree with `c` on `C`.
-By Proposition 23.1, those that agree with `c` on `C` are not both valued and
-`Oz[i]`-preserving; its `univ:q:compatible` is related to source 02 and not
-answered. Its batch-37 Part VIII (Section 30) adds families of pairwise
+By Theorem 23.4, those agreeing with `c` on `C` cannot be valued.
+The question `univ:q:compatible` has wider scope. Its batch-37 Part VIII
+(Section 30) adds families of pairwise
 nonconjugate forms that agree with `c` on `C`, are elementarily equivalent and
 have one saturation spectrum, and families whose fixed fields have one full gap
 spectrum; Remark 14.1 (`saut:rem:univspectra`, added in batch 37) records that
@@ -703,8 +702,8 @@ self-embeddings of the full structure are new there. Neither addresses
 
 [first-kappa-coefficients](../first-kappa-coefficients/) receives in batch 32
 a proper-class family of pure-field involutions agreeing with `c` on `C`, none
-conjugate to `c` (`fkc:sb:thm:involutions`); by Proposition 23.1 none lies in
-`𝒢`. The two are complementary. A note after Proposition B.1
+conjugate to `c` (`fkc:sb:thm:involutions`). No valued representative
+exists, by the set-nest obstruction. A note after Proposition B.1
 (`saut:prop:conjugacycriterion`) records that the non-conjugacy to `c` also
 follows from that criterion (`fkc:sb:rem:univ`). Source 03's Question 39.3
 (elementary equivalence of the rings `R_F`) is a companion of that report's

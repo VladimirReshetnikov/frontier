@@ -1,5 +1,7 @@
 # Hilbert Geometry at Surreal Scales
 
+Theorems 18.6 and 18.7 treat arbitrary cofinal truncations and successive gauge minimization. Earlier coefficients must be fixed when minimizing the next operator norm. The finite-dimensional Frobenius choice is unique among near-identity straighteners.
+
 **Orthogonal splitting, amplified and infinitesimal graphs, projection-lattice obstructions, infinite unitary straightening, metric rigidity, and Fredholm least squares**
 Merged research report, 23 September 2026, from two manuscripts written
 independently on the same day (batch 27, placed in `a4dcb91`): 03 (the base)
@@ -9,7 +11,7 @@ Reshetnikov. AI-assisted draft; not refereed; no Lean formalization.
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 83 pages (title, contents i-iv, pages 1-78)
+article.pdf   the compiled report, 84 pages
 README.md     this guide
 03-orthogonal-splitting-proof_audit.md    source 03's proof-audit ledger, as delivered
 06-hilbert-foundations-RESEARCH_AUDIT.md  source 06's repository and literature audit, as delivered
@@ -30,8 +32,8 @@ data/
   07-unitary-synthesis-BUILD_REPORT.json      source 07's record of building its own 22-page PDF
 ```
 
-Every label in `article.tex` carries the prefix `hgeo:`; the report has 217
-labels: the 142 of the batch-27 merge, all kept with unchanged numbers, and 75
+Every label in `article.tex` carries the prefix `hgeo:`; the source edition had 217
+labels, the 142 of the batch-27 merge, all kept with unchanged numbers, and 75
 added in batch 34 under the sub-prefix `hgeo:us:` (unused before). The placed
 text was source 03 with 69 bare labels, each prefixed unchanged
 (`thm:threshold` is `hgeo:thm:threshold`, `thm:lattice` is

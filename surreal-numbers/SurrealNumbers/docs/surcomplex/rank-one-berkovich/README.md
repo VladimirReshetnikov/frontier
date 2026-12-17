@@ -3,7 +3,7 @@
 **Tate algebras, Berkovich disks, analytic annuli, and an entire-function
 case study**
 
-One standalone research article, `article.tex` (31 pages compiled), with
+One standalone research article, `article.tex` (32 pages compiled), with
 `code/` and `data/` holding the exact finite checks and their recorded
 output. Not a merge: it is a single delivered manuscript.
 
@@ -67,6 +67,13 @@ exponential correction factors, coefficient identities, and exact truncation
 certificates. The series is `Θ_0(tZ, t^2)`, a rescaled classical partial
 theta function; the article states plainly that it introduces neither the
 series nor its leading root.
+
+**Exact error at any order (Proposition 12.2).** The omitted tail of
+the bilateral series supplies a formal parameter for inversion. At
+`q=t²`, keeping `R` corrections to the normalized root gives an error
+of exact `q`-order `(R+1)m(m+1)/2`. The first correction recovers the
+early coefficient stabilization studied by
+[Kostov](https://arxiv.org/abs/1510.02584).
 
 ## Where it sits among the existing reports
 
@@ -211,12 +218,9 @@ latexmk -c
 A standard TeX Live or MiKTeX installation with the packages named in the
 preamble is sufficient. The bibliography and both TikZ diagrams are embedded;
 there is no BibTeX step, no external figure asset, no shell escape, and no
-repository checkout is needed. The reviewed PDF was built with three passes of
-`pdflatex -interaction=nonstopmode -halt-on-error` in a temporary output directory:
-**31 pages**, 0 errors, 0
-undefined references or citations, 0 LaTeX or package warnings, 0 overfull
-and 0 underfull boxes. The 30-page baseline also had no warnings or boxes;
-affected revised pages were rendered and inspected. The preserved
+repository checkout is needed. The 32-page PDF was rebuilt with shell
+escape disabled, no unresolved references and no overflowing boxes.
+The preserved
 `build-report.md` records the original 30-page delivery build, not this review.
 
 ## Rerunning the finite checks

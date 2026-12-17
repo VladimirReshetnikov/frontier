@@ -10,7 +10,7 @@ AI-assisted, prepared for Vladimir Reshetnikov. Unrefereed.
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 82 pages
+article.pdf   the compiled report, 83 pages
 README.md     this guide
 code/
   01-inverse-zeta-verification.py              source 01 checks (61; SymPy and mpmath)
@@ -150,6 +150,11 @@ reconciliation.
      (Theorem 10.8).
    - The shift jets are independent over `M_X`, `E_X` and `E_X^Γ`
      (Theorems 10.11, 10.13 and 10.14).
+   - **Combined jets** (Theorem 10.15). For a positive infinite monomial
+     `X`, all coordinate derivatives at `qX+b`, with `q` positive rational
+     and `b` real, are jointly independent over `E_X^Γ(log X)`. The
+     fresh-prime Jacobian groups rows by dilation and separates shifts
+     in each block by a Chebyshev determinant. This answers Question 23.2.
 5. **Stirling and Hurwitz.**
    - Recurrence, Gauss and formal uniqueness (Proposition 11.1).
    - The translation formula (Theorem 11.2) and the ratio cocycle
@@ -231,7 +236,7 @@ refereed):
   the merge's own. Among the merge's own: the results of Proposition 5.10(c)
   and Proposition 13.3 use choice; a coherent galaxy zeta for a phase without
   resonance is open (Question 23.1); the class `𝒟_J` is not claimed maximal;
-  combined dilation-and-shift independence is open (Question 23.2); the
+  Theorem 10.15 assumes a monomial argument and rational dilations. The
   content of Pong's 2020 Addendum was not checked; for a general
   prescription with Stirling moduli nothing is claimed at `σ_±(T)` (for
   `E ∘ L_St` reflection fails there too); the resonance theorem covers
@@ -355,8 +360,8 @@ python code/05-surcomplex-fields-verify_identities.py --output rerun-05.json   #
 python code/06-phases-and-rh-checks.py --output rerun-06.json            # 221 checks; without --output it only prints
 ```
 
-The build gives 82 pages with zero errors, zero warnings, zero overfull or
-underfull boxes, zero undefined references and zero duplicate destinations.
+The 83-page PDF was rebuilt with shell escape disabled, no unresolved
+references, no duplicate destinations and no overflowing boxes.
 The title page is wrapped in `pageanchor=false`.
 
 For this merge all six suites were rerun on a copy (Python 3.14.4, SymPy

@@ -1,5 +1,9 @@
 # The First-κ Coefficients
 
+**Current [paper](article.pdf) and [source](article.tex).** The argument following Remark 22.4 excludes every valued representative of the transported short-support involutions, even under pure-field conjugacy. Averaging over a valued involution would fill every set-indexed nest of valuation balls in the fixed field. The exact spherical threshold theorem supplies the obstruction. The [valued classification](../surcomplex-field-automorphisms/article.pdf) gives another proof.
+
+Some transports explicitly move the Gaussian integer ring. The [nonvalued arithmetic examples](../../../../omnific-integers/omnific_intersections/omnific_intersections.pdf) have adjacent Archimedean classes in the natural value group of the fixed field, which rules out a match with these dense-rank types. Whether another choice of transport preserves the Gaussian ring remains undecided here.
+
 **Omitted types, singular compression, and completion in surreal and
 surcomplex Hahn fields, and the support-bounded surreal fields**
 Two-source research report. Part I (22 September 2026) is built from one
@@ -11,7 +15,7 @@ drafts, not refereed and not formalized in Lean.
 
 ```
 article.tex                                    the report, standalone LaTeX with an internal bibliography
-article.pdf                                    the compiled report, 54 pages
+article.pdf                                    the compiled report, 55 pages
 README.md                                      this guide
 research_audit.md                              source 01's research audit, as delivered (see below)
 02-support-bounded-fields-SOURCE_AUDIT.md      source 02's source and proof audit, as delivered
@@ -478,8 +482,8 @@ one numbering.
   involutions, and the two families are complementary. By
   `saut:fs:prop:conjugacy` conjugacy there is decided on `C`, so its `2^𝔠`
   types (`saut:fs:thm:main-count`) are seen on `C`, whereas every `τ_κ`
-  restricts to `conj` on `C` and none is valued and `Oz[i]`-preserving
-  (Remark 22.4 (3)). Its batch-34 `saut:gr:q:theories` (elementary
+  restricts to `conj` on `C`. No representative of any of those types
+  is valued, as shown after Remark 22.4. Its batch-34 `saut:gr:q:theories` (elementary
   equivalence of its descended integer parts `R_F`, which share finite
   quotients and polynomial solvability, `saut:gr:prop:finite`,
   `saut:gr:prop:dio`) is the analogue of Question 24.2's ring clause; a note

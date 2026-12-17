@@ -12,8 +12,7 @@ proof, example, question and limitation of the manuscript is printed.
 
 ```
 article.tex      the report, standalone LaTeX with an internal bibliography
-article.pdf      the compiled report, 35 pages (unnumbered title page, then pages 1–34;
-                 pages 1–2 are the contents)
+article.pdf      the compiled report, 37 pages
 README.md        this guide
 PROOF_AUDIT.md   the source's author-side hypothesis and verification-scope checklist, as delivered
 code/            verify.py (exact finite checks), Makefile (the source's, see "Build and reproduce")
@@ -122,9 +121,12 @@ summation, not convergence of partial sums.
   automorphism commuting with `S_q` is `Σ c ω^a ↦ Σ ρ(c) ω^{θ(a)}` for unique
   `ρ ∈ Aut(k)` and an ordered additive class automorphism `θ` of `(No,+,<)`, with
   `ρ = id` on `No`.
-- **Questions 15.1–15.3** (minimal closure for definable normal forms; a
-  nontrivial coefficient action; definability from other exponent
-  automorphisms such as shears) are left open.
+- **Nontrivial coefficient actions (Theorem 15.3).** For commuting
+  semilinear actions, each moving support piece has one invertible
+  difference and contracts. At the jointly fixed exponents the exact
+  obstruction is the scalar coefficient complex. This answers Question
+  15.2 for additive and principal-unit cohomology. Questions 15.1 and
+  15.4 concern restricted fields and other exponent automorphisms.
 
 ## What the report does not claim
 
@@ -143,7 +145,8 @@ collection. In brief:
   `saut`), the dilations themselves, Hahn background and the normal-form
   dictionary, the support-to-arithmetic principle (Camacho), the principal-unit
   logarithm; the Mahler identities are illustrations.
-- Scope: coefficient action the identity; finite commuting families only;
+- The coefficient action is the identity outside Section 15.1.
+  Results on families assume finitely many commuting operators. They concern
   abelian `K^×`, not matrix gauge classification; no replacement for
   Faverjon–Roques and no theorem on variable-coefficient Mahler systems; no
   claim of Pal's residue difference closedness. The resonance projection is not
@@ -270,13 +273,8 @@ file.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The recorded build (MiKTeX) has 35 pages and no errors, undefined references
-or citations, multiply defined labels, duplicate destinations, LaTeX or package
-warnings, or overfull or underfull boxes. With the batch-34 paragraphs of
-Section 1.5 (still 35 pages, every label number unchanged) the log also
-contains one informational line "ignored: Infinite glue shrinkage found in box
-being split" at a page break inside a `longtable`; it is not a warning. A clean
-compile proves nothing about the proofs.
+The 37-page PDF was rebuilt with shell escape disabled, no unresolved
+references and no overflowing boxes.
 
 `code/verify.py` needs Python 3.10 or later and only the standard library. It
 uses exact rational arithmetic, prints to standard output and writes no file.

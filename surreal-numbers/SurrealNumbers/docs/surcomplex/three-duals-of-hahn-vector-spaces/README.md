@@ -8,7 +8,7 @@ against repository revision `048b72c`, placed at `30dfb4f` and assembled at
 
 ```
 article.tex        the report, standalone LaTeX with an internal bibliography
-article.pdf        the compiled report, 40 pages (title, contents i-ii, pages 1-37)
+article.pdf        the compiled report, 41 pages
 README.md          this guide
 source_audit.md    the manuscript's own repository and literature audit, as delivered
 code/              verify_examples.py            exact finite checks (standard library only)
@@ -112,7 +112,16 @@ Numbers refer to the built `article.pdf`.
    `D_str / D_rep ≅ (H^#/H')((t^Γ))`. For infinite-dimensional `H`:
    `D_rep ⊊ D_str = D_cont` if `Γ ≅ Z`, and `D_rep ⊊ D_str ⊊ D_cont` if `Γ` is
    noncyclic; all three coincide for finite-dimensional `H`. For separable
-   `H`, `dim_K(D_str/D_rep) ≥ 2^𝔠`.
+   infinite-dimensional `H`, `dim_K(D_str/D_rep) ≥ 2^𝔠`, with equality when
+   the cardinality of `Γ` is at most the continuum.
+
+   **Testing on a total set (Theorem 8.8).** For an everywhere-defined
+   Hahn-linear map into a Hahn–Hilbert space, test its scalar rows against
+   the members of any ordinary orthonormal basis, or any set with dense
+   linear span. The map is strong exactly when each row is strong.
+   It admits an everywhere-defined adjoint exactly when each row is
+   represented. Each test uses all Hahn inputs. Testing on constant
+   inputs alone would miss invisible functionals.
 9. **A hyperplane with no orthogonal geometry (Theorems 9.1, 9.2).** The
    kernel of the extension of an ordinary unbounded functional is a
    valuation-closed hyperplane, closed under strong sums, with a strong
@@ -287,7 +296,8 @@ holds for the coefficient field here, but arbitrary term-dependent Hahn-field
 scalars can destroy summability. These checks do not certify priority or
 finish the remaining imported-result and source-reconciliation work.
 
-The rebuilt PDF retains all 77 source labels and result numbers. All three
+The rebuilt PDF retains all 77 earlier labels and result numbers and adds
+`duals:thm:total-rows`. All three
 delivered audit/code/data artifacts remain unchanged, and the 610 exact
 assertions reproduce byte-identical JSON. Those finite checks do not prove
 infinite-dimensional classification, transfinite support arguments or the

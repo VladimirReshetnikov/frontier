@@ -1,5 +1,7 @@
 # Finite Certificates for Surcomplex Wick Summability
 
+Corollary 6.4 removes the divisibility restriction from the summability test. A fixed integer depending only on the interaction degrees and covariance pattern clears all denominators in a balancing certificate. Balancing in the original group without rescaling can still fail.
+
 **Valuation balancing, connected obstructions, and multiscale Gaussian perturbations**
 Single-source research report, 22 September 2026, built from one manuscript
 (number 12 of batch 18) whose repository audit is pinned at `4cf691c`.
@@ -12,7 +14,7 @@ The main summability and connected-domain theorems remain pending.
 
 ```
 article.tex         the report, standalone LaTeX with an internal bibliography
-article.pdf         the compiled report, 32 pages (title, contents, 30 numbered pages)
+article.pdf         the compiled report, 32 pages
 README.md           this guide
 VERIFICATION.md     the source's verification record, as delivered
 RESEARCH_AUDIT.md   the source's novelty and repository audit, as delivered

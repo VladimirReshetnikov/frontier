@@ -8,7 +8,7 @@ revision `a3124af`.
 
 ```
 article.tex         the report, standalone LaTeX with an internal bibliography
-article.pdf         the compiled report, 32 pages (title, contents, 30 numbered pages)
+article.pdf         the compiled report, 33 pages
 README.md           this guide
 RESEARCH_STATUS.md  the manuscript's own audit note, kept as delivered
 code/verify.py      the exact finite checks (Python 3.10+, standard library only)
@@ -103,14 +103,19 @@ Set `I_κ = {h : v(h) > nκ for every n ∈ N}` and
   every compact forward-invariant subset of `B_int` is finite and consists of
   preperiodic centers.
 - **Scalar extension (Theorem 8.1, Example 8.2).**
-  - The centers do not change under `Γ ↪ Δ`, and new fibers appear.
+  - The centers do not change under `Γ ↪ Δ`. New points may appear in their fibers.
   - Preperiodic points over any field extension already lie in `K`.
   - If `κ` stops being an order unit, the new nonescaping points are
     transcendental over `K`, and the two topologies differ.
 - **Deformations (Theorem 9.1, Corollary 9.3).** A perturbation `D` with
   `θ = min v(d_j)` moves every center by valuation at least `θ`, and the
   leading response is given exactly. Perturbations in `I_κ` leave every
-  labelled fiber unchanged but move the fixed points.
+  labelled fiber unchanged. A nonzero constant perturbation moves the fixed points.
+- **Periodic coordinates (Theorem 9.4, Corollary 9.5).** Each periodic
+  return has a unique tangent-to-identity linearizing coordinate, strongly
+  evaluable in both directions on its whole fiber. The exact multiplier
+  decides formal conjugacy. Flat deformations preserve the multiplier modulo
+  `I_κ` but may change it as a Hahn series.
 - **Bounded orbits (Theorem 10.1, Corollary 10.2).** The theorem gives an
   exact formula for the valuation-bounded locus: it is `B_int` together with
   the points for which `κ + α(x)` is not an order unit. When `Γ` has an order
@@ -143,8 +148,8 @@ non-claims (P1–P3)**. In brief:
 
 - The report is an unrefereed, AI-assisted draft. Priority is **not
   certified**: the search was targeted, incomplete and sometimes noisy. No
-  named published conjecture is claimed solved. The three questions of
-  Section 14 are proposed continuations, not established open problems.
+  named published conjecture is claimed solved. Section 9.1 answers the third question in
+  Section 14 for formal coordinates with strong evaluation.
 - Lean coverage is partial: [the ledger](../../FORMALIZATION.md) maps
   Definition 2.1 and Lemma 2.3 to
   [ScaleIdeal.lean](../../../Surreal/HahnSeries/ScaleIdeal.lean), including
@@ -230,9 +235,8 @@ Theorem 5.1 records this; it changed no number and no page count.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The reviewed source builds to 32 pages with zero errors, zero warnings,
-zero undefined references and no overfull or underfull boxes. The earlier
-placement build had 31 pages. BibTeX is not needed.
+The 33-page PDF was rebuilt with shell escape disabled, no unresolved
+references and no overflowing boxes. BibTeX is not needed.
 
 **`code/verify.py` overwrites the shipped record by default.** Its only
 option is `--output`, which defaults to `data/verification.json` beside

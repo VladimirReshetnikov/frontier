@@ -11,7 +11,7 @@ later batch.
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 99 pages
+article.pdf   the compiled report, 101 pages
 README.md     this guide
 03-infinite-spectral-PROVENANCE.md      Part II's delivered provenance record
 04-drazin-halos-RESEARCH_AUDIT.md       Part III's delivered audit record
@@ -69,7 +69,7 @@ all of them:
 | Vector space | `H((t^Γ))`, `H` an ordinary complex Hilbert space | `C^(I)((t^Γ))`: each Hahn coefficient has finite coordinate support | none needed | `H((t^Γ))`, `H` infinite-dimensional separable |
 | Operators | Hahn series of **ordinary bounded** operators | Hahn series of **row- and column-finite** matrices, no boundedness | **constant** elements of `𝔄((t^Γ))`, `𝔄` any nonzero unital complex algebra | `T+E`, `T` injective compact self-adjoint, `E=E*` of positive order, **not assumed to commute** with `T` |
 | "Spectrum" | failure of bijectivity on the space (`σ^alg`); also failure of invertibility in the adjointable algebra (`σ^adj`) | failure of invertibility **inside the named algebra** `𝒜_I` | failure of invertibility inside `𝔄((t^Γ))`: `σ^adj` for `𝔄 = B(H)`, `σ_{𝒜_I}` for `𝔄 = RCF_I(C)` | both Part I spectra, proved equal here; also an algebraic Fredholm spectrum |
-| `Γ` | nonzero, set-sized, **not assumed divisible**; only Section 12.1 assumes `Γ ⊆ R` | nonzero, set-sized, **not assumed divisible** | nonzero, set-sized, **not assumed divisible** | nonzero, set-sized, **divisible** |
+| `Γ` | nonzero, set-sized, **not assumed divisible**; only Section 12.1 assumes `Γ ⊆ R` | nonzero, set-sized, **not assumed divisible** | nonzero, set-sized, **not assumed divisible** | nonzero, set-sized, **not assumed divisible** |
 | Accumulation | accumulation points of `σ_C(T)` thicken into whole infinitesimal monads | accumulating residues `d_i` do **not** enlarge the spectrum beyond the labeled eigenvalues | every point of the Drazin spectrum gets a whole halo; in a Banach algebra, the accumulation points and the isolated non-poles | `0` keeps the whole monad, with no eigenvalues in it; each nonzero eigenvalue becomes a finite Hermitian cluster |
 
 The Part IV column describes its spectral classification. The determinant
@@ -221,8 +221,22 @@ reconciliation are separate from the main-text reviews.
 
 ## What Part IV claims
 
-The spectral classification assumes `H` infinite-dimensional separable,
-`Γ` nonzero, set-sized and **divisible**, `T` ordinary
+**Theorem 40.4** shows that enlarging the exponent group creates no
+new point eigenvalues of any normal Hahn operator. A character acting
+on the enlarged exponents preserves the residue of a normalized
+eigenvector. If it changed the eigenvalue, the two vectors would be
+orthogonal, which their residues rule out. This gives another proof
+of finite Hermitian diagonalization over the original field.
+
+**Theorem 42.4** extends the spectral and algebraic Fredholm formulas
+to a compact self-adjoint residue with finite-dimensional kernel.
+Every multiset of at most `dim ker T` real infinitesimals occurs as the
+infinitesimal point spectrum for a suitable perturbation. The spectral
+monad at zero itself persists. An infinite-dimensional kernel can
+instead allow a perturbation invertible at zero.
+
+The injective case below assumes `H` infinite-dimensional separable,
+`Γ` any nonzero set-sized ordered abelian group, `T` ordinary
 injective compact self-adjoint, and `E = E*` a Hahn series of bounded
 operators with positive valuation that need not commute with `T`. The
 determinant and Fredholm alternative in item 3 have the broader scope stated there.
@@ -288,10 +302,10 @@ determinants. See the [review record](../../REVIEW.md#fredholm-spectral-main-tex
   III concerns **constant** elements and **algebra-relative** spectra only:
   it classifies no nonconstant operator and no bijectivity spectrum beyond
   its worked examples, and its algebraicity criterion needs a Banach
-  algebra. Part IV's spectral classification needs an injective compact self-adjoint residue, a
-  self-adjoint perturbation, a separable infinite-dimensional `H` and a
-  divisible `Γ`; that classification is not extended to nondivisible groups
-  or residues with kernel. Its separate determinant and Fredholm alternative
+  algebra. Part IV's compact self-adjoint spectral classification
+  allows finite-dimensional residue kernel and arbitrary nonzero ordered
+  exponent group. It assumes a self-adjoint perturbation and a separable
+  infinite-dimensional `H`. Its separate determinant and Fredholm alternative
   allow arbitrary `H` and ordered `Γ`. Spectra of general Hahn operator series
   remain unclassified.
 - The Part II hypothesis of distinct real labels forces `|I| ≤ |R|`.
@@ -331,8 +345,9 @@ determinants. See the [review record](../../REVIEW.md#fredholm-spectral-main-tex
 ## Relation to the neighbouring reports
 
 **[spectral-theory](../spectral-theory/)** is the finite-dimensional sibling:
-determinantal matrix theory over real closed fields, in which every dimension
-is an ordinary integer. This report is not a continuation of it.
+its Hermitian theorem `spec:thm:hermitian` covers even nondivisible
+Hahn groups. Part IV proves the needed finite statement by normal
+eigenvalue descent from the divisible hull.
 Part II's source proved Higman's lemma in an appendix. That proof is not
 reprinted here, because the identical argument is already written out there as
 `spec:lem:words` and `spec:lem:neumann`. Its `spec:ex:monoid` is the finite
@@ -347,7 +362,8 @@ It supplies no spectral-measure theory.
 **[three-duals-of-hahn-vector-spaces](../three-duals-of-hahn-vector-spaces/)**,
 placed in the same batch as Parts III and IV, identifies strong endomorphisms
 of `V((t^Γ))` with `End_C(V)((t^Γ))`, a larger algebra than Part I's
-adjointable `B(H)((t^Γ))`; nothing here depends on it.
+adjointable `B(H)((t^Γ))`. Its Theorem 8.8 gives a test for both
+operator classes using scalar rows on a total set.
 
 **[hahn-hilbert-geometry](../hahn-hilbert-geometry/)** (batch 34) answers the
 first further question of Part IV (Section 48.3) in exact-criterion form, not
@@ -356,8 +372,8 @@ cluster projections to the deformed ones exists exactly when the family's
 coefficient maps are bounded at every exponent and its active support is well
 ordered (`hgeo:us:thm:main`, with first-order equation `hgeo:us:prop:first`).
 In terms of spectral gaps and coefficient ideals the question stays open; the
-second and third questions are not addressed. An unnumbered status note after
-Section 48.3's questions records this; it changed no number and no page count.
+second question remains open. Theorem 42.4 here addresses the third
+question when the residue kernel is finite dimensional.
 
 ## Build
 
@@ -365,7 +381,7 @@ Section 48.3's questions records this; it changed no number and no page count.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The current reviewed build has 99 pages, zero errors, zero undefined references and
+The current reviewed build has 101 pages, zero errors, zero undefined references and
 citations, zero multiply defined labels and zero duplicate PDF destinations.
 It retains the baseline underfull box in the novelty table. The title and
 status note are on the first page and the abstract on the second.

@@ -6,6 +6,14 @@ One merged research article, `article.tex` (73 pages compiled), built from
 three source manuscripts that prove the *ring* theory of infinitesimal
 surcomplex analytic geometry rather than only its deformation theory.
 
+Theorem 7.2 proves finite surjective projection with generically reduced
+fibres for **radius-free germs**. Its elimination step uses germ-level
+preparation at each dimension. Corollary 11.6 shows that the two maps
+`R_n -> A_n -> F_n` are faithfully flat and that every finite zero
+scheme over any of these rings descends uniquely as an ideal to `R_n`.
+The proof identifies the truncated Taylor rings at the finitely many
+points. Arbitrary individual series can still require larger rings.
+
 ## Provenance
 
 | Source manuscript | What it is the sole source of | Where it lands |
@@ -321,8 +329,8 @@ source's own non-claims. In summary:
   identifies bilinear spaces, not algebras, and does not erase the
   nonreduced structure of a collision; the simple-root residue formula is
   invalid at a multiple point.
-- No Noether normalization or finite-projection theorem is claimed for
-  `A_n`, and no analytic–formal comparison is claimed for `R_n`.
+- The three-ring comparison of finite zero schemes and the two finite
+  projection theorems do not apply to the fixed-polydisk ring.
 - The relative version over a positive-dimensional ordinary parameter space
   (normal forms as modules over the coherent parameter algebra) is
   deliberately **not** claimed.

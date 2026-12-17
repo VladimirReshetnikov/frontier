@@ -1,6 +1,6 @@
 # Hidden Negative Directions in Surcomplex Linear Algebra
 
-**Prime-denominator approximation barriers and a two-scale matrix-measure criterion**
+**Prime-denominator approximation barriers and matrix measures at arbitrary scales**
 Single-source research report, 22 September 2026. It is built from one
 manuscript, manuscript 06 of batch 19 (archive `hidden_negative_directions`),
 pinned to repository commit `048b72c`, placed in commit `30dfb4f`, and
@@ -13,7 +13,7 @@ proof, example, question and limitation of the manuscript is printed.
 
 ```
 article.tex        the report, standalone LaTeX with an internal bibliography
-article.pdf        the compiled report, 33 pages (title, two contents pages, 30 numbered pages)
+article.pdf        the compiled report, 35 pages
 README.md          this guide
 source_audit.md    the source's own repository and literature audit, as delivered
 code/              verify.py (exact finite checks), build.sh (the source's build script)
@@ -91,8 +91,8 @@ report). Fix `δ > 0` and put `q_p = 1 − 1/p` for primes `p`.
   `μ_u = u*M_0u`, `ν_u = u*M_1u`, `σ_u = M_1u`. The vector condition is
   genuinely matrix-valued (Example 10.4); for `d = 1` it disappears and the
   scalar criterion of the Herglotz report returns (Corollary 10.3).
-- **Questions 11.1–11.3** (more than two measure scales; probe classes under
-  support closure; relative precision costs) are left open.
+- **Arbitrary scales.** Theorem `hnd:thm:allscales` answers Question 11.1. After normalizing the least exponent to zero, the $(d-1)$-fold sumset of the exponent support suffices for vector probes in dimension $d$. A chain of squares shows the depth is sharp. For the scalar test see [Hahn measures](../../surreal/hahn-valued-measures-and-probability/README.md).
+- **Relative degree costs.** Theorem `hnd:thm:tower` answers Question 11.3. Only the missing primes cost degree, and a tower with prescribed caps exists exactly when those primes can be partitioned into batches within the caps. Question 11.2 asks for a broader classification of support restrictions.
 
 ## What the report does not claim
 
@@ -119,8 +119,7 @@ collection. In brief:
   independence for the Berarducci–Mantova derivation. Sharpness concerns
   dimension and inertia, not support order types. The Levi-Civita corollary
   does not concern matrices defined over the Levi-Civita field.
-- The measure theorem uses coefficientwise countable additivity and exactly
-  two scales; the arbitrary-support matrix-measure problem is open. Its kernel
+- The two-scale theorem uses coefficientwise countable additivity. Theorem 10.8 gives the arbitrary-support criterion. The two-scale kernel
   corollary is eventwise. No spectral measure, no Hilbert completion, no
   integration on the proper-class plane, no new spectral theorem.
 - Closures use the valuation topology of one set-sized workspace, not the fine
@@ -263,7 +262,7 @@ check compared the criterion with principal-minor signs for 390,625
 Hermitian 2×2 pairs with integer real and imaginary components in
 `{−2,−1,0,1,2}`; all agreed, and the 18,145 positive cases also matched
 the rank formula. These finite diagnostics do not prove the general theorem.
-The current 33-page PDF was rebuilt with three clean `pdflatex` passes.
+The source project’s 33-page PDF was rebuilt with three clean `pdflatex` passes.
 It was rebuilt again for the batch-92 note in the Kuhlmann–Serra
 bibliography entry (4 October 2026), with `latexmk` under MiKTeX (pdfTeX
 1.40.29): still 33 pages, no errors, warnings, undefined references,

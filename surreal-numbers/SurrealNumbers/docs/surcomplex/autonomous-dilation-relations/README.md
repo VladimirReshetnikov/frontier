@@ -17,8 +17,7 @@ routes. Independent proof review and formalization are pending.
 
 ```
 article.tex                                  the report, standalone LaTeX with an internal bibliography
-article.pdf                                  the compiled report, 66 pages (unnumbered title page,
-                                             contents pages i–ii, then pages 1–63)
+article.pdf                                  the compiled report, 67 pages
 README.md                                    this guide
 SOURCE_AUDIT.md                              source 01's author-side source and claim audit, as delivered
 02-dilation-rank-PROOF_AND_SOURCE_AUDIT.md   source 02's proof and source audit, as delivered
@@ -143,14 +142,20 @@ not convergence of partial sums.
   merge); finite support of rational rank `r` has order at most `r`, exactly 1
   for `r = 1`, exactly 2 for `r = 2` — and, since batch 33, exactly `r` for
   every `r` (Corollary 21.4).
+- **Rational dilations (Theorem 14.1, Example 14.2).** For rational
+  `q = a/b > 1`, a Puiseux branch fixes the first scale. The logarithmic
+  correction is supported on finite sums of nonnegative powers of q.
+  Every bounded interval meets this monoid in finitely many points,
+  so the negative-support conclusion survives. When `b > 1` in lowest
+  terms the equation `Y^b = X^a (1+X)^b` admits a solution with
+  exponents `1+q^j` for every `j ≥ 1`, of denominator exactly `b^j`.
 - **Effective shapes (Theorems 15.1, 15.2).** A fixed `F` has finitely many
   polynomial shapes of degree at most `deg_Y F`; nonconstant solvability in
   `Oz` or `Oz[i]` is decidable for algebraic-number `F`, with a finite list of
   algebraic shapes (a termination result, not implemented).
-- **Research questions 1–12** (Section 16). Status notes (batch 33): Question 1
-  is answered in every rank; the rank component of Question 2 and the
-  relative-rank part of Question 8 are answered; Question 5 has two partial
-  data. The others are open.
+- **Research questions 1–12** (Section 16). Questions 1 and 5 are
+  answered, as are the rank component of Question 2 and the relative-rank
+  part of Question 8.
 
 ### Sources 02 and 03 (Sections 19–27)
 
@@ -215,7 +220,7 @@ Here `𝓕 ⊆ k` is an ordered subfield, `Γ` a set-sized ordered `𝓕`-vector
 - **Merge observation (Remark 20.12, marked `[merge]`).** With `m = 2`,
   Corollary 20.11 shows that every solution of `F(y, S_q y) = 0` over `k`, for
   rational `q > 0`, `q ≠ 1`, and any support, has rational support rank at
-  most one: a partial datum for Research question 5, which stays open.
+  most one. Section 14.4 also describes the denominators for `q > 1`.
 - **Research questions 13–30** (Section 27.5), from both sources.
 
 ## What the report does not claim
@@ -278,7 +283,7 @@ joined the collection (W1–W7); Section 27.6 collects those of sources 02 and 0
 - Added: (W1, R20) no `adr:` label has a Lean mapping; (W2) Mahler's 1983
   criterion, recorded by Nishioka–Nishioka, is prior for the rank-one
   power-series case of Theorems 7.1, 7.3 and Corollary 7.4; (W3, R21) the
-  partial data for Question 5 do not answer it, and Question 8 is answered only
+  rank bound alone leaves denominators undetermined, and Question 8 is answered only
   in its relative-rank part; (W4) none of the single-dilation report's
   questions is answered; (W5) not the holonomic report's argument dilations;
   (W6) nothing on exponential lifts or the surcomplex-automorphisms questions;
@@ -380,8 +385,7 @@ nonzero solutions of `(S_q x)^b = x^a` are exactly `μ_{|a−b|}(k) t^Γ`. So
 implicit relations `F(y, S_q y) = 0` with nonintegral `q` do have nonconstant
 solutions; these are monomials, consistent with Theorem 11.1 (since `b ≥ 2`)
 and with the cyclic-support conclusion, and with the rank bound of Remark
-20.12. The source's Section 14.3 leaves the nonintegral case open, which is no
-contradiction; the general case stays open. The linear and multiplicative
+20.12. Section 14.4 treats general implicit relations. The linear and multiplicative
 equations of `dsup:thm:dilationcohom` and the undecidability of
 `dsup:thm:undecidable` are credited; none of the three questions of
 `dsup:sec:questions` (in particular definability from other exponent
@@ -479,11 +483,8 @@ figures or bibliography file.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-The recorded build (MiKTeX) has 66 pages (65 before the three batch-34
-"Related" paragraphs, which add no label and change no label number) and no
-errors, undefined references or citations, multiply defined labels, duplicate
-destinations, LaTeX or package warnings, or overfull or underfull boxes. A clean compile proves nothing about
-the proofs. Do **not** run the delivered build scripts
+The 67-page PDF was rebuilt with shell escape disabled. All references resolve
+and no boxes overflow. Do **not** run the delivered build scripts
 (`code/02-dilation-rank-build.py`, `code/03-support-rank-build.sh`,
 `code/03-support-rank-build.ps1`) in this directory: they run `pdflatex` on an
 `article.tex` beside themselves, and the source 03 scripts first run its
