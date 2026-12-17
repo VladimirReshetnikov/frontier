@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 861 sources in 976 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 862 sources in 976 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -280,6 +280,7 @@ The power-series study treats polynomial coefficients, composition and inversion
 | 2026-12-16 09:14:06.1270277-08:00 | `tied_attention.zip` | [Study 314 · A scalar output from tied attention layers](complexity-theory/matrices/matrix-products/attention-loss/README.md) |
 | 2026-12-16 10:59:35.7350846-08:00 | `attention_learning_optimization_complexity.zip` | [Study 361 · Gated attention, ridge regression and conic optimization](complexity-theory/matrices/matrix-products/attention_learning_optimization_complexity/README.md) |
 | 2026-12-16 13:48:58.0840190-08:00 | `polynomial_matrix_multivariate_sylvester_complexity.zip` | [Study 363 · Polynomial matrix bases, multivariate series and Sylvester systems](complexity-theory/matrices/matrix-products/polynomial_matrix_multivariate_sylvester_complexity/README.md) |
+| 2026-12-17 12:58:11.4705110-08:00 | `frontier-complexity-patches.zip` | [Corrections and checks](complexity-theory/README.md#corrections-for-studies-361363) · [Study 361](complexity-theory/matrices/matrix-products/attention_learning_optimization_complexity/README.md) · [Study 362](complexity-theory/algebra-and-transforms/algebra-multiplication/ore_holonomic_pade_complexity/README.md) · [Study 363](complexity-theory/matrices/matrix-products/polynomial_matrix_multivariate_sylvester_complexity/README.md) |
 
 #### [Sparse and structured linear algebra](complexity-theory/matrices/sparse-matrix-functions/README.md)
 

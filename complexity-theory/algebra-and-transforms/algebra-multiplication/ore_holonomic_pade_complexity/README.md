@@ -1,10 +1,12 @@
 # The Post-2026 Asymptotic Complexity of Ore Operator Algebras, Holonomic Recurrences, p-Curvature, and Rectangular Hermite-Padé Approximants
 
+[Topic](../README.md) · [Study 362 in the overview](../../../complexity-overview.pdf#page=179) · [PDF](ore_holonomic_pade_complexity.pdf) · [TeX](ore_holonomic_pade_complexity.tex) · [Verifier](verify_ore_holonomic_pade_complexity.py)
+
 ## Archive Contents
 
 - `ore_holonomic_pade_complexity.tex` — Complete LaTeX monograph source (compiles cleanly with both `pdflatex` and `lualatex` using standard TeX Live packages).
 - `ore_holonomic_pade_complexity.pdf` — Compiled 34-page research monograph PDF.
-- `verify_ore_holonomic_pade_complexity.py` — Standalone seven-module exact symbolic, finite-field, and finite-ring verification suite (Python 3 + `sympy` + `fractions`).
+- `verify_ore_holonomic_pade_complexity.py` — Seven-module exact symbolic, finite-field, and finite-ring verification suite (Python 3 + `sympy` + `fractions`).
 - `README.md` — Build and verification instructions and summary of main theorems.
 
 ## Building the PDF
@@ -42,3 +44,7 @@ All seven verification modules run deterministically with exact integer, rationa
 
 5. **Theorem 1.5 (Multivariate PDE Weyl Algebras $A_\ell(F)$, Parallel Depth, and $\sqrt{3M}$ Cache-Oblivious I/O Collapse):**
    Establishes the multiplicative coordinate-wise minimum law $\Theta^*(V_{\mathrm{in}} R_{\mathrm{eff}}^{1/4} + V_{\mathrm{in}}\sqrt{\log(2+V_{\mathrm{in}})})$ for $A_\ell(F)$ where $R_{\mathrm{eff}} = \prod_{s=1}^\ell \min(D_s, R_s, p_{\mathrm{eff}}(F))$, $O(\log n)$ parallel depth for isotropic $(n,n)$ Ore multiplication in characteristic $0$, $p > 4n+2$, or fixed $p$, and a sharp cache-oblivious I/O collapse from $\Theta^*(\frac{V_{\mathrm{in}} R_{\mathrm{eff}}^{1/4}}{B M^{1/8}} + \frac{V_{\mathrm{in}}}{B} + 1)$ down to $\widetilde{\Theta}(\frac{V_{\mathrm{in}}}{B} + 1)$ whenever $R_{\mathrm{eff}} \le \sqrt{3M}$.
+
+### Rectangular order-basis checks
+
+[Module 6](verify_ore_holonomic_pade_complexity.py) calls [the multirow checks](check_362_folding.py). In Lemma 5.1 the next slot on the same row is $c+m$. With $q=mq_0$ carriers the readout has $q-m$ columns. For $m\le n<6m$ and $n\ge2$, Section 5.2 uses $\min(m,\lfloor n/2\rfloor)$ active rows and transposed input blocks. The checks cover both rectangular branches and odd order padding. See the [shared corrections record](../../../README.md#corrections-for-studies-361363).

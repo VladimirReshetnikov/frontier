@@ -526,22 +526,21 @@ def fast_rectangular_popov_las_vegas(M, mod, rng):
     n = len(M[0])
     d = max([0] + [poly_deg(M[i][j]) for i in range(m) for j in range(n)])
 
-    # Helper to pick coprime modulus mu(X) = q(X)^e of degree > d deterministically over F_mod
-    def choose_coprime_mu(det_poly):
-        for deg_k in range(1, 10):
-            X_poly = [0, 1]
-            for coeffs in itertools.product(range(mod), repeat=deg_k):
-                if deg_k > 1 and coeffs[0] == 0:
-                    continue
-                q_cand = list(coeffs) + [1]
-                g, _, _ = poly_egcd(det_poly, q_cand, mod)
-                if poly_deg(g) == 0:
-                    # Power up q_cand so deg(mu) > d
-                    mu = [1]
-                    while poly_deg(mu) <= d:
-                        mu = poly_mul(mu, q_cand, mod)
-                    return mu
-        raise RuntimeError("Failed to find coprime modulus")
+    mu = [0]*(d+1) + [1]
+
+    def reverse(p, degree):
+        assert len(p) <= degree+1
+        return poly_trim([0]*(degree+1-len(p)) + list(reversed(p)))
+
+    def right_divide(A, B):
+        # The pivot columns retain full row-leading rank.
+        degrees = [max(map(poly_deg, row)) for row in B]
+        sharp = [[reverse(p, k) for p in row] for k, row in zip(degrees, B)]
+        inv = pmat_inv_mod_poly(sharp, mu, mod)
+        rev_A = [[reverse(p, d) for p in row] for row in A]
+        product = pmat_mul_mod_poly(rev_A, inv, mu, mod)
+        return [[reverse(poly_shift(p, k)[:d+1], d) for k, p in zip(degrees, row)]
+                for row in product]
 
     trials = 0
     while True:
@@ -561,14 +560,8 @@ def fast_rectangular_popov_las_vegas(M, mod, rng):
 
         # 3. Extract r nonsingular columns J of B_tilde (namely piv_R!)
         B_J = [[B_tilde[i][j] for j in piv_R] for i in range(r)]
-        det_BJ = pmat_det_berkowitz(B_J, mod)
-        if poly_deg(det_BJ) < 0:
-            continue
-        mu1 = choose_coprime_mu(det_BJ)
-        BJ_inv = pmat_inv_mod_poly(B_J, mu1, mod)
         MR_J = [[MR[i][j] for j in piv_R] for i in range(m)]
-        # V_tilde = MR_J * B_J^{-1} mod mu1 (exact polynomial of degree <= d when R is good!)
-        V_tilde = pmat_mul_mod_poly(MR_J, BJ_inv, mu1, mod)
+        V_tilde = right_divide(MR_J, B_J)
 
         # Evaluate V_tilde(0) in F_mod^{m x r}: since V_tilde is left-unimodular when R is good,
         # V_tilde(0) ALWAYS has full scalar column rank r at X = 0 over EVERY field (even F_2)!
@@ -593,12 +586,9 @@ def fast_rectangular_popov_las_vegas(M, mod, rng):
         if len(I_rows) < r:
             continue
         V_I = [V_tilde[i] for i in I_rows]
-        det_VI = pmat_det_berkowitz(V_I, mod)
-        mu_I = choose_coprime_mu(det_VI)
-        VI_inv = pmat_inv_mod_poly(V_I, mu_I, mod)
+        VI_inv = pmat_inv_mod_poly(V_I, mu, mod)
         M_I = [M[i] for i in I_rows]
-        # P_hat = V_I^{-1} * M_I mod mu_I  (candidate row-reduced basis in F_mod[X]_{\le d}^{r x n})
-        P_hat = pmat_mul_mod_poly(VI_inv, M_I, mu_I, mod)
+        P_hat = pmat_mul_mod_poly(VI_inv, M_I, mu, mod)
 
         # Check P_hat is row-reduced of rank r
         degs_hat = [max(poly_deg(p) for p in row) for row in P_hat]
@@ -617,10 +607,8 @@ def fast_rectangular_popov_las_vegas(M, mod, rng):
         P_piv, inner_pivs, _ = canonical_shifted_popov(P_hat_piv, mod)
         if len(P_piv) != r or inner_pivs != list(range(r)):
             continue
-        mu2 = choose_coprime_mu(det_Phat_piv)
-        Phat_piv_inv = pmat_inv_mod_poly(P_hat_piv, mu2, mod)
-        U_mu2 = pmat_mul_mod_poly(P_piv, Phat_piv_inv, mu2, mod)
-        P_cand = pmat_mul_mod_poly(U_mu2, P_hat, mu2, mod)
+        change = right_divide(P_piv, P_hat_piv)
+        P_cand = pmat_mul(change, P_hat, mod)
 
         # 5. Zero-Error Deterministic Certificate:
         # (a) Check P_cand satisfies the 3 canonical Popov axioms with pivots cand_pivs and deg <= d
@@ -638,14 +626,8 @@ def fast_rectangular_popov_las_vegas(M, mod, rng):
         if not axioms_ok:
             continue
 
-        # (b) Compute V_top(X) = M[:, cand_pivs] * P_piv(X)^{-1} mod mu3 (exact of deg <= d!)
-        det_Ppiv = pmat_det_berkowitz(P_piv, mod)
-        mu3 = choose_coprime_mu(det_Ppiv)
-        Ppiv_inv = pmat_inv_mod_poly(P_piv, mu3, mod)
         M_piv = [[M[i][j] for j in cand_pivs] for i in range(m)]
-        V_top = pmat_mul_mod_poly(M_piv, Ppiv_inv, mu3, mod)
-        if any(poly_deg(V_top[i][j]) > d for i in range(m) for j in range(r)):
-            continue
+        V_top = right_divide(M_piv, P_piv)
 
         # Verify exact polynomial identity V_top(X) * P_cand(X) == M(X) (RowSpan(M) <= RowSpan(P_cand))
         if not pmat_eq(pmat_mul(V_top, P_cand, mod), M):
@@ -808,7 +790,28 @@ def verify_module_1():
     H_esc, _, _ = canonical_row_hermite(M_esc, mod)
     expected_nnz = (m * (m + 1) // 2) * (n - m) * d
     actual_nnz = sum(sum(1 for c in H_esc[i][m + j] if c != 0) for i in range(m) for j in range(n - m))
-    assert actual_nnz == expected_nnz, f"Expected {expected_nnz} independent nonzero HNF coefficients, got {actual_nnz}"
+    assert actual_nnz == expected_nnz, f"Expected {expected_nnz} nonzero trailing HNF coefficients, got {actual_nnz}"
+    # Check symbolic supports separately from evaluations over small fields.
+    for prime in (2, 257):
+        weights = [rng.randrange(prime) for _ in range(m-1)]
+        right = [[[rng.randrange(prime) for _ in range(d)] for _ in range(n-m)]
+                 for _ in range(m)]
+        left = [[[1] if i == j else poly_shift([(-weights[i]) % prime], d)
+                 if j == i+1 else [] for j in range(m)] for i in range(m)]
+        H, _, _ = canonical_row_hermite([l+r for l, r in zip(left, right)], prime)
+        supports = set()
+        for i in range(m):
+            for j in range(n-m):
+                expected, factor = [], 1
+                for k in range(i, m):
+                    if k > i:
+                        factor = (factor*weights[k-1]) % prime
+                        for t in range(d):
+                            supports.add((tuple(range(i, k)), (k, j, t)))
+                    expected.extend(factor*c % prime for c in right[k][j])
+                assert H[i][m+j] == poly_trim(expected)
+        assert len(supports) == m*(m-1)//2*(n-m)*d
+    print("  [PASS] Weighted staircase identities and distinct non-input supports.")
     print(f"  [PASS] Upper-bidiagonal unimodular HNF staircase witness verified: exact nonzero count = {actual_nnz} = m(m+1)/2 * (n-m) * d.")
 
 

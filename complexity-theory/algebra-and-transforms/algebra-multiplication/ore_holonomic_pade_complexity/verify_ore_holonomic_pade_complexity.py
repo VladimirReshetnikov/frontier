@@ -896,6 +896,8 @@ def compute_shifted_popov_basis_m1(series_list, sigma, shifts, p=None):
     return P
 
 def verify_module_6():
+    from check_362_folding import verify
+    verify()
     print("[Module 6] Testing Scalar Hermite-Pade (m=1) Stride-2D Polynomial-Matrix & Wide-Regime Embeddings...")
     rng = random.Random(20261221)
     tests = 0

@@ -53,6 +53,14 @@ Choose an area for a guided reading list, or go straight to a topic. Package cou
 | [Hardness and exact inference](hardness-and-inference/README.md) | 31 | 33 | [Matching and spanning tree hardness](hardness-and-inference/matching-hardness/README.md) · [Expected determinants and independence](hardness-and-inference/expected-determinants/README.md) · [Gaussian, optical and local inference](hardness-and-inference/inference-hardness/README.md) · [Spin systems and local observables](hardness-and-inference/spin-models/README.md) |
 | [Games and optimization](games-and-optimization/README.md) | 17 | 18 | [Equilibria and stochastic games](games-and-optimization/games/README.md) · [Integer, convex and semidefinite optimization](games-and-optimization/optimization/README.md) |
 
+## Corrections for studies 361–363
+
+The [source ZIP](https://github.com/VladimirReshetnikov/frontier/blob/archives-2026-12-17-02/incoming/frontier-complexity-patches.zip) contains four proposed patches, two checks and a guide. The tagged copy preserves all seven files. [Part VIII](complexity-overview.pdf#page=177) summarizes the reviewed results under the papers’ multiplication and arithmetic assumptions.
+
+- [361](matrices/matrix-products/attention_learning_optimization_complexity/README.md) uses the [Corollary 31 parameters](https://github.com/anthropics/formal-math/blob/main/3sum-apsp/PaperStatements.lean#L1774-L1795) and a five-piece SDP exponent. Its verifier checks both, including the small-constraint floor.
+- [362](algebra-and-transforms/algebra-multiplication/ore_holonomic_pade_complexity/README.md) uses row-preserving stride slots and a separate square construction when fewer columns are available. Module 6 includes the [rectangular tests](algebra-and-transforms/algebra-multiplication/ore_holonomic_pade_complexity/check_362_folding.py).
+- [363](matrices/matrix-products/polynomial_matrix_multivariate_sylvester_complexity/README.md) uses row reversal for Popov quotients and field-dependent sampling for Hermite pivots. The staircase witnesses distinguish explicit writes from scalar gates.
+
 ## Reading the longer comparisons in Parts I–III
 
 ### 01–05 · [Boolean and arithmetic circuits](computation-and-information/circuits/README.md)

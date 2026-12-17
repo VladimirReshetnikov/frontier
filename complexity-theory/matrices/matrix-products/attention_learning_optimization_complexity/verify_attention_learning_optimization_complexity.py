@@ -360,20 +360,27 @@ def verify_module_1():
 def af_f16_params(c: float, theta: float):
     """Exact parameter formulas from anthropics/formal-math/3sum-apsp Corollary 31 (AF-F16)."""
     assert c > 10.0 and 0.0 < theta < 0.9
-    rho_c = (10.0 ** c) / ((c ** c) * (((c - 1.0) / 9.0) ** (c - 1.0)))
-    assert rho_c < 1.0
-    gamma = theta * math.log(1.0 / rho_c) / math.log(4.0)
-    lam = (10.0 ** c) * ((0.9 / (1.0 - theta)) ** (1.0 - theta)) * ((0.1 / theta) ** theta)
-    Rc = (math.log(4.0) - gamma * math.log(4.0)) / (2.0 * math.log(lam))
-    # Wait: verify exact Rc(gamma) formula from Corollary 31 / Paper 2!
-    # Recall in AF-F16: D^gamma * 10^L / (sqrt(K) N_0) <= N, where N = 4^{m / eps}?
-    # Let's check against known Table 2 values from formal-math!
-    return rho_c, gamma, lam, Rc
+    def entropy(x):
+        return -x*math.log(x) - (1-x)*math.log1p(-x)
+    rho_c = 9 / (c-1)
+    gamma = theta * math.log(1/rho_c) / math.log(4)
+    query = (entropy(theta) + theta*math.log(9)) / math.log(4)
+    log_lambda = c*math.log(10) - c*entropy(1/c)/2 - (c-1)*math.log(3) + gamma*math.log(4)
+    return rho_c, gamma, query, math.log(4)/log_lambda
 
 
 def verify_module_2():
     print("[2/6] Verifying Quantized Sparse-Mask Attention via Thin-Product Lifting & AF-F16...")
-    # Check exact AF-F16 formulas directly against repos/formal-math/3sum-apsp Lean definitions!
+    for c, theta, gamma_floor, query_ceil, threshold in [
+        (21, .25, .14400, .80188, .05642),
+        (15, .10, .03187, .39300, .07983),
+        (11, .02, .00152, .10242, .10942),
+    ]:
+        rho, gamma, query, rc = af_f16_params(c, theta)
+        assert 0 < rho < 1 and round(rc, 5) == threshold
+        assert gamma_floor <= gamma < gamma_floor + .00001
+        assert query_ceil - .00001 < query <= query_ceil
+    assert abs(af_f16_params(10+1e-10, 1e-10)[3] - math.log(4)/(5*math.log(10))) < 1e-10
     rng = np.random.default_rng(42)
     n, D, dv = 40, 6, 4
     Q_int = rng.integers(-127, 128, size=(n, D), dtype=np.int64)
@@ -810,7 +817,22 @@ def closed_form_causal_exponent(tau: float, dv: float) -> tuple[float, float]:
     return 1.0 + M + (m * m) / (4.0 * M), m
 
 
+def e_minmax(mu):
+    return min(fractions.Fraction(1, 2) + max(2 + mu, fractions.Fraction(9, 4) * mu, fractions.Fraction(9, 4)),
+               max(fractions.Fraction(1, 2) + 2 * mu, fractions.Fraction(9, 2), fractions.Fraction(9, 4) * mu))
+
+def e_pieces(mu):
+    if mu <= fractions.Fraction(1, 4): return fractions.Fraction(11, 4)
+    if mu <= fractions.Fraction(8, 5): return fractions.Fraction(5, 2) + mu
+    if mu <= fractions.Fraction(16, 9): return fractions.Fraction(1, 2) + fractions.Fraction(9, 4) * mu
+    if mu <= 2: return fractions.Fraction(9, 2)
+    return fractions.Fraction(9, 4) * mu
+
 def verify_module_5():
+    for k in range(1, 3000):
+        mu = fractions.Fraction(k, 720)
+        assert e_pieces(mu) == e_minmax(mu)
+    print("  Five SDP branches verified at 2999 rational points.")
     print("[5/6] Verifying Exact Closed-Form 2D Phase Diagrams (Causal Attention, Ridge, LP, SOS)...")
 
     # 1. Verify E_Causal*(tau, dv) = 1 + M + m^2 / (4 M) at chi* = m = min(tau, dv) on a dense 51 x 51 grid!
@@ -907,6 +929,8 @@ def verify_module_5():
         assert e_ours < min(e_jnw, e_sdp) - 1e-3
         strict_wins += 1
     assert strict_wins == 5
+    assert sos_exponent_ours(1., .75) == sos_exponent_jnw23(1., .75)
+    assert sos_exponent_ours(.6, .6) > sos_exponent_sdp(.6, .6)
     print("  PASS: Strict polynomial speedup over BOTH [JNW23] and SDP [JKL+20/HJST22] verified!")
 
 

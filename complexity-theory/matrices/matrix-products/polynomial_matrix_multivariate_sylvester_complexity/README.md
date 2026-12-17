@@ -1,9 +1,11 @@
 # Exact Complexity Laws for Rectangular Polynomial Matrix Normal Forms, Minimal Kernel & Approximant Bases, Multivariate Power-Series Composition, and Structured Sylvester Systems
 
-This archive contains the complete LaTeX source, compiled 33-page PDF manuscript, and exact Python + SymPy computational verification suite proving five interlocking asymptotic complexity breakthroughs building upon the post-2026 algebraic complexity results in `VladimirReshetnikov/frontier/tree/main/complexity-theory`, `openai/math` (Family 379), `anthropics/formal-math`, and `VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web`.
+[Topic](../README.md) · [Study 363 in the overview](../../../complexity-overview.pdf#page=180) · [PDF](polynomial_matrix_multivariate_sylvester_complexity.pdf) · [TeX](polynomial_matrix_multivariate_sylvester_complexity.tex) · [Verifier](verify_polynomial_matrix_multivariate_sylvester.py)
+
+This archive contains the complete LaTeX source, compiled 34-page PDF manuscript, and exact Python + SymPy computational verification suite for five asymptotic complexity results building upon the post-2026 algebraic complexity results in `VladimirReshetnikov/frontier/tree/main/complexity-theory`, `openai/math` (Family 379), `anthropics/formal-math`, and `VladimirReshetnikov/ProveIt/tree/main/docs/theorems/web`.
 
 ## Archive Contents
-- `polynomial_matrix_multivariate_sylvester_complexity.pdf`: Compiled 33-page publication-grade research paper.
+- `polynomial_matrix_multivariate_sylvester_complexity.pdf`: Compiled 34-page publication-grade research paper.
 - `polynomial_matrix_multivariate_sylvester_complexity.tex`: Self-contained LaTeX manuscript (compiles cleanly with two passes of `pdflatex`).
 - `verify_polynomial_matrix_multivariate_sylvester.py`: Standalone Python 3 + SymPy exact verification suite testing all five breakthrough modules over finite fields (`F_2`, `F_3`, `F_17`, `F_257`, `F_65537`), exact rationals (`Q`), and symbolic algebra.
 - `README.md`: Overview and reproduction instructions.
@@ -12,7 +14,7 @@ This archive contains the complete LaTeX source, compiled 33-page PDF manuscript
 1. **Theorem 3.2 (Rectangular Popov & Hermite Normal Forms Over Arbitrary Fields, Including `F_2`)**:
    - Breaks Jeannerod-Neiger-Villard (2018) (`O~(N^{1 + (5/4)*beta} d)` for Popov and `O~(N^{1 + (9/4)*beta} d)` for Hermite on `N^beta x N` matrices of degree `<= d`, arbitrary rank `r <= m`).
    - Establishes the exact canonical row Popov complexity `Theta*(N^{1 + beta + beta^2/4} d + N^{1 + beta} d sqrt(log d))` via Predictable-Degree ground-field projection, `X = 0` left-unimodular pivoting (zero field extensions even over `F_2`), fixed-order reversed-column recursive `LUQ` pivot extraction, and zero-error polynomial certification, matched by a zero-gate unimodular block-gadget lower bound.
-   - Establishes rectangular Hermite complexity `O~_eps(N^{omega_F(1, 2*beta, beta) + eps} d)` (`n - m = Theta(N)`), matching the upper-bidiagonal unimodular staircase output-size lower bound `Omega(N^{1 + 2*beta} d)` to **zero polynomial gap** throughout `0 < beta <= 1/2`.
+   - Establishes rectangular Hermite complexity `O~_eps(N^{omega_F(1, 2*beta, beta) + eps} d)` (`n - m = Theta(N)`), matching the upper-bidiagonal unimodular staircase output-size lower bound `Omega(N^{1 + 2*beta} d)` for explicit coefficient output throughout `0 < beta <= 1/2`.
 2. **Theorem 4.1 & Corollary 4.2 (Universal Two-Phase Law for Rectangular Minimal Kernel & Approximant Bases)**:
    - Phase I (`0 < eta <= 1`): Fixed-order scalar row compression + zero-postprocessing active-row Popov interleaving achieves `O_{F,eps}(N^{1 + eta + eta^2/4 + eps})`, breaking Zhou-Labahn-Storjohann (ISSAC 2012) (`O~(N^{9/4})`) on exact minimal polynomial nullspace/syzygy bases and Kronecker matrix pencils as well as Jeannerod-Neiger-Schost-Villard (2017) (`O(N^{1 + (5/4)*eta})`) on minimal approximant bases, with a matching zero-gate lower bound.
    - Phase II (`eta >= 1`): Proves `Theta*(m^{5/4} k sigma + m k sigma sqrt(log(2 + k*sigma/m)))` (and `Theta*(m^{5/4} n d + m n d sqrt(log(2 + n*d/m)))` for exact untruncated syzygy bases) even at single-column `k = 1` (`n = 1`) via a zero-gate strided Kronecker monomial-carrier gadget.
@@ -31,3 +33,7 @@ python3 verify_polynomial_matrix_multivariate_sylvester.py
 pdflatex polynomial_matrix_multivariate_sylvester_complexity.tex
 pdflatex polynomial_matrix_multivariate_sylvester_complexity.tex
 ```
+
+### Output models and field choices
+
+The unweighted staircase repeats input coefficients, so its lower bound counts writes. With independent superdiagonal weights, $\binom m2(n-m)d$ distinct products must appear at scalar gates of any straight-line circuit returning the coefficients on that family. Module 1 tests both variants, including the weighted identity over two prime fields. Popov right division uses row reversal over the ground field. The Hermite pivot search can use an extension of logarithmic degree over small finite fields. See the [shared corrections record](../../../README.md#corrections-for-studies-361363).
