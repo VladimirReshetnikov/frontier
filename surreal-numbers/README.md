@@ -10,9 +10,11 @@ This collection brings together the algebra and geometry of Conway’s surreal n
 
 ## Choose a problem
 
-### [Omnific integers and Hahn series](omnific-integers/README.md) (6)
+### [Omnific integers and Hahn series](omnific-integers/README.md) (8)
 
 The first five papers are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
+
+Continue from Papers III and V to [divisorial intersections, syzygies and unipotent factorizations](omnific-integers/omnific_divisors_syzygies/README.md) for infinite families, higher-rank lattices and intermediate rank bounds. Read [sums of squares](omnific-integers/omnific_squares/README.md) independently for the Pythagoras number, the role of the constant term and examples from polynomial rings.
 
 For the connection to surcomplex numbers, see Paper III, [Common multiples of omnific integers](omnific-integers/omnific_intersections/README.md). It uses intersections of principal ideals to study surcomplex involutions.
 

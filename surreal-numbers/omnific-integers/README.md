@@ -2,7 +2,7 @@
 
 [Library](../../README.md) › [Surreal numbers, surcomplex numbers and omnific integers](../README.md) · [Archive registry](../../REGISTRY.md)
 
-The five algebra papers in the table are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
+The first five algebra papers in the table are listed in series order. Begin with finite polynomial towers and divisibility for the ring theory. Papers IV and V move to special linear groups and factorization lengths.
 
 **Reading order.** The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
 
@@ -17,6 +17,14 @@ The tables below follow the subject matter. ZIP modification times are in Pacifi
 | [Common multiples of omnific integers](omnific_intersections/README.md) | Classifies intersections of principal ideals in Conway’s omnific integers and their Gaussian extension, with applications to surcomplex involutions. | [PDF](omnific_intersections/omnific_intersections.pdf) · [TeX](omnific_intersections/omnific_intersections.tex) | 2026-12-12 13:16:12 |
 | [Rank and quotients of omnific matrix groups](omnific_matrix_groups/README.md) | Compares two-row and larger special linear groups through free quotients, homomorphisms to set-sized groups, commutator length and algebraic K-theory. | [PDF](omnific_matrix_groups/omnific_matrix_groups.pdf) · [TeX](omnific_matrix_groups/omnific_matrix_groups.tex) | 2026-12-12 14:05:20 |
 | [Shear lengths over the omnific integers](omnific_lengths/README.md) | Studies the shortest factorizations of matrices into shears, commutators and unipotents using differential forms on polynomial loops. | [PDF](omnific_lengths/omnific_lengths.pdf) · [TeX](omnific_lengths/omnific_lengths.tex) | 2026-12-12 14:41:00 |
+| [Divisorial intersections, syzygies and unipotent factorizations](omnific_divisors_syzygies/README.md) | Continues III and V with countable intersections, indecomposable lattices and the rank spectrum of polynomial loops. | [PDF](omnific_divisors_syzygies/omnific_divisors_syzygies.pdf) · [TeX](omnific_divisors_syzygies/omnific_divisors_syzygies.tex) | 2026-12-17 07:01:51 |
+| [Sums of squares of omnific integers](omnific_squares/README.md) | Asks which positive elements are sums of squares and how many squares they need. | [PDF](omnific_squares/omnific_squares.pdf) · [TeX](omnific_squares/omnific_squares.tex) | 2026-12-17 07:02:58 |
+
+## Where to continue after the original series
+
+The monograph answers different questions in separate chapters. After Paper III, start with [monomial families](omnific_divisors_syzygies/omnific_divisors_syzygies.pdf#page=8), [cyclotomic intersections](omnific_divisors_syzygies/omnific_divisors_syzygies.pdf#page=12) or [higher-rank syzygies](omnific_divisors_syzygies/omnific_divisors_syzygies.pdf#page=16). After Paper V, go directly to [bounded-rank unipotent factors](omnific_divisors_syzygies/omnific_divisors_syzygies.pdf#page=21). See also the supplied [symbolic checks](omnific_divisors_syzygies/verify_omnific_results.py) and [recorded output](omnific_divisors_syzygies/verification_output.txt).
+
+The squares paper is independent of this continuation. For its exact constant-term hypothesis, read [Theorems A and B](omnific_squares/omnific_squares.pdf#page=2) alongside the [comparison with polynomial towers](../REVIEW.md).
 
 ## Ramsey patterns
 

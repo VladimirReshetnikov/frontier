@@ -4,13 +4,30 @@
 
 ## Omnific integers
 
-The five algebra papers use different finiteness assumptions. A finite tuple, a set of generators and the full proper class must be kept separate.
+The original five algebra papers use different finiteness assumptions. A finite tuple, a set of generators and the full proper class must be kept separate.
 
 1. [Polynomial towers](omnific-integers/omnific_towers/omnific_towers.pdf) place each finite tuple in finitely many polynomial extensions. This gives a setting for specializing a finite system even though a single support can meet infinitely many scales.
 2. [Refinement](omnific-integers/omnific_refinement/omnific_refinement.pdf) asks whether an equality of two products has a common rectangular refinement. Check the constant domain and each relevant convex quotient separately. The divisor-class calculation concerns the quotient by series supported away from zero.
 3. [Common multiples](omnific-integers/omnific_intersections/omnific_intersections.pdf) classify finite intersections of nonzero principal ideals by their multiplier rings. The possible nonprincipal modules distinguish cofinality in a subgroup from approach to zero in the quotient. This is additional information beyond a factorization square.
 4. [Matrix groups](omnific-integers/omnific_matrix_groups/omnific_matrix_groups.pdf) distinguish the factorization of set-sized images through constants in rank at least three from free quotients in rank two. A claim about set-sized images has no implication for maps into arbitrary proper-class groups.
 5. [Shear lengths](omnific-integers/omnific_lengths/omnific_lengths.pdf) use ranks of differential forms on polynomial loops to certify word length. A matrix can have long words even when all homomorphisms to small groups factor through constants. Thus the quotient theorem and long-factorization examples can hold simultaneously.
+
+### From finite families to countable intersections
+
+The [monograph on divisors and syzygies](omnific-integers/omnific_divisors_syzygies/omnific_divisors_syzygies.pdf) returns to Questions 1 and 3 of Paper III. Two distinctions matter when using its results.
+
+- For nonzero principal fractional ideals, every nonempty set-indexed intersection is nonzero. A proper class of conditions can force zero. Monomial families retain the finite list of types. By contrast, Theorem B constructs countable intersections from dyadic cyclotomic factors. At a fixed scale, the examples are classified by subsets of the positive integers up to finite symmetric difference. All have the same multiplier ring. This classifies that family and leaves the general countable case open.
+- A line reduces to a scalar ideal. Theorem C gives higher-dimensional examples where the lattice of integral points is indecomposable, even though certain monomial hyperplanes split. A determinant line alone cannot recover those generators.
+
+[Section 5](omnific-integers/omnific_divisors_syzygies/omnific_divisors_syzygies.pdf#page=21) addresses Question 5 of Paper V. Bounding the rank of each unipotent factor minus the identity interpolates between shears and unrestricted unipotents. The stated spectrum concerns the rank of a differential form on loops. Exact lengths for individual matrices are a separate question.
+
+### Sums of squares and polynomial towers
+
+[Paper I](omnific-integers/omnific_towers/README.md) places finite tuples in polynomial extensions. The [squares paper](omnific-integers/omnific_squares/omnific_squares.pdf) needs a converse control on representations. A short sum of squares in the larger series ring must give one in the polynomial ring for the specific series in Theorem B. The paper uses germs at a cut to obtain this implication.
+
+The supplied notes abbreviate the polynomial statement. Exact preservation holds in the ring without infinitesimal terms. Over the omnific integers the constant term must be integral, and its own square length can raise the minimum. For example, the polynomial $7$ is a single real square but requires four integer squares. For the zero-constant quadratic forms used to prove infinite Pythagoras number, this issue disappears. The one-scale criterion in Theorem D uses an external polynomiality theorem.
+
+The [monograph log](omnific-integers/omnific_divisors_syzygies/verification_output.txt) and [squares log](omnific-integers/omnific_squares/check_output.txt) record finite checks supplied with the manuscripts. Neither is a formal verification of the general theorems.
 
 ## Distance geometry
 

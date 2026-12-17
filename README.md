@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **978 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **980 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Results and proof checks
 
-The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=42) links to the PDF, editable source and guide for each of 588 packages in 116 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=43) links to the PDF, editable source and guide for each of 590 packages in 116 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
 
 | Subject review | Where to start | Survey |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ The [illustrated overview](research-overview.pdf) introduces problems from ten s
 | [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 17](research-overview.pdf#page=17) |
 | [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 19](research-overview.pdf#page=19) |
 | [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Ramsey triangles, omnific progressions and evaluation of Hahn series | [p. 21](research-overview.pdf#page=21) |
-| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 29](research-overview.pdf#page=29) |
-| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 32](research-overview.pdf#page=32) |
+| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 30](research-overview.pdf#page=30) |
+| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 33](research-overview.pdf#page=33) |
 
-See [comparisons across subjects](research-overview.pdf#page=35) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=38) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=41) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
+See [comparisons across subjects](research-overview.pdf#page=36) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=39) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=42) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
 
 ## Browse by problem
 
@@ -104,9 +104,9 @@ Compare formal systems, computability and order with the algebraic structures us
 - **Logic and computation** · [Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Diophantine encodings of computation](logic-and-algebra/diophantine-computability/README.md)
 - **Algebraic structures** · [Rational representations and direct finiteness of group algebras](logic-and-algebra/group-representations/README.md) · [Factorization lattices of fields and covers](logic-and-algebra/factorization-lattices/README.md)
 
-### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 82 packages
+### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 84 packages
 
-Divisibility and matrix groups over the omnific integers, distance rigidity and near-isometries. For Ramsey theory see [triangles in growing dimension](surreal-numbers/distance-geometry/ramsey-triangles/README.md), [several scales in fixed dimension](surreal-numbers/distance-geometry/ramsey-scales/README.md) and [progressions on monomials](surreal-numbers/omnific-integers/monomial-patterns/README.md).
+For omnific arithmetic, see [infinite intersections, syzygies and unipotent factorizations](surreal-numbers/omnific-integers/omnific_divisors_syzygies/README.md) and [sums of squares](surreal-numbers/omnific-integers/omnific_squares/README.md). The [worked examples](research-overview.pdf#page=24) explain why four squares no longer suffice. For distance rigidity and near-isometries, see [distance geometry](surreal-numbers/distance-geometry/README.md). For Ramsey theory see [triangles in growing dimension](surreal-numbers/distance-geometry/ramsey-triangles/README.md), [several scales in fixed dimension](surreal-numbers/distance-geometry/ramsey-scales/README.md) and [progressions on monomials](surreal-numbers/omnific-integers/monomial-patterns/README.md).
 
 The [review of all 69 reports](surreal-numbers/SurrealNumbers/docs/RESULTS.md) compares the hypotheses, links the proofs and identifies the results with wider scope. Two worked examples explain why a tiny coin bias can prevent an infinite path law and when linearized errors in moment reconstruction are exact.
 

@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 859 sources in 974 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 861 sources in 976 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1923,7 +1923,7 @@ The distance-graph, automatic rigidity and three-space papers form a trilogy in 
 
 ### [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md)
 
-The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths.
+The archive times match the authors’ numbering I–V, from polynomial towers through refinement, common multiples, matrix groups and shear lengths. The December 17 monograph continues III and V. The squares paper is a separate study of representations in the same ring.
 
 | Modified (Pacific) | Original source | Study and reading copies |
 | --- | --- | --- |
@@ -1932,6 +1932,8 @@ The archive times match the authors’ numbering I–V, from polynomial towers t
 | 2026-12-12 13:16:12.2939599-08:00 | `omnific_intersections.zip` | [Common multiples of omnific integers](surreal-numbers/omnific-integers/omnific_intersections/README.md) |
 | 2026-12-12 14:05:20.5226988-08:00 | `omnific_matrix_groups.zip` | [Rank and quotients of omnific matrix groups](surreal-numbers/omnific-integers/omnific_matrix_groups/README.md) |
 | 2026-12-12 14:41:00.3292571-08:00 | `omnific_lengths.zip` | [Shear lengths over the omnific integers](surreal-numbers/omnific-integers/omnific_lengths/README.md) |
+| 2026-12-17 07:01:51.6145777-08:00 | `omnific_divisors_syzygies.zip` | [Divisorial intersections, syzygies and unipotent factorizations](surreal-numbers/omnific-integers/omnific_divisors_syzygies/README.md) |
+| 2026-12-17 07:02:58.4880871-08:00 | `omnific_squares.zip` | [Sums of squares of omnific integers](surreal-numbers/omnific-integers/omnific_squares/README.md) |
 
 ## [Physics](physics/README.md)
 
