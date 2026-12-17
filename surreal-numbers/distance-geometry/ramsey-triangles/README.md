@@ -17,3 +17,5 @@ Fix a triangle, including its side lengths. Can we force an exact copy in a sing
 The companion [Ramsey theory at separated surreal scales](../ramsey-scales/ramsey_scales.pdf) fixes the ambient dimension and varies scales. For the underlying distance graph question, see [Coloring the surcomplex plane at separated scales](../surcomplex_coloring/README.md).
 
 The source is self-contained for compilation. Run pdfLaTeX twice with a separate output directory to resolve its references.
+
+The [Lean example of a symmetric triangle](../../SurrealNumbers/Surreal/Surcomplex/SymmetricHeightTriangle.lean) proves infinite circumradius for a unit base and infinitesimal height. Theorem 1 here gives a twelve-color obstruction for that example. The Lean module covers the geometric calculation.

@@ -30,3 +30,5 @@ For real configurations, see [Euclidean Ramsey theory](../../ramsey-theory/eucli
 ## Related topics
 
 [Omnific integers and Hahn series](../omnific-integers/README.md) · [Dissections and color patterns](../../geometry/discrete-geometry/README.md)
+
+For coordinates and rotations see [Euclidean three-space](../SurrealNumbers/docs/surreal/euclidean-three-space/README.md). For the circle identities see [surcomplex trigonometry](../SurrealNumbers/docs/surcomplex/trigonometry/README.md) and the [Lean modules](../SurrealNumbers/Surreal/README.md).

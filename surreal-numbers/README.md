@@ -24,6 +24,20 @@ Read the first three papers in order for rigidity over the surreal numbers, begi
 
 See the [Ramsey theory guide](../ramsey-theory/README.md) for neighboring problems over the reals and integers.
 
+## SurrealNumbers project
+
+The [project guide](SurrealNumbers/README.md) connects 69 reports to a common Lean library. The [catalogue](SurrealNumbers/docs/manifest.pdf) and [reader’s guide](SurrealNumbers/docs/README.md) describe the mathematics. The [source record](../source-manifests/bundles/SurrealNumbers/README.md) lists the reports separately and distinguishes the shared material.
+
+| Topic | Reports | Starting points |
+| --- | ---: | --- |
+| [Surreal numbers and omnific arithmetic](SurrealNumbers/docs/surreal/README.md) | 26 | Hahn evaluation, birthdays, probability, group quotients and lattices |
+| [Surcomplex analysis, geometry and algebra](SurrealNumbers/docs/surcomplex/README.md) | 28 | Holomorphic functions, trigonometry, dynamics, spectra and automorphisms |
+| [Surquaternions](SurrealNumbers/docs/surquaternions/README.md) | 1 | Noncommutative multiplication, geometry and supports |
+| [Surreal scales in physics](SurrealNumbers/docs/physics/README.md) | 2 | Spacetime, singularities, quantum and gauge models |
+| [Foundations and computation](SurrealNumbers/docs/foundations-and-computation/README.md) | 12 | Field models, computability, universes, well-orderings and Polish presentations |
+
+Use the [Lean module guide](SurrealNumbers/Surreal/README.md) for the 930 project modules and the [formalization ledger](SurrealNumbers/docs/FORMALIZATION.md) to check coverage of specific statements. The supplied papers and the Ramsey papers have different proof status. The [subject review](REVIEW.md) traces the connections.
+
 ## Related topics
 
 [Dissections and color patterns](../geometry/discrete-geometry/README.md) · [Set theory, computability and linear orders](../logic-and-algebra/foundations/README.md)

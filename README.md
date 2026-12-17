@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **908 research directories** across **11 subjects** and **153 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **977 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Results and proof checks
 
-The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=39) links to the PDF, editable source and guide for each of 519 packages in 111 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=40) links to the PDF, editable source and guide for each of 588 packages in 116 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
 
 | Subject review | Where to start | Survey |
 | --- | --- | --- |
@@ -21,11 +21,11 @@ The [illustrated overview](research-overview.pdf) introduces problems from ten s
 | [Analysis](analysis/REVIEW.md) | Signs of Bailey minors and a certified Barnes approximation | [p. 14](research-overview.pdf#page=14) |
 | [Physics](physics/REVIEW.md) | Conditional boundary values of partition functions and mixer calibration | [p. 17](research-overview.pdf#page=17) |
 | [Logic and algebra](logic-and-algebra/REVIEW.md) | Initial segments, growth orders and interpolation | [p. 19](research-overview.pdf#page=19) |
-| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Triangles, monomial progressions and rigidity at separated scales | [p. 21](research-overview.pdf#page=21) |
-| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 26](research-overview.pdf#page=26) |
-| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 29](research-overview.pdf#page=29) |
+| [Surreal numbers and omnific integers](surreal-numbers/REVIEW.md) | Ramsey triangles, omnific progressions and evaluation of Hahn series | [p. 21](research-overview.pdf#page=21) |
+| [Persistent sequences](persistent-sequences/REVIEW.md) | Mean lookup cost after balanced joins | [p. 27](research-overview.pdf#page=27) |
+| [Unknot recognition](unknot-recognition/REVIEW.md) | Exact and approximate checkpoint scheduling | [p. 30](research-overview.pdf#page=30) |
 
-See [comparisons across subjects](research-overview.pdf#page=32) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=35) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=38) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
+See [comparisons across subjects](research-overview.pdf#page=33) for divisor laws, random spectra and knot tomography. [Three further examples](research-overview.pdf#page=36) cover periodic walks, Gaussian partitions and integer sequences. The [verification notes](research-overview.pdf#page=39) distinguish proof arguments, finite checks and external assumptions. [Complexity theory](complexity-theory/complexity-overview.pdf) and [tetrahedra](geometry/tetrahedra/tetrahedra-overview.pdf) have separate surveys.
 
 ## Browse by problem
 
@@ -104,9 +104,13 @@ Compare formal systems, computability and order with the algebraic structures us
 - **Logic and computation** · [Set theory, computability and linear orders](logic-and-algebra/foundations/README.md) · [Eventual domination and hyperoperators](logic-and-algebra/growth-orders/README.md) · [Diophantine encodings of computation](logic-and-algebra/diophantine-computability/README.md)
 - **Algebraic structures** · [Rational representations and direct finiteness of group algebras](logic-and-algebra/group-representations/README.md) · [Factorization lattices of fields and covers](logic-and-algebra/factorization-lattices/README.md)
 
-### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 13 packages
+### [Surreal numbers, surcomplex numbers and omnific integers](surreal-numbers/README.md) · 82 packages
 
 Divisibility and matrix groups over the omnific integers, distance rigidity and near-isometries. For Ramsey theory see [triangles in growing dimension](surreal-numbers/distance-geometry/ramsey-triangles/README.md), [several scales in fixed dimension](surreal-numbers/distance-geometry/ramsey-scales/README.md) and [progressions on monomials](surreal-numbers/omnific-integers/monomial-patterns/README.md).
+
+The [SurrealNumbers project](surreal-numbers/SurrealNumbers/README.md) includes a [catalogue of 69 reports](surreal-numbers/SurrealNumbers/docs/manifest.pdf), a [Lean library](surreal-numbers/SurrealNumbers/Surreal/README.md) and a [ledger of formalized statements](surreal-numbers/SurrealNumbers/docs/FORMALIZATION.md).
+
+[Surreal numbers and omnific arithmetic](surreal-numbers/SurrealNumbers/docs/surreal/README.md) · [Surcomplex analysis, geometry and algebra](surreal-numbers/SurrealNumbers/docs/surcomplex/README.md) · [Surquaternion algebra and geometry](surreal-numbers/SurrealNumbers/docs/surquaternions/README.md) · [Surreal scales in physics](surreal-numbers/SurrealNumbers/docs/physics/README.md) · [Foundations and computation with surreals](surreal-numbers/SurrealNumbers/docs/foundations-and-computation/README.md)
 
 [Omnific integers and Hahn series](surreal-numbers/omnific-integers/README.md) · [Surreal and surcomplex distance geometry](surreal-numbers/distance-geometry/README.md)
 

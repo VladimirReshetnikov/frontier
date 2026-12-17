@@ -39,3 +39,5 @@ Which finite lattices can occur as the intermediate fields of an extension or th
 
 - [Incidence products on product posets](../complexity-theory/algebra-and-transforms/algebra-multiplication/incidence_complexity/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/README.md)
 - [A longest-path law for acyclic quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/path_algebra_complexity_2026-12-02/paper.pdf) · [Algebra multiplication and quivers](../complexity-theory/algebra-and-transforms/algebra-multiplication/README.md)
+
+For definability, set-theoretic universes, birthday cutoffs, well-orderings and computation see [foundations of surreal numbers](../surreal-numbers/SurrealNumbers/docs/foundations-and-computation/README.md).

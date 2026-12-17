@@ -81,3 +81,5 @@ Can an open set of arbitrarily small measure per period contain every finite pat
 ## Related topics
 
 [Fourier algorithms and convolution](../complexity-theory/algebra-and-transforms/fourier-algorithms/README.md) · [Spectral invariants and matrix functions](../complexity-theory/matrices/matrix-functions/README.md) · [Convex duality, entropy and Minkowski stability](../geometry/convex-duality/README.md) · [Projection dimensions of self-similar measures](../geometry/fractal-projections/README.md)
+
+For Hahn series, analytic geometry and operators over non-Archimedean fields see [surcomplex analysis](../surreal-numbers/SurrealNumbers/docs/surcomplex/README.md).

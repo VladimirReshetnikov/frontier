@@ -46,3 +46,5 @@ These extensions of Chandrasekaran’s proposal study finite null boundaries, th
 ## Related topics
 
 [Quantum simulation and observables](../complexity-theory/algebra-and-transforms/quantum-computation/README.md) · [Gaussian, optical and local inference](../complexity-theory/hardness-and-inference/inference-hardness/README.md) · [Ising models and sampling barriers](../combinatorics-and-probability/spin-systems/README.md) · [Broadcasting and reconstruction on trees](../combinatorics-and-probability/tree-reconstruction/README.md) · [Diophantine encodings of computation](../logic-and-algebra/diophantine-computability/README.md)
+
+For the effect of changing the field of scalars see [surreal scales in physics](../surreal-numbers/SurrealNumbers/docs/physics/README.md), covering spacetime, quantum models and gauge theory.

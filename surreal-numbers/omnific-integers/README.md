@@ -27,3 +27,5 @@ For distances in the omnific lattice, see [the parity theorem](../distance-geome
 ## Related topics
 
 [Surreal and surcomplex distance geometry](../distance-geometry/README.md)
+
+The [SurrealNumbers collection](../SurrealNumbers/docs/surreal/README.md) includes the earlier reports on Diophantine geometry, set-sized quotients, automorphisms, continued fractions, groups and lattices. The [review](../REVIEW.md) links several questions there to the later algebra papers. For topological presentations see [Polish models of omnific arithmetic](../SurrealNumbers/docs/foundations-and-computation/polish-models-of-omnific-arithmetic/README.md).
