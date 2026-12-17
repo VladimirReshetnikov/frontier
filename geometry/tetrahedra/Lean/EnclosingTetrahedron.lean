@@ -7,9 +7,17 @@ import EnclosingTetrahedron.DirectionalBounds
 import EnclosingTetrahedron.TemplateAndMain
 import EnclosingTetrahedron.Six
 import EnclosingTetrahedron.Partition104
+import EnclosingTetrahedron.SimplexHull
+import EnclosingTetrahedron.CommonSections
 
 /-!
-# EnclosingTetrahedron — Universal Tetrahedral Enclosure Bound in ℝ³
+# EnclosingTetrahedron — Enclosing simplices and tetrahedra
+
+- Simplex.minimum_eq_hull_inf identifies the general volume infimum.
+- Simplex.ratio_prism and Simplex.ratio_cone give exact product laws.
+- Simplex.parallelotope_four gives 32/3 for every four-dimensional parallelotope.
+- CommonSections.improved and FiveSections.optimal solve the indicated
+  scalar inequalities, conditional on the geometric inputs in the paper.
 
 The default library contains no externally trusted arithmetic declarations.
 

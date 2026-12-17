@@ -21,7 +21,28 @@ run_cmd do
       ``enclosing_tetrahedron_bound_joint_stars,
       ``enclosing_tetrahedron_bound_gap_product, ``enclosing_tetrahedron_bound_gap_stars,
       ``enclosing_tetrahedron_bound_six, ``first_pass_scale, ``t57_of_normalized,
-      ``t58_of_normalized, ``T57.reserve_of_partition104, ``T57.cubic_target] do
+      ``t58_of_normalized, ``T57.reserve_of_partition104, ``T57.cubic_target,
+      ``Simplex.minimum_eq_hull_inf,
+      ``Simplex.minimum_eq_volume_inf,
+      ``Simplex.minimum_transform,
+      ``Simplex.volume_standard,
+      ``Simplex.ratio_transform,
+      ``Simplex.minimum_cone,
+      ``Simplex.minimum_prism,
+      ``Simplex.minimum_cube,
+      ``Simplex.minimum_cube_four,
+      ``Simplex.cube_pyramid_four,
+      ``Simplex.simplex_prism_four,
+      ``Simplex.ratio_prism_four,
+      ``Simplex.ratio_cube_four,
+      ``Simplex.parallelotope_four,
+      ``Simplex.ratio_prism,
+      ``Simplex.ratio_cone,
+      ``FiveSections.root_exists,
+      ``FiveSections.optimal,
+      ``FiveSections.ratio_bound,
+      ``CommonSections.improved,
+      ``CommonSections.ratio_bound] do
     let axioms ← Lean.collectAxioms thm
     for ax in axioms do
       unless allowed.contains ax do
@@ -34,3 +55,9 @@ run_cmd do
 #print axioms EnclosingTetrahedron.enclosing_tetrahedron_bound_sharper
 #print axioms EnclosingTetrahedron.enclosing_tetrahedron_bound
 #print axioms EnclosingTetrahedron.unitCube_minEnclosingVol
+#print axioms EnclosingTetrahedron.Simplex.minimum_eq_hull_inf
+#print axioms EnclosingTetrahedron.Simplex.parallelotope_four
+#print axioms EnclosingTetrahedron.Simplex.ratio_prism
+#print axioms EnclosingTetrahedron.Simplex.ratio_cone
+#print axioms EnclosingTetrahedron.FiveSections.optimal
+#print axioms EnclosingTetrahedron.CommonSections.ratio_bound

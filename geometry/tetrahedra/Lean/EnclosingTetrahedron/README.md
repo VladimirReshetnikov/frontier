@@ -2,6 +2,22 @@
 
 [Project and build instructions](../README.md) · [Public module](../EnclosingTetrahedron.lean) · [T09 manuscript](../../tetrahedral_star_contacts/star_contacts.pdf)
 
+## Enclosing simplices
+
+The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two kinds of statements. The product laws are theorems about convex bodies. The two section calculations take explicit scalar inequalities as inputs.
+
+| Module | Mathematical role |
+| --- | --- |
+| [SimplexRows](SimplexRows.lean) | Bounds differences of cofactors by deleting or merging rows of a system of barycentric coordinates. |
+| [SimplexProducts](SimplexProducts.lean) | Controls the vertical determinant expansion and constructs matching enclosures for prisms and cones. |
+| [SimplexMinimum](SimplexMinimum.lean) | Passes to infima, proves compact sets admit enclosures and iterates the prism law on cubes. |
+| [SimplexMeasure](SimplexMeasure.lean) | Integrates the slices of a cone and computes the volume of the coordinate simplex and affine preimages. |
+| [SimplexRatios](SimplexRatios.lean) | Divides by body volume and evaluates examples in four dimensions. |
+| [SimplexAffine](SimplexAffine.lean) | Proves affine invariance and the exact parallelotope ratio. |
+| [SimplexHull](SimplexHull.lean) | Identifies the infimum with the Lebesgue volumes of all enclosing vertex simplices. |
+| [FiveSections](FiveSections.lean) | Uses two supporting lines to solve the equal-volume saddle problem. |
+| [CommonSections](CommonSections.lean) | Uses an affine lower bound and four degree-eight identities for the unrestricted estimate. |
+
 ## From barycentric gaps to a factor below six
 
 Start with [Six.lean](Six.lean) for the main theorem or the [mathematical guide](../GAP-STARS.md) for the motivation and all thresholds. The two analytic arguments share the normalization, joint maximization and mixed-area calculation.
