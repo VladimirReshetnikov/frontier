@@ -99,6 +99,59 @@ def check_sextics():
         assert u.subs(e, 0) == x
 
 
+def check_simultaneous():
+    from sympy import Matrix, prod
+    z, w = symbols("z w")
+    # Each symmetric kernel correction kills the diagonal, including mixed terms.
+    for i, j in combinations(range(7), 2):
+        kernel = (z-w)**2*(z**i*w**j + z**j*w**i)
+        assert expand(kernel).subs(w, z).expand() == 0
+        assert expand(kernel.subs({z: w, w: z}, simultaneous=True) - kernel) == 0
+    # A moving pair of nodes collides at s=1. The individual Hermite
+    # coordinates can have poles there, while the cleared tests are polynomial.
+    s = symbols("s")
+    roots = (s, 1)
+    basis = [z**i for i in range(4)]
+    jets = Matrix([[p.diff(z, k).subs(z, r) for p in basis]
+                   for r in roots for k in range(2)])
+    assert expand(jets.det() - (s-1)**4) == 0
+    damping = prod((z-r)**2 for r in roots)
+    for j in range(9, 13):
+        q = Poly(z**j+2*z**3+1, z)
+        for k in range(12, 6, -1):
+            q -= Poly(q.nth(k)*z**(k-4)*damping, z)
+        assert q.degree() <= 6
+        assert Poly(z**j+2*z**3+1-q.as_expr(), z).rem(Poly(damping, z)).is_zero
+        for r, other in [(s, 1), (1, s)]:
+            for k in range(2):
+                test = q.as_expr()*(z-r)**k*(z-other)**2
+                assert expand(test.diff(z, k).subs(z, r) -
+                              (r**j+2*r**3+1)*(r-other)**2) == 0
+    # Reduced basis with one admissible coordinate and one obstructed one.
+    zero = Matrix([[1, s], [0, 1]])
+    infinity = zero*Matrix.diag(s**2, 1/s)
+    for a0, a1 in product(range(-2, 3), repeat=2):
+        row = Matrix([[0, a0+a1*s]])*zero.inv()
+        assert row*infinity == Matrix([[0, (a0+a1*s)/s]])
+
+
+def check_four_edges():
+    from sympy import discriminant
+    h = 1-2*x-2*y+5*x*y
+    a = e**6+(x-1)**4*(y-1)**2+(x-1)**2*(y-1)**4-3*e**2*(x-1)**2*(y-1)**2
+    f = h**2*(a+e**8*(1+x)**6*(1+y)**6)+e**8*x**4*y**4
+    assert discriminant(f.subs({e: 1, y: 2}), x) % 5 == 1
+    assert h.subs(y, Rational(1, 2)) == x/2
+    assert h.subs(y, Rational(2, 5)) == Rational(1, 5)
+    assert h.subs(y, (2*x-1)/(5*x-2)).cancel() == 0
+    assert h.subs({x: 1, y: 1}) == 2
+    for root in [Rational(1, 2), Rational(2, 5)]:
+        p = Poly(f.subs(y, root), x)
+        assert len(p.terms()) >= 2
+    assert set(product((0, 8), repeat=2)) <= set(Poly(f, x, y).monoms())
+    assert expand(f.subs({x: y, y: x}, simultaneous=True) - f) == 0
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
@@ -107,4 +160,6 @@ if __name__ == "__main__":
     check_small_degree()
     check_gram_pairs()
     check_sextics()
-    print("Rectangle, bidegree, Gram and sextic checks passed.")
+    check_simultaneous()
+    check_four_edges()
+    print("All checks passed, including simultaneous corrections and the four-edge family.")

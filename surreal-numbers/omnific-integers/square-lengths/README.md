@@ -17,7 +17,7 @@ The numbers refer to the [questions in Section 9](../omnific_squares/omnific_squ
 | 5. Minimal denominators | [Theorem 12](square_lengths.pdf#page=10) gives scale invariance even for arbitrary supports. [Corollary 13](square_lengths.pdf#page=11) gives a threshold for finite supports in terms of layer lengths. |
 | 6. Other forms | [Two-square descent](square_lengths.pdf#page=5) bounds the root degree by two. [Page 4](square_lengths.pdf#page=4) treats integral positive definite forms by rotation, and [pages 8–9](square_lengths.pdf#page=8) handle several scales. |
 
-For the bivariate question in Section 11, see [Power substitutions for nonnegative bivariate polynomials](../power-substitutions/README.md). It gives positive results by Newton polygon and bidegree, and rules out a degree-only bound on successful powers.
+For the bivariate question in Section 11, see [Power substitutions for nonnegative bivariate polynomials](../power-substitutions/README.md). Its [simultaneous approximation theorem](../power-substitutions/power_substitutions.pdf#page=12) isolates the remaining difficulty in restrictions to monomial curves. Even in degree six the first successful power can be arbitrarily large.
 
 ## Proof status and reproduction
 

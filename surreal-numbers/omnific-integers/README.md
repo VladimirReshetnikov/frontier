@@ -34,7 +34,7 @@ The [sequel](square-lengths/README.md) takes up the questions in Section 9 of th
 
 ## When do common powers give a sum of squares?
 
-[Power substitutions for nonnegative bivariate polynomials](power-substitutions/README.md) continues the finite-support study. The answer is affirmative in bidegree at most $(2,2)$ and whenever the Newton edges having a positive zero are parallel. Even strictly positive sextics can require arbitrarily large powers. The general real case remains open here.
+[Power substitutions for nonnegative bivariate polynomials](power-substitutions/README.md) continues the finite-support study. The answer is affirmative in bidegree at most $(2,2)$ and whenever the positive monomial curves supporting a single monomial after square removal are parallel in logarithmic coordinates. The [simultaneous approximation proof](power-substitutions/power_substitutions.pdf#page=12) handles competing edge roots and arbitrary interior zeros. Even strictly positive sextics can require arbitrarily large powers. The general real case remains open here.
 
 [PDF](power-substitutions/power_substitutions.pdf) · [TeX](power-substitutions/power_substitutions.tex) · [Checks](power-substitutions/check_powers.py)
 
