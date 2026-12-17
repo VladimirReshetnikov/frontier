@@ -9,3 +9,7 @@ Does every element that is a sum of squares admit a representation with four squ
 - [Section 9 and the appendix](omnific_squares.tex) describe the external inputs and the germ calculation. For related methods see [polynomial towers](../omnific_towers/README.md) and [evaluation of Hahn series](../../SurrealNumbers/docs/surreal/hahn-evaluation-at-omega/README.md).
 
 The supplied [Python checks](check_squares.py) and [recorded output](check_output.txt) cover examples, polynomial identities and finite tests. The general claims are manuscript results.
+
+## Follow-up
+
+[Square lengths at finite support](../square-lengths/README.md) takes up the questions in Section 9. See its [question index](../square-lengths/README.md#questions-from-the-squares-paper) for the Fermat sums, the Motzkin example, denominators and the remaining definability question.

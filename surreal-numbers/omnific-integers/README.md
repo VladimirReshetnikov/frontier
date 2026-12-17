@@ -26,6 +26,12 @@ The monograph answers different questions in separate chapters. After Paper III,
 
 The squares paper is independent of this continuation. For its exact constant-term hypothesis, read [Theorems A and B](omnific_squares/omnific_squares.pdf#page=2) alongside the [comparison with polynomial towers](../REVIEW.md).
 
+## Square lengths at finite support
+
+The [sequel](square-lengths/README.md) takes up the questions in Section 9 of the squares paper. It shows that a finite sum of monomials can require arbitrarily many squares even when infinite series are allowed in representations. For the proposed Motzkin test the answer is exactly three. A different polynomial stays strictly positive under every real specialization but admits no representation. The paper also determines how changing the scale of a monomial denominator affects length.
+
+[PDF](square-lengths/square_lengths.pdf) · [TeX](square-lengths/square_lengths.tex) · [Exact checks](square-lengths/check_lengths.py)
+
 ## Ramsey patterns
 
 [Ramsey patterns on the omnific integers](monomial-patterns/README.md) asks what colorings can prevent when the step transfers a unit between two powers of $\omega$. Five powers are necessary and sufficient to force a three-term progression with two colors. The paper also gives a word test and proves that recognizing patterns forced for every set-sized palette is NP-complete. [PDF](monomial-patterns/monomial_patterns.pdf) · [TeX](monomial-patterns/monomial_patterns.tex) · [Finite checks](monomial-patterns/check_patterns.py)

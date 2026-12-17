@@ -29,6 +29,14 @@ The supplied notes abbreviate the polynomial statement. Exact preservation holds
 
 The [monograph log](omnific-integers/omnific_divisors_syzygies/verification_output.txt) and [squares log](omnific-integers/omnific_squares/check_output.txt) record finite checks supplied with the manuscripts. Neither is a formal verification of the general theorems.
 
+### Why the support of the summands matters
+
+The [finite-support sequel](omnific-integers/square-lengths/square_lengths.pdf) addresses the last section of the squares paper. A finite input with real exponents has the same length whether the summands may use infinite supports or must remain finite. In particular, $n$ positive monomials with rationally independent positive real exponents need exactly $n$ squares. The proof uses the polynomial presentation from [Paper I](omnific-integers/omnific_towers/README.md) to remove infinite series, then smoothness of a diagonal hypersurface to rule out shorter representations. The finite-ring Pythagoras result needs only the second part and the Newton polytope argument.
+
+Two uses of the Motzkin polynomial lead to different answers. On the infinite series of Theorem B in the first paper there is no representation. On two monomials with independent real exponents the length is three. The lower bound comes from [two-square descent](omnific-integers/square-lengths/square_lengths.pdf#page=5), which allows a single doubling of exponents to test all fractional powers. A translated ternary Motzkin form gives a [different obstruction](omnific-integers/square-lengths/square_lengths.pdf#page=7) that survives all root extractions.
+
+For surreal exponents across several scales, a representation in the full ring can be much shorter. The [layer formula](omnific-integers/square-lengths/square_lengths.pdf#page=8) takes a maximum over scales. Each step rotates the constant vector to agree with the representation already built below it. This gives the exact [denominator threshold](omnific-integers/square-lengths/square_lengths.pdf#page=11) for finite supports in terms of layer lengths. There is no general bound here on the root degrees needed for three or more squares.
+
 ## Distance geometry
 
 [Recovery from an unlabelled graph](distance-geometry/surcomplex_distance_graphs/surcomplex_distance_graphs.pdf) starts with injective edge maps. [Automatic rigidity](distance-geometry/surcomplex_rigidity/surcomplex_rigidity.pdf) removes the injectivity assumption for the monomial graph by preventing local folds. Use the second proof for the stronger self-map theorem. The first still supplies independent tests involving the Gaussian omnific lattice, two directions and other distance sets. [Three-space](distance-geometry/surreal_space_rigidity/surreal_space_rigidity.pdf) requires the geometry of a link around an edge. A restriction to planes alone would leave compatibility of the images of different planes unresolved.
