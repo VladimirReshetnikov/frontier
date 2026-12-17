@@ -42,7 +42,12 @@ run_cmd do
       ``FiveSections.optimal,
       ``FiveSections.ratio_bound,
       ``CommonSections.improved,
-      ``CommonSections.ratio_bound] do
+      ``CommonSections.ratio_bound,
+      ``Sections.exists_frame,
+      ``Sections.Frame.section_row,
+      ``Sections.Frame.data,
+      ``Sections.Frame.projected_lower,
+      ``Sections.ratio_bound_of_comparison] do
     let axioms ← Lean.collectAxioms thm
     for ax in axioms do
       unless allowed.contains ax do
@@ -61,3 +66,5 @@ run_cmd do
 #print axioms EnclosingTetrahedron.Simplex.ratio_cone
 #print axioms EnclosingTetrahedron.FiveSections.optimal
 #print axioms EnclosingTetrahedron.CommonSections.ratio_bound
+#print axioms EnclosingTetrahedron.Sections.Frame.projected_lower
+#print axioms EnclosingTetrahedron.Sections.ratio_bound_of_comparison

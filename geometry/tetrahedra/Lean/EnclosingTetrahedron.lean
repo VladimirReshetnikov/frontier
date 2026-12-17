@@ -8,7 +8,7 @@ import EnclosingTetrahedron.TemplateAndMain
 import EnclosingTetrahedron.Six
 import EnclosingTetrahedron.Partition104
 import EnclosingTetrahedron.SimplexHull
-import EnclosingTetrahedron.CommonSections
+import EnclosingTetrahedron.SectionGeometry
 
 /-!
 # EnclosingTetrahedron — Enclosing simplices and tetrahedra

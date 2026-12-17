@@ -14,9 +14,11 @@ The [four-dimensional paper](../enclosing_simplices_R4/enclosing_simplices_R4.pd
 - [Simplex.ratio_prism and Simplex.ratio_cone](EnclosingTetrahedron/SimplexRatios.lean) settle the exact ratios for a compact nonempty base. In base dimension $n>0$, extrusion by a unit interval multiplies the ratio by $((n+1)/n)^n$. Adding an apex preserves it. The cone is parametrized by all segments from the base to the apex. The projection of the apex need not lie inside the base. [Affine invariance](EnclosingTetrahedron/SimplexAffine.lean) handles changes of coordinates. Use the ratio for bodies of positive volume.
 - [Simplex.minimum_cube](EnclosingTetrahedron/SimplexMinimum.lean) gives $n^n/n!$ by induction. In four dimensions the parallelotope, tetrahedral prism and cube pyramid have respective ratios $32/3$, $64/27$ and $9/2$.
 
-**Four-dimensional upper bounds have a different proof status.** [CommonSections.improved](EnclosingTetrahedron/CommonSections.lean) gives $H_2 \\ge 8.135759 + (33/1250)(A-4)^2$ for $4\\le A\\le 33/4$ from the section inequalities. [FiveSections.optimal](EnclosingTetrahedron/FiveSections.lean) proves the exact optimum of the equal-volume relaxation, including attainment. Both modules spell out their inputs in a structure named `Data`. Establishing those inputs from an arbitrary convex body and comparing mixed volumes with its volume remain paper arguments. The symmetric integer subdivision is outside the Lean development.
+**Five common sections in four dimensions.** [SectionGeometry](EnclosingTetrahedron/SectionGeometry.lean) constructs the data of [CommonSections](EnclosingTetrahedron/CommonSections.lean) from a compact convex body with interior. In a minimizing frame put $A=\sum_i a_i-4$ for the five coordinate widths. Subtract twice the ten missing projection areas from $A^2$ to obtain the number `Frame.projected`. Lean proves that it is at least $8.135759$, with an extra $(33/1250)(A-4)^2$ for $A\le33/4$. For $A\ge8$ three fixed tangents give $7+A/4$.
 
-Run `lake build EnclosingTetrahedron.SimplexHull EnclosingTetrahedron.CommonSections` to check these results and their dependencies alone.
+`Sections.ratio_bound_of_comparison` needs the comparison between this number and the normalized four-volume. [FiveSections.optimal](EnclosingTetrahedron/FiveSections.lean) proves the exact optimum of the equal-volume relaxation from its own scalar inputs. The symmetric integer subdivision is external.
+
+Run `lake build EnclosingTetrahedron.SimplexHull EnclosingTetrahedron.SectionGeometry` to check the geometric section proofs and the volume interpretation.
 
 ## Main results
 

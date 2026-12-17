@@ -4,7 +4,7 @@
 
 ## Enclosing simplices
 
-The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two kinds of statements. The product laws are theorems about convex bodies. The two section calculations take explicit scalar inequalities as inputs.
+The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two kinds of statements. The product laws are theorems about convex bodies. The unrestricted section calculation now starts from a compact convex body with interior. The equal-volume calculation still takes scalar inputs.
 
 | Module | Mathematical role |
 | --- | --- |
@@ -17,6 +17,11 @@ The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two ki
 | [SimplexHull](SimplexHull.lean) | Identifies the infimum with the Lebesgue volumes of all enclosing vertex simplices. |
 | [FiveSections](FiveSections.lean) | Uses two supporting lines to solve the equal-volume saddle problem. |
 | [CommonSections](CommonSections.lean) | Uses an affine lower bound and four degree-eight identities for the unrestricted estimate. |
+| [SectionSeparation](SectionSeparation.lean) | Separates attainable heights and scores from a convex epigraph. The separating functional produces a competing simplex. |
+| [SectionFrame](SectionFrame.lean) | Varies diagonal weights to prove centroid contact, compares the five coordinate charts and obtains a common height in each. |
+| [SectionExistence](SectionExistence.lean) | Maximizes the determinant on a compact set of fitting affine maps using an interior ball. |
+| [SectionAreas](SectionAreas.lean) | Covers each missing planar region by two triangles and computes their measures, including zero determinants. |
+| [SectionGeometry](SectionGeometry.lean) | Constructs the full unrestricted section data, proves the projected-area lower bound for every scale and isolates the comparison with body volume. |
 
 ## From barycentric gaps to a factor below six
 
