@@ -1,5 +1,7 @@
 # Set-Sized Quotients of the Omnific Integers
 
+> **Current [article](article.pdf).** The theorem *Projective dimensions at every coinitiality* computes the dimensions for all five set-sized models. For a positive-cone coinitiality of ℵₙ with finite n, the tail has projective dimension n + 1 and the arithmetic quotient has dimension n + 2. Both are infinite for larger coinitialities. The lattice calculations for regular lexicographic models follow by dimension shifting. The source and batch notes below describe the earlier scope.
+
 **The universal constant-term quotient, exact cardinal thresholds, support
 thresholds, and what survives in large quotients**
 Merged research report, 23 September 2026, from twenty-four manuscripts: eight of
@@ -949,7 +951,7 @@ Exact scope and validation are in
 
 ```
 article.tex   the report, standalone LaTeX with an internal bibliography
-article.pdf   the compiled report, 358 pages
+article.pdf   the compiled report, 359 pages
 README.md     this guide
 03-cardinality-normalization-SOURCE_NOTES.md   source 03: repository pin, companion draft, literature
 04-universal-residue-SOURCE_AUDIT.md           source 04: repository pin, prior manuscript, novelty, checks

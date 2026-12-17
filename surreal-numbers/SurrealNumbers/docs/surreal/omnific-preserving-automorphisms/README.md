@@ -1,5 +1,7 @@
 # Omnific-Preserving Automorphisms
 
+> **Current [article](article.pdf).** The answer to Question 32.1 uses [Common multiples and real forms](../../../../omnific-integers/omnific_intersections/omnific_intersections.pdf). Even fixing every monomial and agreeing with conjugation on prescribed set-sized data does not force the Gaussian valuation to be preserved. The coefficient test explains where valuation-free recovery fails. The source and batch notes below describe the earlier scope.
+
 **Convex-scale stabilizers, definable constants, nondefinable monomials, and algebraic-parameter rigidity;
 formal orbit fields, left-orderable symmetry groups, integration of all derivations, and exact difference equations**
 Merged research report from fifteen manuscripts written independently and dated

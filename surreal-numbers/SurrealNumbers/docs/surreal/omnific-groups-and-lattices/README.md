@@ -1,5 +1,7 @@
 # Omnific Groups and Lattices
 
+> **Current [article](article.pdf).** The discussion of matrix groups now incorporates [the rank dichotomy](../../../../omnific-integers/omnific_matrix_groups/omnific_matrix_groups.pdf) and [the length bounds](../../../../omnific-integers/omnific_lengths/omnific_lengths.pdf). In particular the elementary and full groups in rank two differ sharply for set-sized quotients. The full group in size at least three has the universal constant-term quotient. The source and batch notes below describe the earlier scope.
+
 **Algebraic groups, elementary and Chevalley quotients, current Lie rings, and missing lattice minima over the omnific integers**
 Merged research report, 23 September 2026, from five manuscripts written
 independently on the same day: 06 (the base), 07 and 10 of batch 26 (placed in

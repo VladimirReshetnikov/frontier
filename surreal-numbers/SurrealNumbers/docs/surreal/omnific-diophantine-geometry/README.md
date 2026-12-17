@@ -1,5 +1,7 @@
 # Omnific Integers and Omnific–Diophantine Geometry
 
+> **Current [article](article.pdf).** The opening of *Questions and synthesis* incorporates the affine, primitive, singular-fiber and descent results of [Finite polynomial towers](../../../../omnific-integers/omnific_towers/omnific_towers.pdf). It also proves *Independent solutions in a prescribed fiber* for arbitrarily many copies with prescribed constant terms, support order types and polynomial conditions over the coefficient field. The source and batch notes below describe the earlier scope.
+
 **Retractions, rigidity, definability, and infinite families**
 Merged research report, from fifteen manuscripts written independently: three
 dated 22 September 2026 (batch items 01, 02 and 05 of the batch placed in
@@ -16,7 +18,7 @@ prefix `16-`), and one more dated 23 September 2026 (batch-33 manuscript 07, pla
 
 ```
 article.tex                        the report, standalone LaTeX with an internal bibliography
-article.pdf                        the compiled report, 230 pages
+article.pdf                        the compiled report, 232 pages
 README.md                          this guide
 RECONCILIATION.md                  the source comparisons and precise proof-review scope
 02-diophantine-PROVENANCE.md       source 02's provenance and verification-boundary note, as delivered

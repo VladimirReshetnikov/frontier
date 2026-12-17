@@ -1,5 +1,7 @@
 # Independent Surreal Copies and Arithmetic Intersections
 
+> **Current [article](article.pdf).** The corollary *Exact size of the common-field gap* now computes the transcendence degree for every fixed Hahn core over the real or complex coefficients. Its value is the cardinality of the common field. The same family works in any diagram with that embedded core. See [Bounded-Support Hahn Arithmetic](../transcendence-over-bounded-support/article.pdf) for the block construction over arbitrary fields. The source and batch notes below describe the earlier scope.
+
 **Prescribed Hahn cores, algebraic independence, two transcendental descent obstructions, composita, and maximal transcendence of Hahn joins**
 
 This is a research report dated 23 September 2026, built from three
@@ -24,8 +26,7 @@ pending.**
 
 ```
 article.tex                              the report, standalone LaTeX with an internal bibliography
-article.pdf                              the compiled report, 108 pages (unnumbered title page,
-                                         contents pages 1–4, then pages 5–107)
+article.pdf                              the compiled report, 109 pages
 README.md                                this guide
 02-composita-SOURCE_AUDIT.md             source 02's source and novelty audit, as delivered
 02-composita-PROOF_AUDIT.md              source 02's author-side proof audit, as delivered

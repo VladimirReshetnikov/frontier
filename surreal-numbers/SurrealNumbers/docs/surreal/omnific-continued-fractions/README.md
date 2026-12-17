@@ -1,5 +1,7 @@
 # Exact Precision and Algebraic Rigidity of Omnific Continued Fractions
 
+> **Current [article](article.pdf).** The theorems *Primary precision criterion* and *Denominator growth* now decide primarity by translations of the valuation cut, identify annihilators, and rule out algebraic realizations for a family of nonperiodic codes, including monomial digits with factorial exponents. The source and batch notes below describe the earlier scope.
+
 **Full Hahn-field realization, valuation ideals, periodic codes, and surcomplex fibers**
 
 This is a single-source research report dated 23 September 2026. It is built
@@ -17,8 +19,7 @@ formalization are pending.**
 
 ```
 article.tex             the report, standalone LaTeX with an internal bibliography
-article.pdf             the compiled report, 31 pages (unnumbered title page,
-                        contents pages i–ii, then pages 1–28)
+article.pdf             the compiled report, 32 pages
 README.md               this guide
 proof_and_scope.md      the source's proof and scope self-audit, as delivered
 source_audit.md         the source's attribution and repository comparison, as delivered
@@ -303,7 +304,7 @@ bibliography file.
 latexmk -pdf -interaction=nonstopmode -halt-on-error article.tex
 ```
 
-This build (MiKTeX) has 31 pages and no errors, LaTeX or package warnings,
+The source project build (MiKTeX) had 31 pages and no errors, LaTeX or package warnings,
 undefined references or citations, multiply defined labels, duplicate
 destinations, or overfull or underfull boxes; the delivered text builds
 equally cleanly at 22 pages. A clean compile proves nothing about the proofs.

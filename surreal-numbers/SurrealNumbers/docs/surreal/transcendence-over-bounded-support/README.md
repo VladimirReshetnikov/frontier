@@ -1,5 +1,7 @@
 # Bounded-Support Hahn Arithmetic
 
+> **Current [article](article.pdf).** The theorem *Full cardinality and Euler derivatives* now gives maximal transcendence degree over the fraction field of the bounded-support ring for every field, including finite fields. It gives the same differential transcendence degree in characteristic zero for each nonzero Euler derivation. See [Independent surreal copies](../independent-surreal-copies/article.pdf) for the common-field application. The source and batch notes below describe the earlier scope.
+
 **Cofinal descent, optimal support thresholds, maximal transcendence, and a
 Galois rank dichotomy**
 Two-source research report, 22 and 23 September 2026, built from two
@@ -17,7 +19,7 @@ research drafts prepared with ChatGPT:
 
 ```
 article.tex         the report, standalone LaTeX with an internal bibliography
-article.pdf         the compiled report, 62 pages
+article.pdf         the compiled report, 64 pages
 README.md           this guide
 research_audit.md   source 01: repository and literature audit, as delivered
 02-galois-rank-SOURCE_AUDIT.md   source 02: source, contribution and proof audit, as delivered
