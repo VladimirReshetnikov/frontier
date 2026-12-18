@@ -8,6 +8,8 @@ For the original question and the conjectured extremal case, see [Tetrahedron Ci
 
 **[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map) · [Lean 4 proofs](Lean/README.md)
 
+The [Lean guide to dimension-dependent simplex bounds](Lean/UNIFORM-BOUNDS.md) describes the two edge groupings, the finite volume comparison still needed for general bodies, and the separate proof using width directions.
+
 The [Lean proof guide](Lean/GAP-STARS.md) explains a separate analytic route to **1350/229** (about **5.89520**) using two choices of four points. The formal proof uses no numerical certificate. A [standalone check](Lean/External/README.md) covers one of the arithmetic lemmas in T57.
 
 The overview follows the arguments in 60 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 69 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.

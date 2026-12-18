@@ -8,6 +8,8 @@ Start with the [proof guide](GAP-STARS.md) for the derivation and [Six.lean](Enc
 
 ## Enclosing simplices in arbitrary dimension
 
+The [guide to dimension-dependent bounds](UNIFORM-BOUNDS.md) separates the proved estimates from the remaining volume inequalities. Start with [Frame.witnesses](EnclosingTetrahedron/UniformFinite.lean) for the finite reduction, [UniformProducts](EnclosingTetrahedron/UniformProducts.lean) for applications to prisms and pyramids, and [UniformPolar](EnclosingTetrahedron/UniformPolar.lean) for the independent bound using second moments. The full unrestricted formulas in arbitrary dimension still have explicit geometric hypotheses.
+
 The [four-dimensional paper](../enclosing_simplices_R4/enclosing_simplices_R4.pdf) includes results in all dimensions. The following Lean theorems use plain real coordinates and Lebesgue measure. The [module guide](EnclosingTetrahedron/README.md#enclosing-simplices) explains the proof order.
 
 - [Simplex.minimum_eq_hull_inf](EnclosingTetrahedron/SimplexHull.lean) identifies the determinant formulation with the infimum over convex hulls of affinely independent vertices.

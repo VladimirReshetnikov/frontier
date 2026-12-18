@@ -4,6 +4,25 @@
 
 ## Enclosing simplices
 
+### Bounds in every dimension
+
+The [proof guide](../UNIFORM-BOUNDS.md) gives the formulas and lists the precise hypotheses that remain open. The following modules use the namespace `EnclosingTetrahedron.Uniform`.
+
+| Module | Mathematical role |
+| --- | --- |
+| [UniformDeterminants](UniformDeterminants.lean) | Permutation averaging, signs of row selections, directed Laplacians and signless determinants. |
+| [UniformAllocations](UniformAllocations.lean) | Two edge groupings and the resulting determinant factors. |
+| [UniformSupport](UniformSupport.lean) | Maximization of the gap product and a lower bound on the sum of supporting levels. |
+| [UniformFrame](UniformFrame.lean) | Existence of optimal affine coordinates and transfer to the enclosure ratio. |
+| [UniformContact](UniformContact.lean) | Facet centroid contact by separation and first variation. |
+| [UniformFinite](UniformFinite.lean) | Finite configurations in a minimizing frame and the remaining hull inequality. |
+| [UniformComparison](UniformComparison.lean) | Crossover at dimension six and the unconditional parallelotope bound. |
+| [UniformProducts](UniformProducts.lean) | Four-dimensional bodies and lifting estimates by prisms and cones. |
+| [UniformMoments](UniformMoments.lean) | Selection of a large determinant by successive integrations. |
+| [UniformPolar](UniformPolar.lean) | Enclosures from width directions, with explicit volume hypotheses for the polar estimate. |
+
+### Four-dimensional proof and basic constructions
+
 For the [four-dimensional study](../../enclosing_simplices_R4/README.md), start with `Sections.enclosing_simplex_four` in [LayerComparison](LayerComparison.lean) for the minimum simplex and `Sections.ratio_bound` for the unrestricted volume ratio. Both take only compactness, convexity and nonempty interior. The separate equal-volume calculation takes scalar inputs.
 
 | Module | Mathematical role |

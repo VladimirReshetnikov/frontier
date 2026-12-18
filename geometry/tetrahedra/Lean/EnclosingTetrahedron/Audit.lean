@@ -38,6 +38,23 @@ run_cmd do
       ``Simplex.parallelotope_four,
       ``Simplex.ratio_prism,
       ``Simplex.ratio_cone,
+      ``Uniform.edge_lower,
+      ``Uniform.beats_classical,
+      ``Uniform.shared_wins,
+      ``Uniform.parallelotope,
+      ``Uniform.four,
+      ``Uniform.lift_bound,
+      ``Uniform.five_prism_cone,
+      ``Uniform.centroid_mem,
+      ``Uniform.exists_frame,
+      ``Uniform.Frame.witnesses,
+      ``Uniform.ratio_bound,
+      ``Uniform.ratio_of_finite,
+      ``Uniform.large_determinant,
+      ``Uniform.width_enclosure,
+      ``Uniform.polar_enclosure,
+      ``Uniform.general_polar_bound,
+      ``Uniform.symmetric_polar_bound,
       ``FiveSections.root_exists,
       ``FiveSections.optimal,
       ``FiveSections.ratio_bound,
@@ -69,6 +86,14 @@ run_cmd do
 #print axioms EnclosingTetrahedron.Simplex.parallelotope_four
 #print axioms EnclosingTetrahedron.Simplex.ratio_prism
 #print axioms EnclosingTetrahedron.Simplex.ratio_cone
+#print axioms EnclosingTetrahedron.Uniform.centroid_mem
+#print axioms EnclosingTetrahedron.Uniform.Frame.witnesses
+#print axioms EnclosingTetrahedron.Uniform.ratio_of_finite
+#print axioms EnclosingTetrahedron.Uniform.parallelotope
+#print axioms EnclosingTetrahedron.Uniform.shared_wins
+#print axioms EnclosingTetrahedron.Uniform.large_determinant
+#print axioms EnclosingTetrahedron.Uniform.general_polar_bound
+#print axioms EnclosingTetrahedron.Uniform.symmetric_polar_bound
 #print axioms EnclosingTetrahedron.FiveSections.optimal
 #print axioms EnclosingTetrahedron.CommonSections.ratio_bound
 #print axioms EnclosingTetrahedron.Sections.Frame.projected_lower
