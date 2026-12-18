@@ -1,0 +1,649 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ev}{\operatorname{ev}}
+
+\title{A198683 for $n\le 17$: $a(12)=2926$, $a(13)$, $a(14)$,\\ and what Schanuel's conjecture decides}
+\author{}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+OEIS A198683 counts the distinct values of all parenthesizations of the tower
+$i^{i^{\cdots^{i}}}$ with $n$ copies of $i$, every power being the principal value
+$a^b=\exp(b\Log a)$.  The OEIS entry gives $a(1..11)$ and records that ``a(12) is said
+to be either 2919 or 2926''.  We describe an exact normal form for the exponents of all
+tower values in a ring $\Q(i)[L,\exp(\Q\text{-combinations of generators})]$ with
+$L=\pi i$.  The only numerical input is the branch integer of each principal logarithm,
+certified with Arb ball arithmetic.  Assuming Schanuel's conjecture (SC), the ring is free,
+and two values are equal iff their normal forms agree.
+
+For $n\le 12$ SC is not needed: every coincidence found is an exact identity, and every
+pair of classes is separated by rigorous enclosures, so $a(12)=2926$ (computer-assisted).
+From $n=13$ on, some branch integers are not computable (the imaginary parts of the
+exponents reach $10^{10^{34}}$); we keep them as unknown integers with certified
+enclosures.  Results (Table~\ref{tab:ext}):
+$a(13)=7541$ under SC and $7540\le a(13)\le 7541$ unconditionally;
+$a(14)=19619$ under SC and $19605\le a(14)\le19619$ unconditionally;
+under SC, $51486\le a(15)\le 51490$.  The method still leaves $a(15)$ open under SC: the four open
+coincidences are each equivalent to $\operatorname{Re}X\in(-2,2]$ for a specific tower $X$.
+Three of them would need $\cos$ of a number of size $10^{10^{34}}$ or more to vanish to
+within $\exp(-10^{10^{34}})$; the fourth, $X=V_{12}[57]^{\,i}$, is an ordinary event
+of heuristic probability $0.712$, and direct evaluation would use about $10^{35}$ bits of $\pi$.  We read the announced proof of SC: it is ineffective and gives no transcendence measure,
+The fourth coincidence depends on an inequality involving a principal argument.  We reduce it to one bit, a function of $\operatorname{Re}V_{11}[57]$ and
+$\operatorname{Im}V_{11}[57]$ modulo $4$ (Section~\ref{sec:a15}); we see no way to compute it.
+For $n=16,17,18$ the formal counts $136444$, $364031$, $977776$ are upper bounds under SC;
+at $n=16$ and $17$, 53 and 350 coincidence checks are left undecided.
+\end{abstract}
+
+\section{Setting}
+
+Write $L=\pi i$, so $i=e^{L/2}$.  For a tower $t$ let $v(t)\in\C^\times$ be its value and
+define the \emph{exponent} $\varepsilon(t)$ by
+\[
+\varepsilon(i)=L/2,\qquad \varepsilon(a^b)=v(b)\,\Log v(a),
+\]
+so that $v(t)=\exp\varepsilon(t)$.  $\Log$ is the principal logarithm,
+$\operatorname{Im}\Log z\in(-\pi,\pi]$.  As in the corpus (and proved there in Lean for all
+$n$), the value set at level $n$ is $V_n=\{a^b: a\in V_k,\ b\in V_{n-k},\ 1\le k<n\}$, so it
+suffices to work with one representative per value.  At $n=12$ the recurrence over the
+representatives of $V_1,\dots,V_{11}$ produces $5139$ candidates, indexed as in
+\texttt{data/a198683-n12-candidates.tsv} of the corpus (the index order agrees row by row).
+
+\section{The normal form}
+
+\paragraph{Generators and the ring.}
+The algorithm keeps complex numbers $B_0,B_1,\dots,B_{r-1}$ (\emph{generators}) such that
+$L,B_0,\dots,B_{r-1}$ are $\Q$-linearly independent.  Each $B_j$ is the exponent
+$\varepsilon(t_j)$ of some tower $t_j$.  Let
+\[
+R_r=\Q(i)[L]\bigl[\Q^r\bigr]
+\]
+be the group algebra of $(\Q^r,+)$ over $\Q(i)[L]$.  Its elements are finite sums
+$\sum c\,L^a\,[q]$ with $c\in\Q(i)$, $a\in\Z_{\ge0}$, $q\in\Q^r$.  The evaluation map
+\[
+\ev:R_r\to\C,\qquad L\mapsto \pi i,\qquad [q]\mapsto \exp\Bigl(\sum_j q_jB_j\Bigr)
+\]
+is a ring homomorphism, because $\exp$ is additive on exponents.  Each generator is stored
+as an element $\beta_j\in R_j$, so it involves only $B_0,\dots,B_{j-1}$, and
+$\ev(\beta_j)=B_j$.
+
+\paragraph{Keys and logarithms.}
+After a tower $t$ has been processed, $\varepsilon(t)=q_0L+\sum_j q_jB_j$ with rational
+$q_0,q_j$.  The \emph{key} of $t$ is $(q_0 \bmod 2,\ q)$; it determines
+$v(t)=e^{\pi i q_0}\ev([q])$.  Its principal logarithm is
+\[
+\Log v(t)=\sum_j q_jB_j+q_0'L,\qquad q_0'\equiv q_0\pmod 2,
+\]
+where $q_0'$ is fixed by $\operatorname{Im}\Log\in(-\pi,\pi]$.  When $q=0$ the value is a root of
+unity and $q_0'$ is computed exactly.  Otherwise $q_0'=q_0-2m$ with
+$m=\lfloor(t_{\mathrm{num}}+1)/2\rfloor$, $t_{\mathrm{num}}=\operatorname{Im}(\sum q_jB_j)/\pi+q_0$,
+and $m$ is accepted only if an Arb enclosure of $(t_{\mathrm{num}}+1)/2$ lies strictly between
+two consecutive integers (Section~\ref{sec:branch}).  The logarithm is stored as
+$\lambda(t)=\sum_j q_j\beta_j+q_0'L\in R_r$.
+
+\paragraph{One step.}
+For a candidate $a^b$, with $b$ of key $(q_{0,b},q_b)$:
+\[
+\rho(a^b)=\zeta_b\,[q_b]\,\lambda(a)\in R_r,\qquad \zeta_b=e^{\pi i q_{0,b}},
+\qquad \ev(\rho(a^b))=\varepsilon(a^b).
+\]
+This needs $\zeta_b\in\Q(i)$, i.e.\ $2q_{0,b}\in\Z$.  The program asserts this, and it holds
+throughout $n\le17$ (the runs would stop otherwise); for $n\le12$ the only roots of unity among the values are $\pm i$ (Table~\ref{tab:stats}).
+Write $\rho$ in the $\Q$-basis of $R_r$ formed by pairs
+(monomial $L^a[q]$, real/imaginary part of the coefficient).  Reduce it by exact rational
+Gaussian elimination against the span of the coordinate vectors of $L,\beta_0,\dots,\beta_{r-1}$:
+\begin{itemize}
+\item if $\rho=c_0L+\sum_jc_j\beta_j$ in $R_r$, then $t$ gets key $(c_0\bmod 2,c)$;
+\item otherwise $B_r:=\varepsilon(t)$ becomes a new generator, $\beta_r:=\rho$, and
+$t$ gets key $(0,e_r)$.
+\end{itemize}
+Within a level, towers with equal keys are merged.  The first one is kept as representative,
+in the corpus' DP order.
+
+\section{What is unconditional and what needs Schanuel}
+
+\begin{lemma}[exactness; unconditional]\label{lem:exact}
+If the reduction yields $\rho(t)=c_0L+\sum_jc_j\beta_j$ in $R_r$, then
+$\varepsilon(t)=c_0L+\sum_jc_jB_j$.  In particular, two towers with equal keys have equal
+values.
+\end{lemma}
+\begin{proof}
+The relation is an identity of coordinate vectors, hence an identity in $R_r$.  Applying the
+homomorphism $\ev$ gives the claim.  The only inputs that are not exact algebra are the
+branch integers, and these are certified.
+\end{proof}
+
+So every merge produced by the algorithm is a theorem, given the certified branch integers.
+The only step that could be wrong without further input is the claim that a reduction which
+does \emph{not} terminate in zero really means $\varepsilon(t)\notin\Q L+\sum\Q B_j$.
+
+\begin{lemma}[freeness under SC]\label{lem:free}
+Assume SC.  Let $L,B_0,\dots,B_{r-1}$ be $\Q$-linearly independent with
+$B_j=\ev(\beta_j)$, $\beta_j\in R_j$.  Then $L,e^{B_0},\dots,e^{B_{r-1}}$ are algebraically
+independent over $\Q$, and $\ev:R_r\to\C$ is injective.
+\end{lemma}
+\begin{proof}
+By SC applied to the $r+1$ numbers $L,B_0,\dots,B_{r-1}$,
+\[
+\operatorname{trdeg}_\Q\Q\bigl(L,B_0,\dots,B_{r-1},e^L,e^{B_0},\dots,e^{B_{r-1}}\bigr)\ \ge\ r+1 .
+\]
+Let $F=\Q(L,e^{B_0},\dots,e^{B_{r-1}})$.  By induction on $j$, each $B_j$ is algebraic over $F$.
+Indeed, $\beta_j$ is a polynomial in $L$ with coefficients in $\Q(i)$, and its monomials
+$\exp(\sum_{k<j}q_kB_k)$ have rational exponents, so they are algebraic over $\Q(e^{B_k}:k<j)$.
+Also $e^L=-1$.  Hence the field above is algebraic over $F$, and
+$r+1\le\operatorname{trdeg}F\le r+1$.  This proves algebraic independence.
+
+For injectivity, take $x\in R_r$ and a common denominator $N$ of the exponent vectors
+occurring in $x$.  Put $h_k=\exp(B_k/N)$.  Then $L,h_0,\dots,h_{r-1}$ are algebraically
+independent over $\Q$, hence over $\overline{\Q}$.  Moreover $\ev(x)=P(L,h)$ for a Laurent
+polynomial $P$ with coefficients in $\Q(i)$, and $P\ne0$ if $x\ne0$.  Multiplying by a
+monomial gives an ordinary polynomial, so $\ev(x)\ne0$.
+\end{proof}
+
+\begin{theorem}[SC $\Rightarrow$ the keys decide equality]\label{thm:sc}
+Assume SC.  At every step the reduction decides $\Q$-linear dependence of $\varepsilon(t)$ on
+$L,B_0,\dots,B_{r-1}$ correctly, the generators stay $\Q$-linearly independent together
+with $L$, and two towers have equal values if and only if they have equal keys.  Hence, for
+every $n$ for which all branch integers can be certified, $a(n)$ is the number of distinct
+keys at level $n$.
+\end{theorem}
+\begin{proof}
+By induction on the number of processed towers, the hypothesis of Lemma~\ref{lem:free} holds
+before each step.  If $\varepsilon(t)=c_0L+\sum c_jB_j$, then
+$\ev(\rho(t)-c_0L-\sum c_j\beta_j)=0$, and injectivity gives the identity in $R_r$, so the
+reduction finds it.  Conversely, by Lemma~\ref{lem:exact} a zero reduction is a true
+relation.  When a new generator is added, independence is preserved by construction, and
+$\beta_r=\rho(t)\in R_r$.  Finally,
+$v(t)=v(t')\iff\varepsilon(t)-\varepsilon(t')\in 2\Z L$.  By linear independence of
+$L,B_0,\dots$ this happens iff the $q$-parts agree and $q_0\equiv q_0'\pmod 2$, i.e.\ iff
+the keys agree.
+\end{proof}
+
+\begin{remark}[degenerate cases]
+(i) A value equal to $1$ (key $(0,0)$) or $-1$ (key $(1,0)$) never occurs for $n\le13$.
+The only roots of unity are $\pm i$, at the levels listed in Table~\ref{tab:stats}.  Their
+logarithms are computed exactly.  (ii) Exponents that are real, or whose value lies on the
+positive real axis, cause no difficulty: the branch cut is only at
+$\operatorname{Im}\Log=\pm\pi$, and the certification below keeps every non-root-of-unity value
+strictly away from it.  (iii) Values are never $0$.
+\end{remark}
+
+\section{Certifying the branch integers}\label{sec:branch}
+
+Each generator $B_j$ is enclosed in an Arb complex ball by evaluating $\beta_j$, with
+$\ev([q])=\exp(\sum q_kB_k)$ evaluated in ball arithmetic.  Arb has an unbounded exponent
+range, so the double-exponential magnitudes at levels 11--12 are no obstacle.  For each
+base value whose logarithm is needed (all representatives of levels $1,\dots,11$: $1863$
+non-root-of-unity logarithms, plus the exact ones), the program certifies that
+$(t_{\mathrm{num}}+1)/2$ avoids $\Z$.  The certified distance of $\operatorname{Im}\Log/\pi$ from
+$\pm1$ is at least $0.0019753$.  The four tightest cases are level-10 representatives
+$213,243,450,452$; the first is $((i^i)^{(i^{(((i^i)^i)^{(i^{((i^i)^i)})})})})$.
+
+The largest logarithm needed at $n=12$ is that of
+$V_{11}[57]=i^{i^{i^{(((i^i)^i)^{(i^{((i^i)^{(i^i)})})})}}}$.  Its exponent is
+$B_{653}\approx 9.494\times10^{34}-1.067\times10^{35}\,i$.  At $800$ bits its branch integer
+is certified with a wide margin.  This is the same phase-critical quantity the corpus boxes in
+\texttt{N12OverflowBound}.  The logarithm of the overflow candidate $57$ itself is
+\emph{not} needed for $n=12$.  The keys are identical at $400$, $800$ and $2000$ bits.
+
+\section{Results for \texorpdfstring{$n\le 12$}{n up to 12}}
+
+\begin{table}[h]\centering
+\begin{tabular}{p{0.45\textwidth}p{0.48\textwidth}}
+\toprule
+counts $a(1..12)$ (number of distinct keys) & $1,1,2,3,7,15,34,77,187,462,1152,2926$\\
+candidates at $n=12$ / merged into earlier ones & $5139$ / $2213$\\
+classes at $n=12$: singletons / multi-member & $1389$ / $1537$\\
+class sizes at $n=12$ (size:number) & 1:1389, 2:1074, 3:344, 4:68, 5:28, 6:15, 7:4, 8:2, 10:1, 14:1\\
+generators created (levels $\le12$) & $3744$\\
+max.\ number of terms of a level-12 exponent in $R$ & $3$\\
+roots of unity among values & $i$ (levels 1,5,7,9,11), $-i$ (3,7,9,11)\\
+\bottomrule
+\end{tabular}
+\caption{Summary of the formal run (\texttt{summary.json}).}\label{tab:stats}
+\end{table}
+
+\paragraph{Agreement with the corpus.}
+The 2926-class partition of the 5139 candidates is \emph{identical} to the probe-refined
+partition of \texttt{a198683-n12-equivalence-classes.txt}.  That partition is the strict
+partition (\texttt{strict\_class}, 2925 classes) with cluster C split as $\{25\}$,
+$\{1404,4239\}$.  Relative to the other heuristic labels in the candidate TSV:
+\begin{itemize}
+\item \texttt{strict\_class} (2925) differs only by not splitting $\{25,1404,4239\}$;
+\item \texttt{default\_class} (2919) additionally fuses the eight near-0 candidates
+$\{129, 151, 644, 1061,\allowbreak 1079, 2053, 2207, 3777\}$ into one class.  The formal partition has seven
+classes there, with only $\{2207,3777\}$ equal.  This is the origin of the old ``2919'';
+\item \texttt{canon\_strict\_class} (3129) is a strict refinement of the formal partition. Its 203 extra classes separate candidates that are exactly equal here.
+\end{itemize}
+The OEIS CSV snapshot \texttt{oeis\_a198683\_n\_up\_to\_11.csv} has 1151 rows at $n=11$.  The
+missing row is $V_{11}[57]$; the 1151 listed expressions coincide with our representatives.
+
+\paragraph{The three structural clusters.}
+\begin{itemize}
+\item \emph{Near $i^i$} (14 members, e.g.\ 562, 1901, 2161, \dots, 4549): every member has
+exponent exactly $\tfrac{i}{2}L=-\pi/2$, so the value is exactly $i^i$.
+\item \emph{Near $0$}: $\{2207,3777\}$ both have exponent
+$\tfrac{i}{2}L\,[e_0-e_{16}]$, which creates $B_{3357}\approx-624.572$.  The other six
+near-0 candidates have distinct keys.
+\item \emph{Near $1$}: $\varepsilon(1404)=\varepsilon(4239)=\tfrac{i}{2}L\,e^{B_{486}}$, a real
+number $\approx-2.30657\times10^{-1305}$, so the common value is real.  In contrast
+$\varepsilon(25)=\tfrac12L\,e^{B_{622}}\approx(6.78388-5.12637\,i)\times10^{-2487}$, so $v(25)$
+has nonzero imaginary part.  They are different generators.
+\end{itemize}
+
+\paragraph{Candidate 57.}
+$\varepsilon(57)=\tfrac12L\,e^{B_{653}}=:B_{1542}$ is a new generator.  No other level-12
+exponent contains the monomial $L\,[e_{653}]$, so under SC candidate 57 is a singleton.
+This is the ``no-miracles'' statement, and it follows from Theorem~\ref{thm:sc} with no
+special treatment.  It is also unconditional.  In Arb,
+\[
+\operatorname{Re}\varepsilon(57)\in-3.2238934\times10^{41232950809707420597749203381002924}\,(1\pm10^{-6}),
+\]
+while $\min_{j\ne57}\operatorname{Re}\varepsilon(j)=-3.6242260\times10^{9}\pm25$ (candidate 644).
+Equal values would have equal moduli.  This is exactly the corpus' certification target
+$\operatorname{Re}e_{57}<-10^{10000}$, $\operatorname{Re}e_j>-10^{10}$.
+
+\section{The unconditional count}
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+The first twelve counts are
+\[
+ (a(1),\ldots,a(12))=(1,1,2,3,7,15,34,77,187,462,1152,2926).
+\]
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.}  By Lemma~\ref{lem:exact}, each candidate at level $n$ equals the
+representative with its key.  So the representatives cover $V_n$ (this also justifies
+recursing on representatives only), and $a(n)$ is at most the number of keys.
+
+\emph{Lower bound.}  \texttt{direct\_check.py} evaluates every representative
+\emph{directly} from its parenthesized expression, $a^b=\exp(b\cdot\texttt{acb.log}(a))$,
+at $9000$ bits, without using the ring $R$.  It checks that no logarithm is taken of a ball
+meeting the closed negative real axis.  At every level $n\le11$ and among the 2925 non-overflow
+level-12 class representatives, all pairs of enclosures are disjoint.  Candidate 57 is
+separated by the log-modulus bound above.  Hence the representatives have pairwise distinct
+values.
+\end{proof}
+
+With the formal enclosures (which know, for example, that $v(1404)$ is exactly real),
+$800$ bits already separate every pair.  The direct evaluation at $3000$ bits separates
+everything except $(25,1404)$; their imaginary parts differ by about $5\times10^{-2487}$.
+All $5139$ direct enclosures overlap the formal ones (a consistency check of the ring code),
+and within each class the direct midpoints agree exactly at 3000 bits.
+
+\section{Unknown branch integers \texorpdfstring{($n\ge13$)}{(n from 13)}}\label{sec:unknowns}
+
+At $n=13$ the logarithm of $V_{12}[57]$ is needed (as the base of $V_{12}[57]^{\,i}$), and
+its branch integer cannot be certified: $\operatorname{Im}\varepsilon(57)\approx
+-5.577\times10^{41232950809707420597749203381002924}$, so $\operatorname{Im}\varepsilon/\pi$
+cannot be located modulo $2$ with fewer than about $1.4\times10^{35}$ bits.  From $n=13$ on,
+such logarithms occur at every level (Table~\ref{tab:ext}).  The program
+\texttt{param\_engine.py} extends the normal form as follows.
+
+\paragraph{Unknowns.}  When the branch integer $m$ of $\Log v(t)$ is not certified, it is
+replaced by an unknown integer $\mu=-m$:
+\[
+\Log v(t)=\textstyle\sum_jq_jB_j+q_0L+2\mu L,\qquad
+\mu\in-\tfrac{t_{\mathrm{num}}}{2}\pm\tfrac12 ,
+\]
+and the Arb ball on the right is stored as a certified enclosure of $\mu$.  For the unknowns
+that occur, $|\mu|$ is astronomically large; for some of them (from $n=15$ on) the ball is
+not even finite at the working precision, which means that nothing is known about $\mu$
+except that it is an integer.
+
+\paragraph{Keys with unknowns.}  An exponent now has the form
+$q_0L+\sum_jq_jB_j+\sum_{j,a}c_{j,a}\,\mu_j B_a$ with rational $c_{j,a}$.  The pairs $(j,a)$
+are stored as extra (``pseudo'') coordinates of the key.  A ring element of the form
+$\mu_j\cdot x$ with $x\in R_r$ (a \emph{tagged part}) is reduced exactly against the echelon
+basis; the run stops if $x$ is not in the span of $L,\beta_0,\dots$, or if its
+$L$-coefficient is not even (then the parity of $\mu_j$ would be needed).  Neither happened
+for $n\le17$.  When a value whose key has pseudo coordinates is used as an exponent, the
+resulting monomials $\exp(\sum q_kB_k+\sum c_{j,a}\mu_jB_a)$ are treated as new formal
+monomials.
+
+\begin{lemma}[exactness with unknowns; unconditional]\label{lem:exact2}
+Every relation found by the reduction is an identity in the group algebra over the formal
+exponent group $\Q^r\oplus\Q^{\text{pseudo}}$, and it remains true after substituting
+\emph{any} integers for the $\mu_j$.  Hence two candidates with equal keys have equal values,
+and the number of keys at level $n$ is an upper bound for $a(n)$.
+\end{lemma}
+\begin{proof}
+Evaluation at given integers $\mu_j$ is a ring homomorphism from the formal group algebra
+to $\C$, exactly as $\ev$ in Lemma~\ref{lem:exact}.  The tagged parts are multiplied by
+$\mu_j$ after an exact reduction, which commutes with the substitution.  The only identities
+that use more than algebra are the identifications of unknowns below.
+\end{proof}
+
+\paragraph{The conjugate model and identification of unknowns.}
+Different towers can need the logarithm of the same unknown argument, possibly reflected.
+For example $(V_{12}[57])^{-i}$ and $((-i)^{V_{11}[57]})^{i}$ (both at $n=15$) are equal
+precisely when their branch integers are related correctly.  To see this the program also
+reduces the complex conjugate of each new generator; if it is not in the span, it becomes a
+generator itself, so the generator list is closed under conjugation (the conjugate of
+$[q]$ is $[\bar q]$, with $\bar B_j$ expressed in the generators).  Then
+\[
+t_{\mathrm{num}}=\frac{\operatorname{Im}(\text{exponent})}{\pi}=c+\frac{W}{2L},\qquad
+W=\text{exponent}-\overline{\text{exponent}},
+\]
+with $c\in\Q$ and $W$ a formal combination of generators (and of $\mu_jB_a$).  Call $W$ the
+\emph{signature}.  When a new uncertified logarithm has the same signature as an earlier
+unknown $\mu'$ and $c-c'=d\in2\Z$, then $t=t'+d$ exactly, so $\mu=\mu'-d/2$; this is
+unconditional.  When the signature is $-W'$ and $c+c'=d\in2\Z$, then $t=-t'+d$ and
+\[
+m=\Bigl\lfloor\tfrac{-t'+d+1}{2}\Bigr\rfloor=\tfrac d2-\Bigl\lfloor\tfrac{t'+1}{2}\Bigr\rfloor
+\quad\text{provided } t'\notin 2\Z+1 .
+\]
+The program uses this only if some non-$L$ coordinate of $W'$ is certified nonzero at the
+true unknowns.  Under SC, Lemma~\ref{lem:free} (applied to the enlarged generator list,
+which is still $\Q$-independent together with $L$ by construction) then gives
+$t'\notin\Q$, so the proviso holds.  Without SC it says that the value $v(t')$ is not a
+negative real, which is not certified.  Identifications of the first kind occur from
+$n=14$, of the second kind only at $n=15$ (two logarithms of level-14 values, both related
+to the unknown of $V_{12}[57]$).  Consequently the formal counts are unconditional upper
+bounds for $n\le14$ and upper bounds under SC for $n\ge15$.
+
+\paragraph{Certification under SC.}
+Under SC, Lemma~\ref{lem:free} holds for the generators, and the $\mu_j$ enter only as
+integer multiples $\mu_jB_a$.  So two candidates have equal values iff their keys agree
+\emph{after substituting the true $\mu_j$}, and the formal reduction is valid iff no two
+formally distinct monomials become equal after the substitution.  The program checks both
+with the enclosures (\texttt{certify\_keys}, \texttt{certify\_monomials}):
+\begin{itemize}
+\item for every pair of formally distinct keys that agree outside the coordinates
+$a$ touched by unknowns, it requires some such coordinate where the difference
+$\sum_j (c_{j,a}-c'_{j,a})\mu_j+(q_a-q'_a)$ is certified nonzero (identical $\mu$-terms cancel
+exactly before the balls are used);
+\item for every monomial with pseudo coordinates, it requires a $\mu$-coordinate exceeding
+$2\max|q|+1$ in absolute value (so it differs from every ordinary exponent vector), and a
+certified nonzero coordinate difference from every other such monomial.
+\end{itemize}
+A check that fails is reported as \emph{undecided}, never as a coincidence.  If all checks
+pass at level $n$, then $a(n)$ equals the number of keys, under SC.  If $u$ key pairs are
+undecided and no monomial check fails, then under SC
+$a(n)\ge(\text{keys})-u$, and the exact value depends only on those $u$ equalities.
+
+\section{Results for \texorpdfstring{$13\le n\le18$}{n from 13 to 18}}
+
+\begin{table}[h]\centering
+\setlength{\tabcolsep}{5pt}\begin{tabular}{rrrrrrrrr}
+\toprule
+$n$ & candidates & keys & generators & unknowns & n.-f. & undec.\ pairs & undec.\ mono. & time (s)\\
+\midrule
+12 & 5139 & 2926 & 6661 & 0 & 0 & -- & -- & 0.4\\
+13 & 13224 & 7541 & 17107 & 1 & 0 & 0 & 0 & 1.1\\
+14 & 34398 & 19619 & 45041 & 9 & 0 & 0 & 0 & 3.2\\
+15 & 90250 & 51490 & 117911 & 38 & 6 & 6 & 0 & 9.5\\
+16 & 238571 & 136444 & 314491 & 167 & 35 & 41 & 12 & 26.1\\
+17 & 635328 & 364031 & 835380 & 669 & 178 & 255 & 95 & 68.9\\
+18 & 1702431 & 977776 & 2252967 & 2513 & -- & -- & -- & 238.8\\
+\bottomrule
+\end{tabular}
+\caption{Parametric runs at 800 bits (\texttt{logs/run17cert.log}, \texttt{logs/run16.log}).
+``Generators'' includes conjugate generators; ``unknowns'' and ``n.-f.'' (unknowns whose
+enclosure is not finite) are cumulative up to level $n$; undecided monomial checks are
+cumulative.  Times are cumulative engine times on one core; the run to $n=17$ used
+$2.85$\,GB, and with all certification steps took $124$\,s.  The run to $n=18$ used
+$7.6$\,GB; its certification ran out of memory (13\,GB limit), so only the key count is
+available.}\label{tab:ext}
+\end{table}
+
+As a consistency check independent of SC, \texttt{numcheck.py} evaluates every candidate
+directly (3000 bits) and checks that the enclosures of all members of each class overlap.
+Through $n=15$ (38750 member pairs at $n=15$) no inconsistency occurs.
+
+\subsection*{$n=13$}
+One unknown ($\mu_0$, for $\Log V_{12}[57]$).  Its key, for the candidate
+$V_{12}[57]^{\,i}$, agrees outside the $B_0$-coordinate only with that of
+$(i^i)^{V_{11}[57]}$, and the two coincide iff $\mu_0=0$; the enclosure excludes this.  This is
+a case of Israel's identity (below).  So $a(13)=7541$ under SC.
+
+Unconditionally, $a(13)\le7541$ by Lemma~\ref{lem:exact2}.  \texttt{uncond.py 13 9000}
+separates all pairs among the other $7540$ class representatives: by disjoint 9000-bit value
+enclosures, and where these overlap by disjoint enclosures of $\operatorname{Re}\varepsilon$
+(the log-modulus), computed with $\operatorname{Im}\varepsilon$ reduced modulo $2\pi$ by an
+explicit integer where needed.  This includes the pair $(425,846)$.
+
+The direct and symbolic checks explain why the log-modulus matters. In the
+single-parameter run, the unknown contributes $4\mu_0B_0$ to the exponent
+of candidate $10355$ (the triple $(12,57,0)$), where $B_0=-\pi/2$.
+The run gives the same $7541$ classes using $9538$ generators before adjoining
+conjugates. The direct value check at $9000$ bits leaves four wide representatives,
+with triples $(1,0,309)$, $(1,0,449)$, $(1,0,1209)$ and $(2,0,57)$.
+Among the remaining nonsymbolic representatives only $(425,846)$ resists
+separation. The combined check resolves all these comparisons, leaving only
+the class of candidate $10355$ (class index $7336$) outside the separated set.
+Hence
+\[
+7540\le a(13)\le 7541 .
+\]
+The remaining question is whether $V_{12}[57]^{\,i}$ equals some other level-13 value.  Its
+modulus is $e^{-\operatorname{Arg}V_{12}[57]}\in[e^{-\pi},e^{\pi})$ and its argument is
+$\ln|V_{12}[57]|=\operatorname{Re}\varepsilon(57)\approx-3.224\times10^{4.12\times10^{34}}$
+modulo $2\pi$. The available precision gives no enclosure fine enough for this comparison.
+
+\subsection*{$n=14$}
+Nine unknowns, all with finite enclosures; all $9$ near-coincidences and all monomial checks
+are certified, so $a(14)=19619$ under SC.  Unconditionally $a(14)\le19619$.
+\texttt{uncond.py 14 9000} separates all pairs of representatives except those involving
+the $9$ classes whose keys contain unknowns and $5$ representatives
+$i^{X}$, $X\in V_{13}[\{309,449,1209,2983,7336\}]$, whose value enclosures are uninformative.
+Hence $19605\le a(14)\le19619$.
+
+\subsection*{$n=15$: Israel's identity and four open coincidences}
+For any value $X$, with $m$ the branch integer of $i^X=\exp(\tfrac{\pi i}{2}X)$,
+\[
+(i^X)^i=\exp\bigl(i(\tfrac{\pi i}{2}X-2\pi i m)\bigr)=(i^i)^X e^{2\pi m},
+\]
+so $(i^X)^i=(i^i)^X$ iff $m=0$ iff $\operatorname{Re}X\in(-2,2]$.  This identity is
+unconditional.  All six undecided pairs at $n=15$ are of this form, with
+$X\in V_{13}[\{309,449,1177,1209,2983,7336\}]$; the unknown is the branch integer of
+$\Log i^X$.  They are pairwise disjoint, so under SC
+\[
+a(15)=51490-\#\{X:\operatorname{Re}X\in(-2,2]\}.
+\]
+Writing $X=\exp E$, $|\operatorname{Re}X|=e^{\operatorname{Re}E}|\cos\operatorname{Im}E|$.
+\texttt{rex2.py} reduces $\operatorname{Im}E$ modulo $2\pi$ with an explicit integer and
+certifies $|\operatorname{Re}X|>2$ for two of them:
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+$X$ & bits & $\operatorname{Re}E$ & $\cos\operatorname{Im}E$\\
+\midrule
+$V_{13}[449]$ & 90000 & $3.1329\times10^{23784}$ & $-0.00452695\pm2.5\times10^{-9}$\\
+$V_{13}[1177]$ & 3000 & $1.6987\times10^{522}$ & $-0.359391\pm4.3\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the other four this is out of reach:
+\begin{itemize}
+\item $X=V_{13}[309]$, $V_{13}[1209]$, $V_{13}[2983]$: $\log_{10}\operatorname{Re}E\approx
+8.589\times10^{59}$, $4.6355\times10^{34}$, $4.1233\times10^{34}$ respectively, and
+$\operatorname{Im}E$ is of the same size.  $\operatorname{Re}X\in(-2,2]$ would need
+$|\cos\operatorname{Im}E|\le2e^{-\operatorname{Re}E}$.  These are ``miracles'' in the usual
+sense, but they are not algebraic relations, and the SC argument here does not exclude them.
+\item $X=V_{13}[7336]=V_{12}[57]^{\,i}$: $\operatorname{Re}X=e^{-A}\cos\ell$ with
+$A=\operatorname{Arg}V_{12}[57]\in(-\pi,\pi]$ and $\ell=\ln|V_{12}[57]|$.  This is not a
+miracle.  If $A$ and $\ell\bmod 2\pi$ are modelled as independent and uniform,
+$\Pr[\operatorname{Re}X\in(-2,2]]=0.71187\ldots$.  Direct evaluation uses $A$ and
+$\ell\bmod2\pi$, i.e.\ about $1.4\times10^{35}$ bits.
+\end{itemize}
+Hence, under SC,
+\[
+51486\le a(15)\le 51490,
+\]
+and under SC together with ``no miracles'' for the first three, $a(15)\in\{51489,51490\}$,
+with $51489$ the more likely value on the heuristic above.  The pair at $X=V_{12}[57]^{\,i}$ is
+$\bigl((i^{X})^{i},\,(i^i)^{X}\bigr)$.
+
+\subsection*{$n=16,17,18$}
+Under SC, $a(16)\le136444$, $a(17)\le364031$ and $a(18)\le977776$.  At $n=16$, 41 key pairs are undecided (35
+involve an unknown with no finite enclosure; the other 6 have finite but too wide balls), and
+12 monomial checks are undecided (all with non-finite enclosures).  The undecided key pairs
+are again of the type $(Y^{i},\,(i^i)^{\ldots})$ or $(Y^{i^i},\,(i^{i^i})^{\ldots})$ built on
+the same huge towers.  Because monomial checks fail, the formal reduction itself is no longer
+certified at $n=16$ (an unexpected monomial coincidence would add relations), so we give no
+lower bound there.  At $n=17$: 255 undecided key pairs (226 non-finite), 95 undecided monomial
+checks (81 non-finite); the 255 pairs touch 420 classes in 201 connected components.
+
+\section{Can \texorpdfstring{$a(15)$}{a(15)} be settled?}\label{sec:a15}
+
+This section records what we tried in order to decide the four open coincidences at $n=15$.
+The result is negative: none of the routes below decides them, and we explain why.
+
+\subsection*{The last case in closed form}
+Let $W=V_{11}[57]=i^{\,i^{\,i^{(((i^i)^i)^{(i^{((i^i)^{(i^i)})})})}}}=\exp B_{653}$ and
+$V_{12}[57]=i^{W}$.  With $m$ the branch integer of $\Log V_{12}[57]$,
+\[
+X=V_{12}[57]^{\,i}=\exp\bigl(i(\tfrac{\pi i}{2}W-2\pi i m)\bigr)=\exp(-\tfrac{\pi}{2}W+2\pi m).
+\]
+Write $u$ for $\operatorname{Re}W$ reduced modulo $4$ into $(-2,2]$ (so $\operatorname{Arg}V_{12}[57]=\pi u/2$)
+and $v$ for $\operatorname{Im}W\bmod 4$.  Then
+\[
+\operatorname{Re}X=e^{-\pi u/2}\cos(\pi v/2),
+\]
+and the last open coincidence $(i^X)^i=(i^i)^X$ holds iff $(u,v)$ lies in the region
+$\{e^{-\pi u/2}\cos(\pi v/2)\in(-2,2]\}$ of the torus $(\R/4\Z)^2$, which has area fraction
+approximately $0.711875$ (\texttt{a15\_bit.py}). If $u>-(2/\pi)\ln2$ the coincidence holds
+for all $v$. At equality it fails only for $v\equiv2\pmod 4$, where the real part
+is $-2$, the excluded endpoint. Assuming SC and excluding the three near-miracle cases below,
+$a(15)$ is determined by one bit, a function of $\operatorname{Re}W\bmod4$ and
+$\operatorname{Im}W\bmod4$.
+
+\subsection*{Precision required by direct evaluation}
+$|W|=e^{\operatorname{Re}B_{653}}$ with $\operatorname{Re}B_{653}\in9.4942378\times10^{34}\pm1.3\times10^{26}$,
+so $\log_2|W|\in1.36973\times10^{35}\pm1.1\times10^{29}$.  Knowing $W\bmod4$ requires $W$ to absolute
+precision $O(1)$, i.e.\ relative precision $2^{-1.37\times10^{35}}$, i.e.\ $B_{653}$ and hence
+$Y=V_{10}[\cdot]=i^{\,i^{(((i^i)^i)^{(i^{((i^i)^{(i^i)})})})}}\approx(-6.795-6.044\,i)\times10^{34}$
+(with $B_{653}=\tfrac{\pi i}{2}Y$) to about $1.37\times10^{35}$ bits, and $\pi$ to the same
+precision.  We looked for ways around this:
+\begin{itemize}
+\item \emph{Argument reduction through the tower.}  Each level converts the required absolute
+precision at level $k$ into the same number of bits at level $k-1$: $W=\exp(\tfrac{\pi i}{2}Y)$
+needs $Y$ to absolute precision $2^{-1.37\times10^{35}}$; $Y$ has modulus $2^{116}$, so this is
+again about $1.37\times10^{35}$ significant bits, and so on down to $\pi$.  No level is exact
+or periodic in a way that removes the requirement.
+\item \emph{Exact identities for branch integers.}  The branch integer of $\Log i^{Y}$ is
+$\lceil(\operatorname{Re}Y-2)/4\rceil$ with our boundary convention, i.e.\ the same
+digit information.  Under SC no algebraic relation (for example $W$ or $\operatorname{Re}W$
+rational) is available, since $W$, $\overline W$ are free in the ring of Section~\ref{sec:unknowns}.
+\item \emph{Digit extraction.}  BBP-type formulas give isolated binary digits of $\pi$, but
+$\operatorname{Re}W\bmod4$ depends on all $1.37\times10^{35}$ leading bits of $Y$ through
+$\exp$ and $\cos$; we know of no digit-extraction method for such compositions.
+\item \emph{Brute force.}  $1.37\times10^{35}$ bits is about $1.7\times10^{34}$ bytes for a
+single number, far beyond any existing storage.
+\end{itemize}
+
+\subsection*{The Schanuel proof}
+We read the manuscript \emph{Schanuel's conjecture} (OpenAI, dated ``December 9, 2026'',
+posted in \texttt{github.com/openai/math} under
+\nolinkurl{preprints/Schanuels-conjecture-December-11-2026/}) and the exposition by Yao Xu
+(``Version 1.0, 13 December 2026'').  The proof is by contradiction from a minimal
+counterexample.  Its quantitative steps are internal: estimates on ``sheets'' at a scale $k$
+taken ``sufficiently large'', a uniform order-of-contact bound obtained from Noetherian
+stabilisation (Lemma~5.1, ``By Noetherianity the increasing sequence of ideals \ldots\
+stabilizes''), and a transfer to the generic point by constructibility (``Projecting out
+the parameters, basis and vector gives constructibility by Chevalley's theorem'').  The
+constants are not explicit, and the output is the qualitative transcendence degree bound.
+It gives no transcendence measure for specific numbers.
+
+The last case requires information about an inequality. If $\operatorname{Re}X\in(-2,2]$
+the two values are equal by an exact identity, and otherwise they differ by the factor
+$e^{2\pi m}$ with $m\ne0$. The qualitative independence argument does not determine
+which branch occurs. This leaves open the possibility of a different method.
+
+\subsection*{The three near-miracle cases}
+For $X\in V_{13}[\{309,1209,2983\}]$, $X=\exp E$ with $\operatorname{Re}E>10^{4\times10^{34}}$,
+and $\operatorname{Re}X\in(-2,2]$ implies $|\cos\operatorname{Im}E|\le2e^{-\operatorname{Re}E}$.
+In each case $X=i^{Y}$ or $X=(i^i)^{Y}$ for a level-12 value $Y$, so the condition says that
+$\operatorname{Re}Y$ (for $i^Y$) or $\operatorname{Im}Y$ (for $(i^i)^Y$) lies within
+$\exp(-\operatorname{Re}E)\cdot O(1)$ of an odd integer.  SC excludes exact equality (it would be a nontrivial relation in the free ring), but
+not this approximation.  A transcendence measure of the form
+$|P(\text{tower values})|\ge\exp(-|Y|^{1-\delta})$ for the relevant polynomials would exclude
+it; we know of no such result, and the Schanuel proof does not provide one.  Under the uniform
+heuristic the probability of each is about $(4/\pi)e^{-\operatorname{Re}E}$.
+
+\subsection*{What can be stated}
+\begin{itemize}
+\item Under SC (rigorous, computer-assisted): $51486\le a(15)\le51490$.
+\item Under SC and hypothesis (NM): \emph{every tower value $X$ with $|X|>\exp(10^{100})$ has
+$|\operatorname{Re}X|>2$}: $a(15)\in\{51489,51490\}$, with
+\[
+a(15)=51489\iff e^{-\pi u/2}\cos(\pi v/2)\in(-2,2],
+\]
+where $u\equiv\operatorname{Re}V_{11}[57]$ and $v\equiv\operatorname{Im}V_{11}[57]\pmod 4$ as above.
+\item Heuristically $\Pr[a(15)=51489]\approx0.712$.
+\end{itemize}
+We do not see a way to settle $a(15)$.  It is a definite integer, but deciding between the last
+two values is equivalent to the bit above, which as far as we can tell needs about $10^{35}$
+bits of precision.
+
+\section{Where it stops}
+The computation itself is not the limit.  Candidates grow by a factor of about $2.7$ per
+level, and memory roughly in proportion: $n=18$ ($1\,702\,431$ candidates) needs $7.6$\,GB
+for the keys alone and more than the remaining memory of a 15\,GB machine for the
+certification step as written; $n=19$ would need a more compact representation.  The limit is that the
+number of checks involving unresolved phases grows (6, 53, 350 undecided checks at
+$n=15,16,17$), and the SC argument leaves some open. For $n=15$ this approach still has to decide $\operatorname{Re}(V_{12}[57]^{\,i})\in(-2,2]$, which is a
+statement about $\operatorname{Arg}V_{12}[57]$ and $\ln|V_{12}[57]|\bmod 2\pi$; we see no
+approach to this.  For $n=13$ and $14$, closing the unconditional gap would need a proof that
+$V_{12}[57]^{\,i}$ (and the eight other values whose logarithms carry unknowns) differ from all
+other values, again a phase question of the same kind.
+
+\section{Trust base and gaps}
+\begin{itemize}
+\item All results are computer-assisted, not kernel-checked.  Merges rest on exact rational
+arithmetic (\texttt{schanuel\_a198683.py}, \texttt{param\_engine.py}, about 900 lines in all)
+and Arb-certified branch integers; separations rest on Arb (python-flint 0.9.0) and on the
+independent evaluators \texttt{direct\_check.py}, \texttt{uncond.py}, \texttt{rex2.py}.
+None is formally verified.
+\item For $n\le12$ the corpus' Lean decision tree is the natural route to a kernel-checked
+proof. The class table has the shape of \texttt{N12PartitionWitness}. The identities
+are short. Among the $5139$ level-12 candidate exponents in the supplied table,
+$4786$ have one term, $347$ have two and only six have three.
+\item SC is used to exclude unexpected $\Q$-linear relations between exponents (Theorem
+\ref{thm:sc}) and, from $n=15$, for the negated identification of unknowns.  The announced
+proof of SC (December 2026) was not refereed at the time of writing.
+\item The coefficient field stayed $\Q(i)$ through $n=17$.
+\end{itemize}
+
+\section*{Reproducibility}
+\small
+\begingroup\footnotesize
+\begin{verbatim}
+pip install python-flint mpmath           # python-flint 0.9.0 used
+python schanuel_a198683.py --nmax 12 --prec 800          # counts, < 1 s
+python schanuel_a198683.py --nmax 13 --prec 800 --symbolic-m
+python direct_check13.py 9000                # value-only diagnostic at n=13
+python direct_check.py 9000                  # independent lower bound n<=12
+python param_engine.py --nmax 14 --prec 800  # parametric engine + certification
+python run16.py 16                           # undecided checks at n (also 17)
+python export_v2.py out_v2 16                # tables, undecided pairs, unknowns
+python numcheck.py 15 3000                   # direct consistency of merges
+python uncond.py 13 9000; python uncond.py 14 9000       # unconditional bounds
+python rex2_run.py                           # |Re X| > 2 certificates at n=15
+python a15_bit.py                            # last n=15 case: sizes, probability
+python certify.py <corpus>/data 800; python compare2.py <corpus>/data 800
+\end{verbatim}
+\endgroup
+Run in \texttt{code/}. See \texttt{logs/} for transcripts. In the
+\href{https://github.com/VladimirReshetnikov/ProveIt}{ProveIt repository}, \texttt{<corpus>} denotes\\
+\nolinkurl{Combinatorics/ExpressionEnumeration/PowerTowers/Research/A198683}.
+
+\end{document}

@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **983 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **984 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -10,7 +10,7 @@ For Dirichlet L-functions, use the [section finder](number-theory/analytic/diric
 
 ## Results and proof checks
 
-The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=43) links to the PDF, editable source and guide for each of 592 packages in 116 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
+The [illustrated overview](research-overview.pdf) introduces problems from ten subjects through worked examples. Each chapter explains the question, the idea behind the proof and where its conclusions apply. The [paper directory](research-overview.pdf#page=43) links to the PDF, editable source and guide for each of 593 packages in 116 topics. Open the overview in the checkout to follow its relative links. [LaTeX source](research-overview.tex) · [Finite checks](review_checks.py)
 
 | Subject review | Where to start | Survey |
 | --- | --- | --- |
@@ -56,9 +56,9 @@ Algorithms for recognizing the unknot from a diagram, with implementations, exam
 
 [Compiling knot diagrams into real equations](unknot-recognition/unknot_detection/README.md) · [Unknot recognition by counting open resolutions](unknot-recognition/unknot_trees/README.md) · [Short products and unknot recognition](unknot-recognition/unknot_width/README.md) · [Balanced underpass blocks for unknot recognition](unknot-recognition/unknot_balanced_blocks/README.md)
 
-### [Number theory](number-theory/README.md) · 200 packages
+### [Number theory](number-theory/README.md) · 201 packages
 
-Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π.
+Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π. For [OEIS A198683](number-theory/periods/a198683-schanuel/README.md), see the count of distinct values of complex power towers.
 
 - **Zeros, primes and L-functions** · [Analytic number theory and L-functions](number-theory/analytic/README.md)
 - **Fields, valuations and complex multiplication** · [Quadratic forms and number fields](number-theory/number-fields/README.md) · [Local fields and p-adic polynomials](number-theory/local-fields/README.md) · [Singular moduli and sparse relations](number-theory/singular-moduli/README.md)

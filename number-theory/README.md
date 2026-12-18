@@ -4,7 +4,7 @@
 
 Start with zeros and primes for analytic questions, with local fields for p-adic root counts, or with singular moduli for sparse relations among powers. Separate guides cover number fields, Diophantine geometry, elliptic ranks, divisor laws, periods and the digits of π.
 
-**200 reading directories** · [Analytic number theory and L-functions](analytic/README.md) · [Quadratic forms and number fields](number-fields/README.md) · [Local fields and p-adic polynomials](local-fields/README.md) · [Singular moduli and sparse relations](singular-moduli/README.md) · [Diophantine geometry](diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](prime-patterns/README.md) · [Digits of π and Diophantine approximation](pi-digits/README.md) · [Periods, transcendence and zeta values](periods/README.md) · [The Riemann hypothesis in PRA and iPRA](riemann-hypothesis/README.md)
+**201 reading directories** · [Analytic number theory and L-functions](analytic/README.md) · [Quadratic forms and number fields](number-fields/README.md) · [Local fields and p-adic polynomials](local-fields/README.md) · [Singular moduli and sparse relations](singular-moduli/README.md) · [Diophantine geometry](diophantine-geometry/README.md) · [Elliptic ranks over multiquadratic fields and quadratic twists](elliptic-ranks/README.md) · [Rank fluctuations along random subfield flags](rank-fluctuations/README.md) · [Spanning trees and sandpile ranks in graph towers](graph-towers/README.md) · [Random divisors and Poisson–Dirichlet limits](divisor-laws/README.md) · [Prime progressions, polynomial grids and additive representations](prime-patterns/README.md) · [Digits of π and Diophantine approximation](pi-digits/README.md) · [Periods, transcendence and zeta values](periods/README.md) · [The Riemann hypothesis in PRA and iPRA](riemann-hypothesis/README.md)
 
 ## Zeros, primes and L-functions
 
@@ -71,9 +71,9 @@ Look here for progressions of primes, Hilbert cubes whose steps are polynomial v
 
 Start with the review of partial quotients for the limits of known methods. For normality questions, distinguish bounds on repetitions or predictor errors from statements about limiting digit frequencies.
 
-### [Periods, transcendence and zeta values](periods/README.md) (8)
+### [Periods, transcendence and zeta values](periods/README.md) (9)
 
-Start with the reciprocal of π for the distinction between the ring and field of ordinary periods. Several arguments depend on conjectural period comparisons. Check the hypotheses in the individual papers.
+Start with the reciprocal of π for the distinction between the ring and field of ordinary periods. Several arguments depend on conjectural period comparisons. Check the hypotheses in the individual papers. [OEIS A198683](periods/a198683-schanuel/README.md) counts distinct principal powers of i using exact identities, interval arithmetic and Schanuel’s conjecture.
 
 ### [The Riemann hypothesis in PRA and iPRA](riemann-hypothesis/README.md) (8)
 

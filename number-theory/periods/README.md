@@ -6,6 +6,12 @@ Start with the reciprocal of π for the distinction between the ring and field o
 
 The tables below follow the subject matter. ZIP modification times are in Pacific time. See the [registry](../../REGISTRY.md) for exact chronological order.
 
+## Complex power towers
+
+| Study and package guide | Problem | Open | ZIP modified |
+| --- | --- | --- | --- |
+| [OEIS A198683](a198683-schanuel/README.md) | Counts distinct values from parenthesizing powers of i. The paper proves the count at 12 by computer-assisted separation, uses Schanuel’s conjecture at 13 and 14 and isolates four unresolved phase tests at 15. | [PDF](a198683-schanuel/paper/a198683.pdf) · [TeX](a198683-schanuel/paper/a198683.tex) | 2026-12-17 17:18:35 |
+
 ## Period fields, exponentials and implicit definitions
 
 | Study and package guide | Problem | Open | ZIP modified |

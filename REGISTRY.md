@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 864 sources in 977 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 865 sources in 978 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -1101,6 +1101,7 @@ Start with digit changes. Five parallel studies develop local blocks, hierarchic
 | 2026-12-12 16:20:08.3531664-08:00 | `cm_gamma.zip` | [CM periods and rational gamma values](number-theory/periods/cm_gamma/README.md) |
 | 2026-12-12 16:59:30.5866660-08:00 | `period_heights.zip` | [Periods and the rank of Faltings heights](number-theory/periods/period_heights/README.md) |
 | 2026-12-12 17:40:17.9068464-08:00 | `implicit_periods.zip` | [Exponential algebraicity of periods](number-theory/periods/implicit_periods/README.md) |
+| 2026-12-17 17:18:35.0362009-08:00 | `a198683-schanuel-v3.zip` | [A198683 · Principal power towers of i, three versions in one paper](number-theory/periods/a198683-schanuel/README.md) |
 
 ### [The Riemann hypothesis in PRA and iPRA](number-theory/riemann-hypothesis/README.md)
 
