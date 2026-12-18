@@ -50,6 +50,11 @@ run_cmd do
       ``Uniform.Frame.witnesses,
       ``Uniform.ratio_bound,
       ``Uniform.ratio_of_finite,
+      ``Uniform.Hull.comparison,
+      ``Uniform.finite_hull,
+      ``Uniform.unrestricted,
+      ``Uniform.enclosing_simplex,
+      ``Uniform.supremum_bound,
       ``Uniform.large_determinant,
       ``Uniform.width_enclosure,
       ``Uniform.polar_enclosure,
@@ -89,6 +94,11 @@ run_cmd do
 #print axioms EnclosingTetrahedron.Uniform.centroid_mem
 #print axioms EnclosingTetrahedron.Uniform.Frame.witnesses
 #print axioms EnclosingTetrahedron.Uniform.ratio_of_finite
+#print axioms EnclosingTetrahedron.Uniform.Hull.comparison
+#print axioms EnclosingTetrahedron.Uniform.finite_hull
+#print axioms EnclosingTetrahedron.Uniform.unrestricted
+#print axioms EnclosingTetrahedron.Uniform.enclosing_simplex
+#print axioms EnclosingTetrahedron.Uniform.supremum_bound
 #print axioms EnclosingTetrahedron.Uniform.parallelotope
 #print axioms EnclosingTetrahedron.Uniform.shared_wins
 #print axioms EnclosingTetrahedron.Uniform.large_determinant

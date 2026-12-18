@@ -8,7 +8,13 @@ Start with the [proof guide](GAP-STARS.md) for the derivation and [Six.lean](Enc
 
 ## Enclosing simplices in arbitrary dimension
 
-The [guide to dimension-dependent bounds](UNIFORM-BOUNDS.md) separates the proved estimates from the remaining volume inequalities. Start with [Frame.witnesses](EnclosingTetrahedron/UniformFinite.lean) for the finite reduction, [UniformProducts](EnclosingTetrahedron/UniformProducts.lean) for applications to prisms and pyramids, and [UniformPolar](EnclosingTetrahedron/UniformPolar.lean) for the independent bound using second moments. The full unrestricted formulas in arbitrary dimension still have explicit geometric hypotheses.
+**Every dimension $d\ge 3$.** [Uniform.enclosing_simplex](EnclosingTetrahedron/UniformHull.lean) constructs a minimizing enclosure for every compact convex body with nonempty interior. [Uniform.unrestricted](EnclosingTetrahedron/UniformHull.lean) proves
+
+$$
+\rho(K)\le\frac{d^{d-1}}{\max\left\{(d-1)!,\,(d-1)((d-2)/2)^{d-1}\right\}^{1/d}}<d^{d-1}.
+$$
+
+The [proof guide](UNIFORM-BOUNDS.md) explains the determinant estimates and the disjoint simplices that prove the finite hull inequality. The separate [polar estimate](EnclosingTetrahedron/UniformPolar.lean) still has explicit geometric hypotheses.
 
 The [four-dimensional paper](../enclosing_simplices_R4/enclosing_simplices_R4.pdf) includes results in all dimensions. The following Lean theorems use plain real coordinates and Lebesgue measure. The [module guide](EnclosingTetrahedron/README.md#enclosing-simplices) explains the proof order.
 

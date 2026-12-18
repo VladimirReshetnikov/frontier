@@ -8,7 +8,7 @@ For the original question and the conjectured extremal case, see [Tetrahedron Ci
 
 **[Read the overview](tetrahedra-overview.pdf)** · [Standalone LaTeX source](tetrahedra-overview.tex) · [Review and successor map](#review-and-successor-map) · [Lean 4 proofs](Lean/README.md)
 
-The [Lean guide to dimension-dependent simplex bounds](Lean/UNIFORM-BOUNDS.md) describes the two edge groupings, the finite volume comparison still needed for general bodies, and the separate proof using width directions.
+The [unrestricted Lean theorem](Lean/EnclosingTetrahedron/UniformHull.lean) improves the Chakerian–Kanazawa bound in every dimension $d\ge3$. The [proof guide](Lean/UNIFORM-BOUNDS.md) explains the two edge groupings and the finite hull argument by disjoint simplices.
 
 The [Lean proof guide](Lean/GAP-STARS.md) explains a separate analytic route to **1350/229** (about **5.89520**) using two choices of four points. The formal proof uses no numerical certificate. A [standalone check](Lean/External/README.md) covers one of the arithmetic lemmas in T57.
 

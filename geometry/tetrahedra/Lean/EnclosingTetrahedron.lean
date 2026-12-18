@@ -11,6 +11,7 @@ import EnclosingTetrahedron.SimplexHull
 import EnclosingTetrahedron.LayerComparison
 import EnclosingTetrahedron.UniformComparison
 import EnclosingTetrahedron.UniformFinite
+import EnclosingTetrahedron.UniformHull
 import EnclosingTetrahedron.UniformPolar
 import EnclosingTetrahedron.UniformProducts
 
@@ -24,9 +25,9 @@ import EnclosingTetrahedron.UniformProducts
   simplex for every compact convex body in four dimensions with interior.
   Sections.ratio_bound proves the unrestricted factor 256000000 / 8135759.
 - FiveSections.optimal solves the scalar equal-volume relaxation.
-- Uniform.Frame.witnesses gives a finite configuration with large edge
-  support cost in every dimension at least three. Uniform.ratio_of_finite
-  requires an upper bound on that cost by the finite hull volume.
+- Uniform.finite_hull bounds the edge cost by a finite hull volume.
+  Uniform.unrestricted proves the improved bound in every dimension at
+  least three. Uniform.enclosing_simplex supplies the minimizing vertices.
 - Uniform.polar_enclosure constructs a bound from the second moment of
   width directions. Uniform.general_polar_bound takes three geometric inputs.
 

@@ -6,7 +6,7 @@
 
 ### Bounds in every dimension
 
-The [proof guide](../UNIFORM-BOUNDS.md) gives the formulas and lists the precise hypotheses that remain open. The following modules use the namespace `EnclosingTetrahedron.Uniform`.
+Start with [UniformHull](UniformHull.lean) for the unrestricted ratio and the minimizing vertices. The [proof guide](../UNIFORM-BOUNDS.md) explains the finite packing and lists the remaining inputs for the independent polar estimate. The following modules use the namespace `EnclosingTetrahedron.Uniform`.
 
 | Module | Mathematical role |
 | --- | --- |
@@ -15,7 +15,11 @@ The [proof guide](../UNIFORM-BOUNDS.md) gives the formulas and lists the precise
 | [UniformSupport](UniformSupport.lean) | Maximization of the gap product and a lower bound on the sum of supporting levels. |
 | [UniformFrame](UniformFrame.lean) | Existence of optimal affine coordinates and transfer to the enclosure ratio. |
 | [UniformContact](UniformContact.lean) | Facet centroid contact by separation and first variation. |
-| [UniformFinite](UniformFinite.lean) | Finite configurations in a minimizing frame and the remaining hull inequality. |
+| [UniformFinite](UniformFinite.lean) | Finite configurations in a minimizing frame and reduction to a hull inequality. |
+| [HullPacking](HullPacking.lean) | Recursion along exposed planar chords, compact approximation of open simplices and the rank-two volume calculation. |
+| [HullZones](HullZones.lean) | Separation by minimum scale and tight coordinates. Assembly of the two sides of each projected chain. |
+| [HullAccounting](HullAccounting.lean) | Addition of the disjoint pieces and cancellation of the endpoint determinants. |
+| [UniformHull](UniformHull.lean) | Removal of ties, the finite hull inequality, the unrestricted bound and a minimum-volume simplex in every dimension at least three. |
 | [UniformComparison](UniformComparison.lean) | Crossover at dimension six and the unconditional parallelotope bound. |
 | [UniformProducts](UniformProducts.lean) | Four-dimensional bodies and lifting estimates by prisms and cones. |
 | [UniformMoments](UniformMoments.lean) | Selection of a large determinant by successive integrations. |
