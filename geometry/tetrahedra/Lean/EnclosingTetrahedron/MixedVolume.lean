@@ -216,7 +216,7 @@ lemma unitCube_hasHRep (d : ℕ) : HasHRep (unitCube d) := by
       one_mul] at h1 h2
     exact ⟨by linarith, h1⟩
 
-private lemma tendsto_volume_add_eps_unitCube {d : ℕ} {A : Set (Rd d)}
+lemma tendsto_volume_add_eps_unitCube {d : ℕ} {A : Set (Rd d)}
     (hAcomp : IsCompact A) {c : ℝ} (hc : 0 ≤ c) :
     Tendsto (fun n : ℕ => (volume (A + (c / ((n : ℝ) + 1)) • unitCube d)).toReal)
       atTop (𝓝 (volume A).toReal) := by
@@ -307,7 +307,7 @@ lemma V2_self {A : Set (Rd 2)} (hAconv : Convex ℝ A) : V2 A A = (volume A).toR
   norm_num [ENNReal.toReal_mul]
   ring
 
-private lemma add_nonempty_interior {d : ℕ} {A B : Set (Rd d)}
+lemma add_nonempty_interior {d : ℕ} {A B : Set (Rd d)}
     (hA : (interior A).Nonempty) (hB : B.Nonempty) : (interior (A + B)).Nonempty := by
   obtain ⟨a, ha⟩ := hA
   obtain ⟨b, hb⟩ := hB
@@ -319,7 +319,7 @@ private lemma add_nonempty_interior {d : ℕ} {A B : Set (Rd d)}
     have : z - b - a = z - (a + b) := by abel
     rwa [this])), b, hb, by abel⟩
 
-private lemma smul_nonempty_interior {d : ℕ} {A : Set (Rd d)}
+lemma smul_nonempty_interior {d : ℕ} {A : Set (Rd d)}
     (hA : (interior A).Nonempty) {s : ℝ} (hs : 0 < s) : (interior (s • A)).Nonempty := by
   obtain ⟨a, ha⟩ := hA
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp isOpen_interior a ha

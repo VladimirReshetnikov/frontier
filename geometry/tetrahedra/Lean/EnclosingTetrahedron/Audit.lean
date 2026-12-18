@@ -47,7 +47,12 @@ run_cmd do
       ``Sections.Frame.section_row,
       ``Sections.Frame.data,
       ``Sections.Frame.projected_lower,
-      ``Sections.ratio_bound_of_comparison] do
+      ``Sections.ratio_bound_of_comparison,
+      ``Sections.parallel,
+      ``Sections.Layer.lower,
+      ``Sections.Frame.compare,
+      ``Sections.ratio_bound,
+      ``Sections.enclosing_simplex_four] do
     let axioms ← Lean.collectAxioms thm
     for ax in axioms do
       unless allowed.contains ax do
@@ -68,3 +73,5 @@ run_cmd do
 #print axioms EnclosingTetrahedron.CommonSections.ratio_bound
 #print axioms EnclosingTetrahedron.Sections.Frame.projected_lower
 #print axioms EnclosingTetrahedron.Sections.ratio_bound_of_comparison
+#print axioms EnclosingTetrahedron.Sections.ratio_bound
+#print axioms EnclosingTetrahedron.Sections.enclosing_simplex_four

@@ -4,7 +4,7 @@
 
 ## Enclosing simplices
 
-The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two kinds of statements. The product laws are theorems about convex bodies. The unrestricted section calculation now starts from a compact convex body with interior. The equal-volume calculation still takes scalar inputs.
+For the [four-dimensional study](../../enclosing_simplices_R4/README.md), start with `Sections.enclosing_simplex_four` in [LayerComparison](LayerComparison.lean) for the minimum simplex and `Sections.ratio_bound` for the unrestricted volume ratio. Both take only compactness, convexity and nonempty interior. The separate equal-volume calculation takes scalar inputs.
 
 | Module | Mathematical role |
 | --- | --- |
@@ -21,7 +21,9 @@ The [four-dimensional study](../../enclosing_simplices_R4/README.md) uses two ki
 | [SectionFrame](SectionFrame.lean) | Varies diagonal weights to prove centroid contact, compares the five coordinate charts and obtains a common height in each. |
 | [SectionExistence](SectionExistence.lean) | Maximizes the determinant on a compact set of fitting affine maps using an interior ball. |
 | [SectionAreas](SectionAreas.lean) | Covers each missing planar region by two triangles and computes their measures, including zero determinants. |
-| [SectionGeometry](SectionGeometry.lean) | Constructs the full unrestricted section data, proves the projected-area lower bound for every scale and isolates the comparison with body volume. |
+| [SectionGeometry](SectionGeometry.lean) | Constructs the full unrestricted section data, proves the projected-area lower bound for every scale and reduces the ratio estimate to a volume comparison. |
+| [ParallelVolume](ParallelVolume.lean) | Uses cubic facet volumes and a first variation formula to bound the volume of a four-dimensional parallel body. |
+| [LayerComparison](LayerComparison.lean) | Covers the losses from two or more small coordinates, proves the volume comparison and constructs an optimal enclosing simplex with the stated bound. |
 
 ## From barycentric gaps to a factor below six
 

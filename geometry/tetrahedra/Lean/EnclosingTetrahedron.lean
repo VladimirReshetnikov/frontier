@@ -8,7 +8,7 @@ import EnclosingTetrahedron.TemplateAndMain
 import EnclosingTetrahedron.Six
 import EnclosingTetrahedron.Partition104
 import EnclosingTetrahedron.SimplexHull
-import EnclosingTetrahedron.SectionGeometry
+import EnclosingTetrahedron.LayerComparison
 
 /-!
 # EnclosingTetrahedron — Enclosing simplices and tetrahedra
@@ -16,8 +16,10 @@ import EnclosingTetrahedron.SectionGeometry
 - Simplex.minimum_eq_hull_inf identifies the general volume infimum.
 - Simplex.ratio_prism and Simplex.ratio_cone give exact product laws.
 - Simplex.parallelotope_four gives 32/3 for every four-dimensional parallelotope.
-- CommonSections.improved and FiveSections.optimal solve the indicated
-  scalar inequalities, conditional on the geometric inputs in the paper.
+- Sections.enclosing_simplex_four constructs a minimum-volume enclosing
+  simplex for every compact convex body in four dimensions with interior.
+  Sections.ratio_bound proves the unrestricted factor 256000000 / 8135759.
+- FiveSections.optimal solves the scalar equal-volume relaxation.
 
 The default library contains no externally trusted arithmetic declarations.
 
