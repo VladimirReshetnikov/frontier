@@ -145,7 +145,7 @@ The two supplied guides under T58’s `inherited/` retain the T57 breadcrumb lab
 
 [Minimum-volume enclosing simplices in four dimensions](enclosing_simplices_R4/README.md) brings the two methods together. T59 extends the twelve gaps of [T37](tetrahedral_gap_products/README.md) to twenty. T60 controls ten projected areas using just five section heights. The resulting upper bound is **256000000/8135759** for all bodies. Equal opposite volumes give a bound below **26.08154**. Central symmetry permits a separate integer check giving **6400/247**.
 
-A prism over a three-dimensional body has exactly 64/27 times the base ratio. A cone preserves the ratio. The [Lean development](Lean/README.md) proves these laws in arbitrary dimension at unit height, the exact 4-cube ratio 32/3 and two finite inequalities used in the section method.
+A prism over a three-dimensional body has exactly 64/27 times the base ratio. A cone preserves the ratio. The [Lean development](Lean/README.md) proves these laws in arbitrary dimension at unit height and the exact 4-cube ratio 32/3. For an arbitrary compact convex body in four dimensions with interior, [`Sections.enclosing_simplex_four`](Lean/EnclosingTetrahedron/LayerComparison.lean) gives five optimal vertices and proves the factor 256000000/8135759 from first principles.
 
 | Study | Files | ZIP modification times (Pacific) |
 | --- | --- | --- |

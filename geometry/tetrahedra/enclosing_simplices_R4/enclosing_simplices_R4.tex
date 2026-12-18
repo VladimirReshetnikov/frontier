@@ -86,7 +86,7 @@ When the tight opposite simplex has the same volume as the minimum enclosure, tw
 
 For a prism with base $B$ in dimension $d-1$ the exact ratio is $(d/(d-1))^{d-1}\rho_{d-1}(B)$. A cone has the same ratio as its base. The proof pairs the vertical components of facet normals so that each resulting determinant reduces to an enclosure of the base. These results hold in every dimension $d\ge 2$.
 
-\takeaway{What Lean checks}{The accompanying Lean proofs establish the prism and cone laws, including the volume calculation, and the resulting cube and parallelotope formulas. They also prove the two scalar section estimates from explicit inequalities. The geometric reductions to those inequalities and the symmetric integer subdivision remain separate.}
+\takeaway{What Lean checks}{Starting with a compact convex body with interior, Lean proves the unrestricted four-dimensional bound and the existence of an optimal enclosing simplex. It also checks the product laws, the cube and parallelotope formulas, and the scalar equal-volume estimate. The symmetric subdivision uses a separate integer program.}
 
 \tableofcontents
 \clearpage
@@ -669,6 +669,20 @@ Let $K \in \mathcal{K}^4$ be in canonical frame.
 
 \end{proof}
 
+\begin{remark}[Obtaining the common height by separation]
+Here is the alternative used in Lean for part~(1). We need four witnesses in $K$ with one common height. Let them vary independently first. For $z_j\in K$, $j\ne i$, record
+\[
+   h_j=y_i(z_j),\qquad s=\sum_{j\ne i}y_j(z_j).
+\]
+The attainable pairs $(h,s)$ form a compact convex set. Seek an intersection with the closed convex set
+\[
+   h=t\ones,\qquad s+(1+r^4)t\ge4+4r\quad\text{for every }r\ge0.
+\]
+These inequalities force $t>0$. At $r=t^{-1/3}$ they give exactly the score required in~\eqref{eq:sec-level1}. Conversely, for every $u>0$ the target contains $t=u^{-3}$, $s=4+3u-t$, since $r^4-4ru^3+3u^4=(r-u)^2(r^2+2ru+3u^2)$.
+
+If the sets were disjoint, a linear functional would strictly separate them, with its smaller values on the attainable set. Its coefficient of $s$ must be nonnegative since the target extends upwards, and cannot vanish since both sets realize $h=\ones$ by the facet contacts and the choice $u=1$. Normalize it to $s+p\cdot h$. Its attainable maximum is $\sum_{j\ne i}F_j(p_j)$. If $P_\Sigma\le1$, the contact on $y_i=0$ gives score $4$, whereas the target values $4+3u+(P_\Sigma-1)u^{-3}$ have infimum at most $4$. If $P_\Sigma>1$, take $u=(P_\Sigma-1)^{1/4}$. The target value is $4+4u$, at most the attainable maximum by the determinant inequality in part~(1). Both cases contradict strict separation.
+\end{remark}
+
 \subsection{From sections to a scalar inequality}
 
 For each $i$ choose $q_i\in K$ with $x_i(q_i)=0$ and put $p_{ij}=x_j(q_i)$.
@@ -721,6 +735,30 @@ Here $p-vc^4\le0$, so the left side of~\eqref{eq:rational-support} is at least $
 
 The choice of slope now pays off. After multiplying~\eqref{eq:H2-fkappa} by $1250$, the terms left outside the sum of $592a_i^2+R_A(a_i)$ are $-99A^2-4736A$. Since $\sum a_i=A+4$, the coefficient of $A-4$ cancels and the remaining quadratic coefficient is $132-99=33$. Division by $1250$ gives the assertion.
 \end{proof}
+
+\paragraph{Three tangents suffice for the remaining scales.}
+For the unrestricted numerical bound we can stop well short of optimizing over all scales. If $A\ge8$, use $\kappa=0$ in~\eqref{eq:H2-fkappa}. For $1\le x\le4$ and $t>0$ we claim
+\[
+ x^2+(A-x)t+3xt^{-1/3}\ \ge\ \tfrac{17}{2}x-4.
+\]
+Indeed, use $3t^{-1/3}\ge4c-c^4t$ with $c=9/8,17/16,1$ on $[1,3]$, $[3,7/2]$, $[7/2,4]$, respectively. In each interval $(1+c^4)x\le8$, so we may discard the remaining term in $t$. The excess $x^2+(4c-17/2)x+4$ is $(x-2)^2$ on the first interval and is positive and increasing on each of the other two. Summing and using $\sum a_i=A+4$ gives $H_2\ge7+A/4\ge9$. This overlaps the rational estimate and closes the unrestricted bound.
+
+\paragraph{A direct comparison with body volume.}
+For clarity we give the route used in Lean, which only needs one direction of the missing-area formula. Work in the unscaled gap coordinates $x_i=a_i-y_i$ and write $B_0=x(K)$, $D=\Delta_4$ in coordinate volume. The five facet contacts have gap vectors $a-\ones+e_i$. Thus $B_0$ contains a translate of $D$ and lies in $AD$. Put $L=A^2-2\sum_{i<j}\widehat A_{ij}$. The preceding row estimates bound $L$ directly. We prove $L\le24|B_0|=H$.
+
+For $t>0$ put $R=A+t$. Any point of $RD$ outside $B_0+tD$ has at least two coordinates below $4$, since each gap attains zero and all gaps are at most $4$. With exactly two such coordinates the pair lies in its missing region, and the fibre has area at most $R^2/2$. For three specified small coordinates the volume is at most $4^3R$, by deleting one of the other coordinates. Even counting $5^3$ triples gives
+\[
+ \frac{R^4}{24}\le |B_0+tD|+\frac{A^2-L}{4}R^2+8000R.
+\]
+The matching upper estimate is
+\[
+ |B_0+tD|\le(1+4t+6t^2)|B_0|+(4At^3+t^4)|D|.
+\]
+After cancellation of the quartic and cubic terms, divide by $t^2$ and let $t\to\infty$. The result is $L/4\le6|B_0|$, as claimed.
+
+To see the upper estimate, first take a polytope $C$ containing a translate $D'$ of $D$ and contained in a translate of $bD'$. Write $f(t)=|C+tD'|=\sum_{k=0}^4 c_k t^k$ and let $g_Q(t)$ sum the facet volumes of $C+tD'$ weighted by the support values of $Q$ at their outer unit normals. For $t>0$ the normals are fixed. Each facet volume is cubic with nonnegative constant and linear coefficients. Indeed the facet is a sum of two exposed faces, and after translating the second face to contain zero the volume is nondecreasing. Lower-dimensional faces are covered by thickening both summands by a small cube and recovering the two middle coefficients from the volumes at $1$ and $2$ before passing to the limit.
+
+The pyramid formula and first variation give $4f=g_C+t g_{D'}$ and $f'=g_{D'}$. Since $D'\subseteq C$, comparison of the constant and linear coefficients gives $c_1\le4c_0$ and $2c_2\le3c_1$. Comparing the cubic coefficients with the outer translate gives $c_3\le4b|D|$, since a translation contributes zero to the weighted sum and $c_4=|D|$. This proves the estimate for $C$. For $B_0$, take outer polyhedral approximations converging to it inside $AD$ by intersecting with $AD$, and use continuity of volume. The constant $8000$ disappears in the limit, so no fine subdivision of the regions with three small coordinates is needed.
 
 \subsection{A continuous bound for the whole range of scales}
 \begin{proof}[Proof of Theorem~\ref{thm:largeA}]
@@ -1302,8 +1340,8 @@ Thus $\rho_4(B_p^4) < \frac{32}{3}$ holds strictly for every $1 \le p < \infty$.
 The Lean 4 development in the accompanying \texttt{Lean/EnclosingTetrahedron} directory separates geometric statements from finite inequalities.
 \begin{itemize}
 \item \texttt{SimplexHull} identifies the infimum over affine coordinate maps with the infimum of Lebesgue volumes of convex hulls of affinely independent vertices. The prism and cone equalities in \texttt{SimplexRatios} use unit height, with the first coordinate vertical. \texttt{SimplexAffine} proves invariance of the ratio and the four-dimensional parallelotope result.
-\item \texttt{CommonSections} starts with~\eqref{eq:farrow-pos}, the endpoint and polygon inequalities, and the sum and range constraints for the five widths. It proves the rational estimate and the final division given $H\ge A,H_2$. \texttt{FiveSections} proves the exact minimum in the clipped relaxation for $\nu=1$ and the implied bound on the ratio. These statements do not assume any result of an external computation.
-\item The geometric production of the section data, the mixed-volume identities and the $6400/247$ certificate are outside the formal proofs. The certificate uses the integer program in \texttt{verification/}, with 128-bit signed arithmetic. The Python examples provide numerical consistency checks only.
+\item \texttt{SectionFrame} and \texttt{SectionExistence} obtain a minimizing frame with all five contacts. \texttt{SectionSeparation} supplies the common heights. \texttt{SectionAreas} and \texttt{SectionGeometry} turn them into the inputs of \texttt{CommonSections}. The comparison in \texttt{ParallelVolume} and \texttt{LayerComparison} completes the proof. In the namespace \texttt{EnclosingTetrahedron.Sections}, \texttt{ratio\_bound} proves the unrestricted estimate and \texttt{enclosing\_simplex\_four} gives the five optimal vertices. Neither theorem requires a certificate.
+\item \texttt{FiveSections} proves the optimum in the clipped equal-volume relaxation from its scalar hypotheses. The geometric reduction for this special case remains a paper argument. The separate $6400/247$ symmetry bound uses the integer program in \texttt{verification/} with 128-bit signed arithmetic. The Python examples provide numerical consistency checks only.
 \end{itemize}
 
 \subsection{Open Problems Toward \texorpdfstring{$v_4 = 32/3$}{v4 = 32/3}}

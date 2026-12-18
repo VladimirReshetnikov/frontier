@@ -6,7 +6,9 @@
 
 From the [Lean project](../../Lean/README.md), run `lake build`. The prism and cone laws in [SimplexRatios](../../Lean/EnclosingTetrahedron/SimplexRatios.lean) concern actual enclosing volumes. [SimplexHull](../../Lean/EnclosingTetrahedron/SimplexHull.lean) proves the convex hull interpretation.
 
-[CommonSections](../../Lean/EnclosingTetrahedron/CommonSections.lean) checks the four polynomial expansions and sums the row bounds for Section 4. [FiveSections](../../Lean/EnclosingTetrahedron/FiveSections.lean) proves the exact optimum in Section 5. Their `Data` structures list the inputs. Deriving these inputs for convex bodies and using mixed-volume monotonicity are paper arguments.
+For the complete unrestricted proof, run `lake build EnclosingTetrahedron.LayerComparison`. [SectionSeparation](../../Lean/EnclosingTetrahedron/SectionSeparation.lean) obtains each row of witnesses at a common height. [SectionGeometry](../../Lean/EnclosingTetrahedron/SectionGeometry.lean) constructs the inputs to [CommonSections](../../Lean/EnclosingTetrahedron/CommonSections.lean) and extends the estimate to every scale. [ParallelVolume](../../Lean/EnclosingTetrahedron/ParallelVolume.lean) and [LayerComparison](../../Lean/EnclosingTetrahedron/LayerComparison.lean) compare missing projection areas with body volume. The resulting `Sections.ratio_bound` and `Sections.enclosing_simplex_four` require only compactness, convexity and nonempty interior. Run `lake build EnclosingTetrahedron.Audit` for the axiom check.
+
+[FiveSections](../../Lean/EnclosingTetrahedron/FiveSections.lean) proves the exact optimum of the equal-volume relaxation in Section 5 from its scalar inputs. Its geometric reduction remains in the paper.
 
 ## External integer check for central symmetry
 
