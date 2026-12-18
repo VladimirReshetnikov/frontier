@@ -10,12 +10,13 @@ For the original question and the conjectured extremal case, see [Tetrahedron Ci
 
 The [Lean proof guide](Lean/GAP-STARS.md) explains a separate analytic route to **1350/229** (about **5.89520**) using two choices of four points. The formal proof uses no numerical certificate. A [standalone check](Lean/External/README.md) covers one of the arithmetic lemmas in T57.
 
-The overview follows the arguments in 59 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 68 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
+The overview follows the arguments in 60 papers, translates their notation and distinguishes analytic results, finite certificates and numerical explorations. The T numbers below match the paper index in the overview. They follow the mathematics. For the 69 original ZIPs in time order, see the [registry](../../REGISTRY.md). All times below are Pacific.
 
 - **Exact cases and obstructions** · Start with T01–T04 for the cube, prisms, stability and projections. Continue with T38 and T40 on symmetry, T39 on bodies between a cube and its edge-tangent rhombic dodecahedron, T46 on nonunique minima, T49 on trapezoids and T50 on cube–octahedron intersections.
 - **How the bounds fell** · T05–T10 move facets. T11–T36 turn mixed areas into contact inequalities. T37 changes the optimization and predates the last two depth papers. T43 is followed chronologically by T03–T04. T44–T45 introduce contact-plane closure and reflected images.
 - **Current estimates** · T47–T54 use projected areas, endpoints, cycles and cuts. T54 gives the central-symmetry bound. T55 is the December 15 version of *Four sections*. T56–T58 reuse its finite calculation. T58 treats nearly isotropic shapes separately and improves the estimate on the exterior. Its [verification notes](tetrahedral_john_duality/verification/README.md) and [inherited calculation](tetrahedral_john_duality/inherited/README.md) document the two dependencies. See T53 for the converse of the common-section lemma.
 - **Four dimensions** · Read the [joint T59–T60 paper](#four-dimensional-extension) or [pages 23–24 of the overview](tetrahedra-overview.pdf#page=23) for five common sections, the twenty gaps and exact prism and cone ratios.
+- **Five dimensions** · See [T61](#five-dimensional-extension) and [page 25 of the overview](tetrahedra-overview.pdf#page=25) for six common sections, reflected simplices and an exact interval check.
 
 **Jump to a section**
 
@@ -30,6 +31,7 @@ The overview follows the arguments in 59 papers, translates their notation and d
 - [Projected supports, endpoints and cycles](#projected-supports-endpoints-and-cycles)
 - [Four-section bounds and refinements](#four-section-bounds-and-refinements)
 - [Four-dimensional extension](#four-dimensional-extension)
+- [Five-dimensional extension](#five-dimensional-extension)
 
 ## The cube conjecture, stability and special projections
 
@@ -150,6 +152,14 @@ A prism over a three-dimensional body has exactly 64/27 times the base ratio. A 
 | Study | Files | ZIP modification times (Pacific) |
 | --- | --- | --- |
 | [T59–T60 · Enclosing 4-simplices](enclosing_simplices_R4/README.md) | [PDF](enclosing_simplices_R4/enclosing_simplices_R4.pdf) · [TeX](enclosing_simplices_R4/enclosing_simplices_R4.tex) · [Checks](enclosing_simplices_R4/verification/README.md) | 2026-12-17 11:07:59 and 14:16:12 |
+
+## Five-dimensional extension
+
+[T61 · Minimum-volume enclosing simplices in five dimensions](enclosing_simplices_R5/README.md) extends the gap and section arguments of [T59–T60](#four-dimensional-extension). The unit cube needs volume **625/24**. For general convex bodies the six-section estimate gives a factor below **251.566557**. If that estimate were nearly sharp, the same contact points would force a reflected simplex inside the body. Its presence improves the bound to **78125/313 < 249.600639**. With central symmetry the whole reflection fits and the bound is **375/(2·3^(1/5)) < 150.514044**.
+
+| Study | Paper and proof | Pacific file date |
+| --- | --- | --- |
+| [T61 · Enclosing 5-simplices](enclosing_simplices_R5/README.md) | [PDF](enclosing_simplices_R5/enclosing_simplices_R5.pdf) · [TeX](enclosing_simplices_R5/enclosing_simplices_R5.tex) · [Theorem 4.4](enclosing_simplices_R5/enclosing_simplices_R5.pdf#page=18) · [Integer checker](enclosing_simplices_R5/verification/verify_reflection.py) | 2026-12-17 17:56:21 |
 
 ## Review and successor map
 
