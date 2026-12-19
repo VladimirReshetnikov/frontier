@@ -43,7 +43,7 @@ theorem split_allocates (G C : Arr d) :
       refine sum_congr rfl fun j hj => ?_
       simp [signless,(mem_erase.mp hj).1,mul_assoc]
     rw [aux]
-    simp only [Matrix.smul_apply,transpose_apply,signless,of_apply,if_true,smul_eq_mul,
+    simp only [Matrix.smul_apply,transpose_apply,signless,of_apply,ite_true,smul_eq_mul,
       sum_sub_distrib,sum_add_distrib,← sum_mul]
     ring
   constructor

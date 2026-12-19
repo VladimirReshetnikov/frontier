@@ -28,7 +28,7 @@ private lemma first_variation (d : E) (c : ℝ)
     rw [Fin.sum_univ_four]
     simp only [Fin.prod_univ_four]
     convert h₁.sub h₂ using 1
-    all_goals first | rfl | (norm_num; ring)
+    norm_num; ring
   have hl : (∑ j, d j)-c ≤ 0 := by
     apply le_of_tendsto hg.tendsto_slope_zero_right
     filter_upwards [h, self_mem_nhdsWithin] with t he ht

@@ -20,7 +20,7 @@ lemma independent (v : Fin (n+1) → Vec n) :
   rw [affineIndependent_iff_linearIndependent_vsub ℝ v 0,
     ← linearIndependent_equiv (finSuccAboveEquiv 0),
     ← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det,
-    ← Matrix.linearIndependent_cols_iff_isUnit]
+    ← Matrix.linearIndependent_col_iff_isUnit]
   have he : ((fun i : {i : Fin (n+1) // i ≠ 0} => v i -ᵥ v 0) ∘ finSuccAboveEquiv 0) =
       (edges v).col := by
     ext i j

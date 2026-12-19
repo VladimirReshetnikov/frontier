@@ -78,7 +78,7 @@ lemma packing (hd : 0 < d) (D : Data K S) (hk : IsCompact K) (hp : Peaks S p)
     (hq : ∀ i, q i ∈ S) (hg : ∀ i j, i ≠ j → 0 < gap q i j)
     (hr : ∀ i j, r i j ∈ S) :
     1 + (∑ i, z (p i) i) + totalEdges p q r ≤ size (chart '' K) := by
-  letI : Nontrivial (Idx d) := Fin.nontrivial_iff_two_le.mpr (by omega)
+  let _ : Nontrivial (Idx d) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have h₁ : Pack K (fun x => ∃ i ∈ univ, singleZone S i x) (∑ i, z (p i) i) := by
     apply Pack.sum univ D.normal (singleZone S)
     · intro i _

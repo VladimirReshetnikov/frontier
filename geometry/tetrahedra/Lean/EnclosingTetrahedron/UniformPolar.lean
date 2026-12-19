@@ -22,7 +22,7 @@ variable {n : ℕ} {K : Set (Pt n)}
 theorem compact_widths (hi : (interior K).Nonempty) : IsCompact (widths K) := by
   have hc : IsClosed (widths K) := by
     unfold widths
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun x => isClosed_iInter fun _ =>
       isClosed_iInter fun z => isClosed_iInter fun _ => isClosed_le (by fun_prop) (by fun_prop)
   obtain ⟨x,hx⟩ := hi
@@ -87,8 +87,8 @@ theorem polar_enclosure (hk : IsCompact K) (hi : (interior K).Nonempty)
       ≤ (n:ℝ)^n := by
   obtain ⟨ha,hb⟩ := ENNReal.toReal_pos_iff.mp hp
   have hy := compact_widths hi
-  haveI : IsProbabilityMeasure (uniformLaw (widths K)) := by
-    rw [isProbabilityMeasure_iff,uniformLaw,Measure.smul_apply,Measure.restrict_apply_univ]
+  have : IsProbabilityMeasure (uniformLaw (widths K)) := by
+    rw [isProbabilityMeasure_iff,uniformLaw,_root_.smul_apply,Measure.restrict_apply_univ]
     exact ENNReal.inv_mul_cancel ha.ne' hb.ne
   apply width_enclosure hk (hi.mono interior_subset) hy (Set.Subset.refl _)
   · exact Measure.ae_smul_measure (ae_restrict_mem hy.measurableSet) _

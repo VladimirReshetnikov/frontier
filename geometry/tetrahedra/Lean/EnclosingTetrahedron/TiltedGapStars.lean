@@ -33,13 +33,13 @@ private lemma balanced (i : Fin 4) (p : Fin 4 → ℝ) (S c d : ℝ)
         (if j = i then ((S+d+d/3)/4) • vertP i else 0) := by
     by_cases he : j = i
     · subst j
-      simp only [n, if_true, h0]
+      simp only [n, ite_true, h0]
       module
     simp [n, he]
   simp only [hx, Finset.sum_add_distrib, ← Finset.smul_sum, sum_vertP,
     smul_zero, zero_add, ← Finset.sum_smul, ← Finset.sum_div, Finset.sum_neg_distrib,
     hp, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true, nsmul_eq_mul]
+    Finset.mem_univ, ite_true, nsmul_eq_mul]
   norm_num
   module
 
@@ -73,14 +73,14 @@ private lemma row (hc : IsCompact K) (hPK : P_tet ⊆ K) (hm : minEnclosingVol K
   have he (x) (hx : x ∈ K) (j) : ⟪n i (G i) S c d j, x⟫ ≤ h j := by
     by_cases hij : j = i
     · subst j
-      simp only [n, h, if_true, inner_smul_left, RCLike.conj_to_real]
+      simp only [n, h, ite_true, inner_smul_left, RCLike.conj_to_real]
       have h₁ := (hy x hx i).1
       unfold baryP at h₁
       linarith only [mul_nonneg hs h₁]
     have h₁ := mul_le_mul_of_nonneg_left (hy x hx j).2 (sub_nonneg.mpr (hcap j))
     have h₂ := mul_le_mul_of_nonneg_left (hy x hx i).2 hd
     have h₃ := inner_le_supportFun hc hx (W G i j)
-    simp only [n, h, b, if_neg hij, W, baryP, inner_add_left, inner_smul_left,
+    simp only [n, h, b, ite_eq_right hij, W, baryP, inner_add_left, inner_smul_left,
       RCLike.conj_to_real] at h₁ h₂ h₃ ⊢
     linarith only [h₁, h₂, h₃]
   have hh (j) : 0 ≤ h j := by simpa using he 0 (hPK zero_mem_P_tet) j
@@ -91,7 +91,7 @@ private lemma row (hc : IsCompact K) (hPK : P_tet ⊆ K) (hm : minEnclosingVol K
         rw [le_antisymm hle hs, mul_zero] at hD
         exact (not_lt.mpr hD) (pow_pos hpos _)
       have hii : 0 < h i := by
-        simp only [h, if_true]
+        simp only [h, ite_true]
         positivity
       have hb := balanced_slack_bound hm _ h (balanced i (G i) S c d hp h0) he
         (hii.trans_le (Finset.single_le_sum (fun j _ => hh j) (Finset.mem_univ i)))
@@ -110,7 +110,7 @@ private lemma row (hc : IsCompact K) (hPK : P_tet ⊆ K) (hm : minEnclosingVol K
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     norm_num
   simp only [heq, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true] at htot
+    ite_true] at htot
   simp only [b, Finset.sum_add_distrib, hb, hz, h0, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat] at htot
   linarith only [htot]

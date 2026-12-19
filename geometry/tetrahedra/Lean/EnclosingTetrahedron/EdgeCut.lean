@@ -28,11 +28,11 @@ theorem epCut_int (_hij : i ≠ j) (_ht : 0 < t) (ht' : t < 1 / 4) :
   have hopen : IsOpen {x : Rd 3 | ⟪-vertP j + t • (-vertP i), x⟫ < 1 - 3*t} :=
     isOpen_lt (continuous_const.inner continuous_id) continuous_const
   have hzero : (0 : Rd 3) ∈ {x : Rd 3 | ⟪-vertP j + t • (-vertP i), x⟫ < 1 - 3*t} := by
-    rw [mem_setOf_eq, inner_zero_right]
+    rw [mem_ofPred_eq, inner_zero_right]
     linarith
   refine Filter.mem_of_superset (hopen.mem_nhds hzero) ?_
   intro x hx
-  rw [mem_setOf_eq] at hx ⊢
+  rw [mem_ofPred_eq] at hx ⊢
   exact hx.le
 
 theorem epCut_rep (hij : i ≠ j) (ht : 0 < t) (ht' : t < 1 / 4) :
@@ -83,8 +83,8 @@ private theorem epCut_split (hij : i ≠ j) (ht : 0 < t) (ht' : t < 1 / 4)
     simpa [a, hi, hj] using hB k
   have hinner (k l : Fin 4) : ⟪vertP k, vertP l⟫ = if k = l then 3 else -1 := by
     by_cases h : k = l
-    · rw [if_pos h, h, vertP_inner_self]
-    · rw [if_neg h, vertP_inner_ne h]
+    · rw [ite_eq_left h, h, vertP_inner_self]
+    · rw [ite_eq_right h, vertP_inner_ne h]
   have hy (k) : a k ≤ baryP k y ∧ baryP k y ≤ B k := by
     have hid : baryP k y = a k + m * (B k - a k) := by
       simp only [baryP, y, B, a, inner_add_right, inner_sub_right, inner_smul_right, hinner]
@@ -108,7 +108,7 @@ private theorem epCut_split (hij : i ≠ j) (ht : 0 < t) (ht' : t < 1 / 4)
   · have hi := (hy i).1
     have hj := (hy j).1
     simp [a, hij, hij.symm, baryP, c] at hi hj
-    simp only [mem_setOf_eq, inner_add_left, inner_smul_left, RCLike.conj_to_real, inner_neg_left]
+    simp only [mem_ofPred_eq, inner_add_left, inner_smul_left, RCLike.conj_to_real, inner_neg_left]
     linarith [mul_le_mul_of_nonneg_left hi ht.le]
 
 /-- Besides the four original directions only the new cut direction is needed. -/

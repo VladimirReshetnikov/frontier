@@ -61,7 +61,7 @@ theorem exists_gap_max {K : Set (Rd 3)} (hKcomp : IsCompact K) (hPK : P_tet ⊆ 
     {q : Fin 4 → Rd 3 | ∀ i j, 0 ≤ gap q i j}
   have hc : IsCompact F := by
     refine (isCompact_univ_pi fun _ => hKcomp).inter_right ?_
-    simp only [setOf_forall]
+    simp only [ofPred_forall]
     exact isClosed_iInter fun i => isClosed_iInter fun j =>
       isClosed_le continuous_const (gap_continuous i j)
   -- Centroids of the four facets of P give twelve gaps equal to one third.
@@ -131,7 +131,7 @@ private lemma gap_movePoint (q : Fin 4 → Rd 3) (i : Fin 4) (x : Rd 3) (a b : F
         t * (if c = i then baryP b x - baryP b (q i) else 0) := by
     by_cases h : c = i
     · subst c
-      simp only [movePoint, if_true, baryP, inner_add_right, inner_smul_right]
+      simp only [movePoint, ite_true, baryP, inner_add_right, inner_smul_right]
       ring
     · simp [movePoint, h]
   unfold gap gapSlope
@@ -172,16 +172,16 @@ private lemma gap_sum_slope (q : Fin 4 → Rd 3) (i : Fin 4) (x : Rd 3)
         (baryP b x - baryP b (q b)) / gap q i b - (if b = i then 0 else 1) := by
       rcases eq_or_ne b i with rfl | h
       · simp
-      · rw [if_neg h, ← div_self (hp i b h.symm).ne', ← sub_div]
+      · rw [ite_eq_right h, ← div_self (hp i b h.symm).ne', ← sub_div]
         unfold gap
         ring
     simp_rw [hw]
     rw [Finset.sum_sub_distrib]
     have hcnt : ∑ b : Fin 4, (if b = i then (0 : ℝ) else 1) = 3 := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), if_pos rfl, zero_add]
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), ite_eq_left rfl, zero_add]
       calc
         _ = ∑ _j ∈ Finset.univ.erase i, (1 : ℝ) :=
-          Finset.sum_congr rfl fun j hj => if_neg (Finset.mem_erase.mp hj).1
+          Finset.sum_congr rfl fun j hj => ite_eq_right (Finset.mem_erase.mp hj).1
         _ = 3 := by simp
     rw [hcnt]
   have hcol : ∑ a, (baryP i x - baryP i (q i)) / gap q a i =

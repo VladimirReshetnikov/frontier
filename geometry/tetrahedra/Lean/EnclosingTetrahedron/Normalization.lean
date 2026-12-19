@@ -233,9 +233,15 @@ theorem volume_slack_tetrahedron (n : Fin 4 → Rd 3) (h : Fin 4 → ℝ)
         rw [hn3, inner_neg_left, inner_add_left, inner_add_left] at h3
         linarith
       refine ⟨?_, ?_, ?_, ?_⟩
-      · change 0 ≤ H⁻¹ * (h 0 - (N x) 0); rw [hN_apply]; positivity
-      · change 0 ≤ H⁻¹ * (h 1 - (N x) 1); rw [hN_apply]; positivity
-      · change 0 ≤ H⁻¹ * (h 2 - (N x) 2); rw [hN_apply]; positivity
+      · change 0 ≤ H⁻¹ * (h 0 - (N x) 0)
+        rw [hN_apply]
+        exact mul_nonneg (inv_nonneg.mpr hH.le) hs0
+      · change 0 ≤ H⁻¹ * (h 1 - (N x) 1)
+        rw [hN_apply]
+        exact mul_nonneg (inv_nonneg.mpr hH.le) hs1
+      · change 0 ≤ H⁻¹ * (h 2 - (N x) 2)
+        rw [hN_apply]
+        exact mul_nonneg (inv_nonneg.mpr hH.le) hs2
       · change H⁻¹ * (h 0 - (N x) 0) + H⁻¹ * (h 1 - (N x) 1) + H⁻¹ * (h 2 - (N x) 2) ≤ 1
         rw [hN_apply x 0, hN_apply x 1, hN_apply x 2]
         have hc0 : (0 : Fin 3).castSucc = (0 : Fin 4) := rfl
@@ -865,17 +871,17 @@ lemma B_param_eq_three_add_sum_bParam {K : Set (Rd 3)} (hKcomp : IsCompact K) (h
     B_param K = 3 + (bParam K 0 1 + bParam K 0 2 + bParam K 0 3 +
       bParam K 1 2 + bParam K 1 3 + bParam K 2 3) := by
   have h01 : -(vertP 0 + vertP 1) = (2 : ℝ) • (-EuclideanSpace.single 0 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   have h02 : -(vertP 0 + vertP 2) = (2 : ℝ) • (-EuclideanSpace.single 1 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   have h03 : -(vertP 0 + vertP 3) = (2 : ℝ) • (-EuclideanSpace.single 2 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   have h12 : -(vertP 1 + vertP 2) = (2 : ℝ) • (EuclideanSpace.single 2 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   have h13 : -(vertP 1 + vertP 3) = (2 : ℝ) • (EuclideanSpace.single 1 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   have h23 : -(vertP 2 + vertP 3) = (2 : ℝ) • (EuclideanSpace.single 0 (1 : ℝ)) := by
-    ext k; fin_cases k <;> (simp [vertP]; try norm_num)
+    ext k; fin_cases k <;> norm_num [vertP]
   simp only [B_param, bParam, Fin.sum_univ_three, h01, h02, h03, h12, h13, h23,
     supportFun_smul_dir hKcomp hKne (by norm_num : (0 : ℝ) ≤ 2)]
   ring

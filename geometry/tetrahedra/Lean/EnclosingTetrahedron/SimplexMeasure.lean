@@ -22,7 +22,7 @@ def standard (n : ℕ) : Set (Vec n) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i �
 
 lemma standard_compact (n : ℕ) : IsCompact (standard n) := by
   have h₀ : IsClosed {x : Vec n | ∀ i, 0 ≤ x i} := by
-    rw [Set.setOf_forall]
+    rw [Set.ofPred_forall]
     exact isClosed_iInter (fun i => isClosed_le continuous_const (continuous_apply i))
   have h₁ : IsClosed {x : Vec n | ∑ i, x i ≤ 1} :=
     isClosed_le (by fun_prop) continuous_const
@@ -157,7 +157,7 @@ theorem volume_region (A : Mat n n) (b : Vec n) (hd : 0 < |A.det|) :
     have eq (x : Vec n) : val A b x = Matrix.toLin' A x + b := by
       ext i
       simp [val, Matrix.mulVec, dotProduct, add_comm]
-    ext x; simp only [region, mem_setOf_eq, eq, Set.mem_preimage]
+    ext x; simp only [region, mem_ofPred_eq, eq, Set.mem_preimage]
   have hn : LinearMap.det (Matrix.toLin' A) ≠ 0 := by
     rw [LinearMap.det_toLin']; exact abs_pos.mp hd
   rw [he, Measure.addHaar_preimage_linearMap volume hn, measure_preimage_add_right,

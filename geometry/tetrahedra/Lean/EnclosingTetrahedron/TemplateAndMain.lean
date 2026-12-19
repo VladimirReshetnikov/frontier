@@ -921,7 +921,7 @@ theorem template_inclusions :
       rw [uVert_succ_apply, uVert_succ_apply, hσ i r]
       have hc : vertP i c = vertP (π i) (σ.symm c) := by
         have := hσ i (σ.symm c); simpa using this
-      simp only [hc, Equiv.apply_eq_iff_eq_symm_apply]
+      simp only [hc, ← Equiv.eq_symm_apply]
     match k with
     | 0 => exact ⟨0, by ext r; simp [T, uVert]⟩
     | 1 => exact ⟨(σ.symm 0).succ, hsucc_step 0⟩
@@ -955,20 +955,20 @@ theorem template_inclusions :
       change vertP a r * uVert i (0 : Fin 3).succ r = uVert (π i) (0 : Fin 3).succ r
       rw [uVert_succ_apply, uVert_succ_apply, mul_sub, ← hvert i r]
       by_cases hr : r = 0
-      · subst hr; rw [if_pos rfl, ← hvert i 0]; ring
-      · rw [if_neg hr]; ring
+      · subst hr; rw [ite_eq_left rfl, ← hvert i 0]; ring
+      · rw [ite_eq_right hr]; ring
     | 2 =>
       change vertP a r * uVert i (1 : Fin 3).succ r = uVert (π i) (1 : Fin 3).succ r
       rw [uVert_succ_apply, uVert_succ_apply, mul_sub, ← hvert i r]
       by_cases hr : r = 1
-      · subst hr; rw [if_pos rfl, ← hvert i 1]; ring
-      · rw [if_neg hr]; ring
+      · subst hr; rw [ite_eq_left rfl, ← hvert i 1]; ring
+      · rw [ite_eq_right hr]; ring
     | 3 =>
       change vertP a r * uVert i (2 : Fin 3).succ r = uVert (π i) (2 : Fin 3).succ r
       rw [uVert_succ_apply, uVert_succ_apply, mul_sub, ← hvert i r]
       by_cases hr : r = 2
-      · subst hr; rw [if_pos rfl, ← hvert i 2]; ring
-      · rw [if_neg hr]; ring
+      · subst hr; rw [ite_eq_left rfl, ← hvert i 2]; ring
+      · rw [ite_eq_right hr]; ring
   -- Now prove `(1/4) • vertP i - (5/4) • vertP j ∈ U_sum` for all `i ≠ j`!
   have hall_ne : ∀ i j : Fin 4, i ≠ j → (1 / 4 : ℝ) • vertP i - (5 / 4 : ℝ) • vertP j ∈ U_sum := by
     -- First get `(0, 1), (0, 2), (0, 3)` by coordinate permutations fixing `vertP 0 = (1,1,1)`!
@@ -1097,8 +1097,8 @@ theorem template_inclusions :
         have hstep : ∀ c : Fin 3, uVert i c.succ r = vertP i r * uVert 0 c.succ r := fun c => by
           rw [uVert_succ_apply, uVert_succ_apply, hv0 c, hv0 r]
           by_cases hr : r = c
-          · subst hr; rw [if_pos rfl]; ring
-          · rw [if_neg hr]; ring
+          · subst hr; rw [ite_eq_left rfl]; ring
+          · rw [ite_eq_right hr]; ring
         match k with
         | 0 => simp [uVert]
         | 1 => exact hstep 0
@@ -1501,9 +1501,9 @@ private lemma abs_det2_edge3R_le_one (p₁ q₁ p₂ q₂ : Fin 4) {r₁ r₂ : 
   set x := edge3R p₁ q₁ r₁ * edge3R p₂ q₂ r₂
   set y := edge3R p₂ q₂ r₁ * edge3R p₁ q₁ r₂
   have hx : |x| ≤ 1 := by
-    rw [abs_mul]; exact mul_le_one₀ (edge3R_abs_le_one p₁ q₁ r₁) (abs_nonneg _) (edge3R_abs_le_one p₂ q₂ r₂)
+    rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (edge3R_abs_le_one p₁ q₁ r₁)).trans (edge3R_abs_le_one p₂ q₂ r₂)
   have hy : |y| ≤ 1 := by
-    rw [abs_mul]; exact mul_le_one₀ (edge3R_abs_le_one p₂ q₂ r₁) (abs_nonneg _) (edge3R_abs_le_one p₁ q₁ r₂)
+    rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (edge3R_abs_le_one p₂ q₂ r₁)).trans (edge3R_abs_le_one p₁ q₁ r₂)
   have hxy : 0 ≤ x * y := by
     have heq : x * y = (edge3R p₁ q₁ r₁ * edge3R p₁ q₁ r₂) * (edge3R p₂ q₂ r₁ * edge3R p₂ q₂ r₂) := by ring
     rw [heq]

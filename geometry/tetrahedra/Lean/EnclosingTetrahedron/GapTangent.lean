@@ -21,7 +21,7 @@ private lemma gapWeight_eq (q : Fin 4 → Rd 3) (i j : Fin 4) :
     gapWeight (gap q) i j =
       (if i = j then ∑ k, (gap q k i)⁻¹ else 0) - (gap q i j)⁻¹ := by
   rcases eq_or_ne i j with rfl | hij
-  · rw [gapWeight, if_pos rfl, if_pos rfl,
+  · rw [gapWeight, ite_eq_left rfl, ite_eq_left rfl,
       ← Finset.add_sum_erase _ (fun k => (gap q k i)⁻¹) (Finset.mem_univ i)]
     simp
   · simp [gapWeight, hij]
@@ -29,13 +29,13 @@ private lemma gapWeight_eq (q : Fin 4 → Rd 3) (i j : Fin 4) :
 private lemma gapWeight_col_sum (q : Fin 4 → Rd 3) (j : Fin 4) :
     ∑ i, gapWeight (gap q) i j = 0 := by
   simp only [gapWeight_eq, Finset.sum_sub_distrib, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true, sub_self]
+    Finset.mem_univ, ite_true, sub_self]
 
 private lemma gapTangent_weights (q : Fin 4 → Rd 3) (i : Fin 4) (x : Rd 3) :
     gapTangent q i x =
       -(∑ j, gapWeight (gap q) i j * (baryP j x - baryP j (q j))) := by
   simp only [gapTangent, gapWeight_eq, sub_mul, ite_mul, zero_mul,
-    Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true, neg_sub]
+    Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true, neg_sub]
   congr 1
   exact Finset.sum_congr rfl fun j _ => by rw [div_eq_mul_inv, mul_comm]
 

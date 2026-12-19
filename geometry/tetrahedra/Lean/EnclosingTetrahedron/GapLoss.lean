@@ -73,7 +73,7 @@ theorem gap_loss_bound {G : Fin 4 → Fin 4 → ℝ} {S : ℝ} {a : Fin 4 → �
     · exact Or.inr ((max_eq_right h).trans_le (ha i _))
   have col (i) : gapLoss (c i) ≤ ∑ j, E j i := by
     by_cases h : G (k i) i ≤ 6/5
-    · rw [show c i = 6/5 from max_eq_left h, gapLoss, if_pos le_rfl]
+    · rw [show c i = 6/5 from max_eq_left h, gapLoss, ite_eq_left le_rfl]
       exact Finset.sum_nonneg fun j _ => hn j i
     have hi : k i ≠ i := by
       intro he
@@ -82,7 +82,7 @@ theorem gap_loss_bound {G : Fin 4 → Fin 4 → ℝ} {S : ℝ} {a : Fin 4 → �
     apply le_trans _ (Finset.single_le_sum (s := Finset.univ) (f := fun j => E j i)
       (fun j _ => hn j i) (Finset.mem_univ (k i)))
     rw [show c i = G (k i) i from max_eq_right (le_of_not_ge h)]
-    simpa only [E, if_neg hi] using loss_le_cost (hg _ _ hi)
+    simpa only [E, ite_eq_right hi] using loss_le_cost (hg _ _ hi)
   have row (i) : ∑ j, E i j = 20/19*S - 3*(1 + 41/800) -
       Real.log (∏ j ∈ Finset.univ.erase i, G i j) := by
     have hx := hs i
@@ -91,7 +91,7 @@ theorem gap_loss_bound {G : Fin 4 → Fin 4 → ℝ} {S : ℝ} {a : Fin 4 → �
       zero_add, Real.log_prod (fun j hj => (hg i j (Finset.mem_erase.mp hj).1.symm).ne')]
     have he : ∑ j ∈ Finset.univ.erase i, E i j =
         ∑ j ∈ Finset.univ.erase i, cost (G i j) :=
-      Finset.sum_congr rfl fun j hj => if_neg (Finset.mem_erase.mp hj).1.symm
+      Finset.sum_congr rfl fun j hj => ite_eq_right (Finset.mem_erase.mp hj).1.symm
     rw [he]
     simp only [cost, Finset.sum_sub_distrib, ← Finset.mul_sum, hx, Finset.sum_const]
     norm_num

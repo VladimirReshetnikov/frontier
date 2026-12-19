@@ -262,7 +262,6 @@ lemma pack_simplex (hc : Convex ℝ K) (v : Idx d → V d) (hv : ∀ i, v i ∈ 
     rw [Fin.sum_univ_succ (fun j => u j * v j i.succ)]
     simp only [u,Fin.cons_zero,Fin.cons_succ]
     simp_rw [mul_comm (x _) (v _ _)]
-    try rw [← mul_sum]
     ring
   · rw [size,volume_transform,volume_standard,ENNReal.toReal_ofReal (by positivity)]
     exact ht2.le.trans_eq (by field_simp)

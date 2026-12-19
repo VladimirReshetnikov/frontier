@@ -83,5 +83,9 @@ The section and equation numbers below follow [the T09 paper](../../tetrahedral_
 | [PolytopeVolume.lean](PolytopeVolume.lean) | Uses orthogonal slicing to define face volumes, differentiate volume under Minkowski addition, and derive vector-area cancellation and the pyramid formula. |
 | [MixedVolume.lean](MixedVolume.lean) | Develops mixed area `V2` and mixed volume `V3`, including symmetry, multilinearity and monotonicity. Computes the reference tetrahedron and cuboctahedron data and proves `mixedVolume_inclusion_bound`. |
 | [Normalization.lean](Normalization.lean) | Defines the minimum-volume problem. Proves existence, facet-centroid contact (Lemma 2) and affine normalization to `P_tet ⊆ K' ⊆ S_tet` with `minEnclosingVol K' = 72`. |
-| [DirectionalBounds.lean](DirectionalBounds.lean) | Derives the four tilted stars, intercept and centroid estimates, mixed-volume comparison and initial localization in Sections 3–5 (Lemmas 3–5). |
+| [TiltedStars.lean](TiltedStars.lean) | Constructs the four tilted supporting tetrahedra and bounds their average width and individual vertex degrees in Section 3. |
+| [InterceptEstimates.lean](InterceptEstimates.lean) | Proves the intercept product inequality in Section 4 (Lemma 3) and the extremal product and interpolation estimates used in Lemma 4. |
+| [UniformCentroid.lean](UniformCentroid.lean) | Proves the uniform centroid bound in Lemma 4 and translates it into a containment of tetrahedra. |
+| [DirectionalCentroid.lean](DirectionalCentroid.lean) | Sharpens Lemma 4 using the three intercepts in the chosen direction. |
+| [DirectionalBounds.lean](DirectionalBounds.lean) | Combines these estimates with the mixed-volume comparison in Section 5 and proves initial localization using Lemma 5. |
 | [TemplateAndMain.lean](TemplateAndMain.lean) | Proves the barycentric cap and improved width bound in Section 6. Establishes the template inclusions in Section 7 (Lemma 8, equation 19), closes Theorem 1 using the estimates of Sections 7–8 and proves the cube result of Section 9. |

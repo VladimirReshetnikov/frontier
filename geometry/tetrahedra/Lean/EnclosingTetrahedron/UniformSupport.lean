@@ -54,7 +54,7 @@ theorem exists_gap_max {K : Set ((Pt (d+1)))} (hKcomp : IsCompact K) (hPK : ∃ 
     {q : Arr (d+1) | ∀ i j, 0 ≤ gap q i j}
   have hc : IsCompact F := by
     refine (isCompact_univ_pi fun _ => hKcomp).inter_right ?_
-    simp only [setOf_forall]
+    simp only [ofPred_forall]
     exact isClosed_iInter fun i => isClosed_iInter fun j =>
       isClosed_le continuous_const (gap_continuous i j)
   obtain ⟨p,hpK,hp⟩ := hPK
@@ -99,7 +99,7 @@ private lemma gap_movePoint (q : Arr (d+1)) (i : Fin (d+1)) (x : Pt (d+1)) (a b 
         t * (if c = i then baryP b x - baryP b (q i) else 0) := by
     by_cases h : c = i
     · subst c
-      simp only [movePoint, if_true, baryP, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      simp only [movePoint, ite_true, baryP, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       ring
     · simp [movePoint, h]
   unfold gap gapSlope
@@ -139,16 +139,16 @@ private lemma gap_sum_slope (q : Arr (d+1)) (i : Fin (d+1)) (x : Pt (d+1))
         (baryP b x - baryP b (q b)) / gap q i b - (if b = i then 0 else 1) := by
       rcases eq_or_ne b i with rfl | h
       · simp
-      · rw [if_neg h, ← div_self (hp i b h.symm).ne', ← sub_div]
+      · rw [ite_eq_right h, ← div_self (hp i b h.symm).ne', ← sub_div]
         unfold gap
         ring
     simp_rw [hw]
     rw [Finset.sum_sub_distrib]
     have hcnt : ∑ b : Fin (d+1), (if b = i then (0 : ℝ) else 1) = (d : ℝ) := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), if_pos rfl, zero_add]
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), ite_eq_left rfl, zero_add]
       calc
         _ = ∑ _j ∈ Finset.univ.erase i, (1 : ℝ) :=
-          Finset.sum_congr rfl fun j hj => if_neg (Finset.mem_erase.mp hj).1
+          Finset.sum_congr rfl fun j hj => ite_eq_right (Finset.mem_erase.mp hj).1
         _ = (d : ℝ) := by simp
     rw [hcnt]
   have hcol : ∑ a, (baryP i x - baryP i (q i)) / gap q a i =
@@ -239,7 +239,7 @@ lemma tangent_linear (q : Arr (d+1)) (σ : Perm (Idx d)) (i : Idx d) (x : Pt (d+
     gapTangent q (σ i) x = gapTangent q (σ i) 0 +
       ∑ j, lap (fun a b => (gap q (σ b) (σ a))⁻¹) j i * x (σ j) := by
   simp only [lap,of_apply,sub_mul,ite_mul,zero_mul,Finset.sum_sub_distrib,
-    Finset.sum_ite_eq',Finset.mem_univ,if_true]
+    Finset.sum_ite_eq',Finset.mem_univ,ite_true]
   rw [Equiv.sum_comp σ (fun k => (gap q k (σ i))⁻¹),
     Equiv.sum_comp σ (fun k => (gap q (σ i) k)⁻¹ * x k)]
   simp only [gapTangent,baryP,Pi.zero_apply,neg_zero,zero_mul,Finset.sum_const_zero,sub_neg_eq_add,

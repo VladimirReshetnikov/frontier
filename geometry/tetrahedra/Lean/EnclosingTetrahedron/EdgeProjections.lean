@@ -192,8 +192,8 @@ private lemma coef_ray {s : ℝ} (hs : 0 < s) (i k : Fin 4) :
   rw [supportFun_smul_dir pt.isCompact pt.nonempty hs.le,
     P_tet_supportFun_neg_vertP, real_inner_smul_left, inner_neg_left]
   by_cases e : k = i
-  · subst k; rw [vertP_inner_self, if_pos rfl]; ring
-  · rw [vertP_inner_ne (Ne.symm e), if_neg e]; ring
+  · subst k; rw [vertP_inner_self, ite_eq_left rfl]; ring
+  · rw [vertP_inner_ne (Ne.symm e), ite_eq_right e]; ring
 
 private lemma coef_cone {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ t) (i j k : Fin 4) :
     c (s • (-vertP j + t • (-vertP i))) k =
@@ -203,21 +203,21 @@ private lemma coef_cone {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ t) (i j k : Fin 4) 
     real_inner_smul_left, inner_add_left, real_inner_smul_left, inner_neg_left, inner_neg_left]
   have e (a : Fin 4) : ⟪vertP a, vertP k⟫ = if k = a then 3 else -1 := by
     by_cases h : k = a
-    · subst a; rw [vertP_inner_self, if_pos rfl]
-    · rw [vertP_inner_ne (Ne.symm h), if_neg h]
+    · subst a; rw [vertP_inner_self, ite_eq_left rfl]
+    · rw [vertP_inner_ne (Ne.symm h), ite_eq_right h]
   rw [e, e]
   split_ifs <;> ring
 
 
 private lemma cut_mem_iff {i j : Fin 4} {t : ℝ} (x : Rd 3) :
     x ∈ epCut i j t ↔ x ∈ P_tet ∧ t ≤ baryP j x + t * baryP i x := by
-  simp only [epCut, Set.mem_inter_iff, Set.mem_setOf_eq, baryP, inner_add_left,
+  simp only [epCut, Set.mem_inter_iff, Set.mem_ofPred_eq, baryP, inner_add_left,
     real_inner_smul_left, inner_neg_left]
   exact and_congr_right fun _ => by constructor <;> intro h <;> linarith
 
 private lemma cut_vtx {i j : Fin 4} (hij : i ≠ j) {t : ℝ} (h : t < 1 / 4) :
     vertP i ∈ epCut i j t ∧ vertP j ∈ epCut i j t := by
-  simp only [cut_mem_iff, vertP_mem_P_tet, b_vert, if_neg hij, if_neg hij.symm, if_true,
+  simp only [cut_mem_iff, vertP_mem_P_tet, b_vert, ite_eq_right hij, ite_eq_right hij.symm, ite_true,
     true_and]
   constructor <;> linarith
 
@@ -339,12 +339,12 @@ private lemma cut_mix {Q : Set (Rd 3)} (hQ : HasHRep Q)
         · congr 1
           rw [hk, supportFun_smul_dir hQ.isCompact hQ.nonempty hs.le]
           simp only [coef_ray hs, mul_ite, mul_zero, Finset.sum_ite_eq',
-            Finset.mem_univ, if_true, a, if_neg e]
+            Finset.mem_univ, ite_true, a, ite_eq_right e]
           ring
       · congr 1
         rw [hk, supportFun_smul_dir hQ.isCompact hQ.nonempty hs.le, hq]
         simp only [coef_cone hs ht.le, mul_add, mul_ite, mul_zero, Finset.sum_add_distrib,
-          Finset.sum_ite_eq', Finset.mem_univ, if_true, a, if_neg hij]
+          Finset.sum_ite_eq', Finset.mem_univ, ite_true, a, ite_eq_right hij]
         ring
     _ = _ := by
       rw [Finset.sum_comm]
@@ -362,10 +362,10 @@ private lemma small_cut {i j : Fin 4} (hij : i ≠ j) (u : Rd 3) :
       (continuous_id.mul continuous_const).continuousAt.eventually
         (gt_mem_nhds (by simpa using hi))
     filter_upwards [e.filter_mono nhdsWithin_le_nhds] with t ht
-    rw [min_eq_right ht.le, comp, if_pos ⟨hij,hi⟩]
+    rw [min_eq_right ht.le, comp, ite_eq_left ⟨hij,hi⟩]
   · have he := le_antisymm (le_of_not_gt hi) (c_nn u i)
     filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
-    rw [comp, if_neg (fun h => hi h.2), he, mul_zero,
+    rw [comp, ite_eq_right (fun h => hi h.2), he, mul_zero,
       min_eq_left (mul_nonneg ht.le (c_nn _ _))]
 
 private lemma comp_sum {Q : Set (Rd 3)} (hQ : HasHRep Q)
@@ -412,7 +412,7 @@ private lemma hull_support (q : Fin 4 → Rd 3) (u : Rd 3) (j : Fin 4)
   suffices convexHull ℝ (Set.range q) ⊆ {x | ⟪u, x⟫ ≤ ⟪u, q j⟫} from fun _ hx => this hx
   refine convexHull_min (by rintro _ ⟨k, rfl⟩; exact h k) ?_
   intro x hx y hy a b ha hb hab
-  simp only [Set.mem_setOf_eq, inner_add_right, inner_smul_right] at hx hy ⊢
+  simp only [Set.mem_ofPred_eq, inner_add_right, inner_smul_right] at hx hy ⊢
   nlinarith [mul_le_mul_of_nonneg_left hx ha, mul_le_mul_of_nonneg_left hy hb,
     congrArg (fun t => t * ⟪u,q j⟫) hab]
 

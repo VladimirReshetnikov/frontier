@@ -107,7 +107,7 @@ lemma Data.full (d : Data) : 6 + d.Z - 2/5 * (5-d.S)^2 ≤ d.cost := by
       linarith only [d.quad i j, h]
   have h := sum_le_sum (s := univ) fun i _ =>
     sum_le_sum (s := univ) fun j _ => point i j
-  simp only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_univ, if_true,
+  simp only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_univ, ite_true,
     ← mul_sum, ← sum_mul, e] at h
   rw [sum_comm (f := fun i j => d.z j i)] at h
   have sq := sum_nonneg (s := univ) fun i _ => sq_nonneg (5*w i - (5-d.S))

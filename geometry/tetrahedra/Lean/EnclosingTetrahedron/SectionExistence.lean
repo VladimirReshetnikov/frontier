@@ -20,7 +20,7 @@ private def feasible (K : Set E) : Set Param :=
 
 private lemma closed_feasible (K : Set E) : IsClosed (feasible K) := by
   unfold feasible Fits
-  simp only [Set.setOf_forall, Set.setOf_and]
+  simp only [Set.ofPred_forall, Set.ofPred_and]
   apply isClosed_iInter
   intro x
   apply isClosed_iInter
@@ -98,7 +98,10 @@ theorem exists_frame {K : Set E} (hk : IsCompact K) (hi : (interior K).Nonempty)
     exact continuous_matrix fun i j => by simp only [Matrix.of_apply]; fun_prop
   obtain ⟨⟨M,c⟩,hm,hmax⟩ := (compact_feasible hi).exists_isMaxOn hn cont.continuousOn
   let N : Mat 4 4 := Matrix.of M
-  have hb : Bound K |N.det| := fun A b hf => hmax (show (A,b) ∈ feasible K from hf)
+  have hb : Bound K |N.det| := by
+    intro A b hf
+    have h := hmax (show (A,b) ∈ feasible K from hf)
+    exact h
   have hp := ha.trans_le (hb A b hf)
   let L : Mat 5 4 := Matrix.of (Fin.cons (α := fun _ => E)
     (fun j => -(∑ i, 4*N i j)) (fun i j => 4*N i j))

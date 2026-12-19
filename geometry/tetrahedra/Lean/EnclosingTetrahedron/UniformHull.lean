@@ -43,11 +43,11 @@ lemma face_high (hd : 0 < d) (i : Idx d) : face i i = 1 := by
 
 lemma face_low (hd : 0 < d) {i j : Idx d} (h : i ≠ j) : face j i < 1 := by
   have he : (univ.erase j).card = d := by simp
-  rw [face,avg_coord _ (by omega),if_pos (mem_erase.mpr ⟨h,mem_univ _⟩),he]
+  rw [face,avg_coord _ (by omega),ite_eq_left (mem_erase.mpr ⟨h,mem_univ _⟩),he]
   exact sub_lt_self _ (by positivity)
 
 lemma center_low (i : Idx d) : center d i < 1 := by
-  rw [center,avg_coord _ (by simp),if_pos (mem_univ i)]
+  rw [center,avg_coord _ (by simp),ite_eq_left (mem_univ i)]
   exact sub_lt_self _ (by simp;positivity)
 
 def shrink (t : ℝ) (S : Set (V d)) (p : Arr (d+1)) :=
@@ -130,7 +130,7 @@ lemma normal_hull (hn : Normal S) : Normal (convexHull ℝ S) := by
   intro x hx y hy a b _ _ he
   change (∑ i, x i) = d at hx
   change (∑ i, y i) = d at hy
-  simp only [Set.mem_setOf_eq,Pi.add_apply,Pi.smul_apply,smul_eq_mul,sum_add_distrib,
+  simp only [Set.mem_ofPred_eq,Pi.add_apply,Pi.smul_apply,smul_eq_mul,sum_add_distrib,
     ← mul_sum,hx,hy,← add_mul,he,one_mul]
 
 end Hull

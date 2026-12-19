@@ -89,7 +89,7 @@ theorem Bound.cone (h : Bound K D) (hD : 0 ≤ D) (hk : K.Nonempty) :
     ext i j
     cases j using Fin.cases with
     | zero =>
-      simp only [col, of_apply, Fin.cons_zero, Pi.sub_apply, Matrix.updateCol_apply, if_true,
+      simp only [col, of_apply, Fin.cons_zero, Pi.sub_apply, Matrix.updateCol_apply, ite_true,
         p, q, split_val, smul_eq_mul]
       rw [Fin.sum_univ_succ]
       simp [val, join, horiz, mul_comm, sum_neg_distrib]

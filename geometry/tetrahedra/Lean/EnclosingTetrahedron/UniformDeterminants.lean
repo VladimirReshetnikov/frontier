@@ -192,7 +192,7 @@ lemma selection_nonneg {f : ι → ι} {a : ι → ℝ} (ha : ∀ i, |a i| ≤ 1
     _ ≤ ∑ j, if f k = j then ‖t * a k‖ else 0 :=
       sum_le_sum_of_subset_of_nonneg (erase_subset _ _) (by intros; positivity)
     _ ≤ t := by
-      simp only [sum_ite_eq, mem_univ, if_true, Real.norm_eq_abs, abs_mul, abs_of_nonneg ht]
+      simp only [sum_ite_eq, mem_univ, ite_true, Real.norm_eq_abs, abs_mul, abs_of_nonneg ht]
       exact mul_le_of_le_one_right ht (ha _)
     _ < 1 := lt
 
@@ -227,13 +227,13 @@ lemma signless_rows (G : ι → ι → ℝ) :
   ext i k
   rw [of_apply,Finset.sum_apply]
   simp only [Pi.smul_apply,smul_eq_mul,mul_add,mul_ite,mul_zero,mul_one,
-    sum_add_distrib,sum_ite_eq',mem_univ,if_true]
+    sum_add_distrib,sum_ite_eq',mem_univ,ite_true]
   by_cases h : i = k
   · subst k
     simp [signless]
     rw [← sum_erase_add _ (fun x => if i = x then 0 else G i x) (mem_univ i)]
-    simp only [if_true,add_zero,← sum_erase_eq_sub (mem_univ i)]
-    exact sum_congr rfl fun j hj => (if_neg (mem_erase.mp hj).1.symm).symm
+    simp only [ite_true,add_zero,← sum_erase_eq_sub (mem_univ i)]
+    exact sum_congr rfl fun j hj => (ite_eq_right (mem_erase.mp hj).1.symm).symm
   · simp [signless,h]
 
 theorem signless_good (G : S → ι → ι → ℝ)
@@ -245,8 +245,8 @@ theorem signless_good (G : S → ι → ι → ℝ)
     (fun i j s => if i = j then 0 else G s i j) (fun i j => if i = j then 0 else 1) ?_ ?_
   · intro i j
     by_cases hij : i = j
-    · simp only [hij, if_true]; exact Good.const le_rfl
-    · simp only [hij, if_false]; exact h _ _ hij
+    · simp only [hij, ite_true]; exact Good.const le_rfl
+    · simp only [hij, ite_false]; exact h _ _ hij
   · intro f
     exact selection_nonneg (f := f) (a := fun i => if i = f i then 0 else 1)
       (by intro i; split <;> norm_num) (by intro i hi; simp [hi])
@@ -336,7 +336,7 @@ lemma reduced_expand (L : Sq d) (hL : ∀ i, ∑ j, L i j = 0) :
   rw [← e,expand_first,sum_eq_single r]
   · have h : T.submatrix r.succAbove Fin.succ = L.submatrix r.succAbove Fin.succ := by
       ext; simp [T,rooted,submatrix_apply,updateRow_apply,Fin.succAbove_ne]
-    rw [h, if_pos rfl]
+    rw [h, ite_eq_left rfl]
   · intro i _ hi; simp [hi]
   · simp
 
@@ -367,14 +367,14 @@ lemma rooted_rows (W : Idx d → Idx d → ℝ) (r : Idx d) :
   rw [of_apply,Finset.sum_apply]
   by_cases h : i = r
   · simp [rooted,weight,rootedRow,h,Pi.smul_apply]
-  simp only [rooted,updateRow_apply,h,if_false,weight,rootedRow,Pi.smul_apply,
-    smul_eq_mul,mul_add,mul_ite,mul_zero,mul_one,sum_add_distrib,sum_ite_eq',mem_univ,if_true]
+  simp only [rooted,updateRow_apply,h,ite_false,weight,rootedRow,Pi.smul_apply,
+    smul_eq_mul,mul_add,mul_ite,mul_zero,mul_one,sum_add_distrib,sum_ite_eq',mem_univ,ite_true]
   by_cases he : i = k
   · subst k
     have eq : ∑ j, (if i = j then 0 else W i j) = ∑ j, W i j - W i i := by
       rw [← sum_erase_add _ (fun x => if i = x then 0 else W i x) (mem_univ i)]
-      simp only [if_true,add_zero,← sum_erase_eq_sub (mem_univ i)]
-      exact sum_congr rfl fun j hj => if_neg (mem_erase.mp hj).1.symm
+      simp only [ite_true,add_zero,← sum_erase_eq_sub (mem_univ i)]
+      exact sum_congr rfl fun j hj => ite_eq_right (mem_erase.mp hj).1.symm
     simp [lap,eq]
   · simp [lap,he]
 

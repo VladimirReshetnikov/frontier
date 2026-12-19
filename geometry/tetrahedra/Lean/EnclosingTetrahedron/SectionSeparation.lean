@@ -83,7 +83,7 @@ private def target : Set Output :=
 
 private lemma target_closed : IsClosed target := by
   unfold target
-  simp only [Set.setOf_and, Set.setOf_forall]
+  simp only [Set.ofPred_and, Set.ofPred_forall]
   exact (isClosed_iInter fun j => isClosed_eq (by fun_prop) (by fun_prop)).inter
     (isClosed_iInter fun r => isClosed_iInter fun _ => isClosed_le (by fun_prop) (by fun_prop))
 

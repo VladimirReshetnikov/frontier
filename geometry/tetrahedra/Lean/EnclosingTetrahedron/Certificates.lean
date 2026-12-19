@@ -100,8 +100,9 @@ theorem C_fun_strictMonoOn : StrictMonoOn C_fun (Icc 0 (1 / 6)) := by
 theorem C_fun_continuousOn : ContinuousOn C_fun (Icc 0 (1 / 6)) := by
   intro e he
   unfold C_fun
-  refine ContinuousWithinAt.div continuousWithinAt_const ?_ (C_denom_pos he.1 he.2).ne'
-  fun_prop
+  have h : Continuous (fun t : ℝ => (1 + 3 * t) * (2 - 3 * t) ^ 2) := by fun_prop
+  exact ContinuousWithinAt.div continuousWithinAt_const h.continuousWithinAt
+    (C_denom_pos he.1 he.2).ne'
 
 theorem exists_unique_e_of_rho {ρ : ℝ} (h1 : 1 ≤ ρ) (h2 : ρ < 32 / 27) :
     ∃! e : ℝ, e ∈ Ico 0 (1 / 6) ∧ C_fun e = ρ := by

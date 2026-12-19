@@ -1,4 +1,4 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic
@@ -91,7 +91,7 @@ private lemma tree_expansion (G : Fin 4 → Fin 4 → ℝ) :
   simp only [gapDet, Matrix.det_fin_three, Matrix.of_apply,
     show (0 : Fin 3).castSucc = 0 by rfl, show (1 : Fin 3).castSucc = 1 by rfl,
     show (2 : Fin 3).castSucc = 2 by rfl]
-  simp only [gapWeight, Fin.reduceEq, if_true, if_false, erase0, erase1, erase2,
+  simp only [gapWeight, Fin.reduceEq, ite_true, ite_false, erase0, erase1, erase2,
     Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, or_self,
     not_false_eq_true, Finset.sum_singleton, trees]
   ring

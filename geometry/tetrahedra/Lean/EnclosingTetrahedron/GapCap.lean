@@ -63,7 +63,7 @@ theorem gap_cap_of_product {G : Fin 4 → Fin 4 → ℝ} {S U c : ℝ}
   have hrows (s : Finset (Fin 4)) :
       ∏ i ∈ s, P i ≤ ((S / 3) ^ 3) ^ s.card := by
     rw [← Finset.prod_const]
-    exact Finset.prod_le_prod (fun i _ => hP i) (fun i _ => hrow i)
+    exact Finset.prod_le_prod₀ (fun i _ => hP i) (fun i _ => hrow i)
   change 1 ≤ ∏ i, P i at hp
   constructor
   · have h := hp.trans (hrows Finset.univ)

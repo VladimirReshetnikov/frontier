@@ -138,7 +138,7 @@ theorem polygon (hk : IsCompact K) (hc : Convex ℝ K) (i j : I)
   unfold loss
   split
   · positivity
-  apply area_bound _ hp hq hd hz (fun _ hx => ⟨hx.1,hx.2.1⟩)
+  apply area_bound (F.missing i j) hp hq hd hz (fun _ hx => ⟨hx.1,hx.2.1⟩)
   · intro x hx r hr hr' hl
     have h := hx.2.2 _ (hc hw ha hr (sub_nonneg.mpr hr') (by ring))
     rw [gap_mix, gap_mix, ei, mul_zero, add_zero] at h

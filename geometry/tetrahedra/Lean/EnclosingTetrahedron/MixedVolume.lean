@@ -199,7 +199,7 @@ lemma unitCube_hasHRep (d : ℕ) : HasHRep (unitCube d) := by
     ((List.finRange d).flatMap fun i =>
       [(EuclideanSpace.single i (1 : ℝ), 1), (-EuclideanSpace.single i (1 : ℝ), 1)]) ?_
   ext x
-  simp only [unitCube, Set.mem_setOf_eq, List.mem_flatMap, List.mem_finRange, true_and,
+  simp only [unitCube, Set.mem_ofPred_eq, List.mem_flatMap, List.mem_finRange, true_and,
     List.mem_cons, List.not_mem_nil, or_false]
   constructor
   · intro hx p ⟨i, hpi⟩
@@ -355,7 +355,7 @@ private lemma faceSlice_smul_nonneg {d : ℕ} {A : Set (Rd (d + 1))}
       ext y; simp [faceSlice_nonempty hAc hAne hu]
     rw [h0A, h0F]
     ext y
-    simp only [faceSlice, Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [faceSlice, Set.mem_ofPred_eq, Set.mem_singleton_iff]
     have hsup0 : supportFun ({0} : Set (Rd (d + 1))) u = 0 := by simp [supportFun]
     rw [hsup0]
     constructor
@@ -1047,7 +1047,7 @@ private lemma sliceEquiv_e0_symm_succ {d : ℕ} (t : ℝ) (y : Rd d) (i : Fin d)
       have := congrArg (fun v : Rd (d + 1) => v 0) h0
       simp [e0] at this
     dsimp only [alignToE0]
-    rw [dif_neg hne]
+    rw [dite_eq_right hne]
     simp [halfTurnD, e0]
   have h2 := congrArg (fun p => p.2 i) ((sliceEquiv (e0 d) (norm_e0 d)).apply_symm_apply (t, y))
   rw [sliceEquiv_snd_apply, h1] at h2
@@ -1080,7 +1080,7 @@ theorem volume_stdSimplex3 : (volume stdSimplex3).toReal = 1 / 6 := by
     let S2 : Set (Rd 2) := { y : Rd 2 | (sliceEquiv (e0 2) (norm_e0 2)).symm (x, y) ∈ stdSimplex3 }
     have hS2_eq : S2 = -{ y : Rd 2 | 0 ≤ x ∧ 0 ≤ y 0 ∧ 0 ≤ y 1 ∧ x + y 0 + y 1 ≤ 1 } := by
       ext y
-      simp only [S2, stdSimplex3, Set.mem_neg, Set.mem_setOf_eq, PiLp.neg_apply]
+      simp only [S2, stdSimplex3, Set.mem_neg, Set.mem_ofPred_eq, PiLp.neg_apply]
       have h0 : ((sliceEquiv (e0 2) (norm_e0 2)).symm (x, y)) 0 = x := by
         rw [← inner_e0_left, sliceEquiv_symm_inner]
       have h1 : ((sliceEquiv (e0 2) (norm_e0 2)).symm (x, y)) 1 = -(y 0) :=
@@ -1110,7 +1110,7 @@ theorem volume_stdSimplex3 : (volume stdSimplex3).toReal = 1 / 6 := by
         have heq1 : { z : Rd 1 | (sliceEquiv (e0 1) (norm_e0 1)).symm (t, z) ∈
               { y : Rd 2 | 0 ≤ x ∧ 0 ≤ y 0 ∧ 0 ≤ y 1 ∧ x + y 0 + y 1 ≤ 1 } } =
             -{ z : Rd 1 | 0 ≤ x ∧ 0 ≤ t ∧ 0 ≤ z 0 ∧ x + t + z 0 ≤ 1 } := by
-          ext z; simp only [Set.mem_neg, Set.mem_setOf_eq, PiLp.neg_apply]
+          ext z; simp only [Set.mem_neg, Set.mem_ofPred_eq, PiLp.neg_apply]
           have h0 : ((sliceEquiv (e0 1) (norm_e0 1)).symm (t, z)) 0 = t := by
             rw [← inner_e0_left, sliceEquiv_symm_inner]
           have h1 : ((sliceEquiv (e0 1) (norm_e0 1)).symm (t, z)) 1 = -(z 0) :=
@@ -1128,7 +1128,7 @@ theorem volume_stdSimplex3 : (volume stdSimplex3).toReal = 1 / 6 := by
               refine ⟨WithLp.toLp 2 (fun _ : Fin 1 => u), ⟨hx.1, ht.1, hu0, by linarith⟩, rfl⟩
           rw [himg, Real.volume_Icc, sub_zero]
         · have hemp : { z : Rd 1 | 0 ≤ x ∧ 0 ≤ t ∧ 0 ≤ z 0 ∧ x + t + z 0 ≤ 1 } = ∅ := by
-            ext z; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+            ext z; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
             rintro ⟨_, ht0, hz0, hsum⟩
             exact ht ⟨ht0, by linarith⟩
           rw [hemp, Set.image_empty, measure_empty]
@@ -1150,7 +1150,7 @@ theorem volume_stdSimplex3 : (volume stdSimplex3).toReal = 1 / 6 := by
         ((by fun_prop : Continuous (fun t : ℝ => 1 - x - t)).intervalIntegrable _ _)]
       ring
     · have hemp : { y : Rd 2 | 0 ≤ x ∧ 0 ≤ y 0 ∧ 0 ≤ y 1 ∧ x + y 0 + y 1 ≤ 1 } = ∅ := by
-        ext y; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        ext y; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
         rintro ⟨hx0, hy0, hy1, hsum⟩
         exact hx ⟨hx0, by linarith⟩
       rw [hemp, measure_empty]
@@ -1349,9 +1349,7 @@ lemma inner_vertP_eq (i : Fin 4) (x : Rd 3) :
       | 1 => x 0 - x 1 - x 2
       | 2 => -x 0 + x 1 - x 2
       | 3 => -x 0 - x 1 + x 2 := by
-  fin_cases i <;>
-  · simp [vertP, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply]
-    try ring
+  fin_cases i <;> simp [vertP, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply] <;> ring
 
 lemma P_tet_coord_abs_le {x : Rd 3} (hx : x ∈ P_tet) (j : Fin 3) : |x j| ≤ 1 := by
   have h0 := hx 0; have h1 := hx 1; have h2 := hx 2; have h3 := hx 3
@@ -1449,7 +1447,7 @@ lemma P_tet_isHPolytope : IsHPolytope U_P P_tet := by
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hu
     exact normalP_norm i
   · ext x
-    simp only [U_P, Set.mem_setOf_eq, Finset.mem_image, Finset.mem_univ, true_and,
+    simp only [U_P, Set.mem_ofPred_eq, Finset.mem_image, Finset.mem_univ, true_and,
       forall_exists_index, forall_apply_eq_imp_iff]
     change (∀ i : Fin 4, ⟪-vertP i, x⟫ ≤ 1) ↔ ∀ i : Fin 4, ⟪normalP i, x⟫ ≤ supportFun P_tet (normalP i)
     refine forall_congr' fun i => ?_
@@ -2030,9 +2028,9 @@ theorem faceVol_D_body_axis (j : Fin 3) (s : ℝ) (hs : s = 1 ∨ s = -1) :
         rw [inner_e0_left] at hle; simpa using hle
     have hslice : faceSlice D_body (e0 2) (norm_e0 2) = { y : Rd 2 | |y 0| + |y 1| ≤ 2 } := by
       ext y
-      simp only [faceSlice, Set.mem_setOf_eq]
+      simp only [faceSlice, Set.mem_ofPred_eq]
       rw [hsup, D_body_eq_setOf]
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       have h0 : ((sliceEquiv (e0 2) (norm_e0 2)).symm (2, y)) 0 = 2 := by
         rw [← inner_e0_left, sliceEquiv_symm_inner]
       have h1 : ((sliceEquiv (e0 2) (norm_e0 2)).symm (2, y)) 1 = -(y 0) :=
@@ -2096,7 +2094,7 @@ theorem faceVol_D_body_axis (j : Fin 3) (s : ℝ) (hs : s = 1 ∨ s = -1) :
         intro t
         have heq1 : { z : Rd 1 | (sliceEquiv (e0 1) (norm_e0 1)).symm (t, z) ∈ unitCube 2 } =
             { z : Rd 1 | |t| ≤ 1 ∧ |z 0| ≤ 1 } := by
-          ext z; simp only [unitCube, Set.mem_setOf_eq, Fin.forall_fin_two]
+          ext z; simp only [unitCube, Set.mem_ofPred_eq, Fin.forall_fin_two]
           have h0 : ((sliceEquiv (e0 1) (norm_e0 1)).symm (t, z)) 0 = t := by
             rw [← inner_e0_left, sliceEquiv_symm_inner]
           have h1 : ((sliceEquiv (e0 1) (norm_e0 1)).symm (t, z)) 1 = -(z 0) :=
@@ -2110,7 +2108,7 @@ theorem faceVol_D_body_axis (j : Fin 3) (s : ℝ) (hs : s = 1 ∨ s = -1) :
             · intro hu; exact ⟨WithLp.toLp 2 (fun _ : Fin 1 => u), ⟨abs_le.mpr ht, abs_le.mpr hu⟩, rfl⟩
           rw [himg1, Real.volume_Icc]; norm_num
         · have hemp : { z : Rd 1 | |t| ≤ 1 ∧ |z 0| ≤ 1 } = ∅ := by
-            ext z; simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+            ext z; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
             rintro ⟨ht1, _⟩; exact ht (abs_le.mp ht1)
           rw [hemp, Set.image_empty, measure_empty]
       simp_rw [hsl, lintegral_indicator measurableSet_Icc, lintegral_const,
@@ -2125,7 +2123,7 @@ theorem faceVol_D_body_axis (j : Fin 3) (s : ℝ) (hs : s = 1 ∨ s = -1) :
   have hTD : T '' D_body = D_body := by
     have hTmem : ∀ y : Rd 3, y ∈ D_body ↔ T y ∈ D_body := by
       intro y
-      simp only [D_body_eq_setOf, Set.mem_setOf_eq]
+      simp only [D_body_eq_setOf, Set.mem_ofPred_eq]
       have hcoord : ∀ k : Fin 3, |(T y) k| = |y (Equiv.swap 0 j k)| := fun k => by
         change |s * y (Equiv.swap 0 j k)| = _
         rw [abs_mul]; rcases hs with rfl | rfl <;> simp
@@ -2175,7 +2173,7 @@ theorem faceVol_D_body_tri (i : Fin 4) :
     have hsing : ∃ y₀ : Rd 2, faceSlice (-P_tet) (normalP i) (normalP_norm i) = {y₀} := by
       refine ⟨(sliceEquiv (normalP i) (normalP_norm i) (-vertP i)).2, ?_⟩
       ext y
-      simp only [faceSlice, Set.mem_setOf_eq, Set.mem_singleton_iff]
+      simp only [faceSlice, Set.mem_ofPred_eq, Set.mem_singleton_iff]
       have hsup_neg : supportFun (-P_tet) (normalP i) = 3 / Real.sqrt 3 := by
         rw [supportFun_neg hPcomp hPne]
         have : -normalP i = (1 / Real.sqrt 3) • vertP i := by simp [normalP, neg_smul]
@@ -2375,7 +2373,7 @@ theorem V3_P_negP_eq {K : Set (Rd 3)} (hK : HasHRep K) (hKint : (interior K).Non
     refine Finset.sum_congr rfl fun u _ => ?_
     rcases u with ⟨u, hu⟩
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hu
-    simp only [f, dif_pos (normalP_norm i)]
+    simp only [f, dite_eq_left (normalP_norm i)]
     rw [(faceVol_D_body_tri i).1, faceVol_P_tet i]
   have hU2 : ∑ u ∈ U₂, f u = 3 * V3 (-P_tet) (-P_tet) K := by
     -- Compute `3 * V3 (-P_tet) (-P_tet) K` via `IsHPolytope U₂ (-P_tet)`.
@@ -2401,7 +2399,7 @@ theorem V3_P_negP_eq {K : Set (Rd 3)} (hK : HasHRep K) (hKint : (interior K).Non
     refine Finset.sum_congr rfl fun u _ => ?_
     obtain ⟨v, hv, hvEq⟩ := Finset.mem_image.mp u.2
     obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hv
-    simp only [f, dif_pos (hnegP_H.2.2.1 u.1 u.2)]
+    simp only [f, dite_eq_left (hnegP_H.2.2.1 u.1 u.2)]
     have huEq : u.1 = -normalP i := by rw [← hvEq, ← hi]
     have hfv_neg : faceVol (-P_tet) (-normalP i) (by rw [norm_neg]; exact normalP_norm i) = 2 * Real.sqrt 3 := by
       let N := LinearIsometryEquiv.neg ℝ (E := Rd 3)
@@ -2416,7 +2414,7 @@ theorem V3_P_negP_eq {K : Set (Rd 3)} (hK : HasHRep K) (hKint : (interior K).Non
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     have h1 : ‖EuclideanSpace.single j (1 : ℝ)‖ = 1 := by simp
-    simp only [f, dif_pos h1]
+    simp only [f, dite_eq_left h1]
     have hfv := faceVol_D_body_axis j 1 (Or.inl rfl)
     simp only [one_smul] at hfv
     rw [hfv]; ring
@@ -2426,7 +2424,7 @@ theorem V3_P_negP_eq {K : Set (Rd 3)} (hK : HasHRep K) (hKint : (interior K).Non
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     have h1 : ‖-EuclideanSpace.single j (1 : ℝ)‖ = 1 := by simp
-    simp only [f, dif_pos h1]
+    simp only [f, dite_eq_left h1]
     have hfv := faceVol_D_body_axis j (-1) (Or.inr rfl)
     simp only [neg_one_smul] at hfv
     rw [hfv]; ring

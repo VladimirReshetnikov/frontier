@@ -50,7 +50,15 @@ Taking the supremum of the volume ratio over all such bodies gives the interval 
 
 ## Build and check
 
-Install Lean through [elan](https://github.com/leanprover/elan). From the Frontier repository root, run
+With [Leap](https://github.com/zksecurity/leap) installed, run these commands in a Linux checkout, including WSL. The first target verifies the dimension-independent bound. The second checks all the public results listed in [Audit](EnclosingTetrahedron/Audit.lean).
+
+```sh
+cd geometry/tetrahedra/Lean
+leap -j 2 build EnclosingTetrahedron.UniformHull
+leap -j 2 build EnclosingTetrahedron.Audit
+```
+
+For a stock Lean build, install Lean through [elan](https://github.com/leanprover/elan). From the Frontier repository root, run
 
 ```sh
 cd geometry/tetrahedra/Lean
@@ -58,7 +66,7 @@ lake exe cache get
 lake build
 ```
 
-The [toolchain](lean-toolchain) selects Lean 4.32.0. The [Lake configuration](lakefile.toml) requires Mathlib v4.32.0 and the [manifest](lake-manifest.json) pins its transitive dependencies. The cache command downloads prebuilt dependencies. Lake stores downloads and generated build files in the ignored `.lake/` directory.
+The [toolchain](lean-toolchain) selects Lean 4.36.0. The [Lake configuration](lakefile.toml) requires Mathlib v4.36.0 and the [manifest](lake-manifest.json) pins its transitive dependencies. The cache command downloads prebuilt dependencies. Lake stores downloads and generated build files in the ignored `.lake/` directory.
 
 With the dependencies already present, `lake build EnclosingTetrahedron.Six` checks just the new bound and its prerequisites. Use `import EnclosingTetrahedron.Six` to access it without loading the older tilted-star estimates or the T57 partition statement.
 

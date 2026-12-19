@@ -273,7 +273,7 @@ theorem volume_sheared_prism {d : ℕ} {u : Rd (d + 1)} (hu : ‖u‖ = 1)
         refine Prod.ext ?_ ?_
         · dsimp only [s]; rw [div_mul_cancel₀ _ hb.ne']; ring
         · dsimp only [vadd_eq_add]; rw [add_comm]
-    · simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    · simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       rintro ⟨y, _, s, hs, hEq⟩
       have hf : τ = h₀ + s * ⟪u, b⟫ := by
         have := congrArg (fun z => (sliceEquiv u hu z).1) hEq
@@ -289,7 +289,7 @@ theorem volume_sheared_prism {d : ℕ} {u : Rd (d + 1)} (hu : ‖u‖ = 1)
       ext ⟨τ, y'⟩
       simp only [Set.mem_preimage, Set.mem_prod, g]
       have := Set.ext_iff.mp (hslice_eq τ) y'
-      simp only [Set.mem_setOf_eq] at this
+      simp only [Set.mem_ofPred_eq] at this
       rw [this]
       split_ifs with hτ
       · simp only [hτ, true_and]
@@ -460,7 +460,7 @@ theorem faceSlice_hasHRep {d : ℕ} {U : Finset (Rd (d + 1))} {A : Set (Rd (d + 
   refine hasHRep_of_list (faceSlice_nonempty hA.isCompact hA.1 hu)
     (faceSlice_isCompact hA.isCompact hu).isBounded L ?_
   ext y
-  simp only [faceSlice, Set.mem_setOf_eq, L, List.mem_map, Finset.mem_toList,
+  simp only [faceSlice, Set.mem_ofPred_eq, L, List.mem_map, Finset.mem_toList,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
   have hinner : ∀ v : Rd (d + 1),
       ⟪v, (sliceEquiv u hu).symm (supportFun A u, y)⟫ =
@@ -582,7 +582,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
           (continuous_snd.comp (sliceEquiv_continuous hu))).isBounded.subset hsub
       have hE_inter : (⋂ n : ℕ, E (1 / ((n : ℝ) + 1))) = faceSlice A u.1 hu := by
         ext y
-        simp only [Set.mem_iInter, E, faceSlice, Set.mem_setOf_eq]
+        simp only [Set.mem_iInter, E, faceSlice, Set.mem_ofPred_eq]
         rw [isHPolytope_mem_iff hA]
         constructor
         · intro h v hv
@@ -698,7 +698,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
     have hdiff_cov : A_t \ A ⊆ ⋃ u ∈ U.attach, S_u u := by
       intro x ⟨hxAt, hxnotA⟩
       rw [hA.2.2.2] at hxnotA
-      simp only [Set.mem_setOf_eq, not_forall, not_le] at hxnotA
+      simp only [Set.mem_ofPred_eq, not_forall, not_le] at hxnotA
       obtain ⟨u, hu, hgt⟩ := hxnotA
       exact Set.mem_biUnion (Finset.mem_attach U ⟨u, hu⟩) ⟨hxAt, hgt⟩
     have hSu_meas : ∀ u : {u // u ∈ U}, MeasurableSet (S_u u) := fun u => by
@@ -729,7 +729,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
           have := hy.1 u.1 u.2; rwa [sliceEquiv_symm_inner] at this
         have hτ_mem : τ ∈ Set.Ioc (supportFun A u.1) (supportFun A u.1 + t * supportFun B u.1) :=
           ⟨hτ_gt, hτ_le⟩
-        rw [if_pos hτ_mem]
+        rw [ite_eq_left hτ_mem]
         have hu_pos : 0 < supportFun A u.1 := lt_of_lt_of_le (half_pos hr₀) (hA_hpos u.1 u.2)
         have hτ_pos : 0 < τ := hu_pos.trans hτ_gt
         have hsc_pos : 0 < supportFun A u.1 / τ := div_pos hu_pos hτ_pos
@@ -822,7 +822,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
         (measure_mono hdiff_cov).trans (measure_biUnion_finset_le _ _)
       have hfinA : volume A ≠ ⊤ := hA.isCompact.measure_lt_top.ne
       have hfinS : ∀ u ∈ U.attach, volume (S_u u) ≠ ⊤ := fun u _ =>
-        (hAt_bdd.subset (fun _ hx => hx.1)).measure_lt_top.ne
+        (hAt_bdd.subset (show S_u u ⊆ A_t from fun _ hx => hx.1)).measure_lt_top.ne
       have hfinSum : ∑ u ∈ U.attach, volume (S_u u) ≠ ⊤ :=
         ENNReal.sum_ne_top.mpr hfinS
       have h3 : (volume (A + t • B)).toReal ≤
@@ -883,7 +883,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
             ⋃ v ∈ (U.erase u.1 : Set (Rd (d + 1))),
               { y : Rd d | ⟪v, (sliceEquiv u.1 hu).symm (supportFun A u.1, y)⟫ = supportFun A v } := by
           intro y ⟨hyF, hyNot⟩
-          simp only [Set.mem_iUnion, F_eps, Set.mem_setOf_eq, not_exists, not_and,
+          simp only [Set.mem_iUnion, F_eps, Set.mem_ofPred_eq, not_exists, not_and,
             not_forall, not_le] at hyNot
           have hnot_strict : ¬ (∀ v ∈ U, v ≠ u.1 →
               ⟪v, (sliceEquiv u.1 hu).symm (supportFun A u.1, y)⟫ < supportFun A v) := by
@@ -929,7 +929,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
           · have hempty : { y : Rd d |
                 ⟪v, (sliceEquiv u.1 hu).symm (supportFun A u.1, y)⟫ = supportFun A v } = ∅ := by
               ext y
-              simp only [hv_neg, inner_neg_left, sliceEquiv_symm_inner, Set.mem_setOf_eq,
+              simp only [hv_neg, inner_neg_left, sliceEquiv_symm_inner, Set.mem_ofPred_eq,
                 Set.mem_empty_iff_false, iff_false]
               have h1 := hA_hpos u.1 u.2
               have h2 := hA_hpos v hv'.2
@@ -1103,7 +1103,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
             g ⁻¹' (Set.Ioc (supportFun A u.1) (supportFun A u.1 + t * supportFun B u.1) ×ˢ
               F_eps u ε) := by
           ext ⟨τ, y'⟩
-          simp only [Set.mem_preimage, Set.mem_prod, g, Set.mem_setOf_eq]
+          simp only [Set.mem_preimage, Set.mem_prod, g, Set.mem_ofPred_eq]
           constructor
           · rintro ⟨y, hyF, s, hs, hEq⟩
             have hf : τ = supportFun A u.1 + s * supportFun B u.1 := by
@@ -1174,7 +1174,7 @@ private theorem tendsto_volume_add_smul_sub_div_zero_mem {d : ℕ}
       rw [hPu_vol u]
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         ((faceSlice_isCompact hA.isCompact (hA.2.2.1 u.1 u.2)).isBounded.subset
-          (fun _ hy => hy.1)).measure_lt_top.ne
+          (show F_eps u ε ⊆ _ from fun _ hy => hy.1)).measure_lt_top.ne
     have htoReal := ENNReal.toReal_mono hfinAB hvol_ge
     rw [ENNReal.toReal_add hfinA (ENNReal.sum_ne_top.mpr hfinP), ENNReal.toReal_sum hfinP] at htoReal
     have hsum_eq : ∑ u ∈ U.attach, (volume (P_u u)).toReal =
@@ -1397,7 +1397,7 @@ theorem mem_of_faceVol_pos {d : ℕ} {U : Finset (Rd (d + 1))} {A : Set (Rd (d +
     intro y hy
     let x := (sliceEquiv u hu).symm (supportFun A u, y)
     by_contra hnot
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq, not_exists] at hnot
+    simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists] at hnot
     have hstrict : ∀ v ∈ U, ⟪v, x⟫ < supportFun A v := fun v hv =>
       lt_of_le_of_ne ((isHPolytope_mem_iff hA).mp hy v hv) (hnot v hv)
     have hx_int : x ∈ interior A := by
@@ -1424,7 +1424,7 @@ theorem mem_of_faceVol_pos {d : ℕ} {U : Finset (Rd (d + 1))} {A : Set (Rd (d +
     · have hempty : { y : Rd d |
           ⟪v, (sliceEquiv u hu).symm (supportFun A u, y)⟫ = supportFun A v } = ∅ := by
         ext y
-        simp only [hv_neg, inner_neg_left, sliceEquiv_symm_inner, Set.mem_setOf_eq,
+        simp only [hv_neg, inner_neg_left, sliceEquiv_symm_inner, Set.mem_ofPred_eq,
           Set.mem_empty_iff_false, iff_false]
         have hp : a₀ + (r₀ / 2) • u ∈ A := interior_subset (hballA (by
           rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
@@ -1669,7 +1669,7 @@ theorem common_normals_minkowski3 {d : ℕ}
         ((List.finRange (d + 1)).flatMap fun i =>
           [(EuclideanSpace.single i (1 : ℝ), 0), (-EuclideanSpace.single i (1 : ℝ), 0)]) ?_
       ext x
-      simp only [Set.mem_singleton_iff, Set.mem_setOf_eq, List.mem_flatMap, List.mem_finRange,
+      simp only [Set.mem_singleton_iff, Set.mem_ofPred_eq, List.mem_flatMap, List.mem_finRange,
         true_and, List.mem_cons, List.not_mem_nil, or_false]
       constructor
       · rintro rfl p ⟨i, rfl | rfl⟩ <;> simp
@@ -1757,7 +1757,7 @@ theorem common_normals_minkowski3 {d : ℕ}
         ext y; simp [faceSlice_nonempty hAc hAne hu_norm]
       rw [h0A, h0F]
       ext y
-      simp only [faceSlice, Set.mem_setOf_eq, Set.mem_singleton_iff]
+      simp only [faceSlice, Set.mem_ofPred_eq, Set.mem_singleton_iff]
       have hsup0 : supportFun ({0} : Set (Rd (d + 1))) u = 0 := by simp [supportFun]
       rw [hsup0]
       constructor

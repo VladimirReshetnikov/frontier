@@ -39,7 +39,11 @@ lemma box_volume {R : ℝ} (h : 0 < R) (n : ℕ) :
     (volume (box n R)).toReal = R^n / n.factorial := by
   have eq : box n R = transform (R • (1 : Mat n n)) 0 '' standard n := by
     rw [box_eq h]
-    simp [transform,smul_mulVec]
+    have e : transform (R • (1 : Mat n n)) 0 = (fun x => R • x) := by
+      funext x
+      simp [transform,Matrix.smul_mulVec]
+    rw [e]
+    rfl
   rw [eq,volume_transform,det_smul,det_one,mul_one,Fintype.card_fin,abs_of_pos (pow_pos h _),
     volume_standard,ENNReal.toReal_ofReal (by positivity)]
   ring
@@ -89,8 +93,12 @@ private lemma rotate_affine (σ : Equiv.Perm J) (R : ℝ) :
   refine ⟨D.submatrix (fun i : Fin 4 => σ i.succ) id,fun i => c (σ i.succ),?_⟩
   have e (x : V) (j : J) : coord R x j = Simplex.val D c x j := by
     cases j using Fin.cases with
-    | zero => simp [Simplex.val,D,c,coord,sub_eq_add_neg]
-    | succ i => simp [Simplex.val,D,c,coord,Matrix.one_apply,ite_mul]
+    | zero =>
+      have h0 : D 0 = (fun _ => -1) := rfl
+      simp [Simplex.val,h0,c,coord,sub_eq_add_neg]
+    | succ i =>
+      have hs : D i.succ = (1 : Mat 4 4) i := rfl
+      simp [Simplex.val,hs,c,coord,Matrix.one_apply,ite_mul]
   funext x i
   rw [← val_eq]
   exact e x _
@@ -177,7 +185,7 @@ lemma patch_bound {R : ℝ} (hr : 0 < R) {i j : J} (h : i ≠ j)
   have v : volume.real (box 2 R) = R^2/2 := by
     rw [Measure.real,box_volume hr]; norm_num
   rw [← v]
-  apply fiber hr hs (box_compact hr 2).measure_lt_top.ne h hk'.1 hk'.2 _ (fun _ hx => hx.2)
+  apply fiber hr hs (box_compact hr 2).measure_lt_top.ne h hk'.1 hk'.2 (patch R i j S) (fun _ hx => hx.2)
   intro x hx l _ _ hl
   have hx' := mem_box.mp hx.1
   constructor
@@ -329,11 +337,11 @@ private lemma estimate (hb : Body B A) {t : ℝ} (ht : 0 < t) (hr : 0 < A+t)
     rcases tr i j hn with h|h
     · apply Set.mem_biUnion (Finset.mem_univ i)
       apply Set.mem_biUnion (Finset.mem_univ j)
-      simp only [f,pieces,if_pos h]
+      simp only [f,pieces,ite_eq_left h]
       exact missing_pair hb ht hx hd i j hs
     · apply Set.mem_biUnion (Finset.mem_univ j)
       apply Set.mem_biUnion (Finset.mem_univ i)
-      simp only [f,pieces,if_pos h]
+      simp only [f,pieces,ite_eq_left h]
       exact missing_pair hb ht hx hd j i fun k a b => hs k b a
   have sub : thin R ∪ union₂ f ⊆ box 4 R := by
     rintro x (h|h)
@@ -442,7 +450,7 @@ private lemma delta_poly : HasHRep delta := by
     ((v,1) :: (List.finRange 4).map (fun i => (-EuclideanSpace.single i (1:ℝ),0)))
   ext x
   rw [delta_mem]
-  simp only [Set.mem_setOf_eq,List.forall_mem_cons,List.forall_mem_map,List.mem_finRange,
+  simp only [Set.mem_ofPred_eq,List.forall_mem_cons,List.forall_mem_map,List.mem_finRange,
     forall_true_left,hv,inner_neg_left,EuclideanSpace.inner_single_left,
     RCLike.conj_to_real,one_mul,neg_nonpos]
   exact and_comm
@@ -450,7 +458,7 @@ private lemma delta_poly : HasHRep delta := by
 private lemma delta_int : (interior delta).Nonempty := by
   let D : Set (Rd 4) := {x | (∀ i, 0 < x i) ∧ ∑ i, x i < 1}
   have ho : IsOpen D := by
-    simp only [D,Set.setOf_and,Set.setOf_forall]
+    simp only [D,Set.ofPred_and,Set.ofPred_forall]
     exact (isOpen_iInter_of_finite fun i => isOpen_lt (by fun_prop) (by fun_prop)).inter
       (isOpen_lt (by fun_prop) (by fun_prop))
   have hs : D ⊆ delta := fun x hx => (delta_mem x).mpr ⟨fun i => (hx.1 i).le,hx.2.le⟩
@@ -592,7 +600,7 @@ lemma inner_simplex (hk : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
 lemma projected_eq : F.projected = P₂ F.body F.A := by
   have e (i j : I) : omitted F.body F.A i j = F.missing i j := by
     ext p
-    simp only [omitted,body,missing,Set.mem_setOf_eq,Set.forall_mem_image,F.reinsert]
+    simp only [omitted,body,missing,Set.mem_ofPred_eq,Set.forall_mem_image,F.reinsert]
   unfold projected P₂
   congr 1
   simp only [e,sum_div]

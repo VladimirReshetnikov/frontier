@@ -121,7 +121,7 @@ lemma pair_pack (hne : i ≠ j) (a b : V d) (ha : a ∈ S) (hb : b ∈ S)
     · intro k; rw [e]; split <;> linarith [hw k]
     · intro k hk;by_contra h
       have hh : ¬ (k = i ∨ k = j) := h
-      rw [e,if_neg hh] at hk
+      rw [e,ite_eq_right hh] at hk
       linarith [hw k]
   · rw [ei];unfold t z
     linarith only [mul_lt_mul_of_pos_left hi hwi]
@@ -161,7 +161,7 @@ lemma axis_pack (hne : i ≠ j) {a : V d} (ha : a ∈ S) (hm : ∀ b ∈ S, b i 
   · intro k;rw [he];split <;> linarith [hw k]
   · intro k hk;by_contra h
     simp only [Set.mem_insert_iff,Set.mem_singleton_iff,or_self] at h
-    rw [he,if_neg h] at hk
+    rw [he,ite_eq_right h] at hk
     linarith [hw k]
 
 lemma core_pack (hne : i ≠ j) : Pack K (fun x => ∀ k, z x k ≤ 0) 1 := by

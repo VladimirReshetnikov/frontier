@@ -31,7 +31,7 @@ private def feasible (K : Set (Vec d)) : Set (Param d) :=
 
 private lemma closed_feasible (K : Set (Vec d)) : IsClosed (feasible K) := by
   unfold feasible Fits
-  simp only [Set.setOf_forall, Set.setOf_and]
+  simp only [Set.ofPred_forall, Set.ofPred_and]
   apply isClosed_iInter
   intro x
   apply isClosed_iInter
@@ -176,7 +176,7 @@ lemma minor_det (σ : Perm (Idx d)) :
   let L := Simplex.col v F.rows
   have hL : L.det = (F.rows.submatrix (0 : Idx d).succAbove id).det := by
     rw [show L = Simplex.col v F.rows from rfl,expansion]
-    simp only [v,ite_mul,one_mul,zero_mul,sum_ite_eq',mem_univ,if_true]
+    simp only [v,ite_mul,one_mul,zero_mul,sum_ite_eq',mem_univ,ite_true]
     rw [same_cof F.rows F.balanced _ 0]
     simp [cof]
   have hM : (L.submatrix σ id).det = (F.minorRows σ).det := by
