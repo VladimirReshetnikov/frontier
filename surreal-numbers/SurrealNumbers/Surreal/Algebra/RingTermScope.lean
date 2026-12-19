@@ -97,7 +97,7 @@ theorem valid_encode {n : ℕ} (t : Language.ring.Term (Fin n)) : Valid n (encod
 /-- The scoped decoder recovers every bounded native term. -/
 @[simp] theorem decode_encode {n : ℕ} (t : Language.ring.Term (Fin n)) :
     decode n (encode t) = some t := by
-  rw [decode, if_pos (valid_encode t).2]
+  rw [decode, ite_eq_left (valid_encode t).2]
   simp only [encode, RingTermCode.decode_encode, Option.map_some, narrow_widen]
 
 /-- Successful scoped decoding preserves the entire input stream. -/

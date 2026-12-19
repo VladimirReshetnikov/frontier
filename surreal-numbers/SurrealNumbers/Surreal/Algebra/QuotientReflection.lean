@@ -53,7 +53,7 @@ theorem reflection_surjective (r : A →+* D) (hr : Function.Surjective r) (I : 
 /-- The kernel inside the quotient is the image of the original kernel plus the ideal. -/
 theorem reflection_ker (r : A →+* D) (hr : Function.Surjective r) (I : Ideal A) :
     RingHom.ker (reflection r I) = (RingHom.ker r ⊔ I).map (Ideal.Quotient.mk I) := by
-  rw [reflection, Ideal.ker_quotient_lift, reduction_ker r hr]
+  erw [reflection, Ideal.ker_quotient_lift, reduction_ker r hr]
 
 /-- If the ideal already contains the constant kernel, reflection is a ring equivalence. -/
 def quotientEquiv (r : A →+* D) (hr : Function.Surjective r)

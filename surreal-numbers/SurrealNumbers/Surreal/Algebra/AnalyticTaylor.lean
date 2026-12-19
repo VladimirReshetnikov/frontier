@@ -107,7 +107,7 @@ omit [CompleteSpace K] [CharZero K] in
 omit [CompleteSpace K] in
 /-- Ordinary differentiation shifts the Taylor coefficients by the formal derivative rule. -/
 theorem taylorSeries_deriv (f : K → K) (c : K) :
-    taylorSeries (deriv f) c = PowerSeries.derivative K (taylorSeries f c) := by
+    taylorSeries (deriv f) c = PowerSeries.derivative (taylorSeries f c) := by
   ext n
   simp only [coeff_taylorSeries, PowerSeries.coeff_derivative,
     iteratedDeriv_succ', Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]

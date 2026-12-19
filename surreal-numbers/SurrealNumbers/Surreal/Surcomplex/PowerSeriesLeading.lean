@@ -43,7 +43,7 @@ theorem leadingCoeff_powerSeriesEvaluation (x : SignSequence.{u}) (hx : IsInfini
   have hu := PowerSeries.isUnit_divided_by_X_pow_order hf
   have hv : valuation (powerSeriesEvaluation x hx (PowerSeries.divXPowOrder f)) = 0 := by
     rw [valuation_powerSeriesEvaluation x hx _ hu.ne_zero,
-      PowerSeries.order_zero_of_unit hu, ENat.toNat_zero, zero_nsmul]
+      PowerSeries.order_zero_of_isUnit hu, ENat.toNat_zero, zero_nsmul]
   have hc := leadingCoeff_eq_standardPart_of_valuation_zero _ hv
   rw [standardPart_powerSeriesEvaluation, PowerSeries.constantCoeff_divXPowOrder] at hc
   conv_lhs => rw [← PowerSeries.X_pow_order_mul_divXPowOrder (f := f)]
@@ -92,7 +92,7 @@ theorem leadingCoeff_powerSeriesEvaluation (x : Surcomplex.{u}) (hx : IsInfinite
   have hu := PowerSeries.isUnit_divided_by_X_pow_order hf
   have hv : valuation (powerSeriesEvaluation x hx (PowerSeries.divXPowOrder f)) = 0 := by
     rw [valuation_powerSeriesEvaluation x hx _ hu.ne_zero,
-      PowerSeries.order_zero_of_unit hu, ENat.toNat_zero, zero_nsmul]
+      PowerSeries.order_zero_of_isUnit hu, ENat.toNat_zero, zero_nsmul]
   have hc := leadingCoeff_eq_standardPart_of_valuation_zero _ hv
   rw [standardPart_powerSeriesEvaluation, PowerSeries.constantCoeff_divXPowOrder] at hc
   conv_lhs => rw [← PowerSeries.X_pow_order_mul_divXPowOrder (f := f)]

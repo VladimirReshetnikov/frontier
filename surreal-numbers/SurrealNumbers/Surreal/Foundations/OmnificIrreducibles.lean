@@ -169,7 +169,7 @@ theorem omnific_not_atomic :
 /-- Omnific divisibility is not well founded in Mathlib's factorization sense. -/
 theorem omnific_not_wfDvdMonoid : ¬ WfDvdMonoid OmnificInteger.{u} := by
   intro h
-  letI := h
+  let := h
   apply omnific_not_atomic
   intro x hx _
   exact WfDvdMonoid.exists_factors x hx
@@ -177,7 +177,7 @@ theorem omnific_not_wfDvdMonoid : ¬ WfDvdMonoid OmnificInteger.{u} := by
 /-- The actual omnific ring is not a unique factorization domain. -/
 theorem omnific_not_uniqueFactorizationMonoid : ¬ UniqueFactorizationMonoid OmnificInteger.{u} := by
   intro h
-  letI := h
+  let := h
   exact omnific_not_wfDvdMonoid inferInstance
 
 end

@@ -97,7 +97,7 @@ variable {K W J : Type*} [Field K] [AddCommGroup W] [Module K W]
 vanishing on all tuples of pairwise distinct members vanishes identically. -/
 theorem multilinear_eq_zero_of_distinct {D : ℕ} (w : J → W)
     (hspan : ∀ F : Finset J, span K (w '' (↑F : Set J)ᶜ) = ⊤)
-    (T : MultilinearMap K (fun _ : Fin D => W) K)
+    (T : MultilinearMap (RingHom.id K) (fun _ : Fin D => W) K)
     (hT : ∀ i : Fin D → J, Function.Injective i → T (fun j => w (i j)) = 0) : T = 0 := by
   classical
   -- Free the arguments one coordinate at a time, from the first upwards.
@@ -165,13 +165,13 @@ theorem multilinear_eq_zero_of_distinct {D : ℕ} (w : J → W)
     have htop : (⊥ : Submodule K W) = ⊤ := by
       rw [← hspan ∅]
       simp [Set.range_eq_empty]
-    haveI : Subsingleton W := (Submodule.subsingleton_iff K).mp (subsingleton_of_bot_eq_top htop)
+    have : Subsingleton W := (Submodule.subsingleton_iff K).mp (subsingleton_of_bot_eq_top htop)
     rcases Nat.eq_zero_or_pos D with rfl | hD
     · have hx : x = fun j => w ((finZeroElim : (j : Fin 0) → (fun _ => J) j) j) :=
         funext fun j => j.elim0
       rw [hx]
       exact hT _ fun j => j.elim0
-    · haveI : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
+    · have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
       rw [Subsingleton.elim x 0, T.map_zero]
       rfl
   · exact key D x (fun _ => hJ.some) (fun j _ _ => absurd j.2 (by omega))
@@ -197,7 +197,7 @@ open TensorProduct in
 after every finite deletion, and the form is `K`-multilinear on `K ⊗ W`. -/
 theorem multilinear_baseChange_eq_zero {D : ℕ} (w : J → W)
     (hspan : ∀ F : Finset J, span M (w '' (↑F : Set J)ᶜ) = ⊤)
-    (T : MultilinearMap K (fun _ : Fin D => K ⊗[M] W) K)
+    (T : MultilinearMap (RingHom.id K) (fun _ : Fin D => K ⊗[M] W) K)
     (hT : ∀ i : Fin D → J, Function.Injective i → T (fun j => (1 : K) ⊗ₜ[M] w (i j)) = 0) :
     T = 0 :=
   multilinear_eq_zero_of_distinct (fun j => (1 : K) ⊗ₜ[M] w j)

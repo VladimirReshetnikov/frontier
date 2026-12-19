@@ -42,7 +42,7 @@ theorem omnific_small_quotient_iff (I : Ideal OmnificInteger.{u}) :
     Small.{u} (OmnificInteger.{u} ⧸ I) ↔ omnificPurelyInfiniteIdeal ≤ I := by
   constructor
   · intro h
-    letI := h
+    let := h
     intro x hx
     exact Ideal.Quotient.eq_zero_iff_mem.mp
       (omnific_small_hom_purelyInfinite (Ideal.Quotient.mk I).toNonUnitalRingHom x hx)

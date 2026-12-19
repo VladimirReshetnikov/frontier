@@ -22,7 +22,7 @@ namespace Foundations.SignSequence
 /-- The purely infinite omnific ideal is defined by one parameter-free quadratic witness. -/
 theorem omnific_purelyInfinite_iff_quadratic (x : OmnificInteger.{u}) :
     x ∈ omnificPurelyInfiniteIdeal ↔ ∃ y : OmnificInteger.{u}, x ^ 2 = 2 * y ^ 2 := by
-  letI : Algebra ℝ nonnegativeSupportSubring.{u} := realConstants.toAlgebra
+  let : Algebra ℝ nonnegativeSupportSubring.{u} := realConstants.toAlgebra
   let ct : nonnegativeSupportSubring.{u} →ₐ[ℝ] ℝ :=
     { __ := constantCoeff
       commutes' := constantCoeff_realConstants }

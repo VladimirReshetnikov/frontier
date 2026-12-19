@@ -91,7 +91,7 @@ theorem totalVariation_eq_zero_of_nonneg (hA : MeasurableSet A)
     have := apply_eq_posPart_sub_negPart s hA
     rw [h0, hnegR, sub_zero] at this
     exact this.symm
-  rw [SignedMeasure.totalVariation, Measure.add_apply, hneg, add_zero]
+  rw [SignedMeasure.totalVariation, _root_.add_apply, hneg, add_zero]
   exact (measureReal_eq_zero_iff (measure_ne_top _ _)).mp hposR
 
 /-- The total variation of a signed measure is a finite measure. -/
@@ -130,7 +130,7 @@ def coefSeries (W : Set Γ) (hW : W.IsWF) (ν : Γ → SignedMeasure X) (A : Set
   coeff γ := if γ ∈ W then ν γ A else 0
   isPWO_support' := hW.isPWO.mono fun γ hγ => by
     by_contra h
-    exact hγ (if_neg h)
+    exact hγ (ite_eq_right h)
 
 /-- `meas:eq:nullideal` and `herg:eq:nullideal`: the ideal `J_{<γ}` of measurable sets that are
 null for the total variation of every earlier coefficient measure. -/
@@ -145,10 +145,10 @@ theorem coeff_coefSeries (γ : Γ) :
   rfl
 
 theorem coeff_coefSeries_of_mem (h : γ ∈ W) : (coefSeries W hW ν A).coeff γ = ν γ A :=
-  if_pos h
+  ite_eq_left h
 
 theorem coeff_coefSeries_of_notMem (h : γ ∉ W) : (coefSeries W hW ν A).coeff γ = 0 :=
-  if_neg h
+  ite_eq_right h
 
 theorem empty_mem_nullIdeal : ∅ ∈ nullIdeal W ν γ :=
   ⟨MeasurableSet.empty, fun _ _ _ => measure_empty⟩
@@ -262,7 +262,7 @@ coefficient part vanishes on the null ideal of the earlier coefficients. -/
 theorem nonneg_iff_negPart :
     (∀ A, MeasurableSet A → 0 ≤ toLex (coefSeries W hW ν A)) ↔
       ∀ γ ∈ W, ∀ A ∈ nullIdeal W ν γ, (ν γ).toJordanDecomposition.negPart A = 0 :=
-  (tfae_nonneg hW).out 0 2
+  (tfae_nonneg hW).out 1 3
 
 /-- (a) ⇔ (b) of `meas:thm:nullideal`, the form of the criterion in the source of the
 measures report. -/
@@ -270,7 +270,7 @@ theorem nonneg_iff_criterion :
     (∀ A, MeasurableSet A → 0 ≤ toLex (coefSeries W hW ν A)) ↔
       ∀ γ ∈ W, ∀ A, MeasurableSet A → (∀ δ ∈ W, δ < γ → (ν δ).totalVariation A = 0) →
         0 ≤ ν γ A :=
-  (tfae_nonneg hW).out 0 1
+  (tfae_nonneg hW).out 1 2
 
 end Criterion
 
@@ -295,17 +295,17 @@ theorem control_apply_eq_zero_iff (hw : ∀ i, w i ≠ 0) (hA : MeasurableSet A)
   refine forall_congr' fun i => ?_
   have hfin : 1 + (ν (β i)).totalVariation Set.univ ≠ ∞ :=
     ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top, measure_ne_top _ _⟩
-  rw [Measure.smul_apply, smul_eq_mul, mul_eq_zero, ENNReal.div_eq_zero_iff]
+  rw [_root_.smul_apply, smul_eq_mul, mul_eq_zero, ENNReal.div_eq_zero_iff]
   simp [hw i, hfin]
 
 /-- The mass of the control measure is at most the total weight. -/
 theorem control_univ_le : control ν β w Set.univ ≤ ∑' i, w i := by
   rw [control, Measure.sum_apply _ MeasurableSet.univ]
-  refine ENNReal.tsum_le_tsum fun i => ?_
+  refine tsum_le_tsum fun i => ?_
   set t := (ν (β i)).totalVariation Set.univ
   have h0 : 1 + t ≠ 0 := (zero_lt_one.trans_le le_self_add).ne'
   have htop : 1 + t ≠ ∞ := ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top, measure_ne_top _ _⟩
-  rw [Measure.smul_apply, smul_eq_mul]
+  rw [_root_.smul_apply, smul_eq_mul]
   calc w i / (1 + t) * t ≤ w i / (1 + t) * (1 + t) := by gcongr; exact le_add_self
     _ = w i := ENNReal.div_mul_cancel h0 htop
 
@@ -313,7 +313,7 @@ theorem control_univ_le : control ν β w Set.univ ≤ ∑' i, w i := by
 most `1`. -/
 theorem tsum_geometric_le_one {e : ι → ℕ} (he : Function.Injective e) :
     ∑' i, (2⁻¹ : ℝ≥0∞) ^ (e i + 1) ≤ 1 := by
-  refine (ENNReal.tsum_comp_le_tsum_of_injective he fun n => (2⁻¹ : ℝ≥0∞) ^ (n + 1)).trans_eq ?_
+  refine (tsum_comp_le_tsum_of_injective he fun n => (2⁻¹ : ℝ≥0∞) ^ (n + 1)).trans_eq ?_
   rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv]
   exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top
 
@@ -432,10 +432,10 @@ theorem coefSeries_univ_eq_one (hW0 : ∀ γ ∈ W, 0 ≤ γ) (h0W : (0 : Γ) �
   by_cases hγW : γ ∈ W
   · rw [coeff_coefSeries_of_mem hW hγW]
     rcases (hW0 γ hγW).lt_or_eq with hγ | rfl
-    · rw [if_neg hγ.ne', hnorm γ hγW hγ]
-    · rw [if_pos rfl, h0, Measure.toSignedMeasure_apply_measurable MeasurableSet.univ,
+    · rw [ite_eq_right hγ.ne', hnorm γ hγW hγ]
+    · rw [ite_eq_left rfl, h0, Measure.toSignedMeasure_apply_measurable MeasurableSet.univ,
         probReal_univ]
-  · rw [coeff_coefSeries_of_notMem hW hγW, if_neg]
+  · rw [coeff_coefSeries_of_notMem hW hγW, ite_eq_right]
     rintro rfl
     exact hγW h0W
 
@@ -465,7 +465,7 @@ theorem twoScale {η : Γ} (hη : 0 < η) (ν₀ ν₁ : SignedMeasure X) :
       0 ≤ ν₀ ∧ ν₁.toJordanDecomposition.negPart ≪ ν₀.totalVariation := by
   classical
   obtain ⟨ν, hν0, hνη⟩ : ∃ ν : Γ → SignedMeasure X, ν 0 = ν₀ ∧ ν η = ν₁ :=
-    ⟨fun γ => if γ = 0 then ν₀ else ν₁, if_pos rfl, if_neg hη.ne'⟩
+    ⟨fun γ => if γ = 0 then ν₀ else ν₁, ite_eq_left rfl, ite_eq_right hη.ne'⟩
   have hW : ({0, η} : Set Γ).IsWF := (Set.toFinite _).isWF
   have hser : ∀ E, coefSeries {0, η} hW ν E = single 0 (ν₀ E) + single η (ν₁ E) := by
     intro E

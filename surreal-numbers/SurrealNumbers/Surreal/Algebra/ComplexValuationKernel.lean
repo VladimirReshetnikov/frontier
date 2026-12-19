@@ -262,7 +262,7 @@ noncomputable def log (y : F) : F :=
 omit [HasNonnegSquareRoots F] in
 /-- `E (log y) = y` for `y > 0`. -/
 theorem exp_log {y : F} (hy : 0 < y) : E (log E y) = y := by
-  rw [log, dif_pos hy]
+  rw [log, dite_eq_left hy]
   exact Classical.choose_spec (E.surj y hy)
 
 omit [HasNonnegSquareRoots F] in

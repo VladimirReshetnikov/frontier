@@ -168,7 +168,7 @@ theorem factorLiftCoeff_unique (p q : R[X]) (hp : p.Monic) (hpq : IsCoprime p q)
       (factorLiftConvolution p q c n : R[X]) = e n) (n : ℕ) :
     c n = factorLiftCoeff p q hp hpq e n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have hconv : factorLiftConvolution p q c n =
         factorLiftConvolution p q (factorLiftCoeff p q hp hpq e) n := by
       unfold factorLiftConvolution

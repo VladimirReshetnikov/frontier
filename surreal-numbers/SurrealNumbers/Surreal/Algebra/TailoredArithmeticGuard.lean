@@ -59,6 +59,6 @@ theorem constants_definable (p q : ℕ) (C : Set R)
   apply Set.empty_definable_iff.mpr
   refine ⟨guard p q, ?_⟩
   ext x
-  simp only [Set.mem_setOf_eq, realize_guard, hXi]
+  simp only [Set.mem_ofPred_eq, realize_guard, hXi]
 
 end Surreal.TailoredArithmeticGuard

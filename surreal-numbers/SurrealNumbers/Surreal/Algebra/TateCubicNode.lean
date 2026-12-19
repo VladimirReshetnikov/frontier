@@ -245,7 +245,7 @@ def cutPeriod (q : k⟦Γ⟧) : k⟦Γ⟧ := if 0 < q.orderTop then q else 0
 
 omit [IsOrderedAddMonoid Γ] in
 theorem cutPeriod_of_pos {q : k⟦Γ⟧} (hq : 0 < q.orderTop) : cutPeriod q = q :=
-  if_pos hq
+  ite_eq_left hq
 
 omit [IsOrderedAddMonoid Γ] in
 theorem orderTop_cutPeriod_pos (q : k⟦Γ⟧) : 0 < (cutPeriod q).orderTop := by
@@ -328,7 +328,7 @@ def tateCurve (q : k⟦Γ⟧) : WeierstrassCurve k⟦Γ⟧ := ⟨1, 0, 0, tateA4
 theorem tateSum_of_not_pos (j : ℕ) {q : k⟦Γ⟧} (hq : ¬0 < q.orderTop) : tateSum j q = 0 := by
   have h : tateFamily j q = 0 := by
     ext n : 1
-    rw [SummableFamily.zero_apply, tateFamily_apply, cutPeriod, if_neg hq,
+    rw [SummableFamily.zero_apply, tateFamily_apply, cutPeriod, ite_eq_right hq,
       zero_pow n.succ_ne_zero, zero_div, smul_zero]
   rw [tateSum, h, SummableFamily.hsum_zero]
 

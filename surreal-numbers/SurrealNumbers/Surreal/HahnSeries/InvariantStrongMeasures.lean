@@ -259,7 +259,7 @@ theorem atomicMeasure_orbitSpread (W : SummableFamily Γ R (orbitRel.Quotient G 
   congr 1
   ext O : 1
   rw [disjointFamily_apply _ (pairwise_disjoint_inter_orbit A),
-    atomicMeasure_eq_ncard_smul _ (c := (O.orbit.ncard : R)⁻¹ • W O)
+    atomicMeasure_eq_ncard_smul _ (B := A ∩ O.orbit) (c := (O.orbit.ncard : R)⁻¹ • W O)
       fun x hx => orbitSpread_of_mem W hx.2,
     SummableFamily.smulFamily_toFun, ← Nat.cast_smul_eq_nsmul R, smul_smul, div_eq_mul_inv]
 
@@ -319,8 +319,8 @@ theorem orbitLawOn_eq_orbitLaw (S : Set (orbitRel.Quotient G X)) (w : SummableFa
     simp only [Function.Embedding.coe_subtype] at h h'
     rw [h', SummableFamily.smulFamily_toFun, SummableFamily.smulFamily_toFun, h]
   · have hr : O ∉ Set.range (Function.Embedding.subtype (· ∈ S)) := by simpa using hO
-    rw [SummableFamily.embDomain_notin_range _ _ hr, SummableFamily.smulFamily_toFun,
-      SummableFamily.embDomain_notin_range _ _ hr, smul_zero]
+    rw [SummableFamily.embDomain_of_notMem_range _ _ hr, SummableFamily.smulFamily_toFun,
+      SummableFamily.embDomain_of_notMem_range _ _ hr, smul_zero]
 
 /-- The orbit law is the atomic measure `meas:eq:atomic` of the weights `w_O / |O|` spread
 over the points of each orbit. -/
@@ -500,7 +500,7 @@ theorem exists_orbitLawOn_of_invariant (hμ : IsStrongHahnMeasure μ)
         (Function.Embedding.subtype (· ∈ {O : orbitRel.Quotient G X | O.orbit.Finite})) := by
       rintro ⟨O', rfl⟩
       exact hO O'.2
-    rw [SummableFamily.embDomain_notin_range _ _ hr]
+    rw [SummableFamily.embDomain_of_notMem_range _ _ hr]
     exact orbitWeights_eq_zero (strongWeights_smul_of_invariant hμ hX hinv) hO
 
 end DivisionRing
@@ -557,7 +557,7 @@ theorem isCountablySeparated_nat_pi [Countable E] : IsCountablySeparated (ℕ �
       exact (measurableSet_singleton a).preimage (measurable_pi_apply k)
   · obtain ⟨n, hn⟩ := hf (some (k, x k))
     have h := hxy n
-    simp only [Set.mem_setOf_eq, hn, Option.mem_def, Option.some.injEq, forall_eq'] at h
+    simp only [Set.mem_ofPred_eq, hn, Option.mem_def, Option.some.injEq, forall_eq'] at h
     exact (h.mp trivial).symm
 
 variable [AddCommGroup R] {μ : Set (ℕ → E) → R⟦Γ⟧}
@@ -750,7 +750,7 @@ theorem pairwise_disjoint_switchCylinder (b : Bool) :
     refine Set.disjoint_left.mpr fun x hm hn => ?_
     have h1 := hm ⟨m, Nat.lt_succ_self m⟩
     have h2 := hn ⟨m, by omega⟩
-    simp only [lt_irrefl, if_false, hmn, if_true] at h1 h2
+    simp only [lt_irrefl, ite_false, hmn, ite_true] at h1 h2
     rw [h1] at h2
     cases b <;> simp at h2
   intro m n hmn
@@ -776,10 +776,10 @@ theorem not_isStrongHahnMeasure_of_bernoulli {p : R⟦Γ⟧} (hp0 : 0 < toLex p)
       toLex (if b then p else 1 - p) ≤ toLex (1 : R⟦Γ⟧) := by
     intro b
     cases b
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rw [hsub]
       exact ⟨sub_pos.mpr hp1, sub_le_self _ hp0.le⟩
-    · simp only [if_true]
+    · simp only [ite_true]
       exact ⟨hp0, hp1.le⟩
   have hne : ∀ b : Bool, (if b then p else 1 - p) ≠ 0 := fun b h => by
     have h' := (hr b).1
@@ -792,7 +792,7 @@ theorem not_isStrongHahnMeasure_of_bernoulli {p : R⟦Γ⟧} (hp0 : 0 < toLex p)
     push Not at h
     have h1 := h true
     have h2 := h false
-    simp only [if_true, Bool.false_eq_true, if_false, coeff_sub, coeff_one] at h1 h2
+    simp only [ite_true, Bool.false_eq_true, ite_false, coeff_sub, coeff_one] at h1 h2
     rw [h1, sub_zero] at h2
     exact one_ne_zero h2
   refine not_forall_eq_pow_mul hμ (measurableSet_switchCylinder b)
@@ -800,7 +800,7 @@ theorem not_isStrongHahnMeasure_of_bernoulli {p : R⟦Γ⟧} (hp0 : 0 < toLex p)
     (order_eq_zero_of_coeff_zero_ne_zero hb (hneg b)) (hne !b) fun n => ?_
   have h : μ (switchCylinder b n) = _ := hcyl (n + 1) fun i => if (i : ℕ) < n then b else !b
   rw [h, Fin.prod_univ_castSucc]
-  simp only [Fin.val_castSucc, Fin.is_lt, if_true, Fin.val_last, lt_irrefl, if_false,
+  simp only [Fin.val_castSucc, Fin.is_lt, ite_true, Fin.val_last, lt_irrefl, ite_false,
     Fin.prod_const]
 
 /-- `meas:cor:exchangeable`, i.i.d. clause with an ordinary bias: for `0 < r < 1` in the

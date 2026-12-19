@@ -193,7 +193,7 @@ theorem rootMeasure_apply (M : ℕ) (A : Set (AddCircle T)) :
     rootMeasure M A =
       (((M : ℝ≥0)⁻¹ : ℝ≥0) : ℝ≥0∞) *
         ∑ j ∈ Finset.range M, Measure.dirac (rootPoint M j) A := by
-  rw [rootMeasure, Measure.smul_apply, Measure.finsetSum_apply, ENNReal.smul_def, smul_eq_mul]
+  rw [rootMeasure, _root_.smul_apply, _root_.sum_apply, ENNReal.smul_def, smul_eq_mul]
 
 theorem rootMeasure_univ {M : ℕ} (hM : M ≠ 0) : rootMeasure (T := T) M Set.univ = 1 := by
   rw [rootMeasure_apply]
@@ -261,7 +261,7 @@ theorem rootPoint_injOn {M : ℕ} (hM : M ≠ 0) : Set.InjOn (rootPoint (T := T)
 `M` distinct `M`th roots of unity. -/
 theorem exists_rootPoint_eq {M : ℕ} (hM : M ≠ 0) {z : ℂ} (hz : z ^ M = 1) :
     ∃ j < M, (toCircle (rootPoint (T := T) M j) : ℂ) = z := by
-  haveI : NeZero M := ⟨hM⟩
+  have : NeZero M := ⟨hM⟩
   obtain ⟨j, hj, rfl⟩ := (Complex.isPrimitiveRoot_exp M hM).eq_pow_of_pow_eq_one hz
   exact ⟨j, hj, toCircle_rootPoint hM j⟩
 
@@ -293,7 +293,7 @@ theorem moment_rootMeasure_of_natAbs_lt {M : ℕ} {n : ℤ} (hn : n.natAbs < M) 
   rw [moment_rootMeasure hM, moment_haarAddCircle]
   by_cases h0 : n = 0
   · simp [h0]
-  · rw [if_neg h0, if_neg fun h =>
+  · rw [ite_eq_right h0, ite_eq_right fun h =>
       h0 (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by simpa using hn))]
 
 theorem tendsto_moment_rootMeasure (n : ℤ) :
@@ -321,7 +321,7 @@ measures. -/
 theorem tendsto_rootProbabilityMeasure :
     Tendsto (rootProbabilityMeasure (T := T)) atTop
       (𝓝 ⟨haarAddCircle (T := T), inferInstance⟩) := by
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ]
+  erw [ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ]
   intro f
   exact (tendsto_integral_rootMeasure f.toContinuousMap).comp (tendsto_add_atTop_nat 1)
 
@@ -352,7 +352,7 @@ def coefIntegral (W : Set Γ) (hW : W.IsWF) (ν : Γ → SignedMeasure (AddCircl
   coeff γ := if γ ∈ W then signedIntegral (ν γ) f else 0
   isPWO_support' := hW.isPWO.mono fun γ hγ => by
     by_contra h
-    exact hγ (if_neg h)
+    exact hγ (ite_eq_right h)
 
 open scoped Classical in
 theorem coeff_coefIntegral (W : Set Γ) (hW : W.IsWF) (ν : Γ → SignedMeasure (AddCircle T))
@@ -456,7 +456,7 @@ theorem quadFamily_nonneg (hη : 0 < η) {M : ℕ} (hM : M ≠ 0) (A : Set (AddC
 /-- `herg:thm:quadrature`: `μ_M` is a Hahn probability, `μ_M(X) = 1`. -/
 theorem coefSeries_quadFamily_univ (hη : 0 < η) {M : ℕ} (hM : M ≠ 0) :
     coefSeries {0, η} (isWF_pair η) (quadFamily (T := T) M) Set.univ = 1 := by
-  haveI : NeZero M := ⟨hM⟩
+  have : NeZero M := ⟨hM⟩
   rw [coefSeries_quadFamily hη M MeasurableSet.univ, probReal_univ, probReal_univ, sub_self,
     single_eq_zero, add_zero, single_zero_one]
 
@@ -464,7 +464,7 @@ theorem coefSeries_quadFamily_univ (hη : 0 < η) {M : ℕ} (hM : M ≠ 0) :
 (exponent `0`, the probability `σ_M`). -/
 theorem totalVariation_quadFamily_zero_le (M : ℕ) :
     (quadFamily (T := T) M (0 : Γ)).totalVariation Set.univ ≤ 1 := by
-  rw [quadFamily, if_pos rfl, totalVariation_toSignedMeasure]
+  rw [quadFamily, ite_eq_left rfl, totalVariation_toSignedMeasure]
   exact rootMeasure_univ_le_one M
 
 /-- `herg:thm:quadrature`: every coefficient measure of `μ_M` has total variation at most `2`
@@ -474,10 +474,10 @@ theorem totalVariation_quadFamily_le (M : ℕ) (γ : Γ) :
   by_cases h : γ = 0
   · subst h
     exact (totalVariation_quadFamily_zero_le M).trans one_le_two
-  · rw [quadFamily, if_neg h, SignedMeasure.totalVariation,
+  · rw [quadFamily, ite_eq_right h, SignedMeasure.totalVariation,
       Measure.toJordanDecomposition_toSignedMeasure_sub,
       Measure.jordanDecompositionOfToSignedMeasureSub_posPart,
-      Measure.jordanDecompositionOfToSignedMeasureSub_negPart, Measure.add_apply]
+      Measure.jordanDecompositionOfToSignedMeasureSub_negPart, _root_.add_apply]
     have e1 := Measure.le_iff'.mp
       (Measure.sub_le (μ := rootMeasure (T := T) M) (ν := Measure.dirac 0)) Set.univ
     have e2 := Measure.le_iff'.mp
@@ -497,9 +497,9 @@ theorem signedMoment_quadFamily {M : ℕ} {n : ℤ} (hn : n.natAbs < M) (γ : Γ
     signedMoment (quadFamily (T := T) M γ) n = signedMoment (negAtomFamily (T := T) γ) n := by
   have hm := moment_rootMeasure_of_natAbs_lt (T := T) hn
   by_cases h : γ = 0
-  · rw [quadFamily, negAtomFamily, if_pos h, if_pos h, signedMoment_toSignedMeasure,
+  · rw [quadFamily, negAtomFamily, ite_eq_left h, ite_eq_left h, signedMoment_toSignedMeasure,
       signedMoment_toSignedMeasure, hm]
-  · rw [quadFamily, negAtomFamily, if_neg h, if_neg h, signedMoment_eq_of_eq_sub rfl,
+  · rw [quadFamily, negAtomFamily, ite_eq_right h, ite_eq_right h, signedMoment_eq_of_eq_sub rfl,
       signedMoment_eq_of_eq_sub rfl, hm]
 
 /-- `herg:thm:quadrature`, moments: `μ_M` represents `herg:eq:mainmoments` for `|n| < M`,
@@ -515,13 +515,13 @@ theorem coefMoment_quadFamily (hη : 0 < η) {M : ℕ} {n : ℤ} (hn : n.natAbs 
 
 theorem signedIntegral_quadFamily_zero (M : ℕ) (f : C(AddCircle T, ℂ)) :
     signedIntegral (quadFamily (T := T) M (0 : Γ)) f = ∫ x, f x ∂rootMeasure (T := T) M := by
-  rw [quadFamily, if_pos rfl, signedIntegral_toSignedMeasure]
+  rw [quadFamily, ite_eq_left rfl, signedIntegral_toSignedMeasure]
 
 /-- The coefficient at every exponent `γ ≠ 0`, in particular `η`:
 `∫ f d(σ_M - δ_1) = ∫ f dσ_M - f(1)`. -/
 theorem signedIntegral_quadFamily_of_ne (M : ℕ) {γ : Γ} (hγ : γ ≠ 0) (f : C(AddCircle T, ℂ)) :
     signedIntegral (quadFamily (T := T) M γ) f = ∫ x, f x ∂rootMeasure (T := T) M - f 0 := by
-  rw [quadFamily, if_neg hγ, signedIntegral_sub, integral_dirac]
+  rw [quadFamily, ite_eq_right hγ, signedIntegral_sub, integral_dirac]
 
 /-- `herg:thm:quadrature`: each coefficient of `μ_M` converges weak-* to the corresponding
 coefficient of `(1 + ε) m - ε δ_1`; `∫ f dσ_M → ∫ f dm` and
@@ -531,10 +531,10 @@ theorem tendsto_signedIntegral_quadFamily (γ : Γ) (f : C(AddCircle T, ℂ)) :
       (𝓝 (signedIntegral (negAtomFamily (T := T) γ) f)) := by
   by_cases h : γ = 0
   · subst h
-    rw [negAtomFamily, if_pos rfl, signedIntegral_toSignedMeasure]
+    rw [negAtomFamily, ite_eq_left rfl, signedIntegral_toSignedMeasure]
     simp only [signedIntegral_quadFamily_zero]
     exact tendsto_integral_rootMeasure f
-  · rw [negAtomFamily, if_neg h, signedIntegral_sub, integral_dirac]
+  · rw [negAtomFamily, ite_eq_right h, signedIntegral_sub, integral_dirac]
     simp only [signedIntegral_quadFamily_of_ne _ h]
     exact tendsto_integral_rootMeasure_sub f
 
@@ -633,7 +633,7 @@ theorem coefSeries_quadFamily_eq_sum (hη : 0 < η) {M : ℕ} (hM : M ≠ 0)
   rw [coefSeries_quadFamily_eq hη M hA, rootMeasure_real_apply, map_mul, map_sum, map_inv₀,
     map_natCast]
   simp only [Herglotz.quadratureWeight, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
-    Finset.sum_ite_eq', Finset.mem_range, if_pos (Nat.pos_of_ne_zero hM), rootPoint_zero,
+    Finset.sum_ite_eq', Finset.mem_range, ite_eq_left (Nat.pos_of_ne_zero hM), rootPoint_zero,
     ← Finset.mul_sum]
   ring
 

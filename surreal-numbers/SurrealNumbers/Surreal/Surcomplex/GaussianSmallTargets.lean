@@ -101,7 +101,7 @@ theorem gaussianOmnific_real_monomial_smul_small {M : Type v} [AddCommGroup M]
     [Module GaussianOmnificInteger.{u} M] [Small.{u} M]
     (a : SignSequence.{u}) (ha : 0 < a) (v : M) :
     omnificToGaussian (SignSequence.omnificMonomial a ha) • v = 0 := by
-  letI : Module SignSequence.OmnificInteger.{u} M := Module.compHom M omnificToGaussian
+  let : Module SignSequence.OmnificInteger.{u} M := Module.compHom M omnificToGaussian
   exact SignSequence.omnific_monomial_smul_small a ha v
 
 /-- The whole Gaussian infinite ideal, including imaginary coefficients, annihilates small modules. -/

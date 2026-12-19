@@ -102,7 +102,7 @@ theorem ofReal_mem_omnificMonomialLocalization (a : SignSequence.{u}) (ha : 0 < 
   refine ⟨0, fun b hb => ?_⟩
   have hb0 : b = 0 := by
     by_contra hn
-    exact hb (by rw [normalForm_ofReal, coeff_single, if_neg hn])
+    exact hb (by rw [normalForm_ofReal, coeff_single, ite_eq_right hn])
   simp only [Nat.cast_zero, zero_mul, neg_zero, hb0, le_refl]
 
 /-- Inverses at an infinitely larger exponent are absent from this localization. -/
@@ -113,7 +113,7 @@ theorem omegaPower_not_mem_omnificMonomialLocalization (a : SignSequence.{u}) (h
   rintro ⟨n, hn⟩
   have h := hn (-(a * ofOrdinal Ordinal.omega0)) (by
     change coeff (normalForm (omegaPower _)) _ ≠ 0
-    rw [normalForm_omegaPower, coeff_single, if_pos rfl]
+    rw [normalForm_omegaPower, coeff_single, ite_eq_left rfl]
     exact _root_.one_ne_zero)
   have hlarge := mul_lt_mul_of_pos_left (natCast_lt_omega0.{u} n) ha
   nlinarith
@@ -136,7 +136,7 @@ theorem omnificMonomialLocalization_isDomain (a : SignSequence.{u}) (ha : 0 < a)
 theorem omnificMonomialLocalization_not_isField (a : SignSequence.{u}) (ha : 0 < a) :
     ¬ IsField (Localization.Away (omnificMonomial a ha)) := by
   intro h
-  letI := h.toField
+  let := h.toField
   let b := a * ofOrdinal (Ordinal.omega0 : Ordinal.{u})
   have hb : 0 < b := mul_pos ha (by simpa only [Nat.cast_zero] using natCast_lt_omega0.{u} 0)
   apply omegaPower_not_mem_omnificMonomialLocalization a ha
@@ -161,8 +161,8 @@ theorem omnificMonomialLocalization_small_module (a : SignSequence.{u}) (ha : 0 
 theorem omnificMonomialLocalization_not_small (a : SignSequence.{u}) (ha : 0 < a) :
     ¬ Small.{u} (Localization.Away (omnificMonomial a ha)) := by
   intro hs
-  letI := hs
-  letI := omnificMonomialLocalization_isDomain a ha
+  let := hs
+  let := omnificMonomialLocalization_isDomain a ha
   exact omnificMonomialLocalization_no_small_ringHom a ha _ ⟨RingHom.id _⟩
 
 end

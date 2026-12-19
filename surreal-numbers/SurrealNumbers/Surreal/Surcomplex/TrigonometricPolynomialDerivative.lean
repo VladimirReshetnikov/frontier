@@ -36,9 +36,9 @@ theorem trigonometricFunction_add (p q : LaurentPolynomial Surcomplex.{u}) (x : 
     trigonometricFunction (p + q) x = trigonometricFunction p x + trigonometricFunction q x := by
   classical
   by_cases hx : SignSequence.IsFinite x
-  · simp only [trigonometricFunction, dif_pos hx, trigonometricPolynomial,
+  · simp only [trigonometricFunction, dite_eq_left hx, trigonometricPolynomial,
       LaurentPolynomial.smeval_add, QuadraticAlgebra.re_add]
-  · simp only [trigonometricFunction, dif_neg hx, add_zero]
+  · simp only [trigonometricFunction, dite_eq_right hx, add_zero]
 
 /-- The rational Cayley pullback is an ordinary quotient of native real polynomials. -/
 theorem trigonometricCayley_eq_div (p : LaurentPolynomial Surcomplex.{u})

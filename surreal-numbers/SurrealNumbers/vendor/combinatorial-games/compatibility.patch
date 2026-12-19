@@ -1,18 +1,305 @@
+diff --git a/CombinatorialGames/Game/Basic.lean b/CombinatorialGames/Game/Basic.lean
+--- a/CombinatorialGames/Game/Basic.lean
++++ b/CombinatorialGames/Game/Basic.lean
+@@ -154 +154 @@
+-  congrm _ ∈ ?_ ∪ (?_ ∪ (?_ ∪ ?_))
++  congrm p ∈ (?_ : Set Game) ∪ ((?_ : Set Game) ∪ ((?_ : Set Game) ∪ ?_))
 diff --git a/CombinatorialGames/Game/Birthday.lean b/CombinatorialGames/Game/Birthday.lean
-index 960878d..9abe21c 100644
 --- a/CombinatorialGames/Game/Birthday.lean
 +++ b/CombinatorialGames/Game/Birthday.lean
-@@ -211 +211 @@ instance small_setOf_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birthday
--    ext p; cases p <;> simp_all
-+    ext p; cases p <;> simp_all <;> aesop
-@@ -278 +278 @@ theorem strictMono_birthdayFinset : StrictMono birthdayFinset := by
+@@ -213,3 +213,6 @@
+-    convert @small_biUnion _ _ (Iio o) _ (fun i _ => {x : IGame.{u} | x.birthday < i}) ih
+-    ext x
+-    simpa using ho.lt_iff_exists_lt
++    have h : {x : IGame.{u} | birthday x < o} =
++        ⋃ i ∈ Iio o, {x : IGame.{u} | x.birthday < i} := by
++      ext x
++      simpa [Set.Nonempty, Set.mem_Ioo, and_comm] using ho.lt_iff_nonempty_Ioo
++    rw [h]
++    exact @small_biUnion _ _ (Iio o) _ (fun i _ => {x : IGame.{u} | x.birthday < i}) ih
+@@ -240,0 +244 @@
++  rfl
+@@ -278 +282 @@
 -  · rw [SetLike.mem_coe, mem_birthdayFinset] at *
 +  · rw [mem_birthdayFinset] at *
+@@ -316,0 +321 @@
++  change sInf (IGame.birthday '' (mk ⁻¹' {x})) ∈ IGame.birthday '' (mk ⁻¹' {x})
+@@ -408 +413 @@
+-  small_subset (s := {x | birthday x ≤ o}) <| setOf_subset_setOf.2 fun _ => le_of_lt
++  small_subset (s := {x | birthday x ≤ o}) <| ofPred_subset_ofPred.2 fun _ => le_of_lt
+diff --git a/CombinatorialGames/Game/Classes.lean b/CombinatorialGames/Game/Classes.lean
+--- a/CombinatorialGames/Game/Classes.lean
++++ b/CombinatorialGames/Game/Classes.lean
+@@ -11 +11 @@
+-import Mathlib.Data.Finite.Prod
++import Mathlib.Basic.Finite.Prod
+@@ -279,2 +279,4 @@
+-protected theorem subposition [Numeric x] (h : Subposition y x) : Numeric y := by
+-  induction x using IGame.moveRecOn generalizing ‹x.Numeric› with | ind x ih
++protected theorem subposition [hx : Numeric x] (h : Subposition y x) : Numeric y := by
++  revert hx h
++  induction x using IGame.moveRecOn with | ind x ih
++  intro hx h
+@@ -433,2 +435,4 @@
+-protected theorem subposition {x : IGame} [Short x] (h : Subposition y x) : Short y := by
+-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
++protected theorem subposition {x : IGame} [hx : Short x] (h : Subposition y x) : Short y := by
++  revert hx h
++  induction x using IGame.moveRecOn with | ind x ih
++  intro hx h
+@@ -440,3 +444,5 @@
+-theorem finite_setOf_subposition (x : IGame) [Short x] : {y | Subposition y x}.Finite := by
+-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
+-  convert Set.finite_iUnion fun p => (finite_moves p x).biUnion fun y hy ↦
++theorem finite_setOf_subposition (x : IGame) [hx : Short x] : {y | Subposition y x}.Finite := by
++  revert hx
++  induction x using IGame.moveRecOn with | ind x ih
++  intro hx
++  have hfin := Set.finite_iUnion fun p => (finite_moves p x).biUnion fun y hy ↦
+@@ -444,3 +450,4 @@
+-  ext
+-  rw [Set.mem_setOf, subposition_iff_exists]
+-  simp [wsubposition_iff_eq_or_subposition]
++  refine hfin.subset fun z hz ↦ ?_
++  obtain ⟨p, y, hy, h⟩ := subposition_iff_exists.mp hz
++  exact Set.mem_iUnion.mpr ⟨p, Set.mem_iUnion₂.mpr ⟨y, hy,
++    Set.mem_insert_iff.mpr (wsubposition_iff_eq_or_subposition.mp h)⟩⟩
+diff --git a/CombinatorialGames/Game/Functor.lean b/CombinatorialGames/Game/Functor.lean
+--- a/CombinatorialGames/Game/Functor.lean
++++ b/CombinatorialGames/Game/Functor.lean
+@@ -86 +86 @@
+-  abs_map f := by intro ⟨x, f⟩; ext; simp [PFunctor.map, map_def]
++  abs_map f := by intro ⟨x, f⟩; ext; simp [PFunctor.map, map_def]; rfl
+diff --git a/CombinatorialGames/Game/Graph.lean b/CombinatorialGames/Game/Graph.lean
+--- a/CombinatorialGames/Game/Graph.lean
++++ b/CombinatorialGames/Game/Graph.lean
+@@ -84 +84 @@
+-  wf (c) : IsWellFounded α fun a b => ∃ p, a ∈ c.moves p b
++  wf (c) : WellFounded fun a b => ∃ p, a ∈ c.moves p b
+@@ -87 +87 @@
+-theorem IsWellFounded.of_subrelation (r : α → α → Prop) [IsWellFounded α r]
++theorem IsWellFounded.of_subrelation (r : α → α → Prop) [h : WellFounded r]
+@@ -89,2 +89 @@
+-  refine ⟨Subrelation.isWellFounded (r := r) ?_⟩
+-  simpa only [Subrelation, forall_exists_index]
++  exact ⟨h.mono fun a b ⟨p, hp⟩ ↦ hr a b p hp⟩
+@@ -101 +100 @@
+-  (IsWellFounded.wf c).fix _ (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
++  (IsWellFounded.wf c).fix (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
+@@ -107 +106 @@
+-  rw [moveRecOn, IsWellFounded.fix_eq]
++  rw [moveRecOn, WellFounded.fix_eq]
+diff --git a/CombinatorialGames/Game/IGame.lean b/CombinatorialGames/Game/IGame.lean
+--- a/CombinatorialGames/Game/IGame.lean
++++ b/CombinatorialGames/Game/IGame.lean
+@@ -142 +142 @@
+-  dsimp [ofSets]; ext; rw [moves, QPF.Fix.dest_mk]
++  dsimp [ofSets, moves]; erw [QPF.Fix.dest_mk]
+@@ -210 +210 @@
+-  rw [QPF.Fix.dest_mk, mem_iUnion] at hy
++  erw [QPF.Fix.dest_mk, mem_iUnion] at hy
+@@ -217,4 +217,5 @@
+-instance : IsWellFounded _ Subposition := ⟨subposition_wf⟩
+-instance : WellFoundedRelation IGame := ⟨Subposition, instIsWellFoundedSubposition.wf⟩
+-
+-theorem Subposition.irrefl (x : IGame) : ¬Subposition x x := _root_.irrefl x
++instance : WellFounded Subposition := subposition_wf
++instance : WellFoundedRelation IGame := ⟨Subposition, subposition_wf⟩
++
++theorem Subposition.irrefl (x : IGame) : ¬Subposition x x :=
++  fun h ↦ subposition_wf.asymmetric x x h h
+@@ -880,2 +881 @@
+-    contrapose! h
+-    exact (le_of_add_le_add_left h).not_gt
++    exact fun hle ↦ h.not_ge (le_of_add_le_add_left hle)
+@@ -1214 +1214 @@
+-  rw [inv_eq'', if_pos hx, inv']
++  rw [inv_eq'', ite_eq_left hx, inv']
+@@ -1246 +1246 @@
+-  rw [invOption, IGame.div_eq_mul_inv, inv_eq'', if_pos hy]
++  rw [invOption, IGame.div_eq_mul_inv, inv_eq'', ite_eq_left hy]
+diff --git a/CombinatorialGames/Game/Loopy/Basic.lean b/CombinatorialGames/Game/Loopy/Basic.lean
+--- a/CombinatorialGames/Game/Loopy/Basic.lean
++++ b/CombinatorialGames/Game/Loopy/Basic.lean
+@@ -16 +16 @@
+-import Mathlib.Data.Countable.Small
++import Mathlib.Basic.Countable.Small
+@@ -46 +46 @@
+-open Set
++open Set Pointwise
+@@ -53,4 +52,0 @@
+-
+-theorem Set.forall_mem_union {P : α → Prop} {s t : Set α} :
+-    (∀ x ∈ s ∪ t, P x) ↔ (∀ x ∈ s, P x) ∧ (∀ x ∈ t, P x) := by
+-  simp_rw [mem_union, or_imp, forall_and]
+@@ -147,0 +144,4 @@
++/-- Restrict the identity to a subtype using an implication of predicates. -/
++@[simp] private abbrev includeSubtype {P Q : α → Prop} (h : ∀ x, P x → Q x) :
++    Subtype P → Subtype Q := fun x ↦ ⟨x, h _ x.2⟩
++
+@@ -160 +160 @@
+-  refine ⟨⟨fun p ↦ range (inclusion (hs p)), ?_⟩, ?_, ?_⟩
++  refine ⟨⟨fun p ↦ range (includeSubtype (hs p)), ?_⟩, ?_, ?_⟩
+@@ -164,6 +164,20 @@
+-  all_goals
+-    ext p z
+-    revert z
+-    specialize hs₁ p
+-    specialize hs₂ p
+-    cases p <;> simpa [GameFunctor.map_def, ← range_comp]
++  · ext p z
++    change z ∈ (fun a : {a : LGame × LGame // r a.1 a.2} ↦ a.1.1) ''
++      range (includeSubtype (hs p)) ↔ z ∈ moves p x
++    constructor
++    · rintro ⟨_, ⟨⟨⟨a, b⟩, hab⟩, rfl⟩, heq⟩
++      change a = z at heq
++      exact heq ▸ (hs₁ p a).mp ⟨b, hab⟩
++    · intro hz
++      obtain ⟨b, hb⟩ := (hs₁ p z).mpr hz
++      exact ⟨_, ⟨⟨(z, b), hb⟩, rfl⟩, rfl⟩
++  · ext p z
++    change z ∈ (fun a : {a : LGame × LGame // r a.1 a.2} ↦ a.1.2) ''
++      range (includeSubtype (hs p)) ↔ z ∈ moves p y
++    constructor
++    · rintro ⟨_, ⟨⟨⟨a, b⟩, hab⟩, rfl⟩, heq⟩
++      change b = z at heq
++      exact heq ▸ (hs₂ p b).mp ⟨a, hab⟩
++    · intro hz
++      obtain ⟨a, ha⟩ := (hs₂ p z).mpr hz
++      exact ⟨_, ⟨⟨(a, z), ha⟩, rfl⟩, rfl⟩
+@@ -206,2 +220,2 @@
+-    | left => equivShrink _ '' range (inclusion fun _y hy ↦ .trans (.single (.inl hy)) hx)
+-    | right => equivShrink _ '' range (inclusion fun _y hy ↦ .trans (.single (.inr hy)) hx),
++    | left => equivShrink _ '' range (includeSubtype fun _y hy ↦ .trans (.single (.inl hy)) hx)
++    | right => equivShrink _ '' range (includeSubtype fun _y hy ↦ .trans (.single (.inr hy)) hx),
+@@ -232 +246 @@
+-    corec' _ x y = corec' _ init (inclusion (fun _z hz ↦ .trans hz hx) y) := by
++    corec' _ x y = corec' _ init (includeSubtype (fun _z hz ↦ .trans hz hx) y) := by
+diff --git a/CombinatorialGames/Game/Player.lean b/CombinatorialGames/Game/Player.lean
+--- a/CombinatorialGames/Game/Player.lean
++++ b/CombinatorialGames/Game/Player.lean
+@@ -12 +12 @@
+-import Mathlib.Tactic.DeriveFintype
++public import Mathlib.Data.Finset.Insert
+@@ -34 +34,4 @@
+-deriving DecidableEq, Fintype, Inhabited
++deriving DecidableEq, Inhabited
++
++instance : Fintype Player :=
++  ⟨{Player.left, Player.right}, by rintro (_ | _) <;> simp⟩
+diff --git a/CombinatorialGames/Mathlib/Dyadic.lean b/CombinatorialGames/Mathlib/Dyadic.lean
+--- a/CombinatorialGames/Mathlib/Dyadic.lean
++++ b/CombinatorialGames/Mathlib/Dyadic.lean
+@@ -312 +312 @@
+-  exact Rat.coe_int_num_of_den_eq_one hx
++  exact Rat.intCast_num_of_den_eq_one hx
 diff --git a/CombinatorialGames/Mathlib/Small.lean b/CombinatorialGames/Mathlib/Small.lean
-index 851817e..02b532e 100644
 --- a/CombinatorialGames/Mathlib/Small.lean
 +++ b/CombinatorialGames/Mathlib/Small.lean
-@@ -36 +36,2 @@ private theorem small_level (x : α) : ∀ n, Small.{u} (level r x n)
+@@ -36 +36,2 @@
 -    · simp_all
 +    · rintro ⟨s, a, _, rfl⟩
 +      exact H a
+@@ -44 +45,3 @@
+-  refine @small_subset _ _ _ (fun y hy ↦ ?_) (small_sUnion_level r x)
++  refine @small_subset _ _ {y | Relation.TransGen r x y} (fun y hy ↦ ?_)
++    (small_sUnion_level r x)
++  change Relation.TransGen r x y at hy
+@@ -62 +65 @@
+-  exact @small_insert _ _ _ (small_transGen ..)
++  exact @small_insert _ x {y | Relation.TransGen r x y} (small_transGen r x)
+diff --git a/CombinatorialGames/NatOrdinal/Basic.lean b/CombinatorialGames/NatOrdinal/Basic.lean
+--- a/CombinatorialGames/NatOrdinal/Basic.lean
++++ b/CombinatorialGames/NatOrdinal/Basic.lean
+@@ -289 +289 @@
+-  convert csInf_Ici
++  refine Eq.trans (congrArg sInf ?_) (csInf_Ici (a := a))
+diff --git a/CombinatorialGames/Surreal/Dyadic.lean b/CombinatorialGames/Surreal/Dyadic.lean
+--- a/CombinatorialGames/Surreal/Dyadic.lean
++++ b/CombinatorialGames/Surreal/Dyadic.lean
+@@ -148 +148 @@
+-  rw [toIGame, dif_pos hx]
++  rw [toIGame, dite_eq_left hx]
+@@ -159 +159 @@
+-  by rw [toIGame, dif_neg hx]
++  by rw [toIGame, dite_eq_right hx]
+@@ -350 +350 @@
+-      Rat.coe_int_num_of_den_eq_one h]
++      Rat.intCast_num_of_den_eq_one h]
+diff --git a/CombinatorialGames/Surreal/HahnSeries/Basic.lean b/CombinatorialGames/Surreal/HahnSeries/Basic.lean
+--- a/CombinatorialGames/Surreal/HahnSeries/Basic.lean
++++ b/CombinatorialGames/Surreal/HahnSeries/Basic.lean
+@@ -44 +44 @@
+-theorem Set.IsWF.to_subtype {α : Type*} [LT α] {s : Set α} (h : IsWF s) : WellFoundedLT s := ⟨h⟩
++theorem Set.IsWF.to_subtype {α : Type*} [LT α] {s : Set α} (h : IsWF s) : WellFoundedLT s := h
+@@ -222 +222 @@
+-  if_pos h
++  ite_eq_left h
+@@ -227 +227 @@
+-  if_neg h.not_gt
++  ite_eq_right h.not_gt
+@@ -385 +385,2 @@
+-  simp
++  intro a b
++  exact (orderIsoShrink x.support).toRelIsoLT.map_rel_iff
+@@ -396 +397 @@
+-  rw [coeffIdx, dif_pos]
++  rw [coeffIdx, dite_eq_left]
+@@ -400 +401 @@
+-  rw [coeffIdx, dif_neg h.not_gt]
++  rw [coeffIdx, dite_eq_right h.not_gt]
+@@ -440 +441 @@
+-  rw [truncIdx, dif_pos]
++  rw [truncIdx, dite_eq_left]
+@@ -444 +445 @@
+-  rw [truncIdx, dif_neg h.not_gt]
++  rw [truncIdx, dite_eq_right h.not_gt]
+@@ -526 +527 @@
+-  dif_pos hi
++  dite_eq_left hi
+diff --git a/CombinatorialGames/Surreal/Multiplication.lean b/CombinatorialGames/Surreal/Multiplication.lean
+--- a/CombinatorialGames/Surreal/Multiplication.lean
++++ b/CombinatorialGames/Surreal/Multiplication.lean
+@@ -167 +167 @@
+-instance : IsWellFounded _ ArgsRel := ⟨argsRel_wf⟩
++instance : WellFounded ArgsRel := argsRel_wf
+diff --git a/CombinatorialGames/Surreal/Pow.lean b/CombinatorialGames/Surreal/Pow.lean
+--- a/CombinatorialGames/Surreal/Pow.lean
++++ b/CombinatorialGames/Surreal/Pow.lean
+@@ -670 +670 @@
+-  simp_rw [IGame.wlog, dif_pos h, Surreal.out_eq]
++  simp_rw [IGame.wlog, dite_eq_left h, Surreal.out_eq]
+@@ -674 +674 @@
+-  dif_pos rfl
++  dite_eq_left rfl
+@@ -677 +677 @@
+-  rw [wlog, dif_neg h]
++  rw [wlog, dite_eq_right h]
+diff --git a/CombinatorialGames/Surreal/Real.lean b/CombinatorialGames/Surreal/Real.lean
+--- a/CombinatorialGames/Surreal/Real.lean
++++ b/CombinatorialGames/Surreal/Real.lean
+@@ -33 +32,0 @@
+-  have := nh.trans (Nat.cast_lt.2 Nat.lt_two_pow_self)
+@@ -35,2 +34,4 @@
+-  use .mkRat z ⟨n, rfl⟩
+-  simp_all [Rat.mkRat_eq_div]
++  have hn : 2 ^ n ∈ Submonoid.powers (2 : ℕ) := ⟨n, rfl⟩
++  refine ⟨.mkRat z hn, ?_⟩
++  rw [Dyadic.coe_mkRat, Rat.mkRat_eq_div]
++  simpa using And.intro hz hz'
+@@ -52 +53 @@
+-  · simp only [leftMoves_ofSets, rightMoves_ofSets, Set.forall_mem_image, Set.mem_setOf]
++  · simp only [leftMoves_ofSets, rightMoves_ofSets, Set.forall_mem_image, Set.mem_ofPred]
+diff --git a/CombinatorialGames/Tactic/GameCmp.lean b/CombinatorialGames/Tactic/GameCmp.lean
+--- a/CombinatorialGames/Tactic/GameCmp.lean
++++ b/CombinatorialGames/Tactic/GameCmp.lean
+@@ -55,2 +55 @@
+-attribute [game_cmp] Set.forall_mem_empty
+-@[game_cmp] theorem Set.exists_mem_empty : (∃ x ∈ (∅ : Set α), P x) ↔ False := by simp
++attribute [game_cmp] Set.forall_mem_empty Set.exists_mem_empty
+diff --git a/CombinatorialGames/Tactic/OrdinalAlias.lean b/CombinatorialGames/Tactic/OrdinalAlias.lean
+--- a/CombinatorialGames/Tactic/OrdinalAlias.lean
++++ b/CombinatorialGames/Tactic/OrdinalAlias.lean
+@@ -25 +25 @@
+-  .mk <| mkNode ``Parser.Command.docComment #[mkAtom "/--", mkAtom (s ++ "-/")]
++  .mk <| mkNode ``Parser.Command.docComment #[mkAtom "/--", mkNode ``Parser.Command.commentBody #[mkAtom s, mkAtom "-/"]]

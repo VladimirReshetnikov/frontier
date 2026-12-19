@@ -309,7 +309,7 @@ theorem mk_quotient_eq_continuum {α : Type u} (s : Setoid α) (hα : #α = 𝔠
     obtain ⟨a, rfl⟩ := Quotient.mk_surjective q
     have : Quotient.mk s ⁻¹' {Quotient.mk s a} = {b : α | s a b} := by
       ext b
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Quotient.eq, Set.mem_setOf_eq]
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, Quotient.eq, Set.mem_ofPred_eq]
       exact ⟨fun h => s.iseqv.symm h, fun h => s.iseqv.symm h⟩
     rw [this]
     exact le_aleph0_iff_set_countable.mpr (hs a)

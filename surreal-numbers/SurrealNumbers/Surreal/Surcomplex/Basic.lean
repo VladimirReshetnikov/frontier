@@ -134,7 +134,7 @@ theorem finrank_eq_two : Module.finrank SignSequence.{u} Surcomplex.{u} = 2 :=
 its real embedding already contains the entire sign carrier. -/
 theorem not_small : ¬ Small.{u} Surcomplex.{u} := by
   intro h
-  letI := h
+  let := h
   exact SignSequence.not_small (small_of_injective ofReal_injective)
 
 end

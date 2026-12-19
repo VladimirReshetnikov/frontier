@@ -197,7 +197,7 @@ theorem invDiagEnd_pow_apply (k : ℕ) (x : ℓ²(ℕ, ℂ)) (n : ℕ) :
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, ih]
     change invDiag x n / _ = _
     rw [invDiag_apply, div_div, pow_succ, mul_comm ((n : ℂ) + 1)]
 
@@ -294,7 +294,7 @@ theorem exists_shiftResolvent_invDiag_iff {η : Γ} (hη : 0 < η) (f : ℓ²(�
   constructor
   · intro h k
     rcases k with _ | k
-    · exact LinearMap.mem_range.mpr ⟨f, by rw [pow_zero, Module.End.one_apply]⟩
+    · exact LinearMap.mem_range.mpr ⟨f, by rw [pow_zero, one_apply_eq_self]⟩
     · exact h k
   · intro h n
     exact h (n + 1)
@@ -667,11 +667,11 @@ def valSize [Zero V] (x : HahnSeries Γ V) : ℝ :=
   open Classical in if x = 0 then 0 else Real.exp (-((x.order : Γ) : ℝ))
 
 theorem valSize_zero [Zero V] : valSize (0 : HahnSeries Γ V) = 0 := by
-  rw [valSize, if_pos rfl]
+  rw [valSize, ite_eq_left rfl]
 
 theorem valSize_of_ne [Zero V] {x : HahnSeries Γ V} (hx : x ≠ 0) :
     valSize x = Real.exp (-((x.order : Γ) : ℝ)) := by
-  rw [valSize, if_neg hx]
+  rw [valSize, ite_eq_right hx]
 
 theorem valSize_nonneg [Zero V] (x : HahnSeries Γ V) : 0 ≤ valSize x := by
   by_cases hx : x = 0

@@ -34,7 +34,7 @@ theorem gaussianOmnific_constant_span_isPrime_iff (d : GaussianInt) (hd : d ≠ 
     (Ideal.span {gaussianOmnificConstants.{u} d}).IsPrime ↔ Prime d := by
   constructor
   · intro h
-    letI := h
+    let := h
     have he : (Ideal.span {gaussianOmnificConstants.{u} d}).comap gaussianOmnificConstants.{u} =
         Ideal.span {d} := by
       ext x
@@ -45,14 +45,14 @@ theorem gaussianOmnific_constant_span_isPrime_iff (d : GaussianInt) (hd : d ≠ 
     rw [he] at hp
     exact (Ideal.span_singleton_prime hd).mp hp
   · intro hp
-    letI : (Ideal.span {d}).IsPrime := (Ideal.span_singleton_prime hd).mpr hp
+    let : (Ideal.span {d}).IsPrime := (Ideal.span_singleton_prime hd).mpr hp
     rw [← gaussianOmnific_comap_span d hd]
     exact Ideal.comap_isPrime gaussianOmnificConstantCoeff.{u} (Ideal.span {d})
 
 /-- Ordinary Gaussian primes generate maximal actual Gaussian omnific ideals. -/
 theorem gaussianOmnific_prime_span_isMaximal (d : GaussianInt) (hd : Prime d) :
     (Ideal.span {gaussianOmnificConstants.{u} d}).IsMaximal := by
-  letI := GaussianQuotientCardinality.prime_span_isMaximal d hd
+  let := GaussianQuotientCardinality.prime_span_isMaximal d hd
   rw [← gaussianOmnific_comap_span d hd.ne_zero]
   exact Ideal.comap_isMaximal_of_surjective gaussianOmnificConstantCoeff.{u}
     gaussianOmnificConstantCoeff_surjective
@@ -138,7 +138,7 @@ theorem gaussianOmnific_small_field_ker {K : Type v} [Field K] [Small.{u} K]
     (φ : GaussianOmnificInteger.{u} →+* K) :
     RingHom.ker φ = gaussianOmnificPurelyInfiniteIdeal.{u} ∨
       ∃ d : GaussianInt, Prime d ∧ RingHom.ker φ = Ideal.span {gaussianOmnificConstants.{u} d} := by
-  letI : Small.{u} (GaussianOmnificInteger.{u} ⧸ RingHom.ker φ) :=
+  let : Small.{u} (GaussianOmnificInteger.{u} ⧸ RingHom.ker φ) :=
     small_of_injective (RingHom.quotientKerEquivRange φ).injective
   exact (gaussianOmnific_small_ideal_isPrime_iff (RingHom.ker φ)).mp (Ideal.comap_isPrime φ ⊥)
 
@@ -165,7 +165,7 @@ theorem gaussianOmnific_small_charP_field_image {K : Type v} [Field K] [Small.{u
   let e := (RingHom.quotientKerEquivRange φ).symm.trans
     ((Ideal.quotEquivOfEq he).trans (gaussianOmnificQuotientConstantEquiv d hd.ne_zero))
   have h := GaussianQuotientCardinality.prime_quotient d hd
-  letI := h.2.1
+  let := h.2.1
   exact ⟨d, hd, ⟨e⟩, e.toMulEquiv.isField h.1, Finite.of_injective e e.injective,
     (Nat.card_congr e.toEquiv).trans h.2.2⟩
 

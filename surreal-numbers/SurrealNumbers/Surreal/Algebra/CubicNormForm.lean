@@ -88,7 +88,7 @@ theorem factorization {R : Type*} [CommRing R] (r : Fin 3 → R)
 theorem exists_complex_roots :
     ∃ r : Fin 3 → ℂ, Function.Injective r ∧ ∀ i, r i ^ 3 = 2 := by
   obtain ⟨a, ha⟩ := IsAlgClosed.exists_pow_nat_eq (2 : ℂ) (by decide : 0 < 3)
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot ℂ 3
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot ℂ 3
   have ha0 : a ≠ 0 := by intro h; simp [h] at ha
   refine ⟨fun i => a * ζ ^ (i : ℕ), ?_, ?_⟩
   · intro i j h

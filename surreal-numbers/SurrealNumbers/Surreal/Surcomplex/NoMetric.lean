@@ -1,5 +1,5 @@
 import Surreal.Surcomplex.Modulus
-import Mathlib.Data.Countable.Small
+import Mathlib.Basic.Countable.Small
 import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 import Mathlib.Topology.Metrizable.Basic
 
@@ -73,7 +73,7 @@ theorem exists_ball_not_refined_by_small_family (a : Surcomplex.{u})
     rw [hmod]
     exact half_lt_self (hr i)
   have hout := hsub hin
-  exact (h i).not_gt (by simpa only [mem_setOf_eq, hmod] using hout)
+  exact (h i).not_gt (by simpa only [mem_ofPred_eq, hmod] using hout)
 
 /-- The source's no-countable-ball-basis assertion, at an arbitrary center. -/
 theorem exists_ball_not_refined_by_countable_family (a : Surcomplex.{u})
@@ -87,8 +87,8 @@ theorem exists_ball_not_refined_by_countable_family (a : Surcomplex.{u})
 theorem not_isCountablyGenerated_nhds (a : Surcomplex.{u}) :
     ¬ IsCountablyGenerated (𝓝 a) := by
   intro h
-  letI := h
-  letI := punctured_nhds_neBot a
+  let := h
+  let := punctured_nhds_neBot a
   obtain ⟨f, hf⟩ := Filter.exists_seq_tendsto (𝓝[≠] a)
   have heq : ∀ᶠ n in atTop, f n = a :=
     (tendsto_nhds_iff_eventually_eq f atTop a).mp (hf.mono_right nhdsWithin_le_nhds)
@@ -103,19 +103,19 @@ theorem not_has_countable_nhds_basis (a : Surcomplex.{u}) {ι : Type v} [Countab
 
 theorem not_firstCountableTopology : ¬ FirstCountableTopology Surcomplex.{u} := by
   intro h
-  letI := h
+  let := h
   exact not_isCountablyGenerated_nhds (0 : Surcomplex.{u}) inferInstance
 
 /-- Even a real-valued pseudometric cannot induce the native fine topology. -/
 theorem not_pseudoMetrizableSpace : ¬ TopologicalSpace.PseudoMetrizableSpace Surcomplex.{u} := by
   intro h
-  letI := h
+  let := h
   exact not_firstCountableTopology inferInstance
 
 /-- No ordinary real-valued metric induces the full fine topology. -/
 theorem not_metrizableSpace : ¬ TopologicalSpace.MetrizableSpace Surcomplex.{u} := by
   intro h
-  letI := h
+  let := h
   exact not_pseudoMetrizableSpace inferInstance
 
 end

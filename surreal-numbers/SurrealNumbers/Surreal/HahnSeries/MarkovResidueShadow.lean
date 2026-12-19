@@ -163,9 +163,9 @@ theorem resolvent_commute (hq : ∀ i j, i ≠ j → 0 ≤ q i j) {s u : K} (hs 
 theorem resolvent_mem_rowStochastic (hq : ∀ i j, i ≠ j → 0 ≤ q i j) {s : K} (hs : 0 < s) :
     Markov.resolvent (rowLaplacian q) s ∈ rowStochastic K n := by
   refine mem_rowStochastic_iff_sum.mpr ⟨fun i j => ?_, fun i => ?_⟩
-  · haveI : Nonempty n := ⟨i⟩
+  · have : Nonempty n := ⟨i⟩
     exact MarkovForest.resolvent_nonneg hq hs i j
-  · haveI : Nonempty n := ⟨i⟩
+  · have : Nonempty n := ⟨i⟩
     exact MarkovForest.sum_resolvent hq hs i
 
 end Ordered
@@ -222,7 +222,7 @@ theorem res_apply (x : Lex ℝ⟦Γ⟧) : res x = (ofLex x).coeff 0 :=
 
 omit [IsOrderedAddMonoid Γ] in
 theorem res_one : res (1 : Lex ℝ⟦Γ⟧) = 1 := by
-  rw [res_apply, ofLex_one, coeff_one, if_pos rfl]
+  rw [res_apply, ofLex_one, coeff_one, ite_eq_left rfl]
 
 /-- The residue is multiplicative on the valuation ring `𝒪`. -/
 theorem res_mul {x y : Lex ℝ⟦Γ⟧} (hx : 0 ≤ (ofLex x).orderTop)
@@ -287,14 +287,14 @@ theorem resMap_mul {A B : Matrix n n (Lex ℝ⟦Γ⟧)} (hA : ∀ i j, 0 ≤ (of
     (hB : ∀ i j, 0 ≤ (ofLex (B i j)).orderTop) :
     res.mapMatrix (A * B) = res.mapMatrix A * res.mapMatrix B := by
   ext i j
-  rw [resMap_apply, mul_apply, mul_apply, map_sum]
+  rw [resMap_apply, Matrix.mul_apply, Matrix.mul_apply, map_sum]
   exact Finset.sum_congr rfl fun k _ => res_mul (hA i k) (hB k j)
 
 omit [DecidableEq n] in
 theorem mul_apply_orderTop_nonneg {A B : Matrix n n (Lex ℝ⟦Γ⟧)}
     (hA : ∀ i j, 0 ≤ (ofLex (A i j)).orderTop) (hB : ∀ i j, 0 ≤ (ofLex (B i j)).orderTop)
     (i j : n) : 0 ≤ (ofLex ((A * B) i j)).orderTop := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   exact orderTop_sum_nonneg _ _ fun k _ => orderTop_mul_nonneg (hA i k) (hB k j)
 
 end MatrixResidue
@@ -308,7 +308,7 @@ valuation ring `𝒪` (`markov:prop:forest`). -/
 theorem orderTop_resolvent_nonneg (hq : ∀ i j, i ≠ j → 0 ≤ q i j) {s : Lex ℝ⟦Γ⟧}
     (hs : 0 < s) (i j : n) :
     0 ≤ (ofLex (Markov.resolvent (rowLaplacian q) s i j)).orderTop := by
-  haveI : Nonempty n := ⟨i⟩
+  have : Nonempty n := ⟨i⟩
   exact MarkovForest.orderTop_resolvent_nonneg hq hs i j
 
 /-- The residue matrix `res R_L(s)` of the normalized resolvent at `s`. -/
@@ -471,8 +471,8 @@ theorem eq_mono_mul_one_add {s : Lex ℝ⟦Γ⟧} (hs : 0 < s) :
       rw [coeff_sub, coeff_single_mul, coeff_one, sub_neg_eq_add]
       rcases hg.lt_or_eq with hg | rfl
       · have hgα : g + α < α := by simpa using hg
-        rw [coeff_eq_zero_of_lt_order (x := ofLex s) hgα, if_neg hg.ne, mul_zero, sub_zero]
-      · rw [zero_add, if_pos rfl, ← leadingCoeff_eq, inv_mul_cancel₀ hc.ne', sub_self]
+        rw [coeff_eq_zero_of_lt_order (x := ofLex s) hgα, ite_eq_right hg.ne, mul_zero, sub_zero]
+      · rw [zero_add, ite_eq_left rfl, ← leadingCoeff_eq, inv_mul_cancel₀ hc.ne', sub_self]
     refine lt_of_le_of_ne (le_orderTop_iff_forall.mpr fun g hg => hcoeff g ?_) ?_
     · exact_mod_cast hg.le
     · exact (orderTop_ne_of_coeff_eq_zero (hcoeff 0 le_rfl)).symm
@@ -487,13 +487,13 @@ theorem leading_form_unique {α α' : Γ} {c c' : ℝ} {η η' : Lex ℝ⟦Γ⟧
       0 < (ofLex η').orderTop → mono α c * (1 + η) = mono α' c' * (1 + η') → ¬α < α' := by
     intro α α' c c' η η' hc hη hη' h hlt
     have h1 := coeff_mono_mul_one_add (c := c) hη (le_refl α)
-    rw [h, coeff_mono_mul_one_add hη' hlt.le, if_neg hlt.ne, if_pos rfl] at h1
+    rw [h, coeff_mono_mul_one_add hη' hlt.le, ite_eq_right hlt.ne, ite_eq_left rfl] at h1
     exact hc h1.symm
   obtain rfl : α = α' :=
     le_antisymm (not_lt.mp (key hc' hη' hη h.symm)) (not_lt.mp (key hc hη hη' h))
   obtain rfl : c = c' := by
     have h1 := coeff_mono_mul_one_add (c := c) hη (le_refl α)
-    rwa [h, coeff_mono_mul_one_add hη' le_rfl, if_pos rfl, if_pos rfl, eq_comm] at h1
+    rwa [h, coeff_mono_mul_one_add hη' le_rfl, ite_eq_left rfl, ite_eq_left rfl, eq_comm] at h1
   exact ⟨rfl, rfl, add_left_cancel (mul_left_cancel₀ (mono_ne_zero hc) h)⟩
 
 /-- `markov:thm:leading`: for every positive `s`, `res R_L(s) = K_{v(s)}(lc(s))`. -/

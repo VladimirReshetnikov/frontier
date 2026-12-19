@@ -26,7 +26,7 @@ theorem polynomial_finite_or_cofinite (p : (Polynomial R)) :
   by_cases hp : p = 0
   · right
     simp [hp]
-  · exact Or.inl (Polynomial.finite_setOf_isRoot hp)
+  · exact Or.inl (Polynomial.finite_setOfPred_isRoot hp)
 
 omit [CommRing R] [IsDomain R] [FirstOrder.Ring.CompatibleRing R] in
 /-- Finite/cofinite predicates are closed under implication, hence under every Boolean operation. -/

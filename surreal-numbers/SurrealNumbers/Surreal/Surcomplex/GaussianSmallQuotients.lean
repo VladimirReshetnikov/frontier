@@ -56,7 +56,7 @@ theorem gaussianOmnific_small_quotient_iff (I : Ideal GaussianOmnificInteger.{u}
     Small.{u} (GaussianOmnificInteger.{u} ⧸ I) ↔ gaussianOmnificPurelyInfiniteIdeal.{u} ≤ I := by
   constructor
   · intro h
-    letI := h
+    let := h
     intro x hx
     exact Ideal.Quotient.eq_zero_iff_mem.mp
       (gaussianOmnific_small_hom_purelyInfinite (Ideal.Quotient.mk I).toNonUnitalRingHom x hx)

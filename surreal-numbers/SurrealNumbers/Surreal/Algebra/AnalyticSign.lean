@@ -72,7 +72,7 @@ theorem nonneg_on_Icc_of_pos_on_Ioo {f : ℝ → ℝ} {a b : ℝ}
     (hpos : ∀ x ∈ Set.Ioo a b, 0 < f x) : ∀ c ∈ Set.Icc a b, 0 ≤ f c := by
   intro c hc
   have hcl : c ∈ closure (Set.Ioo a b) := by rw [closure_Ioo hab.ne]; exact hc
-  haveI : NeBot (𝓝[Set.Ioo a b] c) := mem_closure_iff_nhdsWithin_neBot.mp hcl
+  have : NeBot (𝓝[Set.Ioo a b] c) := mem_closure_iff_nhdsWithin_neBot.mp hcl
   apply le_of_tendsto_of_tendsto (b := 𝓝[Set.Ioo a b] c) tendsto_const_nhds
     ((hf c hc).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   filter_upwards [self_mem_nhdsWithin] with x hx
@@ -89,7 +89,7 @@ theorem taylorSeries_ne_zero_of_pos_on_Ioo {f : ℝ → ℝ} {a b c : ℝ}
     funext n
     simp only [hzero, map_zero, Pi.zero_apply])
   have hcl : c ∈ closure (Set.Ioo a b) := by rw [closure_Ioo hab.ne]; exact hc
-  haveI : NeBot (𝓝[Set.Ioo a b] c) := mem_closure_iff_nhdsWithin_neBot.mp hcl
+  have : NeBot (𝓝[Set.Ioo a b] c) := mem_closure_iff_nhdsWithin_neBot.mp hcl
   have hfalse : ∀ᶠ x in 𝓝[Set.Ioo a b] c, False := by
     filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with x hx hxi
     exact (hpos x hxi).ne' hx

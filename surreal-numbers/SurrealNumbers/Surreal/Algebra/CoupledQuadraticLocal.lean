@@ -82,7 +82,7 @@ theorem coupledCollision_isUnit_iff (z : coupledQuotient (0 : K) 0) :
 
 /-- The rank-four common-collision algebra is a single local ring. -/
 theorem coupledCollision_isLocalRing : IsLocalRing (coupledQuotient (0 : K) 0) := by
-  letI : Nontrivial (coupledQuotient (0 : K) 0) :=
+  let : Nontrivial (coupledQuotient (0 : K) 0) :=
     Module.nontrivial_of_finrank_pos (R := K) (by rw [coupledQuotient_finrank]; norm_num)
   apply IsLocalRing.of_isUnit_or_isUnit_one_sub_self
   intro z
@@ -116,7 +116,7 @@ theorem coupledCollision_unique_maximal_ideal :
     (RingHom.ker (coupledCollisionResidue (K := K)).toRingHom).IsMaximal ∧
       ∀ I : Ideal (coupledQuotient (0 : K) 0), I.IsMaximal →
         I = RingHom.ker coupledCollisionResidue.toRingHom := by
-  letI := coupledCollision_isLocalRing (K := K)
+  let := coupledCollision_isLocalRing (K := K)
   have h := RingHom.ker_isMaximal_of_surjective
     (coupledCollisionResidue (K := K)).toRingHom coupledCollisionResidue_surjective
   exact ⟨h, fun _ hI => (IsLocalRing.eq_maximalIdeal hI).trans

@@ -22,7 +22,7 @@ attribute [local instance] nonnegativeSupportComplexAlgebra
 /-- The real purely infinite omnific ideal is not small in the lower universe. -/
 theorem omnificPurelyInfinite_not_small : ¬ Small.{u} SignSequence.omnificPurelyInfiniteIdeal.{u} := by
   intro h
-  letI := h
+  let := h
   exact SignSequence.omnificPurelyInfiniteIdeal_ne_span_small
     (SignSequence.omnificPurelyInfiniteIdeal : Set SignSequence.OmnificInteger) (Ideal.span_eq _)
 
@@ -47,7 +47,7 @@ theorem realPurelyInfiniteToComplex_injective :
 /-- The complex infinite ideal is also not small in the lower universe. -/
 theorem complexPurelyInfinite_not_small : ¬ Small.{u} complexPurelyInfiniteSubmodule.{u} := by
   intro h
-  letI := h
+  let := h
   exact omnificPurelyInfinite_not_small (small_of_injective realPurelyInfiniteToComplex_injective)
 
 end

@@ -85,16 +85,16 @@ theorem card_filter_sub_eq (N : ℕ) (k : ℤ) :
   · refine Finset.card_nbij' (fun p => p.2) (fun l => (l + m, l)) ?_ ?_ ?_ ?_
     · rintro ⟨a, b⟩ hp
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq, Finset.coe_range, Set.mem_Iio] at hp ⊢
+        Set.mem_ofPred_eq, Finset.coe_range, Set.mem_Iio] at hp ⊢
       omega
     · intro l hl
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq, Finset.coe_range, Set.mem_Iio] at hl ⊢
+        Set.mem_ofPred_eq, Finset.coe_range, Set.mem_Iio] at hl ⊢
       push_cast
       omega
     · rintro ⟨a, b⟩ hp
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq] at hp
+        Set.mem_ofPred_eq] at hp
       simp only [Prod.mk.injEq, and_true]
       omega
     · intro l _
@@ -102,16 +102,16 @@ theorem card_filter_sub_eq (N : ℕ) (k : ℤ) :
   · refine Finset.card_nbij' (fun p => p.1) (fun l => (l, l + m)) ?_ ?_ ?_ ?_
     · rintro ⟨a, b⟩ hp
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq, Finset.coe_range, Set.mem_Iio] at hp ⊢
+        Set.mem_ofPred_eq, Finset.coe_range, Set.mem_Iio] at hp ⊢
       omega
     · intro l hl
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq, Finset.coe_range, Set.mem_Iio] at hl ⊢
+        Set.mem_ofPred_eq, Finset.coe_range, Set.mem_Iio] at hl ⊢
       push_cast
       omega
     · rintro ⟨a, b⟩ hp
       simp only [Finset.coe_filter, Finset.mem_product, Finset.mem_range,
-        Set.mem_setOf_eq] at hp
+        Set.mem_ofPred_eq] at hp
       simp only [Prod.mk.injEq, true_and]
       omega
     · intro l _
@@ -311,7 +311,7 @@ measures. -/
 theorem tendsto_fejerProbabilityMeasure :
     Tendsto (fejerProbabilityMeasure (T := T)) atTop
       (𝓝 ⟨Measure.dirac (0 : AddCircle T), inferInstance⟩) := by
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ]
+  erw [ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ]
   intro f
   have h := tendsto_integral_fejerMeasure (T := T) f.toContinuousMap
   rw [← integral_dirac (fun x => f.toContinuousMap x) (0 : AddCircle T)] at h
@@ -333,12 +333,12 @@ def fejerFamily (N : ℕ) (γ : Γ) : SignedMeasure (AddCircle T) :=
 /-- `herg:thm:fejer`: the leading coefficient of `ρ_N` is exactly `m`. -/
 theorem fejerFamily_zero (N : ℕ) :
     fejerFamily (T := T) N (0 : Γ) = (haarAddCircle (T := T)).toSignedMeasure :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem fejerFamily_of_ne (N : ℕ) {γ : Γ} (hγ : γ ≠ 0) :
     fejerFamily (T := T) N γ =
       (haarAddCircle (T := T)).toSignedMeasure - (fejerMeasure (T := T) N).toSignedMeasure :=
-  if_neg hγ
+  ite_eq_right hγ
 
 /-- `ρ_N(A) = m(A) + t^η (m(A) - (F_N m)(A))` on measurable sets. -/
 theorem coefSeries_fejerFamily (hη : 0 < η) (N : ℕ) {A : Set (AddCircle T)}
@@ -371,12 +371,12 @@ def fejerDensity (N : ℕ) (γ : Γ) (x : AddCircle T) : ℝ :=
 
 omit [Fact (0 < T)] in
 theorem fejerDensity_zero (N : ℕ) : fejerDensity (T := T) N (0 : Γ) = fun _ => 1 :=
-  funext fun _ => if_pos rfl
+  funext fun _ => ite_eq_left rfl
 
 omit [Fact (0 < T)] in
 theorem fejerDensity_of_ne (N : ℕ) {γ : Γ} (hγ : γ ≠ 0) :
     fejerDensity (T := T) N γ = fun x => 1 - fejerKernel N x :=
-  funext fun _ => if_neg hγ
+  funext fun _ => ite_eq_right hγ
 
 /-- `herg:thm:fejer`: every coefficient measure of `ρ_N` has a density with respect to `m`:
 `m` itself at exponent `0` and `m - F_N m = (1 - F_N) m` at every other exponent. -/
@@ -406,7 +406,7 @@ continuous with respect to the same first coefficient `m`. -/
 theorem negPart_fejerFamily_absolutelyContinuous (N : ℕ) (γ : Γ) :
     (fejerFamily (T := T) N γ).toJordanDecomposition.negPart ≪ haarAddCircle := by
   by_cases h : γ = 0
-  · rw [fejerFamily, if_pos h,
+  · rw [fejerFamily, ite_eq_left h,
       (nonneg_iff_negPart_eq_zero _).mp (Measure.zero_le_toSignedMeasure _)]
     exact Measure.AbsolutelyContinuous.zero _
   · rw [fejerFamily_of_ne N h, Measure.toJordanDecomposition_toSignedMeasure_sub,
@@ -455,7 +455,7 @@ theorem totalVariation_fejerFamily_le (N : ℕ) (γ : Γ) :
   · rw [fejerFamily_of_ne N h, SignedMeasure.totalVariation,
       Measure.toJordanDecomposition_toSignedMeasure_sub,
       Measure.jordanDecompositionOfToSignedMeasureSub_posPart,
-      Measure.jordanDecompositionOfToSignedMeasureSub_negPart, Measure.add_apply]
+      Measure.jordanDecompositionOfToSignedMeasureSub_negPart, _root_.add_apply]
     have e1 := Measure.le_iff'.mp
       (Measure.sub_le (μ := haarAddCircle (T := T)) (ν := fejerMeasure N)) Set.univ
     have e2 := Measure.le_iff'.mp
@@ -484,10 +484,10 @@ theorem tendsto_signedIntegral_fejerFamily (γ : Γ) (f : C(AddCircle T, ℂ)) :
   by_cases h : γ = 0
   · subst h
     simp only [signedIntegral_fejerFamily_zero]
-    rw [negAtomFamily, if_pos rfl, signedIntegral_toSignedMeasure]
+    rw [negAtomFamily, ite_eq_left rfl, signedIntegral_toSignedMeasure]
     exact tendsto_const_nhds
   · simp only [signedIntegral_fejerFamily_of_ne _ h]
-    rw [negAtomFamily, if_neg h, signedIntegral_sub, integral_dirac]
+    rw [negAtomFamily, ite_eq_right h, signedIntegral_sub, integral_dirac]
     exact tendsto_const_nhds.sub (tendsto_integral_fejerMeasure f)
 
 /-- `herg:thm:fejer`: `ρ_N` converges coefficientwise weak-* to `m + t^η (m - δ_1)` as
@@ -504,7 +504,7 @@ theorem coefWeakStarTendsto_fejerFamily (η : Γ) :
 /-- The limit `m + t^η (m - δ_1)` still has leading coefficient `m`. -/
 theorem negAtomFamily_zero :
     negAtomFamily (T := T) (0 : Γ) = (haarAddCircle (T := T)).toSignedMeasure :=
-  if_pos rfl
+  ite_eq_left rfl
 
 /-- `herg:thm:fejer`: the exponent-`η` negative part of the limit `m + t^η (m - δ_1)` is not
 absolutely continuous with respect to `m`; by `herg:cor:twoscale` this is exactly the failure
@@ -515,7 +515,7 @@ theorem negPart_negAtomFamily_not_absolutelyContinuous (hη : 0 < η) :
   refine negAtomFamily_not_positive (T := T) hη fun A hA => ?_
   have := (twoScale_measure hη (haarAddCircle (T := T)) (negAtomFamily (T := T) η)).mpr h A hA
   rw [coefSeries_negAtomFamily hη hA]
-  rwa [negAtomFamily, if_neg hη.ne', Measure.toSignedMeasure_sub_apply hA] at this
+  rwa [negAtomFamily, ite_eq_right hη.ne', Measure.toSignedMeasure_sub_apply hA] at this
 
 /-- `herg:thm:fejer`, for `ε = t^η` with `0 < η` in any linearly ordered exponent set: for every
 `N`, `ρ_N = m + t^η (m - F_N m)` is a positive coefficientwise Hahn probability measure whose

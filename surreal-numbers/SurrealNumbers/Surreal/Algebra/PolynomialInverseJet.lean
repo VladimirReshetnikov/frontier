@@ -65,7 +65,7 @@ theorem X_pow_dvd_mul_trunc_inverse_sub_one (q : K[X]) (hq : q.coeff 0 ≠ 0) (m
   apply Polynomial.X_pow_dvd_iff.mpr
   intro j hj
   have hc := congrArg (fun p : K[X] => p.coeff j) htr
-  simp only [PowerSeries.coeff_trunc, if_pos hj, ← Polynomial.coe_mul,
+  simp only [PowerSeries.coeff_trunc, ite_eq_left hj, ← Polynomial.coe_mul,
     Polynomial.coeff_coe, PowerSeries.coeff_one] at hc
   simp only [Polynomial.coeff_sub, Polynomial.coeff_one, hc, sub_self]
 
@@ -185,10 +185,10 @@ theorem inverseJetIdempotentPolynomial_local_congruences (a : ι → K)
       if j = i then 1 else 0 := by
   by_cases hji : j = i
   · subst j
-    simpa only [if_true, inverseJetIdempotentPolynomial] using
+    simpa only [ite_true, inverseJetIdempotentPolynomial] using
       node_pow_dvd_mul_inverseJet_sub_one (interpolationCofactor a m i) (a i)
         (interpolationCofactor_eval_ne_zero a ha m i) (m i)
-  · rw [if_neg hji, sub_zero]
+  · rw [ite_eq_right hji, sub_zero]
     exact dvd_mul_of_dvd_left (node_pow_dvd_interpolationCofactor a m hji) _
 
 /-- The concrete inverse-jet construction has exactly the coordinate

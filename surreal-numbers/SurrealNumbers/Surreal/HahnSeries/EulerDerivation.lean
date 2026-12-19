@@ -3,7 +3,7 @@ import Mathlib.Algebra.Group.Subgroup.Order
 import Mathlib.RingTheory.Derivation.MapCoeffs
 import Mathlib.FieldTheory.Minpoly.Field
 import Mathlib.RingTheory.Algebraic.Integral
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.CharP.Algebra
 
@@ -223,7 +223,7 @@ theorem euler_embDomain (ι : Γ ↪o Γ') {φ' : Γ' →+ R} {φ : Γ →+ R} (
   by_cases hb : b ∈ Set.range ι
   · obtain ⟨a, rfl⟩ := hb
     simp [embDomain_coeff, h]
-  · simp [embDomain_notin_range hb]
+  · simp [embDomain_of_notMem_range hb]
 
 omit [AddCommMonoid Γ] [IsOrderedCancelAddMonoid Γ] [AddCommMonoid Γ']
   [IsOrderedCancelAddMonoid Γ'] in
@@ -245,7 +245,7 @@ theorem mem_range_embDomain_iff (ι : Γ ↪o Γ') (f : HahnSeries Γ' R) :
       by_cases hb : b ∈ Set.range ι
       · obtain ⟨a, rfl⟩ := hb
         rw [embDomain_coeff]
-      · rw [embDomain_notin_range hb]
+      · rw [embDomain_of_notMem_range hb]
         by_contra hne
         exact hb (h ((mem_support _ _).2 (Ne.symm hne)))
 
@@ -434,9 +434,9 @@ derivation of `K`, `dL` extends it to `L`, and no element of `K` has `dK`-deriva
 theorem transcendental_of_derivation_eq_one [CharZero K] (dK : Derivation ℤ K K)
     (dL : Derivation ℤ L L) (hcomm : ∀ k, dL (algebraMap K L k) = algebraMap K L (dK k))
     (hK : ∀ k, dK k ≠ 1) {τ : L} (hτ : dL τ = 1) : Transcendental K τ := by
-  letI : Differential K := ⟨dK⟩
-  letI : Differential L := ⟨dL⟩
-  haveI : DifferentialAlgebra K L := ⟨hcomm⟩
+  let : Differential K := ⟨dK⟩
+  let : Differential L := ⟨dL⟩
+  have : DifferentialAlgebra K L := ⟨hcomm⟩
   exact transcendental_of_deriv_eq_one hK hτ
 
 /-- `diff:rs:lem:tautrans` for an arbitrary Hahn field `R((t^Γ))` of characteristic zero and an
@@ -447,7 +447,7 @@ theorem transcendental_of_euler {Γ : Type*} [AddCommGroup Γ] [LinearOrder Γ]
     [Algebra (HahnSeries Γ R) L] (D : Derivation ℤ L L)
     (hD : ∀ f, D (algebraMap (HahnSeries Γ R) L f) = algebraMap (HahnSeries Γ R) L (euler φ f))
     {τ : L} (hτ : D τ = 1) : Transcendental (HahnSeries Γ R) τ := by
-  haveI : CharZero (HahnSeries Γ R) := charZero_of_injective_ringHom (f := C) C_injective
+  have : CharZero (HahnSeries Γ R) := charZero_of_injective_ringHom (f := C) C_injective
   exact transcendental_of_derivation_eq_one ((euler φ).restrictScalars ℤ) D hD
     (euler_ne_one φ) hτ
 

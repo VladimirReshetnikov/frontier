@@ -49,7 +49,7 @@ theorem positiveNet_tendsto_zero :
   refine ⟨⟨r, hr⟩, ?_⟩
   intro s hs
   have hsr : positiveNet s ≤ r := hs
-  simpa only [mem_setOf_eq, sub_zero, abs_of_pos (positiveNet_pos s)] using
+  simpa only [mem_ofPred_eq, sub_zero, abs_of_pos (positiveNet_pos s)] using
     hsr.trans_lt hrε
 
 /-- This convergent net is Cauchy in the actual additive uniformity. -/
@@ -78,7 +78,7 @@ theorem positiveNet_not_eventually_constant :
 smallness bound of the eventual-equality theorem. -/
 theorem positiveNetIndex_not_small : ¬ Small.{u} PositiveNetIndex.{u} := by
   intro h
-  letI := h
+  let := h
   exact positiveNet_not_eventually_zero
     ((tendsto_nhds_iff_eventually_eq positiveNet atTop 0).mp positiveNet_tendsto_zero)
 

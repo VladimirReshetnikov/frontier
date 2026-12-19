@@ -70,7 +70,7 @@ theorem HasSmallCutFillers.eventually_constant_of_cauchy_small_range
     (hc : HasSmallCutFillers.{u, v} F (· < ·)) {I : Type w}
     (f : I → F) [Small.{u} (Set.range f)] {l : Filter I}
     (hf : Cauchy (Filter.map f l)) : ∃ i₀, ∀ᶠ i in l, f i = f i₀ := by
-  haveI : NeBot l := (map_neBot_iff f).mp hf.1
+  have : NeBot l := (map_neBot_iff f).mp hf.1
   obtain ⟨U, hU, hUeq⟩ := hc.exists_entourage_eq_on_small_set (Set.range f)
   obtain ⟨t, ht, hsmall⟩ := (cauchy_iff'.mp hf).2 U hU
   have hpre : f ⁻¹' t ∈ l := ht
@@ -99,7 +99,7 @@ theorem HasSmallCutFillers.cauchy_map_iff_eventually_constant
     obtain ⟨i₀, hi₀⟩ := hc.eventually_constant_of_cauchy_small_range f hf
     exact ⟨(map_neBot_iff f).mp hf.1, f i₀, hi₀⟩
   · rintro ⟨hl, a, ha⟩
-    letI := hl
+    let := hl
     exact (tendsto_nhds_of_eventually_eq ha).cauchy_map
 
 end

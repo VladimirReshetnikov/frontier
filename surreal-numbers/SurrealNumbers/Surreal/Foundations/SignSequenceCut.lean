@@ -51,7 +51,7 @@ private theorem signAt_aboveWord_before (x : SignSequence.{u}) (b i : Ordinal.{u
     (fullWordEmbedding b (aboveWord x b)).signAt i = x.signAt i := by
   change (ofSigns b _).signAt i = _
   rw [signAt_ofSigns_lt b _ i hib]
-  simp only [aboveWord, ofLex_toLex, if_pos hi]
+  simp only [aboveWord, ofLex_toLex, ite_eq_left hi]
   rcases SignType.trichotomy (x.signAt i) with hn | hz | hp
   · simp [hn]
   · exact False.elim (((x.signAt_ne_zero_iff i).mpr hi) hz)

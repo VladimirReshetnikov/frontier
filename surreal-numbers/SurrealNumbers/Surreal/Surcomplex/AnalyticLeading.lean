@@ -28,7 +28,7 @@ theorem exists_infinitesimal_analyticTaylor_factor (f : ℝ → ℝ) (c : ℝ)
         ofReal (iteratedDeriv m f c / m.factorial) * η ^ m * (1 + ξ) := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe, Analytic.coeff_taylorSeries] using
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast, Analytic.coeff_taylorSeries] using
     exists_infinitesimal_powerSeries_factor η hη (Analytic.taylorSeries f c) hn
 
 /-- A lifted germ of ordinary order `m` has valuation `m` times the input valuation. -/
@@ -39,7 +39,7 @@ theorem valuation_analyticTaylorEvaluation (f : ℝ → ℝ) (c : ℝ)
     valuation (analyticTaylorEvaluation f c hf η hη) = m • valuation η := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe] using
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast] using
     valuation_powerSeriesEvaluation η hη (Analytic.taylorSeries f c) hn
 
 /-- The lifted germ and its leading monomial have exactly the same leading coefficient. -/
@@ -51,7 +51,7 @@ theorem leadingCoeff_analyticTaylorEvaluation (f : ℝ → ℝ) (c : ℝ)
       leadingCoeff (ofReal (iteratedDeriv m f c / m.factorial) * η ^ m) := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe, Analytic.coeff_taylorSeries,
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast, Analytic.coeff_taylorSeries,
     leadingCoeff_mul, leadingCoeff_ofReal, leadingCoeff_pow] using
     leadingCoeff_powerSeriesEvaluation η hη (Analytic.taylorSeries f c) hn
 
@@ -140,7 +140,7 @@ theorem exists_infinitesimal_analyticTaylor_factor (f : ℂ → ℂ) (c : ℂ)
         ofComplex (iteratedDeriv m f c / m.factorial) * η ^ m * (1 + ξ) := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe, Analytic.coeff_taylorSeries] using
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast, Analytic.coeff_taylorSeries] using
     exists_infinitesimal_powerSeries_factor η hη (Analytic.taylorSeries f c) hn
 
 /-- A lifted germ of ordinary order `m` has valuation `m` times the input valuation. -/
@@ -151,7 +151,7 @@ theorem valuation_analyticTaylorEvaluation (f : ℂ → ℂ) (c : ℂ)
     valuation (analyticTaylorEvaluation f c hf η hη) = m • valuation η := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe] using
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast] using
     valuation_powerSeriesEvaluation η hη (Analytic.taylorSeries f c) hn
 
 /-- The lifted germ and its leading monomial have exactly the same leading coefficient. -/
@@ -163,7 +163,7 @@ theorem leadingCoeff_analyticTaylorEvaluation (f : ℂ → ℂ) (c : ℂ)
       leadingCoeff (ofComplex (iteratedDeriv m f c / m.factorial) * η ^ m) := by
   have ho := Analytic.order_taylorSeries_eq f c m hm hvan
   have hn := Analytic.taylorSeries_ne_zero_of_iteratedDeriv_ne_zero f c m hm
-  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_coe, Analytic.coeff_taylorSeries,
+  simpa only [analyticTaylorEvaluation, ho, ENat.toNat_natCast, Analytic.coeff_taylorSeries,
     leadingCoeff_mul, leadingCoeff_ofComplex, leadingCoeff_pow] using
     leadingCoeff_powerSeriesEvaluation η hη (Analytic.taylorSeries f c) hn
 

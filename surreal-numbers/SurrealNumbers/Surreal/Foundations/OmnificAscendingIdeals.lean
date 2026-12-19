@@ -71,13 +71,13 @@ theorem omnific_principalIdeals_not_wellFounded_gt :
 /-- The omnific ring is not Noetherian: its purely infinite ideal is not finitely generated. -/
 theorem omnific_not_isNoetherianRing : ¬ IsNoetherianRing OmnificInteger.{u} := by
   intro h
-  letI := h
+  let := h
   exact omnificPurelyInfiniteIdeal_not_fg (IsNoetherian.noetherian _)
 
 /-- In particular, the omnific ring is not a principal ideal domain. -/
 theorem omnific_not_isPrincipalIdealRing : ¬ IsPrincipalIdealRing OmnificInteger.{u} := by
   intro h
-  letI := h
+  let := h
   exact omnific_not_isNoetherianRing inferInstance
 
 end

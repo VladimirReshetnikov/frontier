@@ -92,7 +92,7 @@ theorem hsum_pos (s : SummableFamily Γ R α) (hs : ∀ a, 0 ≤ toLex (s a)) {a
     simp [hbelow _ j hj]
   · rw [SummableFamily.coeff_hsum_eq_sum]
     refine Finset.sum_pos' (fun a _ => hnonneg a) ⟨a₁, ?_, hcoeff a₁ ha₁'⟩
-    simpa [SummableFamily.coeff_def] using ha₁'
+    exact Finsupp.mem_support_iff.mpr ha₁'
 
 /-- `meas:lem:sumalgebra`: a strong sum of nonnegative Hahn series is nonnegative. -/
 theorem hsum_nonneg (s : SummableFamily Γ R α) (hs : ∀ a, 0 ≤ toLex (s a)) :
@@ -245,7 +245,7 @@ sets of points with a nonzero coefficient there. -/
 theorem setOf_ne_zero_eq_iUnion (w : SummableFamily Γ R X) :
     {x | w x ≠ 0} = ⋃ g, {x | (w x).coeff g ≠ 0} := by
   ext x
-  simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+  simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
   constructor
   · intro hx
     by_contra h

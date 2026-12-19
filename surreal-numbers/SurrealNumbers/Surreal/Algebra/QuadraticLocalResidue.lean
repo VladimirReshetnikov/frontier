@@ -110,7 +110,7 @@ theorem coeff_simpleQuotient (s : K) (hs : s ≠ 0) (g : K[X]) :
   norm_num only [sub_self, one_mul, PowerSeries.coeff_coe]
   rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul,
     constantCoeff_translatedSeries, constantCoeff_simpleUnitInverse, div_eq_mul_inv]
-  simp only [if_false]
+  simp only [ite_false]
 
 /-- The second simple residue retains the sign of the derivative at the negative root. -/
 theorem coeff_negativeQuotient (s : K) (hs : s ≠ 0) (g : K[X]) :

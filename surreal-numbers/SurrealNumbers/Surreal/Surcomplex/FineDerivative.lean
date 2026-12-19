@@ -24,7 +24,7 @@ theorem fineHasDerivAt_iff (f : SignSequence.{u} → SignSequence.{u}) (d a : Si
         |(f (a + h) - f a) / h - d| < ε := by
   rw [FineHasDerivAt, (nhdsWithin_hasBasis (nhds_hasBasis_abs_sub 0) {0}ᶜ).tendsto_iff
     (nhds_hasBasis_abs_sub d)]
-  simp only [Set.mem_inter_iff, Set.mem_setOf_eq, sub_zero, Set.mem_compl_iff,
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, sub_zero, Set.mem_compl_iff,
     Set.mem_singleton_iff]
   constructor
   · intro H ε hε
@@ -37,7 +37,7 @@ theorem fineHasDerivAt_iff (f : SignSequence.{u} → SignSequence.{u}) (d a : Si
 /-- The fine derivative on the sign carrier is unique. -/
 theorem fineHasDerivAt_unique {f : SignSequence.{u} → SignSequence.{u}}
     {d e a : SignSequence.{u}} (hd : FineHasDerivAt f d a) (he : FineHasDerivAt f e a) : d = e := by
-  letI := punctured_nhds_neBot (0 : SignSequence.{u})
+  let := punctured_nhds_neBot (0 : SignSequence.{u})
   exact hd.unique he
 
 /-- A bounded quadratic remainder gives the fine derivative at the center. -/
@@ -50,7 +50,7 @@ theorem fineHasDerivAt_of_quadratic_remainder (f : SignSequence.{u} → SignSequ
   obtain ⟨r, hr, hR⟩ := (nhds_hasBasis_abs_sub (0 : SignSequence.{u})).mem_iff.mp hR
   refine ⟨min r (ε / M), lt_min hr (div_pos hε hM), ?_⟩
   intro h hne hh
-  obtain ⟨R, hEq, hbound⟩ := hR (by simpa only [Set.mem_setOf_eq, sub_zero] using (lt_min_iff.mp hh).1)
+  obtain ⟨R, hEq, hbound⟩ := hR (by simpa only [Set.mem_ofPred_eq, sub_zero] using (lt_min_iff.mp hh).1)
   have hquot : (f (a + h) - f a) / h - d = h * R := by
     rw [hEq]
     field_simp [hne]
@@ -72,7 +72,7 @@ theorem fineHasDerivAt_iff (f : Surcomplex.{u} → Surcomplex.{u}) (d a : Surcom
         modulus ((f (a + h) - f a) / h - d) < ε := by
   rw [FineHasDerivAt, (nhdsWithin_hasBasis (nhds_hasBasis_modulus 0) {0}ᶜ).tendsto_iff
     (nhds_hasBasis_modulus d)]
-  simp only [Set.mem_inter_iff, Set.mem_setOf_eq, sub_zero, Set.mem_compl_iff,
+  simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, sub_zero, Set.mem_compl_iff,
     Set.mem_singleton_iff]
   constructor
   · intro H ε hε
@@ -85,7 +85,7 @@ theorem fineHasDerivAt_iff (f : Surcomplex.{u} → Surcomplex.{u}) (d a : Surcom
 /-- The fine derivative on the actual surcomplex field is unique. -/
 theorem fineHasDerivAt_unique {f : Surcomplex.{u} → Surcomplex.{u}}
     {d e a : Surcomplex.{u}} (hd : FineHasDerivAt f d a) (he : FineHasDerivAt f e a) : d = e := by
-  letI := punctured_nhds_neBot (0 : Surcomplex.{u})
+  let := punctured_nhds_neBot (0 : Surcomplex.{u})
   exact hd.unique he
 
 /-- A locally bounded quadratic remainder suffices for every fine tolerance. -/
@@ -98,7 +98,7 @@ theorem fineHasDerivAt_of_quadratic_remainder (f : Surcomplex.{u} → Surcomplex
   obtain ⟨r, hr, hR⟩ := (nhds_hasBasis_modulus (0 : Surcomplex.{u})).mem_iff.mp hR
   refine ⟨min r (ε / M), lt_min hr (div_pos hε hM), ?_⟩
   intro h hne hh
-  obtain ⟨R, hEq, hbound⟩ := hR (by simpa only [Set.mem_setOf_eq, sub_zero] using (lt_min_iff.mp hh).1)
+  obtain ⟨R, hEq, hbound⟩ := hR (by simpa only [Set.mem_ofPred_eq, sub_zero] using (lt_min_iff.mp hh).1)
   have hquot : (f (a + h) - f a) / h - d = h * R := by
     rw [hEq]
     field_simp [hne]

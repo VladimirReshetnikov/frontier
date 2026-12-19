@@ -19,7 +19,7 @@ namespace Foundations.SignSequence
 /-- The parameter-free detector accepts precisely actual omnific integers with nonzero constant. -/
 theorem omnific_detector_iff (a : OmnificInteger.{u}) :
     IntersectivePolynomial.Detects a ↔ omnificConstantCoeff a ≠ 0 := by
-  letI : Algebra ℝ nonnegativeSupportSubring.{u} := realConstants.toAlgebra
+  let : Algebra ℝ nonnegativeSupportSubring.{u} := realConstants.toAlgebra
   let ct : nonnegativeSupportSubring.{u} →ₐ[ℝ] ℝ :=
     { __ := constantCoeff
       commutes' := constantCoeff_realConstants }

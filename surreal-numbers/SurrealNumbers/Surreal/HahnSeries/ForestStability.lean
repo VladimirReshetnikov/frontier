@@ -371,7 +371,7 @@ theorem relClose_resolvent (hq : ∀ i j, i ≠ j → 0 ≤ q i j) (hδ : 0 < δ
     (hs' : RelClose δ s s') (i j : n) :
     RelClose δ (Markov.resolvent (rowLaplacian q) s i j)
       (Markov.resolvent (rowLaplacian q') s' i j) := by
-  haveI : Nonempty n := ⟨i⟩
+  have : Nonempty n := ⟨i⟩
   have hD := relClose_forestDenom hq hδ.le h hs.le hs'
   have hD0 : forestDenom q s ≠ 0 := (MarkovForest.forestDenom_pos hq hs).ne'
   rw [MarkovForest.resolvent_eq_div hq hs,
@@ -389,7 +389,7 @@ theorem stability_core (hq : ∀ i j, i ≠ j → 0 ≤ q i j)
     (hs' : RelClose δ s s') (i j : n) :
     δ ≤ (ofLex (Markov.resolvent (rowLaplacian q') s' i j /
       Markov.resolvent (rowLaplacian q) s i j - 1)).orderTop := by
-  haveI : Nonempty n := ⟨i⟩
+  have : Nonempty n := ⟨i⟩
   exact (relClose_iff (MarkovForest.resolvent_pos hq hconn hs i j).ne').mp
     (relClose_resolvent hq hδ h hs hs' i j)
 

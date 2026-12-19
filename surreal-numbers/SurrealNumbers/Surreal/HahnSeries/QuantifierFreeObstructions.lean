@@ -27,7 +27,7 @@ theorem coefficientRestricted_ideal_not_quantifierFreeDefinable (i : O →+* K)
     (hi : Function.Injective i) :
     ¬ QuantifierFree.Definable₁ (id : coefficientRestrictedSubring (Γ := Γ) i → _)
       {x | x.val ∈ purelyInfiniteIdeal} := by
-  letI : CharZero O := i.charZero
+  let : CharZero O := i.charZero
   obtain ⟨w, hw, hpi⟩ := coefficientRestricted_exists_nonzero_purelyInfinite (Γ := Γ) i
   have hct : coefficientRestrictedRetraction i hi w = 0 :=
     (CoefficientPullback.mem_ker_iff (nonpositiveConstantCoeff (Γ := Γ) (R := K)) i hi w).mpr hpi
@@ -43,7 +43,7 @@ theorem coefficientRestricted_constants_not_quantifierFreeDefinable (i : O →+*
     (hi : Function.Injective i) :
     ¬ QuantifierFree.Definable₁ (id : coefficientRestrictedSubring (Γ := Γ) i → _)
       (Set.range (coefficientRestrictedConstants i)) := by
-  letI : CharZero O := i.charZero
+  let : CharZero O := i.charZero
   obtain ⟨w, hw, hpi⟩ := coefficientRestricted_exists_nonzero_purelyInfinite (Γ := Γ) i
   exact QuantifierFree.constants_not_definable₁ (coefficientRestrictedRetraction i hi)
     (coefficientRestrictedConstants i) (coefficientRestrictedRetraction_constants i hi) hw
@@ -56,7 +56,7 @@ theorem coefficientRestricted_no_quantifierFree_equivalent (i : O →+* K) (hi :
     ¬ ∃ ψ : Language.ring.Formula (Fin 1), ψ.IsQF ∧
       Language.ring.completeTheory (coefficientRestrictedSubring (Γ := Γ) i) ⊨ᵇ
         ArithmeticGuards.integerGuard.iff ψ := by
-  letI : CharZero O := i.charZero
+  let : CharZero O := i.charZero
   obtain ⟨w, hw, hpi⟩ := coefficientRestricted_exists_nonzero_purelyInfinite (Γ := Γ) i
   have hct : coefficientRestrictedRetraction i hi w = 0 :=
     (CoefficientPullback.mem_ker_iff (nonpositiveConstantCoeff (Γ := Γ) (R := K)) i hi w).mpr hpi

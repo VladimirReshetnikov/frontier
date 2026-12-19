@@ -28,16 +28,18 @@ def basis : Module.Basis (Fin 2) ℤ GaussianInt :=
   (Pi.basisFun ℤ (Fin 2)).map coordinates.toIntLinearEquiv.symm
 
 @[simp] theorem basis_zero : basis 0 = (1 : GaussianInt) := by
-  ext <;> simp [basis, coordinates]
+  ext <;> simp [basis, coordinates] <;> rfl
 
 @[simp] theorem basis_one : basis 1 = (Zsqrtd.sqrtd : GaussianInt) := by
-  ext <;> simp [basis, coordinates]
+  ext <;> simp [basis, coordinates] <;> rfl
 
 @[simp] theorem basis_repr_zero (z : GaussianInt) : basis.repr z 0 = z.re := by
   simp [basis, coordinates]
+  rfl
 
 @[simp] theorem basis_repr_one (z : GaussianInt) : basis.repr z 1 = z.im := by
   simp [basis, coordinates]
+  rfl
 
 local instance : Module.Free ℤ GaussianInt := Module.Free.of_basis basis
 local instance : Module.Finite ℤ GaussianInt := Module.Finite.of_basis basis
@@ -58,6 +60,7 @@ theorem algebra_norm (z : GaussianInt) : Algebra.norm ℤ z = z.norm := by
 /-- The quotient cardinality is the Gaussian norm, including the infinite zero-modulus case. -/
 theorem card_quotient (d : GaussianInt) :
     Nat.card (GaussianInt ⧸ Ideal.span {d}) = d.norm.natAbs := by
+  let : Infinite GaussianInt := Infinite.of_injective coordinates.symm coordinates.symm.injective
   rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply, Ideal.absNorm_span_singleton, algebra_norm]
 
 /-- A nonzero Gaussian modulus gives a genuinely finite quotient. -/

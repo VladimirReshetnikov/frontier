@@ -1,7 +1,7 @@
 import Surreal.Algebra.IntegerCongruenceLimit
 import Mathlib.Topology.Algebra.Ring.Basic
 import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Separation.Profinite
+import Mathlib.Topology.Separation.Regular
 
 /-!
 # The topology of the ordinary congruence inverse limit
@@ -88,7 +88,7 @@ theorem denseRange_of : DenseRange (of R) := by
 theorem isClosed_sections : IsClosed (sections R : Set (∀ n, R ⧸ ideal R n)) := by
   change IsClosed {x : ∀ n, R ⧸ ideal R n | ∀ (m n : Modulus) (f : m ⟶ n),
     Ideal.Quotient.factor (ideal_le R (leOfHom f)) (x m) = x n}
-  simp only [Set.setOf_forall]
+  simp only [Set.ofPred_forall]
   apply isClosed_iInter
   intro m
   apply isClosed_iInter

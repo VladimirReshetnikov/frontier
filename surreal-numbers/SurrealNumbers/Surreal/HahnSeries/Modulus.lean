@@ -32,7 +32,7 @@ def complexifyHahnToLexEquiv : Complexify (ℝ⟦Γ⟧) ≃+* Complexify (Lex �
 
 @[simp] theorem complexifyHahnToLexEquiv_conj (z : Complexify (ℝ⟦Γ⟧)) :
     complexifyHahnToLexEquiv (star z) = star (complexifyHahnToLexEquiv z) := by
-  apply QuadraticAlgebra.ext <;> simp [complexifyHahnToLexEquiv]
+  rfl
 
 /-- Complex Hahn series as the quadratic extension of the ordered real Hahn field. -/
 def complexHahnLexEquiv : ℂ⟦Γ⟧ ≃+* Complexify (Lex ℝ⟦Γ⟧) :=

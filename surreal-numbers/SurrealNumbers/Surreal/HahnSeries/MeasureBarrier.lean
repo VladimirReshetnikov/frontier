@@ -113,7 +113,7 @@ theorem exists_least_exponent (s : SummableFamily Γ R α) (hs : ∀ a, 0 ≤ to
     · by_cases ha : (s a).coeff g = 0
       · exact ha.ge
       · exact (hcoeff a ha).le
-    · simpa [SummableFamily.coeff_def] using ha₁'
+    · exact Finsupp.mem_support_iff.mpr ha₁'
   refine orderTop_eq_of_le ((mem_support _ _).mpr hsum.ne') fun j hj => ?_
   by_contra hlt
   push Not at hlt
@@ -186,7 +186,7 @@ def coeffPoly (P : K⟦Γ⟧[X]) (g : Γ) : K[X] :=
 theorem coeff_coeffPoly (P : K⟦Γ⟧[X]) (g : Γ) (j : ℕ) :
     (coeffPoly P g).coeff j = (P.coeff j).coeff g := by
   classical
-  simp only [coeffPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
+  simp only [coeffPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply,
     Finset.sum_ite_eq', Polynomial.mem_support_iff]
   split_ifs with h
   · rfl
@@ -216,7 +216,7 @@ theorem exists_least_coeffPoly {P : K⟦Γ⟧[X]} (hP : P ≠ 0) :
   obtain ⟨j₀, hj₀, hmin⟩ := P.support.exists_min_image (fun j => (P.coeff j).orderTop)
     (Polynomial.nonempty_support_iff.mpr hP)
   obtain ⟨δ, hδ⟩ := exists_orderTop_eq_of_ne_zero (Polynomial.mem_support_iff.mp hj₀)
-  refine ⟨δ, fun h => coeff_orderTop_ne hδ ?_, fun g hg => Polynomial.ext fun j => ?_⟩
+  refine ⟨δ, fun h => coeff_orderTop_ne hδ ?_, fun g hg => AddMonoidAlgebra.ext (Finsupp.ext fun j => ?_)⟩
   · rw [← coeff_coeffPoly, h, Polynomial.coeff_zero]
   · rw [coeff_coeffPoly, Polynomial.coeff_zero]
     by_cases hj : j ∈ P.support
@@ -307,7 +307,7 @@ theorem barrier (u τ : SummableFamily Γ K X) {e : X → K} (he : Function.Inje
     0 < toLex (polyIntegral u e P + polyIntegral τ e P) := by
   obtain ⟨δ, hδ, hlow⟩ := exists_least_coeffPoly hP
   have hroots : {x | (coeffPoly P δ).eval (e x) = 0}.Finite :=
-    (Polynomial.finite_setOf_isRoot hδ).preimage he.injOn
+    (Polynomial.finite_setOfPred_isRoot hδ).preimage he.injOn
   obtain ⟨x₀, hx₀E, hx₀⟩ := (hinf.sdiff hroots).nonempty
   refine barrier_of_values u τ hu hτ (fun x => P.eval (HahnSeries.C (e x))) _ _
     (polyFamily_apply u e P) (polyFamily_apply τ e P) hPpos (δ := δ) (fun x => ?_) hx₀E ?_
@@ -341,7 +341,7 @@ theorem toLex_C_nonneg {c : K} (hc : 0 ≤ c) : 0 ≤ toLex (HahnSeries.C c : K�
 /-- Over an ordered coefficient ring, `A² + B²` vanishes only when `A = B = 0`: at a point
 where `A` does not vanish, `A(c)² + B(c)²` is positive. -/
 theorem sq_add_sq_ne_zero {A B : K⟦Γ⟧[X]} (hAB : A ≠ 0 ∨ B ≠ 0) : A ^ 2 + B ^ 2 ≠ 0 := by
-  haveI : Infinite K⟦Γ⟧ := Infinite.of_injective (fun n : ℕ => HahnSeries.C (n : K))
+  have : Infinite K⟦Γ⟧ := Infinite.of_injective (fun n : ℕ => HahnSeries.C (n : K))
     (C_injective.comp Nat.cast_injective)
   have key : ∀ A B : K⟦Γ⟧[X], A ≠ 0 → A ^ 2 + B ^ 2 ≠ 0 := by
     intro A B hA hQ

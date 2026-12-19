@@ -178,7 +178,7 @@ theorem gaussianOmnificMonomialLocalization_isDomain (a : SignSequence.{u}) (ha 
 theorem gaussianOmnificMonomialLocalization_not_isField (a : SignSequence.{u}) (ha : 0 < a) :
     ¬ IsField (Localization.Away (omnificToGaussian (SignSequence.omnificMonomial a ha))) := by
   intro h
-  letI := h.toField
+  let := h.toField
   let b := a * SignSequence.ofOrdinal (Ordinal.omega0 : Ordinal.{u})
   have hb : 0 < b := mul_pos ha (by
     simpa only [Nat.cast_zero] using SignSequence.natCast_lt_omega0.{u} 0)
@@ -208,8 +208,8 @@ theorem gaussianOmnificMonomialLocalization_small_module
 theorem gaussianOmnificMonomialLocalization_not_small (a : SignSequence.{u}) (ha : 0 < a) :
     ¬ Small.{u} (Localization.Away (omnificToGaussian (SignSequence.omnificMonomial a ha))) := by
   intro hs
-  letI := hs
-  letI := gaussianOmnificMonomialLocalization_isDomain a ha
+  let := hs
+  let := gaussianOmnificMonomialLocalization_isDomain a ha
   exact gaussianOmnificMonomialLocalization_no_small_ringHom a ha _ ⟨RingHom.id _⟩
 
 end

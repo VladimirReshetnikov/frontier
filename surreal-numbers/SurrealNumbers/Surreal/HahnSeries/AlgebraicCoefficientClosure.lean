@@ -101,7 +101,7 @@ theorem lt_orderTop_sub_truncLE [AddGroup R] (f : HahnSeries Γ R) (γ : Γ) :
   obtain ⟨η, hη⟩ := WithTop.ne_top_iff_exists.mp (ne_top_of_le_ne_top WithTop.coe_ne_top h)
   have hηγ : η ≤ γ := WithTop.coe_le_coe.mp (hη ▸ h)
   apply coeff_orderTop_ne hη.symm
-  rw [coeff_sub, coeff_truncLE, if_pos hηγ, sub_self]
+  rw [coeff_sub, coeff_truncLE, ite_eq_left hηγ, sub_self]
 
 end Truncation
 
@@ -183,9 +183,9 @@ theorem mem_valuationClosure_iff [Nonempty Γ] {S : Set (HahnSeries Γ R)}
     {f : HahnSeries Γ R} :
     f ∈ closure[valuationTopology Γ R] S ↔
       ∀ γ : Γ, ∃ g ∈ S, (γ : WithTop Γ) < (f - g).orderTop := by
-  letI := valuationTopology Γ R
+  let := valuationTopology Γ R
   rw [mem_closure_iff_nhds_basis (hasBasis_nhds f)]
-  simp only [forall_const, Set.mem_setOf_eq]
+  simp only [forall_const, Set.mem_ofPred_eq]
 
 /-- Every series is the valuation limit of its truncations: `f_{≤γ} → f` as `γ → ∞`. -/
 theorem tendsto_truncLE [Nonempty Γ] (f : HahnSeries Γ R) :
@@ -334,8 +334,8 @@ theorem isIntegralElem_of_mem_algebraicPart {g : HahnSeries Γ E}
     (mapCoefficients (Γ := Γ) (algebraMap M E)).IsIntegralElem g := by
   simp only [algebraicPart, Set.mem_iUnion, Set.mem_range] at hg
   obtain ⟨F, hF, h, rfl⟩ := hg
-  letI := Surreal.FiniteBaseChange.hahnBaseChangeAlgebra (Γ := Γ) (M := M) (F := F)
-  haveI := Surreal.FiniteBaseChange.finite_hahn Γ M F
+  let := Surreal.FiniteBaseChange.hahnBaseChangeAlgebra (Γ := Γ) (M := M) (F := F)
+  have := Surreal.FiniteBaseChange.finite_hahn Γ M F
   obtain ⟨p, hp, hpe⟩ := Algebra.IsIntegral.isIntegral (R := HahnSeries Γ M) h
   refine ⟨p, hp, ?_⟩
   have hcomp : (mapCoefficients (Γ := Γ) (algebraMap F E)).comp
@@ -504,7 +504,7 @@ theorem coeff_ratPrimeRootSeries (n : ℕ) :
 
 theorem coeff_ratPrimeRootSeries_eq_zero {η : ℚ} (hη : ∀ n : ℕ, η ≠ (n : ℚ) + 1) :
     ratPrimeRootSeries.coeff η = 0 :=
-  embDomain_notin_range fun ⟨n, hn⟩ => hη n hn.symm
+  embDomain_of_notMem_range fun ⟨n, hn⟩ => hη n hn.symm
 
 theorem coeff_lexPrimeRootSeries (n : ℕ) :
     lexPrimeRootSeries.coeff (toLex ((0 : ℚ), (n : ℚ) + 1)) = sqrtPrime n := by
@@ -513,7 +513,7 @@ theorem coeff_lexPrimeRootSeries (n : ℕ) :
 
 theorem coeff_lexPrimeRootSeries_eq_zero {η : Lex (ℚ × ℚ)}
     (hη : ∀ n : ℕ, η ≠ toLex ((0 : ℚ), (n : ℚ) + 1)) : lexPrimeRootSeries.coeff η = 0 :=
-  embDomain_notin_range fun ⟨n, hn⟩ => hη n hn.symm
+  embDomain_of_notMem_range fun ⟨n, hn⟩ => hη n hn.symm
 
 /-- The example after `tail:thm:closure`: for `Γ = ℚ`, the series `∑_{n ≥ 1} √p_n t^n` lies in
 the valuation closure of the algebraic part. -/
@@ -524,7 +524,7 @@ theorem ratPrimeRootSeries_mem_closure :
     fun η => Algebra.IsIntegral.isIntegral _
   intro η hη
   obtain ⟨n, -, rfl⟩ := support_embDomain_subset hη
-  exact ⟨n + 1, by simp [ratExponent]⟩
+  exact ⟨n + 1, by change ((n + 1 : ℕ) : ℚ) = n + 1; simp⟩
 
 /-- The example after `tail:thm:closure` for the enlarged group `Γ = ℚ ×ₗ ℚ`: every exponent of
 `∑_{n ≥ 1} √p_n t^{(0, n)}` lies below `(1, 0)`, so the prefix coefficient field at that cutoff
@@ -533,7 +533,7 @@ theorem not_finiteDimensional_prefixField_lexPrimeRootSeries :
     ¬ FiniteDimensional ℚ (prefixField ℚ lexPrimeRootSeries (toLex ((1 : ℚ), (0 : ℚ)))) :=
   not_finiteDimensional_prefixField_of_sq ℚ (I := ℕ) sqrtPrime_sq
     (independentSquareClasses_prime Nat.prime_nth_prime
-      (Nat.nth_injective Nat.infinite_setOf_prime)) two_ne_zero fun n =>
+      (Nat.nth_injective Nat.infinite_setOfPred_prime)) two_ne_zero fun n =>
     ⟨lexExponent n, (Prod.Lex.toLex_lt_toLex.mpr (Or.inl zero_lt_one)).le, by
       rw [lexPrimeRootSeries, embDomain_coeff, coeff_primeRootSeries]⟩
 
@@ -546,7 +546,7 @@ theorem not_lt_orderTop_lexPrimeRootSeries_sub {g : HahnSeries (Lex (ℚ × ℚ)
       (lexPrimeRootSeries - g).orderTop := by
   refine not_lt_orderTop_sub_of_sq ℚ (I := ℕ) sqrtPrime_sq
     (independentSquareClasses_prime Nat.prime_nth_prime
-      (Nat.nth_injective Nat.infinite_setOf_prime)) two_ne_zero (fun n => ?_) hg
+      (Nat.nth_injective Nat.infinite_setOfPred_prime)) two_ne_zero (fun n => ?_) hg
   refine ⟨lexExponent n, (Prod.Lex.toLex_lt_toLex.mpr (Or.inl zero_lt_one)).le, ?_⟩
   rw [lexPrimeRootSeries, embDomain_coeff, coeff_primeRootSeries]
 

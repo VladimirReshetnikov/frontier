@@ -43,7 +43,7 @@ theorem summable_finite_products (σ : Type*) [Fintype σ]
     (P := fun β _ => ∀ s : β → SummableFamily Γ R α,
       ∃ t : SummableFamily Γ R (β → α), ∀ d, t d = ∏ i, s i (d i)) ?_ ?_ ?_ σ
   · intro β δ _ e ih s
-    letI : Fintype β := Fintype.ofEquiv δ e.symm
+    let : Fintype β := Fintype.ofEquiv δ e.symm
     obtain ⟨t, ht⟩ := ih (fun b => s (e b))
     refine ⟨SummableFamily.Equiv (Equiv.arrowCongr e (Equiv.refl α)) t, ?_⟩
     intro d
@@ -129,8 +129,7 @@ private theorem regroup_add_apply
   trans ∑ᶠ p, if p.1 + p.2 = d then (s p).coeff g else 0
   · convert (finsum_subtype_eq_finsum_cond (f := fun p => (s p).coeff g)
       (fun p => p.1 + p.2 = d)) using 1
-    · rfl
-    · simp only [finsum_eq_if]
+    simp only [finsum_eq_if]
   calc
     (∑ᶠ p, if p.1 + p.2 = d then (s p).coeff g else 0) =
         ∑ p ∈ _root_.Finset.HasAntidiagonal.antidiagonal d, if p.1 + p.2 = d then (s p).coeff g else 0 := by
@@ -142,7 +141,7 @@ private theorem regroup_add_apply
     _ = ∑ p ∈ _root_.Finset.HasAntidiagonal.antidiagonal d, (s p).coeff g := by
       apply Finset.sum_congr rfl
       intro p hp
-      rw [if_pos (Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
+      rw [ite_eq_left (Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
 
 theorem mvEvaluationFamily_add (x : σ → R⟦Γ⟧) (hx : ∀ i, 0 < (x i).orderTop)
     (F G : MvPowerSeries σ R) :

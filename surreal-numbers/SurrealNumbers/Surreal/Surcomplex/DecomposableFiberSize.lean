@@ -63,7 +63,7 @@ theorem omnificDecomposableFiber_not_small {m n : Type*} [Fintype m] [Fintype n]
     (hA : LinearMap.ker (realKernelMatrix A).mulVecLin ≠ ⊥) :
     ¬ Small.{u} (OmnificDecomposableFiber.{u} β A e c a) := by
   intro hs
-  letI := hs
+  let := hs
   obtain ⟨v, hv, hvn⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hA
   exact omnificPurelyInfinite_not_small (small_of_injective
     (omnificDecomposableFiberEmbedding β A e he c hc a ha v hv hvn).injective)
@@ -117,7 +117,7 @@ theorem gaussianDecomposableFiber_not_small {m n : Type*} [Fintype m] [Fintype n
     (hA : LinearMap.ker A.mulVecLin ≠ ⊥) :
     ¬ Small.{u} (GaussianDecomposableFiber.{u} β A e c a) := by
   intro hs
-  letI := hs
+  let := hs
   obtain ⟨v, hv, hvn⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hA
   exact complexPurelyInfinite_not_small (small_of_injective
     (gaussianDecomposableFiberEmbedding β A e he c hc a ha v hv hvn).injective)

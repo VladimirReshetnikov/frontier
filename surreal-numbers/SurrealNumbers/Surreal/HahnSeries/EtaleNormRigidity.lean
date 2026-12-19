@@ -38,7 +38,7 @@ theorem nonpositiveSupport_etale_norm_rigidity (b : Basis J F (∀ h, L h))
     ∀ j, x j = nonpositiveConstants (nonpositiveConstantCoeff (x j)) := by
   let E := AlgebraicClosure K
   let φ : K →+* E := algebraMap K E
-  letI : Algebra F E := (φ.comp (algebraMap F K)).toAlgebra
+  let : Algebra F E := (φ.comp (algebraMap F K)).toAlgebra
   let ψ := nonpositiveMapCoefficients (Γ := Γ) φ
   have hcoeff : ψ.comp (nonpositiveConstants.comp (algebraMap F K)) =
       (nonpositiveConstants (Γ := Γ)).comp (algebraMap F E) := by

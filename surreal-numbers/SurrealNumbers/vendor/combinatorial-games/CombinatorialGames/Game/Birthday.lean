@@ -208,11 +208,14 @@ instance small_setOf_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birthday 
         (!{s.1 | ↑s.2} : IGame))
     refine fun x hx ↦ ⟨((↑) ⁻¹' xᴸ, (↑) ⁻¹' xᴿ), ?_⟩
     simp_rw [lt_succ_iff, birthday_le_iff] at hx
-    ext p; cases p <;> simp_all <;> aesop
+    ext p; cases p <;> simp_all
   | isSuccPrelimit o ho ih =>
-    convert @small_biUnion _ _ (Iio o) _ (fun i _ => {x : IGame.{u} | x.birthday < i}) ih
-    ext x
-    simpa using ho.lt_iff_exists_lt
+    have h : {x : IGame.{u} | birthday x < o} =
+        ⋃ i ∈ Iio o, {x : IGame.{u} | x.birthday < i} := by
+      ext x
+      simpa [Set.Nonempty, Set.mem_Ioo, and_comm] using ho.lt_iff_nonempty_Ioo
+    rw [h]
+    exact @small_biUnion _ _ (Iio o) _ (fun i _ => {x : IGame.{u} | x.birthday < i}) ih
 
 /-- Games with a bounded birthday form a small set. -/
 instance small_setOf_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by
@@ -238,6 +241,7 @@ noncomputable def birthdayFinset : ℕ → Finset IGame.{u}
 theorem mem_birthdayFinset_succ {x : IGame} {n : ℕ} : x ∈ birthdayFinset (n + 1) ↔
     ∃ l r, (l ⊆ birthdayFinset n ∧ r ⊆ birthdayFinset n) ∧ !{l | r} = x := by
   simp [birthdayFinset]
+  rfl
 
 @[simp] theorem birthdayFinset_zero : birthdayFinset 0 = {0} := (rfl)
 
@@ -314,6 +318,7 @@ noncomputable def birthday (x : Game.{u}) : NatOrdinal.{u} :=
 
 theorem birthday_eq_iGameBirthday (x : Game) :
     ∃ y : IGame, Game.mk y = x ∧ y.birthday = birthday x := by
+  change sInf (IGame.birthday '' (mk ⁻¹' {x})) ∈ IGame.birthday '' (mk ⁻¹' {x})
   refine csInf_mem (image_nonempty.2 ?_)
   exact ⟨_, x.out_eq⟩
 
@@ -405,7 +410,7 @@ instance small_setOf_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday 
 
 /-- Games with a bounded birthday form a small set. -/
 instance small_setOf_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birthday x < o} :=
-  small_subset (s := {x | birthday x ≤ o}) <| setOf_subset_setOf.2 fun _ => le_of_lt
+  small_subset (s := {x | birthday x ≤ o}) <| ofPred_subset_ofPred.2 fun _ => le_of_lt
 
 /-- A variant of `small_setOf_birthday_le` in simp-normal form -/
 instance small_subtype_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x // birthday x ≤ o} :=

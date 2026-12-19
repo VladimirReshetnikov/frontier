@@ -51,7 +51,7 @@ def powerMatrix (n : ℕ) (a : Fin k → K) : Matrix (Fin k) (Fin n) K :=
 theorem hankel_moment_eq (a w : Fin k → K) :
     hankel n (moment a w) = (powerMatrix n a)ᵀ * diagonal w * powerMatrix n a := by
   ext r s
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [mul_diagonal, transpose_apply, hankel, moment, powerMatrix, of_apply, pow_add]
   exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -217,7 +217,7 @@ theorem hankel_mulVec_lowCoeffs (a w : Fin n → K) :
   rw [momentFunctional_eq_sum_coeff a w _ (N := n + r + 1)
     (by rw [natDegree_mul_X_pow _ (nodePoly_monic a).ne_zero, natDegree_nodePoly]; omega)] at h
   simp only [coeff_mul_X_pow'] at h
-  rw [Finset.sum_range_succ, if_pos (by omega), Nat.add_sub_cancel, coeff_nodePoly_self,
+  rw [Finset.sum_range_succ, ite_eq_left (by omega), Nat.add_sub_cancel, coeff_nodePoly_self,
     one_mul] at h
   -- Discard the vanishing terms below `r` and shift the remaining indices.
   have hsum : ∑ x ∈ range (n + r), (if r ≤ x then (nodePoly a).coeff (x - r) else 0) *
@@ -225,10 +225,10 @@ theorem hankel_mulVec_lowCoeffs (a w : Fin n → K) :
     rw [Finset.range_eq_Ico, ← Finset.sum_Ico_consecutive _ (Nat.zero_le r) (by omega :
       r ≤ n + r)]
     rw [Finset.sum_eq_zero fun x hx => by
-      rw [if_neg (by simp only [Finset.mem_Ico] at hx; omega), zero_mul], zero_add]
+      rw [ite_eq_right (by simp only [Finset.mem_Ico] at hx; omega), zero_mul], zero_add]
     rw [Finset.sum_Ico_eq_sum_range, add_tsub_cancel_right, ← Fin.sum_univ_eq_sum_range]
     exact Finset.sum_congr rfl fun j _ => by
-      rw [if_pos (by omega), Nat.add_sub_cancel_left]
+      rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
   rw [hsum] at h
   simp only [mulVec, dotProduct, hankel, of_apply, lowCoeffs]
   rw [eq_neg_iff_add_eq_zero, ← h]
@@ -396,7 +396,7 @@ theorem hankel_lastPerturbed (a w : Fin n → K) (e : K) :
     hankel n (lastPerturbed a w e) = hankel n (moment a w) := by
   ext r s
   simp only [hankel, of_apply, lastPerturbed]
-  rw [if_neg (by omega), add_zero]
+  rw [ite_eq_right (by omega), add_zero]
 
 theorem momentLinear_lastPerturbed (a w : Fin n → K) (e : K) (f : K[X]) :
     momentLinear (lastPerturbed a w e) f =
@@ -405,7 +405,7 @@ theorem momentLinear_lastPerturbed (a w : Fin n → K) (e : K) (f : K[X]) :
   rw [momentLinear_eq_sum _ _ hN, ← momentLinear_moment, momentLinear_eq_sum _ _ hN]
   simp only [lastPerturbed, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero,
     Finset.sum_ite_eq', mem_range]
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   ring
 
 /-- `prony:eq:Pe`: `P_e = P - e ∑ Q_i/(w_i P'(a_i)²)`, written with `P'(a_i) = Q_i(a_i)`. -/

@@ -81,13 +81,12 @@ theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a =
 /-- A game graph is well-founded if from every position
 there is no infinite sequence of (not necessarily alternating) left and right moves. -/
 protected class IsWellFounded (c : GameGraph α) where
-  wf (c) : IsWellFounded α fun a b => ∃ p, a ∈ c.moves p b
+  wf (c) : WellFounded fun a b => ∃ p, a ∈ c.moves p b
 
 omit Hl Hr in
-theorem IsWellFounded.of_subrelation (r : α → α → Prop) [IsWellFounded α r]
+theorem IsWellFounded.of_subrelation (r : α → α → Prop) [h : WellFounded r]
     (hr : ∀ a b p, a ∈ c.moves p b → r a b) : c.IsWellFounded := by
-  refine ⟨Subrelation.isWellFounded (r := r) ?_⟩
-  simpa only [Subrelation, forall_exists_index]
+  exact ⟨h.mono fun a b ⟨p, hp⟩ ↦ hr a b p hp⟩
 
 variable [c.IsWellFounded]
 
@@ -98,13 +97,13 @@ left and right sets. -/
 def moveRecOn {motive : α → Sort*} (x)
     (ind : Π x : α, (∀ p, Π y ∈ c.moves p x, motive y) → motive x) :
     motive x :=
-  (IsWellFounded.wf c).fix _ (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
+  (IsWellFounded.wf c).fix (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
 
 omit Hl Hr in
 theorem moveRecOn_eq {motive : α → Sort*} (x)
     (ind : Π x : α, (∀ p, Π y ∈ c.moves p x, motive y) → motive x) :
     c.moveRecOn x ind = ind x fun _ y _ ↦ c.moveRecOn y ind := by
-  rw [moveRecOn, IsWellFounded.fix_eq]
+  rw [moveRecOn, WellFounded.fix_eq]
   rfl
 
 variable (c) in

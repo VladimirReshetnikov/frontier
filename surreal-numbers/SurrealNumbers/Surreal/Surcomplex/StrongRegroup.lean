@@ -55,7 +55,7 @@ theorem toHahnFamily_restrict (hf : StronglySummable f) (A : Set ι) :
 /-- A jointly summable family licenses the family of all sums over fibers. -/
 theorem StronglySummable.regroup (hf : StronglySummable f) (q : ι → κ) :
     StronglySummable
-      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict _)) := by
+      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict {i | q i = b})) := by
   apply stronglySummable_of_hahnFamily (Surreal.HahnSeries.regroup hf.toHahnFamily q)
   intro b
   rw [rawNormalForm_strongSum]
@@ -73,7 +73,7 @@ theorem toHahnFamily_regroup (hf : StronglySummable f) (q : ι → κ) :
 /-- Arbitrary regrouping of a small jointly summable family preserves its actual sum. -/
 theorem strongSum_regroup [Small.{u} κ] (hf : StronglySummable f) (q : ι → κ) :
     strongSum
-      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict _))
+      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict {i | q i = b}))
       (hf.regroup q) = strongSum f hf := by
   apply rawNormalForm_injective
   rw [rawNormalForm_strongSum, rawNormalForm_strongSum, toHahnFamily_regroup,
@@ -96,10 +96,10 @@ The inner sums are indexed by the corresponding projection fibers. -/
 theorem strongSum_fubini [Small.{u} κ] {F : ι × κ → Surcomplex.{u}}
     (hF : StronglySummable F) :
     strongSum
-      (fun i => strongSum (fun p : {p : ι × κ // p.1 = i} => F p.val) (hF.restrict _))
+      (fun i => strongSum (fun p : {p : ι × κ // p.1 = i} => F p.val) (hF.restrict {p | p.1 = i}))
       (hF.regroup Prod.fst) =
     strongSum
-      (fun j => strongSum (fun p : {p : ι × κ // p.2 = j} => F p.val) (hF.restrict _))
+      (fun j => strongSum (fun p : {p : ι × κ // p.2 = j} => F p.val) (hF.restrict {p | p.2 = j}))
       (hF.regroup Prod.snd) :=
   (strongSum_regroup hF Prod.fst).trans (strongSum_regroup hF Prod.snd).symm
 

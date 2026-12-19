@@ -33,17 +33,17 @@ theorem coeff_polynomial (N : ℕ) (c : ℤ → K) (j : ℕ) :
   classical
   rw [polynomial, finsetSum_coeff]
   by_cases hj : j ≤ 2 * N
-  · rw [if_pos hj, sum_eq_single_of_mem ((j : ℤ) - N) (mem_Icc.mpr (by omega))]
-    · rw [coeff_monomial]
+  · rw [ite_eq_left hj, sum_eq_single_of_mem ((j : ℤ) - N) (mem_Icc.mpr (by omega))]
+    · rw [coeff_monomial_apply]
       simp
     · intro k hk hne
-      rw [coeff_monomial, if_neg]
+      rw [coeff_monomial_apply, ite_eq_right]
       have hb := mem_Icc.mp hk
       omega
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     apply sum_eq_zero
     intro k hk
-    rw [coeff_monomial, if_neg]
+    rw [coeff_monomial_apply, ite_eq_right]
     have hb := mem_Icc.mp hk
     omega
 
@@ -54,7 +54,7 @@ theorem coeff_polynomial (N : ℕ) (c : ℤ → K) (j : ℕ) :
 /-- The upper endpoint is the coefficient in degree `2N`. -/
 @[simp] theorem coeff_top (N : ℕ) (c : ℤ → K) :
     (polynomial N c).coeff (2 * N) = c (N : ℤ) := by
-  rw [coeff_polynomial, if_pos le_rfl]
+  rw [coeff_polynomial, ite_eq_left le_rfl]
   congr 1
   omega
 
@@ -62,7 +62,7 @@ theorem coeff_polynomial (N : ℕ) (c : ℤ → K) (j : ℕ) :
 theorem natDegree_le (N : ℕ) (c : ℤ → K) : (polynomial N c).natDegree ≤ 2 * N := by
   apply natDegree_le_iff_coeff_eq_zero.mpr
   intro j hj
-  rw [coeff_polynomial, if_neg (not_le_of_gt hj)]
+  rw [coeff_polynomial, ite_eq_right (not_le_of_gt hj)]
 
 /-- A nonzero top Fourier coefficient makes the degree bound exact. -/
 theorem natDegree_eq (N : ℕ) (c : ℤ → K) (hc : c (N : ℤ) ≠ 0) :
@@ -77,7 +77,7 @@ theorem polynomial_eq_zero_iff (N : ℕ) (c : ℤ → K) :
   · intro hp k hk
     have hb := mem_Icc.mp hk
     have he := congrArg (fun P : K[X] => P.coeff (k + N).toNat) hp
-    rw [coeff_polynomial, if_pos (by omega), Polynomial.coeff_zero] at he
+    rw [coeff_polynomial, ite_eq_left (by omega), Polynomial.coeff_zero] at he
     convert he using 1
     congr 1
     omega

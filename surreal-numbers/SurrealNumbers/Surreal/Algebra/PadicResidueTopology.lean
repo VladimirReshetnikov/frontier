@@ -39,7 +39,7 @@ theorem hasBasis_nhds (x : ℤ_[p]) :
 /-- The ordinary ideal-adic topology on integers is induced by their p-adic embedding. -/
 theorem isInducing_intCast :
     @IsInducing ℤ ℤ_[p] (Ideal.span {(p : ℤ)}).adicTopology inferInstance Int.cast := by
-  letI := (Ideal.span {(p : ℤ)}).adicTopology
+  let := (Ideal.span {(p : ℤ)}).adicTopology
   apply isInducing_iff_nhds.mpr
   intro x
   apply ((Ideal.span {(p : ℤ)}).hasBasis_nhds_adic x).eq_of_same_basis

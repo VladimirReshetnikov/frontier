@@ -43,7 +43,8 @@ theorem mem_ideal_iff (m n : ℕ) (f : Series (R := R)) :
     let g : Series (R := R) := fun d => if d 0 < m then 0 else coeff d f
     have hg : X 0 ^ m ∣ g := X_pow_dvd_iff.mpr (by
       intro d hd
-      simp [g, coeff_apply, hd])
+      change (if d 0 < m then (0 : R) else coeff d f) = 0
+      exact ite_eq_left hd)
     have hfg : X 1 ^ n ∣ f - g := X_pow_dvd_iff.mpr (by
       intro d hd
       rw [map_sub]
@@ -93,8 +94,9 @@ theorem coefficients_surjective (m n : ℕ) :
     Function.Surjective (coefficients (R := R) m n) := by
   intro v
   refine ⟨(fun d => if h : d 0 < m ∧ d 1 < n then v (⟨d 0, h.1⟩, ⟨d 1, h.2⟩) else 0), ?_⟩
-  ext ij
-  simp [coefficients_apply, coeff_apply, ij.1.isLt, ij.2.isLt]
+  funext ij
+  erw [coefficients_apply, MvPowerSeries.coeff_apply]
+  simp [ij.1.isLt, ij.2.isLt]
 
 /-- The kernel is exactly the defining ideal, regarded as a coefficient-ring submodule. -/
 theorem ker_coefficients (m n : ℕ) :

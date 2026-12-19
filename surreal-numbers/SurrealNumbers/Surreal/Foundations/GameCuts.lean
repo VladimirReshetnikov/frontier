@@ -66,8 +66,8 @@ theorem gameCut_le_gameCut_iff
     (c d : SmallCutData.{u, u + 1} _root_.Surreal.{u} (· < ·)) :
     gameCut c ≤ gameCut d ↔
       (∀ i, c.left i < gameCut d) ∧ (∀ j, gameCut c < d.right j) := by
-  haveI := gameCut_numeric c
-  haveI := gameCut_numeric d
+  have := gameCut_numeric c
+  have := gameCut_numeric d
   change @Surreal.mk _ _ ≤ @Surreal.mk _ _ ↔ _
   rw [Surreal.mk_le_mk, IGame.le_iff_forall_lf, IGame.moves_ofSets, IGame.moves_ofSets]
   constructor

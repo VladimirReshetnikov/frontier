@@ -1,6 +1,6 @@
 import Mathlib.RingTheory.HahnSeries.Summable
 import Mathlib.RingTheory.HahnSeries.Lex
-import Mathlib.Data.Complex.BigOperators
+import Mathlib.Basic.Complex.BigOperators
 import Surreal.HahnSeries.RowColumnFinite
 import Surreal.HahnSeries.ComplexNumbers
 import Surreal.HahnSeries.StrongMeasure
@@ -307,7 +307,7 @@ def innerFamily (x y : (I →₀ k)⟦Γ⟧) : _root_.HahnSeries.SummableFamily 
     classical
     refine ((Finset.antidiagonal x.isPWO_support y.isPWO_support g).biUnion
       fun p => (y.coeff p.2).support).finite_toSet.subset fun i hi => ?_
-    rw [Set.mem_setOf_eq, coeff_hahnStar_coord_mul] at hi
+    rw [Set.mem_ofPred_eq, coeff_hahnStar_coord_mul] at hi
     obtain ⟨p, hp, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hi
     exact Finset.mem_coe.2 (Finset.mem_biUnion.2
       ⟨p, hp, Finsupp.mem_support_iff.2 (right_ne_zero_of_mul hne)⟩)
@@ -451,7 +451,7 @@ def innerRightFamily (x : (I →₀ k)⟦Γ⟧) (s : SummableFamily Γ (I →₀
     classical
     refine ((Finset.antidiagonal x.isPWO_support s.isPWO_iUnion_support g).biUnion
       fun p => (s.finite_co_support p.2).toFinset).finite_toSet.subset fun a ha => ?_
-    rw [Set.mem_setOf_eq, coeff_hahnInner_of_subset x.isPWO_support s.isPWO_iUnion_support
+    rw [Set.mem_ofPred_eq, coeff_hahnInner_of_subset x.isPWO_support s.isPWO_iUnion_support
       subset_rfl (Set.subset_iUnion (fun a => (s a).support) a)] at ha
     obtain ⟨p, hp, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero ha
     refine Finset.mem_coe.2 (Finset.mem_biUnion.2
@@ -478,10 +478,9 @@ theorem hsum_innerRightFamily (x : (I →₀ k)⟦Γ⟧) (s : SummableFamily Γ 
     rw [SummableFamily.coeff_hsum, finsum_eq_sum_of_support_subset (s := ht.toFinset),
       finsum_eq_sum_of_support_subset (s := ht.toFinset), finInner_sum_right]
     · intro a ha
-      rw [Set.Finite.coe_toFinset]
-      exact ha
+      exact ht.mem_toFinset.mpr ha
     · intro a ha
-      rw [Set.Finite.coe_toFinset]
+      apply ht.mem_toFinset.mpr
       intro h
       apply ha
       dsimp only at h ⊢
@@ -503,7 +502,7 @@ def innerLeftFamily (s : SummableFamily Γ (I →₀ k) α) (y : (I →₀ k)⟦
     classical
     refine ((Finset.antidiagonal s.isPWO_iUnion_support y.isPWO_support g).biUnion
       fun p => (s.finite_co_support p.1).toFinset).finite_toSet.subset fun a ha => ?_
-    rw [Set.mem_setOf_eq, coeff_hahnInner_of_subset s.isPWO_iUnion_support y.isPWO_support
+    rw [Set.mem_ofPred_eq, coeff_hahnInner_of_subset s.isPWO_iUnion_support y.isPWO_support
       (Set.subset_iUnion (fun a => (s a).support) a) subset_rfl] at ha
     obtain ⟨p, hp, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero ha
     refine Finset.mem_coe.2 (Finset.mem_biUnion.2
@@ -530,10 +529,9 @@ theorem hsum_innerLeftFamily (s : SummableFamily Γ (I →₀ k) α) (y : (I →
     rw [SummableFamily.coeff_hsum, finsum_eq_sum_of_support_subset (s := ht.toFinset),
       finsum_eq_sum_of_support_subset (s := ht.toFinset), finInner_sum_left]
     · intro a ha
-      rw [Set.Finite.coe_toFinset]
-      exact ha
+      exact ht.mem_toFinset.mpr ha
     · intro a ha
-      rw [Set.Finite.coe_toFinset]
+      apply ht.mem_toFinset.mpr
       intro h
       apply ha
       dsimp only at h ⊢
@@ -706,7 +704,7 @@ def adjacency : rcf ℂ ℤ :=
     by_contra h
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h
     apply hj
-    rw [entry_shiftUp_add_shiftDown, if_neg h.1, if_neg h.2, add_zero]⟩
+    rw [entry_shiftUp_add_shiftDown, ite_eq_right h.1, ite_eq_right h.2, add_zero]⟩
 
 /-- `(Tv)_n = v_{n-1} + v_{n+1}`. -/
 theorem adjacency_smul_apply (v : ℤ →₀ ℂ) (n : ℤ) :

@@ -68,12 +68,16 @@ theorem isRoot_map_cluster_factor_iff {ι : Type*} [Fintype ι]
   constructor
   · intro hz
     let z₀ : nonnegativeSubring Γ K := ⟨z, orderTop_nonneg_of_monic_root (P i) (hP i) z hz⟩
-    have hz₀ : (P i).IsRoot z₀ := hz.of_map Subtype.val_injective
+    have hz₀ : (P i).IsRoot z₀ :=
+      Polynomial.IsRoot.of_map (f := (nonnegativeSubring Γ K).subtype) (x := z₀)
+        (p := P i) hz Subtype.val_injective
     obtain ⟨hroot, hstd⟩ := (isRoot_cluster_factor_iff c hc m hm H P hred hprod i z₀).mp hz₀
     exact ⟨hroot.map (f := (nonnegativeSubring Γ K).subtype), hstd⟩
   · rintro ⟨hz, hzc⟩
     let z₀ : nonnegativeSubring Γ K := ⟨z, orderTop_nonneg_of_monic_root H hH z hz⟩
-    have hz₀ : H.IsRoot z₀ := hz.of_map Subtype.val_injective
+    have hz₀ : H.IsRoot z₀ :=
+      Polynomial.IsRoot.of_map (f := (nonnegativeSubring Γ K).subtype) (x := z₀)
+        (p := H) hz Subtype.val_injective
     exact ((isRoot_cluster_factor_iff c hc m hm H P hred hprod i z₀).mpr
       ⟨hz₀, hzc⟩).map (f := (nonnegativeSubring Γ K).subtype)
 

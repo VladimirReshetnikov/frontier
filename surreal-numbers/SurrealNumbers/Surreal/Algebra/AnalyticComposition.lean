@@ -35,7 +35,7 @@ omit [CompleteSpace K] [CharZero K] in
 omit [CompleteSpace K] in
 /-- Subtracting the ordinary value leaves the formal derivative unchanged. -/
 theorem derivative_centeredTaylorSeries (g : K → K) (c : K) :
-    PowerSeries.derivative K (centeredTaylorSeries g c) = taylorSeries (deriv g) c := by
+    PowerSeries.derivative (centeredTaylorSeries g c) = taylorSeries (deriv g) c := by
   simp only [centeredTaylorSeries, map_sub, PowerSeries.derivative_C, sub_zero,
     taylorSeries_deriv]
 
@@ -56,7 +56,7 @@ theorem taylorSeries_comp {f g : K → K} {c : K}
       (taylorSeries f (g c)).subst (centeredTaylorSeries g c) := by
   ext n
   induction n using Nat.strong_induction_on generalizing f g with
-  | h n ih =>
+  | ind n ih =>
     have hB : PowerSeries.HasSubst (centeredTaylorSeries g c) :=
       PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_centeredTaylorSeries g c)
     cases n with
@@ -72,7 +72,7 @@ theorem taylorSeries_comp {f g : K → K} {c : K}
       apply mul_right_cancel₀ hn
       rw [← PowerSeries.coeff_derivative, ← PowerSeries.coeff_derivative,
         ← taylorSeries_deriv, taylorSeries_deriv_comp hf hg,
-        PowerSeries.derivative_subst K hB, ← taylorSeries_deriv,
+        PowerSeries.derivative_subst hB, ← taylorSeries_deriv,
         derivative_centeredTaylorSeries, PowerSeries.coeff_mul, PowerSeries.coeff_mul]
       apply Finset.sum_congr rfl
       intro ij hij

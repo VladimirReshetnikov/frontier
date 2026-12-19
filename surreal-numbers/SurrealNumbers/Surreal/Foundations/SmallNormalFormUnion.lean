@@ -61,9 +61,9 @@ private theorem support_unionCoefficients (F : I → SmallNormalForm.{u}) :
   ext a
   by_cases h : ∃ i, a ∈ support (F i)
   · have hc : coeff (F h.choose) a ≠ 0 := h.choose_spec
-    simp only [Function.mem_support, unionCoefficients, dif_pos h, Set.mem_iUnion]
+    simp only [Function.mem_support, unionCoefficients, dite_eq_left h, Set.mem_iUnion]
     exact iff_of_true hc h
-  · simp only [Function.mem_support, unionCoefficients, dif_neg h, ne_eq, not_true_eq_false,
+  · simp only [Function.mem_support, unionCoefficients, dite_eq_right h, ne_eq, not_true_eq_false,
       Set.mem_iUnion]
     exact iff_of_false (fun h => h) h
 
@@ -74,11 +74,11 @@ private theorem unionCoefficients_eq_above (F : I → SmallNormalForm.{u})
     (i : I) {a b : SignSequence.{u}} (ha : a ∈ support (F i)) (hab : a ≤ b) :
     unionCoefficients F b = coeff (F i) b := by
   by_cases hb : ∃ j, b ∈ support (F j)
-  · rw [unionCoefficients, dif_pos hb]
+  · rw [unionCoefficients, dite_eq_left hb]
     rcases h hb.choose i with hji | hij
     · exact hji.coeff_eq hb.choose_spec
     · exact (hij a ha b hab).symm
-  · rw [unionCoefficients, dif_neg hb]
+  · rw [unionCoefficients, dite_eq_right hb]
     exact (not_ne_iff.mp (fun hbi => hb ⟨i, hbi⟩)).symm
 
 private theorem mem_stage_of_mem_union_above (F : I → SmallNormalForm.{u})

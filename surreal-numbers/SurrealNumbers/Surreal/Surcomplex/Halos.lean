@@ -77,7 +77,7 @@ theorem halo_eq_iUnion_monads (U : Set ℂ) :
 theorem mem_halo_iff_exists {U : Set ℂ} {z : Surcomplex.{u}} :
     z ∈ halo U ↔ ∃ a ∈ U, ∃ ε : Surcomplex.{u}, IsInfinitesimal ε ∧ z = ofComplex a + ε := by
   rw [halo_eq_iUnion_monads]
-  simp only [mem_iUnion, mem_setOf_eq]
+  simp only [mem_iUnion, mem_ofPred_eq]
   constructor
   · rintro ⟨a, ha, hε⟩
     exact ⟨a, ha, z - ofComplex a, hε, by simp⟩
@@ -124,7 +124,7 @@ theorem isClopen_halo (U : Set ℂ) : IsClopen (halo.{u} U) := by
   refine ⟨?_, isOpen_halo U⟩
   have heq : halo.{u} U = {z | IsFinite z} \ halo Uᶜ := by
     ext z
-    simp only [mem_halo, mem_sdiff, mem_compl_iff, mem_setOf_eq]
+    simp only [mem_halo, mem_sdiff, mem_compl_iff, mem_ofPred_eq]
     tauto
   rw [heq]
   exact isClopen_setOf_isFinite.isClosed.sdiff (isOpen_halo Uᶜ)

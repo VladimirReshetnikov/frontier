@@ -79,7 +79,7 @@ theorem omnific_nat_span_isPrime_iff (n : ℕ) (hn : n ≠ 0) :
     (Ideal.span {omnificIntCast (n : ℤ)} : Ideal OmnificInteger.{u}).IsPrime ↔ n.Prime := by
   constructor
   · intro hp
-    letI := hp
+    let := hp
     have hJ : (Ideal.span {omnificIntCast (n : ℤ)} : Ideal OmnificInteger.{u}).comap
         omnificIntCast = Ideal.span ({(n : ℤ)} : Set ℤ) := by
       ext z
@@ -90,7 +90,7 @@ theorem omnific_nat_span_isPrime_iff (n : ℕ) (hn : n ≠ 0) :
     exact Nat.prime_iff_prime_int.mpr
       ((Ideal.span_singleton_prime (by exact_mod_cast hn)).mp hprime)
   · intro hp
-    letI : Fact n.Prime := ⟨hp⟩
+    let : Fact n.Prime := ⟨hp⟩
     exact (omnific_prime_span_isMaximal n).isPrime
 
 /-- Every unital homomorphism sends ordinary omnific constants to the target's integer casts. -/

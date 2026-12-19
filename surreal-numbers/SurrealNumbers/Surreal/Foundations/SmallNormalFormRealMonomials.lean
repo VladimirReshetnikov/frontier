@@ -62,7 +62,7 @@ private theorem omega_raw_option_gap (a : SignSequence.{u}) (p : Player)
     letI := IGame.Numeric.of_mem_moves hy
     valuation (omegaPower a - toSurrealOrderIso.symm (_root_.Surreal.mk y)) ≤
       valuation (omegaPower a) := by
-  letI := IGame.Numeric.of_mem_moves hy
+  let := IGame.Numeric.of_mem_moves hy
   apply valuation_sub_le_of_ne
   intro he
   have hn := (archimedeanClass_toSurreal_eq_iff _ _).mpr ((valuation_eq_iff _ _).mp he)
@@ -74,7 +74,7 @@ private theorem omega_raw_option_gap (a : SignSequence.{u}) (p : Player)
     rcases Set.mem_insert_iff.mp hm with rfl | hm
     · simp at hn
     · obtain ⟨q, hq, b, hb, rfl⟩ := hm
-      letI := IGame.Numeric.of_mem_moves hb
+      let := IGame.Numeric.of_mem_moves hb
       have hq0 : q.toRat ≠ 0 := by exact_mod_cast ne_of_gt hq
       rw [_root_.Surreal.mk_mul, _root_.Surreal.mk_dyadic, _root_.Surreal.mk_wpow,
         ArchimedeanClass.mk_mul, ArchimedeanClass.mk_ratCast hq0, _root_.zero_add] at hn
@@ -84,7 +84,7 @@ private theorem omega_raw_option_gap (a : SignSequence.{u}) (p : Player)
     have hm := hy
     rw [IGame.rightMoves_wpow] at hm
     obtain ⟨q, hq, b, hb, rfl⟩ := hm
-    letI := IGame.Numeric.of_mem_moves hb
+    let := IGame.Numeric.of_mem_moves hb
     have hq0 : q.toRat ≠ 0 := by exact_mod_cast ne_of_gt hq
     rw [_root_.Surreal.mk_mul, _root_.Surreal.mk_dyadic, _root_.Surreal.mk_wpow,
       ArchimedeanClass.mk_mul, ArchimedeanClass.mk_ratCast hq0, _root_.zero_add] at hn

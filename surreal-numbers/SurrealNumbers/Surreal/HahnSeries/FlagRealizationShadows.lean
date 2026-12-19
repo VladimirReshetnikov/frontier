@@ -290,9 +290,9 @@ theorem sum_tail_flagStep (P : ℕ → Matrix n n ℝ) {k m : ℕ} (hkm : k ≤ 
     ∑ j ∈ range m, (if k ≤ j then Markov.flagStep P j else 0) = P k - P m := by
   induction m, hkm using Nat.le_induction with
   | base =>
-    rw [Finset.sum_eq_zero fun j hj => if_neg (by simp only [mem_range] at hj; omega), sub_self]
+    rw [Finset.sum_eq_zero fun j hj => ite_eq_right (by simp only [mem_range] at hj; omega), sub_self]
   | succ m hkm ih =>
-    rw [Finset.sum_range_succ, ih, if_pos hkm, Markov.flagStep]
+    rw [Finset.sum_range_succ, ih, ite_eq_left hkm, Markov.flagStep]
     abel
 
 variable {α : ℕ → Γ}
@@ -308,9 +308,9 @@ theorem shadow_flagGen_plateau (hP : Markov.IsFlag P m) {γ : Γ} {k : ℕ} (hkm
       Markov.flagStep P j = if k ≤ j then Markov.flagStep P j else 0 := by
     intro j hj
     by_cases hkj : k ≤ j
-    · rw [if_pos (hhigh j hkj (mem_range.mp hj)), if_pos hkj, one_smul]
+    · rw [ite_eq_left (hhigh j hkj (mem_range.mp hj)), ite_eq_left hkj, one_smul]
     · have hj' := hlow j (by omega)
-      rw [if_neg (not_lt.mpr hj'.le), if_pos hj', if_neg hkj, zero_smul]
+      rw [ite_eq_right (not_lt.mpr hj'.le), ite_eq_left hj', ite_eq_right hkj, zero_smul]
   rw [Finset.sum_congr rfl h, sum_tail_flagStep P hkm]
   abel
 
@@ -355,14 +355,14 @@ theorem shadow_flagGen_crossover (hP : Markov.IsFlag P m)
     intro j hj
     rcases lt_trichotomy j k with hjk | hjk | hjk
     · have h' := hα j k hjk hk
-      rw [if_neg (not_lt.mpr h'.le), if_pos h', if_neg hjk.ne, if_neg (by omega), zero_smul,
+      rw [ite_eq_right (not_lt.mpr h'.le), ite_eq_left h', ite_eq_right hjk.ne, ite_eq_right (by omega), zero_smul,
         add_zero]
-    · rw [hjk, if_neg (lt_irrefl _), if_neg (lt_irrefl _), if_pos rfl, if_neg (by omega),
+    · rw [hjk, ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _), ite_eq_left rfl, ite_eq_right (by omega),
         add_zero]
     · have h' := hα k j hjk (mem_range.mp hj)
-      rw [if_pos h', if_neg hjk.ne', if_pos (by omega), one_smul, zero_add]
+      rw [ite_eq_left h', ite_eq_right hjk.ne', ite_eq_left (by omega), one_smul, zero_add]
   rw [Finset.sum_congr rfl h, Finset.sum_add_distrib, Finset.sum_ite_eq' (range m) k,
-    if_pos (mem_range.mpr hk), sum_tail_flagStep P (by omega : k + 1 ≤ m), Markov.flagStep]
+    ite_eq_left (mem_range.mpr hk), sum_tail_flagStep P (by omega : k + 1 ≤ m), Markov.flagStep]
   abel
 
 /-- The crossover at `α k` tends to the preceding plateau `P_k` as `c → ∞`. -/
@@ -390,7 +390,9 @@ theorem tendsto_shadow_flagGen_zero (hP : Markov.IsFlag P m)
     Tendsto (shadow (flagGen P α m) (α k)) (𝓝[>] 0) (𝓝 (P (k + 1))) := by
   have h0 : Tendsto (fun c : ℝ => c / (c + 1)) (𝓝[>] 0) (𝓝 0) := by
     have hc : ContinuousAt (fun c : ℝ => c / (c + 1)) 0 :=
-      continuousAt_id.div (continuousAt_id.add continuousAt_const) (by norm_num)
+      continuousAt_id.div (continuousAt_id.add continuousAt_const) (by
+        change (0 : ℝ) + 1 ≠ 0
+        simp)
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
   have hlim := (tendsto_const_nhds : Tendsto (fun _ : ℝ => P (k + 1)) (𝓝[>] 0)
     (𝓝 (P (k + 1)))).add (h0.smul_const (P k - P (k + 1)))
@@ -619,7 +621,7 @@ theorem shadow_completion_of_final (hH1 : H *ᵥ (fun _ => 1) = 0)
   rw [MarkovShadow.shadow, shadowAt_completion hH1 hH hν hs hε]
   rcases lt_or_ge γ β with hγβ | hγβ
   · have h1 : res (mono γ c / (mono γ c + mono β 1)) = 1 := by
-      rw [res_mono_div_mono_add γ β hc one_pos, if_pos hγβ]
+      rw [res_mono_div_mono_add γ β hc one_pos, ite_eq_left hγβ]
     have h0 : res (mono β (1 : ℝ) / (mono γ c + mono β 1)) = 0 := by linarith
     have hη : 0 < (ofLex (mono (β - γ) c⁻¹)).orderTop :=
       orderTop_mono_pos (inv_ne_zero hc.ne') (sub_pos.mpr hγβ)

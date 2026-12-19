@@ -27,8 +27,9 @@ private theorem arcsin_derivative_equation (r : ℝ) (hr : r ∈ Set.Ioo (-1) 1)
     simpa using ((hasDerivAt_id r).pow 2).const_sub 1
   have he : HasDerivAt (deriv Real.arcsin)
       (-((-2 * r) / (2 * Real.sqrt (1 - r ^ 2))) / Real.sqrt (1 - r ^ 2) ^ 2) r := by
-    convert (hg.sqrt hp.ne').inv hs.ne' using 1 <;>
-      first | rfl | (funext y; simp [Real.deriv_arcsin])
+    convert (hg.sqrt hp.ne').inv hs.ne' using 1
+    funext y
+    simp [Real.deriv_arcsin]
   rw [he.deriv, Real.deriv_arcsin]
   field_simp
   linear_combination -r * hsq
@@ -36,8 +37,8 @@ private theorem arcsin_derivative_equation (r : ℝ) (hr : r ∈ Set.Ioo (-1) 1)
 /-- The formal Taylor series of inverse sine obeys its ordinary differential equation. -/
 theorem taylorSeries_arcsin_differential :
     (1 - PowerSeries.X ^ 2) *
-        PowerSeries.derivative ℝ (PowerSeries.derivative ℝ (taylorSeries Real.arcsin 0)) =
-      PowerSeries.X * PowerSeries.derivative ℝ (taylorSeries Real.arcsin 0) := by
+        PowerSeries.derivative (PowerSeries.derivative (taylorSeries Real.arcsin 0)) =
+      PowerSeries.X * PowerSeries.derivative (taylorSeries Real.arcsin 0) := by
   let p : ℝ → ℝ := (fun _ => 1) - id * id
   have hp : AnalyticAt ℝ p 0 := analyticAt_const.sub (analyticAt_id.mul analyticAt_id)
   have ha : AnalyticAt ℝ Real.arcsin 0 := (Real.contDiffAt_arcsin (by norm_num) (by norm_num)).analyticAt
@@ -73,7 +74,7 @@ theorem coeff_taylorSeries_arcsin_step (n : ℕ) :
   · norm_num [PowerSeries.coeff_derivative] at h ⊢
     exact h
   · simp only [show 2 ≤ n + 1 + 1 by omega, show 1 ≤ n + 1 + 1 by omega,
-      if_true, show n + 1 + 1 - 2 = n by omega, show n + 1 + 1 - 1 = n + 1 by omega,
+      ite_true, show n + 1 + 1 - 2 = n by omega, show n + 1 + 1 - 1 = n + 1 by omega,
       PowerSeries.coeff_derivative] at h
     push_cast at h ⊢
     nlinarith

@@ -65,7 +65,7 @@ theorem omnific_adjoin_cauchy_eventually_constant (s : Set SignSequence.{u}) [Sm
     {ι : Type v} (f : ι → SignSequence.{u})
     (hf : ∀ i, f i ∈ Algebra.adjoin OmnificInteger s) {l : Filter ι}
     (hc : Cauchy (Filter.map f l)) : ∃ i₀, ∀ᶠ i in l, f i = f i₀ := by
-  haveI : NeBot l := (map_neBot_iff f).mp hc.1
+  have : NeBot l := (map_neBot_iff f).mp hc.1
   obtain ⟨U, hU, hUeq⟩ := omnific_adjoin_uniformly_discrete s
   obtain ⟨t, ht, hsmall⟩ := (cauchy_iff'.mp hc).2 U hU
   have hpre : f ⁻¹' t ∈ l := ht

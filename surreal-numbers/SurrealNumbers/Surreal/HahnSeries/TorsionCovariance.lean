@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Group.Submonoid.Pointwise
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import Surreal.HahnSeries.EscapeChain
 
@@ -449,7 +449,7 @@ theorem eq_C_coeff_zero_of_pow_eq_one {ζ : R⟦Γ⟧} {n : ℕ} (hn : n ≠ 0) 
     · intro j _ hj
       rw [coeff_smul, smul_eq_mul]
       rcases Nat.lt_or_gt_of_ne hj with h0 | h2
-      · rw [Nat.lt_one_iff.mp h0, pow_zero, coeff_one, if_neg hβ.ne', mul_zero]
+      · rw [Nat.lt_one_iff.mp h0, pow_zero, coeff_one, ite_eq_right hβ.ne', mul_zero]
       · have hlt : w.order < (w ^ j).order := by
           rw [order_pow]
           calc w.order = 1 • w.order := (one_nsmul _).symm
@@ -457,7 +457,7 @@ theorem eq_C_coeff_zero_of_pow_eq_one {ζ : R⟦Γ⟧} {n : ℕ} (hn : n ≠ 0) 
         rw [coeff_eq_zero_of_lt_order hlt, mul_zero]
     · intro h1
       exact absurd (Finset.mem_range.mpr (by omega)) h1
-  rw [hζ, coeff_one, if_neg hβ.ne'] at hsum
+  rw [hζ, coeff_one, ite_eq_right hβ.ne'] at hsum
   exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hc) (Nat.cast_ne_zero.mpr hn))
     (coeff_order_eq_zero.not.mpr hw0) hsum.symm
 

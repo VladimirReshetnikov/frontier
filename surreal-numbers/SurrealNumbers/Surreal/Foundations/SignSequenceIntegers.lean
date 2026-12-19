@@ -47,9 +47,11 @@ theorem truncate_ofOrdinal (a b : Ordinal.{u}) (hb : b ≤ a) :
     truncate (ofOrdinal a) b hb = ofOrdinal b := by
   apply ext
   intro i
+  change (if i < b then (if i < a then (1 : SignType) else 0) else 0) =
+    (if i < b then 1 else 0)
   by_cases hi : i < b
-  · simp [signAt_truncate, signAt_ofOrdinal, hi, hi.trans_le hb]
-  · simp [signAt_truncate, signAt_ofOrdinal, hi]
+  · simp only [ite_eq_left hi, ite_eq_left (hi.trans_le hb)]
+  · simp only [ite_eq_right hi]
 
 /-- Canonical left options of an ordinal are precisely its earlier
 all-plus truncations. -/
@@ -61,7 +63,7 @@ theorem leftOption_ofOrdinal (a : Ordinal.{u}) (i : LeftIndex (ofOrdinal a)) :
 theorem rightIndex_ofOrdinal_false (a : Ordinal.{u}) (i : RightIndex (ofOrdinal a)) : False := by
   have h := i.property
   have hi : i.val.val < a := i.val.property
-  rw [signAt_ofOrdinal, if_pos hi] at h
+  rw [signAt_ofOrdinal, ite_eq_left hi] at h
   exact (by decide : (1 : SignType) ≠ -1) h
 
 /-- A singleton lower option with no upper options. -/

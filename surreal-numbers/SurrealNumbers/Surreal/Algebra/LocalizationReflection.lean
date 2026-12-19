@@ -46,7 +46,7 @@ include hq hfactor in
 /-- Small-ring factorization survives localization, even for noncommutative targets. -/
 theorem factors {B : Type t} [Ring B] [Small.{u} B] (φ : Localization M →+* B) :
     ∃! ψ : Localization (M.map q) →+* B, ψ.comp (reflection q M) = φ := by
-  letI : CommRing φ.range := { (inferInstance : Ring φ.range) with
+  let : CommRing φ.range := { (inferInstance : Ring φ.range) with
     mul_comm x y := by
       obtain ⟨a, rfl⟩ := φ.rangeRestrict_surjective x
       obtain ⟨b, rfl⟩ := φ.rangeRestrict_surjective y
@@ -116,7 +116,7 @@ theorem no_small_hom_of_zero_mem {B : Type t} [Ring B] [Nontrivial B] [Small.{u}
     (h0 : (0 : D) ∈ M.map q) : ¬ Nonempty (Localization M →+* B) := by
   rintro ⟨φ⟩
   obtain ⟨ψ, _, _⟩ := factors q hq M hfactor φ
-  letI := reflected_subsingleton q M h0
+  let := reflected_subsingleton q M h0
   have h : (1 : B) = 0 := by
     rw [← map_one ψ, Subsingleton.elim (1 : Localization (M.map q)) 0, map_zero]
   exact one_ne_zero h

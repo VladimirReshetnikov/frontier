@@ -137,6 +137,7 @@ theorem finiteCos_eq_taylor (θ : SignSequence.FiniteElement.{u}) :
   rw [finiteCos, finitePhase_eq_exp_mul_infExp, mul_re, ofComplex_re, ofComplex_im,
     Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
     infExp_ofReal_mul_I_re, infExp_ofReal_mul_I_im]
+  all_goals exact SignSequence.infinitesimal_sub_standardPart θ.property
 
 /-- The exact recentered sine Taylor formula for every finite real surreal angle. -/
 theorem finiteSin_eq_taylor (θ : SignSequence.FiniteElement.{u}) :
@@ -149,6 +150,7 @@ theorem finiteSin_eq_taylor (θ : SignSequence.FiniteElement.{u}) :
   rw [finiteSin, finitePhase_eq_exp_mul_infExp, mul_im, ofComplex_re, ofComplex_im,
     Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
     infExp_ofReal_mul_I_re, infExp_ofReal_mul_I_im, add_comm]
+  all_goals exact SignSequence.infinitesimal_sub_standardPart θ.property
 
 
 /-- The separate cosine strong sum is the evaluated ordinary Taylor series at zero. -/

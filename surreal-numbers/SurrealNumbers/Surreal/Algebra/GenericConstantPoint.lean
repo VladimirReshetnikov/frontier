@@ -79,12 +79,12 @@ theorem exists_eval_ne_zero_fin :
       (fun i => (finSuccEquiv R n (H i)).leadingCoeff)
       (fun i => Polynomial.leadingCoeff_ne_zero.mpr (hQ i))
     have hP : ∀ i, (finSuccEquiv R n (H i)).map (eval c') ≠ 0 := fun i h => by
-      have := congrArg (fun p => Polynomial.coeff p (finSuccEquiv R n (H i)).natDegree) h
+      have := congrArg (fun p : Polynomial R => p.coeff (finSuccEquiv R n (H i)).natDegree) h
       simp only [Polynomial.coeff_map, Polynomial.coeff_zero] at this
       exact hc' i this
     have hcount :
         (⋃ i, {y : R | ((finSuccEquiv R n (H i)).map (eval c')).IsRoot y}).Countable :=
-      Set.countable_iUnion fun i => (Polynomial.finite_setOf_isRoot (hP i)).countable
+      Set.countable_iUnion fun i => (Polynomial.finite_setOfPred_isRoot (hP i)).countable
     have hne : (⋃ i, {y : R | ((finSuccEquiv R n (H i)).map (eval c')).IsRoot y}) ≠
         Set.univ := fun h => Set.not_countable_univ (h ▸ hcount)
     obtain ⟨y, hy⟩ := (Set.ne_univ_iff_exists_notMem _).mp hne
@@ -234,9 +234,9 @@ theorem exists_family_without_const_point [Nontrivial R] [Countable R] :
       ∀ c : Fin 1 → R, ∃ q, eval (fun j => HahnSeries.C (c j)) (H q) = 0 := by
   refine ⟨fun q => X 0 - C (HahnSeries.C q), fun q h => ?_, fun c => ⟨c 0, ?_⟩⟩
   · have := congrArg (eval fun _ => HahnSeries.C (q + 1)) h
-    rw [eval_sub, eval_X, eval_C, map_zero, ← map_sub, add_sub_cancel_left, map_one] at this
+    rw [map_sub, eval_X, eval_C, map_zero, ← map_sub, add_sub_cancel_left, map_one] at this
     exact one_ne_zero this
-  · rw [eval_sub, eval_X, eval_C, sub_self]
+  · rw [map_sub, eval_X, eval_C, sub_self]
 
 end Hahn
 
@@ -260,7 +260,7 @@ theorem exists_isLeast_coeffPoly {H : MvPolynomial σ (HahnSeries Γ R)} (hH : H
   · rw [coeff_coeffPoly]
     exact HahnSeries.coeff_order_eq_zero.not.mpr (mem_support_iff.mp hm₀)
   · ext m
-    rw [coeff_coeffPoly, coeff_zero]
+    rw [coeff_coeffPoly, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     by_cases hm : m ∈ H.support
     · exact HahnSeries.coeff_eq_zero_of_lt_order (lt_of_lt_of_le hγ (hmin m hm))
     · rw [notMem_support_iff.mp hm, HahnSeries.coeff_zero]

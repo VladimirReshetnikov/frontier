@@ -43,7 +43,7 @@ theorem rootMultiplicity_reflect (p : K[X]) (N : ℕ) (hN : p.natDegree ≤ N)
   have hqd : q.natDegree ≤ N - m := by omega
   have hqa : q.eval a⁻¹ ≠ 0 := by simpa only [dvd_iff_isRoot, IsRoot] using hq
   have hr : (q.reflect (N - m)).eval a ≠ 0 := by
-    letI : Invertible (a⁻¹) := invertibleOfNonzero (inv_ne_zero ha)
+    let : Invertible (a⁻¹) := invertibleOfNonzero (inv_ne_zero ha)
     have hz := eval₂_reflect_eq_zero_iff (RingHom.id K) a⁻¹ (N - m) q hqd
     simp only [invOf_eq_inv, inv_inv, eval₂_id] at hz
     exact fun h => hqa (hz.mp h)

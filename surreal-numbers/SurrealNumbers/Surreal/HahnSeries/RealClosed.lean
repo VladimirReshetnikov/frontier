@@ -46,7 +46,7 @@ theorem exists_isRoot_of_monic_odd_natDegree (P : Polynomial K⟦Γ⟧)
     (hP : P.Monic) (hodd : Odd P.natDegree) : ∃ x : K⟦Γ⟧, P.IsRoot x := by
   classical
   induction hn : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     let D := FinitePolynomial.depress P
     have hD : D.Monic := FinitePolynomial.monic_depress hP
     have hDd : D.natDegree = P.natDegree := FinitePolynomial.natDegree_depress P

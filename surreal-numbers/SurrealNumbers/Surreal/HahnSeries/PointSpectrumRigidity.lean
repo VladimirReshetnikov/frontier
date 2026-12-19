@@ -284,7 +284,7 @@ theorem eq_C_and_hasEigenvector_of_hahnExtend_eq_smul {T : Module.End k V} {μ :
     rw [HahnModule.coeff_smul_order_add_order, ← hXdef, hlead] at key
     have hran : X.coeff X.order ∈ LinearMap.range (T - a • 1) := by
       refine ⟨((μ - C a).leadingCoeff)⁻¹ • X.coeff ((μ - C a).order + X.order), ?_⟩
-      rw [map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, key,
+      rw [map_smul, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, key,
         smul_smul, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hε0), one_smul]
     exact hne (Submodule.disjoint_def.mp hT _ hmem hran)
   · rw [hlead]
@@ -312,7 +312,7 @@ theorem setOf_hasEigenvalue_hahnExtend (T : Module.End k V)
     (hT : ∀ a : k, Disjoint (T.eigenspace a) (LinearMap.range (T - a • 1))) :
     {μ : k⟦Γ⟧ | (hahnExtend T).HasEigenvalue μ} = C '' {a | T.HasEigenvalue a} := by
   ext μ
-  simp only [Set.mem_setOf_eq, Set.mem_image]
+  simp only [Set.mem_ofPred_eq, Set.mem_image]
   exact hasEigenvalue_hahnExtend_iff T hT μ
 
 end Field
@@ -362,7 +362,7 @@ theorem exists_real_of_hasEigenvalue_hahnExtend {T : H →L[ℂ] H} (hT : IsSelf
     {μ : ℂ⟦Γ⟧} (hμ : (hahnExtend (T : Module.End ℂ H)).HasEigenvalue μ) :
     ∃ r : ℝ, Module.End.HasEigenvalue (T : Module.End ℂ H) (r : ℂ) ∧
       C (r : ℂ) = μ := by
-  haveI : IsStarNormal T := hT.isStarNormal
+  have : IsStarNormal T := hT.isStarNormal
   obtain ⟨a, ha, rfl⟩ := (hasEigenvalue_hahnExtend_iff_of_isStarNormal T μ).mp hμ
   have hreal : (starRingEnd ℂ) a = a := hT.isSymmetric.conj_eigenvalue_eq_self ha
   obtain ⟨r, rfl⟩ : ∃ r : ℝ, (r : ℂ) = a := ⟨a.re, Complex.conj_eq_iff_re.mp hreal⟩
@@ -505,7 +505,7 @@ theorem basisVec_ne_zero (n : ℕ) : basisVec n ≠ 0 := by
 /-- `ihs:hh:ex:backshift`: `B e₀ = 0`. -/
 theorem backShift_basisVec_zero : backShift (basisVec 0) = 0 := by
   refine lp.ext (funext fun m => ?_)
-  rw [backShift_apply, basisVec_apply, if_neg (Nat.succ_ne_zero m)]
+  rw [backShift_apply, basisVec_apply, ite_eq_right (Nat.succ_ne_zero m)]
   rfl
 
 /-- `ihs:hh:ex:backshift`: `B e_(n+1) = e_n`. -/

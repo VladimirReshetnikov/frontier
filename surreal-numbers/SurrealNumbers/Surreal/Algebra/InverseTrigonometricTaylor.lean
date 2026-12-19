@@ -15,7 +15,7 @@ noncomputable section
 
 /-- The inverse-tangent Taylor series satisfies its formal differential equation. -/
 theorem taylorSeries_arctan_differential :
-    (1 + PowerSeries.X ^ 2) * PowerSeries.derivative ℝ (taylorSeries Real.arctan 0) = 1 := by
+    (1 + PowerSeries.X ^ 2) * PowerSeries.derivative (taylorSeries Real.arctan 0) = 1 := by
   let p : ℝ → ℝ := (fun _ => 1) + id * id
   have hp : AnalyticAt ℝ p 0 := analyticAt_const.add (analyticAt_id.mul analyticAt_id)
   have ha : AnalyticAt ℝ Real.arctan 0 := Real.contDiff_arctan.contDiffAt.analyticAt
@@ -45,9 +45,9 @@ theorem coeff_taylorSeries_arctan_step (n : ℕ) :
   cases n with
   | zero => simpa [PowerSeries.coeff_derivative] using h
   | succ n =>
-    simp only [show 2 ≤ n + 1 + 1 by omega, if_true,
+    simp only [show 2 ≤ n + 1 + 1 by omega, ite_true,
       show n + 1 + 1 - 2 = n by omega, PowerSeries.coeff_derivative,
-      PowerSeries.coeff_one, show n + 1 + 1 ≠ 0 by omega, if_false] at h
+      PowerSeries.coeff_one, show n + 1 + 1 ≠ 0 by omega, ite_false] at h
     convert h using 1
     push_cast
     ring

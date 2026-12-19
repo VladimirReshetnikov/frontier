@@ -81,13 +81,17 @@ theorem readCoefficients_partialSum {α : Type*} (a : ℕ → ℤ)
     (t : Language.ring.Term α) : monomialCoefficient (t.relabel f) = monomialCoefficient t := by
   cases t with
   | var a => rfl
-  | func g ts => cases g <;> simp [Term.relabel, monomialCoefficient]
+  | func g ts =>
+    cases g <;> simp [Term.relabel, monomialCoefficient]
+    rfl
 
 @[simp] theorem readCoefficients_relabel {α β : Type*} (f : α → β)
     (t : Language.ring.Term α) : readCoefficients (t.relabel f) = readCoefficients t := by
   induction t with
   | var a => rfl
-  | func g ts ih => cases g <;> simp [Term.relabel, readCoefficients, ih]
+  | func g ts ih =>
+    cases g <;> simp [Term.relabel, readCoefficients, ih]
+    rfl
 
 /-- A parameter-free inequality constructed directly from a finite list. -/
 def inequality (l : List ℤ) : Language.ring.Formula (Fin 1) :=
@@ -140,7 +144,7 @@ theorem checkNonvanishing_iff (φ : Language.ring.Formula (Fin 1)) :
 theorem checkType_iff (δ φ : Language.ring.Formula (Fin 1)) :
     checkType δ φ = true ↔ φ ∈ AlgebraicOmittedType.formulas δ := by
   simp only [checkType, Bool.or_eq_true, decide_eq_true_eq, checkNonvanishing_iff,
-    AlgebraicOmittedType.formulas, Set.mem_insert_iff, Set.mem_image, Set.mem_setOf_eq]
+    AlgebraicOmittedType.formulas, Set.mem_insert_iff, Set.mem_image, Set.mem_ofPred_eq]
   exact or_congr Iff.rfl (exists_congr fun _ => and_congr_right fun _ => eq_comm)
 
 /-- Constructive decidability of membership, obtained from the verified executable recognizer. -/

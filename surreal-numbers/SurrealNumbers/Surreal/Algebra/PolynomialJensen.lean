@@ -65,6 +65,7 @@ theorem star_algebraMap (r : F) :
     star (algebraMap F (Complexify F) r) = algebraMap F (Complexify F) r := by
   ext <;> simp
 
+omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- A polynomial with coefficients in `F` commutes with conjugation. -/
 theorem aeval_star (P : F[X]) (z : Complexify F) :
     aeval (star z) P = star (aeval z P) := by
@@ -83,6 +84,7 @@ theorem star_mem_aroots {P : F[X]} {a : Complexify F} (ha : a ∈ P.aroots (Comp
   rw [mem_aroots] at ha ⊢
   exact ⟨ha.1, by rw [aeval_star, ha.2, star_zero]⟩
 
+omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- Conjugation fixes the image of a polynomial over `F` in `F[i][z]`. -/
 theorem map_starRingEnd_map (P : F[X]) :
     (P.map (algebraMap F (Complexify F))).map (starRingEnd (Complexify F)) =
@@ -434,7 +436,7 @@ theorem incompletePoly_roots_union_eq_convexHull_fin {n : ℕ} (hn : 2 ≤ n)
     (α : Fin n → Complexify F) :
     {z | ∃ lam : Fin n → F, (∀ j, 0 ≤ lam j) ∧ 0 < ∑ j, lam j ∧
       (incompletePoly α lam).IsRoot z} = convexHull F (Set.range α) := by
-  haveI : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   exact incompletePoly_roots_union_eq_convexHull α
 
 end OrderedField
@@ -467,7 +469,7 @@ theorem diameterDisk_star (a : Complexify F) :
       mul_pow, sq_abs]
     ring
   ext z
-  simp only [diameterDisk, Set.mem_setOf_eq, hc, hr]
+  simp only [diameterDisk, Set.mem_ofPred_eq, hc, hr]
   rw [mul_div_cancel_left₀ _ two_ne_zero]
 
 /-- `polynomial:thm:jensen`: every nonreal critical point of a nonconstant

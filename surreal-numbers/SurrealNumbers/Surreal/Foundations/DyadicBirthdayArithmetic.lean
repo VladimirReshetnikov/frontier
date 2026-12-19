@@ -69,8 +69,8 @@ private theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
   unfold Dyadic.den at hx ⊢
   rw [coe_lower, coe_upper]
   unfold Dyadic.den
-  rw [Rat.sub_def', Rat.den_mkRat, if_neg (by positivity),
-    Rat.add_def', Rat.den_mkRat, if_neg (by positivity),
+  rw [Rat.sub_def', Rat.den_mkRat, ite_eq_right (by positivity),
+    Rat.add_def', Rat.den_mkRat, ite_eq_right (by positivity),
     Rat.den_inv_of_ne_zero (by positivity), Rat.num_inv, Rat.num_natCast,
     Int.natAbs_natCast, Rat.den_natCast, Int.sign_natCast_of_ne_zero x.den_ne_zero,
     Nat.cast_one, Int.one_mul, ← Int.sub_mul, ← Int.add_mul,
@@ -109,7 +109,7 @@ private def rawHeight (x : Dyadic) : Nat :=
 @[simp]
 private theorem rawHeight_intCast (n : Int) : rawHeight n = n.natAbs := by
   unfold rawHeight
-  rw [dif_pos (Dyadic.den_intCast n), Dyadic.num_intCast]
+  rw [dite_eq_left (Dyadic.den_intCast n), Dyadic.num_intCast]
 
 @[simp]
 private theorem rawHeight_natCast (n : Nat) : rawHeight n = n := by
@@ -124,7 +124,7 @@ private theorem rawHeight_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1) :
     rawHeight x =
       (x.precision.get (isSome_precision_eq_true_of_den_ne_one hx)).toNat +
         x.num.natAbs / x.den + 1 :=
-  dif_neg hx
+  dite_eq_right hx
 
 
 private theorem natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
@@ -138,7 +138,7 @@ private theorem natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
   have hlnd : x.lower.num.natAbs / x.lower.den = (x.num - 1).natAbs / x.den := by
     rw [Dyadic.num, Dyadic.den, x.coe_lower, ← hcd, ← one_div, ← sub_div,
       ← Int.cast_one, ← Int.cast_sub, ← Rat.mkRat_eq_div, Rat.num_mkRat, Rat.den_mkRat,
-      if_neg x.den_ne_zero, if_neg x.den_ne_zero,
+      ite_eq_right x.den_ne_zero, ite_eq_right x.den_ne_zero,
       Int.natAbs_ediv_of_dvd (Int.natCast_dvd.2 (Nat.gcd_dvd_right _ _)),
       Int.natAbs_natCast, ← Nat.mul_div_mul_right _ _ (Nat.gcd_pos_of_pos_left _ x.den_pos),
       Nat.div_mul_cancel (Nat.gcd_dvd_left _ _), Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)]
@@ -149,7 +149,7 @@ private theorem natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
     intro k hkl hkr
     cases le_antisymm (Nat.add_one_le_of_lt hkl) (hkr.trans (Int.natAbs_sub_le _ 1))
     rw [le_antisymm hkr (Int.natAbs_sub_le _ 1), ← Int.natCast_dvd]
-    contrapose! hxl
+    contrapose hxl
     obtain ⟨e, he⟩ := hxl
     rw [he, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ (by positivity)] at hle
     rw [Dyadic.den, hle, Rat.den_intCast]
@@ -159,7 +159,7 @@ private theorem natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
     rw [← Int.sub_add_cancel x.num 1] at hkr
     cases le_antisymm (Nat.add_one_le_of_lt hkl) (hkr.trans (Int.natAbs_add_le _ 1))
     rw [le_antisymm hkr (Int.natAbs_add_le _ 1), Int.sub_add_cancel, ← Int.natCast_dvd]
-    contrapose! hd
+    contrapose hd
     obtain ⟨e, he⟩ := hd
     rw [he, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ (by positivity)] at hcd
     rw [Dyadic.den, ← hcd, Rat.den_intCast]
@@ -188,7 +188,7 @@ private theorem max_rawHeight_lower_rawHeight_upper_add_one_of_den_ne_one {x : D
     obtain hd0 | hd0 := eq_zero_or_pos d
     · simp [hd0]
     · rw [← Rat.mkRat_eq_div, Rat.num_mkRat, Rat.den_mkRat,
-        if_neg hd0.ne', if_neg hd0.ne',
+        ite_eq_right hd0.ne', ite_eq_right hd0.ne',
         Int.natAbs_ediv_of_dvd (Int.natCast_dvd.2 (Nat.gcd_dvd_right _ _)),
         Int.natAbs_natCast, ← Nat.mul_div_mul_right _ _ (Nat.gcd_pos_of_pos_left c.natAbs hd0),
         Nat.div_mul_cancel (Nat.gcd_dvd_left _ _), Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)]

@@ -1132,7 +1132,8 @@ formalized. Source 32 cites `SetTheory/ZF/Lean/ZF/Zf.lean` (whose
 `Ordinal.univ` and `Ordinal.type_lt_ordinal`, and reports that
 `Ordinal.univ_id` is deprecated since 2026-03-20. These API/deprecation claims
 remain attributed to source 32; this review does not recheck their external
-history. Both repository manifests pin Mathlib **v4.32.0**, revision
+history. At the reviewed revision `62b16914e`, both repository manifests
+pinned Mathlib **v4.32.0**, revision
 `81a5d257c8e410db227a6665ed08f64fea08e997`;
 source 33's proposed directory `SetTheory/ClassWellOrders/` does not exist.
 Source 36 ships no Lean or Rocq code; no statement of Part XVII is formalized.

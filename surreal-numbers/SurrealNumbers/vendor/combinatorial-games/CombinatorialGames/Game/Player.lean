@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Logic.Small.Defs
 
-import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Data.Finset.Insert
 
 /-!
 # Type of players
@@ -31,7 +31,10 @@ inductive Player where
   | left  : Player
   /-- The Right player. -/
   | right : Player
-deriving DecidableEq, Fintype, Inhabited
+deriving DecidableEq, Inhabited
+
+instance : Fintype Player :=
+  ⟨{Player.left, Player.right}, by rintro (_ | _) <;> simp⟩
 
 namespace Player
 

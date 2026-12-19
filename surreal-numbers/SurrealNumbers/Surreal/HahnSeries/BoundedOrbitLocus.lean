@@ -467,7 +467,7 @@ theorem boundedLocus_eq (hE : IsExpanding v q P κ) :
   ext x
   by_cases hI : x ∈ integralLocus v (expandingMap q P)
   · exact iff_of_true (integralLocus_subset_boundedLocus v _ hI) (Or.inl hI)
-  simp only [Set.mem_union, hI, false_or, Set.mem_setOf_eq]
+  simp only [Set.mem_union, hI, false_or, Set.mem_ofPred_eq]
   have hex : ∃ n, v ((expandingMap q P)^[n] x) < 0 := by
     rw [mem_integralLocus] at hI
     simpa only [not_forall, not_le] using hI
@@ -512,7 +512,7 @@ theorem boundedLocus_eq_integralLocus (hE : IsExpanding v q P κ) (hκ : IsOrder
   rw [boundedLocus_eq hE]
   have hempty : {x | ¬ IsOrderUnit (κ + exteriorDepth v x)} = ∅ := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_not]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
     exact isOrderUnit_of_le hκ (le_add_of_nonneg_right (exteriorDepth_nonneg v x))
   rw [hempty, Set.union_empty]
 
@@ -524,7 +524,7 @@ theorem boundedLocus_eq_of_not_isOrderUnit (hE : IsExpanding v q P κ)
   rw [boundedLocus_eq hE, Set.union_eq_right]
   intro x hx
   have h0 : 0 ≤ v x := by simpa using (mem_integralLocus v).mp hx 0
-  simp only [Set.mem_setOf_eq, exteriorDepth_of_nonneg v h0, add_zero]
+  simp only [Set.mem_ofPred_eq, exteriorDepth_of_nonneg v h0, add_zero]
   exact hκ
 
 /-- `epd:thm:bounded` (b): if `κ` is not an order unit, the bounded-orbit locus does not depend
@@ -539,7 +539,7 @@ theorem setOf_nonneg_subset_boundedLocus (hE : IsExpanding v q P κ) (hκ : ¬ I
     {x | 0 ≤ v x} ⊆ boundedLocus v (expandingMap q P) := by
   rw [boundedLocus_eq_of_not_isOrderUnit hE hκ]
   intro x hx
-  simp only [Set.mem_setOf_eq, exteriorDepth_of_nonneg v hx, add_zero]
+  simp only [Set.mem_ofPred_eq, exteriorDepth_of_nonneg v hx, add_zero]
   exact hκ
 
 /-- `epd:thm:bounded` (c): if `Γ` has no order unit, `B_val(F) = K`. -/
@@ -667,7 +667,7 @@ theorem boundedLocus_eq_coarsenedValuationSubring (hE : IsExpanding v q P κ) {u
   have hκH : κ ∈ coarseSubgroup hu.1 := (mem_coarseSubgroup_iff hu hE.pos).mpr hκ
   have hpos : 0 < κ + exteriorDepth v x :=
     add_pos_of_pos_of_nonneg hE.pos (exteriorDepth_nonneg v x)
-  rw [Set.mem_setOf_eq, ← mem_coarseSubgroup_iff hu hpos,
+  rw [Set.mem_ofPred_eq, ← mem_coarseSubgroup_iff hu hpos,
     AddSubgroup.add_mem_cancel_left _ hκH, SetLike.mem_coe]
   exact exteriorDepth_mem_iff (ordConnected_coarseSubgroup hu.1) x
 
@@ -789,7 +789,7 @@ theorem bounded {d : ℕ} (hd : 2 ≤ d) {a : k} (ha : a ≠ 0) (c : Fin d → k
   refine ⟨boundedLocus_eq hE, boundedLocus_eq_integralLocus hE, fun hκu =>
     ⟨boundedLocus_eq_of_not_isOrderUnit hE hκu, fun x hx => ?_⟩, boundedLocus_eq_univ hE⟩
   exact setOf_nonneg_subset_boundedLocus hE hκu (by
-    rw [Set.mem_setOf_eq, addVal_apply]
+    rw [Set.mem_ofPred_eq, addVal_apply]
     exact (mem_nonnegativeSubring x).mp hx)
 
 /-- `epd:thm:bounded` (b): if `κ` is not an order unit, the bounded-orbit locus is the same for

@@ -46,7 +46,7 @@ theorem eval_conjugateReflect_on_circle (p : Polynomial Surcomplex.{u}) (N : ℕ
   have hu : z * conj z = 1 := by
     rw [mul_conj, ← modulus_sq, hz, one_pow, map_one]
   have hconj : conj z = z⁻¹ := (mul_eq_one_iff_eq_inv₀ hz0).mp (by rw [mul_comm]; exact hu)
-  letI : Invertible (conj z) := invertibleOfNonzero (by rw [hconj]; exact inv_ne_zero hz0)
+  let : Invertible (conj z) := invertibleOfNonzero (by rw [hconj]; exact inv_ne_zero hz0)
   have he := eval₂_reflect_mul_pow (RingHom.id Surcomplex.{u}) (conj z) N
     (p.map conj.toRingHom) (by rwa [natDegree_map_eq_of_injective conj.injective])
   have hinv : (conj z)⁻¹ = z := by rw [hconj, inv_inv]

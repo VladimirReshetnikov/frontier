@@ -95,7 +95,7 @@ theorem omnific_nontrivial_free_module_not_small (M : Type v) [AddCommGroup M]
     [Module OmnificInteger.{u} M] [Module.Free OmnificInteger.{u} M] [Nontrivial M] :
     ¬ Small.{u} M := by
   intro hs
-  letI := hs
+  let := hs
   apply omnificMonomial_ne_zero (1 : SignSequence.{u}) zero_lt_one
   exact eq_of_smul_eq_smul (fun m : M => by
     rw [omnific_monomial_smul_small, _root_.zero_smul])

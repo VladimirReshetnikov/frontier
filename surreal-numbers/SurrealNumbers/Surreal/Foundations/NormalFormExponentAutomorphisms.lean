@@ -41,7 +41,7 @@ private theorem small_exponent_image (e : SignSequence.{u} ≃+o SignSequence.{u
     (F : SmallNormalForm.{u}) :
     Small.{u} (Surreal.HahnSeries.workspaceEmbedding (exponentHahnMap e)
       (exponentHahnMap_strictMono e) (ofLex F.val)).support := by
-  letI : Small.{u} (ofLex F.val).support := _root_.SurrealHahnSeries.small_support F
+  let : Small.{u} (ofLex F.val).support := _root_.SurrealHahnSeries.small_support F
   rw [Surreal.HahnSeries.support_workspaceEmbedding]
   exact small_image _ _
 

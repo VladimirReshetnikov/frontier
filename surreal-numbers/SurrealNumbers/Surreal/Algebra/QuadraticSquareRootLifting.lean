@@ -14,7 +14,7 @@ namespace Surreal.QuadraticModularLifting
 theorem exists_square_root_odd_prime_power (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2)
     (d : ℤ) (hd0 : (d : ZMod p) ≠ 0) (hd : IsSquare (d : ZMod p)) (n : ℕ) :
     ∃ r : ℤ, (p : ℤ) ^ n ∣ r ^ 2 - d := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   obtain ⟨r, hr⟩ := hd
   have hr0 : r ≠ 0 := by intro hz; simp [hz] at hr; exact hd0 hr
   have hn2 : (2 : ZMod p) ≠ 0 := by

@@ -1,5 +1,5 @@
 import Surreal.Foundations.SizeObstructions
-import Mathlib.Data.Sign.Defs
+import Mathlib.Basic.Sign.Defs
 import Mathlib.Order.PiLex
 import Mathlib.SetTheory.Ordinal.Family
 
@@ -98,7 +98,7 @@ def ofSigns (a : Ordinal.{u}) (s : Set.Iio a → Bool) : SignSequence.{u} where
   signAt i := if hi : i < a then if s ⟨i, hi⟩ then 1 else -1 else 0
   signAt_ne_zero_iff i := by
     by_cases hi : i < a
-    · simp only [dif_pos hi]
+    · simp only [dite_eq_left hi]
       cases s ⟨i, hi⟩ <;> simp [hi]
     · simp [hi]
 
@@ -107,7 +107,7 @@ def ofSigns (a : Ordinal.{u}) (s : Set.Iio a → Bool) : SignSequence.{u} where
 
 @[simp] theorem signAt_ofSigns (a : Ordinal.{u}) (s : Set.Iio a → Bool)
     (i : Set.Iio a) : (ofSigns a s).signAt i = if s i then 1 else -1 := by
-  exact dif_pos i.property
+  exact dite_eq_left i.property
 
 /-- The ordinal embedding preserves the canonical order. -/
 theorem ofOrdinal_strictMono : StrictMono (ofOrdinal : Ordinal.{u} → SignSequence.{u}) := by
@@ -125,8 +125,8 @@ theorem lt_ofOrdinal_of_birthday_lt (x : SignSequence.{u}) (b : Ordinal.{u})
   have hle : x.signAt ≤ (ofOrdinal b).signAt := by
     intro i
     by_cases hi : i < b
-    · simpa only [signAt_ofOrdinal, if_pos hi] using SignType.le_one (x.signAt i)
-    · rw [signAt_ofOrdinal, if_neg hi,
+    · simpa only [signAt_ofOrdinal, ite_eq_left hi] using SignType.le_one (x.signAt i)
+    · rw [signAt_ofOrdinal, ite_eq_right hi,
         (x.signAt_eq_zero_iff i).mpr (hb.le.trans (le_of_not_gt hi))]
   apply Pi.toLex_strictMono
   apply lt_of_le_of_ne hle
@@ -155,7 +155,7 @@ theorem small_strict_upper_bounds :
 /-- The canonical carrier cannot fit in the universe of its ordinal lengths. -/
 theorem not_small : ¬ Small.{u} SignSequence.{u} := by
   intro h
-  letI := h
+  let := h
   have hs : Function.Surjective (birthday : SignSequence.{u} → Ordinal.{u}) :=
     fun a => ⟨ofOrdinal a, rfl⟩
   exact not_small_ordinal (small_of_surjective hs)
@@ -209,7 +209,7 @@ def truncate (x : SignSequence.{u}) (b : Ordinal.{u}) (hb : b ≤ x.birthday) :
   signAt i := if i < b then x.signAt i else 0
   signAt_ne_zero_iff i := by
     by_cases hi : i < b
-    · simp only [if_pos hi]
+    · simp only [ite_eq_left hi]
       exact iff_of_true ((x.signAt_ne_zero_iff i).mpr (hi.trans_le hb)) hi
     · simp [hi]
 
@@ -222,7 +222,7 @@ def truncate (x : SignSequence.{u}) (b : Ordinal.{u}) (hb : b ≤ x.birthday) :
 
 theorem truncate_isPrefix (x : SignSequence.{u}) (b : Ordinal.{u})
     (hb : b ≤ x.birthday) : IsPrefix (truncate x b hb) x :=
-  ⟨hb, fun _ hi => if_pos hi⟩
+  ⟨hb, fun _ hi => ite_eq_left hi⟩
 
 theorem truncate_simpler (x : SignSequence.{u}) (b : Ordinal.{u}) (hb : b < x.birthday) :
     Simpler (truncate x b hb.le) x := ⟨truncate_isPrefix x b hb.le, hb⟩
@@ -231,14 +231,14 @@ theorem truncate_simpler (x : SignSequence.{u}) (b : Ordinal.{u}) (hb : b < x.bi
 theorem truncate_lt_of_pos (x : SignSequence.{u}) (b : Ordinal.{u})
     (hb : b < x.birthday) (hs : x.signAt b = 1) : truncate x b hb.le < x := by
   apply (lt_iff _ _).mpr
-  refine ⟨b, fun j hj => if_pos hj, ?_⟩
+  refine ⟨b, fun j hj => ite_eq_left hj, ?_⟩
   simp [signAt_truncate, hs]
 
 /-- Truncating immediately before a minus gives a larger number. -/
 theorem lt_truncate_of_neg (x : SignSequence.{u}) (b : Ordinal.{u})
     (hb : b < x.birthday) (hs : x.signAt b = -1) : x < truncate x b hb.le := by
   apply (lt_iff _ _).mpr
-  refine ⟨b, fun j hj => (if_pos hj).symm, ?_⟩
+  refine ⟨b, fun j hj => (ite_eq_left hj).symm, ?_⟩
   simp [signAt_truncate, hs]
 
 /-- The canonical left options are indexed by plus positions. -/

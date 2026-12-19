@@ -24,7 +24,7 @@ def exponentConstantCoefficient : SignSequence.{u} →+ ℝ where
 
 @[simp] theorem exponentConstantCoefficient_one : exponentConstantCoefficient (1 : SignSequence.{u}) = 1 := by
   change (SignSequence.rawNormalForm 1).coeff 0 = 1
-  rw [SignSequence.rawNormalForm_one, _root_.HahnSeries.coeff_one, if_pos rfl]
+  rw [SignSequence.rawNormalForm_one, _root_.HahnSeries.coeff_one, ite_eq_left rfl]
 
 @[simp] theorem exponentConstantCoefficient_omega :
     exponentConstantCoefficient (SignSequence.omegaPower (1 : SignSequence.{u})) = 0 := by

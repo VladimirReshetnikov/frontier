@@ -83,10 +83,10 @@ theorem newton_multiset_uniform (s : Multiset R) (k : ℕ) :
       ∑ i ∈ Finset.range k, vietaCoefficient s i * rootPowerSum s (k - i) := by
     rw [Finset.sum_filter, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
       Finset.sum_range_succ]
-    simp only [lt_self_iff_false, if_false, add_zero]
+    simp only [lt_self_iff_false, ite_false, add_zero]
     apply Finset.sum_congr rfl
     intro i hi
-    rw [if_pos (Finset.mem_range.mp hi)]
+    rw [ite_eq_left (Finset.mem_range.mp hi)]
     rfl
   rw [hsum] at h
   have hsign : (-1 : R) ^ k * (-1) ^ k = 1 := by

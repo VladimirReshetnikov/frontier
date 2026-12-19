@@ -19,7 +19,7 @@ noncomputable section
 theorem exists_positive_integer_multiple {R : Type*} [CommRing R]
     (a : R) (ha : IsAlgebraic ℤ a) (hreg : a ∈ nonZeroDivisors R) :
     ∃ n : ℤ, 0 < n ∧ a ∣ (n : R) := by
-  obtain ⟨n, hn, hd⟩ := ha.exists_nonzero_dvd hreg
+  obtain ⟨n, hn, hd⟩ := ha.exists_ne_zero_dvd hreg
   change a ∣ (n : R) at hd
   rcases lt_or_gt_of_ne hn with hn | hn
   · exact ⟨-n, neg_pos.mpr hn, by simpa only [Int.cast_neg] using dvd_neg.mpr hd⟩

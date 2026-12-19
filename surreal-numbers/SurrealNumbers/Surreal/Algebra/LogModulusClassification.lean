@@ -216,7 +216,7 @@ noncomputable def log (y : F) : F :=
   if h : 0 < y then Classical.choose (E.surj y h) else 0
 
 theorem exp_log {y : F} (hy : 0 < y) : E (log E y) = y := by
-  rw [log, dif_pos hy]
+  rw [log, dite_eq_left hy]
   exact Classical.choose_spec (E.surj y hy)
 
 /-- For an injective ordered exponential, `log` is a left inverse of `E`. -/

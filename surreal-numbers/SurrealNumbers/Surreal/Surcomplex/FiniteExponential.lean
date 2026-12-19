@@ -76,8 +76,10 @@ theorem isFinite_finiteExp (z : finiteSubring.{u}) : IsFinite (finiteExp z) :=
 /-- Standard part is the ordinary complex exponential of the input's standard part. -/
 @[simp] theorem standardPart_finiteExp (z : finiteSubring.{u}) :
     standardPart (finiteExp z) = Complex.exp (standardPartHom z) := by
-  rw [finiteExp, standardPart_mul (finite_ofComplex _) (isFinite_infExp _ _),
-    standardPart_ofComplex, standardPart_infExp, mul_one]
+  have hi : IsInfinitesimal (infinitesimalPart z).val := (infinitesimalPart z).property
+  refine (standardPart_mul (finite_ofComplex (Complex.exp (standardPartHom z)))
+    (isFinite_infExp _ hi)).trans ?_
+  rw [standardPart_ofComplex, standardPart_infExp, mul_one]
 
 /-- Finite exponentiation takes values in the units of the actual finite subring. -/
 def finiteExpHom : Multiplicative finiteSubring.{u} →* finiteSubring.{u}ˣ :=

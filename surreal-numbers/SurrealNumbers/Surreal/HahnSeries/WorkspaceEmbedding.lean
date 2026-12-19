@@ -35,7 +35,7 @@ def workspaceEmbedding (e : Γ →+ Δ) (he : StrictMono e) : R⟦Γ⟧ →ₐ[R
 
 theorem workspaceEmbedding_coeff_of_not_mem_range (e : Γ →+ Δ) (he : StrictMono e)
     (x : R⟦Γ⟧) {g : Δ} (hg : g ∉ Set.range e) :
-    (workspaceEmbedding e he x).coeff g = 0 := embDomain_notin_range hg
+    (workspaceEmbedding e he x).coeff g = 0 := embDomain_of_notMem_range hg
 
 @[simp] theorem workspaceEmbedding_single (e : Γ →+ Δ) (he : StrictMono e)
     (g : Γ) (r : R) : workspaceEmbedding e he (single g r) = single (e g) r :=
@@ -99,7 +99,7 @@ def mapExponentsFamily (e : Γ →+ Δ) (he : StrictMono e) (s : SummableFamily 
       exact s.finite_co_support' b
     · have hzero : {a | (workspaceEmbedding e he (s a)).coeff g ≠ 0} = ∅ := by
         ext a
-        simp only [Set.mem_setOf_eq, workspaceEmbedding_coeff_of_not_mem_range e he _ hg,
+        simp only [Set.mem_ofPred_eq, workspaceEmbedding_coeff_of_not_mem_range e he _ hg,
           ne_eq, not_true_eq_false, Set.mem_empty_iff_false]
       rw [hzero]
       exact Set.finite_empty

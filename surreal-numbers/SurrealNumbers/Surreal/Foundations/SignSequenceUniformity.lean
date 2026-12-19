@@ -55,7 +55,7 @@ also covers zero and negative radii, for which both sides are empty. -/
 theorem abs_sub_ball_eq_Ioo (a r : SignSequence.{u}) :
     {x : SignSequence.{u} | |x - a| < r} = Ioo (a - r) (a + r) := by
   ext x
-  simp only [mem_setOf_eq, mem_Ioo, abs_sub_lt_iff, sub_lt_iff_lt_add, add_comm, and_comm]
+  simp only [mem_ofPred_eq, mem_Ioo, abs_sub_lt_iff, sub_lt_iff_lt_add, add_comm, and_comm]
 
 /-- The same positive-radius balls give a basis of additive entourages. -/
 theorem uniformity_hasBasis_abs_sub :

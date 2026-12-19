@@ -2,7 +2,7 @@
 
 [Project guide](../README.md) · [Project configuration](../lakefile.toml) · [Formalization ledger](../docs/FORMALIZATION.md) · [Surreal numbers in the library](../../README.md)
 
-The supplied project pins Lean and Mathlib 4.32.0. Its [umbrella module](../Surreal.lean) imports the library. The [audit target](../SurrealAudit.lean) checks dependencies on axioms in the selected namespaces. Start with a statement in the ledger, then read the hypotheses of the corresponding declaration. A module about a paper need not cover every claim in that paper.
+The supplied project pins Lean and Mathlib 4.36.0. Its [umbrella module](../Surreal.lean) imports the library. The [audit target](../SurrealAudit.lean) checks dependencies on axioms in the selected namespaces. Start with a statement in the ledger, then read the hypotheses of the corresponding declaration. A module about a paper need not cover every claim in that paper.
 
 ## Where to look
 

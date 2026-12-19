@@ -24,7 +24,7 @@ theorem exists_polynomial_norm_factor (p : F[X]) (hn : ∀ x : F, 0 ≤ p.eval x
     ∃ Q : (Complexify F)[X], p.map (algebraMap F (Complexify F)) =
       Q * Q.map (starRingEnd (Complexify F)) := by
   induction hdeg : p.natDegree using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
     by_cases hd : p.natDegree = 0
     · have he : p = C (p.coeff 0) := eq_C_of_natDegree_eq_zero hd
       have hc : 0 ≤ p.coeff 0 := by simpa only [← coeff_zero_eq_eval_zero] using hn 0
@@ -88,7 +88,7 @@ theorem exists_polynomial_norm_factor (p : F[X]) (hn : ∀ x : F, 0 ≤ p.eval x
         ring
 
 
-omit [HasNonnegSquareRoots F] [IsAlgClosed (Complexify F)] in
+omit [HasNonnegSquareRoots F] [IsAlgClosed (Complexify F)] [LinearOrder F] [IsStrictOrderedRing F] in
 /-- A polynomial norm identity evaluates to the literal sum of two coordinate squares. -/
 theorem eval_of_polynomial_norm_factor (p : F[X]) (Q : (Complexify F)[X])
     (he : p.map (algebraMap F (Complexify F)) = Q * Q.map (starRingEnd (Complexify F)))

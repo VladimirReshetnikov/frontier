@@ -34,10 +34,11 @@ private def remainderDet {R : Type*} [CommRing R] (P Q : R[X]) (n : ℕ) : R :=
 private theorem map_remainderDet {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (P Q : R[X]) (hP : P.Monic) (n : ℕ) :
     f (remainderDet P Q n) = remainderDet (P.map f) (Q.map f) n := by
-  rw [remainderDet, remainderDet, RingHom.map_det]
+  erw [remainderDet, remainderDet, RingHom.map_det]
   congr 1
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+  change f (((Q * X ^ (j : ℕ)) %ₘ P).coeff i) =
+    ((Q.map f * X ^ (j : ℕ)) %ₘ P.map f).coeff i
   rw [← Polynomial.coeff_map, Polynomial.map_modByMonic f hP]
   simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X]
 

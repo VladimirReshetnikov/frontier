@@ -83,7 +83,7 @@ theorem mem_familyWorkspaceSubfield (F : ι → SignSequence.{u}) (i : ι) :
 /-- The common actual subfield remains small in the birthday universe. -/
 instance small_familyWorkspaceSubfield (F : ι → SignSequence.{u}) :
     Small.{u} (familyWorkspaceSubfield F) := by
-  haveI : Small.{u} (_root_.HahnSeries
+  have : Small.{u} (_root_.HahnSeries
       (workspaceExponents (⋃ i, SmallNormalForm.support (SmallNormalForm.normalForm (F i)))) ℝ) :=
     small_of_injective (f := fun x => x.coeff) (fun _ _ h => _root_.HahnSeries.ext h)
   change Small.{u} (Set.range (familyWorkspaceEmbedding F))

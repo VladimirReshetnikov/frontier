@@ -1,5 +1,5 @@
 import Surreal.Algebra.Complexify
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # The real quadratic algebra and Mathlib's complex numbers

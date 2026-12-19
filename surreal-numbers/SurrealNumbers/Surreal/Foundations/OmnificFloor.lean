@@ -23,7 +23,7 @@ def positiveGrowthPart (x : SignSequence.{u}) : OmnificInteger.{u} :=
   ⟨⟨cutEvaluation (trunc (normalForm x) 0), by
       rw [mem_nonnegativeSupportSubring_iff]
       intro a ha
-      simp only [normalForm_cutEvaluation, coeff_trunc, if_neg (not_lt_of_ge ha.le)]⟩,
+      simp only [normalForm_cutEvaluation, coeff_trunc, ite_eq_right (not_lt_of_ge ha.le)]⟩,
     by
       rw [mem_omnificSubring_iff]
       exact ⟨0, by simp⟩⟩
@@ -145,7 +145,7 @@ theorem omnificFloor_of_noninteger_or_nonnegative_tail (x : SignSequence.{u})
     (h : (¬ ∃ n : ℤ, coeff (normalForm x) 0 = (n : ℝ)) ∨ 0 ≤ infinitesimalTail x) :
     omnificFloor x = positiveGrowthPart x + omnificIntCast ⌊coeff (normalForm x) 0⌋ := by
   unfold omnificFloor
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨he, ht⟩
   rcases h with hn | hp
   · exact hn ⟨_, he⟩
@@ -155,7 +155,7 @@ theorem omnificFloor_of_noninteger_or_nonnegative_tail (x : SignSequence.{u})
 theorem omnificFloor_of_integer_negative_tail (x : SignSequence.{u}) (n : ℤ)
     (hr : coeff (normalForm x) 0 = (n : ℝ)) (ht : infinitesimalTail x < 0) :
     omnificFloor x = positiveGrowthPart x + omnificIntCast (n - 1) := by
-  simp only [omnificFloor, hr, Int.floor_intCast, ht, and_self, if_true]
+  simp only [omnificFloor, hr, Int.floor_intCast, ht, and_self, ite_true]
 
 /-- Taking the floor of an omnific integer returns it. -/
 @[simp] theorem omnificFloor_omnificToSurreal (a : OmnificInteger.{u}) :

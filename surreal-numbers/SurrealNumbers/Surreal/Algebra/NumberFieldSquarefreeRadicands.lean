@@ -60,7 +60,7 @@ theorem eq_of_root_mem_adjoin {m n : ℕ} (hm : Squarefree m) (hn : Squarefree n
 theorem numberField_finite (K : Type*) [Field K] [NumberField K] :
     Set.Finite {n : ℕ | Squarefree n ∧ IsSquare (n : K)} := by
   classical
-  letI : Finite (IntermediateField ℚ K) :=
+  let : Finite (IntermediateField ℚ K) :=
     Field.finite_intermediateField_of_exists_primitive_element ℚ K
       (Field.exists_primitive_element ℚ K)
   let S : Set ℕ := {n | Squarefree n ∧ n ≠ 1 ∧ IsSquare (n : K)}
@@ -76,7 +76,7 @@ theorem numberField_finite (K : Type*) [Field K] [NumberField K] :
     change root a ∈ f b
     rw [← he]
     exact IntermediateField.mem_adjoin_simple_self ℚ (root a)
-  letI : Finite S := Finite.of_injective f hf
+  let : Finite S := Finite.of_injective f hf
   have hS : S.Finite := Set.toFinite S
   apply (hS.insert 1).subset
   intro n hn

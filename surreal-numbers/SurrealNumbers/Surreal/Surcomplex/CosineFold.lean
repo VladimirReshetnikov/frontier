@@ -70,7 +70,8 @@ theorem equation_iff_square (τ θ : Surcomplex.{u}) (hθ : IsInfinitesimal θ) 
 /-- Every square root produces an actual infinitesimal solution. -/
 theorem branch_solution (τ s : Surcomplex.{u}) (hs : IsInfinitesimal s)
     (hsq : s ^ 2 = τ / 2) : infCos (branch s hs) (infinitesimal_branch s hs) = 1 - τ := by
-  change infCos (2 * infArcsin s hs) _ = _
+  have h2 : IsInfinitesimal (2 * infArcsin s hs) := infinitesimal_branch s hs
+  change infCos (2 * infArcsin s hs) h2 = _
   rw [infCos_two_mul _ (infinitesimal_infArcsin s hs), infSin_infArcsin, hsq]
   ring
 
@@ -172,7 +173,8 @@ theorem valuations_both_branches (τ s : Surcomplex.{u}) (hs : IsInfinitesimal s
 theorem sin_branch_ne_zero (τ s : Surcomplex.{u}) (hs : IsInfinitesimal s)
     (hsq : s ^ 2 = τ / 2) (hτ : τ ≠ 0) :
     infSin (branch s hs) (infinitesimal_branch s hs) ≠ 0 := by
-  change infSin (2 * infArcsin s hs) _ ≠ 0
+  have h2 : IsInfinitesimal (2 * infArcsin s hs) := infinitesimal_branch s hs
+  change infSin (2 * infArcsin s hs) h2 ≠ 0
   rw [infSin_two_mul _ (infinitesimal_infArcsin s hs), infSin_infArcsin]
   apply mul_ne_zero
   · apply mul_ne_zero (by norm_num)

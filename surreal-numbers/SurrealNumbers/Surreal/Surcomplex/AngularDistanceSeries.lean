@@ -43,7 +43,7 @@ theorem coeff_chordNormalizedSeries_even (n : ℕ) :
       (-1 : ℝ) ^ n / (2 ^ (2 * n) * (2 * n + 1).factorial) := by
   rw [coeff_chordNormalizedSeries, Analytic.coeff_taylorSeries_sin_zero]
   have ho : ¬ Even (2 * n + 1) := by simp
-  rw [if_neg ho]
+  rw [ite_eq_right ho]
   rw [show (2 * n + 1) / 2 = n by omega, div_pow, one_pow]
   ring
 
@@ -59,7 +59,7 @@ theorem coeff_cosineDefectNormalizedSeries_even (n : ℕ) :
       2 * (-1 : ℝ) ^ n / (2 * n + 2).factorial := by
   rw [coeff_cosineDefectNormalizedSeries, Analytic.coeff_taylorSeries_cos_zero]
   have he : Even (2 * n + 2) := ⟨n + 1, by omega⟩
-  rw [if_pos he, show (2 * n + 2) / 2 = n + 1 by omega, pow_succ]
+  rw [ite_eq_left he, show (2 * n + 2) / 2 = n + 1 by omega, pow_succ]
   ring
 
 @[simp] theorem coeff_cosineDefectNormalizedSeries_odd (n : ℕ) :
@@ -68,7 +68,7 @@ theorem coeff_cosineDefectNormalizedSeries_even (n : ℕ) :
   have he : ¬ Even (2 * n + 1 + 2) := by
     rw [show 2 * n + 1 + 2 = 2 * (n + 1) + 1 by omega]
     simp
-  rw [if_neg he, mul_zero]
+  rw [ite_eq_right he, mul_zero]
 
 private theorem infinitesimal_half_angle (θ : SignSequence.FiniteElement.{u})
     (hi : SignSequence.IsInfinitesimal θ.val) :

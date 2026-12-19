@@ -39,7 +39,7 @@ theorem angular_finite (s t : Surcomplex.{u}) (θ : Fin 2 → Surcomplex.{u})
     (hθ : ∀ i, IsInfinitesimal (θ i))
     (he : Equations s t (infSin (θ 0) (hθ 0)) (infSin (θ 1) (hθ 1))) :
     Module.Finite Surcomplex.{u} (AngularAlgebra s t θ hθ) := by
-  letI : Module.Finite Surcomplex.{u} (FormalRing.{u} ⧸ truncatedIdeal s t) :=
+  let : Module.Finite Surcomplex.{u} (FormalRing.{u} ⧸ truncatedIdeal s t) :=
     FormalRectangle.quotient_finite _ _
   exact Module.Finite.equiv (truncatedAngularEquiv s t θ hθ he).toLinearEquiv
 
@@ -60,7 +60,7 @@ theorem angular_isLocalRing (s t : Surcomplex.{u}) (θ : Fin 2 → Surcomplex.{u
     (hθ : ∀ i, IsInfinitesimal (θ i))
     (he : Equations s t (infSin (θ 0) (hθ 0)) (infSin (θ 1) (hθ 1))) :
     IsLocalRing (AngularAlgebra s t θ hθ) := by
-  haveI : Nontrivial (AngularAlgebra s t θ hθ) :=
+  have : Nontrivial (AngularAlgebra s t θ hθ) :=
     Module.nontrivial_of_finrank_pos (R := Surcomplex.{u})
       (by rw [angular_finrank s t θ hθ he]; exact localFactorDimension_pos s t)
   exact IsLocalRing.of_surjective' (Ideal.Quotient.mk (angularIdeal s t θ hθ))
@@ -126,8 +126,8 @@ theorem total_angular_multiplicity (s t : Surcomplex.{u}) (hs : IsInfinitesimal 
     letI := Fintype.ofFinite (Solutions s t)
     ∑ p : Solutions s t, angularMultiplicity p = 4 := by
   classical
-  letI := finite_solutions s t hs ht
-  letI := Fintype.ofFinite (Solutions s t)
+  let := finite_solutions s t hs ht
+  let := Fintype.ofFinite (Solutions s t)
   simp only [angularMultiplicity_eq, Finset.sum_const, Finset.card_univ, smul_eq_mul]
   rw [← Nat.card_eq_fintype_card]
   exact total_local_dimensions s t hs ht
@@ -154,10 +154,10 @@ theorem total_real_angular_multiplicity (s t : Foundations.SignSequence.{u})
     ∑ p : RealSolutions s t, angularMultiplicity p.1 =
       if 0 ≤ s + 2 * t ∧ 0 ≤ s - 2 * t then 4 else 0 := by
   classical
-  letI := finite_solutions (ofReal s) (ofReal t)
+  let := finite_solutions (ofReal s) (ofReal t)
     ⟨hs, Foundations.SignSequence.infinitesimal_zero⟩
     ⟨ht, Foundations.SignSequence.infinitesimal_zero⟩
-  letI := Fintype.ofFinite (RealSolutions s t)
+  let := Fintype.ofFinite (RealSolutions s t)
   simp only [angularMultiplicity_real, Finset.sum_const, Finset.card_univ, smul_eq_mul]
   rw [← Nat.card_eq_fintype_card, card_real_solutions s t hs ht]
   split_ifs <;> norm_num

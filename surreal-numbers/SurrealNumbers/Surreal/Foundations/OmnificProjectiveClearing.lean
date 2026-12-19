@@ -54,7 +54,7 @@ theorem omnific_projective_representative {σ : Type v} [Small.{u} σ]
     exact hze j
   have hn : (fun j => omnificToSurreal (z j)) ≠ 0 := by
     rw [he]
-    exact smul_ne_zero (omegaPower_ne_zero h) p.rep_nonzero
+    exact smul_ne_zero (omegaPower_ne_zero h) p.rep_ne_zero
   refine ⟨z, hn, hzi, ?_⟩
   rw [← p.mk_rep]
   exact (Projectivization.mk_eq_mk_iff' _ _ _ _ _).mpr ⟨omegaPower h, he.symm⟩

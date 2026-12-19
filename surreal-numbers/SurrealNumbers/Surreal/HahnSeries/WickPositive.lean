@@ -266,7 +266,7 @@ theorem stronglySummable_atom_iff_delta_pos [CharZero R] [Nontrivial Γ] (hg : �
     (hCS : ∀ e, (C (loop (ends e).1)).order + (C (loop (ends e).2)).order ≤ 2 • (C e).order) :
     StronglySummable (atom α ends g C 0) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (C (loop i)).order) a :=
-  ((main_tfae α ends hg hC).out 0 1).trans (forall_wickWeight_pos_iff α ends loop hloop hCS)
+  ((main_tfae α ends hg hC).out 1 2).trans (forall_wickWeight_pos_iff α ends loop hloop hCS)
 
 /-- The same criterion governs every pairable sector `Q_β ≠ ∅`. -/
 theorem stronglySummable_atom_sector_iff_delta_pos [CharZero R] [Nontrivial Γ]
@@ -287,7 +287,7 @@ theorem stronglySummable_atom_forall_iff_delta_pos [CharZero R] [Nontrivial Γ]
     (hCS : ∀ e, (C (loop (ends e).1)).order + (C (loop (ends e).2)).order ≤ 2 • (C e).order) :
     (∀ β : V → ℕ, StronglySummable (atom α ends g C β)) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (C (loop i)).order) a :=
-  ((main_tfae α ends hg hC).out 4 0).trans
+  ((main_tfae α ends hg hC).out 5 1).trans
     (stronglySummable_atom_iff_delta_pos α ends hg hC loop hloop hCS)
 
 end Atoms
@@ -419,7 +419,7 @@ theorem stronglySummable_matrix_forall_iff_delta_pos [Module ℚ Γ] [Nontrivial
     (hCS : ∀ i j, i ≤ j → C i j ≠ 0 → (C i i).order + (C j j).order ≤ 2 • (C i j).order) :
     (∀ β : V → ℕ, StronglySummable (atom α Subtype.val g (matrixCov C) β)) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (C i i).order) a :=
-  ((main_tfae_matrix α hg C).out 4 0).trans
+  ((main_tfae_matrix α hg C).out 5 1).trans
     (stronglySummable_matrix_iff_delta_pos α hg C hdiag hCS)
 
 omit [IsOrderedAddMonoid Γ] [Fintype V] in
@@ -580,7 +580,7 @@ theorem stronglySummable_posDef_iff [Module ℚ Γ] [Nontrivial Γ] (φ : F →+
     (hpd : ∀ x : V → Lex F⟦Γ⟧, x ≠ 0 → 0 < x ⬝ᵥ (C *ᵥ x)) :
     StronglySummable (atom α Subtype.val g (matrixCov (realCov φ C)) 0) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (ofLex (C i i)).order) a := by
-  haveI : CharZero R := charZero_of_injective_ringHom φ.injective
+  have : CharZero R := charZero_of_injective_ringHom φ.injective
   have h := stronglySummable_matrix_iff_delta_pos α hg (realCov φ C)
     (fun i => (realCov_ne_zero_iff φ C i i).2 (diag_pos hpd i).ne')
     fun i j _ hij => by
@@ -597,7 +597,7 @@ theorem stronglySummable_posDef_sector_iff [Module ℚ Γ] [Nontrivial Γ] (φ :
     (hβ : (sector α (Subtype.val : MatrixEdge (realCov φ C) → V × V) β).Nonempty) :
     StronglySummable (atom α Subtype.val g (matrixCov (realCov φ C)) β) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (ofLex (C i i)).order) a := by
-  haveI : CharZero R := charZero_of_injective_ringHom φ.injective
+  have : CharZero R := charZero_of_injective_ringHom φ.injective
   exact (stronglySummable_atom_iff_vacuum α Subtype.val hg (fun e => e.2.2) hβ).trans
     (stronglySummable_posDef_iff α φ hg hC hpd)
 
@@ -609,8 +609,8 @@ theorem stronglySummable_posDef_forall_iff [Module ℚ Γ] [Nontrivial Γ] (φ :
     (hpd : ∀ x : V → Lex F⟦Γ⟧, x ≠ 0 → 0 < x ⬝ᵥ (C *ᵥ x)) :
     (∀ β : V → ℕ, StronglySummable (atom α Subtype.val g (matrixCov (realCov φ C)) β)) ↔
       ∀ a, 0 < delta α (fun a => (g a).order) (fun i => (ofLex (C i i)).order) a := by
-  haveI : CharZero R := charZero_of_injective_ringHom φ.injective
-  exact ((main_tfae_matrix α hg (realCov φ C)).out 4 0).trans
+  have : CharZero R := charZero_of_injective_ringHom φ.injective
+  exact ((main_tfae_matrix α hg (realCov φ C)).out 5 1).trans
     (stronglySummable_posDef_iff α φ hg hC hpd)
 
 omit [Fintype A] in
@@ -757,7 +757,7 @@ theorem stronglySummable_stationary_forall_iff [Nontrivial Γ] [CharZero R] {ħ 
         (atom α Subtype.val (fun a => -u a / ħ) (matrixCov (diagonal fun i => ħ / qc i)) β)) ↔
       ∀ a, 0 < stationaryDelta α (fun a => (u a).order) ħ.order (fun i => (qc i).order) a :=
   ((main_tfae_matrix α (fun a => div_ne_zero (neg_ne_zero.2 (hu a)) hħ)
-    (diagonal fun i => ħ / qc i)).out 4 0).trans (stronglySummable_stationary_iff α hħ hq hu)
+    (diagonal fun i => ħ / qc i)).out 5 1).trans (stronglySummable_stationary_iff α hħ hq hu)
 
 omit [Fintype V] [LinearOrder V] [Fintype A] in
 /-- `wick:eq:quarticthreshold` as a summability criterion: for one quartic term `u x⁴` in one

@@ -47,7 +47,7 @@ theorem fineHasDerivAt_analyticTaylorFunction_of_isInfinitesimal
     FineHasDerivAt (analyticTaylorFunction f c) (analyticTaylorFunction (deriv f) c z) z := by
   have hd : analyticTaylorFunction (deriv f) c z =
       powerSeriesEvaluation (z - ofReal c) hz
-        (PowerSeries.derivative ℝ (Analytic.taylorSeries f c)) := by
+        (PowerSeries.derivative (Analytic.taylorSeries f c)) := by
     simp only [analyticTaylorFunction, powerSeriesFunction_of_isInfinitesimal _ _ hz,
       Analytic.taylorSeries_deriv]
   rw [hd]
@@ -91,7 +91,7 @@ theorem fineHasDerivAt_analyticTaylorFunction_of_isInfinitesimal
     FineHasDerivAt (analyticTaylorFunction f c) (analyticTaylorFunction (deriv f) c z) z := by
   have hd : analyticTaylorFunction (deriv f) c z =
       powerSeriesEvaluation (z - ofComplex c) hz
-        (PowerSeries.derivative ℂ (Analytic.taylorSeries f c)) := by
+        (PowerSeries.derivative (Analytic.taylorSeries f c)) := by
     simp only [analyticTaylorFunction, powerSeriesFunction_of_isInfinitesimal _ _ hz,
       Analytic.taylorSeries_deriv]
   rw [hd]

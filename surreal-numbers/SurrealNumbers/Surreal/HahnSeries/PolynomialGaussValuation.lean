@@ -78,13 +78,14 @@ theorem coeff_coeff_gaussExpansion (ρ : Γ) (P : K⟦Γ⟧[X]) (g : Γ) (j : �
     rw [eval₂_monomial, _root_.HahnSeries.single_pow,
       _root_.HahnSeries.coeff_mul_single, coeff_mapCoeffsToPolynomial,
       Polynomial.coeff_C_mul_X_pow]
-    by_cases h : j = n <;> simp [h, Polynomial.coeff_monomial, eq_comm]
+    by_cases h : j = n <;> simp [h, Polynomial.coeff_monomial]
 
 /-- Regrouping is injective, even at negative or zero weight. -/
 theorem gaussExpansion_injective (ρ : Γ) :
     Function.Injective (gaussExpansion (K := K) ρ) := by
   intro P Q h
-  apply Polynomial.ext
+  apply AddMonoidAlgebra.ext
+  apply Finsupp.ext
   intro j
   apply _root_.HahnSeries.ext
   funext g
@@ -292,7 +293,7 @@ theorem support_gaussInitial_eq_active (a : K⟦Γ⟧) (ρ : Γ)
     (↑(gaussInitial a ρ P).support : Set ℕ) =
       {j | ((taylor a P).coeff j).orderTop + (j • ρ : Γ) = weightedGaussVal a ρ P} := by
   ext j
-  simp only [Finset.mem_coe, Polynomial.mem_support_iff, Set.mem_setOf_eq,
+  simp only [Finset.mem_coe, Polynomial.mem_support_iff, Set.mem_ofPred_eq,
     coeff_gaussInitial_ne_zero_iff a ρ P hP]
 
 /-- The initial polynomial's trailing degree and degree are respectively

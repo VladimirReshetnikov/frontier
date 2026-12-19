@@ -90,7 +90,7 @@ theorem integerConstants_definable
   apply Set.empty_definable_iff.mpr
   refine ⟨integerGuard, ?_⟩
   ext x
-  simp only [Set.mem_setOf_eq, realize_integerGuard, hXi, Set.mem_range]
+  simp only [Set.mem_ofPred_eq, realize_integerGuard, hXi, Set.mem_range]
   exact exists_congr fun _ => eq_comm
 
 /-- In the ordered case, the same guard also defines the ordinary natural numbers. -/
@@ -100,7 +100,7 @@ theorem naturalConstants_definable [LinearOrder R] [IsStrictOrderedRing R]
   apply Set.empty_definable_iff.mpr
   refine ⟨naturalGuard, ?_⟩
   ext x
-  simp only [Set.mem_setOf_eq, realize_naturalGuard, Set.mem_range]
+  simp only [Set.mem_ofPred_eq, realize_naturalGuard, Set.mem_range]
   rw [← NaturalNumbersDefinition.natural_iff_standard_four_squares _ hXi]
   exact exists_congr fun _ => eq_comm
 

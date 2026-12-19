@@ -104,7 +104,7 @@ theorem gaussianOmnific_purelyInfinite_constant_division (d : GaussianInt) (hd :
 theorem gaussianOmnific_constant_mul_purelyInfinite (d : GaussianInt) (hd : d ≠ 0) :
     Ideal.span {gaussianOmnificConstants.{u} d} * gaussianOmnificPurelyInfiniteIdeal.{u} =
       gaussianOmnificPurelyInfiniteIdeal.{u} := by
-  apply le_antisymm Ideal.mul_le_left
+  apply le_antisymm Ideal.mul_le_right
   intro x hx
   obtain ⟨q, hq, rfl⟩ := gaussianOmnific_purelyInfinite_constant_division d hd x hx
   exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _) hq

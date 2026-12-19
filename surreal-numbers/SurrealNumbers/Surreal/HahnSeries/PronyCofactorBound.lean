@@ -127,7 +127,7 @@ theorem momentLinear_perturbedPoly_mul_cofactor {a w : Fin n → K} (ha : Functi
   have h1 : ∑ j, b j * momentLinear (moment a w) (cofactor a j * cofactor a i) =
       scaledCoords a w b i := by
     simp only [momentLinear_moment, momentFunctional_cofactor_mul, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true, scaledCoords, cofactorWeight]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, scaledCoords, cofactorWeight]
     ring
   have h2 : ∑ j, corrMatrix a w ε i j * scaledCoords a w b j =
       ∑ j, b j * momentLinear ε (cofactor a j * cofactor a i) := by
@@ -222,9 +222,9 @@ theorem cofactorCoeffMatrix_mul_hankel (a : Fin n → K) (m : ℕ → K) :
       Matrix.of fun i j => momentLinear m (cofactor a i * cofactor a j) := by
   ext i j
   rw [of_apply, momentLinear_mul_eq_sum m (natDegree_cofactor_lt a i) (natDegree_cofactor_lt a j),
-    mul_apply, Finset.sum_comm]
+    Matrix.mul_apply, Finset.sum_comm]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [mul_apply, Finset.sum_mul]
+  rw [Matrix.mul_apply, Finset.sum_mul]
   rfl
 
 /-- `prony:eq:Bsystem`: invertibility of `I + B` implies invertibility of the perturbed Hankel
@@ -260,7 +260,7 @@ theorem natDegree_perturbedPoly (a b : Fin n → K) : (perturbedPoly a b).natDeg
 theorem existsUnique_perturbedPoly {a : Fin n → K} (ha : Function.Injective a) {F : K[X]}
     (hF : F.Monic) (hFd : F.natDegree = n) : ∃! b : Fin n → K, perturbedPoly a b = F := by
   have hdeg : (F - nodePoly a).degree < n := by
-    have h := degree_sub_lt (p := F) (q := nodePoly a)
+    have h := degree_sub_lt_left (p := F) (q := nodePoly a)
       (by rw [degree_eq_natDegree hF.ne_zero, degree_eq_natDegree (nodePoly_monic a).ne_zero,
         hFd, natDegree_nodePoly]) hF.ne_zero
       (by rw [hF.leadingCoeff, (nodePoly_monic a).leadingCoeff])

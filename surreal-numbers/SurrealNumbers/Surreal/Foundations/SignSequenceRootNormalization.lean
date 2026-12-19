@@ -77,7 +77,7 @@ theorem rootNormalization_reduction :
     reducePolynomial (rootNormalization P A l)
       (rootNormalization_finite P A l hl hlf hla h0 h1 hh) =
         X + C (standardPart (P.coeff 0 / (A * l))) := by
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro n
   rw [reducePolynomial_coeff]
   rcases n with _ | n

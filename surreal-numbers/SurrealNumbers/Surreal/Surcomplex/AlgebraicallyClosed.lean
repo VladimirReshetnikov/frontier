@@ -92,7 +92,9 @@ theorem coeff_mem_range_polynomialWorkspaceEmbedding (P : Polynomial Surcomplex.
   let r := SmallNormalForm.familyHahnPreimage F (Sum.inl n)
   let s := SmallNormalForm.familyHahnPreimage F (Sum.inr n)
   refine ⟨Surreal.HahnSeries.realComplexHahnEquiv ⟨r, s⟩, ?_⟩
-  rw [polynomialWorkspaceEmbedding, hahnEmbedding_realComplexHahnEquiv]
+  refine (hahnEmbedding_realComplexHahnEquiv
+    (polynomialWorkspaceExponents P).subtype.toAddMonoidHom
+    (fun _ _ h => h) ⟨r, s⟩).trans ?_
   apply ext
   · change SmallNormalForm.cutEvaluation (SmallNormalForm.familyWorkspaceEmbedding F r) = _
     rw [SmallNormalForm.familyWorkspaceEmbedding_preimage]

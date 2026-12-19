@@ -350,9 +350,9 @@ theorem linearIndependent_mono (hr : ∀ i, r i ^ 2 = algebraMap M E (a i))
   have e1 : ∑ V ∈ s, (if V ∈ s then g V else 0) • mono r V =
       ∑ V ∈ (s.sup id).powerset, (if V ∈ s then g V else 0) • mono r V :=
     Finset.sum_subset (fun V hV => Finset.mem_powerset.mpr (hsub V hV))
-      (fun V _ hV => by rw [if_neg hV, zero_smul])
+      (fun V _ hV => by rw [ite_eq_right hV, zero_smul])
   have key := sum_powerset_eq_zero hr ha h2 (s.sup id) (fun V => if V ∈ s then g V else 0)
-    (by rw [← e1, ← hg]; exact Finset.sum_congr rfl fun V hV => by rw [if_pos hV])
+    (by rw [← e1, ← hg]; exact Finset.sum_congr rfl fun V hV => by rw [ite_eq_left hV])
     U (Finset.mem_powerset.mpr (hsub U hU))
   simpa [hU] using key
 

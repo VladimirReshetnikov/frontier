@@ -127,7 +127,7 @@ theorem exists_monic_reduction {P : Polynomial K⟦Γ⟧}
   · intro heq
     have hc := congrArg (fun F : K[X] => F.coeff j) heq
     rw [Polynomial.coeff_map, standardPart_apply, hQcoeff,
-      coeff_X_pow, if_neg hj.ne] at hc
+      coeff_X_pow, ite_eq_right hj.ne] at hc
     exact hres hc
   · intro k hk
     rw [Polynomial.coeff_map, standardPart_apply, hQcoeff]

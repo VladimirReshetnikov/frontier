@@ -54,7 +54,7 @@ variable {K : Type*} [Field K] {M N : ℕ} {ζ : K}
 /-- A field containing a primitive `M`-th root of unity, `M > 0`, has `M ≠ 0`. -/
 theorem cast_ne_zero_of_isPrimitiveRoot (hζ : IsPrimitiveRoot ζ M) (hM : 0 < M) :
     (M : K) ≠ 0 := by
-  haveI : NeZero M := ⟨hM.ne'⟩
+  have : NeZero M := ⟨hM.ne'⟩
   exact hζ.neZero'.out
 
 /-- The unnormalized finite geometric sum behind `trigonometry:eq:orthogonalityfinite`. -/
@@ -93,7 +93,7 @@ theorem sum_zpow_mul_sub (hζ : IsPrimitiveRoot ζ M) {l k : ℤ} (h : |l - k| <
     simp
   · have hd : ¬ (M : ℤ) ∣ l - k := fun hd =>
       hlk (sub_eq_zero.mp (Int.eq_zero_of_abs_lt_dvd hd h))
-    rw [if_neg hd, if_neg hlk]
+    rw [ite_eq_right hd, ite_eq_right hlk]
 
 /-- The finite Laurent sum `T(u) = ∑_{k=-N}^{N} c_k u^k`. -/
 def laurentEval (N : ℕ) (c : ℤ → K) (u : K) : K :=
@@ -124,14 +124,14 @@ theorem fourier_inversion (hζ : IsPrimitiveRoot ζ M) (hM : 2 * N < M) (c : ℤ
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum]
   rw [Finset.sum_eq_single_of_mem k (mem_Icc.mpr ⟨hk'.1, hk'.2⟩)]
-  · rw [sum_zpow_mul_sub hζ (by simpa using hMpos), if_pos rfl, sub_self, zpow_zero, mul_one,
+  · rw [sum_zpow_mul_sub hζ (by simpa using hMpos), ite_eq_left rfl, sub_self, zpow_zero, mul_one,
       mul_comm (c k), ← mul_assoc, inv_mul_cancel₀ hM0, one_mul]
   · intro l hl hlk
     have hl' := mem_Icc.mp hl
     have hwin : |l - k| < M := by
       rw [abs_lt]
       constructor <;> omega
-    rw [sum_zpow_mul_sub hζ hwin, if_neg hlk, mul_zero]
+    rw [sum_zpow_mul_sub hζ hwin, ite_eq_right hlk, mul_zero]
 
 /-- On the unit circle of a star field, conjugating a sampled Laurent sum. -/
 theorem star_laurentEval [StarRing K] (c : ℤ → K) {u : K} (hu : star u = u⁻¹) :
@@ -200,14 +200,14 @@ theorem dft_inversion (hζ : IsPrimitiveRoot ζ M) (z : ℕ → K) {j : ℕ} (hj
         simp only [Finset.mul_sum]
     _ = z j := by
         rw [Finset.sum_eq_single_of_mem j (mem_range.mpr hj)]
-        · rw [sum_zpow_mul_sub hζ (by simpa using hMpos), if_pos rfl, mul_comm (z j),
+        · rw [sum_zpow_mul_sub hζ (by simpa using hMpos), ite_eq_left rfl, mul_comm (z j),
             ← mul_assoc, inv_mul_cancel₀ hM0, one_mul]
         · intro i hi hij
           have hi' := mem_range.mp hi
           have hwin : |(j : ℤ) - i| < M := by
             rw [abs_lt]
             constructor <;> omega
-          rw [sum_zpow_mul_sub hζ hwin, if_neg (fun h => hij (by exact_mod_cast h.symm)),
+          rw [sum_zpow_mul_sub hζ hwin, ite_eq_right (fun h => hij (by exact_mod_cast h.symm)),
             mul_zero]
 
 /-- `trigonometry:thm:fourier`, `trigonometry:eq:dft`, Parseval over a star field with

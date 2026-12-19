@@ -49,7 +49,7 @@ theorem powerSeriesEvaluation_add_eq_linear_add_sq_mul (f : PowerSeries ℝ)
     (x h : SignSequence.{u}) (hx : IsInfinitesimal x) (hh : IsInfinitesimal h) :
     powerSeriesEvaluation (x + h) (translation_add_infinitesimal hx hh) f =
       powerSeriesEvaluation x hx f +
-        powerSeriesEvaluation x hx (PowerSeries.derivative ℝ f) * h +
+        powerSeriesEvaluation x hx (PowerSeries.derivative f) * h +
         h ^ 2 * powerSeriesTranslationRemainder f x h hx hh := by
   let t := translationArguments x h
   have ht := translationArguments_infinitesimal x h hx hh
@@ -57,17 +57,17 @@ theorem powerSeriesEvaluation_add_eq_linear_add_sq_mul (f : PowerSeries ℝ)
       mvPowerSeriesEvaluation t ht (PowerSeries.subst (MvPowerSeries.X false) g) =
         powerSeriesEvaluation x hx g := by
     rw [mvPowerSeriesEvaluation_powerSeries_subst t ht _ (by simp)]
-    simp only [mvPowerSeriesEvaluation_X, t, translationArguments, Bool.false_eq_true, if_false]
+    simp only [mvPowerSeriesEvaluation_X, t, translationArguments, Bool.false_eq_true, ite_false]
   have ha : mvPowerSeriesEvaluation t ht
       (PowerSeries.subst (MvPowerSeries.X false + MvPowerSeries.X true) f) =
       powerSeriesEvaluation (x + h) (translation_add_infinitesimal hx hh) f := by
     rw [mvPowerSeriesEvaluation_powerSeries_subst t ht _ (by simp)]
     simp only [map_add, mvPowerSeriesEvaluation_X, t, translationArguments,
-      Bool.false_eq_true, if_false, if_true]
+      Bool.false_eq_true, ite_false, ite_true]
   have he := congrArg (mvPowerSeriesEvaluation t ht)
     (FormalPowerSeries.subst_add_eq_subst_add_derivative_mul_add_sq_mul f)
   simpa only [ha, map_add, map_mul, map_pow, hs, mvPowerSeriesEvaluation_X,
-    t, translationArguments, if_true, powerSeriesTranslationRemainder] using he
+    t, translationArguments, ite_true, powerSeriesTranslationRemainder] using he
 
 /-- The same ordinary bound works for every infinitesimal center and increment. -/
 theorem abs_powerSeriesTranslationRemainder_lt (f : PowerSeries ℝ) (x h : SignSequence.{u})
@@ -82,7 +82,7 @@ theorem abs_powerSeriesTranslationRemainder_lt (f : PowerSeries ℝ) (x h : Sign
 theorem fineHasDerivAt_powerSeriesFunction (f : PowerSeries ℝ) (x : SignSequence.{u})
     (hx : IsInfinitesimal x) :
     FineHasDerivAt (powerSeriesFunction f)
-      (powerSeriesEvaluation x hx (PowerSeries.derivative ℝ f)) x := by
+      (powerSeriesEvaluation x hx (PowerSeries.derivative f)) x := by
   have hM : (0 : SignSequence.{u}) < ofReal (|f.coeff 2| + 1) := by
     simpa only [map_zero] using ofReal_strictMono
       (show (0 : ℝ) < |f.coeff 2| + 1 by positivity)
@@ -135,7 +135,7 @@ theorem powerSeriesEvaluation_add_eq_linear_add_sq_mul (f : PowerSeries ℂ)
     (x h : Surcomplex.{u}) (hx : IsInfinitesimal x) (hh : IsInfinitesimal h) :
     powerSeriesEvaluation (x + h) (translation_add_infinitesimal hx hh) f =
       powerSeriesEvaluation x hx f +
-        powerSeriesEvaluation x hx (PowerSeries.derivative ℂ f) * h +
+        powerSeriesEvaluation x hx (PowerSeries.derivative f) * h +
         h ^ 2 * powerSeriesTranslationRemainder f x h hx hh := by
   let t := translationArguments x h
   have ht := translationArguments_infinitesimal x h hx hh
@@ -143,17 +143,17 @@ theorem powerSeriesEvaluation_add_eq_linear_add_sq_mul (f : PowerSeries ℂ)
       mvPowerSeriesEvaluation t ht (PowerSeries.subst (MvPowerSeries.X false) g) =
         powerSeriesEvaluation x hx g := by
     rw [mvPowerSeriesEvaluation_powerSeries_subst t ht _ (by simp)]
-    simp only [mvPowerSeriesEvaluation_X, t, translationArguments, Bool.false_eq_true, if_false]
+    simp only [mvPowerSeriesEvaluation_X, t, translationArguments, Bool.false_eq_true, ite_false]
   have ha : mvPowerSeriesEvaluation t ht
       (PowerSeries.subst (MvPowerSeries.X false + MvPowerSeries.X true) f) =
       powerSeriesEvaluation (x + h) (translation_add_infinitesimal hx hh) f := by
     rw [mvPowerSeriesEvaluation_powerSeries_subst t ht _ (by simp)]
     simp only [map_add, mvPowerSeriesEvaluation_X, t, translationArguments,
-      Bool.false_eq_true, if_false, if_true]
+      Bool.false_eq_true, ite_false, ite_true]
   have he := congrArg (mvPowerSeriesEvaluation t ht)
     (FormalPowerSeries.subst_add_eq_subst_add_derivative_mul_add_sq_mul f)
   simpa only [ha, map_add, map_mul, map_pow, hs, mvPowerSeriesEvaluation_X,
-    t, translationArguments, if_true, powerSeriesTranslationRemainder] using he
+    t, translationArguments, ite_true, powerSeriesTranslationRemainder] using he
 
 /-- The same ordinary bound works for every infinitesimal center and increment. -/
 theorem modulus_powerSeriesTranslationRemainder_lt (f : PowerSeries ℂ) (x h : Surcomplex.{u})
@@ -168,7 +168,7 @@ theorem modulus_powerSeriesTranslationRemainder_lt (f : PowerSeries ℂ) (x h : 
 theorem fineHasDerivAt_powerSeriesFunction (f : PowerSeries ℂ) (x : Surcomplex.{u})
     (hx : IsInfinitesimal x) :
     FineHasDerivAt (powerSeriesFunction f)
-      (powerSeriesEvaluation x hx (PowerSeries.derivative ℂ f)) x := by
+      (powerSeriesEvaluation x hx (PowerSeries.derivative f)) x := by
   have hM : (0 : SignSequence.{u}) < SignSequence.ofReal (norm (f.coeff 2) + 1) := by
     simpa only [map_zero] using SignSequence.ofReal_strictMono
       (show (0 : ℝ) < norm (f.coeff 2) + 1 by positivity)

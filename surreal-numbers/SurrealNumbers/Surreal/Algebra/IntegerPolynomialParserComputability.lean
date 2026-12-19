@@ -30,7 +30,7 @@ theorem analyze_eq (t : Language.ring.Term ℕ) :
   | var n => rfl
   | func f ts ih =>
     simp only [analyze] at ih ⊢
-    cases f <;> simp [RingTermFold.fold, ih, integerValue, monomialCoefficient, readCoefficients]
+    cases f <;> simp [RingTermFold.fold, ih, integerValue, monomialCoefficient, readCoefficients] <;> rfl
 
 local instance : Primcodable (Language.ring.Term ℕ) := RingTermCode.termPrimcodable
 

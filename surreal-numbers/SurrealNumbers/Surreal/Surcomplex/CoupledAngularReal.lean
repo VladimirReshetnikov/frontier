@@ -127,7 +127,7 @@ theorem card_real_solutions (s t : SignSequence.{u})
         (if s + 2 * t = 0 then 1 else 2) * (if s - 2 * t = 0 then 1 else 2)
       else 0 := by
   by_cases hn : 0 ≤ s + 2 * t ∧ 0 ≤ s - 2 * t
-  · rw [if_pos hn]
+  · rw [ite_eq_left hn]
     have e : RealSolutions s t ≃ Solutions (ofReal s) (ofReal t) :=
       Equiv.subtypeUnivEquiv (all_solutions_real s t hn.1 hn.2)
     have hc := card_solutions (ofReal s) (ofReal t)
@@ -136,8 +136,8 @@ theorem card_real_solutions (s t : SignSequence.{u})
     have hp : ofReal s + 2 * ofReal t = ofReal (s + 2 * t) := by simp [map_ofNat]
     have hq : ofReal s - 2 * ofReal t = ofReal (s - 2 * t) := by simp [map_ofNat]
     simp only [hp, hq, map_eq_zero]
-  · rw [if_neg hn]
-    haveI : IsEmpty (RealSolutions s t) :=
+  · rw [ite_eq_right hn]
+    have : IsEmpty (RealSolutions s t) :=
       ⟨fun p => hn (real_solution_nonneg s t ⟨p.1, p.2⟩)⟩
     simp
 

@@ -247,9 +247,9 @@ theorem normalized_of_evalAt_eq_one (hU : IsOpen U) (hc : IsConnected U)
     (h1 : evalAt a₀ f = 1) :
     (∀ γ < 0, ∀ a ∈ U, f.coeff γ a = 0) ∧ f.coeff 0 a₀ = 1 ∧
       (∀ a ∈ U, 0 < (f.coeff 0 a).re) ∧ ∀ γ, 0 < γ → f.coeff γ a₀ = 0 := by
-  have h0 : f.coeff 0 a₀ = 1 := by rw [← coeff_evalAt, h1, coeff_one, if_pos rfl]
+  have h0 : f.coeff 0 a₀ = 1 := by rw [← coeff_evalAt, h1, coeff_one, ite_eq_left rfl]
   have hne : ∀ γ, γ ≠ 0 → f.coeff γ a₀ = 0 := fun γ hγ => by
-    rw [← coeff_evalAt, h1, coeff_one, if_neg hγ]
+    rw [← coeff_evalAt, h1, coeff_one, ite_eq_right hγ]
   obtain ⟨γ, hlow, hγ⟩ : ∃ γ, (∀ β < γ, ∀ a ∈ U, (f.coeff β a).re = 0) ∧
       ∀ a ∈ U, 0 < (f.coeff γ a).re := by
     rcases firstNonzeroRe hU hc hf hpos with ⟨c, hc'⟩ | h
@@ -322,7 +322,7 @@ def taylorFamily (f : (ℂ → ℂ)⟦Γ⟧) (a : ℂ) (η : ℂ⟦Γ⟧) : Summ
     refine ((Finset.antidiagonal hS hT g).finite_toSet.biUnion fun ij _ =>
       (SummableFamily.powers η).finite_co_support ij.2).subset ?_
     intro k hk
-    rw [Set.mem_setOf_eq, coeff_mul] at hk
+    rw [Set.mem_ofPred_eq, coeff_mul] at hk
     obtain ⟨ij, hij, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
     rw [Finset.mem_antidiagonal] at hij
     refine Set.mem_biUnion (x := ij) ?_ (right_ne_zero_of_mul hne)
@@ -402,7 +402,7 @@ def taylorDoubleFamily (f : (ℂ → ℂ)⟦Γ⟧) (a : ℂ) (η : ℂ⟦Γ⟧) 
       ((SummableFamily.powers η).finite_co_support ij.2).prod
         (Set.finite_singleton ij.1)).subset ?_
     intro p hp
-    rw [Set.mem_setOf_eq, coeff_mul] at hp
+    rw [Set.mem_ofPred_eq, coeff_mul] at hp
     obtain ⟨ij, hij, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hp
     rw [Finset.mem_antidiagonal] at hij
     obtain ⟨hij1, hr⟩ := mem_support_single hij.1
@@ -514,7 +514,7 @@ theorem taylorEval_constSeries (c : ℂ⟦Γ⟧) (a : ℂ) (η : ℂ⟦Γ⟧) :
   · have h0 : taylorCoeff (constSeries c) a k = 0 := by
       ext γ
       have hγ : (constSeries c).coeff γ = fun _ => c.coeff γ := rfl
-      rw [coeff_taylorCoeff, hγ, iteratedDeriv_const, if_neg hk, zero_div, coeff_zero]
+      rw [coeff_taylorCoeff, hγ, iteratedDeriv_const, ite_eq_right hk, zero_div, coeff_zero]
     rw [taylorFamily_apply, h0, zero_mul, coeff_zero]
 
 /-- Taylor evaluation at a point of `U` commutes with subtracting a Hahn constant. -/

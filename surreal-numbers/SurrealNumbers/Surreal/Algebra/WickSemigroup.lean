@@ -38,7 +38,7 @@ variable {ι : Type*} [Finite ι]
 
 /-- `wick:lem:dickson`: every subset of `ℕ^ι` has finitely many minimal elements. -/
 theorem finite_setOf_minimal (T : Set (ι → ℕ)) : {x | Minimal (· ∈ T) x}.Finite :=
-  WellQuasiOrderedLE.finite_of_isAntichain (setOf_minimal_antichain _)
+  WellQuasiOrderedLE.finite_of_isAntichain (setOfPred_minimal_antichain _)
 
 /-- `wick:lem:dickson`: every element of a subset of `ℕ^ι` lies above a minimal one. -/
 theorem exists_minimal_le {T : Set (ι → ℕ)} {x : ι → ℕ} (hx : x ∈ T) :
@@ -114,7 +114,7 @@ the kernel by the finitely many minimal elements of the fiber. -/
 theorem fiber_eq_biUnion (β : G) :
     {x | f x = β} = ⋃ q ∈ {q | Minimal (fun y => f y = β) q}, (q + ·) '' {s | f s = 0} := by
   ext x
-  simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_image, exists_prop]
+  simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_image, exists_prop]
   constructor
   · intro hx
     obtain ⟨q, hqx, hq⟩ := exists_minimal_le (T := {y | f y = β}) hx
@@ -168,7 +168,7 @@ theorem diag_pos_and_sq_lt {C : Matrix n n F} (hC : C.IsSymm)
   have hx : (C j j • Pi.single i 1 + (-C i j) • Pi.single j 1 : n → F) ≠ 0 := by
     intro h
     have := congrFun h i
-    simp [Pi.single_apply, if_neg hij] at this
+    simp [Pi.single_apply, ite_eq_right hij] at this
     exact (hdiag j).ne' this
   have h := hpd _ hx
   rw [quadForm_two hC i j] at h

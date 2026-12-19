@@ -60,9 +60,9 @@ theorem admissible_distinct_odd {p q : ℕ} (h : Admissible p q) :
 theorem exists_square_radicand {p q : ℕ} (h : Admissible p q) (l : ℕ) (hl : l.Prime) :
     ∃ d : ℕ, (d = p ∨ d = q ∨ d = p * q) ∧
       (d : ZMod l) ≠ 0 ∧ IsSquare (d : ZMod l) := by
-  letI : Fact p.Prime := ⟨h.1⟩
-  letI : Fact q.Prime := ⟨h.2.1⟩
-  letI : Fact l.Prime := ⟨hl⟩
+  let : Fact p.Prime := ⟨h.1⟩
+  let : Fact q.Prime := ⟨h.2.1⟩
+  let : Fact l.Prime := ⟨hl⟩
   obtain ⟨hpq, _, hq2⟩ := admissible_distinct_odd h
   obtain ⟨hqp, _⟩ := admissible_congruences h
   have hqcast : (q : ZMod p) = 1 := by
@@ -135,7 +135,7 @@ theorem exists_zmod_root {p q : ℕ} (h : Admissible p q) (m : ℕ) (hm : m ≠ 
 /-- The modular root can be chosen in the interval from zero to the modulus minus one. -/
 theorem exists_integer_root_mod_bounded {p q : ℕ} (h : Admissible p q) (m : ℕ) (hm : 0 < m) :
     ∃ r : ℤ, 0 ≤ r ∧ r < (m : ℤ) ∧ (m : ℤ) ∣ value p q r := by
-  letI : NeZero m := ⟨Nat.ne_of_gt hm⟩
+  let : NeZero m := ⟨Nat.ne_of_gt hm⟩
   obtain ⟨x, hx⟩ := exists_zmod_root h m (Nat.ne_of_gt hm)
   refine ⟨x.val, Int.natCast_nonneg _, by exact_mod_cast x.val_lt, ?_⟩
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp

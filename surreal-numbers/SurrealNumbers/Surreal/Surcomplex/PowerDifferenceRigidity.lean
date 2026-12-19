@@ -27,8 +27,8 @@ noncomputable section
 /-- Every complex power difference of degree at least two has two distinct projective factors. -/
 theorem complex_powerDifference_hasTwoProjectiveFactors (d : ℕ) (hd : 2 ≤ d) :
     HasTwoProjectiveFactors (powerDifference (R := ℂ) d) := by
-  haveI : NeZero d := ⟨by omega⟩
-  obtain ⟨r, hr⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot ℂ d
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨r, hr⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot ℂ d
   exact powerDifference_hasTwoProjectiveFactors d r hr.pow_eq_one (hr.ne_one (by omega))
 
 /-- Equal-power equations at nonzero ordinary levels force ordinary omnific coordinates. -/

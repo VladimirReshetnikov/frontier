@@ -29,10 +29,10 @@ theorem degree_universalPolynomialError_lt (n : ℕ) :
   classical
   apply (Polynomial.degree_lt_iff_coeff_zero _ _).mpr
   intro j hj
-  simp only [universalPolynomialError, finsetSum_coeff, coeff_monomial]
+  simp only [universalPolynomialError, finsetSum_coeff, coeff_monomial_apply]
   apply Finset.sum_eq_zero
   intro i _
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 /-- The universal monic deformation retains the original top coefficient. -/
 def universalMonicPerturbation (p : R[X]) : (MvPowerSeries (Fin p.natDegree) R)[X] :=

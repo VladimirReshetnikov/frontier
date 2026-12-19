@@ -188,7 +188,7 @@ def recThreshold (c : ℕ → ℕ → R⟦Γ⟧) (α : ℕ → ℕ → Γ) (s N 
 /-- `hol:eq:radiusbound`: with no active forward slot, `B_rec = 0`. -/
 theorem recThreshold_of_activeSlots_eq_empty {c : ℕ → ℕ → R⟦Γ⟧} {α : ℕ → ℕ → Γ} {s N : ℕ}
     (h : activeSlots c s N = ∅) (m : ℕ) : recThreshold c α s N m = 0 := by
-  rw [recThreshold, dif_neg]
+  rw [recThreshold, dite_eq_right]
   rw [h, Finset.empty_product]
   exact Finset.not_nonempty_empty
 
@@ -204,7 +204,7 @@ theorem sub_le_nsmul_recThreshold {c : ℕ → ℕ → R⟦Γ⟧} {α : ℕ → 
   have hj0 : j ≠ 0 := by
     have := (Finset.mem_Icc.mp (mem_activeSlots.mp hj).1).1
     omega
-  rw [recThreshold, dif_pos ⟨_, hmem⟩]
+  rw [recThreshold, dite_eq_left ⟨_, hmem⟩]
   calc α 0 r - α j r = j • DivisibleBy.div (α 0 r - α j r) j :=
         (DivisibleBy.div_cancel _ hj0).symm
     _ ≤ _ := nsmul_le_nsmul_right
@@ -478,7 +478,7 @@ theorem sub_le_nsmul_refinedThreshold {P : ℕ → Polynomial K⟦Γ⟧} {s j : 
   have hj0 : j ≠ 0 := by
     have := (Finset.mem_Icc.mp hj).1
     omega
-  rw [refinedThreshold, dif_pos ⟨_, hmem⟩]
+  rw [refinedThreshold, dite_eq_left ⟨_, hmem⟩]
   calc DifferentialRigidity.polyVal (P 0) - DifferentialRigidity.polyVal (P j)
       = j • DivisibleBy.div (DifferentialRigidity.polyVal (P 0) -
           DifferentialRigidity.polyVal (P j)) j := (DivisibleBy.div_cancel _ hj0).symm
@@ -544,8 +544,8 @@ is `(a_n)_γ`. -/
 theorem coeff_coeffPolyAt {f : PowerSeries R⟦Γ⟧} (h1 : (1 : R⟦Γ⟧) ∈ strongDomain f) (γ : Γ)
     (n : ℕ) : (coeffPolyAt f γ).coeff n = (PowerSeries.coeff n f).coeff γ := by
   have h := finite_support_coeff_of_one_mem h1 γ
-  rw [coeffPolyAt, dif_pos h, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq']
+  rw [coeffPolyAt, dite_eq_left h, Polynomial.finsetSum_coeff]
+  simp only [Polynomial.coeff_monomial_apply, Finset.sum_ite_eq']
   split_ifs with hn
   · rfl
   · rw [Set.Finite.mem_toFinset, Function.mem_support, not_not] at hn
@@ -561,10 +561,10 @@ theorem coeff_hsum_eq_eval_coeffPolyAt {f : PowerSeries R⟦Γ⟧}
   have hterm : ∀ n, (s n).coeff γ = (PowerSeries.coeff n f).coeff γ * c ^ n := fun n => by
     rw [hs, ← map_pow, C_apply, coeff_mul_single_zero]
   have hsub : {n | (s n).coeff γ ≠ 0} ⊆ (h.toFinset : Set ℕ) := fun n hn => by
-    rw [Set.mem_setOf_eq, hterm] at hn
+    rw [Set.mem_ofPred_eq, hterm] at hn
     rw [Set.Finite.coe_toFinset, Function.mem_support]
     exact left_ne_zero_of_mul hn
-  rw [coeffPolyAt, dif_pos h, Polynomial.eval_finsetSum,
+  rw [coeffPolyAt, dite_eq_left h, Polynomial.eval_finsetSum,
     SummableFamily.coeff_hsum_eq_sum_of_subset hsub]
   simp only [Polynomial.eval_monomial, hterm]
 
@@ -613,10 +613,10 @@ theorem exists_family_polynomial_mul (p : Polynomial R⟦Γ⟧) {g : PowerSeries
       · obtain ⟨k, rfl⟩ : ∃ k, n = k + i := ⟨n - i, by omega⟩
         have h : ((a * C c ^ i) • G).embDomain (addRightEmbedding i) (k + i) =
             ((a * C c ^ i) • G) k := SummableFamily.embDomain_image _ _
-        rw [h, SummableFamily.smul_apply, of_symm_smul_of_eq_mul, hG, if_pos hin,
+        rw [h, SummableFamily.smul_apply, of_symm_smul_of_eq_mul, hG, ite_eq_left hin,
           Nat.add_sub_cancel, pow_add]
         ring
-      · rw [SummableFamily.embDomain_notin_range, if_neg hin, zero_mul]
+      · rw [SummableFamily.embDomain_of_notMem_range, ite_eq_right hin, zero_mul]
         rintro ⟨k, hk⟩
         rw [addRightEmbedding_apply] at hk
         omega
@@ -689,7 +689,7 @@ variable {Γ K : Type*} [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid �
 constants. -/
 theorem finite_setOf_eval_C_eq_zero {q : Polynomial K⟦Γ⟧} (hq : q ≠ 0) :
     {c : K | q.eval (C c) = 0}.Finite :=
-  (Polynomial.finite_setOf_isRoot hq).preimage C_injective.injOn
+  (Polynomial.finite_setOfPred_isRoot hq).preimage C_injective.injOn
 
 /-- `hol:prop:faithful`, second sentence: let `∑_r (p_r / q_r) g_r` be a linear expression with
 rational coefficients (`q_r ≠ 0`) in finitely many series `g_r`, each strongly evaluable at

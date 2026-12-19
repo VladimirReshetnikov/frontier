@@ -23,14 +23,14 @@ noncomputable section
 
 /-- Finiteness of all actual omnific residue rings makes their inverse limit compact. -/
 instance omnificProfiniteCompletionCompactSpace : CompactSpace OmnificProfiniteCompletion.{u} := by
-  letI : ∀ n, Finite (OmnificInteger.{u} ⧸ ideal OmnificInteger n) :=
+  let : ∀ n, Finite (OmnificInteger.{u} ⧸ ideal OmnificInteger n) :=
     omnificCongruenceQuotient_finite
   infer_instance
 
 /-- The ordinary profinite integer ring is compact in its inverse-limit topology. -/
 instance profiniteIntegerCompactSpace : CompactSpace ProfiniteInteger := by
-  letI : ∀ n, Finite (ℤ ⧸ ideal ℤ n) := fun n => by
-    letI : NeZero n.val := ⟨n.positive.ne'⟩
+  let : ∀ n, Finite (ℤ ⧸ ideal ℤ n) := fun n => by
+    let : NeZero n.val := ⟨n.positive.ne'⟩
     exact Finite.of_injective (Int.quotientSpanNatEquivZMod n.val)
       (Int.quotientSpanNatEquivZMod n.val).injective
   infer_instance
@@ -62,7 +62,7 @@ theorem denseRange_profiniteInteger_of : DenseRange (IntegerCongruenceLimit.of �
 theorem continuous_omnificProfiniteMap :
     @Continuous OmnificInteger.{u} OmnificProfiniteCompletion omnificCongruenceTopology
       inferInstance omnificProfiniteMap := by
-  letI := omnificCongruenceTopology.{u}
+  let := omnificCongruenceTopology.{u}
   apply (IntegerCongruenceLimit.continuous_iff OmnificInteger _).mpr
   intro n
   rw [continuous_def]
@@ -86,7 +86,7 @@ theorem continuous_omnificProfiniteMap :
 theorem isInducing_omnificProfiniteMap :
     @Topology.IsInducing OmnificInteger.{u} OmnificProfiniteCompletion omnificCongruenceTopology
       inferInstance omnificProfiniteMap := by
-  letI := omnificCongruenceTopology.{u}
+  let := omnificCongruenceTopology.{u}
   apply Topology.isInducing_iff_nhds.mpr
   intro x
   apply le_antisymm
@@ -109,7 +109,7 @@ theorem isInducing_omnificProfiniteMap :
 theorem isDenseInducing_omnificProfiniteMap :
     @IsDenseInducing OmnificInteger.{u} OmnificProfiniteCompletion omnificCongruenceTopology
       inferInstance omnificProfiniteMap := by
-  letI := omnificCongruenceTopology.{u}
+  let := omnificCongruenceTopology.{u}
   exact ⟨isInducing_omnificProfiniteMap, denseRange_omnificProfiniteMap⟩
 
 end

@@ -172,12 +172,12 @@ theorem apply_apply_eq_finMulVec (F : Module.End k (I →₀ k)) (x : I →₀ k
 theorem entry_mul (F G : Module.End k (I →₀ k)) :
     entry k I (F * G) = finMul (entry k I F) (entry k I G) := by
   ext i j
-  rw [entry_apply, Module.End.mul_apply, apply_apply_eq_finMulVec]
+  rw [entry_apply, mul_apply_eq_comp, apply_apply_eq_finMulVec]
   rfl
 
 theorem entry_one [DecidableEq I] : entry k I 1 = 1 := by
   ext i j
-  rw [entry_apply, Module.End.one_apply, single_apply, Matrix.one_apply]
+  rw [entry_apply, one_apply_eq_self, single_apply, Matrix.one_apply]
   by_cases h : i = j
   · simp [h]
   · simp [h, Ne.symm h]
@@ -654,7 +654,7 @@ theorem orderTop_add_le_orderTop_smul (X : (rcf k I)⟦Γ⟧)
     (x : HahnModule Γ (rcf k I) (I →₀ k)) :
     X.orderTop + ((HahnModule.of (rcf k I)).symm x).orderTop ≤
       ((HahnModule.of (rcf k I)).symm (X • x)).orderTop :=
-  HahnModule.orderTop_vAdd_le_orderTop_smul fun _ _ => rfl
+  HahnModule.orderTop_vAdd_le_orderTop_smul (x := X) (y := x) fun _ _ : Γ => rfl
 
 end Order
 

@@ -58,7 +58,7 @@ theorem exists_infinite_ne_zero (F : ℕ → Finset X) (c : ℕ → X → k)
   by_cases hcase : ∃ T : Finset X, {n | G n ⊆ T}.Infinite
   · -- Pigeonhole: one point is a nonzero-coefficient point for infinitely many indices.
     obtain ⟨T, hT⟩ := hcase
-    haveI : Infinite {n // G n ⊆ T} := hT.to_subtype
+    have : Infinite {n // G n ⊆ T} := hT.to_subtype
     let f : {n // G n ⊆ T} → T := fun n => ⟨(hG n.1).choose, n.2 (hG n.1).choose_spec⟩
     obtain ⟨y, hy⟩ := Finite.exists_infinite_fiber f
     refine ⟨{y.1}, ?_, ?_⟩
@@ -152,7 +152,7 @@ theorem exists_infinite_ne_zero (F : ℕ → Finset X) (c : ℕ → X → k)
       have hfilter : (F (n k)).filter (· ∈ A) =
           ((Kst (k + 1)).filter fun j => x j ∈ F (n k)).image x := by
         ext y
-        simp only [Finset.mem_filter, Finset.mem_image, A, Set.mem_image, Set.mem_setOf_eq]
+        simp only [Finset.mem_filter, Finset.mem_image, A, Set.mem_image, Set.mem_ofPred_eq]
         constructor
         · rintro ⟨hyF, j, hj, rfl⟩
           have hjk : j ≤ k := by
@@ -171,7 +171,7 @@ theorem exists_infinite_ne_zero (F : ℕ → Finset X) (c : ℕ → X → k)
       rw [supportedSum, hfilter, Finset.sum_image fun i _ j _ h => hxinj h, hK_succ]
       have hk_notin : k ∉ Kst k := fun h => by simpa using hK_range k h
       split_ifs with hzero
-      · rw [Finset.filter_insert, if_pos (hxF k), Finset.sum_insert
+      · rw [Finset.filter_insert, ite_eq_left (hxF k), Finset.sum_insert
           (fun h => hk_notin (Finset.mem_filter.mp h).1)]
         change c (n k) (x k) + partialSum (Kst k) k ≠ 0
         rw [hzero, add_zero]

@@ -118,30 +118,42 @@ none of the results below is.
 
 ## Build
 
-The project pins Lean and mathlib to version `4.32.0`; `lake-manifest.json`
-records the exact dependency commits. With [elan](https://github.com/leanprover/elan)
-installed, run:
+With [Leap](https://github.com/zksecurity/leap) installed, run the following
+commands from the Frontier repository root in a Linux checkout, including WSL.
+The audit target builds the entire library and checks its axiom dependencies.
 
 ```sh
+cd surreal-numbers/SurrealNumbers
+leap -j 2 build SurrealAudit
+```
+
+For a stock Lean build, install Lean through [elan](https://github.com/leanprover/elan).
+From the Frontier repository root, run
+
+```sh
+cd surreal-numbers/SurrealNumbers
 lake exe cache get
 LEAN_NUM_THREADS=2 lake build
 ```
+
+The [toolchain](lean-toolchain) and [Lake configuration](lakefile.toml) pin
+Lean and Mathlib to version `4.36.0`. The [manifest](lake-manifest.json)
+records the exact dependency commits.
 
 Lean warnings are treated as errors, including warnings for incomplete proofs.
 The default build also checks `SurrealAudit.lean`, which rejects transitive
 axiom dependencies other than `propext`, `Quot.sound`, and `Classical.choice`.
 The numeric-game field and game-graph recursion reuse a pinned subset of
-[combinatorial-games](vendor/combinatorial-games/README.md), with three
-documented proof-script adjustments for this Lean version. Its source and
+[combinatorial-games](vendor/combinatorial-games/README.md), with
+documented compatibility adjustments for this Lean version. Its source and
 Apache license are included in the repository.
 
 ## Formalization
 
-The [source inventory](docs/FORMALIZATION.md) covers 63 maintained main texts
-and their source manuscripts. The
-[coverage and dependency ledger](docs/FORMALIZATION.md) records their statements,
-the proposed Layer A–E implementation order, and the exact scope of each
-implemented result.
+The [coverage and dependency ledger](docs/FORMALIZATION.md) identifies
+the reports in the source inventory, lists the statements to formalize,
+and describes the proposed Layer A–E implementation order. Each entry records
+the scope of the results already implemented.
 
 The central foundation is a constructed ordered field of surreal sign
 sequences and its ordered-field identification with small Conway normal

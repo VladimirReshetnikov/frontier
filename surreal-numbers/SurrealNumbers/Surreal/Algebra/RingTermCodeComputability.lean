@@ -83,7 +83,7 @@ theorem encode_decode_eq (l : List Token) :
     Encodable.encode (decode l) = if Valid l then Encodable.encode l + 1 else 0 := by
   by_cases hl : Valid l
   · obtain ⟨t, ht⟩ := (valid_iff_decode l).mp hl
-    rw [ht, Encodable.encode_some, encode_nat_eq, encode_of_decode ht, if_pos hl]
+    rw [ht, Encodable.encode_some, encode_nat_eq, encode_of_decode ht, ite_eq_left hl]
   · have hn : decode l = none := by
       cases h : decode l with
       | none => rfl

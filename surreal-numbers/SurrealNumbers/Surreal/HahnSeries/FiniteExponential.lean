@@ -68,14 +68,14 @@ theorem finiteExp_add (z w : nonnegativeSubring Γ ℂ) :
 /-- The image is a finite unit, with precisely order zero. -/
 @[simp] theorem orderTop_finiteExp (z : nonnegativeSubring Γ ℂ) :
     (finiteExp z).orderTop = 0 := by
-  rw [finiteExp, orderTop_mul, infExp_orderTop, add_zero,
+  erw [finiteExp, orderTop_mul, infExp_orderTop, add_zero,
     orderTop_single (Complex.exp_ne_zero _), WithTop.coe_zero]
 
 /-- Standard part is the ordinary complex exponential of standard part. -/
 @[simp] theorem coeff_zero_finiteExp (z : nonnegativeSubring Γ ℂ) :
     (finiteExp z).coeff 0 = Complex.exp (standardPart Γ ℂ z) := by
-  rw [finiteExp, coeff_zero_mul_of_nonnegative _ _ orderTop_single_le
-    (by rw [infExp_orderTop]), coeff_single_same, coeff_zero_infExp, mul_one]
+  erw [finiteExp, coeff_zero_mul_of_nonnegative _ _ orderTop_single_le
+    (by erw [infExp_orderTop]), coeff_single_same, coeff_zero_infExp, mul_one]
 
 /-- The finite exponential as a homomorphism into the units of the finite ring. -/
 def finiteExpHom : Multiplicative (nonnegativeSubring Γ ℂ) →* (nonnegativeSubring Γ ℂ)ˣ :=
@@ -116,7 +116,7 @@ theorem orderTop_residue_normalization_sub_one_pos (y : nonnegativeSubring Γ �
   apply (coeff_zero_eq_zero_iff_orderTop_pos _
     ((le_min hn (by simp)).trans min_orderTop_le_orderTop_sub)).mp
   rw [coeff_sub, coeff_zero_mul_of_nonnegative _ _ orderTop_single_le y.property,
-    coeff_single_same, coeff_one, if_pos rfl, ← standardPart_apply, inv_mul_cancel₀ hy, sub_self]
+    coeff_single_same, coeff_one, ite_eq_left rfl, ← standardPart_apply, inv_mul_cancel₀ hy, sub_self]
 
 /-- Every finite series with nonzero residue has a finite exponential preimage.
 The constant part is an ordinary complex logarithm, and the remainder is

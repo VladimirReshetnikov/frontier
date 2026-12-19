@@ -89,7 +89,7 @@ theorem gaussianOmnific_small_ideal_small_generated_iff (I : Ideal GaussianOmnif
       I ≠ gaussianOmnificPurelyInfiniteIdeal.{u} := by
   constructor
   · rintro ⟨S, hS, he⟩ hI
-    letI := hS
+    let := hS
     exact gaussianOmnificPurelyInfiniteIdeal_ne_span_small S (he.trans hI)
   · intro hn
     rcases gaussianOmnific_small_quotient_kernel_cases I with hI | ⟨d, _, rfl⟩

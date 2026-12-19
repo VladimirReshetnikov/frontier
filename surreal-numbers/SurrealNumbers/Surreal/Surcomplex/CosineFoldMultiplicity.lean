@@ -148,9 +148,9 @@ theorem angular_multiplicity (τ θ : Surcomplex.{u}) (hτ : IsInfinitesimal τ)
     have hzero : θ = 0 := (zero_solution_iff θ hθ).mp (by simpa only [sub_zero] using he)
     subst θ
     simp only [localSeries_order_at_collision, polynomial_multiplicity_at_collision,
-      if_true, Nat.cast_ofNat, and_self]
+      ite_true, Nat.cast_ofNat, and_self]
   · rw [localSeries_order_one τ θ hτ hτ0 hθ he,
-      polynomial_multiplicity_one τ θ hτ hτ0 hθ he, if_neg hτ0]
+      polynomial_multiplicity_one τ θ hτ hτ0 hθ he, ite_eq_right hτ0]
     simp
 /-- The exact Laurent-algebraization polynomial has the same local angular multiplicity. -/
 theorem angular_multiplicity_laurent (τ θ : Surcomplex.{u}) (hτ : IsInfinitesimal τ)

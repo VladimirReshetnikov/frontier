@@ -33,7 +33,7 @@ theorem depressed_ne_linear_pow {K : Type*} [Field K] [CharZero K]
     P ≠ (X - C a) ^ P.natDegree := by
   intro heq
   have hnext : P.nextCoeff = 0 := by
-    simp only [nextCoeff, if_neg hpos.ne', hdep]
+    simp only [nextCoeff, ite_eq_right hpos.ne', hdep]
   have h := congrArg nextCoeff heq
   rw [hnext, (monic_X_sub_C a).nextCoeff_pow, nextCoeff_X_sub_C,
     nsmul_eq_mul] at h

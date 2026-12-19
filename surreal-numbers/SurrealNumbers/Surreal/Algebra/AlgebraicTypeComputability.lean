@@ -68,7 +68,7 @@ theorem membership_computable (δ : Language.ring.Formula (Fin 1)) :
 /-- The previously verified native Boolean recognizer is itself primitive recursive. -/
 theorem native_checkType_primrec (δ : Language.ring.Formula (Fin 1)) :
     Primrec (IntegerPolynomialParser.checkType δ) := by
-  letI := IntegerPolynomialParser.membershipDecidable δ
+  let := IntegerPolynomialParser.membershipDecidable δ
   exact (membership_primrec δ).decide.of_eq (fun φ => by
     apply Bool.eq_iff_iff.mpr
     simp only [decide_eq_true_eq, IntegerPolynomialParser.checkType_iff])

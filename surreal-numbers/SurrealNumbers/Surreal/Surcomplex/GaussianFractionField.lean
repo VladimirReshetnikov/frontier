@@ -69,8 +69,8 @@ theorem gaussianOmnific_monomial_clearing {ι : Type v} [Small.{u} ι]
       ((SignSequence.omnific_purelyInfinite_iff_quadratic w).mp hw)
   constructor
   · simpa only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, coords, Bool.false_eq_true,
-      if_false] using hc false
-  · simpa only [mul_im, ofReal_re, ofReal_im, zero_mul, add_zero, coords, if_true] using hc true
+      ite_false] using hc false
+  · simpa only [mul_im, ofReal_re, ofReal_im, zero_mul, add_zero, coords, ite_true] using hc true
 
 /-- Every actual surcomplex is a quotient of two purely infinite Gaussian omnific integers. -/
 theorem surcomplex_eq_gaussianOmnific_fraction (x : Surcomplex.{u}) :

@@ -103,7 +103,7 @@ theorem gaussianOmnific_principal_not_small (f : GaussianOmnificInteger.{u})
     (hf : ¬ ∃ d : GaussianInt, f = gaussianOmnificConstants.{u} d) :
     ¬ Small.{u} (GaussianOmnificInteger.{u} ⧸ Ideal.span {f}) := by
   intro h
-  letI := h
+  let := h
   exact SignSequence.positive_interval_not_small _
     (gaussianOmnific_leadingExponent_pos_of_nonconstant f hf)
     (small_of_injective (gaussianOmnific_principal_interval_injective f))

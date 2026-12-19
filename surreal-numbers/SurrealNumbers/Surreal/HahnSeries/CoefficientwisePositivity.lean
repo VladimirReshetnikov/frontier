@@ -78,7 +78,7 @@ def coefficientwiseSum (W : Set Γ) (hW : W.IsWF) (f : α → ℝ⟦Γ⟧) : ℝ
   coeff γ := if γ ∈ W then ∑' n, (f n).coeff γ else 0
   isPWO_support' := hW.isPWO.mono fun γ hγ => by
     by_contra h
-    exact hγ (if_neg h)
+    exact hγ (ite_eq_right h)
 
 variable {W : Set Γ} (hW : W.IsWF) {f : α → ℝ⟦Γ⟧}
 
@@ -255,7 +255,7 @@ theorem coefficientwiseSum_halfPowFamily :
   rw [coeff_coefficientwiseSum (f := halfPowFamily) _ fun _ => support_single_subset]
   by_cases h : γ = 0
   · subst h
-    simp_rw [halfPowFamily, coeff_single_same, coeff_one, if_pos, pow_succ]
+    simp_rw [halfPowFamily, coeff_single_same, coeff_one, ite_eq_left, pow_succ]
     rw [tsum_mul_right, tsum_geometric_inv_two]
     norm_num
   · simp [halfPowFamily, coeff_single_of_ne h, h]

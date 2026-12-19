@@ -26,16 +26,16 @@ theorem omegaPower_isPrefix_of_pos_of_valuation_eq (a x : SignSequence.{u}) (hx 
     simpa only [toSurreal_omegaPower] using
       (archimedeanClass_toSurreal_eq_iff x (omegaPower a)).mpr ((valuation_eq_iff _ _).mp hv)
   have hl : ∀ y (hy : y ∈ (ω^ (toIGame a)).moves .left),
-      letI := IGame.Numeric.of_mem_moves hy
+      let := IGame.Numeric.of_mem_moves hy
       _root_.Surreal.mk y < toSurreal x := by
     intro y hy
-    letI := IGame.Numeric.of_mem_moves hy
+    let := IGame.Numeric.of_mem_moves hy
     have hm := hy
     rw [IGame.leftMoves_wpow] at hm
     rcases Set.mem_insert_iff.mp hm with rfl | hm
     · simpa using hx'
     · obtain ⟨q, hq, b, hb, rfl⟩ := hm
-      letI := IGame.Numeric.of_mem_moves hb
+      let := IGame.Numeric.of_mem_moves hb
       have hq0 : q.toRat ≠ 0 := by exact_mod_cast ne_of_gt hq
       apply ArchimedeanClass.lt_of_mk_lt_mk_of_nonneg ?_ hx'.le
       rw [_root_.Surreal.mk_mul, _root_.Surreal.mk_dyadic, _root_.Surreal.mk_wpow,
@@ -43,14 +43,14 @@ theorem omegaPower_isPrefix_of_pos_of_valuation_eq (a x : SignSequence.{u}) (hx 
       exact _root_.Surreal.archimedeanClassMk_wpow_strictAnti
         ((_root_.Surreal.mk_lt_mk).mpr (IGame.Numeric.left_lt hb))
   have hr : ∀ y (hy : y ∈ (ω^ (toIGame a)).moves .right),
-      letI := IGame.Numeric.of_mem_moves hy
+      let := IGame.Numeric.of_mem_moves hy
       toSurreal x < _root_.Surreal.mk y := by
     intro y hy
-    letI := IGame.Numeric.of_mem_moves hy
+    let := IGame.Numeric.of_mem_moves hy
     have hm := hy
     rw [IGame.rightMoves_wpow] at hm
     obtain ⟨q, hq, b, hb, rfl⟩ := hm
-    letI := IGame.Numeric.of_mem_moves hb
+    let := IGame.Numeric.of_mem_moves hb
     have hq0 : q.toRat ≠ 0 := by exact_mod_cast ne_of_gt hq
     have hp : 0 < _root_.Surreal.mk ((q : IGame) * ω^ b) := by
       rw [_root_.Surreal.mk_mul, _root_.Surreal.mk_dyadic, _root_.Surreal.mk_wpow]

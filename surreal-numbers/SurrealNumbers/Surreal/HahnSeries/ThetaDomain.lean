@@ -1,5 +1,5 @@
 import Mathlib.Data.Int.Interval
-import Mathlib.Data.Int.LeastGreatest
+import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Surreal.HahnSeries.InfiniteProducts
@@ -245,7 +245,7 @@ theorem isPWO_range_leadExp {α β : Γ} (hα : 0 < α) (hβ : β ∈ admissible
     (f := fun i => f (i + 1)) fun i => by
       obtain ⟨n, hn⟩ := hf (i + 1)
       refine ⟨n, ?_, hn⟩
-      rw [Set.mem_setOf_eq, hn]
+      rw [Set.mem_ofPred_eq, hn]
       exact (h (i + 1) (Nat.succ_pos i)).le
   exact ⟨i + 1, j + 1, by omega, hle⟩
 
@@ -330,8 +330,8 @@ theorem support_inv_subset_closure {y : k⟦Γ⟧} (hy : y.orderTop = 0) :
     rcases hle.lt_or_eq with hlt | rfl
     · have h1 : y.coeff g = 0 :=
         coeff_eq_zero_of_lt_orderTop (by rw [hy]; exact WithTop.coe_lt_coe.mpr hlt)
-      rw [coeff_one, if_neg hlt.ne, h1, mul_zero, sub_zero]
-    · rw [coeff_one, if_pos rfl, inv_mul_cancel₀ hc, sub_self]
+      rw [coeff_one, ite_eq_right hlt.ne, h1, mul_zero, sub_zero]
+    · rw [coeff_one, ite_eq_left rfl, inv_mul_cancel₀ hc, sub_self]
   have hsub : (1 - w).support ⊆ AddSubmonoid.closure y.support := by
     intro g hg
     rcases eq_or_ne g 0 with rfl | hg0
@@ -340,7 +340,7 @@ theorem support_inv_subset_closure {y : k⟦Γ⟧} (hy : y.orderTop = 0) :
       rw [mem_support] at hg ⊢
       intro h0
       apply hg
-      rw [hcoeff, coeff_one, if_neg hg0, h0, mul_zero, sub_zero]
+      rw [hcoeff, coeff_one, ite_eq_right hg0, h0, mul_zero, sub_zero]
   have hyinv : y⁻¹ = C (y.coeff 0)⁻¹ * (1 - (1 - w))⁻¹ := by
     rw [sub_sub_cancel]
     conv_lhs => rw [hyw]
@@ -530,7 +530,7 @@ theorem thetaSummable_iff (hq : 0 < q.order) (hu : u ≠ 0) :
 `u ∈ K^×` the family is strongly summable exactly when `u ∈ U_q`. -/
 theorem thetaSummable_iff_mem_admissibleDomain (hq : 0 < q.order)
     (hu : u ≠ 0) : ThetaSummable q u ↔ u ∈ admissibleDomain q := by
-  rw [thetaSummable_iff hq hu, admissibleDomain, Set.mem_setOf_eq, and_iff_right hu]
+  rw [thetaSummable_iff hq hu, admissibleDomain, Set.mem_ofPred_eq, and_iff_right hu]
 
 open Classical in
 /-- The strong sum `Θ_q(u)` of `tate:eq:theta` when the family is strongly summable
@@ -545,7 +545,7 @@ def theta (q u : k⟦Γ⟧) : k⟦Γ⟧ :=
 theorem theta_eq_hsum {s : SummableFamily Γ k ℤ} (hs : ⇑s = thetaTerm q u) :
     theta q u = s.hsum := by
   have h : ThetaSummable q u := ⟨s, hs⟩
-  rw [theta, dif_pos h, SummableFamily.coe_injective (h.choose_spec.trans hs.symm)]
+  rw [theta, dite_eq_left h, SummableFamily.coe_injective (h.choose_spec.trans hs.symm)]
 
 /-- A convention outside the source's domain `K^×`: at `u = 0` the Lean theta family is the
 single term `1` at `n = 0` (because `0 ^ n = 0` for every `n ≠ 0`, negative `n` included,

@@ -44,7 +44,7 @@ private theorem coeff_subst_first_mul_second (f : PowerSeries R) (d : Fin 2 →�
   · simp [h0]
   · have hpos : 1 ≤ d 1 := Nat.one_le_iff_ne_zero.mpr h0
     have hsub : d 1 - 1 = 0 ↔ d 1 = 1 := by omega
-    simp only [hpos, if_true, hsub]
+    simp only [hpos, ite_true, hsub]
 
 private def translationSecondRemainderFin (f : PowerSeries R) : MvPowerSeries (Fin 2) R :=
   fun d => ((d 0 + d 1 + 2).choose (d 0) : R) * f.coeff (d 0 + d 1 + 2)
@@ -55,7 +55,7 @@ private theorem coeff_translationSecondRemainderFin (f : PowerSeries R) (d : Fin
 
 private theorem translation_identity_fin (f : PowerSeries R) :
     PowerSeries.subst (X 0 + X 1) f =
-      PowerSeries.subst (X 0) f + PowerSeries.subst (X 0) (PowerSeries.derivative R f) * X 1 +
+      PowerSeries.subst (X 0) f + PowerSeries.subst (X 0) (PowerSeries.derivative f) * X 1 +
         X 1 ^ 2 * translationSecondRemainderFin f := by
   ext d
   rw [PowerSeries.coeff_subst_X_zero_add_X_one]
@@ -97,7 +97,7 @@ def translationSecondRemainder (f : PowerSeries R) : MvPowerSeries Bool R :=
 theorem subst_add_eq_subst_add_derivative_mul_add_sq_mul (f : PowerSeries R) :
     PowerSeries.subst (X false + X true) f =
       PowerSeries.subst (X false) f +
-        PowerSeries.subst (X false) (PowerSeries.derivative R f) * X true +
+        PowerSeries.subst (X false) (PowerSeries.derivative f) * X true +
           X true ^ 2 * translationSecondRemainder f := by
   have h := congrArg (rename (R := R) finTwoEquiv) (translation_identity_fin f)
   simpa only [map_add, map_mul, map_pow,

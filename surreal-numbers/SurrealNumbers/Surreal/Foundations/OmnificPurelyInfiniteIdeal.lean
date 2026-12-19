@@ -51,8 +51,7 @@ def omnificPurelyInfinitePowerQuotientEquiv (k : ℕ) (hk : 0 < k) :
     (x : OmnificInteger.{u}) :
     omnificPurelyInfinitePowerQuotientEquiv k hk (Ideal.Quotient.mk _ x) =
       omnificConstantCoeff x := by
-  simp only [omnificPurelyInfinitePowerQuotientEquiv, RingEquiv.trans_apply,
-    Ideal.quotEquivOfEq_mk, omnificQuotientEquiv]
+  simp only [omnificPurelyInfinitePowerQuotientEquiv, omnificQuotientEquiv]
   exact RingHom.quotientKerEquivOfSurjective_apply_mk omnificConstantCoeff_surjective x
 
 /-- Divisibility between positive monomials forces the same order on their growth exponents. -/

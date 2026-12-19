@@ -38,7 +38,7 @@ theorem exists_root_of_monic_of_isAlgClosed
   have h (n : ℕ) : ∀ P : Polynomial K⟦Γ⟧,
       P.natDegree = n → P.Monic → 0 < P.natDegree → ∃ x : K⟦Γ⟧, P.IsRoot x := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro P hPn hPm hPpos
       let D := depress P
       have hDm : D.Monic := monic_depress hPm

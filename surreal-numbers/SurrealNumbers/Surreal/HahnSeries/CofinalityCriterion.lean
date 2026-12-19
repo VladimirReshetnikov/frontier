@@ -75,7 +75,7 @@ theorem exists_polynomial_eq_iff (f : PowerSeries S) :
   · rintro ⟨P, rfl⟩
     refine P.support.finite_toSet.subset fun n hn => ?_
     rw [Finset.mem_coe, Polynomial.mem_support_iff]
-    rwa [Set.mem_setOf_eq, Polynomial.coeff_coe] at hn
+    rwa [Set.mem_ofPred_eq, Polynomial.coeff_coe] at hn
   · intro hfin
     obtain ⟨N, hN⟩ := hfin.bddAbove
     refine ⟨PowerSeries.trunc (N + 1) f, PowerSeries.ext fun n => ?_⟩
@@ -168,7 +168,7 @@ theorem finite_of_forall_stronglySummable {f : PowerSeries R⟦Γ⟧}
     {n | PowerSeries.coeff n f ≠ 0 ∧ (PowerSeries.coeff n f).order + n • γ ≤ β}.Finite := by
   set p : ℕ → Prop :=
     fun n => PowerSeries.coeff n f ≠ 0 ∧ (PowerSeries.coeff n f).order + n • γ ≤ β with hp
-  change (setOf p).Finite
+  change (Set.ofPred p).Finite
   by_contra hS
   obtain ⟨hwf, -⟩ := (stronglySummable_iff_isWF _).mp (hf γ)
   have hmem : ∀ n, p n → (PowerSeries.coeff n f).order + n • γ ∈
@@ -236,14 +236,14 @@ theorem criterion_tfae (f : PowerSeries R⟦Γ⟧) :
 theorem isStronglyEntire_iff_forall_stronglySummable (f : PowerSeries R⟦Γ⟧) :
     IsStronglyEntire f ↔
       ∀ γ : Γ, StronglySummable fun n => PowerSeries.coeff n f * single (n • γ) (1 : R) :=
-  (criterion_tfae f).out 0 1
+  (criterion_tfae f).out 1 2
 
 /-- `hol:cf:prop:criterion`, (i) ⇔ (iii): `f` is strongly entire exactly when for all
 `γ, β ∈ Γ` only finitely many `n` with `a_n ≠ 0` satisfy `v(a_n) + nγ ≤ β`. -/
 theorem isStronglyEntire_iff_finite (f : PowerSeries R⟦Γ⟧) :
     IsStronglyEntire f ↔ ∀ γ β : Γ,
       {n | PowerSeries.coeff n f ≠ 0 ∧ (PowerSeries.coeff n f).order + n • γ ≤ β}.Finite :=
-  (criterion_tfae f).out 0 2
+  (criterion_tfae f).out 1 3
 
 /-- `hol:cf:lem:min`: if `h = ∑ h_n z^n` is nonzero and strongly entire, some nonzero `h_j`
 satisfies `v(h_j) ≤ v(h_n)` for every nonzero `h_n`. -/
@@ -308,7 +308,7 @@ theorem not_exists_polynomial_cofinalSeries [Nontrivial R] (s : ℕ → Γ) :
     ¬ ∃ P : Polynomial R⟦Γ⟧, (P : PowerSeries R⟦Γ⟧) = cofinalSeries s := by
   rw [exists_polynomial_eq_iff]
   refine Set.Infinite.mono (fun n _ => ?_) Set.infinite_univ
-  rw [Set.mem_setOf_eq, coeff_cofinalSeries]
+  rw [Set.mem_ofPred_eq, coeff_cofinalSeries]
   exact single_ne_zero one_ne_zero
 
 /-- `hol:cf:cor:cofinality`, sequence form: over a nontrivial `R`, a nonpolynomial strongly

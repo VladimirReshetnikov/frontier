@@ -168,7 +168,7 @@ theorem haarAddCircle_singleton (x : AddCircle T) : haarAddCircle {x} = 0 := by
   have hT : ENNReal.ofReal T ≠ 0 := ENNReal.ofReal_ne_zero_iff.mpr (Fact.out : 0 < T)
   have h := AddCircle.volume_closedBall T (x := x) 0
   rw [Metric.closedBall_zero, mul_zero, min_eq_right (Fact.out : 0 < T).le,
-    ENNReal.ofReal_zero, volume_eq_smul_haarAddCircle, Measure.smul_apply, smul_eq_mul,
+    ENNReal.ofReal_zero, volume_eq_smul_haarAddCircle, _root_.smul_apply, smul_eq_mul,
     mul_eq_zero] at h
   exact h.resolve_left hT
 
@@ -235,7 +235,7 @@ def coefMoment (W : Set Γ) (hW : W.IsWF) (ν : Γ → SignedMeasure (AddCircle 
   coeff γ := if γ ∈ W then signedMoment (ν γ) n else 0
   isPWO_support' := hW.isPWO.mono fun γ hγ => by
     by_contra h
-    exact hγ (if_neg h)
+    exact hγ (ite_eq_right h)
 
 variable {W W' : Set Γ} {hW : W.IsWF} {hW' : W'.IsWF}
   {ν ν' : Γ → SignedMeasure (AddCircle T)}
@@ -338,11 +338,11 @@ def negAtomFamily (γ : Γ) : SignedMeasure (AddCircle T) :=
 
 theorem signedMoment_negAtomFamily_zero (n : ℤ) :
     signedMoment (negAtomFamily (T := T) (0 : Γ)) n = if n = 0 then 1 else 0 := by
-  rw [negAtomFamily, if_pos rfl, signedMoment_toSignedMeasure, moment_haarAddCircle]
+  rw [negAtomFamily, ite_eq_left rfl, signedMoment_toSignedMeasure, moment_haarAddCircle]
 
 theorem signedMoment_negAtomFamily_of_ne {γ : Γ} (hγ : γ ≠ 0) (n : ℤ) :
     signedMoment (negAtomFamily (T := T) γ) n = if n = 0 then 0 else -1 := by
-  rw [negAtomFamily, if_neg hγ, signedMoment_eq_of_eq_sub rfl, moment_haarAddCircle,
+  rw [negAtomFamily, ite_eq_right hγ, signedMoment_eq_of_eq_sub rfl, moment_haarAddCircle,
     moment_dirac_zero]
   split_ifs <;> norm_num
 
@@ -355,13 +355,13 @@ theorem coefMoment_negAtomFamily (hη : 0 < η) (n : ℤ) :
   rw [coeff_coefMoment, negAtomMoments]
   by_cases h0 : γ = 0
   · subst h0
-    rw [if_pos (by simp), signedMoment_negAtomFamily_zero]
+    rw [ite_eq_left (by simp), signedMoment_negAtomFamily_zero]
     split_ifs with hn <;> simp [hη.ne]
   · by_cases h1 : γ = η
     · subst h1
-      rw [if_pos (by simp), signedMoment_negAtomFamily_of_ne h0]
+      rw [ite_eq_left (by simp), signedMoment_negAtomFamily_of_ne h0]
       split_ifs with hn <;> simp [h0]
-    · rw [if_neg (by simp [h0, h1])]
+    · rw [ite_eq_right (by simp [h0, h1])]
       split_ifs <;> simp [h0, h1]
 
 /-- `herg:eq:badmeasure`: the set function of the negative-atom measure is

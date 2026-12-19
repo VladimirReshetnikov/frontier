@@ -621,7 +621,7 @@ def lambertDouble (j : ℕ) {q : k⟦Γ⟧} (hq : 0 < q.orderTop) : SummableFami
       constructor <;> nlinarith
     · simp only [Set.mem_preimage, Function.mem_support,
         SummableFamily.powers_of_orderTop_pos hq]
-      simp only [Set.mem_setOf_eq, coeff_smul, ne_eq] at hp
+      simp only [Set.mem_ofPred_eq, coeff_smul, ne_eq] at hp
       exact right_ne_zero_of_smul hp
 
 theorem lambertDouble_apply (j : ℕ) {q : k⟦Γ⟧} (hq : 0 < q.orderTop) (p : ℕ × ℕ) :
@@ -642,7 +642,7 @@ theorem hsum_lambertDouble_row (j : ℕ) {q : k⟦Γ⟧} (hq : 0 < q.orderTop) (
         SummableFamily.powers (q ^ (n + 1))) := by
     refine SummableFamily.ext fun p => ?_
     obtain ⟨⟨a, m⟩, ha⟩ := p
-    simp only [Set.mem_setOf_eq] at ha
+    simp only [Set.mem_ofPred_eq] at ha
     subst ha
     rw [restrict_apply, SummableFamily.Equiv_toFun, SummableFamily.smul_apply,
       of_symm_smul_of_eq_mul,

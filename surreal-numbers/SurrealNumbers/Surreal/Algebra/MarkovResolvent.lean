@@ -154,9 +154,9 @@ theorem resolvent_flagGenerator (hP : IsFlag P m) {s : K} (hs : s ≠ 0)
     rw [flagGenerator, Finset.sum_mul]
     simp_rw [Matrix.smul_mul]
     rw [Finset.sum_eq_single j]
-    · rw [flagStep_mul_flagStep hP (mem_range.mp hj) (mem_range.mp hj), if_pos rfl]
+    · rw [flagStep_mul_flagStep hP (mem_range.mp hj) (mem_range.mp hj), ite_eq_left rfl]
     · intro i hi hij
-      rw [flagStep_mul_flagStep hP (mem_range.mp hi) (mem_range.mp hj), if_neg hij, smul_zero]
+      rw [flagStep_mul_flagStep hP (mem_range.mp hi) (mem_range.mp hj), ite_eq_right hij, smul_zero]
     · exact fun h => absurd hj h
   have hlast : flagGenerator P τ m * P m = 0 := by
     rw [flagGenerator, Finset.sum_mul]
@@ -231,7 +231,7 @@ omit [DecidableEq n] in
 theorem onesRow_mul_onesRow {ν : n → K} (hν : ∑ b, ν b = 1) :
     onesRow ν * onesRow ν = onesRow ν := by
   ext a b
-  simp [onesRow, mul_apply, ← Finset.sum_mul, hν]
+  simp [onesRow, Matrix.mul_apply, ← Finset.sum_mul, hν]
 
 omit [DecidableEq n] in
 theorem mul_onesRow {H : Matrix n n K} (hH : H *ᵥ (fun _ => (1 : K)) = 0) (ν : n → K) :
@@ -239,7 +239,7 @@ theorem mul_onesRow {H : Matrix n n K} (hH : H *ᵥ (fun _ => (1 : K)) = 0) (ν 
   ext a b
   have := congrFun hH a
   simp only [mulVec, dotProduct, mul_one, Pi.zero_apply] at this
-  simp [onesRow, mul_apply, ← Finset.sum_mul, this]
+  simp [onesRow, Matrix.mul_apply, ← Finset.sum_mul, this]
 
 /-- `markov:eq:completion-exact` and `markov:eq:completion-convex`: for a zero-row-sum `H`, a
 probability row `ν`, and `L = H + ε(I - 𝟙ν)`,

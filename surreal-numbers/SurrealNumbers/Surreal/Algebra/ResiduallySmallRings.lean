@@ -25,8 +25,8 @@ theorem eq_of_observations {B : Type v} [Ring B] (hB : ResiduallySmall.{u, v, w}
     {x y : B} (h : ∀ (S : Type w) [Ring S] [Small.{u} S] (φ : B →+* S), φ x = φ y) : x = y := by
   by_contra hn
   obtain ⟨S, inst, hS, φ, hφ⟩ := hB (x - y) (sub_ne_zero.mpr hn)
-  letI := inst
-  letI := hS
+  let := inst
+  let := hS
   exact hφ (by rw [map_sub, h S φ, sub_self])
 
 /-- A universal factorization for small targets extends to any residually small target. -/
@@ -64,7 +64,7 @@ theorem mvPolynomial (E : Type v) [CommRing E] [Small.{u} E] (σ : Type w) :
     have he : (fun x => if h : x ∈ s then MvPolynomial.X ⟨x, h⟩ else 0) ∘
         (Subtype.val : s → σ) = (MvPolynomial.X : s → MvPolynomial s E) := by
       funext x
-      simp only [Function.comp_apply, dif_pos x.property]
+      simp only [Function.comp_apply, dite_eq_left x.property]
     rw [he]
     exact MvPolynomial.eval₂_eta q
   refine ⟨MvPolynomial s E, inferInstance, inferInstance, φ, ?_⟩

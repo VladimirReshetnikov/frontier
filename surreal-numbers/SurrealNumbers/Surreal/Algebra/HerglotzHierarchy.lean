@@ -182,7 +182,7 @@ theorem coeff_harnackSeries (ε : F) {n : ℕ} (hn : n ≠ 0) :
   · rcases n with _ | n
     · simp [harnackSeries, cayleySeries, harnackMoment]
       ring
-    · rw [harnackMoment, if_neg (by omega)]
+    · rw [harnackMoment, ite_eq_right (by omega)]
       simp [harnackSeries, cayleySeries]
 
 omit [LinearOrder F] [IsStrictOrderedRing F] in
@@ -194,8 +194,8 @@ omit [LinearOrder F] [IsStrictOrderedRing F] in
 theorem harnackMoment_neg (ε : F) (k : ℤ) : harnackMoment ε (-k) = harnackMoment ε k := by
   unfold harnackMoment
   by_cases h : k = 1 ∨ k = -1
-  · rw [if_pos h, if_pos (by omega)]
-  · rw [if_neg h, if_neg (by omega)]
+  · rw [ite_eq_left h, ite_eq_left (by omega)]
+  · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 /-- `herg:eq:negativeT1`: `det T_1 = 1 - (1 + ε/2)² = -ε - ε²/4`. -/
 theorem det_toeplitz_harnackMoment (ε : F) :
@@ -447,7 +447,7 @@ section Unitary
 
 open LaurentPolynomial
 
-variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+variable {F : Type*} [Field F]
 
 /-- Complex conjugation of a trigonometric polynomial on the circle: since `ζ̄ = ζ⁻¹` there,
 `conj(p)(ζ) = ∑ₖ conj(pₖ) ζ^{-k}`. -/
@@ -477,7 +477,7 @@ theorem circleConj_C (a : Complexify F) : circleConj (C a) = C (star a) := by
   by_cases hn : n = 0
   · subst hn
     simp
-  · rw [if_neg (by omega), if_neg hn, star_zero]
+  · rw [ite_eq_right (by omega), ite_eq_right hn, star_zero]
 
 theorem circleConj_T (n : ℤ) : circleConj (T n : (Complexify F)[T;T⁻¹]) = T (-n) := by
   refine LaurentPolynomial.ext fun m => ?_
@@ -485,7 +485,7 @@ theorem circleConj_T (n : ℤ) : circleConj (T n : (Complexify F)[T;T⁻¹]) = T
   by_cases hm : m = -n
   · subst hm
     simp
-  · rw [if_neg (by omega), if_neg (by omega), star_zero]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), star_zero]
 
 /-- Evaluation at the point `ζ = 1` of the circle. -/
 def evalOne (p : (Complexify F)[T;T⁻¹]) : Complexify F :=
@@ -544,16 +544,16 @@ theorem rieszFunctional_T_neg (ε : F) (n : ℤ) :
   have hT : evalOne (T (-n) : (Complexify F)[T;T⁻¹]) = 1 := by simp [evalOne]
   rw [rieszFunctional_apply, hT, T_apply, negAtomMoment]
   by_cases hn : n = 0
-  · rw [if_pos (by omega), if_pos hn, map_add, map_one]
+  · rw [ite_eq_left (by omega), ite_eq_left hn, map_add, map_one]
     ring
-  · rw [if_neg (by omega), if_neg hn, map_neg]
+  · rw [ite_eq_right (by omega), ite_eq_right hn, map_neg]
     ring
 
 /-- `herg:thm:functional` (a) for `Λ_ε`, restricted to the trigonometric polynomials
 `V = F[i][ζ, ζ⁻¹]`: it is unital. -/
 theorem rieszFunctional_one (ε : F) : rieszFunctional ε 1 = 1 := by
   rw [show (1 : (Complexify F)[T;T⁻¹]) = T (-0) by rw [neg_zero, T_zero],
-    rieszFunctional_T_neg, negAtomMoment, if_pos rfl, map_one]
+    rieszFunctional_T_neg, negAtomMoment, ite_eq_left rfl, map_one]
 
 /-- `herg:thm:functional` (a) for `Λ_ε`, restricted to the trigonometric polynomials
 `V = F[i][ζ, ζ⁻¹]`: it preserves conjugation. -/
@@ -616,6 +616,10 @@ theorem vacuumInner_self (ε : F) (p : (Complexify F)[T;T⁻¹]) :
   rw [vacuumInner_eq, star_mul_self_eq, evalOne_eq_sum]
   simp only [Finsupp.sum, star_mul_self_eq, ← map_sum, map_sub, map_mul]
 
+section Positivity
+
+variable [LinearOrder F] [IsStrictOrderedRing F]
+
 theorem normSq_sum_le_card_mul {ι : Type*} (s : Finset ι) (x : ι → Complexify F) :
     normSq (∑ k ∈ s, x k) ≤ s.card * ∑ k ∈ s, normSq (x k) := by
   have hre := sq_sum_le_card_mul_sum_sq (s := s) (f := fun k => (x k).re)
@@ -651,6 +655,8 @@ theorem vacuumInner_self_pos_of_infinitesimal {ε : F} (hε : 0 ≤ ε)
     ∃ r : F, 0 < r ∧ vacuumInner ε p p = algebraMap F (Complexify F) r :=
   vacuumInner_self_pos hε (hinf p.coeff.support.card) hp (Nat.le_succ _)
 
+end Positivity
+
 variable (F) in
 /-- `herg:cor:unitary`: the unitary `U p = ζ p`, with inverse `p ↦ ζ⁻¹ p`. -/
 def unitaryShift : (Complexify F)[T;T⁻¹] ≃ₗ[Complexify F] (Complexify F)[T;T⁻¹] where
@@ -678,8 +684,8 @@ theorem unitaryShift_zpow_apply (n : ℤ) :
   refine Int.induction_on n (fun p => ?_) (fun i ih p => ?_) (fun i ih p => ?_)
   · rw [zpow_zero, T_zero, one_mul]
     rfl
-  · rw [zpow_add_one, LinearEquiv.mul_apply, ih, unitaryShift_apply, T_add, mul_assoc]
-  · rw [zpow_sub_one, LinearEquiv.mul_apply, ih, T_sub, mul_assoc]
+  · rw [zpow_add_one, mul_apply_eq_comp, ih, unitaryShift_apply, T_add, mul_assoc]
+  · rw [zpow_sub_one, mul_apply_eq_comp, ih, T_sub, mul_assoc]
     rfl
 
 /-- `herg:cor:unitary`: `U` preserves the inner product. -/
@@ -771,7 +777,7 @@ theorem expSqrtCoeff_not_polynomially_bounded :
   rintro ⟨A, m, h⟩
   obtain ⟨n, hn, hlt⟩ := exists_expSqrt_gt A m
   have hb := h n
-  rw [expSqrtCoeff, if_neg (by omega), abs_of_pos (Real.exp_pos _), Int.cast_natCast,
+  rw [expSqrtCoeff, ite_eq_right (by omega), abs_of_pos (Real.exp_pos _), Int.cast_natCast,
     abs_of_nonneg (Nat.cast_nonneg n)] at hb
   linarith
 

@@ -67,7 +67,7 @@ theorem ratCast_lt_omega0 (q : ℚ) :
 /-- The native ordered additive group of sign sequences is not Archimedean. -/
 theorem not_archimedean : ¬ Archimedean SignSequence.{u} := by
   intro h
-  letI := h
+  let := h
   obtain ⟨n, hn⟩ := exists_nat_gt (ofOrdinal Ordinal.omega0 : SignSequence.{u})
   exact (natCast_lt_omega0 n).not_gt hn
 

@@ -77,7 +77,7 @@ variable {A : Type*} [CommRing A]
 `c_r ∈ A[z]` (`hol:eq:operator`), applied to a formal power series. The derivative `D_z` kills
 the constants `A`. -/
 def linDiffOp (c : ℕ → A[X]) (R : ℕ) (f : PowerSeries A) : PowerSeries A :=
-  ∑ r ∈ Finset.range (R + 1), (c r : PowerSeries A) * (⇑(PowerSeries.derivative A))^[r] f
+  ∑ r ∈ Finset.range (R + 1), (c r : PowerSeries A) * (⇑(PowerSeries.derivative (R := A)))^[r] f
 
 /-- `hol:def:operators`: a formal power series is D-finite (`hol:eq:dlinear`, with polynomial
 coefficients in `A[z]`) if it is annihilated by a linear differential operator
@@ -88,7 +88,7 @@ def IsDFinite (f : PowerSeries A) : Prop :=
 
 /-- The `n`th coefficient of `D_z^r f` is `(n + r)_r a_{n+r}`. -/
 theorem coeff_iterate_derivative (f : PowerSeries A) (r n : ℕ) :
-    PowerSeries.coeff n ((⇑(PowerSeries.derivative A))^[r] f) =
+    PowerSeries.coeff n ((⇑(PowerSeries.derivative (R := A)))^[r] f) =
       ((n + r).descFactorial r : A) * PowerSeries.coeff (n + r) f := by
   induction r generalizing f with
   | zero => simp
@@ -142,7 +142,7 @@ theorem recPoly_eq_zero_of_lt (c : ℕ → A[X]) {R m j : ℕ} (hj : R + m < j) 
   refine Finset.sum_eq_zero fun p hp => ?_
   have hp1 := Finset.mem_range.mp (Finset.mem_product.mp hp).1
   have hne : ¬ (p.1 + m = j + p.2) := by omega
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
 
 /-- `hol:lem:drec`, equation `hol:eq:odecoeff`: if `m` bounds the degrees of the coefficients
 `c_0, …, c_R`, then for every `u` the coefficient of `z^{u+m}` in `L f` is
@@ -171,10 +171,10 @@ theorem coeff_linDiffOp (c : ℕ → A[X]) (R m : ℕ) (hm : ∀ r ≤ R, (c r).
   have hp2 := Finset.mem_range.mp (Finset.mem_product.mp hp).2
   rw [Finset.sum_eq_single_of_mem (p.1 + m - p.2) (Finset.mem_range.mpr (by omega))]
   · have hpos : p.1 + m = p.1 + m - p.2 + p.2 := by omega
-    rw [if_pos hpos, mul_assoc]
+    rw [ite_eq_left hpos, mul_assoc]
   · intro j _ hj
     have hneg : ¬ (p.1 + m = j + p.2) := by omega
-    rw [if_neg hneg]
+    rw [ite_eq_right hneg]
 
 /-- The forward recurrence polynomial `P_j(X) = T_{j₀+j}(X - j₀)` of `hol:eq:precursive`,
 where `j₀ = s₀ + m`; in the notation of the source, `P_j(X) = Q_{s₀+j}(X - s₀)`. -/
@@ -226,7 +226,7 @@ theorem eq_coe_trunc_of_coeff_eq_zero {f : PowerSeries A} {N : ℕ}
 
 /-- `D_z^r` of a polynomial is the polynomial `r`th derivative. -/
 theorem iterate_derivative_coe (p : A[X]) (r : ℕ) :
-    (⇑(PowerSeries.derivative A))^[r] (p : PowerSeries A) =
+    (⇑(PowerSeries.derivative (R := A)))^[r] (p : PowerSeries A) =
       (((⇑Polynomial.derivative)^[r] p : A[X]) : PowerSeries A) := by
   induction r with
   | zero => rfl
@@ -240,10 +240,10 @@ theorem coe_isDFinite [Nontrivial A] (p : A[X]) : IsDFinite (p : PowerSeries A) 
   refine ⟨p.natDegree + 1, fun r => if r = p.natDegree + 1 then 1 else 0,
     ⟨p.natDegree + 1, le_rfl, by simp⟩, ?_⟩
   rw [linDiffOp, Finset.sum_eq_single_of_mem (p.natDegree + 1) (Finset.self_mem_range_succ _)]
-  · rw [if_pos rfl, Polynomial.coe_one, one_mul, iterate_derivative_coe,
+  · rw [ite_eq_left rfl, Polynomial.coe_one, one_mul, iterate_derivative_coe,
       Polynomial.iterate_derivative_eq_zero (Nat.lt_succ_self _), Polynomial.coe_zero]
   · intro r _ hr
-    rw [if_neg hr, Polynomial.coe_zero, zero_mul]
+    rw [ite_eq_right hr, Polynomial.coe_zero, zero_mul]
 
 section Domain
 
@@ -284,7 +284,7 @@ theorem exists_recPoly_ne_zero (c : ℕ → A[X]) (R m : ℕ) (hm : ∀ r ≤ R,
   have hcoeff := congrArg (fun P => P.coeff q.1) h0
   simp only [recPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single_of_mem q hq] at hcoeff
-  · rwa [if_pos hqj, Polynomial.coeff_C_mul, hone, mul_one] at hcoeff
+  · rwa [ite_eq_left hqj, Polynomial.coeff_C_mul, hone, mul_one] at hcoeff
   · intro p hp hne
     split_ifs with hcond
     · rw [Polynomial.coeff_C_mul]
@@ -348,7 +348,7 @@ def polyVal (P : K⟦Γ⟧[X]) : Γ :=
 theorem polyVal_of_ne_zero {P : K⟦Γ⟧[X]} (hP : P ≠ 0) :
     polyVal P = P.support.inf' (Polynomial.support_nonempty.mpr hP)
       fun k => (P.coeff k).order :=
-  dif_neg hP
+  dite_eq_right hP
 
 open Classical in
 /-- The bound `B = max({0} ∪ {β_0 - β_j : 1 ≤ j ≤ s, P_j ≠ 0})` of `hol:prop:precursive`. -/
@@ -517,7 +517,7 @@ theorem setOf_isStronglyEntire_and_isDFinite [CharZero K] :
     {f : PowerSeries K⟦Γ⟧ | IsStronglyEntire f ∧ IsDFinite f} =
       Set.range fun p : K⟦Γ⟧[X] => (p : PowerSeries K⟦Γ⟧) := by
   ext f
-  rw [Set.mem_setOf_eq, isStronglyEntire_and_isDFinite_iff, Set.mem_range]
+  rw [Set.mem_ofPred_eq, isStronglyEntire_and_isDFinite_iff, Set.mem_range]
   exact ⟨fun ⟨p, hp⟩ => ⟨p, hp.symm⟩, fun ⟨p, hp⟩ => ⟨p, hp.symm⟩⟩
 
 end Hahn

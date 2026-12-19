@@ -265,13 +265,13 @@ theorem prod_le_pow_mul_exp_countP (f : ℕ → ℝ) (P : ℕ → Prop) [Decidab
     rw [List.map_cons, List.prod_cons, List.length_cons, List.countP_cons, pow_succ]
     by_cases hs : P s
     · have h1 := hP s List.mem_cons_self hs
-      simp only [hs, decide_true, if_true, Nat.cast_add, Nat.cast_one]
+      simp only [hs, decide_true, ite_true, Nat.cast_add, Nat.cast_one]
       calc f s * (L.map f).prod
           ≤ (B * Real.exp c) * (B ^ L.length * Real.exp (c * L.countP (fun s => P s))) :=
             mul_le_mul h1 ih hprod (by positivity)
         _ = _ := by rw [mul_add, mul_one, Real.exp_add]; ring
     · have h1 := hnP s List.mem_cons_self hs
-      simp only [hs, decide_false, Bool.false_eq_true, if_false, add_zero]
+      simp only [hs, decide_false, Bool.false_eq_true, ite_false, add_zero]
       calc f s * (L.map f).prod
           ≤ B * (B ^ L.length * Real.exp (c * L.countP (fun s => P s))) :=
             mul_le_mul h1 ih hprod hB
@@ -430,10 +430,10 @@ theorem packing (q : ℕ) : ∀ F : Forest, F.PosWeights →
       have hlt : q * c.sums.countP (fun s => q ∣ s) < q * j := by omega
       have hle : c.sums.countP (fun s => q ∣ s) + 1 ≤ j := Nat.lt_of_mul_lt_mul_left hlt
       have hmul := Nat.mul_le_mul_left q hle
-      simp only [hd, decide_true, if_true]
+      simp only [hd, decide_true, ite_true]
       rw [Nat.mul_add, Nat.mul_add] at *
       omega
-    · simp only [hd, decide_false, Bool.false_eq_true, if_false, add_zero]
+    · simp only [hd, decide_false, Bool.false_eq_true, ite_false, add_zero]
       rw [Nat.mul_add]
       omega
 

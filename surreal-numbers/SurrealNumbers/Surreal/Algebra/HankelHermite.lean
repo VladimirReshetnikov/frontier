@@ -73,7 +73,7 @@ theorem det_mul_eq_sum_subsets (A : Matrix (Fin k) ι R) (B : Matrix ι (Fin k) 
   classical
   -- Expand every column of `A * B` as a combination of columns of `A`.
   have h1 : (A * B).det = ∑ f : Fin k → ι, (∏ i, B (f i) i) * (A.submatrix id f).det := by
-    simp only [det_apply', mul_apply, prod_univ_sum, mul_sum, Fintype.piFinset_univ,
+    simp only [det_apply', Matrix.mul_apply, prod_univ_sum, mul_sum, Fintype.piFinset_univ,
       submatrix_apply, id_eq]
     rw [Finset.sum_comm]
     refine sum_congr rfl fun f _ => sum_congr rfl fun σ _ => ?_
@@ -142,12 +142,12 @@ theorem lowerTriangular_pow {m : ℕ} (L : Matrix (Fin m) (Fin m) R)
   | succ j ih =>
     obtain ⟨h1, h2⟩ := ih
     refine ⟨fun i k hik => ?_, fun i => ?_⟩
-    · rw [pow_succ, mul_apply]
+    · rw [pow_succ, Matrix.mul_apply]
       refine sum_eq_zero fun l _ => ?_
       rcases lt_or_ge i l with h | h
       · rw [h1 i l h, zero_mul]
       · rw [hL l k (h.trans_lt hik), mul_zero]
-    · rw [pow_succ, mul_apply, sum_eq_single i, h2, pow_succ]
+    · rw [pow_succ, Matrix.mul_apply, sum_eq_single i, h2, pow_succ]
       · intro l _ hli
         rcases lt_or_gt_of_ne hli with h | h
         · rw [hL l i h, mul_zero]
@@ -182,7 +182,7 @@ rectangular Vandermonde matrix. This is the source's `H_p = Vᵀ V` once combine
 theorem hankel_powerSum (z : Fin n → K) (k : ℕ) :
     Prony.hankel k (powerSum z) = (Prony.powerMatrix k z)ᵀ * Prony.powerMatrix k z := by
   ext r s
-  simp only [Prony.hankel, powerSum, Prony.powerMatrix, mul_apply, transpose_apply, of_apply,
+  simp only [Prony.hankel, powerSum, Prony.powerMatrix, Matrix.mul_apply, transpose_apply, of_apply,
     pow_add]
 
 /-- The quadratic form of the power-sum Hankel matrix is `∑ᵢ u(zᵢ)²`, written as `|V x|²`. -/
@@ -389,7 +389,7 @@ theorem newtonSum_nodePoly (z : Fin n → K) (j : ℕ) :
   obtain ⟨nb, hnb⟩ : ∃ nb : Module.Basis (Fin n) K (AdjoinRoot p),
       ∀ k : Fin n, nb k = AdjoinRoot.mk p (newtonPoly z k) := by
     have hdet : IsUnit (b0.det fun k : Fin n => AdjoinRoot.mk p (newtonPoly z k)) := by
-      rw [Module.Basis.det_apply, det_of_upperTriangular]
+      rw [Module.Basis.det_apply, det_of_isUpperTriangular]
       · have hd : ∀ i : Fin n,
             b0.toMatrix (fun k : Fin n => AdjoinRoot.mk p (newtonPoly z k)) i i = 1 := fun i => by
           rw [Module.Basis.toMatrix_apply, hrepr _ (hlt i)]
@@ -422,7 +422,7 @@ theorem newtonSum_nodePoly (z : Fin n → K) (j : ℕ) :
       have := k.2
       rcases (by omega : (k : ℕ) + 1 < n ∨ (k : ℕ) + 1 = n) with h | h
       · have hk1 : nb ⟨k + 1, h⟩ = AdjoinRoot.mk p (newtonPoly z (k + 1)) := hnb ⟨k + 1, h⟩
-        rw [← hk1, Module.Basis.repr_self, Finsupp.single_apply, if_neg]
+        rw [← hk1, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right]
         intro h'
         have h'' : (k : ℕ) + 1 = i := congrArg Fin.val h'
         have : (i : ℕ) ≤ k := hik
@@ -431,11 +431,11 @@ theorem newtonSum_nodePoly (z : Fin n → K) (j : ℕ) :
           Pi.zero_apply]
     rw [h0, zero_add, Finsupp.single_apply]
     by_cases h : i = k
-    · rw [if_pos h.symm, if_pos h, mul_one]
-    · rw [if_neg (Ne.symm h), if_neg h, mul_zero]
+    · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
   rw [newtonSum, Algebra.trace_eq_matrix_trace nb, map_pow]
   have htri := lowerTriangular_pow (Algebra.leftMulMatrix nb (AdjoinRoot.root p))
-    (fun i k hik => by rw [hL i k hik.le, if_neg hik.ne]) j
+    (fun i k hik => by rw [hL i k hik.le, ite_eq_right hik.ne]) j
   simp only [Matrix.trace, diag_apply, htri.2, hL _ _ le_rfl]
   rfl
 

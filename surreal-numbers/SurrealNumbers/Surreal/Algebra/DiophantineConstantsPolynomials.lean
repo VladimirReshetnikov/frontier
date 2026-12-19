@@ -59,9 +59,8 @@ theorem pellEquation_totalDegree : pellEquation.totalDegree = 3 := by
       intro h
       have h := congrArg (fun f : Fin 6 →₀ ℕ => f 1) h
       norm_num at h
-    simp only [p, coeff_sub, coeff_C_mul, coeff_single_X_pow, coeff_one, if_neg hn]
+    simp only [p, coeff_sub, coeff_C_mul, coeff_single_X_pow, coeff_one, ite_eq_right hn]
     norm_num
-    decide
   have hl : 2 ≤ p.totalDegree := by
     have h := le_totalDegree (mem_support_iff.mpr (show p.coeff (Finsupp.single 1 2) ≠ 0 by omega))
     simpa using h

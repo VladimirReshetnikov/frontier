@@ -103,7 +103,7 @@ theorem omnific_transcendental_of_not_finite (x : OmnificInteger.{u})
     (hx : ¬ IsFinite (omnificToSurreal x)) :
     letI : Algebra ℝ SignSequence.{u} := ofReal.toRingHom.toAlgebra
     Transcendental ℝ (omnificToSurreal x) := by
-  letI : Algebra ℝ SignSequence.{u} := ofReal.toRingHom.toAlgebra
+  let : Algebra ℝ SignSequence.{u} := ofReal.toRingHom.toAlgebra
   rintro ⟨P, hP, hroot⟩
   exact omnific_eval_ne_zero_of_not_finite x hx P hP hroot
 

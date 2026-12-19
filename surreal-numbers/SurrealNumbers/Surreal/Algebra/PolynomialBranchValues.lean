@@ -193,7 +193,7 @@ theorem infinityChart_mul_reverse {P : K[X]} (hP : P ≠ 0) :
 is the expansion of `1 / P(1/u)`. -/
 theorem eval_reverse {P : K[X]} {u : K} (hu : u ≠ 0) :
     P.reverse.eval u = u ^ P.natDegree * P.eval u⁻¹ := by
-  letI : Invertible u⁻¹ := invertibleOfNonzero (inv_ne_zero hu)
+  let : Invertible u⁻¹ := invertibleOfNonzero (inv_ne_zero hu)
   have h := eval₂_reverse_mul_pow (RingHom.id K) u⁻¹ P
   rw [invOf_eq_inv, inv_inv, inv_pow] at h
   change P.reverse.eval u * (u ^ P.natDegree)⁻¹ = P.eval u⁻¹ at h
@@ -209,7 +209,7 @@ theorem order_infinityChart {P : K[X]} (hP : P ≠ 0) :
       constantCoeff_reverse]
     exact (inv_ne_zero (leadingCoeff_ne_zero.mpr hP)).isUnit
   rw [infinityChart, PowerSeries.order_mul, PowerSeries.order_X_pow,
-    PowerSeries.order_zero_of_unit hu, add_zero]
+    PowerSeries.order_zero_of_isUnit hu, add_zero]
 
 variable [CharZero K]
 

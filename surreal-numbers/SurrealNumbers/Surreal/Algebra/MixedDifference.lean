@@ -251,7 +251,7 @@ private theorem good_of_isHomogeneous (u : σ → R) {m : ℕ} {Q : MvPolynomial
   have hdeg : s.degree = m := by
     by_contra h
     exact (mem_support_iff.mp hs) (hQ.coeff_eq_zero h)
-  simpa [hdeg] using good_monomial u s (coeff s Q)
+  simpa [hdeg] using good_monomial u s (Q.coeff s)
 
 /-- One difference lowers the total degree by one and acts on the top component as `D_u`. -/
 theorem diffOp_step (u : σ → R) {n : ℕ} {Q : MvPolynomial σ R} (hQ : Q.totalDegree ≤ n + 1) :
@@ -326,7 +326,7 @@ theorem iterDiff_aux : ∀ (D : ℕ) (u : Fin D → σ → R) (k : ℕ) (P : MvP
   | D + 1, u, k, P, hP => by
     obtain ⟨h1, h2⟩ := iterDiff_aux D (fun j => u j.succ) (k + 1) P (by omega)
     obtain ⟨h3, h4⟩ := diffOp_step (u 0) h1
-    rw [iterDiff_succ, iterDirDeriv_succ, Module.End.mul_apply, Module.End.mul_apply]
+    rw [iterDiff_succ, iterDirDeriv_succ, mul_apply_eq_comp, mul_apply_eq_comp]
     refine ⟨h3, ?_⟩
     rw [h4, h2, show k + 1 + D = k + (D + 1) by omega]
     rfl
@@ -345,7 +345,7 @@ theorem iterDiff_eq_iterDirDeriv {D : ℕ} (u : Fin D → σ → R) {P : MvPolyn
 theorem iterDirDeriv_homogeneousComponent_eq_C {D : ℕ} (u : Fin D → σ → R)
     (P : MvPolynomial σ R) :
     iterDirDeriv u (homogeneousComponent D P) =
-      C (coeff 0 (iterDirDeriv u (homogeneousComponent D P))) := by
+      C ((iterDirDeriv u (homogeneousComponent D P)).coeff 0) := by
   have hH := homogeneousComponent_isHomogeneous D P
   have h := iterDiff_eq_iterDirDeriv u hH.totalDegree_le
   rw [homogeneousComponent_eq_self hH] at h
@@ -360,7 +360,7 @@ theorem iterDirDeriv_homogeneousComponent_eq_C {D : ℕ} (u : Fin D → σ → R
 polynomial with value the constant coefficient of `D_{u_1} ⋯ D_{u_D} P_D`. -/
 theorem iterDiff_eq_C {D : ℕ} (u : Fin D → σ → R) {P : MvPolynomial σ R}
     (hP : P.totalDegree ≤ D) :
-    iterDiff u P = C (coeff 0 (iterDirDeriv u (homogeneousComponent D P))) := by
+    iterDiff u P = C ((iterDirDeriv u (homogeneousComponent D P)).coeff 0) := by
   rw [iterDiff_eq_iterDirDeriv u hP]
   exact iterDirDeriv_homogeneousComponent_eq_C u P
 
@@ -389,7 +389,7 @@ theorem eval_iterDiff : ∀ {D : ℕ} (u : Fin D → σ → R) (x : σ → R) (P
   | 0, u, x, P => by
     simp [iterDiff_zero, Subsingleton.elim (default : Finset (Fin 0)) ∅]
   | D + 1, u, x, P => by
-    rw [iterDiff_succ, Module.End.mul_apply, diffOp_apply, map_sub, eval_translate,
+    rw [iterDiff_succ, mul_apply_eq_comp, diffOp_apply, map_sub, eval_translate,
       eval_iterDiff (fun j => u j.succ) (x + u 0) P, eval_iterDiff (fun j => u j.succ) x P,
       sum_finset_fin_succ, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun J _ => ?_
@@ -407,7 +407,7 @@ the constant `D_{u_1} ⋯ D_{u_D} P_D`. -/
 theorem alternatingSum_eq_coeff_iterDirDeriv {D : ℕ} (u : Fin D → σ → R) (x : σ → R)
     {P : MvPolynomial σ R} (hP : P.totalDegree ≤ D) :
     ∑ J : Finset (Fin D), (-1) ^ (D - J.card) * eval (x + ∑ j ∈ J, u j) P =
-      coeff 0 (iterDirDeriv u (homogeneousComponent D P)) := by
+      (iterDirDeriv u (homogeneousComponent D P)).coeff 0 := by
   rw [← eval_iterDiff, iterDiff_eq_C u hP, eval_C]
 
 /-- `D_u = ∑ᵢ uᵢ ∂ᵢ` in finitely many variables. -/
@@ -416,7 +416,8 @@ theorem dirDeriv_eq_sum_pderiv [Fintype σ] (u : σ → R) : dirDeriv u = ∑ i,
   refine derivation_ext fun j => ?_
   have hsum : ⇑(∑ i, u i • pderiv i : Derivation R (MvPolynomial σ R) (MvPolynomial σ R)) =
       ∑ i, ⇑(u i • pderiv i : Derivation R (MvPolynomial σ R) (MvPolynomial σ R)) :=
-    map_sum Derivation.coeFnAddMonoidHom _ _
+    map_sum (FunLike.coeAddMonoidHom (Derivation R (MvPolynomial σ R) (MvPolynomial σ R))
+      (MvPolynomial σ R) (MvPolynomial σ R)) (fun i => u i • pderiv i) Finset.univ
   rw [hsum, Finset.sum_apply]
   simp [dirDeriv_X, pderiv_X, Pi.single_apply, smul_eq_C_mul]
 
@@ -443,7 +444,7 @@ theorem dirDeriv_commute (u v : σ → R) :
     derivation_ext fun i => by simp [Derivation.commutator_apply, dirDeriv_X]
   refine LinearMap.ext fun Q => ?_
   have hQ := Derivation.congr_fun h Q
-  rw [Derivation.commutator_apply, Derivation.zero_apply, sub_eq_zero] at hQ
+  rw [Derivation.commutator_apply, zero_apply, sub_eq_zero] at hQ
   exact hQ
 
 /-- The iterated directional derivative is symmetric in the directions. -/
@@ -457,13 +458,13 @@ theorem pow_dirDeriv_of_isHomogeneous (x : σ → R) :
     ∀ (m : ℕ) {Q : MvPolynomial σ R}, Q.IsHomogeneous m →
       ((dirDeriv x : Module.End R (MvPolynomial σ R)) ^ m) Q = C ((m.factorial : R) * eval x Q)
   | 0, Q, hQ => by
-    rw [pow_zero, Module.End.one_apply, Nat.factorial_zero, Nat.cast_one, one_mul]
+    rw [pow_zero, one_apply_eq_self, Nat.factorial_zero, Nat.cast_one, one_mul]
     have h := totalDegree_eq_zero_iff_eq_C.mp ((totalDegree_zero_iff_isHomogeneous σ).mpr hQ)
     rw [h, eval_C]
   | m + 1, Q, hQ => by
     obtain ⟨-, hD, -, -, hE⟩ := good_of_isHomogeneous x hQ
     have hD' : (dirDeriv x Q).IsHomogeneous m := by simpa using hD
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     change ((dirDeriv x : Module.End R (MvPolynomial σ R)) ^ m) (dirDeriv x Q) = _
     rw [pow_dirDeriv_of_isHomogeneous x m hD', hE, Nat.factorial_succ]
     congr 1
@@ -474,7 +475,7 @@ theorem pow_dirDeriv_of_isHomogeneous (x : σ → R) :
 diagonal values `S(v, …, v)` at the vertices `v = ∑_{j ∈ J} u_j` of the cube is
 `D! S(u_1, …, u_D)`. -/
 theorem alternatingSum_diagonal_eq {V : Type*} [AddCommGroup V] [Module R V] {D : ℕ}
-    (S : MultilinearMap R (fun _ : Fin D => V) R)
+    (S : MultilinearMap (RingHom.id R) (fun _ : Fin D => V) R)
     (hS : ∀ (u : Fin D → V) (τ : Equiv.Perm (Fin D)), S (u ∘ τ) = S u) (u : Fin D → V) :
     ∑ J : Finset (Fin D), (-1) ^ (D - J.card) * S (fun _ => ∑ j ∈ J, u j) =
       (D.factorial : R) * S u := by
@@ -502,15 +503,15 @@ theorem alternatingSum_diagonal_eq {V : Type*} [AddCommGroup V] [Module R V] {D 
         simp [hA, Function.Surjective]
       by_cases h : Function.Surjective r
       · simp [hsurj.mpr h, h]
-      · rw [if_neg (mt hsurj.mp h), if_neg h, Int.cast_zero]
+      · rw [ite_eq_right (mt hsurj.mp h), ite_eq_right h, Int.cast_zero]
     · intro J
       have hc : Jᶜ.card = D - J.card := by rw [Finset.card_compl, Fintype.card_fin]
       have hsub : (∀ k, r k ∈ J) ↔ Jᶜ ∈ Aᶜ.powerset := by
         rw [Finset.mem_powerset, Finset.compl_subset_compl]
         simp [hA, Finset.image_subset_iff]
       by_cases h : ∀ k, r k ∈ J
-      · rw [if_pos h, if_pos (hsub.mp h), hc]
-      · rw [if_neg h, if_neg (mt hsub.mpr h)]
+      · rw [ite_eq_left h, ite_eq_left (hsub.mp h), hc]
+      · rw [ite_eq_right h, ite_eq_right (mt hsub.mpr h)]
   have hterm : ∀ r : Fin D → Fin D, ∑ J : Finset (Fin D),
       (-1 : R) ^ (D - J.card) * (if ∀ k, r k ∈ J then S (u ∘ r) else 0) =
         if Function.Surjective r then S (u ∘ r) else 0 := by
@@ -545,28 +546,31 @@ variable {σ K : Type*} [Field K]
 /-- The linear functional `E ↦ (E Q)(0)`, the constant coefficient of `E Q`. -/
 private noncomputable def evalConst (Q : MvPolynomial σ K) :
     Module.End K (MvPolynomial σ K) →ₗ[K] K where
-  toFun E := coeff 0 (E Q)
+  toFun E := (E Q).coeff 0
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
+
+private theorem evalConst_apply (Q : MvPolynomial σ K) (E : Module.End K (MvPolynomial σ K)) :
+    evalConst Q E = (E Q).coeff 0 := rfl
 
 /-- The polarization `T` of the degree-`D` component `P_D` of `P`, normalized by `D!`:
 `T(u_1, …, u_D) = (D!)⁻¹ (D_{u_1} ⋯ D_{u_D} P_D)`. -/
 noncomputable def polarization (P : MvPolynomial σ K) (D : ℕ) :
-    MultilinearMap K (fun _ : Fin D => σ → K) K :=
+    MultilinearMap (RingHom.id K) (fun _ : Fin D => σ → K) K :=
   (D.factorial : K)⁻¹ • (evalConst (homogeneousComponent D P)).compMultilinearMap
     ((MultilinearMap.mkPiAlgebraFin K D (Module.End K (MvPolynomial σ K))).compLinearMap
       fun _ => dirDerivLinear)
 
 theorem polarization_apply (P : MvPolynomial σ K) {D : ℕ} (u : Fin D → σ → K) :
     polarization P D u =
-      (D.factorial : K)⁻¹ * coeff 0 (iterDirDeriv u (homogeneousComponent D P)) := by
-  simp [polarization, evalConst, iterDirDeriv, MultilinearMap.mkPiAlgebraFin_apply,
+      (D.factorial : K)⁻¹ * (iterDirDeriv u (homogeneousComponent D P)).coeff 0 := by
+  simp [polarization, evalConst_apply, iterDirDeriv, MultilinearMap.mkPiAlgebraFin_apply,
     dirDerivLinear]
 
 /-- For `D = 0` the polarization is the constant term `P_0`. -/
 theorem polarization_zero (P : MvPolynomial σ K) (u : Fin 0 → σ → K) :
-    polarization P 0 u = coeff 0 P := by
-  rw [polarization_apply, iterDirDeriv_zero, Module.End.one_apply, homogeneousComponent_zero,
+    polarization P 0 u = P.coeff 0 := by
+  rw [polarization_apply, iterDirDeriv_zero, one_apply_eq_self, homogeneousComponent_zero,
     coeff_zero_C, Nat.factorial_zero, Nat.cast_one, inv_one, one_mul]
 
 /-- `tail:lem:difference`, second equality of `tail:eq:diffidentity`: when `D!` is invertible,
@@ -605,7 +609,7 @@ theorem polarization_diagonal {D : ℕ} (hD : (D.factorial : K) ≠ 0) (P : MvPo
 /-- `tail:lem:difference`: `T` is the unique symmetric `D`-linear form with
 `T(x, …, x) = P_D(x)` for all `x`, when `D!` is invertible. -/
 theorem eq_polarization_of_symmetric {D : ℕ} (hD : (D.factorial : K) ≠ 0)
-    (P : MvPolynomial σ K) (S : MultilinearMap K (fun _ : Fin D => σ → K) K)
+    (P : MvPolynomial σ K) (S : MultilinearMap (RingHom.id K) (fun _ : Fin D => σ → K) K)
     (hS : ∀ (u : Fin D → σ → K) (τ : Equiv.Perm (Fin D)), S (u ∘ τ) = S u)
     (hdiag : ∀ x, S (fun _ => x) = eval x (homogeneousComponent D P)) :
     S = polarization P D := by

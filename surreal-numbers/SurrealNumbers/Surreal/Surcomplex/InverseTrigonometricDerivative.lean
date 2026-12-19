@@ -62,7 +62,7 @@ def arccosFunction (x : SignSequence.{u}) : SignSequence.{u} :=
   SignSequence.ofReal (Real.pi / 2) - arcsinFunction x
 
 @[simp] theorem arcsinFunction_eq (x : Set.Icc (-1 : SignSequence.{u}) 1) :
-    arcsinFunction x.val = (arcsin x).val := dif_pos x.property
+    arcsinFunction x.val = (arcsin x).val := dite_eq_left x.property
 
 @[simp] theorem arccosFunction_eq (x : Set.Icc (-1 : SignSequence.{u}) 1) :
     arccosFunction x.val = (arccos x).val := by
@@ -77,7 +77,7 @@ theorem continuous_arctanFunction : Continuous (arctanFunction : SignSequence.{u
 /-- The full closed-interval inverse sine is continuous in the induced fine topology. -/
 theorem continuousOn_arcsinFunction :
     ContinuousOn (arcsinFunction : SignSequence.{u} → _) (Set.Icc (-1) 1) := by
-  apply continuousOn_iff_continuous_restrict.mpr
+  apply continuousOn_iff_continuous_domRestrict.mpr
   have h := continuous_subtype_val.comp arcsinValueOrderIso.continuous
   convert h using 1
   funext x

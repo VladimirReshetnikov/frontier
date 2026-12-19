@@ -46,8 +46,8 @@ theorem integerCongruenceTopology_isTopologicalRing :
 theorem isInducing_omnificConstantCoeff_congruence :
     @IsInducing OmnificInteger.{u} ℤ omnificCongruenceTopology integerCongruenceTopology
       omnificConstantCoeff := by
-  letI := omnificCongruenceTopology.{u}
-  letI := integerCongruenceTopology
+  let := omnificCongruenceTopology.{u}
+  let := integerCongruenceTopology
   apply IdealCongruenceTopology.isInducing_of_hasBasis omnificCongruenceIdeal
     integerCongruenceIdeal omnificConstantCoeff
     (IdealCongruenceTopology.hasBasis_nhds _ omnificCongruenceIdeal_directed)
@@ -107,8 +107,8 @@ private theorem adic_hasBasis_sub {R : Type*} [CommRing R] (I : Ideal R) (x : R)
 theorem isInducing_omnificConstantCoeff_padic (p : ℕ) [Fact p.Prime] :
     @IsInducing OmnificInteger.{u} ℤ (omnificPadicTopology p) (integerPadicTopology p)
       omnificConstantCoeff := by
-  letI := omnificPadicTopology.{u} p
-  letI := integerPadicTopology p
+  let := omnificPadicTopology.{u} p
+  let := integerPadicTopology p
   apply IdealCongruenceTopology.isInducing_of_hasBasis
     (fun k => (omnificPadicIdeal p) ^ k) (fun k => (Ideal.span {(p : ℤ)}) ^ k)
     omnificConstantCoeff (adic_hasBasis_sub _) (adic_hasBasis_sub _)

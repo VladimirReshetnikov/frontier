@@ -67,7 +67,7 @@ theorem union (h : IsFinsumAdditive lam) {A B : Set X} (hA : MeasurableSet A)
   have hdisj : Pairwise (Function.onFun Disjoint s) := by
     intro m n hmn
     simp only [Function.onFun, hs]
-    split_ifs <;> first | omega | exact hAB | exact hAB.symm | simp
+    split_ifs <;> first | omega | exact hAB.symm | simp
   have hU : (⋃ n, s n) = A ∪ B := by
     ext x
     simp only [Set.mem_iUnion, Set.mem_union, hs]
@@ -86,7 +86,7 @@ theorem union (h : IsFinsumAdditive lam) {A B : Set X} (hA : MeasurableSet A)
       Set.mem_singleton_iff]
     by_contra hn'
     push Not at hn'
-    simp only [Function.mem_support, hs, if_neg hn'.1, if_neg hn'.2] at hn
+    simp only [Function.mem_support, hs, ite_eq_right hn'.1, ite_eq_right hn'.2] at hn
     exact hn h.empty
 
 theorem diff (h : IsFinsumAdditive lam) {A B : Set X} (hA : MeasurableSet A)
@@ -101,7 +101,7 @@ theorem sub (hl : IsFinsumAdditive lam) (hm : IsFinsumAdditive mu) :
   obtain ⟨hm1, hm2⟩ := hm A hA hdisj
   refine ⟨(hl1.union hm1).subset fun n hn => ?_, ?_⟩
   · by_contra hnot
-    simp only [Set.mem_union, Set.mem_setOf_eq, not_or, not_not] at hnot
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hnot
     exact hn (by simp [hnot.1, hnot.2])
   · simp only [Pi.sub_apply, hl2, hm2]
     exact (finsum_sub_distrib hl1 hm1).symm
@@ -155,7 +155,7 @@ theorem isFinsumAdditive_finiteAtomic (F : Finset X) (c : X → k) :
     exact Set.disjoint_left.mp (hdisj hmn) hm hn
   refine ⟨((F.finite_toSet.biUnion fun x _ => (hsub x).finite)).subset fun n hn => ?_, ?_⟩
   · by_contra hnot
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq, Finset.mem_coe, exists_prop, not_exists,
+    simp only [Set.mem_iUnion, Set.mem_ofPred_eq, Finset.mem_coe, exists_prop, not_exists,
       not_and] at hnot
     apply hn
     simp only [finiteAtomic]
@@ -166,15 +166,15 @@ theorem isFinsumAdditive_finiteAtomic (F : Finset X) (c : X → k) :
     · refine Finset.sum_congr rfl fun x _ => ?_
       by_cases hx : x ∈ ⋃ n, A n
       · obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hx
-        rw [if_pos hx, finsum_eq_single (fun a => if x ∈ A a then c x else 0) n
-          fun m hm => if_neg fun hm' => hm (hsub x hm' hn), if_pos hn]
-      · rw [if_neg hx]
-        exact (finsum_eq_zero_of_forall_eq_zero fun n => if_neg fun hn =>
+        rw [ite_eq_left hx, finsum_eq_single (fun a => if x ∈ A a then c x else 0) n
+          fun m hm => ite_eq_right fun hm' => hm (hsub x hm' hn), ite_eq_left hn]
+      · rw [ite_eq_right hx]
+        exact (finsum_eq_zero_of_forall_eq_zero fun n => ite_eq_right fun hn =>
           hx (Set.mem_iUnion.mpr ⟨n, hn⟩)).symm
     · intro x _
       exact (hsub x).finite.subset fun n hn => by
         by_contra h'
-        exact hn (if_neg h')
+        exact hn (ite_eq_right h')
 
 /-- A set is hereditarily null if every measurable subset has value zero. -/
 def HereditarilyNull (lam : Set X → k) (B : Set X) : Prop :=
@@ -261,8 +261,8 @@ theorem eq_zero_of_singleton_eq_zero (h : IsFinsumAdditive lam) (hX : IsCountabl
     have hCdisj : Pairwise (Function.onFun Disjoint C) := fun m n hmn =>
       (hSdisj hmn).mono (hCsub m) (hCsub n)
     refine (h C hCmeas hCdisj).1.subset fun n hn => ?_
-    simp only [Set.mem_setOf_eq, C]
-    rw [dif_neg hn]
+    simp only [Set.mem_ofPred_eq, C]
+    rw [dite_eq_right hn]
     exact (hchoice n hn).choose_spec.2.2
   obtain ⟨N, hN⟩ := hfinS.bddAbove
   have hnullS : ∀ n, HereditarilyNull lam (S (n + (N + 1))) := fun n => by
@@ -346,10 +346,10 @@ theorem finiteAtomic_unique {G : Finset X} {d : X → k} (hd : ∀ x ∈ G, d x 
   classical
   have hpt : ∀ x, lam {x} = if x ∈ G then d x else 0 := fun x => by
     rw [hrep _ (hsing x), finiteAtomic_singleton]
-  refine ⟨fun x => ⟨fun hx => by rw [hpt, if_pos hx]; exact hd x hx, fun hx => ?_⟩,
-    fun x hx => by rw [hpt, if_pos hx]⟩
+  refine ⟨fun x => ⟨fun hx => by rw [hpt, ite_eq_left hx]; exact hd x hx, fun hx => ?_⟩,
+    fun x hx => by rw [hpt, ite_eq_left hx]⟩
   by_contra hxG
-  rw [hpt, if_neg hxG] at hx
+  rw [hpt, ite_eq_right hxG] at hx
   exact hx rfl
 
 section Coefficients

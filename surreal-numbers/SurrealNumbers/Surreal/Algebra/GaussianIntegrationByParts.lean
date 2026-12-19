@@ -155,7 +155,7 @@ omit [Fintype V] in
 /-- The fiber `{k : Dk = M}` is finite. -/
 theorem finite_edgeTotal_fiber (M : V → ℕ) : {k : E → ℕ | edgeTotal ends k = M}.Finite := by
   refine (Set.Finite.pi fun e => Set.finite_Iic (M (ends e).1)).subset fun k hk => ?_
-  simp only [Set.mem_setOf_eq] at hk
+  simp only [Set.mem_ofPred_eq] at hk
   simp only [Set.mem_pi, Set.mem_univ, Set.mem_Iic, forall_const]
   intro e
   rw [← hk]
@@ -353,7 +353,7 @@ def partner (i : V) (e : UpperEdge V) : V :=
 theorem partner_upper (i j : V) : partner i (upper i j) = j := by
   unfold partner upper
   rcases le_total i j with h | h
-  · simp only [min_eq_left h, max_eq_right h, if_true]
+  · simp only [min_eq_left h, max_eq_right h, ite_true]
   · simp only [min_eq_right h, max_eq_left h]
     split_ifs with hij
     · exact hij.symm
@@ -606,7 +606,7 @@ theorem expect_X_mul {C : Matrix V V K} (hC : C.IsSymm) (i : V) (f : MvPolynomia
     expect C (MvPolynomial.X i * f) = ∑ j, C i j * expect C (MvPolynomial.pderiv j f) := by
   induction f using MvPolynomial.induction_on' with
   | monomial s a =>
-    rw [MvPolynomial.X, MvPolynomial.monomial_mul, one_mul, expect_monomial, Finsupp.coe_add,
+    rw [MvPolynomial.X, MvPolynomial.monomial_mul_monomial, one_mul, expect_monomial, Finsupp.coe_add,
       Finsupp.single_eq_pi_single, add_comm, moment_add_single hC, mul_sum]
     refine sum_congr rfl fun j _ => ?_
     rw [MvPolynomial.pderiv_monomial, expect_monomial, Finsupp.coe_tsub,
@@ -649,7 +649,7 @@ theorem eq_expect_of_ibp {C : Matrix V V K} (hC : C.IsSymm) (L : MvPolynomial V 
       have ht : ∑ l, (s - Finsupp.single i 1 : V →₀ ℕ) l ≤ n := by
         have hsum := congrArg (fun s : V →₀ ℕ => ∑ l, s l) hst
         simp only [Finsupp.coe_add, Pi.add_apply, sum_add_distrib, Finsupp.single_apply,
-          sum_ite_eq, mem_univ, if_true] at hsum
+          sum_ite_eq, mem_univ, ite_true] at hsum
         omega
       rw [hst, MvPolynomial.monomial_single_add, pow_one, hL, expect_X_mul hC]
       refine sum_congr rfl fun j _ => ?_

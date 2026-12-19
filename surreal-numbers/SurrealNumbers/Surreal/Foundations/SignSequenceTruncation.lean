@@ -17,17 +17,19 @@ namespace Surreal.Foundations.SignSequence
     truncate (truncate x b hb) c hc = truncate x c (hc.trans hb) := by
   apply ext
   intro i
+  change (if i < c then (if i < b then x.signAt i else 0) else 0) =
+    (if i < c then x.signAt i else 0)
   by_cases hi : i < c
-  · simp only [signAt_truncate, if_pos hi, if_pos (hi.trans_le hc)]
-  · simp only [signAt_truncate, if_neg hi]
+  · simp only [ite_eq_left hi, ite_eq_left (hi.trans_le hc)]
+  · simp only [ite_eq_right hi]
 
 @[simp] theorem truncate_birthday (x : SignSequence.{u}) :
     truncate x x.birthday le_rfl = x := by
   apply ext
   intro i
   by_cases hi : i < x.birthday
-  · simp only [signAt_truncate, if_pos hi]
-  · simp only [signAt_truncate, if_neg hi, (x.signAt_eq_zero_iff i).mpr (le_of_not_gt hi)]
+  · simp only [signAt_truncate, ite_eq_left hi]
+  · simp only [signAt_truncate, ite_eq_right hi, (x.signAt_eq_zero_iff i).mpr (le_of_not_gt hi)]
 
 /-- Prefixes are exactly the corresponding birthday truncations. -/
 theorem IsPrefix.truncate_eq {x y : SignSequence.{u}} (h : IsPrefix x y) :
@@ -35,15 +37,15 @@ theorem IsPrefix.truncate_eq {x y : SignSequence.{u}} (h : IsPrefix x y) :
   apply ext
   intro i
   by_cases hi : i < x.birthday
-  · simp only [signAt_truncate, if_pos hi, h.2 i hi]
-  · simp only [signAt_truncate, if_neg hi, (x.signAt_eq_zero_iff i).mpr (le_of_not_gt hi)]
+  · simp only [signAt_truncate, ite_eq_left hi, h.2 i hi]
+  · simp only [signAt_truncate, ite_eq_right hi, (x.signAt_eq_zero_iff i).mpr (le_of_not_gt hi)]
 
 /-- An earlier plus truncation is a left option of a later truncation. -/
 theorem leftOption_of_truncate (x : SignSequence.{u}) (b : Ordinal.{u})
     (hb : b ≤ x.birthday) (i : LeftIndex x) (hi : i.val.val < b) :
     ∃ k : LeftIndex (truncate x b hb), leftOption (truncate x b hb) k = leftOption x i := by
   let k : LeftIndex (truncate x b hb) :=
-    ⟨⟨i.val.val, hi⟩, by simpa only [signAt_truncate, if_pos hi] using i.property⟩
+    ⟨⟨i.val.val, hi⟩, by simpa only [signAt_truncate, ite_eq_left hi] using i.property⟩
   refine ⟨k, ?_⟩
   exact truncate_truncate x b hb i.val.val hi.le
 
@@ -52,7 +54,7 @@ theorem rightOption_of_truncate (x : SignSequence.{u}) (b : Ordinal.{u})
     (hb : b ≤ x.birthday) (i : RightIndex x) (hi : i.val.val < b) :
     ∃ k : RightIndex (truncate x b hb), rightOption (truncate x b hb) k = rightOption x i := by
   let k : RightIndex (truncate x b hb) :=
-    ⟨⟨i.val.val, hi⟩, by simpa only [signAt_truncate, if_pos hi] using i.property⟩
+    ⟨⟨i.val.val, hi⟩, by simpa only [signAt_truncate, ite_eq_left hi] using i.property⟩
   refine ⟨k, ?_⟩
   exact truncate_truncate x b hb i.val.val hi.le
 

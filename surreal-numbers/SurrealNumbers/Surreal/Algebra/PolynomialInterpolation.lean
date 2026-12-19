@@ -123,7 +123,7 @@ theorem localJetPolynomial_derivative (a : K) (m : ℕ) (c : ℕ → K)
     (derivative^[j] (localJetPolynomial a m c)).eval a = c j := by
   have h := taylor_localJetPolynomial_coeff a m c hj
   rw [taylor_coeff_eq_derivative] at h
-  exact (div_left_inj' (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))).mp h
+  exact (div_left_inj₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))).mp h
 
 /-- Finite Hermite interpolation, the existence and uniqueness clause of
 `polynomial:thm:crt`: at finitely many distinct nodes, arbitrary derivative
@@ -160,11 +160,11 @@ theorem exists_unique_hermite_interpolant_fin (a : ι → K) (ha : Function.Inje
   obtain ⟨p, hp, huniq⟩ := exists_unique_hermite_interpolant a ha m d
   refine ⟨p, ⟨hp.1, ?_⟩, ?_⟩
   · intro i j
-    simpa only [d, dif_pos j.isLt] using hp.2 i j.val j.isLt
+    simpa only [d, dite_eq_left j.isLt] using hp.2 i j.val j.isLt
   · intro q hq
     apply huniq q
     refine ⟨hq.1, fun i j hj => ?_⟩
-    simpa only [d, dif_pos hj] using hq.2 i ⟨j, hj⟩
+    simpa only [d, dite_eq_left hj] using hq.2 i ⟨j, hj⟩
 
 end CharZero
 

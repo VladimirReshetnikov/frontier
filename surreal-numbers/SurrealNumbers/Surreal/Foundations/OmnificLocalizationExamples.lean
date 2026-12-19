@@ -47,7 +47,7 @@ theorem omnificAway_constant_reflection_subsingleton (s : OmnificInteger.{u})
 theorem omnific_principal_small_module_of_unit_constant (f : OmnificInteger.{u})
     (hf : IsUnit (omnificConstantCoeff f)) (M : Type v) [AddCommGroup M]
     [Module (OmnificInteger.{u} ⧸ Ideal.span {f}) M] [Small.{u} M] : Subsingleton M := by
-  letI : Module OmnificInteger.{u} M := Module.compHom M (Ideal.Quotient.mk (Ideal.span {f}))
+  let : Module OmnificInteger.{u} M := Module.compHom M (Ideal.Quotient.mk (Ideal.span {f}))
   have hz (m : M) : m = 0 := by
     apply hf.smul_eq_zero.mp
     rw [← omnific_smul_small_eq_constant f m]

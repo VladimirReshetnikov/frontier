@@ -29,7 +29,7 @@ def powerSeriesFunction (f : PowerSeries ℝ) (x : SignSequence.{u}) : SignSeque
 @[simp] theorem powerSeriesFunction_of_isInfinitesimal (f : PowerSeries ℝ)
     (x : SignSequence.{u}) (hx : IsInfinitesimal x) :
     powerSeriesFunction f x = powerSeriesEvaluation x hx f := by
-  simp only [powerSeriesFunction, dif_pos hx]
+  simp only [powerSeriesFunction, dite_eq_left hx]
 
 @[simp] theorem powerSeriesFunction_zero (f : PowerSeries ℝ) :
     powerSeriesFunction f (0 : SignSequence.{u}) = ofReal (f.coeff 0) := by
@@ -70,7 +70,7 @@ def powerSeriesFunction (f : PowerSeries ℂ) (x : Surcomplex.{u}) : Surcomplex.
 @[simp] theorem powerSeriesFunction_of_isInfinitesimal (f : PowerSeries ℂ)
     (x : Surcomplex.{u}) (hx : IsInfinitesimal x) :
     powerSeriesFunction f x = powerSeriesEvaluation x hx f := by
-  simp only [powerSeriesFunction, dif_pos hx]
+  simp only [powerSeriesFunction, dite_eq_left hx]
 
 @[simp] theorem powerSeriesFunction_zero (f : PowerSeries ℂ) :
     powerSeriesFunction f (0 : Surcomplex.{u}) = ofComplex (f.coeff 0) := by

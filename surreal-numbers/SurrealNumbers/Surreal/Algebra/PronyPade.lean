@@ -83,17 +83,17 @@ theorem coeff_momentSeriesPoly (N : ℕ) (m : ℕ → K) (i : ℕ) :
   simp only [coeff_C_mul_X_pow]
   split_ifs with hi
   · rw [Finset.sum_eq_single (N - 1 - i)]
-    · rw [if_pos (by omega)]
+    · rw [ite_eq_left (by omega)]
     · intro j hj hji
       rw [mem_range] at hj
-      exact if_neg fun h => hji (by omega)
+      exact ite_eq_right fun h => hji (by omega)
     · intro h
       exact absurd (mem_range.mpr (by omega)) h
-  · exact Finset.sum_eq_zero fun j hj => if_neg fun h => hi (by rw [mem_range] at hj; omega)
+  · exact Finset.sum_eq_zero fun j hj => ite_eq_right fun h => hi (by rw [mem_range] at hj; omega)
 
 theorem coeff_momentSeriesPoly_of_lt (m : ℕ → K) {N j : ℕ} (hj : j < N) :
     (momentSeriesPoly N m).coeff (N - 1 - j) = m j := by
-  rw [coeff_momentSeriesPoly, if_pos (by omega)]
+  rw [coeff_momentSeriesPoly, ite_eq_left (by omega)]
   congr 1
   omega
 
@@ -101,7 +101,7 @@ theorem degree_momentSeriesPoly_lt (N : ℕ) (m : ℕ → K) :
     (momentSeriesPoly N m).degree < N := by
   rw [degree_lt_iff_coeff_zero]
   intro i hi
-  rw [coeff_momentSeriesPoly, if_neg (by omega)]
+  rw [coeff_momentSeriesPoly, ite_eq_right (by omega)]
 
 theorem momentSeriesPoly_sub (N : ℕ) (m m' : ℕ → K) :
     momentSeriesPoly N (m - m') = momentSeriesPoly N m - momentSeriesPoly N m' := by
@@ -146,7 +146,7 @@ theorem sub_X_pow_mul_divByMonic (q : K[X]) (N : ℕ) : q - X ^ N * (q /ₘ X ^ 
 
 theorem coeff_modByMonic_X_pow (q : K[X]) {N i : ℕ} (hi : i < N) :
     (q %ₘ X ^ N).coeff i = q.coeff i := by
-  rw [← sub_X_pow_mul_divByMonic, coeff_sub, coeff_X_pow_mul', if_neg (by omega), sub_zero]
+  rw [← sub_X_pow_mul_divByMonic, coeff_sub, coeff_X_pow_mul', ite_eq_right (by omega), sub_zero]
 
 theorem degree_divByMonic_X_pow_lt {q : K[X]} {d N : ℕ}
     (hq : q.degree < ((d + N : ℕ) : WithBot ℕ)) : (q /ₘ X ^ N).degree < d := by
@@ -165,8 +165,8 @@ theorem coeff_mul_momentSeriesPoly (m : ℕ → K) {F : K[X]} {d r N : ℕ} (hF 
   rw [Finset.sum_mul, finsetSum_coeff]
   refine Finset.sum_congr rfl fun j hj => ?_
   rw [mem_range] at hj
-  rw [← C_mul_X_pow_eq_monomial, mul_assoc, coeff_C_mul, coeff_X_pow_mul', if_pos (by omega),
-    coeff_momentSeriesPoly, if_pos (by omega)]
+  rw [← C_mul_X_pow_eq_monomial, mul_assoc, coeff_C_mul, coeff_X_pow_mul', ite_eq_left (by omega),
+    coeff_momentSeriesPoly, ite_eq_left (by omega)]
   congr 2
   omega
 
@@ -250,7 +250,7 @@ theorem coeff_reflect_padeNumerator_mul_inv (m : ℕ → K) {F : K[X]} (hF : F.M
               ((reflect (n - 1) R : PowerSeries K) * (reflect n F : PowerSeries K)⁻¹) := by
           ring
       _ = _ := by rw [hinv, mul_one]
-  rw [hmain, map_sub, PowerSeries.coeff_X_pow_mul', if_neg (by omega), sub_zero,
+  rw [hmain, map_sub, PowerSeries.coeff_X_pow_mul', ite_eq_right (by omega), sub_zero,
     Polynomial.coeff_coe, coeff_reflect, revAt_le (by omega), hS,
     coeff_momentSeriesPoly_of_lt m hj]
 
@@ -334,7 +334,7 @@ theorem eq_nodePoly_of_isRoot {F : K[X]} (hF : F.Monic) (hFd : F.natDegree = n)
       rw [degree_eq_natDegree hF.ne_zero, degree_eq_natDegree (nodePoly_monic b).ne_zero, hFd,
         natDegree_nodePoly]
     calc (F - nodePoly b).degree < F.degree :=
-          degree_sub_lt hdeg hF.ne_zero (by rw [hF.leadingCoeff, (nodePoly_monic b).leadingCoeff])
+          degree_sub_lt_left hdeg hF.ne_zero (by rw [hF.leadingCoeff, (nodePoly_monic b).leadingCoeff])
       _ = (univ : Finset (Fin n)).card := by
           rw [degree_eq_natDegree hF.ne_zero, hFd, card_univ, Fintype.card_fin]
   · rw [hroot i, (eval_nodePoly_eq_zero_iff b _).mpr ⟨i, rfl⟩]

@@ -89,9 +89,9 @@ theorem exists_lowerCoeff_ne_zero {P : Polynomial K}
   apply hP
   ext j
   rcases lt_trichotomy j P.natDegree with hj | rfl | hj
-  · rw [h ⟨j, hj⟩, coeff_X_pow, if_neg hj.ne]
+  · rw [h ⟨j, hj⟩, coeff_X_pow, ite_eq_right hj.ne]
   · rw [hm.coeff_natDegree, coeff_X_pow_self]
-  · rw [coeff_eq_zero_of_natDegree_lt hj, coeff_X_pow, if_neg hj.ne']
+  · rw [coeff_eq_zero_of_natDegree_lt hj, coeff_X_pow, ite_eq_right hj.ne']
 
 /-- Translation to depressed form followed by scaling is an explicit affine
 change of variable. -/

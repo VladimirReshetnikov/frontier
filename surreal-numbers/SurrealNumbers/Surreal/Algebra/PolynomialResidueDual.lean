@@ -35,7 +35,7 @@ theorem coeff_dualPolynomial (P : R[X]) (i k : ℕ) :
     _ = (C (P.coeff (k + i + 1)) * X ^ (k + i + 1 - 1 - i)).coeff k := by
       apply sum_eq_single (k + i + 1)
       · intro j hj hne
-        rw [coeff_C_mul_X_pow, if_neg]
+        rw [coeff_C_mul_X_pow, ite_eq_right]
         have hj' := (mem_Icc.mp hj).1
         omega
       · intro hnot
@@ -74,8 +74,8 @@ theorem sum_X_pow_mul_dualPolynomial (P : R[X]) :
           apply sum_subset (range_mono (by omega))
           intro i _ hni
           have hki : ¬i ≤ k := by simpa [mem_range] using hni
-          rw [if_neg hki]
-        _ = _ := sum_congr rfl fun i hi => if_pos (by simpa [mem_range] using hi)
+          rw [ite_eq_right hki]
+        _ = _ := sum_congr rfl fun i hi => ite_eq_left (by simpa [mem_range] using hi)
     rw [hsum, sum_const, card_range, nsmul_eq_mul, mul_comm, Nat.cast_add, Nat.cast_one]
   · rw [coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < k + 1)]
     simp
@@ -92,15 +92,15 @@ theorem coeff_modByMonic_X_pow_mul_dualPolynomial (P : R[X]) (hP : P.Monic)
   · have hdegree : (X ^ (j : ℕ) * dualPolynomial P i).degree < P.degree := by
       rw [degree_eq_natDegree hP.ne_zero, degree_lt_iff_coeff_zero]
       intro k hk
-      rw [coeff_X_pow_mul_dualPolynomial, if_pos (by omega)]
+      rw [coeff_X_pow_mul_dualPolynomial, ite_eq_left (by omega)]
       exact coeff_eq_zero_of_natDegree_lt (by omega)
     rw [(modByMonic_eq_self_iff hP).mpr hdegree,
-      coeff_X_pow_mul_dualPolynomial, if_pos (by omega)]
+      coeff_X_pow_mul_dualPolynomial, ite_eq_left (by omega)]
     by_cases hij : i = j
     · subst i
-      rw [if_pos rfl, show P.natDegree - 1 - (j : ℕ) + (j : ℕ) + 1 =
+      rw [ite_eq_left rfl, show P.natDegree - 1 - (j : ℕ) + (j : ℕ) + 1 =
         P.natDegree by omega, coeff_natDegree, hP.leadingCoeff]
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       exact coeff_eq_zero_of_natDegree_lt (by
         have hne : (i : ℕ) ≠ j := fun he => hij (Fin.ext he)
         omega)
@@ -110,7 +110,7 @@ theorem coeff_modByMonic_X_pow_mul_dualPolynomial (P : R[X]) (hP : P.Monic)
       intro k hk
       dsimp only [r]
       rw [coeff_sub, coeff_X_pow_mul_dualPolynomial, coeff_X_pow_mul',
-        if_pos hk, if_pos (by omega)]
+        ite_eq_left hk, ite_eq_left (by omega)]
       rw [show k - (j : ℕ) + (i : ℕ) + 1 = k - ((j : ℕ) - i - 1) by omega,
         sub_self]
     have hmod : (X ^ (j : ℕ) * dualPolynomial P i) %ₘ P = r := by
@@ -121,7 +121,7 @@ theorem coeff_modByMonic_X_pow_mul_dualPolynomial (P : R[X]) (hP : P.Monic)
           exact dvd_mul_left P _)
         _ = r := (modByMonic_eq_self_iff hP).mpr
           (hr.trans (by rw [degree_eq_natDegree hP.ne_zero]; exact_mod_cast j.isLt))
-    rw [hmod, if_neg (fun hij => hji (by simp [hij]))]
+    rw [hmod, ite_eq_right (fun hij => hji (by simp [hij]))]
     exact coeff_eq_zero_of_degree_lt
       (hr.trans_le (by exact_mod_cast (show (j : ℕ) ≤ P.natDegree - 1 by omega)))
 

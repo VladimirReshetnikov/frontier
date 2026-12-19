@@ -25,7 +25,7 @@ def growthDegree (z : Surcomplex.{u}) : WithBot SignSequence.{u} :=
 
 /-- On a nonzero normal form, degree is its actual leading growth exponent. -/
 theorem growthDegree_of_ne_zero {z : Surcomplex.{u}} (hz : z ≠ 0) :
-    growthDegree z = ↑(leadingExponent z) := if_neg hz
+    growthDegree z = ↑(leadingExponent z) := ite_eq_right hz
 
 @[simp] theorem growthDegree_eq_bot_iff (z : Surcomplex.{u}) : growthDegree z = ⊥ ↔ z = 0 := by
   by_cases hz : z = 0 <;> simp [growthDegree, hz]

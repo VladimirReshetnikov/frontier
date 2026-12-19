@@ -226,8 +226,8 @@ theorem exists_abs_sum_zsmul_le (H : AddSubgroup Δ) {Γ : Set Δ} (hpos : ∃ �
   have hφapp : ∀ m, φ m = ∑ j, m j • δ j := fun m => Fintype.linearCombination_apply ℤ δ m
   set L : Submodule ℤ (ι → ℤ) := (AddSubgroup.toIntSubmodule (saturation H)).comap φ
   have hL : ∀ m, m ∈ L ↔ φ m ∈ saturation H := fun m => Iff.rfl
-  letI : Module ℤ ((ι → ℤ) ⧸ L) := Submodule.Quotient.module L
-  haveI htf : Module.IsTorsionFree ℤ ((ι → ℤ) ⧸ L) := by
+  let : Module ℤ ((ι → ℤ) ⧸ L) := Submodule.Quotient.module L
+  have htf : Module.IsTorsionFree ℤ ((ι → ℤ) ⧸ L) := by
     refine Module.IsTorsionFree.of_smul_eq_zero fun r q hq => ?_
     obtain ⟨m, rfl⟩ := Submodule.Quotient.mk_surjective L q
     have hq' : (Submodule.Quotient.mk (r • m) : (ι → ℤ) ⧸ L) = 0 := hq
@@ -239,9 +239,9 @@ theorem exists_abs_sum_zsmul_le (H : AddSubgroup Δ) {Γ : Set Δ} (hpos : ∃ �
     obtain ⟨n, hn, hmem⟩ := (hL _).mp hq'
     rw [map_smul, smul_comm, zsmul_mem_iff_natAbs_nsmul_mem, smul_smul] at hmem
     exact (hL m).mpr ⟨r.natAbs * n, Nat.mul_pos (Int.natAbs_pos.mpr hr) hn, hmem⟩
-  haveI : Module.Finite ℤ ((ι → ℤ) ⧸ L) := Module.Finite.quotient ℤ L
-  haveI : Module.Free ℤ ((ι → ℤ) ⧸ L) := Module.free_of_finite_type_torsion_free'
-  haveI : Module.Projective ℤ ((ι → ℤ) ⧸ L) := Module.Projective.of_free
+  have : Module.Finite ℤ ((ι → ℤ) ⧸ L) := Module.Finite.quotient ℤ L
+  have : Module.Free ℤ ((ι → ℤ) ⧸ L) := Module.free_of_finite_type_torsion_free'
+  have : Module.Projective ℤ ((ι → ℤ) ⧸ L) := Module.Projective.of_free
   obtain ⟨s, hs⟩ := Module.projective_lifting_property L.mkQ LinearMap.id L.mkQ_surjective
   set p : (ι → ℤ) →ₗ[ℤ] (ι → ℤ) := LinearMap.id - s ∘ₗ L.mkQ with hpdef
   have hpL : ∀ m, p m ∈ L := by
@@ -384,7 +384,7 @@ omit [IsOrderedAddMonoid Δ] in
 theorem leadingCoeff_eq_one_of_one_add {u : R⟦Δ⟧} (hu : 0 < (u - 1).orderTop) :
     u.leadingCoeff = 1 := by
   have h : (u - 1).coeff 0 = 0 := coeff_eq_zero_of_lt_orderTop (by simpa using hu)
-  rw [coeff_sub, coeff_one, if_pos rfl, sub_eq_zero] at h
+  rw [coeff_sub, coeff_one, ite_eq_left rfl, sub_eq_zero] at h
   rw [leadingCoeff_eq, order_eq_zero_of_one_add hu, h]
 
 variable [NoZeroDivisors R]
@@ -434,7 +434,7 @@ theorem support_subset_twistMonoid (u : σ → R⟦Δ⟧) (j : σ) :
   · rw [h1, add_zero, coeff_one] at hsplit
     have hg0 : g = 0 := by
       by_contra hne
-      rw [if_neg hne] at hsplit
+      rw [ite_eq_right hne] at hsplit
       exact hg hsplit
     rw [hg0]
     exact (twistMonoid u).zero_mem
@@ -453,7 +453,7 @@ def supportSubmonoid (M : AddSubmonoid Δ) : Submonoid R⟦Δ⟧ where
     rw [coeff_one] at hg'
     have hg0 : g = 0 := by
       by_contra hne
-      exact hg' (if_neg hne)
+      exact hg' (ite_eq_right hne)
     rw [hg0]
     exact M.zero_mem
 
@@ -527,9 +527,9 @@ theorem exists_single_mul_eq {z : k⟦Δ⟧} (hz : z ≠ 0) :
     · simpa using h
     rw [coeff_sub, coeff_single_mul, coeff_one, sub_neg_eq_add]
     rcases hj.lt_or_eq with hlt | rfl
-    · rw [coeff_eq_zero_of_lt_order (add_lt_of_neg_left _ hlt), mul_zero, if_neg hlt.ne,
+    · rw [coeff_eq_zero_of_lt_order (add_lt_of_neg_left _ hlt), mul_zero, ite_eq_right hlt.ne,
         sub_zero]
-    · rw [zero_add, if_pos rfl, ← leadingCoeff_eq, inv_mul_cancel₀ hc, sub_self]
+    · rw [zero_add, ite_eq_left rfl, ← leadingCoeff_eq, inv_mul_cancel₀ hc, sub_self]
   · rw [← mul_assoc, single_mul_single, add_neg_cancel, mul_inv_cancel₀ hc, single_zero_one,
       one_mul]
 

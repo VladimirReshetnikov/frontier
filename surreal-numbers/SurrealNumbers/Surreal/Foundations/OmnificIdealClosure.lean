@@ -83,7 +83,7 @@ theorem omnificFiniteCongruenceClosure_eq_top_iff (J : Ideal OmnificInteger.{u})
 theorem omnificCongruenceTopology_dense_iff (J : Ideal OmnificInteger.{u}) :
     @Dense OmnificInteger omnificCongruenceTopology (J : Set OmnificInteger) ↔
       J.map omnificConstantCoeff = ⊤ := by
-  letI := omnificCongruenceTopology.{u}
+  let := omnificCongruenceTopology.{u}
   rw [dense_iff_closure_eq, omnificCongruenceTopology_closure_ideal]
   change (omnificFiniteCongruenceClosure J : Set OmnificInteger) =
     (⊤ : Ideal OmnificInteger) ↔ _

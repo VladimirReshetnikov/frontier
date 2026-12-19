@@ -354,7 +354,7 @@ theorem coeff_succ_formalExp_mul [CharZero K] (η : Γ) (n : ℕ) :
 
 /-- `hol:prop:expdomain`, differential identity: `D_z E_η = t^η E_η`. -/
 theorem derivative_formalExp [CharZero K] (η : Γ) :
-    PowerSeries.derivative K⟦Γ⟧ (formalExp η) = single η (1 : K) • formalExp η := by
+    PowerSeries.derivative (R := K⟦Γ⟧) (formalExp η) = single η (1 : K) • formalExp η := by
   ext n
   rw [PowerSeries.coeff_derivative, PowerSeries.coeff_smul, smul_eq_mul,
     coeff_succ_formalExp_mul]
@@ -389,7 +389,7 @@ theorem mem_strongDomain_formalExp_iff [CharZero K] (η : Γ) (x : K⟦Γ⟧) :
 theorem strongDomain_formalExp [CharZero K] (η : Γ) :
     strongDomain (formalExp η : PowerSeries K⟦Γ⟧) = {0} ∪ {x | x ≠ 0 ∧ -η < x.order} := by
   ext x
-  rw [mem_strongDomain_formalExp_iff, Set.mem_union, Set.mem_singleton_iff, Set.mem_setOf_eq]
+  rw [mem_strongDomain_formalExp_iff, Set.mem_union, Set.mem_singleton_iff, Set.mem_ofPred_eq]
   tauto
 
 /-- `hol:prop:expdomain`: a nonzero `x` lies outside the domain of `E_η` exactly on the closed
@@ -410,7 +410,7 @@ theorem formalExp_recurrence [CharZero K] (η : Γ) (n : ℕ) :
       ∑ j ∈ Finset.Icc 1 1, expRecCoeff η j n * PowerSeries.coeff (n + j) (formalExp η) =
       0 := by
   rw [Finset.Icc_self, Finset.sum_singleton]
-  simp only [expRecCoeff, one_ne_zero, if_false, if_true]
+  simp only [expRecCoeff, one_ne_zero, ite_false, ite_true]
   rw [mul_comm ((n : K⟦Γ⟧) + 1), coeff_succ_formalExp_mul, neg_mul, neg_add_cancel]
 
 omit [IsOrderedAddMonoid Γ] in
@@ -428,10 +428,10 @@ theorem escapeBound_formalExp_iff [CharZero K] (η : Γ) (x : K⟦Γ⟧) :
   have h0 : ∀ n, (expRecCoeff (K := K) η 0 n).order = η := fun n => by
     simp [expRecCoeff]
   have h1 : ∀ n, (expRecCoeff (K := K) η 1 n).order = 0 := fun n => by
-    simp only [expRecCoeff, one_ne_zero, if_false]
+    simp only [expRecCoeff, one_ne_zero, ite_false]
     rw [natCast_add_one_eq_single, order_single (Nat.cast_add_one_ne_zero n)]
   have hne : ∀ n, expRecCoeff (K := K) η 1 n ≠ 0 := fun n => by
-    simp only [expRecCoeff, one_ne_zero, if_false]
+    simp only [expRecCoeff, one_ne_zero, ite_false]
     rw [natCast_add_one_eq_single]
     exact single_ne_zero (Nat.cast_add_one_ne_zero n)
   constructor

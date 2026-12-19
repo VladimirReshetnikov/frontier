@@ -72,7 +72,7 @@ theorem nonnegativeSupport_eq_realConstant_of_finite (x : nonnegativeSupportSubr
   by_cases ha : a = 0
   · subst a
     simp only [ite_true, constantCoeff_eq]
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     rcases lt_or_gt_of_ne ha with h | h
     · exact (mem_nonnegativeSupportSubring_iff x.val).mp x.property a h
     · exact normalForm_coeff_eq_zero_of_finite hx h

@@ -52,7 +52,7 @@ def StronglySummable.toHahnFamily {ι : Type v} {f : ι → SignSequence.{u}}
 theorem StronglySummable.small_support_hsum {ι : Type v} [Small.{u} ι]
     {f : ι → SignSequence.{u}} (hf : StronglySummable f) :
     Small.{u} hf.toHahnFamily.hsum.support := by
-  letI : ∀ i, Small.{u} (hf.toHahnFamily i).support :=
+  let : ∀ i, Small.{u} (hf.toHahnFamily i).support :=
     fun i => small_support_rawNormalForm (f i)
   exact small_subset _root_.HahnSeries.SummableFamily.support_hsum_subset
 

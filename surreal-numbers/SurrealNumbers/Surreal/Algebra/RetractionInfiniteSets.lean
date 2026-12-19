@@ -35,7 +35,7 @@ theorem kernel_complement_infinite (ct : R →+* O) :
     Set.Infinite {x : R | ct x ≠ 0} := by
   apply Set.Infinite.mono (s := Set.range (fun n : ℕ => ((n + 1 : ℕ) : R)))
   · rintro x ⟨n, rfl⟩
-    simp only [Set.mem_setOf_eq, map_natCast]
+    simp only [Set.mem_ofPred_eq, map_natCast]
     exact_mod_cast Nat.succ_ne_zero n
   · apply Set.infinite_range_of_injective
     intro m n h

@@ -388,7 +388,7 @@ theorem affineJulia_eq_empty (h : ¬ ∃ u : Γ, IsOrderUnit u) (f : K[X]) :
 neighbourhood in `epd:def:affine-julia` is open. -/
 theorem iterEquicontinuousAt_of_notMem_affineJulia {f : K[X]} {x : K}
     (hx : x ∉ affineJulia v f) : IterEquicontinuousAt v f x := by
-  simp only [affineJulia, Set.mem_setOf_eq, not_not] at hx
+  simp only [affineJulia, Set.mem_ofPred_eq, not_not] at hx
   obtain ⟨U, hxU, hU, heq⟩ := hx
   intro γ
   obtain ⟨ρ, hρ⟩ := hU x hxU
@@ -463,8 +463,8 @@ theorem uniformEquicontinuousOn_hahn (h : ¬ ∃ u : Γ, IsOrderUnit u) {f : (k�
   obtain ⟨δ, hδ⟩ := uniformEquicontinuousOn_disk (addVal Γ k) h hA
     (by simpa only [addVal_apply] using hf) γ
   refine ⟨δ, fun x y hx hy hxy n => ?_⟩
-  have := hδ x (by simpa only [disk, Set.mem_setOf_eq, addVal_apply] using hx) y
-    (by simpa only [disk, Set.mem_setOf_eq, addVal_apply] using hy)
+  have := hδ x (by simpa only [disk, Set.mem_ofPred_eq, addVal_apply] using hx) y
+    (by simpa only [disk, Set.mem_ofPred_eq, addVal_apply] using hy)
     (by simpa only [addVal_apply] using hxy) n
   simpa only [addVal_apply] using this
 

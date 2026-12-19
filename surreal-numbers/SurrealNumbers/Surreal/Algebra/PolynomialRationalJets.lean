@@ -25,7 +25,7 @@ variable {K : Type*} [Field K]
 /-- Iterating formal differentiation recovers coefficients, with the
 factorial normalization used in `polynomial:eq:inversejet`. -/
 theorem constantCoeff_iterate_powerSeries_derivative (f : PowerSeries K) (j : ℕ) :
-    PowerSeries.constantCoeff ((PowerSeries.derivative K)^[j] f) =
+    PowerSeries.constantCoeff ((PowerSeries.derivative)^[j] f) =
       (j.factorial : K) * PowerSeries.coeff j f := by
   induction j generalizing f with
   | zero => simp [PowerSeries.coeff_zero_eq_constantCoeff]
@@ -39,7 +39,7 @@ factorials in characteristic zero. -/
 theorem coeff_eq_iterate_powerSeries_derivative_div_factorial [CharZero K]
     (f : PowerSeries K) (j : ℕ) :
     PowerSeries.coeff j f =
-      PowerSeries.constantCoeff ((PowerSeries.derivative K)^[j] f) / (j.factorial : K) := by
+      PowerSeries.constantCoeff ((PowerSeries.derivative)^[j] f) / (j.factorial : K) := by
   rw [constantCoeff_iterate_powerSeries_derivative]
   exact (mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))).symm
 
@@ -51,7 +51,7 @@ theorem derivative_taylor (q : K[X]) (a : K) :
 /-- The reciprocal rule for the Taylor series of a polynomial. Under the
 nonvanishing hypothesis used below this is the actual formal inverse. -/
 theorem derivative_inverse_taylor (q : K[X]) (a : K) :
-    PowerSeries.derivative K ((taylor a q : PowerSeries K)⁻¹) =
+    PowerSeries.derivative ((taylor a q : PowerSeries K)⁻¹) =
       -((taylor a q : PowerSeries K)⁻¹) ^ 2 *
         (taylor a q.derivative : PowerSeries K) := by
   rw [PowerSeries.derivative_inv', PowerSeries.derivative_coe, derivative_taylor]
@@ -76,7 +76,7 @@ numerator recurrence, with denominator `q^(j+1)`. This verifies the
 ordinary repeated quotient-rule computation in the formal Taylor ring. -/
 theorem iterate_derivative_inverse_taylor (q : K[X]) (a : K) (hq : q.eval a ≠ 0)
     (j : ℕ) :
-    (PowerSeries.derivative K)^[j] ((taylor a q : PowerSeries K)⁻¹) =
+    (PowerSeries.derivative)^[j] ((taylor a q : PowerSeries K)⁻¹) =
       (taylor a (reciprocalDerivativeNumerator q j) : PowerSeries K) *
         ((taylor a q : PowerSeries K)⁻¹) ^ (j + 1) := by
   have hcancel : (taylor a q : PowerSeries K) * (taylor a q : PowerSeries K)⁻¹ = 1 :=
@@ -110,7 +110,7 @@ gives the ordinary quotient-rule numerator over `q(a)^(j+1)`. -/
 theorem constantCoeff_iterate_derivative_inverse_taylor (q : K[X]) (a : K)
     (hq : q.eval a ≠ 0) (j : ℕ) :
     PowerSeries.constantCoeff
-        ((PowerSeries.derivative K)^[j] ((taylor a q : PowerSeries K)⁻¹)) =
+        ((PowerSeries.derivative)^[j] ((taylor a q : PowerSeries K)⁻¹)) =
       (reciprocalDerivativeNumerator q j).eval a / q.eval a ^ (j + 1) := by
   rw [iterate_derivative_inverse_taylor q a hq]
   simp [PowerSeries.constantCoeff_inv, div_eq_mul_inv]
@@ -132,7 +132,7 @@ theorem inverseJet_eq_sum_formal_derivatives [CharZero K]
     (q : K[X]) (a : K) (m : ℕ) :
     inverseJet q a m = ∑ j ∈ Finset.range m,
       C (PowerSeries.constantCoeff
-          ((PowerSeries.derivative K)^[j] ((taylor a q : PowerSeries K)⁻¹)) /
+          ((PowerSeries.derivative)^[j] ((taylor a q : PowerSeries K)⁻¹)) /
             (j.factorial : K)) * (X - C a) ^ j := by
   rw [inverseJet_eq_sum]
   apply Finset.sum_congr rfl

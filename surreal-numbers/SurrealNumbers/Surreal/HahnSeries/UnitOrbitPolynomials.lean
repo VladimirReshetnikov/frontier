@@ -391,9 +391,9 @@ theorem eventually_cofinite_eval_natCast [CharZero K] (P : K⟦Γ⟧[X]) (hP : P
     ∀ᶠ n : ℕ in Filter.cofinite, P.eval (n : K⟦Γ⟧) ≠ 0 ∧ (P.eval (n : K⟦Γ⟧)).order =
       P.support.inf' (Polynomial.support_nonempty.mpr hP) fun k => (P.coeff k).order := by
   have hG := Surreal.HahnSeries.gaussInitial_ne_zero 0 (0 : Γ) P hP
-  refine Filter.eventually_cofinite.mpr (((Polynomial.finite_setOf_isRoot hG).preimage
+  refine Filter.eventually_cofinite.mpr (((Polynomial.finite_setOfPred_isRoot hG).preimage
     (Nat.cast_injective (R := K)).injOn).subset fun n hn => ?_)
-  simp only [Set.mem_setOf_eq, Set.mem_preimage] at hn ⊢
+  simp only [Set.mem_ofPred_eq, Set.mem_preimage] at hn ⊢
   by_contra hroot
   apply hn
   refine ne_zero_and_order_eq_of_orderTop_eq ((?_ : _ = _).trans (coe_inf'_order P hP).symm)
@@ -457,10 +457,10 @@ theorem eventually_cofinite_eval_pow_of_not_isOfFinOrder {q : K⟦Γ⟧} (hq : q
     ∀ᶠ n : ℕ in Filter.cofinite, P.eval (q ^ n) ≠ 0 ∧ (P.eval (q ^ n)).order =
       P.support.inf' (Polynomial.support_nonempty.mpr hP) fun k => (P.coeff k).order := by
   have hG := Surreal.HahnSeries.gaussInitial_ne_zero 0 (0 : Γ) P hP
-  refine Filter.eventually_cofinite.mpr (((Polynomial.finite_setOf_isRoot hG).preimage
+  refine Filter.eventually_cofinite.mpr (((Polynomial.finite_setOfPred_isRoot hG).preimage
     (pow_injective_of_not_isOfFinOrder (coeff_zero_ne_zero_of_orderTop_eq_zero hq)
       hζ).injOn).subset fun n hn => ?_)
-  simp only [Set.mem_setOf_eq, Set.mem_preimage] at hn ⊢
+  simp only [Set.mem_ofPred_eq, Set.mem_preimage] at hn ⊢
   by_contra hroot
   apply hn
   refine ne_zero_and_order_eq_of_orderTop_eq ((?_ : _ = _).trans (coe_inf'_order P hP).symm)
@@ -494,7 +494,7 @@ theorem orderTop_unitShift_pos {q : K⟦Γ⟧} (hq : q.orderTop = 0) :
   have h1 : (single 0 (q.coeff 0)⁻¹ * q).orderTop = 0 := by
     rw [orderTop_mul, orderTop_single (inv_ne_zero hζ), hq, WithTop.coe_zero, add_zero]
   apply (Surreal.HahnSeries.coeff_zero_eq_zero_iff_orderTop_pos _ ?_).mp
-  · rw [unitShift, coeff_sub, coeff_single_zero_mul, inv_mul_cancel₀ hζ, coeff_one, if_pos rfl,
+  · rw [unitShift, coeff_sub, coeff_single_zero_mul, inv_mul_cancel₀ hζ, coeff_one, ite_eq_left rfl,
       sub_self]
   · exact (le_min h1.ge orderTop_one.ge).trans min_orderTop_le_orderTop_sub
 
@@ -634,7 +634,7 @@ theorem exists_forall_ge_orderTop_eval_pow_eq_unitClassValue [CharZero K] {q : K
     fun r => Surreal.HahnSeries.gaussInitial_ne_zero 0 _ _ (unitClassPoly_ne_zero hζ hP r)
   have hfin : (⋃ r : Fin h, {n : ℕ | (Surreal.HahnSeries.gaussInitial 0 (unitShift q).order
       (unitClassPoly q P r)).IsRoot ((n : K) * (unitShift q).coeff (unitShift q).order)}).Finite :=
-    Set.finite_iUnion fun r => (Polynomial.finite_setOf_isRoot (hG r)).preimage
+    Set.finite_iUnion fun r => (Polynomial.finite_setOfPred_isRoot (hG r)).preimage
       ((mul_left_injective₀ hd).comp (Nat.cast_injective (R := K))).injOn
   obtain ⟨M, hM⟩ := hfin.bddAbove
   refine ⟨M + 1, fun n hn => ?_⟩

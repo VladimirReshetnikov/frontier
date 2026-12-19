@@ -8,7 +8,7 @@ module
 public import CombinatorialGames.Game.IGame
 public meta import CombinatorialGames.Tactic.AddInstances
 
-import Mathlib.Data.Finite.Prod
+import Mathlib.Basic.Finite.Prod
 import Mathlib.Data.Set.Finite.Lattice
 
 /-!
@@ -276,8 +276,10 @@ protected theorem of_mem_moves {p : Player} [h : Numeric x] (hy : y ∈ x.moves 
 elab "numeric" : tactic =>
   addInstances <| .mk [`IGame.Numeric.of_mem_moves]
 
-protected theorem subposition [Numeric x] (h : Subposition y x) : Numeric y := by
-  induction x using IGame.moveRecOn generalizing ‹x.Numeric› with | ind x ih
+protected theorem subposition [hx : Numeric x] (h : Subposition y x) : Numeric y := by
+  revert hx h
+  induction x using IGame.moveRecOn with | ind x ih
+  intro hx h
   obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
   · exact .of_mem_moves hz
@@ -430,20 +432,25 @@ protected theorem of_mem_moves [h : Short x] {p} (hy : y ∈ x.moves p) : Short 
 elab "short" : tactic =>
   addInstances <| .mk [`IGame.Short.of_mem_moves]
 
-protected theorem subposition {x : IGame} [Short x] (h : Subposition y x) : Short y := by
-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
+protected theorem subposition {x : IGame} [hx : Short x] (h : Subposition y x) : Short y := by
+  revert hx h
+  induction x using IGame.moveRecOn with | ind x ih
+  intro hx h
   obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
   · exact .of_mem_moves hz
   · exact @ih p z hz (.of_mem_moves hz) hy
 
-theorem finite_setOf_subposition (x : IGame) [Short x] : {y | Subposition y x}.Finite := by
-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
-  convert Set.finite_iUnion fun p => (finite_moves p x).biUnion fun y hy ↦
+theorem finite_setOf_subposition (x : IGame) [hx : Short x] : {y | Subposition y x}.Finite := by
+  revert hx
+  induction x using IGame.moveRecOn with | ind x ih
+  intro hx
+  have hfin := Set.finite_iUnion fun p => (finite_moves p x).biUnion fun y hy ↦
     (@ih p y hy (.of_mem_moves hy)).insert y
-  ext
-  rw [Set.mem_setOf, subposition_iff_exists]
-  simp [wsubposition_iff_eq_or_subposition]
+  refine hfin.subset fun z hz ↦ ?_
+  obtain ⟨p, y, hy, h⟩ := subposition_iff_exists.mp hz
+  exact Set.mem_iUnion.mpr ⟨p, Set.mem_iUnion₂.mpr ⟨y, hy,
+    Set.mem_insert_iff.mpr (wsubposition_iff_eq_or_subposition.mp h)⟩⟩
 
 instance (x : IGame) [Short x] : Finite {y // Subposition y x} :=
   (Short.finite_setOf_subposition x).to_subtype

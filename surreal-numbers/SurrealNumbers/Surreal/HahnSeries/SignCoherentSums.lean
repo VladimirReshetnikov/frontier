@@ -412,10 +412,10 @@ theorem signCoherent_tfae [CharZero R] [Module ℚ Γ] [Nontrivial Γ] {σ : R} 
   have hm := main_tfae α ends hg0 hC0
   tfae_have 1 ↔ 2 := stronglySummable_atom_iff_orderBlock α ends σ hg hu hC β
   tfae_have 1 ↔ 3 := stronglySummable_atom_iff_vacuum α ends hg0 hC0 hβ
-  tfae_have 3 ↔ 4 := hm.out 0 1
-  tfae_have 3 ↔ 5 := hm.out 0 2
-  tfae_have 3 ↔ 6 := hm.out 0 3
-  tfae_have 3 ↔ 7 := hm.out 0 4
+  tfae_have 3 ↔ 4 := hm.out 1 2
+  tfae_have 3 ↔ 5 := hm.out 1 3
+  tfae_have 3 ↔ 6 := hm.out 1 4
+  tfae_have 3 ↔ 7 := hm.out 1 5
   tfae_finish
 
 end WickBlocks
@@ -472,10 +472,10 @@ theorem signCoherent_tfae_complex [Module ℚ Γ] [Nontrivial Γ] (α : A → V 
   have hm := main_tfae_matrix α hg0 C
   tfae_have 1 ↔ 2 := stronglySummable_atom_iff_orderBlock_complex α C σ hg hu hC β
   tfae_have 1 ↔ 3 := stronglySummable_atom_iff_vacuum α Subtype.val hg0 (fun e => e.2.2) hβ
-  tfae_have 3 ↔ 4 := hm.out 0 1
-  tfae_have 3 ↔ 5 := hm.out 0 2
-  tfae_have 3 ↔ 6 := hm.out 0 3
-  tfae_have 3 ↔ 7 := hm.out 0 4
+  tfae_have 3 ↔ 4 := hm.out 1 2
+  tfae_have 3 ↔ 5 := hm.out 1 3
+  tfae_have 3 ↔ 6 := hm.out 1 4
+  tfae_have 3 ↔ 7 := hm.out 1 5
   tfae_finish
 
 end Complex

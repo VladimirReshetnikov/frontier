@@ -39,7 +39,8 @@ theorem gaussExpansion_derivative (ρ : Γ) (P : K⟦Γ⟧[X]) :
         (gaussExpansion ρ P).map (Polynomial.derivative (R := K)) := by
   apply _root_.HahnSeries.ext
   funext g
-  apply Polynomial.ext
+  apply AddMonoidAlgebra.ext
+  apply Finsupp.ext
   intro j
   rw [coeff_coeff_gaussExpansion, Polynomial.coeff_derivative,
     ← Nat.cast_add_one, ← nsmul_eq_mul', _root_.HahnSeries.coeff_nsmul, Pi.smul_apply, nsmul_eq_mul',

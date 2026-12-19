@@ -278,7 +278,7 @@ image. -/
 theorem derivation_cofinal (D : Derivation R F F) (hD : D ≠ 0) (c : F) :
     (∃ x, c < D x) ∧ ∃ x, D x < c :=
   exists_lt_and_exists_gt_of_leibniz (isSigmaDerivation_derivation D).leibniz (map_neg D)
-    (fun h => hD (DFunLike.coe_injective (h.trans Derivation.coe_zero.symm))) c
+    (fun h => hD (DFunLike.coe_injective (h.trans FunLike.coe_zero.symm))) c
 
 end Derivation
 
@@ -305,7 +305,7 @@ theorem isConvexValuation_iff_ordConnected :
   constructor
   · intro hw
     refine ⟨fun a ha b hb x hx => ?_⟩
-    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     rcases lt_trichotomy x 0 with h | h | h
     · have h' := hw (neg_pos.2 h) (neg_le_neg hx.1)
       rw [w.map_neg, w.map_neg] at h'
@@ -481,7 +481,7 @@ theorem derivation_eq_zero_of_nonexpanding (hw : IsConvexValuation w)
       (WithTop.add_le_add_iff_left (w.ne_top_iff.2 (hE0 x))).1 (by rwa [add_zero])
     exact (abs_lt_of_valuation_nonneg hw (zero_lt_one.trans hu1) hwu h0).le
   exact DFunLike.coe_injective ((eq_zero_of_abs_le_of_leibniz
-    (isSigmaDerivation_derivation D).leibniz hbound).trans Derivation.coe_zero.symm)
+    (isSigmaDerivation_derivation D).leibniz hbound).trans FunLike.coe_zero.symm)
 
 end Derivation
 
@@ -799,10 +799,10 @@ theorem exists_profile_displacement (hw : IsConvexValuation w)
   refine ⟨⟨x, ?_⟩, ⟨x', ?_⟩⟩
   · have h := profile_antitone E hw hx.le
     rw [hr] at h
-    exact (lt_sub_iff_add_lt.2 (add_lt_iff_neg_left.2 hη0)).trans_le h
+    exact (lt_sub_iff_add_lt.2 ((add_lt_iff_neg_left γ).2 hη0)).trans_le h
   · have h := profile_antitone E hw hx'.le
     rw [hs] at h
-    exact h.trans_lt (add_lt_iff_neg_left.2 hη0)
+    exact h.trans_lt ((add_lt_iff_neg_left γ).2 hη0)
 
 /-- `thm:defect`: let `E` be an ordered exponential, `w` a nontrivial convex valuation onto `Γ`,
 and `σ ≠ id` a unital endomorphism with `w (σ y) = w y` for all `y ≠ 0`. Then the values

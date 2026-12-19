@@ -63,7 +63,7 @@ theorem numberFieldRestricted_ideal_definable (r : L) (hr : value p₀ q₀ r = 
   refine ⟨TailoredDetectorFormulas.ideal p₀ q₀, ?_⟩
   ext a
   have ha : (fun _ : Fin 1 => a 0) = a := funext fun i => congrArg a (Subsingleton.elim _ i)
-  simpa only [ha, Set.mem_setOf_eq, SetLike.mem_coe] using (numberFieldRestricted_native_ideal_iff o j r hr (a 0)).symm
+  simpa only [ha, Set.mem_ofPred_eq, SetLike.mem_coe] using (numberFieldRestricted_native_ideal_iff o j r hr (a 0)).symm
 
 omit [CharZero L] in
 /-- The complement also has a parameter-free native definition, with two existential witnesses. -/
@@ -73,7 +73,7 @@ theorem numberFieldRestricted_ideal_complement_definable (r : L) (hr : value p�
   refine ⟨TailoredDetectorFormulas.detector p₀ q₀, ?_⟩
   ext a
   have ha : (fun _ : Fin 1 => a 0) = a := funext fun i => congrArg a (Subsingleton.elim _ i)
-  simpa only [ha, Set.mem_setOf_eq, Set.mem_compl_iff, SetLike.mem_coe] using (numberFieldRestricted_native_detector_iff o j r hr (a 0)).symm
+  simpa only [ha, Set.mem_ofPred_eq, Set.mem_compl_iff, SetLike.mem_coe] using (numberFieldRestricted_native_detector_iff o j r hr (a 0)).symm
 
 /-- The retraction graph is parameter-free definable as a native binary relation. -/
 theorem numberFieldRestricted_graph_definable (r : L) (hr : value p₀ q₀ r = 0) :

@@ -42,7 +42,7 @@ theorem omegaPower_difference_leadingExponent_lt (a b c : SignSequence.{u})
   by_cases heb : leadingExponent (omegaPower a - omegaPower b) = b
   · rw [heb]
     exact hb
-  simp only [coeff_single, if_neg hea, if_neg heb, sub_self, ne_eq, not_true_eq_false] at hs
+  simp only [coeff_single, ite_eq_right hea, ite_eq_right heb, sub_self, ne_eq, not_true_eq_false] at hs
 
 /-- Distinct positive monomials below the generator's degree cannot be congruent modulo it. -/
 theorem omnific_principal_monomial_difference_not_mem (f : OmnificInteger.{u})
@@ -76,7 +76,7 @@ theorem omnific_principal_not_small_of_degree_pos (f : OmnificInteger.{u})
     (hf : 0 < leadingExponent (omnificToSurreal f)) :
     ¬ Small.{u} (OmnificInteger.{u} ⧸ Ideal.span {f}) := by
   intro h
-  letI := h
+  let := h
   exact positive_interval_not_small _ hf (small_of_injective (omnific_principal_interval_injective f))
 
 /-- Every nonconstant omnific integer has positive leading exponent. -/
@@ -116,7 +116,7 @@ theorem omnific_principal_quotient_small_iff (f : OmnificInteger.{u}) :
       ∃ n : ℤ, n ≠ 0 ∧ f = omnificIntCast n := by
   constructor
   · intro h
-    letI := h
+    let := h
     rcases omnific_small_quotient_kernel_cases (Ideal.span {f}) with hPi | ⟨n, hn, he⟩
     · exact False.elim (omnificPurelyInfiniteIdeal_ne_span_small {f} hPi)
     · have hd : f ∣ omnificIntCast (n : ℤ) := by
@@ -149,7 +149,7 @@ theorem omnific_small_ideal_small_generated_iff (I : Ideal OmnificInteger.{u})
     (∃ S : Set OmnificInteger.{u}, Small.{u} S ∧ Ideal.span S = I) ↔ I ≠ omnificPurelyInfiniteIdeal := by
   constructor
   · rintro ⟨S, hS, he⟩ hI
-    letI := hS
+    let := hS
     exact omnificPurelyInfiniteIdeal_ne_span_small S (he.trans hI)
   · intro hne
     rcases omnific_small_quotient_kernel_cases I with hI | ⟨n, _, rfl⟩

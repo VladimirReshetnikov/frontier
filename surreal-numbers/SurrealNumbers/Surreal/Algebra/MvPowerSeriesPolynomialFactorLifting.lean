@@ -33,7 +33,7 @@ theorem coeff_coeff_polynomialMvSeriesEmbedding (P : (MvPowerSeries σ R)[X])
     rw [polynomialMvSeriesEmbedding, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_monomial]
     rw [← map_pow, MvPowerSeries.coeff_mul_C, MvPowerSeries.coeff_map,
       Polynomial.C_mul_X_pow_eq_monomial]
-    simp only [Polynomial.coeff_monomial, apply_ite, map_zero]
+    simp only [Polynomial.coeff_monomial_apply, apply_ite, map_zero]
     split_ifs <;> rfl
 
 /-- Variable interchange is injective. -/
@@ -41,7 +41,7 @@ theorem polynomialMvSeriesEmbedding_injective :
     Function.Injective
       (polynomialMvSeriesEmbedding : (MvPowerSeries σ R)[X] → MvPowerSeries σ R[X]) := by
   intro P Q h
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   apply MvPowerSeries.ext
   intro d
@@ -66,13 +66,13 @@ theorem coeff_polynomialOfBoundedMvSeries (n : ℕ) (F : MvPowerSeries σ R[X]) 
     (polynomialOfBoundedMvSeries n F).coeff j =
       if j < n then mvPolynomialCoefficientSeries F j else 0 := by
   classical
-  simp [polynomialOfBoundedMvSeries, Polynomial.coeff_monomial, Finset.mem_range]
+  simp [polynomialOfBoundedMvSeries, Finsupp.single_apply]
 
 theorem degree_polynomialOfBoundedMvSeries_lt (n : ℕ) (F : MvPowerSeries σ R[X]) :
     (polynomialOfBoundedMvSeries n F).degree < n := by
   rw [Polynomial.degree_lt_iff_coeff_zero]
   intro j hj
-  rw [coeff_polynomialOfBoundedMvSeries, if_neg (Nat.not_lt.mpr hj)]
+  rw [coeff_polynomialOfBoundedMvSeries, ite_eq_right (Nat.not_lt.mpr hj)]
 
 /-- Reconstruction is inverse to variable interchange on uniformly bounded series. -/
 theorem polynomialMvSeriesEmbedding_polynomialOfBoundedMvSeries (n : ℕ)
@@ -80,7 +80,7 @@ theorem polynomialMvSeriesEmbedding_polynomialOfBoundedMvSeries (n : ℕ)
     polynomialMvSeriesEmbedding (polynomialOfBoundedMvSeries n F) = F := by
   apply MvPowerSeries.ext
   intro d
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [coeff_coeff_polynomialMvSeriesEmbedding, coeff_polynomialOfBoundedMvSeries]
   split_ifs with hj
@@ -96,7 +96,7 @@ theorem polynomialMvSeriesEmbedding_polynomialOfBoundedMvSeries (n : ℕ)
     polynomialMvSeriesEmbedding (p.map (MvPowerSeries.C (σ := σ))) = MvPowerSeries.C p := by
   apply MvPowerSeries.ext
   intro d
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [coeff_coeff_polynomialMvSeriesEmbedding, Polynomial.coeff_map]
   by_cases hd : d = 0
@@ -107,7 +107,7 @@ theorem polynomialMvSeriesEmbedding_polynomialOfBoundedMvSeries (n : ℕ)
 /-- Constant specialization commutes with the variable interchange. -/
 theorem map_constantCoeff_eq_coeff_zero_mvEmbedding (P : (MvPowerSeries σ R)[X]) :
     P.map MvPowerSeries.constantCoeff = MvPowerSeries.coeff 0 (polynomialMvSeriesEmbedding P) := by
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [Polynomial.coeff_map, coeff_coeff_polynomialMvSeriesEmbedding,
     MvPowerSeries.coeff_zero_eq_constantCoeff]
@@ -128,13 +128,13 @@ private theorem natDegree_polynomialOfBoundedMvSeries_succ_le (n : ℕ)
     (polynomialOfBoundedMvSeries (n + 1) F).natDegree ≤ n := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro j hj
-  rw [coeff_polynomialOfBoundedMvSeries, if_neg (by omega)]
+  rw [coeff_polynomialOfBoundedMvSeries, ite_eq_right (by omega)]
 
 private theorem topCoeff_polynomialOfBoundedMvSeries (p : R[X]) (hp : p.Monic)
     (F : MvPowerSeries σ R[X]) (hF₀ : MvPowerSeries.constantCoeff F = p)
     (hF : ∀ d, d ≠ 0 → (MvPowerSeries.coeff d F).degree < p.natDegree) :
     (polynomialOfBoundedMvSeries (p.natDegree + 1) F).coeff p.natDegree = 1 := by
-  rw [coeff_polynomialOfBoundedMvSeries, if_pos (Nat.lt_succ_self _)]
+  rw [coeff_polynomialOfBoundedMvSeries, ite_eq_left (Nat.lt_succ_self _)]
   apply MvPowerSeries.ext
   intro d
   rw [coeff_mvPolynomialCoefficientSeries]

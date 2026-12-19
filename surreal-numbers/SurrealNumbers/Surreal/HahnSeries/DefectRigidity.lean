@@ -149,9 +149,9 @@ def opActHom : (Module.End k V)⟦Γ⟧ →+* Module.End k⟦Γ⟧ (HahnModule �
   toFun := opAct
   map_one' := LinearMap.ext fun x => by
     rw [opAct_apply, end_one_smul, Equiv.symm_apply_apply, Equiv.apply_symm_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   map_mul' E F := LinearMap.ext fun x => by
-    rw [Module.End.mul_apply, opAct_apply, opAct_apply, opAct_apply,
+    rw [mul_apply_eq_comp, opAct_apply, opAct_apply, opAct_apply,
       Equiv.symm_apply_apply, Equiv.apply_symm_apply, end_mul_smul]
   map_zero' := LinearMap.ext fun x => by
     rw [opAct_apply, end_zero_smul, LinearMap.zero_apply]
@@ -430,14 +430,14 @@ theorem mem_hahnSubmodule_iff_opAct_C_leftInv (hS : Function.Injective S) {W : S
 theorem opAct_defectLeftInv_perturbOp (hS : Function.Injective S) {W : Submodule k V}
     (hW : IsCompl (LinearMap.range S) W) (hE : 0 < E.orderTop) (x : HahnModule Γ k V) :
     opAct (defectLeftInv hS hW hE) (perturbOp S E x) = x := by
-  rw [perturbOp_def, ← Module.End.mul_apply, ← opAct_mul, defectLeftInv_mul, opAct_one,
-    Module.End.one_apply]
+  rw [perturbOp_def, ← mul_apply_eq_comp, ← opAct_mul, defectLeftInv_mul, opAct_one,
+    one_apply_eq_self]
 
 /-- `L` vanishes on `W((t^Γ))`, since `U` does. -/
 theorem opAct_defectLeftInv_eq_zero (hS : Function.Injective S) {W : Submodule k V}
     (hW : IsCompl (LinearMap.range S) W) (hE : 0 < E.orderTop) {x : HahnModule Γ k V}
     (hx : x ∈ hahnSubmodule W) : opAct (defectLeftInv hS hW hE) x = 0 := by
-  rw [defectLeftInv, opAct_mul, Module.End.mul_apply,
+  rw [defectLeftInv, opAct_mul, mul_apply_eq_comp,
     (mem_hahnSubmodule_iff_opAct_C_leftInv hS hW x).mp hx, map_zero]
 
 /-- The projection `Π = I - AL` of the proof of `ihs:hh:thm:defect`. -/
@@ -457,7 +457,7 @@ theorem defectProj_mem (hS : Function.Injective S) {W : Submodule k V}
     defectProj hS hW hE x ∈ hahnSubmodule W := by
   have hP : defectProj hS hW hE = opAct (1 - (C S + E) * defectLeftInv hS hW hE) := by
     rw [defectProj, perturbOp_def, opAct_sub, opAct_one, opAct_mul]
-  rw [mem_hahnSubmodule_iff_opAct_C_leftInv hS hW, hP, ← Module.End.mul_apply, ← opAct_mul,
+  rw [mem_hahnSubmodule_iff_opAct_C_leftInv hS hW, hP, ← mul_apply_eq_comp, ← opAct_mul,
     C_leftInv_mul_defectProj, opAct_zero, LinearMap.zero_apply]
 
 /-- `Π` kills the range of `A`. -/

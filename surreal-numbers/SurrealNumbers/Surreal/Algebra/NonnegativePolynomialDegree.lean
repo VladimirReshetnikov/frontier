@@ -20,15 +20,15 @@ omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- The reciprocal-coordinate identity uses the polynomial's actual degree. -/
 theorem eval_reverse_reciprocal (p : F[X]) (x : F) (hx : x ≠ 0) :
     p.reverse.eval x * (x⁻¹) ^ p.natDegree = p.eval (x⁻¹) := by
-  letI : Invertible (x⁻¹) := invertibleOfNonzero (inv_ne_zero hx)
+  let : Invertible (x⁻¹) := invertibleOfNonzero (inv_ne_zero hx)
   simpa only [invOf_eq_inv, inv_inv, eval₂_id] using
     eval₂_reverse_mul_pow (RingHom.id F) (x⁻¹) p
 
 /-- A polynomial nonnegative everywhere has nonnegative leading coefficient. -/
 theorem leadingCoeff_nonneg_of_nonnegative (p : F[X])
     (hp : ∀ x : F, 0 ≤ p.eval x) : 0 ≤ p.leadingCoeff := by
-  letI : TopologicalSpace F := Preorder.topology F
-  letI : OrderTopology F := ⟨rfl⟩
+  let : TopologicalSpace F := Preorder.topology F
+  let : OrderTopology F := ⟨rfl⟩
   by_contra hn
   have hc : p.reverse.eval 0 < 0 := by
     simpa only [← coeff_zero_eq_eval_zero, coeff_zero_reverse] using (lt_of_not_ge hn)
@@ -50,8 +50,8 @@ theorem leadingCoeff_pos_of_nonnegative (p : F[X]) (hp : p ≠ 0)
 /-- The degree of an everywhere-nonnegative polynomial is even, including the zero polynomial. -/
 theorem even_natDegree_of_nonnegative (p : F[X])
     (hp : ∀ x : F, 0 ≤ p.eval x) : Even p.natDegree := by
-  letI : TopologicalSpace F := Preorder.topology F
-  letI : OrderTopology F := ⟨rfl⟩
+  let : TopologicalSpace F := Preorder.topology F
+  let : OrderTopology F := ⟨rfl⟩
   by_cases hz : p = 0
   · simp [hz]
   by_contra hn

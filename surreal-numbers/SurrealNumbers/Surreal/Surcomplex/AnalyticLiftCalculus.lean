@@ -33,7 +33,7 @@ theorem analyticLiftFunction_of_domain (f : ℝ → ℝ) (z : SignSequence.{u})
     (hz : IsFinite z) (hf : AnalyticAt ℝ f (standardPart z)) :
     analyticLiftFunction f z = analyticLift f z hz hf := by
   have h : IsFinite z ∧ AnalyticAt ℝ f (standardPart z) := ⟨hz, hf⟩
-  rw [analyticLiftFunction, dif_pos h]
+  rw [analyticLiftFunction, dite_eq_left h]
 
 /-- On its natural domain the recentered function is exactly the prescribed Taylor strong sum. -/
 theorem analyticLiftFunction_eq_strongSum (f : ℝ → ℝ) (z : SignSequence.{u})
@@ -186,7 +186,7 @@ theorem analyticLiftFunction_of_domain (f : ℂ → ℂ) (z : Surcomplex.{u})
     (hz : IsFinite z) (hf : AnalyticAt ℂ f (standardPart z)) :
     analyticLiftFunction f z = analyticLift f z hz hf := by
   have h : IsFinite z ∧ AnalyticAt ℂ f (standardPart z) := ⟨hz, hf⟩
-  rw [analyticLiftFunction, dif_pos h]
+  rw [analyticLiftFunction, dite_eq_left h]
 
 /-- On its natural domain the recentered function is exactly the prescribed Taylor strong sum. -/
 theorem analyticLiftFunction_eq_strongSum (f : ℂ → ℂ) (z : Surcomplex.{u})

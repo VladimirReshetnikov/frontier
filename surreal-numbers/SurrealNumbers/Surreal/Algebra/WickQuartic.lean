@@ -1,6 +1,6 @@
 import Surreal.Algebra.WickSemigroup
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 

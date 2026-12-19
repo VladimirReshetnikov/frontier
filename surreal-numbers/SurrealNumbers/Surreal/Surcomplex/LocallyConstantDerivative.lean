@@ -61,7 +61,7 @@ theorem infinitesimalIndicator_add (x ε : SignSequence.{u}) (hε : IsInfinitesi
     · intro h
       simpa only [add_neg_cancel_right] using infinitesimal_add h (infinitesimal_neg hε)
     · exact fun h => infinitesimal_add h hε
-  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_setOf_eq, hi]
+  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_ofPred_eq, hi]
 
 theorem fineHasDerivAt_infinitesimalIndicator (a : SignSequence.{u}) :
     FineHasDerivAt infinitesimalIndicator 0 a :=
@@ -90,7 +90,7 @@ def infinitesimalIndicator : Surcomplex.{u} → Surcomplex.{u} :=
     infinitesimalIndicator (0 : Surcomplex.{u}) = 1 := by
   have hz : IsInfinitesimal (0 : Surcomplex.{u}) :=
     ⟨SignSequence.infinitesimal_zero, SignSequence.infinitesimal_zero⟩
-  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_setOf_eq, if_pos hz]
+  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_ofPred_eq, ite_eq_left hz]
 
 @[simp] theorem infinitesimalIndicator_one :
     infinitesimalIndicator (1 : Surcomplex.{u}) = 0 := by
@@ -115,7 +115,7 @@ theorem infinitesimalIndicator_add (x ε : Surcomplex.{u}) (hε : IsInfinitesima
       simpa only [add_neg_cancel_right] using
         SignSequence.infinitesimal_add h (SignSequence.infinitesimal_neg hε.2)
     · exact fun h => SignSequence.infinitesimal_add h hε.2
-  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_setOf_eq,
+  simp only [infinitesimalIndicator, Set.indicator_apply, Set.mem_ofPred_eq,
     IsInfinitesimal, QuadraticAlgebra.re_add, QuadraticAlgebra.im_add, hr, hi]
 
 theorem fineHasDerivAt_infinitesimalIndicator (a : Surcomplex.{u}) :

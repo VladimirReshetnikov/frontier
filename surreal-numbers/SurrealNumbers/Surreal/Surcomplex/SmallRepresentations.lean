@@ -18,7 +18,7 @@ noncomputable section
 theorem omnific_no_small_faithfulSMul (M : Type v) [AddCommGroup M]
     [Module OmnificInteger.{u} M] [Small.{u} M] : ¬ FaithfulSMul OmnificInteger.{u} M := by
   intro h
-  letI := h
+  let := h
   apply omnificPurelyInfiniteIdeal_ne_bot.{u}
   apply le_bot_iff.mp
   intro x hx
@@ -31,7 +31,7 @@ theorem omnific_small_operator_formula (F : Type v) [Field F] (V : Type w)
     [AddCommGroup V] [Module F V] [Small.{u} V]
     (ρ : OmnificInteger.{u} →+* Module.End F V) (x : OmnificInteger.{u}) :
     ρ x = (omnificConstantCoeff x : Module.End F V) := by
-  letI : Small.{u} (Module.End F V) := small_of_injective DFunLike.coe_injective
+  let : Small.{u} (Module.End F V) := small_of_injective DFunLike.coe_injective
   exact omnific_small_ringHom_eq_constant ρ x
 
 /-- Evaluating the operator formula gives the ordinary integer multiple of every vector. -/
@@ -46,14 +46,14 @@ theorem omnific_small_operator_apply (F : Type v) [Field F] (V : Type w)
 theorem omnific_small_matrix_formula (F : Type v) [Field F] [Small.{u} F] (n : ℕ)
     (ρ : OmnificInteger.{u} →+* Matrix (Fin n) (Fin n) F) (x : OmnificInteger.{u}) :
     ρ x = (omnificConstantCoeff x : Matrix (Fin n) (Fin n) F) := by
-  letI : Small.{u} (Matrix (Fin n) (Fin n) F) :=
+  let : Small.{u} (Matrix (Fin n) (Fin n) F) :=
     inferInstanceAs (Small.{u} (Fin n → Fin n → F))
   exact omnific_small_ringHom_eq_constant ρ x
 
 /-- There exists exactly one such real omnific matrix representation. -/
 theorem omnific_small_matrix_unique (F : Type v) [Field F] [Small.{u} F] (n : ℕ) :
     ∃! _ρ : OmnificInteger.{u} →+* Matrix (Fin n) (Fin n) F, True := by
-  letI : Small.{u} (Matrix (Fin n) (Fin n) F) :=
+  let : Small.{u} (Matrix (Fin n) (Fin n) F) :=
     inferInstanceAs (Small.{u} (Fin n → Fin n → F))
   exact omnific_small_ringHom_unique _
 
@@ -69,7 +69,7 @@ theorem gaussianOmnific_no_small_faithfulSMul (M : Type v) [AddCommGroup M]
     [Module GaussianOmnificInteger.{u} M] [Small.{u} M] :
     ¬ FaithfulSMul GaussianOmnificInteger.{u} M := by
   intro h
-  letI := h
+  let := h
   apply gaussianOmnificPurelyInfiniteIdeal_ne_bot.{u}
   apply le_bot_iff.mp
   intro x hx
@@ -86,7 +86,7 @@ theorem gaussianOmnific_small_operator_formula (F : Type v) [Field F] (V : Type 
         ρ x = (SignSequence.omnificConstantCoeff (gaussianOmnificRe x) : Module.End F V) +
           (SignSequence.omnificConstantCoeff (gaussianOmnificIm x) : Module.End F V) *
             ρ gaussianOmnificI := by
-  letI : Small.{u} (Module.End F V) := small_of_injective DFunLike.coe_injective
+  let : Small.{u} (Module.End F V) := small_of_injective DFunLike.coe_injective
   refine ⟨?_, fun x => gaussianOmnific_small_ringHom_coordinates ρ x⟩
   have h := (gaussianOmnificSmallHomRootEquiv (Module.End F V) ρ).property
   rwa [gaussianOmnificSmallHomRootEquiv_value] at h

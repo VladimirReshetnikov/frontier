@@ -26,7 +26,7 @@ theorem det_blockDiagonal_dep {R H : Type*} [CommRing R] [Fintype H]
     (M : ∀ h, Matrix (ι h) (ι h) R) :
     (Matrix.blockDiagonal' M).det = ∏ h, (M h).det := by
   classical
-  letI : LinearOrder H := LinearOrder.lift' (Fintype.equivFin H) (Fintype.equivFin H).injective
+  let : LinearOrder H := LinearOrder.lift' (Fintype.equivFin H) (Fintype.equivFin H).injective
   rw [(Matrix.blockTriangular_blockDiagonal' M).det_fintype]
   apply Finset.prod_congr rfl
   intro h _

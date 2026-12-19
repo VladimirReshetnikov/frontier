@@ -49,7 +49,7 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 omit [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq n] in
 /-- Each column of an idempotent is fixed by it. -/
 theorem sum_mul_apply (hPP : P * P = P) (i j : n) : ∑ k, P i k * P k j = P i j := by
-  rw [← mul_apply, hPP]
+  rw [← Matrix.mul_apply, hPP]
 
 /-- Maximum principle: a `P`-harmonic vector takes its maximal value at every state reached
 by a positive entry from a maximizer. -/
@@ -69,7 +69,7 @@ theorem eq_of_isMax (hP : P ∈ rowStochastic K n) {x : n → K}
 /-- The maximum of every column of a stochastic idempotent sits on the diagonal. -/
 theorem apply_le_diag (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (i j : n) :
     P i j ≤ P j j := by
-  haveI : Nonempty n := ⟨i⟩
+  have : Nonempty n := ⟨i⟩
   obtain ⟨m, hm⟩ := Finite.exists_max fun r => P r j
   by_cases h : 0 < P m j
   · have hj : P j j = P m j :=
@@ -206,7 +206,7 @@ theorem mem_closedClasses_iff (hP : P ∈ rowStochastic K n) (hPP : P * P = P) {
     obtain ⟨j, hj, rfl⟩ := mem_closedClasses.1 hC
     refine ⟨⟨j, ?_⟩, fun i hi k hik => ?_⟩
     · ext k
-      simp only [Finset.mem_coe, mem_classOf, Set.mem_setOf_eq, reaches_iff hP hPP]
+      simp only [Finset.mem_coe, mem_classOf, Set.mem_ofPred_eq, reaches_iff hP hPP]
       constructor
       · intro hjk
         exact ⟨Or.inr hjk, Or.inr (pos_swap hP hPP hj hjk)⟩
@@ -254,8 +254,8 @@ theorem exists_mem_of_mem_closedClasses {C : Finset n} (hC : C ∈ closedClasses
 theorem apply_eq_ite (hP : P ∈ rowStochastic K n) (hPP : P * P = P) {j : n}
     (hj : 0 < P j j) (k : n) : P j k = if k ∈ classOf P j then P k k else 0 := by
   by_cases hjk : 0 < P j k
-  · rw [if_pos (mem_classOf.2 hjk), apply_eq_diag hP hPP hj hjk]
-  · rw [if_neg (by rwa [mem_classOf]),
+  · rw [ite_eq_left (mem_classOf.2 hjk), apply_eq_diag hP hPP hj hjk]
+  · rw [ite_eq_right (by rwa [mem_classOf]),
       le_antisymm (not_lt.1 hjk) (nonneg_of_mem_rowStochastic hP)]
 
 /-- Each column: `P i k` is the mass of row `i` on the row support of `k` times `P k k`. -/
@@ -264,8 +264,8 @@ theorem apply_eq_mass_mul (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (i k 
   rw [← sum_mul_apply hPP i k, Finset.sum_mul, classOf, Finset.sum_filter]
   refine Finset.sum_congr rfl fun m _ => ?_
   by_cases hkm : 0 < P k m
-  · rw [if_pos hkm, apply_swap_eq hP hPP hkm]
-  · rw [if_neg hkm]
+  · rw [ite_eq_left hkm, apply_swap_eq hP hPP hkm]
+  · rw [ite_eq_right hkm]
     by_cases hm : 0 < P m m
     · have hmk : ¬ 0 < P m k := fun hmk => hkm (pos_swap hP hPP hm hmk)
       rw [le_antisymm (not_lt.1 hmk) (nonneg_of_mem_rowStochastic hP), mul_zero]
@@ -314,21 +314,21 @@ theorem splitV_apply_eq (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (C : cl
 /-- The closed block `C_a = 𝟙 ν_a`: `P i k = ν_C(k)` for all `i, k ∈ C`. -/
 theorem apply_eq_splitV (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (C : closedClasses P)
     {i k : n} (hi : i ∈ (C : Finset n)) (hk : k ∈ (C : Finset n)) : P i k = splitV P C k := by
-  rw [splitV_apply, if_pos hk, ← apply_eq_diag hP hPP (eq_classOf_of_mem hP hPP C.2 hi).1]
+  rw [splitV_apply, ite_eq_left hk, ← apply_eq_diag hP hPP (eq_classOf_of_mem hP hPP C.2 hi).1]
   rw [← mem_classOf, (eq_classOf_of_mem hP hPP C.2 hi).2]
   exact hk
 
 /-- `ν_C` is positive on `C`. -/
 theorem splitV_pos (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (C : closedClasses P)
     {k : n} (hk : k ∈ (C : Finset n)) : 0 < splitV P C k := by
-  rw [splitV_apply, if_pos hk]
+  rw [splitV_apply, ite_eq_left hk]
   exact (eq_classOf_of_mem hP hPP C.2 hk).1
 
 omit [IsStrictOrderedRing K] in
 /-- `ν_C` vanishes off `C`. -/
 theorem splitV_eq_zero (C : closedClasses P) {k : n} (hk : k ∉ (C : Finset n)) :
     splitV P C k = 0 := by
-  rw [splitV_apply, if_neg hk]
+  rw [splitV_apply, ite_eq_right hk]
 
 /-- `ν_C` is a probability vector. -/
 theorem sum_splitV (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (C : closedClasses P) :
@@ -368,7 +368,7 @@ theorem apply_eq_splitU_mul_splitV (hP : P ∈ rowStochastic K n) (hPP : P * P =
     (C : closedClasses P) {k : n} (hk : k ∈ (C : Finset n)) (i : n) :
     P i k = splitU P i C * splitV P C k := by
   obtain ⟨hkk, hCk⟩ := eq_classOf_of_mem hP hPP C.2 hk
-  rw [apply_eq_mass_mul hP hPP i k, splitU_apply, splitV_apply, if_pos hk, hCk]
+  rw [apply_eq_mass_mul hP hPP i k, splitU_apply, splitV_apply, ite_eq_left hk, hCk]
 
 /-- Transient states (in no closed class) have vanishing columns; in particular the transient
 block `T_0` is zero. -/
@@ -382,13 +382,13 @@ theorem apply_eq_zero_of_transient (hP : P ∈ rowStochastic K n) (hPP : P * P =
 theorem splitU_mul_splitV (hP : P ∈ rowStochastic K n) (hPP : P * P = P) :
     splitU P * splitV P = P := by
   ext i k
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   by_cases hk : 0 < P k k
   · rw [Finset.sum_eq_single ⟨classOf P k, classOf_mem_closedClasses hk⟩]
-    · rw [splitU_apply, splitV_apply, if_pos (self_mem_classOf hk),
+    · rw [splitU_apply, splitV_apply, ite_eq_left (self_mem_classOf hk),
         apply_eq_mass_mul hP hPP i k]
     · intro D _ hD
-      rw [splitV_apply, if_neg, mul_zero]
+      rw [splitV_apply, ite_eq_right, mul_zero]
       intro hkD
       exact hD (Subtype.ext (eq_classOf_of_mem hP hPP D.2 hkD).2.symm)
     · intro h
@@ -423,12 +423,12 @@ theorem splitU_apply_of_mem (hP : P ∈ rowStochastic K n) (hPP : P * P = P)
 theorem splitV_mul_splitU (hP : P ∈ rowStochastic K n) (hPP : P * P = P) :
     splitV P * splitU P = 1 := by
   ext C D
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   have h : ∀ k, splitV P C k * splitU P k D = splitV P C k * (if C = D then 1 else 0) := by
     intro k
     by_cases hk : k ∈ (C : Finset n)
     · rw [splitU_apply_of_mem hP hPP C hk D]
-    · rw [splitV_apply, if_neg hk, zero_mul, zero_mul]
+    · rw [splitV_apply, ite_eq_right hk, zero_mul, zero_mul]
   rw [Finset.sum_congr rfl fun k _ => h k, ← Finset.sum_mul, sum_splitV hP hPP, one_mul]
 
 /-- The rows of the canonical `U` sum to one. -/
@@ -442,9 +442,9 @@ theorem sum_splitU (hP : P ∈ rowStochastic K n) (hPP : P * P = P) (i : n) :
   refine Finset.sum_congr rfl fun k _ => ?_
   by_cases hk : 0 < P k k
   · rw [Finset.sum_eq_single ⟨classOf P k, classOf_mem_closedClasses hk⟩]
-    · rw [if_pos (self_mem_classOf hk)]
+    · rw [ite_eq_left (self_mem_classOf hk)]
     · intro D _ hD
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hkD
       exact hD (Subtype.ext (eq_classOf_of_mem hP hPP D.2 hkD).2.symm)
     · intro h

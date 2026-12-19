@@ -63,6 +63,13 @@ theorem growthCoeff_leading_bound_hahnEmbedding (e : Γ →+ SignSequence.{u}) (
   rw [← hab, leadingExponent_hahnEmbedding]
   exact neg_le_neg (he.monotone (_root_.HahnSeries.order_le_of_coeff_ne_zero ha))
 
+private theorem growthCoeff_leadingExponent_hahnEmbedding
+    (e : Γ →+ SignSequence.{u}) (he : StrictMono e) (F : _root_.HahnSeries Γ ℂ) :
+    growthCoeff (hahnEmbedding e he F) (leadingExponent (hahnEmbedding e he F)) =
+      leadingCoeff (hahnEmbedding e he F) := by
+  rw [leadingExponent_hahnEmbedding, growthCoeff_hahnEmbedding, leadingCoeff_hahnEmbedding]
+  exact _root_.HahnSeries.leadingCoeff_eq.symm
+
 end Workspace
 
 /-- The actual leading coefficient is literally the coefficient at the actual leading exponent. -/
@@ -71,8 +78,8 @@ theorem growthCoeff_leadingExponent (z : Surcomplex.{u}) :
   obtain ⟨F, hF⟩ := coeff_mem_range_polynomialWorkspaceEmbedding (Polynomial.C z) 0
   have he : hahnEmbedding ((polynomialWorkspaceExponents (Polynomial.C z)).subtype.toAddMonoidHom)
       (fun _ _ h => h) F = z := by simpa only [Polynomial.coeff_C_zero, polynomialWorkspaceEmbedding] using hF
-  rw [← he, leadingExponent_hahnEmbedding, growthCoeff_hahnEmbedding, leadingCoeff_hahnEmbedding]
-  exact _root_.HahnSeries.leadingCoeff_eq.symm
+  rw [← he]
+  exact growthCoeff_leadingExponent_hahnEmbedding _ _ F
 
 /-- No nonzero actual complex normal-form coefficient occurs above the native degree. -/
 theorem growthCoeff_leading_bound (z : Surcomplex.{u}) (a : SignSequence.{u})
@@ -87,7 +94,7 @@ theorem growthCoeff_leading_bound (z : Surcomplex.{u}) (a : SignSequence.{u})
 theorem isGreatest_growthSupport {z : Surcomplex.{u}} (hz : z ≠ 0) :
     IsGreatest {a | growthCoeff z a ≠ 0} (leadingExponent z) := by
   refine ⟨?_, fun a ha => growthCoeff_leading_bound z a ha⟩
-  rw [Set.mem_setOf_eq, growthCoeff_leadingExponent]
+  rw [Set.mem_ofPred_eq, growthCoeff_leadingExponent]
   exact leadingCoeff_ne_zero hz
 
 /-- The actual normal-form leading coefficient multiplies with no cancellation. -/

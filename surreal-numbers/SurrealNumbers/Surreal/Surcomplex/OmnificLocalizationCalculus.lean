@@ -62,7 +62,7 @@ theorem omnificLocalizedQuotient_no_small_hom
   have h0 : (0 : ℤ ⧸ I.map omnificConstantCoeff) ∈
       (M.map (Ideal.Quotient.mk I)).map (omnificQuotientReflection I) :=
     ⟨Ideal.Quotient.mk I s, ⟨s, hs, rfl⟩, Ideal.Quotient.eq_zero_iff_mem.mpr hct⟩
-  letI : Subsingleton (OmnificLocalizedConstantQuotient I M) :=
+  let : Subsingleton (OmnificLocalizedConstantQuotient I M) :=
     LocalizationReflection.reflected_subsingleton _ _ h0
   rintro ⟨φ⟩
   let ψ := omnificLocalizedQuotientSmallHomEquiv I M B φ
@@ -154,7 +154,7 @@ theorem gaussianOmnificLocalizedQuotient_no_small_hom
   have h0 : (0 : GaussianInt ⧸ I.map gaussianOmnificConstantCoeff.{u}) ∈
       (M.map (Ideal.Quotient.mk I)).map (gaussianOmnificQuotientReflection I) :=
     ⟨Ideal.Quotient.mk I s, ⟨s, hs, rfl⟩, Ideal.Quotient.eq_zero_iff_mem.mpr hct⟩
-  letI : Subsingleton (GaussianOmnificLocalizedConstantQuotient I M) :=
+  let : Subsingleton (GaussianOmnificLocalizedConstantQuotient I M) :=
     LocalizationReflection.reflected_subsingleton _ _ h0
   rintro ⟨φ⟩
   let ψ := gaussianOmnificLocalizedQuotientSmallHomEquiv I M B φ

@@ -165,7 +165,7 @@ theorem reducePolynomial_ne_X_pow {P : Polynomial SignSequence.{u}}
   obtain ⟨j, hj, hneq⟩ := hres
   apply hneq
   have hc := congrArg (fun Q : ℝ[X] => Q.coeff j) heq
-  simpa only [reducePolynomial_coeff, coeff_X_pow, if_neg hj.ne] using hc
+  simpa only [reducePolynomial_coeff, coeff_X_pow, ite_eq_right hj.ne] using hc
 
 /-- A monic polynomial other than a pure power has a nonzero lower coefficient. -/
 theorem exists_lowerCoeff_ne_zero {P : Polynomial SignSequence.{u}}

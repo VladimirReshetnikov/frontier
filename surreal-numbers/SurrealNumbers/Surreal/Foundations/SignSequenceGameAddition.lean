@@ -29,7 +29,7 @@ of `found:eq:addcut`, rather than defining a new addition by transport. -/
 @[simp] theorem toSurreal_add (x y : SignSequence.{u}) :
     toSurreal (x + y) = toSurreal x + toSurreal y := by
   induction x, y using Prod.GameAdd.recursion simpler_wellFounded simpler_wellFounded with
-  | IH x y ih =>
+  | ind x y ih =>
     have hl :
         _root_.Surreal.toGame '' Set.range (toSurrealCut (addCut x y)).left =
           Game.mk '' ((· + toIGame y) '' (toIGame x).moves .left ∪

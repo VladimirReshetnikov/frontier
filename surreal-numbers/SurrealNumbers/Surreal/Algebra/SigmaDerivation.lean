@@ -288,7 +288,7 @@ theorem derivation_eq_zero_of_loss (hsurj : ∀ γ : Γ, ∃ x : K, v x = γ)
     rw [hcomp, v.map_mul] at h
     exact (WithTop.add_le_add_iff_left (v.ne_top_iff.2 (hE0 x))).1 h
   exact DFunLike.coe_injective
-    (((isSigmaDerivation_derivation D).eq_zero v hsurj hnt hbound).trans Derivation.coe_zero.symm)
+    (((isSigmaDerivation_derivation D).eq_zero v hsurj hnt hbound).trans FunLike.coe_zero.symm)
 
 /-- `thm:derivation-valued`, equivalent form: if `∂ ≠ 0`, then for every `γ : Γ` some `x` has
 `v (∂ y) < v y + γ` for `y = E x`, that is `v (∂ y) - v y < γ`. -/
@@ -297,7 +297,7 @@ theorem exists_loss_lt (hsurj : ∀ γ : Γ, ∃ x : K, v x = γ)
     (hE0 : ∀ x, E x ≠ 0) (hcomp : ∀ x, D (E x) = E x * D x) (hD : D ≠ 0) (γ : Γ) :
     ∃ x, v (D (E x)) < v (E x) + γ := by
   have hD' : (D : K → K) ≠ 0 := fun h =>
-    hD (DFunLike.coe_injective (h.trans Derivation.coe_zero.symm))
+    hD (DFunLike.coe_injective (h.trans FunLike.coe_zero.symm))
   obtain ⟨x, hx⟩ := (isSigmaDerivation_derivation D).exists_valuation_lt v hsurj hnt hD' γ
   refine ⟨x, ?_⟩
   rw [hcomp, v.map_mul]
@@ -328,10 +328,10 @@ theorem smul_ne_zero_and_comp (D : Derivation R K K) {E : K → K}
   refine ⟨fun h0 => hD ?_, fun x => ?_⟩
   · ext x
     have h := DFunLike.congr_fun h0 x
-    rw [Derivation.smul_apply, smul_eq_mul, Derivation.zero_apply, mul_eq_zero] at h
-    rw [Derivation.zero_apply]
+    rw [smul_apply, smul_eq_mul, zero_apply, mul_eq_zero] at h
+    rw [zero_apply]
     exact h.resolve_left hc
-  · rw [Derivation.smul_apply, Derivation.smul_apply, hcomp, smul_eq_mul, smul_eq_mul]
+  · rw [smul_apply, smul_apply, hcomp, smul_eq_mul, smul_eq_mul]
     ring
 
 /-- `cor:no-contraction`, rescaled: for every nonzero `c`, the derivation `c ∂` of a nonzero
@@ -342,7 +342,7 @@ theorem not_forall_le_mul (hsurj : ∀ γ : Γ, ∃ x : K, v x = γ)
     (hc : c ≠ 0) : ¬ ∀ y, y ≠ 0 → v y ≤ v (c * D y) := fun h => by
   obtain ⟨hcD, hcomp'⟩ := smul_ne_zero_and_comp D hcomp hD hc
   refine not_forall_le v hsurj hnt (c • D) hE0 hcomp' hcD fun y hy => ?_
-  rw [Derivation.smul_apply, smul_eq_mul]
+  rw [smul_apply, smul_eq_mul]
   exact h y hy
 
 /-- `cor:no-contraction`, rescaled: for every nonzero `c`, the derivation `c ∂` of a nonzero

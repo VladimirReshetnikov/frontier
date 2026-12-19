@@ -54,7 +54,7 @@ theorem ofReal_mem_nonnegativeSupportSubring (r : ℝ) :
     ofReal r ∈ nonnegativeSupportSubring.{u} := by
   rw [mem_nonnegativeSupportSubring_iff]
   intro a ha
-  simp only [normalForm_ofReal, coeff_single, if_neg (ne_of_lt ha)]
+  simp only [normalForm_ofReal, coeff_single, ite_eq_right (ne_of_lt ha)]
 
 /-- Constant coefficient, restricted to the actual nonnegative-support subring. -/
 def constantCoeff : nonnegativeSupportSubring.{u} →+* ℝ :=

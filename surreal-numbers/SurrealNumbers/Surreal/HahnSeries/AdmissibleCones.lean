@@ -352,7 +352,7 @@ intersection of the finitely many weak half-spaces `⟨pₗⱼ, δ⟩ ≥ 0`. -/
 theorem adm_semilinearSet [Finite L] (b : L → ι → ℕ) (p : (l : L) → J l → ι → ℕ) :
     adm (G := G) (semilinearSet b p) = ⋂ l, ⋂ j, {δ | 0 ≤ pairing (p l j) δ} := by
   ext δ
-  simp only [mem_adm_semilinearSet_iff, Set.mem_iInter, Set.mem_setOf_eq]
+  simp only [mem_adm_semilinearSet_iff, Set.mem_iInter, Set.mem_ofPred_eq]
 
 /-- `ent:mv:thm:semilinear`: the offsets impose no inequalities; replacing them
 does not change the admissible set. -/
@@ -489,7 +489,7 @@ theorem not_mem_adm_parabola_of_eq_zero_of_neg {δ : Fin 2 → ℝ} (hw : δ 1 =
 theorem adm_parabola :
     adm (G := ℝ) parabola = {δ | 0 < δ 1} ∪ {δ | δ 1 = 0 ∧ 0 ≤ δ 0} := by
   ext δ
-  simp only [Set.mem_union, Set.mem_setOf_eq]
+  simp only [Set.mem_union, Set.mem_ofPred_eq]
   constructor
   · intro h
     rcases lt_trichotomy (δ 1) 0 with hw | hw | hw
@@ -540,7 +540,7 @@ theorem parabola_growth {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRi
     {n : ℕ | (n : K) ^ 4 + ((n : K) + (n : K) ^ 2) * γ ≤ b}.Finite := by
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * |γ| + |b| + 1)
   refine (Set.finite_Iic N).subset fun n hn => ?_
-  rw [Set.mem_setOf_eq] at hn
+  rw [Set.mem_ofPred_eq] at hn
   rw [Set.mem_Iic]
   by_contra hlt
   rw [not_le] at hlt

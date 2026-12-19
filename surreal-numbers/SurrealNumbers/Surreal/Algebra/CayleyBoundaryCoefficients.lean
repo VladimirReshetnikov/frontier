@@ -49,7 +49,7 @@ theorem eval_transform_of_second_zero (p : R[X]) (N : ℕ) (hp : p.natDegree ≤
     · subst j
       simp
     · have hsub : N - j ≠ 0 := by omega
-      simp [hB, hsub, coeff_monomial, he]
+      simp [hB, hsub, he]
   · intro p q _ _ hp hq
     simp only [transform_add, eval_add, hp, hq, coeff_add, add_mul]
 

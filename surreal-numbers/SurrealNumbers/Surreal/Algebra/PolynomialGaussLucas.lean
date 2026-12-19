@@ -54,7 +54,7 @@ theorem criticalWeightTotal_pos (p : (Complexify F)[X]) (hn : 0 < p.natDegree)
   have hcard : 0 < Fintype.card p.roots := by
     rw [Multiset.card_coe, ← hs.natDegree_eq_card_roots]
     exact hn
-  letI : Nonempty p.roots := Fintype.card_pos_iff.mp hcard
+  let : Nonempty p.roots := Fintype.card_pos_iff.mp hcard
   exact sum_pos (fun a _ => criticalRootWeight_pos p hw a) univ_nonempty
 
 /-- Conjugating the inverse produces the positive inverse-square coefficient. -/
@@ -221,6 +221,6 @@ theorem iterate_derivative_roots_subset_convexHull (p : (Complexify F)[X]) (k : 
     intro w hw
     apply convexHull_min hinc (convex_convexHull F _)
     exact critical_point_mem_convexHull_roots ((derivative^[k]) p) hn
-      (hs k (Nat.lt_succ_self k)) (by simpa only [Function.iterate_succ_apply', Set.mem_setOf_eq] using hw)
+      (hs k (Nat.lt_succ_self k)) (by simpa only [Function.iterate_succ_apply', Set.mem_ofPred_eq] using hw)
 
 end Surreal.FinitePolynomial

@@ -18,7 +18,7 @@ open FirstOrder FirstOrder.Language
 open IntegerPolynomialFormulas
 
 /-- The source's parameter-free type, expressed as a set of native formulas. -/
-def formulas (δ : Language.ring.Formula (Fin 1)) : Set (Language.ring.Formula (Fin 1)) :=
+noncomputable def formulas (δ : Language.ring.Formula (Fin 1)) : Set (Language.ring.Formula (Fin 1)) :=
   insert δ (nonvanishing '' {p : Polynomial ℤ | p ≠ 0})
 
 /-- Realization of every formula in a unary partial type by one element. -/

@@ -115,7 +115,7 @@ theorem omnificEuclideanSequence_division (t : OmnificInteger.{u})
         omnificEuclideanSequence t ht (n + 2) := by
     cases n with
     | zero => simpa only [ite_true, _root_.mul_one] using omnificEuclideanSequence_first t ht
-    | succ n => simpa only [Nat.succ_ne_zero, if_false] using
+    | succ n => simpa only [Nat.succ_ne_zero, ite_false] using
         omnificEuclideanSequence_recurrence t ht n
   obtain ⟨hq, hr⟩ := omnific_division_unique _ _ _ _ hb he ⟨hr, hl⟩
   exact ⟨hq.symm, hr.symm⟩

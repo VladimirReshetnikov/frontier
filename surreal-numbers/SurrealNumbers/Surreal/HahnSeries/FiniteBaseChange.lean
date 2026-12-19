@@ -329,8 +329,8 @@ attribute [local instance] hahnBaseChangeAlgebra
 coefficientwise action exhausts the automorphism group of `F((t^Γ)) / M((t^Γ))`. -/
 theorem hahnAutHom_bijective [FiniteDimensional M F] [IsGalois M F] :
     Function.Bijective (hahnAutHom Γ M F) := by
-  haveI := free_hahn Γ M F
-  haveI := finite_hahn Γ M F
+  have := free_hahn Γ M F
+  have := finite_hahn Γ M F
   refine hahnAutHom_injective.bijective_of_nat_card_le ?_
   calc Nat.card (F⟦Γ⟧ ≃ₐ[M⟦Γ⟧] F⟦Γ⟧) ≤ Nat.card (F⟦Γ⟧ →ₐ[M⟦Γ⟧] F⟦Γ⟧) :=
         Nat.card_le_card_of_injective _ AlgEquiv.coe_toAlgHom_injective
@@ -373,7 +373,7 @@ variable (Γ M F) in
 /-- `tail:lem:basechange`, Galois clause: if `F / M` is finite Galois, so is the Hahn
 base change `F((t^Γ)) / M((t^Γ))`. -/
 theorem isGalois_hahn [FiniteDimensional M F] [IsGalois M F] : IsGalois M⟦Γ⟧ F⟦Γ⟧ := by
-  haveI := finite_hahn Γ M F
+  have := finite_hahn Γ M F
   refine IsGalois.of_card_aut_eq_finrank _ _ ?_
   rw [finrank_hahn Γ M F, ← IsGalois.card_aut_eq_finrank M F]
   exact (Nat.card_eq_of_bijective _ hahnAutHom_bijective).symm

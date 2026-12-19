@@ -23,7 +23,7 @@ theorem ringHom_injective_charZero {R : Type*} [Ring R] [CharZero R]
 /-- The Gaussian integer ring is not a field: two is a nonzero nonunit. -/
 theorem not_isField : ¬ IsField GaussianInt := by
   intro h
-  letI := h.toField
+  let := h.toField
   have hu : IsUnit (2 : GaussianInt) := isUnit_iff_ne_zero.mpr (by norm_num)
   have hn := (Zsqrtd.isUnit_iff_norm_isUnit (2 : GaussianInt)).mp hu
   norm_num [Int.isUnit_iff, Zsqrtd.norm] at hn
@@ -31,7 +31,7 @@ theorem not_isField : ¬ IsField GaussianInt := by
 /-- Each Gaussian prime generates a maximal ordinary Gaussian ideal. -/
 theorem prime_span_isMaximal (d : GaussianInt) (hd : Prime d) :
     (Ideal.span {d}).IsMaximal := by
-  letI : (Ideal.span {d}).IsPrime := (Ideal.span_singleton_prime hd.ne_zero).mpr hd
+  let : (Ideal.span {d}).IsPrime := (Ideal.span_singleton_prime hd.ne_zero).mpr hd
   exact IsPrime.to_maximal_ideal (fun h => hd.ne_zero (Ideal.span_singleton_eq_bot.mp h))
 
 /-- A Gaussian prime quotient is a finite field of its already computed norm cardinality. -/

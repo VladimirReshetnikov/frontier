@@ -114,8 +114,8 @@ theorem omnificPadicTopology_hasBasis_zero (p : ℕ) :
 theorem omnificPadicTopology_closure_zero (p : ℕ) [Fact p.Prime] :
     @closure OmnificInteger.{u} (omnificPadicTopology p) {0} =
       (omnificPurelyInfiniteIdeal : Set OmnificInteger) := by
-  letI := omnificPadicTopology p
-  letI := omnificPadicTopology_isTopologicalRing p
+  let := omnificPadicTopology.{u} p
+  let := omnificPadicTopology_isTopologicalRing.{u} p
   rw [IdealCongruenceTopology.closure_zero_of_hasBasis (fun k => (omnificPadicIdeal p) ^ k)
     (omnificPadicTopology_hasBasis_zero p), iInf_omnificPadicIdeal_pow]
 
@@ -124,8 +124,8 @@ theorem omnificPadicTopology_inseparable_iff (p : ℕ) [Fact p.Prime]
     (x y : OmnificInteger.{u}) :
     @Inseparable OmnificInteger (omnificPadicTopology p) x y ↔
       omnificConstantCoeff x = omnificConstantCoeff y := by
-  letI := omnificPadicTopology p
-  letI := omnificPadicTopology_isTopologicalRing p
+  let := omnificPadicTopology.{u} p
+  let := omnificPadicTopology_isTopologicalRing.{u} p
   rw [addGroup_inseparable_iff]
   change x - y ∈ closure ({0} : Set OmnificInteger) ↔ _
   rw [omnificPadicTopology_closure_zero]
@@ -135,8 +135,8 @@ theorem omnificPadicTopology_inseparable_iff (p : ℕ) [Fact p.Prime]
 /-- For each ordinary prime the actual omnific p-adic topology is not Hausdorff. -/
 theorem omnificPadicTopology_not_t2Space (p : ℕ) [Fact p.Prime] :
     ¬ @T2Space OmnificInteger.{u} (omnificPadicTopology p) := by
-  letI := omnificPadicTopology p
-  letI := omnificPadicTopology_isTopologicalRing p
+  let := omnificPadicTopology.{u} p
+  let := omnificPadicTopology_isTopologicalRing.{u} p
   rw [IsTopologicalAddGroup.t2Space_iff_zero_closed, ← closure_eq_iff_isClosed,
     omnificPadicTopology_closure_zero]
   intro h
@@ -155,8 +155,7 @@ def omnificCongruenceSeparationEquiv : SeparationQuotient OmnificInteger.{u} ≃
 /-- The map to the ordinary congruence separation quotient extracts the integer constant. -/
 @[simp] theorem omnificCongruenceSeparationEquiv_mk (x : OmnificInteger.{u}) :
     omnificCongruenceSeparationEquiv (SeparationQuotient.mk x) = omnificConstantCoeff x := by
-  simp only [omnificCongruenceSeparationEquiv, RingEquiv.trans_apply,
-    IdealCongruenceTopology.separationQuotientEquiv_mk, omnificQuotientEquiv]
+  simp only [omnificCongruenceSeparationEquiv, omnificQuotientEquiv]
   exact RingHom.quotientKerEquivOfSurjective_apply_mk omnificConstantCoeff_surjective x
 
 end CongruenceSeparation
@@ -176,10 +175,9 @@ def omnificPadicSeparationEquiv (p : ℕ) [Fact p.Prime] :
     letI := omnificPadicTopology.{u} p
     letI := omnificPadicTopology_isTopologicalRing.{u} p
     omnificPadicSeparationEquiv p (SeparationQuotient.mk x) = omnificConstantCoeff x := by
-  letI := omnificPadicTopology.{u} p
-  letI := omnificPadicTopology_isTopologicalRing.{u} p
-  simp only [omnificPadicSeparationEquiv, RingEquiv.trans_apply,
-    IdealCongruenceTopology.separationQuotientEquiv_mk, omnificQuotientEquiv]
+  let := omnificPadicTopology.{u} p
+  let := omnificPadicTopology_isTopologicalRing.{u} p
+  simp only [omnificPadicSeparationEquiv, omnificQuotientEquiv]
   exact RingHom.quotientKerEquivOfSurjective_apply_mk omnificConstantCoeff_surjective x
 
 

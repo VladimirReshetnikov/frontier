@@ -34,7 +34,7 @@ theorem coeff_bezoutKernel (P : R[X]) (i : ℕ) :
   simp only [sum_ite_eq, mem_range]
   split_ifs with hi
   · rfl
-  · apply Polynomial.ext
+  · refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
     intro j
     rw [coeff_zero, coeff_dualPolynomial]
     exact (coeff_eq_zero_of_natDegree_lt (by omega : P.natDegree < j + i + 1)).symm
@@ -58,7 +58,7 @@ theorem sub_mul_bezoutKernel (P : R[X]) :
     (C (X : R[X]) - X) * bezoutKernel P = C P - P.map (C : R →+* R[X]) := by
   ext i j
   cases i <;> cases j <;>
-    simp [sub_mul, coeff_sub, coeff_C_mul, coeff_C, coeff_map,
+    simp [sub_mul, coeff_C_mul, coeff_C, coeff_map,
       coeff_X_mul, coeff_bezoutKernel, coeff_dualPolynomial, Nat.add_assoc]
   rw [sub_eq_zero]
   congr 1

@@ -196,13 +196,13 @@ theorem natDegree_hermiteG_lt (a : Fin n → K) (i : Fin n) : (hermiteG a i).nat
 theorem hermiteH_ne_zero (ha : Function.Injective a) (i : Fin n) : hermiteH a i ≠ 0 := by
   intro h0
   have h := eval_hermiteH ha i i
-  rw [h0, eval_zero, if_pos rfl] at h
+  rw [h0, eval_zero, ite_eq_left rfl] at h
   exact zero_ne_one h
 
 theorem hermiteG_ne_zero (ha : Function.Injective a) (i : Fin n) : hermiteG a i ≠ 0 := by
   intro h0
   have h := eval_derivative_hermiteG ha i i
-  rw [h0, derivative_zero, eval_zero, if_pos rfl] at h
+  rw [h0, derivative_zero, eval_zero, ite_eq_left rfl] at h
   exact zero_ne_one h
 
 /-- `prony:eq:diff`: the differential `dm_k = ∑_i (a_i^k dw_i + w_i k a_i^{k-1} da_i)` of the
@@ -251,14 +251,14 @@ theorem momentLinear_momentDiff_hermiteH (ha : Function.Injective a) (w dw da : 
     (i : Fin n) : momentLinear (momentDiff a w dw da) (hermiteH a i) = dw i := by
   rw [momentLinear_momentDiff]
   simp only [eval_hermiteH ha, eval_derivative_hermiteH ha, ite_mul, one_mul, zero_mul, mul_zero,
-    add_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    add_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- `prony:eq:invdiff`, node rows: `(dL)(G_i) = w_i da_i`. -/
 theorem momentLinear_momentDiff_hermiteG (ha : Function.Injective a) (w dw da : Fin n → K)
     (i : Fin n) : momentLinear (momentDiff a w dw da) (hermiteG a i) = w i * da i := by
   rw [momentLinear_momentDiff]
   simp only [eval_hermiteG, eval_derivative_hermiteG ha, mul_ite, mul_one, mul_zero, ite_mul,
-    zero_mul, zero_add, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    zero_mul, zero_add, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- `prony:eq:invdiff`, node rows: `da_i = (dL)(G_i)/w_i`. -/
 theorem eq_momentLinear_momentDiff_hermiteG_div (ha : Function.Injective a)
@@ -654,7 +654,7 @@ theorem exists_momentLinear_eq_iff {f : R⟦Γ⟧[X]} (hf : f ≠ 0) {N : ℕ} (
         exact (WithTop.add_le_add_iff_right htop).mp hy
       · simp
     · rw [momentLinear_eq_sum _ f hN]
-      simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_range, if_pos hk₀N]
+      simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_range, ite_eq_left hk₀N]
       exact mul_div_cancel₀ _ hne
 
 variable {w : Fin n → R⟦Γ⟧}
@@ -667,7 +667,7 @@ def tangentLattice (a w : Fin n → R⟦Γ⟧) (κ : Γ) : Set ((Fin n → R⟦�
 theorem mem_tangentLattice {κ : Γ} {p : (Fin n → R⟦Γ⟧) × (Fin n → R⟦Γ⟧)} :
     p ∈ tangentLattice a w κ ↔
       ∀ k < 2 * n, (κ : WithTop Γ) ≤ (momentDiff a w p.1 p.2 k).orderTop := by
-  simp only [tangentLattice, Set.mem_preimage, Set.mem_setOf_eq, momentJac_apply]
+  simp only [tangentLattice, Set.mem_preimage, Set.mem_ofPred_eq, momentJac_apply]
   exact ⟨fun h k hk => h ⟨k, hk⟩, fun h k => h k k.2⟩
 
 /-- For a regular configuration the preimage `tangentLattice` is the image of the ball
@@ -691,7 +691,7 @@ theorem image_weight_tangentLattice (h2 : (2 : R) ≠ 0) (ha0 : ∀ i, 0 ≤ (a 
     abel
   have hrow := exists_momentLinear_eq_iff (hermiteH_ne_zero ha i) (natDegree_hermiteH_lt a i) κ
   ext y
-  simp only [Set.mem_image, Set.mem_setOf_eq, hv]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, hv]
   constructor
   · rintro ⟨⟨dw, da⟩, hp, rfl⟩
     rw [mem_tangentLattice] at hp
@@ -728,7 +728,7 @@ theorem image_node_tangentLattice (ha0 : ∀ i, 0 ≤ (a i).orderTop) (ha : Func
       WithTop.add_le_add_iff_right WithTop.coe_ne_top]
   have hrow := exists_momentLinear_eq_iff (hermiteG_ne_zero ha i) (natDegree_hermiteG_lt a i) κ
   ext y
-  simp only [Set.mem_image, Set.mem_setOf_eq, hkey]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, hkey]
   constructor
   · rintro ⟨⟨dw, da⟩, hp, rfl⟩
     rw [mem_tangentLattice] at hp

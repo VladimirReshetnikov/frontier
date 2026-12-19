@@ -31,7 +31,7 @@ def moduleEquiv (r : A →+* D) (s : D →+* A) (hs : ∀ d, r (s d) = d)
     intro a m
     exact (hscalar P a m).symm
   right_inv Q := by
-    letI := Q
+    let := Q
     apply Module.ext'
     intro d m
     change r (s d) • m = d • m

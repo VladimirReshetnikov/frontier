@@ -36,7 +36,7 @@ theorem residueGram_entry_eq_zero (P : R[X]) (hP : P.Monic)
     (modByMonic_eq_self_iff hP).mpr (by
       rw [degree_X_pow, degree_eq_natDegree hP.ne_zero]
       exact_mod_cast (show (i : ℕ) + j < P.natDegree by omega)),
-    coeff_X_pow, if_neg (by omega)]
+    coeff_X_pow, ite_eq_right (by omega)]
 
 /-- Each antidiagonal entry is one, independently of the coefficients. -/
 theorem residueGram_entry_eq_one (P : R[X]) (hP : P.Monic)
@@ -48,7 +48,7 @@ theorem residueGram_entry_eq_one (P : R[X]) (hP : P.Monic)
     (modByMonic_eq_self_iff hP).mpr (by
       rw [degree_X_pow, degree_eq_natDegree hP.ne_zero]
       exact_mod_cast (show (i : ℕ) + j < P.natDegree by omega)),
-    coeff_X_pow, if_pos hij.symm]
+    coeff_X_pow, ite_eq_left hij.symm]
 
 private theorem cast_sign_revPerm (n : ℕ) :
     (((Equiv.Perm.sign (Fin.revPerm : Equiv.Perm (Fin n))) : ℤ) : R) =
@@ -63,7 +63,7 @@ private theorem cast_sign_revPerm (n : ℕ) :
       _ = ∏ _i ∈ Iio j, (-1 : R) := by
         apply prod_congr rfl
         intro i hi
-        rw [if_neg]
+        rw [ite_eq_right]
         simpa only [Fin.revPerm_apply, Fin.rev_lt_rev] using
           (not_lt_of_gt (mem_Iio.mp hi))
       _ = _ := by rw [prod_const, Fin.card_Iio]
@@ -92,7 +92,7 @@ theorem det_residueGram (P : R[X]) (hP : P.Monic) :
     simp only [Fin.val_rev]
     omega
   have hdet : M.det = 1 := by
-    rw [Matrix.det_of_lowerTriangular M htri]
+    rw [Matrix.det_of_isLowerTriangular M htri]
     simp_rw [hdiag]
     exact prod_const_one
   have heq := Matrix.det_permute' (Fin.revPerm : Equiv.Perm (Fin P.natDegree))
@@ -141,8 +141,10 @@ theorem residueGram_mul_dualCoefficientMatrix (P : R[X]) (hP : P.Monic) :
   calc
     _ = ∑ k : Fin P.natDegree,
         residueFunctional P hP (AdjoinRoot.root P ^ (i : ℕ) * b k) * b.repr d k := by
-      simp only [Matrix.mul_apply, b, d, (AdjoinRoot.powerBasis' hP).basis_eq_pow,
-        AdjoinRoot.powerBasis'_gen, ← pow_add, dualPolynomial_quotient_repr, residueGram]
+      simp only [Matrix.mul_apply, b, d, dualPolynomial_quotient_repr, residueGram]
+      apply Finset.sum_congr rfl
+      intro k _
+      erw [(AdjoinRoot.powerBasis' hP).basis_eq_pow, AdjoinRoot.powerBasis'_gen, pow_add]
     _ = residueFunctional P hP (AdjoinRoot.root P ^ (i : ℕ) * d) := by
       conv_rhs => rw [← b.sum_repr d]
       rw [Finset.mul_sum, map_sum]

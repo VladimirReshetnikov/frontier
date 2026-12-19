@@ -132,8 +132,8 @@ theorem invDiag_single (n : ℕ) :
     smul_eq_mul]
   by_cases hm : m = n
   · subst hm
-    simp only [if_pos, one_div, mul_one]
-  · simp only [if_neg hm, zero_div, mul_zero]
+    simp only [ite_eq_left, one_div, mul_one]
+  · simp only [ite_eq_right hm, zero_div, mul_zero]
 
 /-- `D` is bounded: it does not increase the norm. -/
 theorem norm_invDiag_apply_le (x : ℓ²(ℕ, ℂ)) : ‖invDiag x‖ ≤ ‖x‖ :=
@@ -196,7 +196,7 @@ theorem invDiag_injective : Function.Injective invDiag := by
   refine lp.ext (funext fun n => ?_)
   have h1 := congrArg (fun z : ℓ²(ℕ, ℂ) => z n) h
   simp only [invDiag_apply] at h1
-  exact (div_left_inj' (Nat.cast_add_one_ne_zero n)).mp h1
+  exact (div_left_inj₀ (Nat.cast_add_one_ne_zero n)).mp h1
 
 /-- A vector lies in `Ran D` exactly when `((n + 1) x_n)_n` is square summable, which is the
 source's criterion `(n g_n) ∈ ℓ²` in the shifted indexing. -/
@@ -266,9 +266,9 @@ theorem not_summable_norm_mul_sum_sq {ι : Type*} (t : Finset ι) (ρ : ι → �
     refine tendsto_finsetSum _ fun i hi => ?_
     by_cases hii : i = i₁
     · subst hii
-      simp only [sub_self, Real.rpow_zero, Complex.ofReal_one, mul_one, if_pos]
+      simp only [sub_self, Real.rpow_zero, Complex.ofReal_one, mul_one, ite_eq_left]
       exact tendsto_const_nhds
-    · rw [if_neg hii]
+    · rw [ite_eq_right hii]
       by_cases hci : c i = 0
       · simp only [hci, zero_mul]
         exact tendsto_const_nhds
@@ -282,7 +282,7 @@ theorem not_summable_norm_mul_sum_sq {ι : Type*} (t : Finset ι) (ρ : ι → �
         rw [Complex.ofReal_zero] at h3
         have h4 := (tendsto_const_nhds (x := c i)).mul h3
         rwa [mul_zero] at h4
-  rw [Finset.sum_ite_eq' t i₁ c, if_pos hi₁.1] at htend
+  rw [Finset.sum_ite_eq' t i₁ c, ite_eq_left hi₁.1] at htend
   have hc₁ : 0 < ‖c i₁‖ := norm_pos_iff.mpr hi₁.2
   have hev : ∀ᶠ n in atTop, ‖c i₁‖ / 2 ≤ ‖h n‖ :=
     htend.norm.eventually_const_le (by linarith)

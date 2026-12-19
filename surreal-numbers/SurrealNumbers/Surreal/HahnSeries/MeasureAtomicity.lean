@@ -66,7 +66,7 @@ theorem hasAtomicCoefficients_of_exists (hX : IsCountablySeparated X)
   unfold finiteAtomic
   refine Finset.sum_congr rfl fun x hx => ?_
   change c x = (μ {x}).coeff γ
-  rw [hrep _ (hsing x), finiteAtomic_singleton, if_pos (Finset.mem_filter.mp hx).1]
+  rw [hrep _ (hsing x), finiteAtomic_singleton, ite_eq_left (Finset.mem_filter.mp hx).1]
 
 /-- `meas:prop:coefficients` in the form used below. -/
 theorem hasAtomicCoefficients_of_isStrongHahnMeasure (hμ : IsStrongHahnMeasure μ)
@@ -112,7 +112,7 @@ theorem isWF_globalSupport : (globalSupport μ).IsWF := by
     exact MeasurableSet.biUnion hAcount fun x _ => hsing x
   -- Infinitely many of the decreasing exponents lie in the support of `μ A`.
   let I := {n | Selection.supportedSum (F n) (fun x => (μ {x}).coeff (γ n)) A ≠ 0}
-  haveI : Infinite I := hinf.to_subtype
+  have : Infinite I := hinf.to_subtype
   let e := Nat.orderEmbeddingOfSet I
   have heI : ∀ m, e m ∈ I := fun m => by
     rw [← Nat.orderEmbeddingOfSet_range I]
@@ -141,7 +141,7 @@ def atomFamily : SummableFamily Γ R X where
     refine F.finite_toSet.subset fun x hx => ?_
     by_contra hxF
     apply hx
-    rw [hrep _ (hsing x), finiteAtomic_singleton, if_neg fun h => hxF (Finset.mem_coe.mpr h)]
+    rw [hrep _ (hsing x), finiteAtomic_singleton, ite_eq_right fun h => hxF (Finset.mem_coe.mpr h)]
 
 @[simp]
 theorem atomFamily_apply (x : X) : atomFamily hμ hX x = μ {x} := rfl
@@ -159,14 +159,14 @@ theorem eq_atomicMeasure {A : Set X} (hA : MeasurableSet A) :
   · rfl
   · intro x hx
     obtain ⟨hxA, hx0⟩ := hx
-    simp only [Finset.coe_filter, Set.mem_setOf_eq]
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq]
     refine ⟨?_, hxA⟩
     by_contra hxF
     apply hx0
     change (μ {x}).coeff γ = 0
-    rw [hrep _ (hsing x), finiteAtomic_singleton, if_neg hxF]
+    rw [hrep _ (hsing x), finiteAtomic_singleton, ite_eq_right hxF]
   · intro x hx
-    simp only [Finset.coe_filter, Set.mem_setOf_eq] at hx
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hx
     exact hx.2
 
 /-- `meas:thm:atomic`(iii): the global support is the union of the supports of the

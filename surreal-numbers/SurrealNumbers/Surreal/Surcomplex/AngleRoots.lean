@@ -21,7 +21,7 @@ theorem pow_eq_one_iff_exists_complex (n : ℕ) (hn : 0 < n) (z : Surcomplex.{u}
     z ^ n = 1 ↔ ∃ c : ℂ, c ^ n = 1 ∧ ofComplex c = z := by
   constructor
   · intro hz
-    letI : NeZero n := ⟨hn.ne'⟩
+    let : NeZero n := ⟨hn.ne'⟩
     obtain ⟨k, _, hk⟩ := (FiniteFourier.isPrimitiveRoot_zeta.{u} hn).eq_pow_of_pow_eq_one hz
     rw [FiniteFourier.zeta_eq_ofComplex, ← map_pow] at hk
     refine ⟨Complex.exp (2 * Real.pi * Complex.I / n) ^ k, ?_, hk⟩
@@ -108,7 +108,7 @@ theorem pow_eq_finitePhase_iff (θ : SignSequence.FiniteElement.{u}) (n : ℕ)
     z ^ n = finitePhase θ ↔ ∃ k : Fin n, z = finitePhase (finiteRootAngle θ n k.val) := by
   constructor
   · intro hz
-    letI : NeZero n := ⟨hn.ne'⟩
+    let : NeZero n := ⟨hn.ne'⟩
     have hb : finitePhase (finiteRootAngle θ n 0) ≠ 0 := finiteExp_ne_zero _
     have ht : finitePhase θ ≠ 0 := finiteExp_ne_zero _
     have hq : (z / finitePhase (finiteRootAngle θ n 0)) ^ n = 1 := by

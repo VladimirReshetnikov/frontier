@@ -465,7 +465,7 @@ theorem stronglySummable_fiber_iff [Module ℚ Γ] [Nontrivial Γ] (b : σ → V
     by_cases hne : (fiber (countWeight b) β).Nonempty
     · obtain ⟨p, hp⟩ := exists_balance_of_forall_pos b (fun j => (x j).order) (h hne)
       exact stronglySummable_of_balance b hx hp β c
-    · haveI : IsEmpty (fiber (countWeight b) β) :=
+    · have : IsEmpty (fiber (countWeight b) β) :=
         Set.isEmpty_coe_sort.2 (Set.not_nonempty_iff_eq_empty.1 hne)
       exact stronglySummable_of_isEmpty _
 

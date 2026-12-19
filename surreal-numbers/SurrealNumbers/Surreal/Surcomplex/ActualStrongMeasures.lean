@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Surreal.HahnSeries.StrongMeasureShadow
 import Surreal.Foundations.SignSequenceStrongRegroup
 import Surreal.Foundations.SignSequenceStandardPart
@@ -207,7 +207,7 @@ theorem exists_finset_coeff (hμ : IsStrongSurrealMeasure μ) (hX : IsCountablyS
   refine ⟨F, fun x => ⟨hF x, fun hx => ?_⟩, fun A hA => ?_⟩
   · by_contra hxF
     exact hx (by rw [hrep _ (hX.measurableSet_singleton x), finiteAtomic_singleton,
-      if_neg hxF])
+      ite_eq_right hxF])
   · rw [hrep A hA, finiteAtomic]
 
 /-- `meas:cor:actual`: at each exponent only finitely many singleton masses have a nonzero
@@ -471,7 +471,7 @@ theorem exists_finset_coeff (hμ : IsStrongSurcomplexMeasure μ) (hX : IsCountab
   refine ⟨F, fun x => ⟨hF x, fun hx => ?_⟩, fun A hA => ?_⟩
   · by_contra hxF
     exact hx (by rw [hrep _ (hX.measurableSet_singleton x), finiteAtomic_singleton,
-      if_neg hxF])
+      ite_eq_right hxF])
   · rw [hrep A hA, finiteAtomic]
 
 /-- `meas:cor:actual`: at each exponent only finitely many singleton masses have a nonzero

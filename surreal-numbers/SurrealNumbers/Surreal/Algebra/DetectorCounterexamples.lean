@@ -187,7 +187,7 @@ theorem half_X_not_integer_polynomial :
   rintro ⟨p, hp⟩
   have hc := congrArg (fun q : ℝ[X] => q.coeff 1) hp
   change (p.map (Int.castRingHom ℝ)).coeff 1 = (C (1 / 2 : ℝ) * X).coeff 1 at hc
-  simp only [coeff_map, coeff_C_mul_X, if_true, Int.coe_castRingHom] at hc
+  simp only [coeff_map, coeff_C_mul_X, ite_true, Int.coe_castRingHom] at hc
   by_cases hn : p.coeff 1 ≤ 0
   · have hn' : (p.coeff 1 : ℝ) ≤ 0 := by exact_mod_cast hn
     linarith

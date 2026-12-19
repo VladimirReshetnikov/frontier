@@ -2,7 +2,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.RingTheory.HahnSeries.Lex
 import Mathlib.RingTheory.HahnSeries.Summable
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Surreal.Algebra.MarkovResolvent
 
 /-!
@@ -238,7 +238,7 @@ theorem exists_spanning_inTree {r : n → n → Prop} (j : n)
     exact ⟨p, hp, (Nat.find_min' (hw p) hpm).trans_lt (by omega)⟩
   choose par hpar using hpar
   let φ : n → Option n := fun i => if h : i = j then none else some (par i h)
-  have hφj : φ j = none := dif_pos rfl
+  have hφj : φ j = none := dite_eq_left rfl
   have hroot : ∀ d i, Nat.find (hw i) = d → Reaches φ i j := by
     intro d
     induction d using Nat.strong_induction_on with
@@ -247,14 +247,14 @@ theorem exists_spanning_inTree {r : n → n → Prop} (j : n)
       by_cases hij : i = j
       · subst hij
         exact reaches_refl φ i
-      · exact (reaches_iff (dif_neg hij : φ i = some (par i hij)) hij).mpr
+      · exact (reaches_iff (dite_eq_right hij : φ i = some (par i hij)) hij).mpr
           (ih _ ((hpar i hij).2.trans_eq hd) _ rfl)
   refine ⟨φ, fun i => terminates_of_isRootOf ⟨hroot _ i rfl, hφj⟩,
     fun i => ⟨hroot _ i rfl, hφj⟩, fun k p hk => ?_⟩
   by_cases hkj : k = j
   · rw [hkj, hφj] at hk
     exact absurd hk.symm (Option.some_ne_none p)
-  · rw [show φ k = some (par k hkj) from dif_neg hkj, Option.some.injEq] at hk
+  · rw [show φ k = some (par k hkj) from dite_eq_right hkj, Option.some.injEq] at hk
     exact hk ▸ (hpar k hkj).1
 
 end Combinatorics
@@ -332,7 +332,7 @@ theorem smul_one_add_rowLaplacian (s : R) (q : n → n → R) :
   ext k l
   have hsum : ∑ x, q k x * (Pi.single x (1 : R) : n → R) l = q k l := by
     simp only [Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
-      if_true]
+      ite_true]
   by_cases hkl : k = l
   · subst hkl
     simp [rowLaplacian, rowCoeff, rowVec, Fintype.sum_option, mul_sub, Finset.sum_sub_distrib,
@@ -349,6 +349,7 @@ theorem det_of_sum (c : n → Option n → R) (v : n → Option n → n → R) :
   rw [← AlternatingMap.coe_multilinearMap, MultilinearMap.map_sum]
   refine Finset.sum_congr rfl fun φ _ => ?_
   rw [MultilinearMap.map_smul_univ, smul_eq_mul]
+  rfl
 
 omit [Fintype n] in
 theorem edgeMatrix_apply (φ : n → Option n) (k l : n) :
@@ -401,8 +402,8 @@ theorem det_edgeMatrix_eq_one (hφ : IsInForest φ) : (edgeMatrix (R := R) φ).d
   have htri : (edgeMatrix (R := R) φ).BlockTriangular fun k => OrderDual.toDual (depth k) := by
     intro k l hkl
     rw [OrderDual.toDual_lt_toDual] at hkl
-    rw [edgeMatrix_apply, if_neg (by rintro rfl; exact lt_irrefl _ hkl),
-      if_neg fun h => (hdepth k l h).not_gt hkl, sub_zero]
+    rw [edgeMatrix_apply, ite_eq_right (by rintro rfl; exact lt_irrefl _ hkl),
+      ite_eq_right fun h => (hdepth k l h).not_gt hkl, sub_zero]
   rw [htri.det]
   refine Finset.prod_eq_one fun a _ => ?_
   have hblock : (edgeMatrix (R := R) φ).toSquareBlock (fun k => OrderDual.toDual (depth k)) a
@@ -410,7 +411,7 @@ theorem det_edgeMatrix_eq_one (hφ : IsInForest φ) : (edgeMatrix (R := R) φ).d
     ext ⟨x, hx⟩ ⟨y, hy⟩
     have hxy : depth x = depth y := OrderDual.toDual.injective (hx.trans hy.symm)
     have hne : ¬φ x = some y := fun h => (hdepth x y h).ne hxy.symm
-    simp [toSquareBlock_def, edgeMatrix_apply, one_apply, hne]
+    simp [toSquareBlock_def, edgeMatrix_apply, Matrix.one_apply, hne]
   rw [hblock, det_one]
 
 /-- Adding another row to row `j` does not change the determinant. -/
@@ -494,8 +495,8 @@ theorem det_smul_one_add_rowLaplacian (s : R) (q : n → n → R) :
   refine sum_congr rfl fun φ _ => ?_
   rw [show (Matrix.of fun k => rowVec k (φ k)) = edgeMatrix (R := R) φ from rfl, prod_rowCoeff]
   by_cases hφ : IsInForest φ
-  · rw [if_pos hφ, det_edgeMatrix_eq_one hφ, mul_one, weight, numRoots, mul_comm]
-  · rw [if_neg hφ, det_edgeMatrix_eq_zero hφ, mul_zero]
+  · rw [ite_eq_left hφ, det_edgeMatrix_eq_one hφ, mul_one, weight, numRoots, mul_comm]
+  · rw [ite_eq_right hφ, det_edgeMatrix_eq_zero hφ, mul_zero]
 
 open Classical in
 /-- `markov:eq:forest-adj` in root-count form: over any commutative ring,
@@ -522,9 +523,9 @@ theorem adjugate_smul_one_add_rowLaplacian (s : R) (q : n → n → R) (i j : n)
     · subst hkj
       simp
     · simp [hkj, edgeMatrix]
-  rw [hmat, ← mul_prod_erase univ _ (mem_univ j), if_pos (rfl : j = j)]
+  rw [hmat, ← mul_prod_erase univ _ (mem_univ j), ite_eq_left (rfl : j = j)]
   by_cases hj : φ j = none
-  · rw [if_pos hj, one_mul, prod_congr rfl fun k hk => if_neg (ne_of_mem_erase hk),
+  · rw [ite_eq_left hj, one_mul, prod_congr rfl fun k hk => ite_eq_right (ne_of_mem_erase hk),
       prod_rowCoeff]
     have hcard : ((univ.erase j).filter fun k => φ k = none).card = numRoots φ - 1 := by
       rw [filter_erase, card_erase_of_mem (mem_filter.mpr ⟨mem_univ j, hj⟩), numRoots]
@@ -535,12 +536,12 @@ theorem adjugate_smul_one_add_rowLaplacian (s : R) (q : n → n → R) (i j : n)
     by_cases hr : Reaches φ i j
     · rw [det_updateRow_edgeMatrix_of_reaches hj hr]
       by_cases hφ : IsInForest φ
-      · rw [det_edgeMatrix_eq_one hφ, mul_one, if_pos ⟨hφ, (⟨hr, hj⟩ : IsRootOf φ i j)⟩,
+      · rw [det_edgeMatrix_eq_one hφ, mul_one, ite_eq_left ⟨hφ, (⟨hr, hj⟩ : IsRootOf φ i j)⟩,
           mul_comm]
-      · rw [det_edgeMatrix_eq_zero hφ, mul_zero, if_neg fun h => hφ h.1]
+      · rw [det_edgeMatrix_eq_zero hφ, mul_zero, ite_eq_right fun h => hφ h.1]
     · rw [det_updateRow_edgeMatrix_of_not_reaches hj hr, mul_zero,
-        if_neg fun h => hr (show IsRootOf φ i j from h.2).1]
-  · rw [if_neg hj, zero_mul, zero_mul, if_neg fun h => hj (show IsRootOf φ i j from h.2).2]
+        ite_eq_right fun h => hr (show IsRootOf φ i j from h.2).1]
+  · rw [ite_eq_right hj, zero_mul, zero_mul, ite_eq_right fun h => hj (show IsRootOf φ i j from h.2).2]
 
 omit [DecidableEq n] in
 /-- A nonempty in-forest has at most `d = n - 1` edges. -/
@@ -596,8 +597,8 @@ theorem adjugate_eq_forestNumer [Nonempty n] (s : R) (q : n → n → R) :
 theorem rowLaplacian_mulVec_one (q : n → n → R) : rowLaplacian q *ᵥ (fun _ => 1) = 0 := by
   funext k
   simp only [mulVec, dotProduct, mul_one, Pi.zero_apply, rowLaplacian, of_apply]
-  rw [← add_sum_erase univ _ (mem_univ k), if_pos (rfl : k = k),
-    sum_congr rfl fun l hl => if_neg (ne_of_mem_erase hl).symm, sum_neg_distrib, add_neg_cancel]
+  rw [← add_sum_erase univ _ (mem_univ k), ite_eq_left (rfl : k = k),
+    sum_congr rfl fun l hl => ite_eq_right (ne_of_mem_erase hl).symm, sum_neg_distrib, add_neg_cancel]
 
 omit [DecidableEq n] in
 theorem numEdges_eq_zero_iff : numEdges φ = 0 ↔ φ = fun _ => none := by
@@ -623,10 +624,10 @@ theorem forestMatrix_zero (q : n → n → R) : forestMatrix q 0 = 1 := by
   have hroot : IsRootOf (fun _ : n => (none : Option n)) i j ↔ i = j :=
     ⟨fun h => eq_of_reaches_of_eq_none rfl h.1, fun h => h ▸ ⟨reaches_refl _ i, rfl⟩⟩
   have hw : weight q (fun _ : n => (none : Option n)) = 1 := prod_eq_one fun _ _ => rfl
-  rw [forestMatrix, of_apply, forests_zero, one_apply, filter_singleton]
+  rw [forestMatrix, of_apply, forests_zero, Matrix.one_apply, filter_singleton]
   by_cases hij : i = j
   · subst hij
-    rw [if_pos (hroot.mpr rfl), sum_singleton, hw, if_pos rfl]
+    rw [ite_eq_left (hroot.mpr rfl), sum_singleton, hw, ite_eq_left rfl]
   · simp [hroot, hij]
 
 /-- `markov:eq:forest-rows-trace`: every row of `F_k` sums to `σ_k`, since each forest has
@@ -642,8 +643,8 @@ theorem forestMatrix_mulVec_one (q : n → n → R) (k : ℕ) :
   refine sum_congr rfl fun φ hφ => ?_
   have hφ' : IsInForest φ := mem_allForests.mp (mem_filter.mp hφ).1
   obtain ⟨r, hr⟩ := exists_isRootOf (hφ' i)
-  rw [sum_eq_single r (fun j _ hj => if_neg fun h => hj (eq_of_isRootOf h hr))
-    (fun h => absurd (mem_univ r) h), if_pos hr]
+  rw [sum_eq_single r (fun j _ hj => ite_eq_right fun h => hj (eq_of_isRootOf h hr))
+    (fun h => absurd (mem_univ r) h), ite_eq_left hr]
 
 /-- `markov:eq:forest-rows-trace`: `tr F_k = (n - k) σ_k`, since every forest in `𝓕_k` has
 `n - k` roots. -/

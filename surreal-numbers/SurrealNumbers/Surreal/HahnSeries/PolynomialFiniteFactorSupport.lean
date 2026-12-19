@@ -89,7 +89,7 @@ theorem degree_factor_correction_lt (P : Polynomial (nonnegativeSubring Γ K))
     rw [Polynomial.degree_eq_natDegree hP.ne_zero,
       Polynomial.degree_eq_natDegree hpm.ne_zero, hp.natDegree_map, hd]
   simpa only [Polynomial.degree_eq_natDegree hP.ne_zero, hd] using
-    Polynomial.degree_sub_lt hd' hP.ne_zero (hP.trans hpm.symm)
+    Polynomial.degree_sub_lt_left hd' hP.ne_zero (hP.trans hpm.symm)
 
 /-- Every correction coefficient of any finite coprime lift has support in
 the original error monoid with zero removed. -/

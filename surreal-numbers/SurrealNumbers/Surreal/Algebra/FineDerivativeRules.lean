@@ -34,7 +34,7 @@ theorem mul_fineSlope (f : K → K) (d a h : K) :
     h * fineSlope f d a h = f (a + h) - f a := by
   by_cases hh : h = 0
   · simp [hh]
-  · simp only [fineSlope, if_neg hh]
+  · simp only [fineSlope, ite_eq_right hh]
     exact mul_div_cancel₀ _ hh
 
 namespace FineHasDerivAt
@@ -49,7 +49,7 @@ theorem continuousAt_fineSlope (hf : FineHasDerivAt f d a) :
   apply hf.congr'
   filter_upwards [self_mem_nhdsWithin] with h hh
   have hne : h ≠ 0 := by simpa using hh
-  simp only [fineSlope, if_neg hne]
+  simp only [fineSlope, ite_eq_right hne]
 
 /-- The chain rule includes inner functions locally attaining their center. -/
 theorem comp (hg : FineHasDerivAt g e (f a)) (hf : FineHasDerivAt f d a) :

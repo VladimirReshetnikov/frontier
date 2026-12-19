@@ -1,5 +1,5 @@
 import Surreal.Algebra.NormalizationConductor
-import Mathlib.Topology.Algebra.IsUniformGroup.Basic
+import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.DiscreteSubset
 
@@ -55,9 +55,8 @@ theorem isDiscrete_of_separation (s : Set F) (r : F) (hr : 0 < r)
 /-- A uniformly separated subring is closed in the ambient order topology. -/
 theorem isClosed_of_separation (A : Subring F) (r : F) (hr : 0 < r)
     (hsep : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → r ≤ |x - y|) : IsClosed (A : Set F) := by
-  letI : DiscreteTopology A.toAddSubgroup :=
-    isDiscrete_iff_discreteTopology.mp (isDiscrete_of_separation (A : Set F) r hr hsep)
-  exact AddSubgroup.isClosed_of_discrete (H := A.toAddSubgroup)
+  exact A.toAddSubgroup.isClosed_of_isDiscrete
+    (isDiscrete_of_separation (A : Set F) r hr hsep)
 
 end
 end Surreal.SeparatedSubrings

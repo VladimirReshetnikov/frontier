@@ -76,7 +76,7 @@ theorem evaluate_subst (x : R⟦Γ⟧) (hx : 0 < x.orderTop)
   let s := (SummableFamily.pow_finite_co_support hx g).toFinset
   have hs : ∀ n ∉ s, (x ^ n).coeff g = 0 := by
     intro n hn
-    simpa only [s, Set.Finite.mem_toFinset, Set.mem_setOf_eq, not_not] using hn
+    simpa only [s, Set.Finite.mem_toFinset, Set.mem_ofPred_eq, not_not] using hn
   have heval (F : PowerSeries R) :
       (evaluate x hx F).coeff g = ∑ k ∈ s, F.coeff k * (x ^ k).coeff g :=
     coeff_evaluate_eq_sum x hx F g s hs

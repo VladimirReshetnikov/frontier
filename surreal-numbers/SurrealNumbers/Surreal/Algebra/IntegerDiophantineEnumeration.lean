@@ -20,17 +20,19 @@ theorem re_exists_of_primrec {α β : Type*} [Primcodable α] [Primcodable β] [
   let e : ℕ → β := fun n => (Encodable.decode (α := β) n).getD default
   have he : Primrec e := Primrec.option_getD_default.comp Primrec.decode
   have hs : Function.Surjective e := fun b => ⟨Encodable.encode b, by simp [e]⟩
-  letI : DecidableRel p := fun a b => hp.choose (a, b)
+  let : DecidableRel p := fun a b => hp.choose (a, b)
   have ht : PrimrecPred (fun z : α × ℕ => p z.1 (e z.2)) :=
     hp.comp Primrec.fst (he.comp Primrec.snd)
   have hr := (Partrec.rfind ht.decide.to_comp.partrec.to₂).dom_re
   apply hr.of_eq
   intro a
-  simp only [Nat.rfind_dom, PFun.coe_val, Part.mem_some_iff, true_eq_decide_iff, Part.some_dom,
-    implies_true, and_true]
-  exact ⟨fun ⟨n, hn⟩ => ⟨e n, hn⟩, fun ⟨b, hb⟩ => by
+  simp only [PFun.coe_val]
+  constructor
+  · rintro ⟨n, hn, _⟩
+    exact ⟨e n, of_decide_eq_true (Part.mem_some_iff.mp hn).symm⟩
+  · rintro ⟨b, hb⟩
     obtain ⟨n, rfl⟩ := hs b
-    exact ⟨n, hb⟩⟩
+    exact ⟨n, Part.mem_some_iff.mpr (decide_eq_true hb).symm, fun _ _ => trivial⟩
 
 /-- Evaluating a fixed integer polynomial on two finite tuples is primitive recursive. -/
 theorem polynomial_eval_primrec {n m : ℕ} (p : MvPolynomial (Fin n ⊕ Fin m) ℤ) :

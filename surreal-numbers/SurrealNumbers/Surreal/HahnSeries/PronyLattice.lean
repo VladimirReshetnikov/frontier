@@ -3,7 +3,7 @@ import Surreal.HahnSeries.ChartIsometry
 import Surreal.HahnSeries.CoefficientMapping
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.MvPolynomial.Monad
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.RingTheory.HahnSeries.Lex
 import Mathlib.Order.Zorn
 import Mathlib.Tactic.LinearCombination
@@ -107,7 +107,7 @@ theorem exists_forall_le_orderTop_sub {ι : Type*} (c : ι → R⟦Γ⟧) (r : �
       (lt_min hex.choose_spec hgi).trans_le (h _ _)
     have h0 := coeff_eq_zero_of_lt_orderTop hlt
     rw [_root_.HahnSeries.coeff_sub, sub_eq_zero] at h0
-    simp only [f, dif_pos hex]
+    simp only [f, dite_eq_left hex]
     exact h0
   have hwf : (Function.support f).IsPWO := by
     refine Set.IsWF.isPWO ?_
@@ -115,7 +115,7 @@ theorem exists_forall_le_orderTop_sub {ι : Type*} (c : ι → R⟦Γ⟧) (r : �
     intro s hs hmem
     have hex : ∃ i, ((s 0 : Γ) : WithTop Γ) < r i := by
       by_contra hne
-      exact hmem 0 (by simp only [f, dif_neg hne])
+      exact hmem 0 (by simp only [f, dite_eq_right hne])
     obtain ⟨i, hi⟩ := hex
     have hsupp : ∀ n, s n ∈ (c i).support := fun n => by
       have hlt : ((s n : Γ) : WithTop Γ) < r i :=
@@ -173,7 +173,7 @@ theorem exists_fixedPoint {κ : WithTop Γ} (Φ : (σ → R⟦Γ⟧) → σ → 
   let ρ : (σ → R⟦Γ⟧) → WithTop Γ := fun Z => vecOrderTop (Z - Φ Z)
   let B : (σ → R⟦Γ⟧) → Set (σ → R⟦Γ⟧) := fun Z => {W | ρ Z ≤ vecOrderTop (W - Z)}
   have hself : ∀ Z, Z ∈ B Z := fun Z => by
-    simp only [B, Set.mem_setOf_eq, sub_self, vecOrderTop_zero]
+    simp only [B, Set.mem_ofPred_eq, sub_self, vecOrderTop_zero]
     exact le_top
   have hnonexp : ∀ Z W, κ ≤ vecOrderTop Z → κ ≤ vecOrderTop W →
       vecOrderTop (Z - W) ≤ vecOrderTop (Φ Z - Φ W) := by
@@ -359,13 +359,13 @@ theorem zero_mem_latticeBall (κ : Γ) : (0 : σ → R⟦Γ⟧) ∈ latticeBall 
 `G = (G_j)_j`: `v(C_{j,ν}) + (|ν| - 1) κ > 0` for every nonzero coefficient `C_{j,ν}` of `G_j`
 with `|ν| ≥ 2`. -/
 def LatticeCriterion (G : σ → MvPolynomial σ R⟦Γ⟧) (κ : Γ) : Prop :=
-  ∀ j (ν : σ →₀ ℕ), 2 ≤ ν.degree → coeff ν (G j) ≠ 0 →
-    0 < (coeff ν (G j)).order + (ν.degree - 1) • κ
+  ∀ j (ν : σ →₀ ℕ), 2 ≤ ν.degree → (G j).coeff ν ≠ 0 →
+    0 < ((G j).coeff ν).order + (ν.degree - 1) • κ
 
 variable {G : σ → MvPolynomial σ R⟦Γ⟧}
 
 omit [Fintype σ] in
-theorem eval_zero_eq_zero (h0 : ∀ j, coeff 0 (G j) = 0) (j : σ) : eval 0 (G j) = 0 := by
+theorem eval_zero_eq_zero (h0 : ∀ j, (G j).coeff 0 = 0) (j : σ) : eval 0 (G j) = 0 := by
   rw [MvPolynomial.eval_zero]
   exact h0 j
 
@@ -373,8 +373,8 @@ variable [DecidableEq σ]
 
 /-- The nonlinear part `G_j - Z_j` is a strict contraction on `t^κ 𝒪^σ`: if every coordinate of
 `Z - Z'` has order at least `ρ`, then `v((G_j - Z_j)(Z) - (G_j - Z_j)(Z')) > ρ`. -/
-theorem lt_orderTop_eval_nonlinear_sub (h0 : ∀ j, coeff 0 (G j) = 0)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (G j) = if l = j then 1 else 0) {κ : Γ}
+theorem lt_orderTop_eval_nonlinear_sub (h0 : ∀ j, (G j).coeff 0 = 0)
+    (h1 : ∀ j l, (G j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) {κ : Γ}
     (hcrit : LatticeCriterion G κ) {Z Z' : σ → R⟦Γ⟧} (hZ : Z ∈ latticeBall κ)
     (hZ' : Z' ∈ latticeBall κ) {ρ : Γ} (hρ : ∀ l, (ρ : WithTop Γ) ≤ (Z l - Z' l).orderTop)
     (j : σ) : (ρ : WithTop Γ) < (eval Z (G j - X j) - eval Z' (G j - X j)).orderTop := by
@@ -382,7 +382,7 @@ theorem lt_orderTop_eval_nonlinear_sub (h0 : ∀ j, coeff 0 (G j) = 0)
   rw [eval_eq', eval_eq', ← Finset.sum_sub_distrib]
   refine coe_lt_orderTop_finset_sum _ _ fun ν hν => ?_
   rw [← mul_sub]
-  have hc : coeff ν (G j - X j) ≠ 0 := mem_support_iff.mp hν
+  have hc : (G j - X j).coeff ν ≠ 0 := mem_support_iff.mp hν
   have hν0 : ν ≠ 0 := by
     rintro rfl
     apply hc
@@ -394,27 +394,27 @@ theorem lt_orderTop_eval_nonlinear_sub (h0 : ∀ j, coeff 0 (G j) = 0)
     by_cases hl : l = j
     · subst hl
       simp
-    · rw [if_neg hl, if_neg fun h => hl (Finsupp.single_left_injective one_ne_zero h).symm,
+    · rw [ite_eq_right hl, ite_eq_right fun h => hl (Finsupp.single_left_injective one_ne_zero h).symm,
         sub_zero]
-  have hcG : coeff ν (G j - X j) = coeff ν (G j) := by
-    rw [MvPolynomial.coeff_sub, coeff_X, if_neg fun h => hν1 j h.symm, sub_zero]
+  have hcG : (G j - X j).coeff ν = (G j).coeff ν := by
+    rw [MvPolynomial.coeff_sub, coeff_X, ite_eq_right fun h => hν1 j h.symm, sub_zero]
   have hdeg : 2 ≤ ν.degree := card_toMultiset_eq_degree ν ▸ two_le_card_toMultiset hν0 hν1
   rw [hcG] at hc ⊢
   have hcrit' := hcrit j ν hdeg hc
   calc (ρ : WithTop Γ)
-      < (((coeff ν (G j)).order + (ν.degree - 1) • κ + ρ : Γ) : WithTop Γ) :=
+      < ((((G j).coeff ν).order + (ν.degree - 1) • κ + ρ : Γ) : WithTop Γ) :=
         WithTop.coe_lt_coe.mpr (lt_add_of_pos_left ρ hcrit')
-    _ = (coeff ν (G j)).orderTop + ((ρ + (ν.degree - 1) • κ : Γ) : WithTop Γ) := by
+    _ = ((G j).coeff ν).orderTop + ((ρ + (ν.degree - 1) • κ : Γ) : WithTop Γ) := by
         rw [← order_eq_orderTop_of_ne_zero hc, ← WithTop.coe_add]
         congr 1
         abel
-    _ ≤ (coeff ν (G j)).orderTop + (∏ i, Z i ^ ν i - ∏ i, Z' i ^ ν i).orderTop :=
+    _ ≤ ((G j).coeff ν).orderTop + (∏ i, Z i ^ ν i - ∏ i, Z' i ^ ν i).orderTop :=
         add_le_add_right (coe_add_le_orderTop_prod_pow_sub Z Z' hZ hZ' hρ ν (by omega)) _
     _ ≤ _ := orderTop_add_le_mul
 
 /-- The nonlinear part maps `t^κ 𝒪^σ` into itself. -/
-theorem le_orderTop_eval_nonlinear (h0 : ∀ j, coeff 0 (G j) = 0)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (G j) = if l = j then 1 else 0) {κ : Γ}
+theorem le_orderTop_eval_nonlinear (h0 : ∀ j, (G j).coeff 0 = 0)
+    (h1 : ∀ j l, (G j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) {κ : Γ}
     (hcrit : LatticeCriterion G κ) {Z : σ → R⟦Γ⟧} (hZ : Z ∈ latticeBall κ) (j : σ) :
     (κ : WithTop Γ) ≤ (eval Z (G j - X j)).orderTop := by
   have h := lt_orderTop_eval_nonlinear_sub h0 h1 hcrit hZ (zero_mem_latticeBall κ)
@@ -425,8 +425,8 @@ theorem le_orderTop_eval_nonlinear (h0 : ∀ j, coeff 0 (G j) = 0)
 /-- The isometry in the proof of `prony:prop:lattice`: for a polynomial map `G` with zero constant
 term, identity linear part and the criterion `prony:eq:latticecriterion`,
 `v_min(G(Z) - G(Z')) = v_min(Z - Z')` for all `Z, Z' ∈ t^κ 𝒪^σ`. -/
-theorem vecOrderTop_eval_sub_eval (h0 : ∀ j, coeff 0 (G j) = 0)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (G j) = if l = j then 1 else 0) {κ : Γ}
+theorem vecOrderTop_eval_sub_eval (h0 : ∀ j, (G j).coeff 0 = 0)
+    (h1 : ∀ j l, (G j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) {κ : Γ}
     (hcrit : LatticeCriterion G κ) {Z Z' : σ → R⟦Γ⟧} (hZ : Z ∈ latticeBall κ)
     (hZ' : Z' ∈ latticeBall κ) :
     vecOrderTop (fun j => eval Z (G j) - eval Z' (G j)) = vecOrderTop (Z - Z') := by
@@ -462,8 +462,8 @@ theorem vecOrderTop_eval_sub_eval (h0 : ∀ j, coeff 0 (G j) = 0)
 under `prony:eq:latticecriterion`, `G` is a bijection of `t^κ 𝒪^σ` onto itself. Injectivity is
 the isometry `vecOrderTop_eval_sub_eval`; surjectivity is the fixed point of the strict
 contraction `Z ↦ c - (G - Z)(Z)` (`exists_fixedPoint`). -/
-theorem bijOn_latticeBall (h0 : ∀ j, coeff 0 (G j) = 0)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (G j) = if l = j then 1 else 0) {κ : Γ}
+theorem bijOn_latticeBall (h0 : ∀ j, (G j).coeff 0 = 0)
+    (h1 : ∀ j l, (G j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) {κ : Γ}
     (hcrit : LatticeCriterion G κ) :
     Set.BijOn (fun Z j => eval Z (G j)) (latticeBall κ) (latticeBall κ) := by
   refine ⟨fun Z hZ => ?_, fun Z hZ Z' hZ' h => ?_, fun c hc => ?_⟩
@@ -520,14 +520,14 @@ theorem constantCoeff_bind₁_eq (g : σ → MvPolynomial σ K) (P : MvPolynomia
 
 /-- The coefficient of `Z_l` is the constant term of `∂P/∂Z_l`. -/
 theorem coeff_single_eq_constantCoeff_pderiv [DecidableEq σ] (P : MvPolynomial σ K) (l : σ) :
-    coeff (Finsupp.single l 1) P = constantCoeff (pderiv l P) := by
+    P.coeff (Finsupp.single l 1) = constantCoeff (pderiv l P) := by
   induction P using MvPolynomial.induction_on' with
   | monomial s a =>
     rw [coeff_monomial, pderiv_monomial, constantCoeff_monomial]
     by_cases hs : s = Finsupp.single l 1
     · subst hs
       simp
-    · rw [if_neg hs]
+    · rw [ite_eq_right hs]
       split_ifs with h
       · have hle : s ≤ Finsupp.single l 1 := tsub_eq_zero_iff_le.mp h
         have hsl : s l = 0 := by
@@ -539,11 +539,11 @@ theorem coeff_single_eq_constantCoeff_pderiv [DecidableEq σ] (P : MvPolynomial 
           · subst hil
             simp only [Finsupp.single_eq_same] at hi ⊢
             omega
-          · simp only [Finsupp.single_apply, Ne.symm hil, if_false] at hi ⊢
+          · simp only [Finsupp.single_apply, Ne.symm hil, ite_false] at hi ⊢
             omega
         simp [hsl]
       · rfl
-  | add p q hp hq => rw [coeff_add, hp, hq, map_add, map_add]
+  | add p q hp hq => rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, map_add, map_add]
 
 /-- The chain rule for a polynomial substitution:
 `∂(P ∘ g)/∂Z_l = ∑_k (∂P/∂Z_k ∘ g) ∂g_k/∂Z_l`. -/
@@ -561,7 +561,7 @@ theorem pderiv_bind₁_eq [Fintype σ] (g : σ → MvPolynomial σ K) (P : MvPol
     have hsum : ∑ k, bind₁ g p * bind₁ g (pderiv k (X n : MvPolynomial σ K)) * pderiv l (g k) =
         bind₁ g p * pderiv l (g n) := by
       simp only [hX, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-        Finset.mem_univ, if_true]
+        Finset.mem_univ, ite_true]
     rw [map_mul, bind₁_X_right, Derivation.leibniz, hp]
     simp only [Derivation.leibniz, smul_eq_mul, map_add, map_mul, bind₁_X_right, add_mul,
       Finset.sum_add_distrib, hsum, Finset.mul_sum]
@@ -597,7 +597,7 @@ theorem constantCoeff_shift (x : σ → K) (M : Matrix σ σ K) :
 
 /-- The expansion has no constant term. -/
 theorem coeff_zero_expansion (F : σ → MvPolynomial σ K) (x : σ → K) (M : Matrix σ σ K)
-    (j : σ) : coeff 0 (expansion F x M j) = 0 := by
+    (j : σ) : (expansion F x M j).coeff 0 = 0 := by
   change constantCoeff (expansion F x M j) = 0
   rw [expansion, map_sub, constantCoeff_bind₁_eq, constantCoeff_shift, constantCoeff_C,
     sub_self]
@@ -607,12 +607,12 @@ variable [DecidableEq σ]
 /-- The linear part of the expansion is `J M`: the coefficient of `Z_l` in `G_j` is
 `(J M)_{jl}`. -/
 theorem coeff_single_expansion (F : σ → MvPolynomial σ K) (x : σ → K) (M : Matrix σ σ K)
-    (j l : σ) : coeff (Finsupp.single l 1) (expansion F x M j) = (jacobian F x * M) j l := by
+    (j l : σ) : (expansion F x M j).coeff (Finsupp.single l 1) = (jacobian F x * M) j l := by
   have hpd : ∀ k, pderiv l (C (x k) + ∑ m, C (M k m) * X m : MvPolynomial σ K) = C (M k l) := by
     intro k
     simp [Pi.single_apply]
   rw [expansion, MvPolynomial.coeff_sub, coeff_C,
-    if_neg (Finsupp.single_ne_zero.mpr one_ne_zero).symm, sub_zero,
+    ite_eq_right (Finsupp.single_ne_zero.mpr one_ne_zero).symm, sub_zero,
     coeff_single_eq_constantCoeff_pderiv, pderiv_bind₁_eq, map_sum]
   simp only [map_mul, constantCoeff_bind₁_eq, constantCoeff_shift, hpd, constantCoeff_C,
     jacobian, Matrix.mul_apply, Matrix.of_apply]
@@ -620,7 +620,7 @@ theorem coeff_single_expansion (F : σ → MvPolynomial σ K) (x : σ → K) (M 
 /-- `prony:eq:Cexpand`: for `M = J^{-1}` the linear part of `F(x + J^{-1} Z) - F(x)` is `Z`. -/
 theorem coeff_single_expansion_inv (F : σ → MvPolynomial σ K) (x : σ → K)
     (hJ : IsUnit (jacobian F x)) (j l : σ) :
-    coeff (Finsupp.single l 1) (expansion F x (jacobian F x)⁻¹ j) = if l = j then 1 else 0 := by
+    (expansion F x (jacobian F x)⁻¹ j).coeff (Finsupp.single l 1) = if l = j then 1 else 0 := by
   rw [coeff_single_expansion, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hJ),
     Matrix.one_apply]
   exact if_congr eq_comm rfl rfl
@@ -629,7 +629,7 @@ theorem coeff_single_expansion_inv (F : σ → MvPolynomial σ K) (x : σ → K)
 Jacobian: `J M = 1`. -/
 theorem jacobian_mul_eq_one_of_coeff_single_expansion (F : σ → MvPolynomial σ K) (x : σ → K)
     (M : Matrix σ σ K)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (expansion F x M j) = if l = j then 1 else 0) :
+    (h1 : ∀ j l, (expansion F x M j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) :
     jacobian F x * M = 1 := by
   ext j l
   rw [← coeff_single_expansion, h1, Matrix.one_apply]
@@ -638,7 +638,7 @@ theorem jacobian_mul_eq_one_of_coeff_single_expansion (F : σ → MvPolynomial �
 /-- If the linear part of `F(x + M Z) - F(x)` is `Z`, then the Jacobian `J` is invertible. -/
 theorem isUnit_jacobian_of_coeff_single_expansion (F : σ → MvPolynomial σ K) (x : σ → K)
     (M : Matrix σ σ K)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (expansion F x M j) = if l = j then 1 else 0) :
+    (h1 : ∀ j l, (expansion F x M j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) :
     IsUnit (jacobian F x) :=
   (Matrix.isUnit_iff_isUnit_det _).mpr
     (Matrix.isUnit_det_of_right_inverse (jacobian_mul_eq_one_of_coeff_single_expansion F x M h1))
@@ -647,37 +647,37 @@ theorem isUnit_jacobian_of_coeff_single_expansion (F : σ → MvPolynomial σ K)
 `J M = 1` forces `M J = 1`. -/
 theorem eq_jacobian_inv_of_coeff_single_expansion (F : σ → MvPolynomial σ K) (x : σ → K)
     (M : Matrix σ σ K)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (expansion F x M j) = if l = j then 1 else 0) :
+    (h1 : ∀ j l, (expansion F x M j).coeff (Finsupp.single l 1) = if l = j then 1 else 0) :
     M = (jacobian F x)⁻¹ :=
   (Matrix.inv_eq_right_inv (jacobian_mul_eq_one_of_coeff_single_expansion F x M h1)).symm
 
 omit [Fintype σ] in
 /-- A polynomial with zero constant term and linear part `Z_j` is `Z_j` plus the finite sum of
 its monomials of total degree at least two. -/
-theorem eq_X_add_sum_of_coeff (G : MvPolynomial σ K) (j : σ) (h0 : coeff 0 G = 0)
-    (h1 : ∀ l, coeff (Finsupp.single l 1) G = if l = j then 1 else 0) :
-    G = X j + ∑ ν ∈ G.support.filter (fun ν => 2 ≤ ν.degree), monomial ν (coeff ν G) := by
+theorem eq_X_add_sum_of_coeff (G : MvPolynomial σ K) (j : σ) (h0 : G.coeff 0 = 0)
+    (h1 : ∀ l, G.coeff (Finsupp.single l 1) = if l = j then 1 else 0) :
+    G = X j + ∑ ν ∈ G.support.filter (fun ν => 2 ≤ ν.degree), monomial ν (G.coeff ν) := by
   ext ν
-  rw [coeff_add, coeff_X, coeff_sum]
+  rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X, coeff_sum]
   simp only [coeff_monomial]
   rw [Finset.sum_ite_eq']
   by_cases hν0 : ν = 0
   · subst hν0
-    rw [h0, if_neg (Finsupp.single_ne_zero.mpr one_ne_zero), if_neg (by simp), add_zero]
+    rw [h0, ite_eq_right (Finsupp.single_ne_zero.mpr one_ne_zero), ite_eq_right (by simp), add_zero]
   by_cases hν1 : ∃ l, ν = Finsupp.single l 1
   · obtain ⟨l, rfl⟩ := hν1
     have hnot : Finsupp.single l 1 ∉ G.support.filter (fun ν => 2 ≤ ν.degree) := by simp
-    rw [if_neg hnot, add_zero, h1]
+    rw [ite_eq_right hnot, add_zero, h1]
     by_cases hl : l = j
     · subst hl
       simp
-    · rw [if_neg hl, if_neg fun h => hl (Finsupp.single_left_injective one_ne_zero h).symm]
+    · rw [ite_eq_right hl, ite_eq_right fun h => hl (Finsupp.single_left_injective one_ne_zero h).symm]
   · have hν1' : ∀ l, ν ≠ Finsupp.single l 1 := not_exists.mp hν1
     have hdeg : 2 ≤ ν.degree := card_toMultiset_eq_degree ν ▸ two_le_card_toMultiset hν0 hν1'
-    rw [if_neg fun h => hν1' j h.symm, zero_add]
+    rw [ite_eq_right fun h => hν1' j h.symm, zero_add]
     by_cases hs : ν ∈ G.support
-    · rw [if_pos (Finset.mem_filter.mpr ⟨hs, hdeg⟩)]
-    · rw [if_neg fun h => hs (Finset.mem_filter.mp h).1, notMem_support_iff.mp hs]
+    · rw [ite_eq_left (Finset.mem_filter.mpr ⟨hs, hdeg⟩)]
+    · rw [ite_eq_right fun h => hs (Finset.mem_filter.mp h).1, notMem_support_iff.mp hs]
 
 /-- `prony:eq:Cexpand`: `F(x + J^{-1} Z) - F(x) = Z + (∑_{|ν| ≥ 2} C_{j,ν} Z^ν)_j`, a finite
 sum, with `C_{j,ν}` the coefficients of `expansion F x J^{-1}`. -/
@@ -685,7 +685,7 @@ theorem expansion_eq_X_add (F : σ → MvPolynomial σ K) (x : σ → K)
     (hJ : IsUnit (jacobian F x)) (j : σ) :
     expansion F x (jacobian F x)⁻¹ j = X j +
       ∑ ν ∈ (expansion F x (jacobian F x)⁻¹ j).support.filter (fun ν => 2 ≤ ν.degree),
-        monomial ν (coeff ν (expansion F x (jacobian F x)⁻¹ j)) :=
+        monomial ν ((expansion F x (jacobian F x)⁻¹ j).coeff ν) :=
   eq_X_add_sum_of_coeff _ j (coeff_zero_expansion F x _ j)
     fun l => coeff_single_expansion_inv F x hJ j l
 
@@ -705,7 +705,7 @@ part `Z` (which forces `M = J^{-1}`, `eq_jacobian_inv_of_coeff_single_expansion`
 `prony:eq:latticecriterion`, `F` maps `x + M t^κ 𝒪^σ` bijectively onto `F(x) + t^κ 𝒪^σ`. -/
 theorem bijOn_of_expansion (F : σ → MvPolynomial σ R⟦Γ⟧) (x : σ → R⟦Γ⟧)
     (M : Matrix σ σ R⟦Γ⟧)
-    (h1 : ∀ j l, coeff (Finsupp.single l 1) (expansion F x M j) = if l = j then 1 else 0)
+    (h1 : ∀ j l, (expansion F x M j).coeff (Finsupp.single l 1) = if l = j then 1 else 0)
     {κ : Γ} (hcrit : LatticeCriterion (expansion F x M) κ) :
     Set.BijOn (fun y j => eval y (F j)) ((fun Z => x + M *ᵥ Z) '' latticeBall κ)
       ((fun z => (fun j => eval x (F j)) + z) '' latticeBall κ) := by

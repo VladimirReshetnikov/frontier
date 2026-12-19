@@ -40,10 +40,10 @@ theorem support_trunc_subset (F : SmallNormalForm.{u}) (a : SignSequence.{u}) :
     support (trunc F a) ⊆ support F := by rw [support_trunc]; exact Set.inter_subset_left
 
 theorem coeff_trunc_of_lt (F : SmallNormalForm.{u}) {a b : SignSequence.{u}} (h : a < b) :
-    coeff (trunc F a) b = coeff F b := by rw [coeff_trunc, if_pos h]
+    coeff (trunc F a) b = coeff F b := by rw [coeff_trunc, ite_eq_left h]
 
 theorem coeff_trunc_of_le (F : SmallNormalForm.{u}) {a b : SignSequence.{u}} (h : b ≤ a) :
-    coeff (trunc F a) b = 0 := by rw [coeff_trunc, if_neg h.not_gt]
+    coeff (trunc F a) b = 0 := by rw [coeff_trunc, ite_eq_right h.not_gt]
 
 theorem coeff_trunc_of_mem (F : SmallNormalForm.{u}) {a b : SignSequence.{u}}
     (hb : b ∈ support (trunc F a)) : coeff (trunc F a) b = coeff F b :=
@@ -106,7 +106,7 @@ theorem coeff_truncIdx_exponent (F : SmallNormalForm.{u}) (i : Ordinal.{u})
     congr 1
     exact propext (exponent_strictAnti F).lt_iff_gt
   · rw [truncIdx_of_length_le F (le_of_not_gt hi), coeff_exponent,
-      if_pos (j.property.trans_le (le_of_not_gt hi))]
+      ite_eq_left (j.property.trans_le (le_of_not_gt hi))]
 
 theorem mem_support_truncIdx_exponent (F : SmallNormalForm.{u}) (i : Ordinal.{u})
     (j : Set.Iio (length F)) :
@@ -163,7 +163,7 @@ theorem truncIdx_succ (F : SmallNormalForm.{u}) {i : Ordinal.{u}} (hi : i < leng
     simp only [he]
     rcases lt_trichotomy (j : Ordinal.{u}) i with hj | hj | hj
     · have hj' : (j : Ordinal.{u}) < i + 1 := hj.trans (Order.lt_succ i)
-      rw [if_pos hj', if_pos hj, if_neg hj.ne, add_zero]
+      rw [ite_eq_left hj', ite_eq_left hj, ite_eq_right hj.ne, add_zero]
     · simp [hj]
     · have hnot : ¬ (j : Ordinal.{u}) < i + 1 := by
         simpa only [← Order.succ_eq_add_one, Order.lt_succ_iff] using hj.not_ge
@@ -172,7 +172,7 @@ theorem truncIdx_succ (F : SmallNormalForm.{u}) {i : Ordinal.{u}} (hi : i < leng
     have hne : a ≠ exponent F ⟨i, hi⟩ := by
       intro h
       exact ha (h ▸ exponent_mem_support F ⟨i, hi⟩)
-    rw [coeff_truncIdx_eq_zero F _ hz, coeff_truncIdx_eq_zero F _ hz, if_neg hne, zero_add]
+    rw [coeff_truncIdx_eq_zero F _ hz, coeff_truncIdx_eq_zero F _ hz, ite_eq_right hne, zero_add]
 
 end
 end Surreal.Foundations.SmallNormalForm

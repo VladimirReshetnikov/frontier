@@ -41,9 +41,12 @@ noncomputable section
         toIGame_zero, Set.mem_singleton_iff]
     · intro y hy
       subst y
-      refine ⟨⟨⟨0, by simp [one_eq_ofOrdinal]⟩, ?_⟩, ?_⟩
-      · simp [one_eq_ofOrdinal, signAt_ofOrdinal]
-      · simp [one_eq_ofOrdinal, leftOption_ofOrdinal]
+      let i : LeftIndex (ofOrdinal (1 : Ordinal.{u})) :=
+        ⟨⟨0, by simp⟩, by simp [signAt_ofOrdinal]⟩
+      refine ⟨i, ?_⟩
+      have hi : leftOption (ofOrdinal 1) i = 0 :=
+        (leftOption_ofOrdinal 1 i).trans ofOrdinal_zero
+      exact (congrArg toIGame hi).trans toIGame_zero
   | right =>
     rw [rightMoves_toIGame, IGame.rightMoves_one]
     apply Set.eq_empty_iff_forall_notMem.mpr

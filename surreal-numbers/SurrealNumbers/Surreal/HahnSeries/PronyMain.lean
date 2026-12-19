@@ -320,7 +320,7 @@ omit [IsOrderedAddMonoid Γ] in
 /-- `κ > Θ` if and only if `κ > E_i + δ_i` for every `i`. -/
 theorem threshold_lt_iff [NeZero n] (a w : Fin n → R⟦Γ⟧) (κ : Γ) :
     threshold a w < κ ↔ ∀ i, nodeLoss a w i + sepMax a i < κ := by
-  rw [threshold, Finset.sup'_lt_iff]
+  erw [threshold, Finset.sup'_lt_iff]
   simp
 
 omit [IsOrderedAddMonoid Γ] in

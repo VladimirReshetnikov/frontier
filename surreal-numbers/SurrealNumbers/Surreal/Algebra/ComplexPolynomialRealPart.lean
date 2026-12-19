@@ -25,7 +25,7 @@ def realPartPolynomial (P : (Complexify F)[X]) : F[X] :=
 @[simp] theorem realPartPolynomial_coeff (P : (Complexify F)[X]) (n : ℕ) :
     (realPartPolynomial P).coeff n = (P.coeff n).re := by
   classical
-  simp only [realPartPolynomial, sum_def, finsetSum_coeff, coeff_monomial]
+  simp only [realPartPolynomial, sum_def, finsetSum_coeff, coeff_monomial_apply]
   rw [Finset.sum_eq_single n]
   · simp
   · intro b _ hb
@@ -36,7 +36,7 @@ def realPartPolynomial (P : (Complexify F)[X]) : F[X] :=
 /-- Coefficientwise real projection preserves addition. -/
 theorem realPartPolynomial_add (P Q : (Complexify F)[X]) :
     realPartPolynomial (P + Q) = realPartPolynomial P + realPartPolynomial Q := by
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro n
   simp
 

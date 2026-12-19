@@ -17,7 +17,7 @@ variable {R ι : Type*} [CommRing R] [Nonempty ι]
 /-- Congruence closure of any ideal is the intersection of its basic-neighborhood sums. -/
 theorem closure_ideal (J : Ideal R) :
     @closure R (topology I hI) (J : Set R) = (⨅ i, J ⊔ I i : Ideal R) := by
-  letI := topology I hI
+  let := topology I hI
   ext x
   rw [mem_closure_iff_nhds_basis (hasBasis_nhds I hI x)]
   simp only [SetLike.mem_coe, Ideal.mem_iInf]

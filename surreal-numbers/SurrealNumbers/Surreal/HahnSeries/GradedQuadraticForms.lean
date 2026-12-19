@@ -240,7 +240,7 @@ theorem setOf_le_eq_diagLevel (G : GradedCoeff k v) {φ : QuadraticForm F V} {a 
     {x | (c : WithTop Γ) ≤ v (φ x)} = (diagLevel G e a (fun s => (c : WithTop Γ) ≤ s)
       (fun _ _ h h' => h.trans h') le_top : Set V) := by
   ext x
-  rw [Set.mem_setOf_eq, SetLike.mem_coe, mem_diagLevel, he, hmin, Finset.le_inf_iff]
+  rw [Set.mem_ofPred_eq, SetLike.mem_coe, mem_diagLevel, he, hmin, Finset.le_inf_iff]
   simp only [Finset.mem_univ, true_implies]
 
 theorem setOf_lt_eq_diagLevel (G : GradedCoeff k v) {φ : QuadraticForm F V} {a : ι → F}
@@ -250,7 +250,7 @@ theorem setOf_lt_eq_diagLevel (G : GradedCoeff k v) {φ : QuadraticForm F V} {a 
     {x | (c : WithTop Γ) < v (φ x)} = (diagLevel G e a (fun s => (c : WithTop Γ) < s)
       (fun _ _ h h' => h.trans_le h') (WithTop.coe_lt_top c) : Set V) := by
   ext x
-  rw [Set.mem_setOf_eq, SetLike.mem_coe, mem_diagLevel, he, hmin,
+  rw [Set.mem_ofPred_eq, SetLike.mem_coe, mem_diagLevel, he, hmin,
     Finset.lt_inf_iff (WithTop.coe_lt_top c)]
   simp only [Finset.mem_univ, true_implies]
 
@@ -336,14 +336,14 @@ theorem gradedDim_eq_card (G : GradedCoeff k v) {φ : QuadraticForm F V} {a : ι
       intro i
       rw [e.apply_symm_apply]
       by_cases hi : ∃ g : Γ, v (a i) = ↑(c + 2 • g)
-      · simp only [y, dif_pos hi]
+      · simp only [y, dite_eq_left hi]
         exact (le_valuation_mul_sq_iff (hspec ⟨i, hi⟩) _).mpr (hz0 _)
-      · simp only [y, dif_neg hi, zero_pow two_ne_zero, mul_zero, v.map_zero]
+      · simp only [y, dite_eq_right hi, zero_pow two_ne_zero, mul_zero, v.map_zero]
         exact le_top
     refine ⟨⟨e.symm y, hxmem⟩, ?_⟩
     funext j
     rw [hL]
-    simp only [LinearEquiv.apply_symm_apply, y, dif_pos j.2]
+    simp only [LinearEquiv.apply_symm_apply, y, dite_eq_left j.2]
     exact hz1 j
   rw [gradedDim, levelGE_eq G e he hmin c, levelGT_eq G e he hmin c, ← hker,
     (L.quotKerEquivOfSurjective hsurj).finrank_eq, Module.finrank_fintype_fun_eq_card,
@@ -562,7 +562,7 @@ theorem card_squareClass_eq_of_congr {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [Matrix.det_mul, Matrix.det_mul, hP, mul_zero, Matrix.det_diagonal] at this
     exact Finset.prod_ne_zero_iff.mpr (fun i _ => hb0 i) this.symm
   have hu : IsUnit P.det := Ne.isUnit (G₀ := R⟦Γ⟧) hdet
-  letI := P.invertibleOfIsUnitDet hu
+  let := P.invertibleOfIsUnitDet hu
   let E : (weightedSumSquares R⟦Γ⟧ b).IsometryEquiv (weightedSumSquares R⟦Γ⟧ a) :=
     { P.toLinearEquiv' this with
       map_app' := fun x => by

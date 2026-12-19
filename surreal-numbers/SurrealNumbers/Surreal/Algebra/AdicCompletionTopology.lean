@@ -1,7 +1,7 @@
 import Mathlib.RingTheory.AdicCompletion.Algebra
 import Mathlib.Topology.Algebra.Ring.Basic
 import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
-import Mathlib.Topology.Separation.Profinite
+import Mathlib.Topology.Separation.Regular
 
 /-!
 # The inverse-limit topology on Mathlib's adic completion
@@ -109,7 +109,7 @@ theorem denseRange_of : DenseRange (AdicCompletion.of I R) := by
 /-- The topology of the original ring is exactly that induced by its completion map. -/
 theorem isInducing_of :
     @IsInducing R (AdicCompletion I R) I.adicTopology inferInstance (AdicCompletion.of I R) := by
-  letI := I.adicTopology
+  let := I.adicTopology
   apply isInducing_iff_nhds.mpr
   intro x
   apply (I.hasBasis_nhds_adic x).eq_of_same_basis

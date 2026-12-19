@@ -76,20 +76,20 @@ theorem isInducing_omnificPadic_of (p : ℕ) :
 theorem continuous_omnificPadic_of (p : ℕ) :
     @Continuous OmnificInteger.{u} (OmnificPadicCompletion p) (omnificPadicTopology p)
       inferInstance (AdicCompletion.of (omnificPadicIdeal p) OmnificInteger) := by
-  letI := omnificPadicTopology.{u} p
+  let := omnificPadicTopology.{u} p
   exact (isInducing_omnificPadic_of p).continuous
 
 /-- Density and the induced topology hold even though the canonical map has nonzero kernel. -/
 theorem isDenseInducing_omnificPadic_of (p : ℕ) :
     @IsDenseInducing OmnificInteger.{u} (OmnificPadicCompletion p) (omnificPadicTopology p)
       inferInstance (AdicCompletion.of (omnificPadicIdeal p) OmnificInteger) := by
-  letI := omnificPadicTopology.{u} p
+  let := omnificPadicTopology.{u} p
   exact ⟨isInducing_omnificPadic_of p, denseRange_omnificPadic_of p⟩
 
 /-- The ordinary integer ideal-adic topology used for separation is the p-adic subspace topology. -/
 theorem isEmbedding_integerPadic_intCast (p : ℕ) [Fact p.Prime] :
     @IsEmbedding ℤ ℤ_[p] (integerPadicTopology p) inferInstance Int.cast := by
-  letI := integerPadicTopology p
+  let := integerPadicTopology p
   exact ⟨PadicResidueTopology.isInducing_intCast p, Int.cast_injective⟩
 
 end

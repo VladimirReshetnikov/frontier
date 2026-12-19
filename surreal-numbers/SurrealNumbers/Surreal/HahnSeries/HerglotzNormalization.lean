@@ -203,7 +203,7 @@ theorem control_compl_range [MeasurableSingletonClass X] (he : StrictMono e) {κ
     (Set.countable_range _).measurableSet.compl
   rw [NullIdeal.control, Measure.sum_apply_eq_zero' hA]
   intro k
-  rw [Measure.smul_apply, smul_eq_mul, uncCoeff_apply x m he, uncFamily_coe,
+  rw [_root_.smul_apply, smul_eq_mul, uncCoeff_apply x m he, uncFamily_coe,
     totalVariation_toSignedMeasure, Measure.dirac_apply' _ hA,
     Set.indicator_of_notMem (show x (β k) ∉ (Set.range (x ∘ β))ᶜ from fun h => h ⟨k, rfl⟩),
     mul_zero]
@@ -366,7 +366,7 @@ theorem circleExample :
           (uncBasis ⊤)).toJordanDecomposition.negPart ≪
         NullIdeal.control (uncCoeff (circleEnum T) haarAddCircle uncBasis)
           (fun k => uncBasis (β k)) w := by
-  haveI := nullSingletonClass_haarAddCircle T
+  have := nullSingletonClass_haarAddCircle T
   have hm : (haarAddCircle : Measure (AddCircle T)) ≠ 0 := IsProbabilityMeasure.ne_zero _
   refine ⟨fun E hE hne => uncMeasure_pos _ _ _ (circleEnum T).surjective hE hne,
     nullIdeal_uncCoeff_top _ _ uncBasis_strictMono (circleEnum T).surjective,

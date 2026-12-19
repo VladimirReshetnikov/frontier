@@ -82,11 +82,11 @@ theorem exists_tendsto_atTop_div {p q : ℝ[X]} (hq : q ≠ 0) {B : ℝ}
     (hb : ∀ᶠ x in atTop, |p.eval x / q.eval x| ≤ B) :
     ∃ l, Tendsto (fun x => p.eval x / q.eval x) atTop (𝓝 l) := by
   rcases lt_trichotomy p.degree q.degree with h | h | h
-  · exact ⟨0, div_tendsto_atTop_zero_of_degree_lt p q h⟩
-  · exact ⟨_, div_tendsto_atTop_leadingCoeff_div_of_degree_eq p q h⟩
+  · exact ⟨0, div_tendsto_atTop_zero_of_degree_lt h⟩
+  · exact ⟨_, div_tendsto_atTop_leadingCoeff_div_of_degree_eq h⟩
   · exfalso
     obtain ⟨x, hx1, hx2⟩ :=
-      (hb.and ((abs_div_tendsto_atTop_atTop_of_degree_gt p q h hq).eventually_gt_atTop B)).exists
+      (hb.and ((abs_div_tendsto_atTop_atTop_of_degree_gt h hq).eventually_gt_atTop B)).exists
     linarith
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -130,7 +130,7 @@ theorem denom_ne_zero (J : Matrix n n ℝ) : denom J ≠ 0 := fun h => by
 
 theorem finite_setOf_eval_denom_eq_zero (J : Matrix n n ℝ) :
     {c : ℝ | (denom J).eval c = 0}.Finite :=
-  finite_setOf_isRoot (denom_ne_zero J)
+  finite_setOfPred_isRoot (denom_ne_zero J)
 
 end RationalLimits
 
@@ -187,7 +187,7 @@ theorem exists_tendsto_atTop
     {B : ℝ} (hB : ∀ c : ℝ, 0 < c → ∀ a b, |K c a b| ≤ B) :
     ∃ P, Tendsto K atTop (𝓝 P) := by
   have hev : ∀ᶠ c in atTop, 0 < c ∧ (denom (K 1)).eval c ≠ 0 :=
-    (eventually_gt_atTop 0).and (Polynomial.eventually_atTop_not_isRoot _ (denom_ne_zero (K 1)))
+    (eventually_gt_atTop 0).and (Polynomial.eventually_atTop_not_isRoot (denom_ne_zero (K 1)))
   have hent : ∀ a b, ∃ l, Tendsto (fun c => K c a b) atTop (𝓝 l) := by
     intro a b
     obtain ⟨l, hl⟩ := exists_tendsto_atTop_div (p := numer (K 1) a b) (denom_ne_zero (K 1))

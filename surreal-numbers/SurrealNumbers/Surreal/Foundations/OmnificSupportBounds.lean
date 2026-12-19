@@ -57,7 +57,7 @@ theorem support_omegaPower_mul_subset (a x : SignSequence.{u})
   obtain ⟨d, hd, c, hc, hdc⟩ := exists_add_eq_of_mem_support_mul _ _ hb
   have hda : d = a := by
     by_contra h
-    simp only [mem_support, coeff_single, if_neg h, ne_eq, not_true_eq_false] at hd
+    simp only [mem_support, coeff_single, ite_eq_right h, ne_eq, not_true_eq_false] at hd
   exact ⟨c, hc, hda ▸ hdc⟩
 
 /-- A single positive monomial divides an entire small family, with purely infinite quotients. -/

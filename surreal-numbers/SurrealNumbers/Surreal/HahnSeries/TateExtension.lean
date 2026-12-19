@@ -178,11 +178,11 @@ def hahnStrongSum {ι : Type*} (f : ι → R⟦Γ⟧) : R⟦Γ⟧ :=
 theorem hahnStrongSum_eq_hsum {ι : Type*} {f : ι → R⟦Γ⟧} {s : SummableFamily Γ R ι}
     (hs : ⇑s = f) : hahnStrongSum f = s.hsum := by
   have h : ∃ s : SummableFamily Γ R ι, ⇑s = f := ⟨s, hs⟩
-  rw [hahnStrongSum, dif_pos h, SummableFamily.coe_injective (h.choose_spec.trans hs.symm)]
+  rw [hahnStrongSum, dite_eq_left h, SummableFamily.coe_injective (h.choose_spec.trans hs.symm)]
 
 theorem hahnStrongSum_of_not {ι : Type*} {f : ι → R⟦Γ⟧}
     (h : ¬∃ s : SummableFamily Γ R ι, ⇑s = f) : hahnStrongSum f = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 end Generic
 
@@ -193,7 +193,7 @@ theorem theta_eq_hahnStrongSum (q u : k⟦Γ⟧) : theta q u = hahnStrongSum (th
   by_cases h : ThetaSummable q u
   · obtain ⟨s, hs⟩ := h
     rw [theta_eq_hsum hs, hahnStrongSum_eq_hsum hs]
-  · rw [theta, dif_neg h, hahnStrongSum_of_not h]
+  · rw [theta, dite_eq_right h, hahnStrongSum_of_not h]
 
 end StrongSum
 
@@ -257,7 +257,7 @@ was admissible before: `ι_* u ∈ U_{ι_* q} ↔ u ∈ U_q`. -/
 theorem workspaceEmbedding_mem_admissibleDomain_iff (q u : k⟦Γ⟧) :
     workspaceEmbedding e he u ∈ admissibleDomain (workspaceEmbedding e he q) ↔
       u ∈ admissibleDomain q := by
-  simp only [admissibleDomain, Set.mem_setOf_eq, order_workspaceEmbedding,
+  simp only [admissibleDomain, Set.mem_ofPred_eq, order_workspaceEmbedding,
     map_ne_zero_iff _ (workspaceEmbedding_injective e he)]
   rw [← AddSubgroup.mem_comap, comap_admissibleGroup e he]
 
@@ -277,8 +277,8 @@ theorem workspaceEmbedding_cutPeriod (q : k⟦Γ⟧) :
   by_cases hq : 0 < q.orderTop
   · rw [cutPeriod_of_pos hq,
       cutPeriod_of_pos ((orderTop_workspaceEmbedding_pos_iff e he q).mpr hq)]
-  · rw [cutPeriod, cutPeriod, if_neg hq,
-      if_neg (mt (orderTop_workspaceEmbedding_pos_iff e he q).mp hq), map_zero]
+  · rw [cutPeriod, cutPeriod, ite_eq_right hq,
+      ite_eq_right (mt (orderTop_workspaceEmbedding_pos_iff e he q).mp hq), map_zero]
 
 /-- `tate:thm:extension` for the Tate sums `s_j(q)` of `tate:eq:sk`. -/
 theorem workspaceEmbedding_tateSum (j : ℕ) (q : k⟦Γ⟧) :
@@ -392,9 +392,9 @@ theorem map_tatePhi (q u : k⟦Γ⟧) :
       tatePhi (workspaceEmbedding e he q) (workspaceEmbedding e he u) := by
   rw [tatePhi, tatePhi]
   by_cases h : ∃ n : ℤ, q ^ n = u
-  · rw [if_pos h, if_pos ((exists_zpow_workspaceEmbedding_iff e he q u).mpr h),
+  · rw [ite_eq_left h, ite_eq_left ((exists_zpow_workspaceEmbedding_iff e he q u).mpr h),
       Option.map_none]
-  · rw [if_neg h, if_neg (mt (exists_zpow_workspaceEmbedding_iff e he q u).mp h),
+  · rw [ite_eq_right h, ite_eq_right (mt (exists_zpow_workspaceEmbedding_iff e he q u).mp h),
       Option.map_some, Prod.map_apply, workspaceEmbedding_coordX, workspaceEmbedding_coordY]
 
 end Extension
@@ -882,11 +882,11 @@ theorem mem_ker_hahnResidue_iff (u) :
     apply (mem_support _ _).mp hg
     rw [coeff_sub, coeff_one]
     rcases hle.lt_or_eq with hlt | rfl
-    · rw [if_neg hlt.ne, coeff_eq_zero_of_lt_order (by rw [h0]; exact hlt), sub_zero]
-    · rw [if_pos rfl, h1, sub_self]
+    · rw [ite_eq_right hlt.ne, coeff_eq_zero_of_lt_order (by rw [h0]; exact hlt), sub_zero]
+    · rw [ite_eq_left rfl, h1, sub_self]
   · intro hpos
     have h := coeff_eq_zero_of_lt_orderTop hpos
-    rw [coeff_sub, coeff_one, if_pos rfl, sub_eq_zero] at h
+    rw [coeff_sub, coeff_one, ite_eq_left rfl, sub_eq_zero] at h
     exact h
 
 /-- `tate:node:prop:residue` over `K = k⟦Γ⟧`: for `v(q) > 0` and `Φ` with the properties of

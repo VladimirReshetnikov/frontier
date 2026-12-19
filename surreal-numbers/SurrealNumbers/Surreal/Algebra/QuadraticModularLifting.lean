@@ -19,7 +19,7 @@ theorem exists_root_prime_power (p : ℕ) (hp : p.Prime) (b c r₀ : ℤ)
     (hroot : (p : ℤ) ∣ r₀ ^ 2 + b * r₀ + c)
     (hder : ¬(p : ℤ) ∣ 2 * r₀ + b) (n : ℕ) :
     ∃ r : ℤ, (p : ℤ) ^ n ∣ r ^ 2 + b * r + c ∧ ¬(p : ℤ) ∣ 2 * r + b := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   have aux : ∀ k : ℕ, ∃ r : ℤ,
       (p : ℤ) ^ (k + 1) ∣ r ^ 2 + b * r + c ∧ ¬(p : ℤ) ∣ 2 * r + b := by
     intro k

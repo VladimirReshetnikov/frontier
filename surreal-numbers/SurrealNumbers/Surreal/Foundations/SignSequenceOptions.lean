@@ -24,8 +24,8 @@ theorem eq_truncate_of_agree_of_zero (x y : SignSequence.{u}) (b : Ordinal.{u})
   apply ext
   intro j
   by_cases hj : j < b
-  · simpa only [signAt_truncate, if_pos hj] using hag j hj
-  · rw [signAt_truncate, if_neg hj]
+  · simpa only [signAt_truncate, ite_eq_left hj] using hag j hj
+  · rw [signAt_truncate, ite_eq_right hj]
     exact (y.signAt_eq_zero_iff j).mpr
       (((y.signAt_eq_zero_iff b).mp hz).trans (le_of_not_gt hj))
 
@@ -38,8 +38,8 @@ theorem le_truncate_of_agree (x y : SignSequence.{u}) (b : Ordinal.{u})
     apply (lt_iff _ _).mpr
     refine ⟨b, ?_, ?_⟩
     · intro j hj
-      simpa only [signAt_truncate, if_pos hj] using hag j hj
-    · simpa only [signAt_truncate, lt_self_iff_false, if_false] using hn
+      simpa only [signAt_truncate, ite_eq_left hj] using hag j hj
+    · simpa only [signAt_truncate, lt_self_iff_false, ite_false] using hn
   · exact (eq_truncate_of_agree_of_zero x y b hb hag hz).le
 
 /-- A nonnegative next symbol places an agreeing sequence above the truncation. -/
@@ -51,8 +51,8 @@ theorem truncate_le_of_agree (x y : SignSequence.{u}) (b : Ordinal.{u})
     apply (lt_iff _ _).mpr
     refine ⟨b, ?_, ?_⟩
     · intro j hj
-      simpa only [signAt_truncate, if_pos hj] using (hag j hj).symm
-    · simpa only [signAt_truncate, lt_self_iff_false, if_false] using hp
+      simpa only [signAt_truncate, ite_eq_left hj] using (hag j hj).symm
+    · simpa only [signAt_truncate, lt_self_iff_false, ite_false] using hp
   · exact (eq_truncate_of_agree_of_zero x y b hb hag hz.symm).ge
 
 /-- Every separator of the canonical options extends the original sign

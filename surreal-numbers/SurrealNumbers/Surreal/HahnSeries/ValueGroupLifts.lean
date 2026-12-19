@@ -629,7 +629,7 @@ theorem addShift_apply (f : Lex (HahnSeries ℤ R)) :
 
 /-- `prop:additive-bounded`: `T` fixes `1`. -/
 theorem addShift_one : addShift (1 : Lex (HahnSeries ℤ R)) = 1 := by
-  rw [addShift_apply, ofLex_one, nilShift, coeff_one, if_neg one_ne_zero, single_eq_zero,
+  rw [addShift_apply, ofLex_one, nilShift, coeff_one, ite_eq_right one_ne_zero, single_eq_zero,
     toLex_zero, add_zero]
 
 /-- `prop:additive-bounded`: `T` fixes the order of every element. -/
@@ -746,7 +746,7 @@ noncomputable def laurentDer : Derivation R (HahnSeries ℤ R) (HahnSeries ℤ R
 theorem laurentDer_apply (f : HahnSeries ℤ R) :
     laurentDer f =
       single (1 : ℤ) (1 : R) * Surreal.EulerDerivation.euler (Int.castAddHom R) f := by
-  rw [laurentDer, Derivation.smul_apply, smul_eq_mul]
+  rw [laurentDer, smul_apply, smul_eq_mul]
 
 /-- `eq:laurent-derivation`: `∂ (∑ a_n t^n) = ∑ n a_n t^{n+1}`, coefficientwise. -/
 theorem coeff_laurentDer (f : HahnSeries ℤ R) (n : ℤ) :
@@ -765,7 +765,7 @@ theorem laurentDer_ne_zero : laurentDer (R := R) ≠ 0 := by
   intro h
   have h1 := congrArg (fun D : Derivation R (HahnSeries ℤ R) (HahnSeries ℤ R) =>
     (D (single (1 : ℤ) (1 : R))).coeff 2) h
-  simp only [laurentDer_single, Derivation.zero_apply, coeff_zero] at h1
+  simp only [laurentDer_single, zero_apply, coeff_zero] at h1
   norm_num at h1
 
 /-- `eq:laurent-contraction`: `v_t (∂ f) ≥ v_t f + 1` for every `f` (for `f = 0` both sides are

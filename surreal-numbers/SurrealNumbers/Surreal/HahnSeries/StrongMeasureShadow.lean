@@ -1,5 +1,5 @@
 import Mathlib.SetTheory.Cardinal.Arithmetic
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Surreal.HahnSeries.MeasureAtomicity
 
 /-!
@@ -194,7 +194,7 @@ coefficient there. Only measurability of singletons is used. -/
 theorem setOf_singleton_ne_zero_eq_biUnion (hX : IsCountablySeparated X) :
     {x | μ {x} ≠ 0} = ⋃ γ ∈ globalSupport μ, {x | (μ {x}).coeff γ ≠ 0} := by
   ext x
-  simp only [Set.mem_setOf_eq, Set.mem_iUnion, exists_prop]
+  simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
   constructor
   · intro hx
     obtain ⟨γ, hγ⟩ : ∃ γ, (μ {x}).coeff γ ≠ 0 := by
@@ -325,7 +325,7 @@ theorem exists_finset_coeff_zero :
   have hsing := hX.measurableSet_singleton
   refine ⟨F, fun x => ⟨hF x, fun hx => ?_⟩, fun x hx => ?_, ?_, fun A hA => ?_⟩
   · by_contra hxF
-    exact hx (by rw [hrep _ (hsing x), finiteAtomic_singleton, if_neg hxF])
+    exact hx (by rw [hrep _ (hsing x), finiteAtomic_singleton, ite_eq_right hxF])
   · have hne : (μ {x}).coeff 0 ≠ 0 := hF x hx
     have hpos : 0 < toLex (μ {x}) := by
       refine lt_of_le_of_ne (hμ.nonneg _ (hsing x)) fun h => hne ?_
@@ -337,7 +337,7 @@ theorem exists_finset_coeff_zero :
     · exact h ▸ hipos
     · exact absurd (hi 0 h) hne
   · have h1 := hrep Set.univ MeasurableSet.univ
-    rw [hμ.univ, coeff_one, if_pos rfl, finiteAtomic] at h1
+    rw [hμ.univ, coeff_one, ite_eq_left rfl, finiteAtomic] at h1
     rw [h1]
     simp
   · rw [hrep A hA, finiteAtomic]
@@ -381,10 +381,10 @@ theorem IsStrongHahnProbability.exists_isProbabilityMeasure (hμ : IsStrongHahnP
       (∑ x ∈ F, ENNReal.ofReal ((μ {x}).coeff 0) • Measure.dirac x) A =
         ENNReal.ofReal (∑ x ∈ F with x ∈ A, (μ {x}).coeff 0) := by
     intro A hA
-    rw [Measure.finsetSum_apply, ENNReal.ofReal_sum_of_nonneg
+    rw [_root_.sum_apply, ENNReal.ofReal_sum_of_nonneg
       fun x hx => (hpos x (Finset.mem_filter.mp hx).1).le, Finset.sum_filter]
     refine Finset.sum_congr rfl fun x _ => ?_
-    rw [Measure.smul_apply, Measure.dirac_apply' x hA, smul_eq_mul]
+    rw [_root_.smul_apply, Measure.dirac_apply' x hA, smul_eq_mul]
     by_cases hx : x ∈ A <;> simp [hx]
   refine ⟨F, hmem, hpos, ⟨?_⟩, fun A hA => ?_⟩
   · rw [hP _ MeasurableSet.univ]

@@ -19,13 +19,13 @@ theorem gaussianInteger_isIntegral (z : GaussianInt) : IsIntegral ℤ z := by
   apply (isIntegral_algHom_iff GaussianInt.toComplex.toIntAlgHom
     GaussianInt.toComplex_injective).mp
   change IsIntegral ℤ ((z.re : ℂ) + (z.im : ℂ) * Complex.I)
-  exact (isIntegral_intCast z.re).add ((isIntegral_intCast z.im).mul Complex.isIntegral_int_I)
+  exact (isIntegral_intCast z.re).add ((isIntegral_intCast z.im).mul (Complex.isIntegral_I ℤ))
 
 /-- The complex coefficients integral over Z[i] are exactly the algebraic integers over Z. -/
 theorem coefficient_integral_iff (z : ℂ) :
     GaussianInt.toComplex.IsIntegralElem z ↔ IsIntegral ℤ z := by
-  letI : Algebra GaussianInt ℂ := GaussianInt.toComplex.toAlgebra
-  letI : Algebra.IsIntegral ℤ GaussianInt := ⟨gaussianInteger_isIntegral⟩
+  let : Algebra GaussianInt ℂ := GaussianInt.toComplex.toAlgebra
+  let : Algebra.IsIntegral ℤ GaussianInt := ⟨gaussianInteger_isIntegral⟩
   change IsIntegral GaussianInt z ↔ IsIntegral ℤ z
   exact ⟨fun h => isIntegral_trans z h, fun h => h.tower_top⟩
 

@@ -22,8 +22,8 @@ variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 /-- An odd-multiplicity real root forces a negative value somewhere in the field. -/
 theorem exists_eval_neg_of_odd_rootMultiplicity (p : F[X]) (a : F)
     (hodd : Odd (p.rootMultiplicity a)) : ∃ x : F, p.eval x < 0 := by
-  letI : TopologicalSpace F := Preorder.topology F
-  letI : OrderTopology F := ⟨rfl⟩
+  let : TopologicalSpace F := Preorder.topology F
+  let : OrderTopology F := ⟨rfl⟩
   have hp : p ≠ 0 := by
     intro he
     simp only [he, rootMultiplicity_zero] at hodd
@@ -57,8 +57,8 @@ theorem even_rootMultiplicity_of_nonnegative (p : F[X])
 theorem nonnegative_of_even_linear_factor (q : F[X]) (a : F) (m : ℕ) (hm : Even m)
     (hp : ∀ x : F, 0 ≤ ((X - C a) ^ m * q).eval x) :
     ∀ x : F, 0 ≤ q.eval x := by
-  letI : TopologicalSpace F := Preorder.topology F
-  letI : OrderTopology F := ⟨rfl⟩
+  let : TopologicalSpace F := Preorder.topology F
+  let : OrderTopology F := ⟨rfl⟩
   have haway (x : F) (hx : x ≠ a) : 0 ≤ q.eval x := by
     have he := hp x
     simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C] at he

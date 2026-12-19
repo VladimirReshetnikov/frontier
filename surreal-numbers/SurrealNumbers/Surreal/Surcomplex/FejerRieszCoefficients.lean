@@ -74,7 +74,7 @@ theorem coeff_eq_sum (p : LaurentPolynomial Surcomplex.{u})
     p.coeff k = ∑ j ∈ range (N + 1), Q.coeff (j + k) * conj (Q.coeff j) := by
   have h := congrArg (fun P : Polynomial Surcomplex.{u} => P.coeff (N + k))
     (polynomial_eq_circleNormPolynomial p Q N hN hQ he)
-  rw [LaurentAlgebraization.coeff_polynomial, if_pos (by omega),
+  rw [LaurentAlgebraization.coeff_polynomial, ite_eq_left (by omega),
     coeff_circleNormPolynomial Q N k hQ] at h
   simpa only [Nat.cast_add, add_sub_cancel_left] using h
 

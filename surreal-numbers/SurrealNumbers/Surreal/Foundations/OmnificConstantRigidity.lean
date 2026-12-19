@@ -67,11 +67,11 @@ def omnificMonomial (a : SignSequence.{u}) (ha : 0 < a) : OmnificInteger.{u} :=
   ⟨⟨omegaPower a, by
       rw [mem_nonnegativeSupportSubring_iff]
       intro b hb
-      simp only [normalForm_omegaPower, coeff_single, if_neg (ne_of_lt (hb.trans ha))]⟩,
+      simp only [normalForm_omegaPower, coeff_single, ite_eq_right (ne_of_lt (hb.trans ha))]⟩,
     by
       rw [mem_omnificSubring_iff]
       refine ⟨0, ?_⟩
-      simp only [normalForm_omegaPower, coeff_single, if_neg (ne_of_lt ha), Int.cast_zero]⟩
+      simp only [normalForm_omegaPower, coeff_single, ite_eq_right (ne_of_lt ha), Int.cast_zero]⟩
 
 @[simp] theorem omnificToSurreal_monomial (a : SignSequence.{u}) (ha : 0 < a) :
     omnificToSurreal (omnificMonomial a ha) = omegaPower a := rfl
@@ -90,7 +90,7 @@ theorem omnificMonomial_mem_purelyInfinite (a : SignSequence.{u}) (ha : 0 < a) :
   change omnificConstantCoeff (omnificMonomial a ha) = 0
   apply Int.cast_injective (α := ℝ)
   rw [cast_omnificConstantCoeff, omnificToSurreal_monomial, normalForm_omegaPower,
-    coeff_single, if_neg (ne_of_lt ha), Int.cast_zero]
+    coeff_single, ite_eq_right (ne_of_lt ha), Int.cast_zero]
 
 /-- The purely infinite ideal is nonzero, witnessed by the positive monomial of exponent one. -/
 theorem omnificPurelyInfiniteIdeal_ne_bot : omnificPurelyInfiniteIdeal.{u} ≠ ⊥ := by

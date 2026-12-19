@@ -100,13 +100,13 @@ theorem det_toeplitz_negAtomMoment (N : ℕ) {ε : F} (hε : 1 + ε ≠ 0) :
   have hrank : (1 + ε) • (replicateCol (Fin 1) (fun _ : Fin (N + 1) => (1 : F)) *
       replicateRow (Fin 1) (fun _ : Fin (N + 1) => -ε / (1 + ε))) = -(ε • allOnes N) := by
     ext j k
-    simp [mul_apply, allOnes, hc]
+    simp [Matrix.mul_apply, allOnes, hc]
   have hdecomp : toeplitz N (negAtomMoment ε) = (1 + ε) •
       (1 + replicateCol (Fin 1) (fun _ : Fin (N + 1) => (1 : F)) *
         replicateRow (Fin 1) (fun _ : Fin (N + 1) => -ε / (1 + ε))) := by
     rw [toeplitz_negAtomMoment, smul_add, hrank, sub_eq_add_neg]
   rw [hdecomp, det_smul, det_one_add_mul_comm, det_unique]
-  simp only [Matrix.add_apply, one_apply_eq, mul_apply, replicateRow_apply, replicateCol_apply,
+  simp only [Matrix.add_apply, one_apply_eq, Matrix.mul_apply, replicateRow_apply, replicateCol_apply,
     mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
     Nat.cast_one]
   rw [pow_succ, mul_assoc]
@@ -355,7 +355,7 @@ theorem sum_quadratureWeight {M : ℕ} (hM : (M : F) ≠ 0) (ε : F) :
     ∑ k ∈ range M, quadratureWeight M ε k = 1 := by
   have hM0 : 0 < M := Nat.pos_of_ne_zero fun h => hM (by simp [h])
   simp only [quadratureWeight, Finset.sum_sub_distrib, Finset.sum_const, card_range,
-    nsmul_eq_mul, Finset.sum_ite_eq', mem_range, if_pos hM0]
+    nsmul_eq_mul, Finset.sum_ite_eq', mem_range, ite_eq_left hM0]
   field_simp
   ring
 
@@ -368,7 +368,7 @@ theorem quadrature_moment {M : ℕ} {ζ : F} (hζ : IsPrimitiveRoot ζ M) (hM : 
   have hsplit : ∑ k ∈ range M, quadratureWeight M ε k * (ζ ^ k) ^ n =
       (1 + ε) / M * ∑ k ∈ range M, (ζ ^ n) ^ k - ε := by
     simp only [quadratureWeight, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, ite_mul,
-      zero_mul, Finset.sum_ite_eq', mem_range, if_pos hM0, pow_zero, one_pow, mul_one]
+      zero_mul, Finset.sum_ite_eq', mem_range, ite_eq_left hM0, pow_zero, one_pow, mul_one]
     rw [Finset.sum_congr rfl fun k _ => pow_right_comm ζ k n]
   rw [hsplit]
   split_ifs with h0

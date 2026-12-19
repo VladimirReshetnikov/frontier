@@ -40,13 +40,13 @@ def complexCosSeries : PowerSeries ℂ := taylorSeries Complex.cos 0
     Complex.deriv_sin, neg_div]
 
 /-- Formal differentiation gives the cosine germ. -/
-theorem derivative_complexSinSeries : PowerSeries.derivative ℂ complexSinSeries =
+theorem derivative_complexSinSeries : PowerSeries.derivative complexSinSeries =
     complexCosSeries := by
   rw [complexSinSeries, ← taylorSeries_deriv, Complex.deriv_sin]
   rfl
 
 /-- Formal differentiation of cosine gives minus the sine germ. -/
-theorem derivative_complexCosSeries : PowerSeries.derivative ℂ complexCosSeries =
+theorem derivative_complexCosSeries : PowerSeries.derivative complexCosSeries =
     -complexSinSeries := by
   rw [complexCosSeries, ← taylorSeries_deriv,
     show deriv Complex.cos = -Complex.sin from funext (fun _ => Complex.deriv_cos), taylorSeries_neg]

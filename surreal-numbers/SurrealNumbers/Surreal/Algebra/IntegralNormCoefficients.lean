@@ -31,9 +31,9 @@ theorem coefficient_isIntegral (b : Basis ι ℚ L) (hb : ∀ j, IsIntegral ℤ 
   have hp : (polynomial b).map (algebraMap ℚ ℂ) = P.map φ := by
     rw [polynomial_map_eq_prod]
     simp [P, g, φ]
-  have he := congrArg (MvPolynomial.coeff m) hp
+  have he := congrArg (fun f : MvPolynomial ι ℂ => f.coeff m) hp
   simp only [coeff_map] at he
-  apply (isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective).mp
+  apply (isIntegral_algebraMap_iff (B := ℂ)).mp
   rw [he]
   exact (P.coeff m).property
 

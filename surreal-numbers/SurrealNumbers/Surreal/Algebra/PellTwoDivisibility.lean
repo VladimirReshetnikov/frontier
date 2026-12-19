@@ -54,7 +54,7 @@ first coordinate 1 and second coordinate 0 modulo that modulus. -/
 theorem exists_bounded_congruent_one (m : ℕ) (hm : 0 < m) :
     ∃ k : ℕ, 1 ≤ k ∧ k ≤ m ^ 2 ∧
       X k ≡ 1 [ZMOD (m : ℤ)] ∧ Y k ≡ 0 [ZMOD (m : ℤ)] ∧ 0 < Y k := by
-  letI : NeZero m := ⟨Nat.ne_of_gt hm⟩
+  let : NeZero m := ⟨Nat.ne_of_gt hm⟩
   let f := recurrenceEquiv (ZMod m)
   let p : ZMod m × ZMod m := (1, 0)
   let k := Function.minimalPeriod f p

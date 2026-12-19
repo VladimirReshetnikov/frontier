@@ -64,7 +64,7 @@ omit [Small.{u} ι] in
 /-- Every member of the original family is represented exactly in the common workspace. -/
 @[simp] theorem familyWorkspaceEmbedding_preimage (F : ι → Surcomplex.{u}) (i : ι) :
     familyWorkspaceEmbedding F (familyHahnPreimage F i) = F i := by
-  rw [familyWorkspaceEmbedding, familyHahnPreimage, hahnEmbedding_realComplexHahnEquiv]
+  erw [familyWorkspaceEmbedding, familyHahnPreimage, hahnEmbedding_realComplexHahnEquiv]
   apply ext
   · change SmallNormalForm.cutEvaluation
       (SmallNormalForm.familyWorkspaceEmbedding (familyCoordinateForms F)
@@ -91,7 +91,7 @@ theorem mem_familyWorkspaceSubfield (F : ι → Surcomplex.{u}) (i : ι) :
 /-- The entire actual workspace, not only the input family, is small in the birthday universe. -/
 instance small_familyWorkspaceSubfield (F : ι → Surcomplex.{u}) :
     Small.{u} (familyWorkspaceSubfield F) := by
-  haveI : Small.{u} (_root_.HahnSeries (familyWorkspaceExponents F) ℂ) :=
+  have : Small.{u} (_root_.HahnSeries (familyWorkspaceExponents F) ℂ) :=
     small_of_injective (f := fun x => x.coeff) (fun _ _ h => _root_.HahnSeries.ext h)
   change Small.{u} (Set.range (familyWorkspaceEmbedding F))
   infer_instance

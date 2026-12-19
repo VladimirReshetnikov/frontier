@@ -154,7 +154,7 @@ theorem finite_forall₂ (s : SummableFamily Γ R I) :
     cases w with
     | nil => simp at hw
     | cons i w =>
-      simp only [Set.mem_setOf_eq, List.forall₂_cons] at hw
+      simp only [Set.mem_ofPred_eq, List.forall₂_cons] at hw
       exact Set.mem_biUnion (x := i) ((mem_support _ _).mp hw.1) ⟨w, hw.2, rfl⟩
 
 /-- `meas:lem:labeled`: the products over all finite labeled words of a strongly

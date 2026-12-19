@@ -38,14 +38,14 @@ theorem coeff_coeff_polynomialSeriesEmbedding (P : (PowerSeries R)[X]) (n j : �
     rw [polynomialSeriesEmbedding, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_monomial]
     rw [← map_pow, PowerSeries.coeff_mul_C, PowerSeries.coeff_map,
       Polynomial.C_mul_X_pow_eq_monomial]
-    simp only [Polynomial.coeff_monomial, apply_ite, map_zero]
+    simp only [Polynomial.coeff_monomial_apply, apply_ite, map_zero]
     split_ifs <;> rfl
 
 /-- Variable interchange loses no information. -/
 theorem polynomialSeriesEmbedding_injective :
     Function.Injective (polynomialSeriesEmbedding : (PowerSeries R)[X] → PowerSeries R[X]) := by
   intro P Q h
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   apply PowerSeries.ext
   intro n
@@ -61,14 +61,14 @@ theorem coeff_polynomialOfBoundedSeries (d : ℕ) (F : PowerSeries R[X]) (j : �
     (polynomialOfBoundedSeries d F).coeff j =
       if j < d then PowerSeries.mk (fun n => (PowerSeries.coeff n F).coeff j) else 0 := by
   classical
-  simp [polynomialOfBoundedSeries, Polynomial.coeff_monomial, Finset.mem_range]
+  simp [polynomialOfBoundedSeries, Finsupp.single_apply]
 
 /-- The reconstructed polynomial has degree below its uniform bound. -/
 theorem degree_polynomialOfBoundedSeries_lt (d : ℕ) (F : PowerSeries R[X]) :
     (polynomialOfBoundedSeries d F).degree < d := by
   rw [Polynomial.degree_lt_iff_coeff_zero]
   intro j hj
-  rw [coeff_polynomialOfBoundedSeries, if_neg (Nat.not_lt.mpr hj)]
+  rw [coeff_polynomialOfBoundedSeries, ite_eq_right (Nat.not_lt.mpr hj)]
 
 /-- The bounded reconstruction is a genuine inverse, coefficient by coefficient. -/
 theorem polynomialSeriesEmbedding_polynomialOfBoundedSeries (d : ℕ) (F : PowerSeries R[X])
@@ -76,7 +76,7 @@ theorem polynomialSeriesEmbedding_polynomialOfBoundedSeries (d : ℕ) (F : Power
     polynomialSeriesEmbedding (polynomialOfBoundedSeries d F) = F := by
   apply PowerSeries.ext
   intro n
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [coeff_coeff_polynomialSeriesEmbedding, coeff_polynomialOfBoundedSeries]
   split_ifs with hj
@@ -93,7 +93,7 @@ theorem polynomialSeriesEmbedding_polynomialOfBoundedSeries (d : ℕ) (F : Power
     polynomialSeriesEmbedding (p.map PowerSeries.C) = PowerSeries.C p := by
   apply PowerSeries.ext
   intro n
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [coeff_coeff_polynomialSeriesEmbedding, Polynomial.coeff_map]
   simp only [PowerSeries.coeff_C]
@@ -102,7 +102,7 @@ theorem polynomialSeriesEmbedding_polynomialOfBoundedSeries (d : ℕ) (F : Power
 /-- Specialization at formal parameter zero commutes with variable interchange. -/
 theorem map_constantCoeff_eq_coeff_zero_embedding (P : (PowerSeries R)[X]) :
     P.map PowerSeries.constantCoeff = PowerSeries.coeff 0 (polynomialSeriesEmbedding P) := by
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro j
   rw [Polynomial.coeff_map, coeff_coeff_polynomialSeriesEmbedding,
     PowerSeries.coeff_zero_eq_constantCoeff]
@@ -122,13 +122,13 @@ private theorem natDegree_polynomialOfBoundedSeries_succ_le (d : ℕ) (F : Power
     (polynomialOfBoundedSeries (d + 1) F).natDegree ≤ d := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro j hj
-  rw [coeff_polynomialOfBoundedSeries, if_neg (by omega)]
+  rw [coeff_polynomialOfBoundedSeries, ite_eq_right (by omega)]
 
 private theorem topCoeff_polynomialOfBoundedSeries (p : R[X]) (hp : p.Monic)
     (F : PowerSeries R[X]) (hF₀ : PowerSeries.constantCoeff F = p)
     (hF : ∀ n, (PowerSeries.coeff (n + 1) F).degree < p.natDegree) :
     (polynomialOfBoundedSeries (p.natDegree + 1) F).coeff p.natDegree = 1 := by
-  rw [coeff_polynomialOfBoundedSeries, if_pos (Nat.lt_succ_self _)]
+  rw [coeff_polynomialOfBoundedSeries, ite_eq_left (Nat.lt_succ_self _)]
   apply PowerSeries.ext
   intro n
   rw [PowerSeries.coeff_mk]

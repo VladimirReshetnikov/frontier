@@ -1,6 +1,6 @@
 import Surreal.HahnSeries.Neumann
 import Mathlib.RingTheory.HahnSeries.Multiplication
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Logic.Function.Iterate
 
 /-!
@@ -58,7 +58,7 @@ theorem exists_shifted_word_length_bound {A S : Set Γ} (hA : A.IsPWO) (hS : S.I
   refine ⟨F.sup (fun p => p.2.length), ?_⟩
   intro a ha l hl hsum
   apply Finset.le_sup (b := (a, l)) (f := fun p : Γ × List Γ => p.2.length)
-  simpa only [F, Set.Finite.mem_toFinset, Set.mem_setOf_eq] using
+  simpa only [F, Set.Finite.mem_toFinset, Set.mem_ofPred_eq] using
     And.intro ha (And.intro hl hsum)
 
 /-- If each step contributes a nonempty positive word, the number of steps

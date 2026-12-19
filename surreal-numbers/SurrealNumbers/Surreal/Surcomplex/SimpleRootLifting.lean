@@ -70,7 +70,7 @@ theorem exists_root_of_simple_residue (p : Polynomial finiteSubring.{u}) (c : �
     exact ⟨⟨Q.coeff n, hnonneg n⟩, rfl⟩
   obtain ⟨H, hH⟩ := (mem_lifts Q).mp hlift
   have hHp : H.map (finiteHahnEmbedding e he) = p := by
-    apply Polynomial.ext
+    refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
     intro n
     apply Subtype.ext
     have hh := congrArg (fun q => q.coeff n) hH
@@ -120,7 +120,9 @@ theorem existsUnique_infinitesimal_root_correction (p : Polynomial finiteSubring
   · rintro ε ⟨hε, hr⟩
     let y : finiteSubring.{u} := ⟨ofComplex c + ε,
       finiteSubring.add_mem (finite_ofComplex c) (finite_of_infinitesimal hε)⟩
-    have hyr : p.IsRoot y := hr.of_map (f := finiteSubring.subtype) Subtype.val_injective
+    have hyr : p.IsRoot y :=
+      Polynomial.IsRoot.of_map (f := finiteSubring.subtype) (x := y) (p := p) hr
+        Subtype.val_injective
     have hyc : standardPartHom y = c := by
       apply (infinitesimal_sub_ofComplex_iff y.2).mp
       simpa only [y, add_sub_cancel_left] using hε

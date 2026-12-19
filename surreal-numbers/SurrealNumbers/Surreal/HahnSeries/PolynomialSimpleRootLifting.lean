@@ -109,7 +109,8 @@ theorem existsUnique_infinitesimal_root_correction
         (le_min _root_.HahnSeries.orderTop_single_le hε.le).trans
           _root_.HahnSeries.min_orderTop_le_orderTop_add⟩
     have hy : H.IsRoot y :=
-      hroot.of_map (f := (nonnegativeSubring Γ K).subtype) Subtype.val_injective
+      Polynomial.IsRoot.of_map (f := (nonnegativeSubring Γ K).subtype) (x := y)
+        (p := H) hroot Subtype.val_injective
     have hyc : standardPart Γ K y = c := by
       change (_root_.HahnSeries.single 0 c + ε).coeff 0 = c
       rw [_root_.HahnSeries.coeff_add, _root_.HahnSeries.coeff_single_same,

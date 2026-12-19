@@ -449,7 +449,7 @@ theorem strongDomain_partialTheta {p : R⟦Γ⟧} (hp : 0 < p.order) :
     strongDomain (partialTheta p) = {0} ∪ {x | x ≠ 0 ∧ ∃ N : ℕ, -(N • p.order) ≤ x.order} := by
   ext x
   rw [mem_strongDomain_partialTheta_iff hp, Set.mem_union, Set.mem_singleton_iff,
-    Set.mem_setOf_eq]
+    Set.mem_ofPred_eq]
   tauto
 
 /-- `hol:thm:thetadomain`, second line of `hol:eq:thetadomain`:
@@ -460,7 +460,7 @@ theorem strongDomain_partialTheta_eq_quotNonneg {p : R⟦Γ⟧} (hp : 0 < p.orde
       {x | x ≠ 0 ∧ QuotNonneg (scaleSubgroup p.order) (x.order : Γ ⧸ scaleSubgroup p.order)} := by
   rw [strongDomain_partialTheta hp]
   ext x
-  simp only [Set.mem_union, Set.mem_setOf_eq, exists_neg_nsmul_le_iff_quotNonneg hp.le]
+  simp only [Set.mem_union, Set.mem_ofPred_eq, exists_neg_nsmul_le_iff_quotNonneg hp.le]
 
 /-- `hol:thm:thetadomain`, second line of `hol:eq:thetadomain` as a valuation ring: over a
 field, `Dom(Θ_p)` is the valuation ring `Surreal.ScaleIdeal.coarseValuationSubring β` of the
@@ -525,10 +525,10 @@ theorem partialTheta_eq_one_add_X_mul [CommSemiring R] (p : R⟦Γ⟧) :
   ext n
   rcases n with _ | n
   · rw [map_add, PowerSeries.coeff_zero_X_mul, coeff_partialTheta, PowerSeries.coeff_one,
-      if_pos rfl, add_zero]
+      ite_eq_left rfl, add_zero]
     simp
   · rw [map_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_rescale, coeff_partialTheta,
-      coeff_partialTheta, PowerSeries.coeff_one, if_neg n.succ_ne_zero, zero_add,
+      coeff_partialTheta, PowerSeries.coeff_one, ite_eq_right n.succ_ne_zero, zero_add,
       choose_two_succ, pow_add, mul_comm]
 
 /-- `hol:eq:thetafirst` after the substitution `z ↦ az`:

@@ -80,23 +80,23 @@ def residue : K⸨X⸩ →ₗ[K] K where
 /-- A power series has zero residue. -/
 @[simp] theorem residue_ofPowerSeries (P : K⟦X⟧) :
     residue (ofPowerSeries ℤ K P) = 0 := by
-  rw [residue_apply, PowerSeries.coeff_coe, if_pos (by norm_num)]
+  rw [residue_apply, PowerSeries.coeff_coe, ite_eq_left (by norm_num)]
 
 /-- The Laurent derivative maps a power series to its power-series derivative. -/
 theorem derivative_ofPowerSeries (P : K⟦X⟧) :
-    LaurentSeries.derivative K (ofPowerSeries ℤ K P) = ofPowerSeries ℤ K (d⁄dX K P) := by
+    LaurentSeries.derivative K (ofPowerSeries ℤ K P) = ofPowerSeries ℤ K (d⁄dX P) := by
   ext n
   rw [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff, Nat.cast_one,
     Ring.choose_one_right, PowerSeries.coeff_coe, PowerSeries.coeff_coe]
   rcases n with k | k
-  · rw [Int.ofNat_eq_natCast, if_neg (by lia), if_neg (by lia), coeff_derivative, zsmul_eq_mul,
+  · rw [Int.ofNat_eq_natCast, ite_eq_right (by lia), ite_eq_right (by lia), coeff_derivative, zsmul_eq_mul,
       show ((k : ℤ) + 1).natAbs = k + 1 by lia, show (k : ℤ).natAbs = k by lia]
     push_cast
     ring
-  · rw [if_pos (Int.negSucc_lt_zero k)]
+  · rw [ite_eq_left (Int.negSucc_lt_zero k)]
     rcases k with _ | k
     · simp
-    · rw [if_pos (by lia), smul_zero]
+    · rw [ite_eq_left (by lia), smul_zero]
 
 /-- Differentiating after multiplying by a monomial. -/
 theorem derivative_single_mul (a : ℤ) (f : K⸨X⸩) :
@@ -122,7 +122,7 @@ theorem exists_single_mul (f : K⸨X⸩) :
 /-- The derivative of `X^a P`: `X^a (P' + a X⁻¹ P)`. -/
 theorem derivative_single_mul_ofPowerSeries (a : ℤ) (P : K⟦X⟧) :
     LaurentSeries.derivative K (single a 1 * ofPowerSeries ℤ K P) =
-      single a 1 * (ofPowerSeries ℤ K (d⁄dX K P) +
+      single a 1 * (ofPowerSeries ℤ K (d⁄dX P) +
         (a : K⸨X⸩) * single (-1) 1 * ofPowerSeries ℤ K P) := by
   rw [derivative_single_mul, derivative_ofPowerSeries]
 
@@ -194,7 +194,7 @@ theorem residue_derivative (f : K⸨X⸩) : residue (LaurentSeries.derivative K 
 
 /-- The residue is onto `K`, attained by `c X⁻¹`. -/
 theorem residue_surjective : Function.Surjective (residue (K := K)) := fun c =>
-  ⟨single (-1) c, by rw [residue_single, if_pos rfl]⟩
+  ⟨single (-1) c, by rw [residue_single, ite_eq_left rfl]⟩
 
 /-- The coefficients of the termwise primitive vanish below `ord α + 1`. -/
 theorem coeff_primitive_aux (α : K⸨X⸩) :
@@ -224,10 +224,10 @@ theorem derivative_primitive {α : K⸨X⸩} (h : residue α = 0) :
   rw [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff,
     Nat.cast_one, Ring.choose_one_right, coeff_primitive]
   by_cases hn : n + 1 = 0
-  · rw [if_pos hn, smul_zero]
+  · rw [ite_eq_left hn, smul_zero]
     obtain rfl : n = -1 := by lia
     exact h.symm
-  · rw [if_neg hn, add_sub_cancel_right, zsmul_eq_mul, mul_div_cancel₀]
+  · rw [ite_eq_right hn, add_sub_cancel_right, zsmul_eq_mul, mul_div_cancel₀]
     exact_mod_cast hn
 
 /-- `b:formalprimitive`: a Laurent differential `α dX` has a primitive in `K((X))` if and
@@ -261,7 +261,7 @@ def residueQuotientEquiv :
 /-- The class of `dX/X` corresponds to `1`. -/
 theorem residueQuotientEquiv_mk_single :
     residueQuotientEquiv (Submodule.Quotient.mk (single (-1) (1 : K))) = 1 := by
-  rw [residueQuotientEquiv_mk, residue_single, if_pos rfl]
+  rw [residueQuotientEquiv_mk, residue_single, ite_eq_left rfl]
 
 end CharZero
 
@@ -282,13 +282,13 @@ theorem order_single_mul_ofPowerSeries (m : ℤ) {U : K⟦X⟧} (hU : constantCo
       (ofPowerSeries ℤ K U).coeff (n - m) := fun n => by
     rw [coeff_single_mul, one_mul]
   have hm : (single m (1 : K) * ofPowerSeries ℤ K U).coeff m ≠ 0 := by
-    rwa [hcoeff, sub_self, PowerSeries.coeff_coe, if_neg (lt_irrefl 0), Int.natAbs_zero,
+    rwa [hcoeff, sub_self, PowerSeries.coeff_coe, ite_eq_right (lt_irrefl 0), Int.natAbs_zero,
       coeff_zero_eq_constantCoeff_apply]
   have hne : single m (1 : K) * ofPowerSeries ℤ K U ≠ 0 := fun h => hm (by rw [h, coeff_zero])
   refine le_antisymm (order_le_of_coeff_ne_zero hm) ?_
   by_contra hlt
   apply coeff_order_eq_zero.not.2 hne
-  rw [hcoeff, PowerSeries.coeff_coe, if_pos (by lia)]
+  rw [hcoeff, PowerSeries.coeff_coe, ite_eq_left (by lia)]
 
 /-- The Laurent image of a power-series unit is inverted by the power-series inverse. -/
 theorem ofPowerSeries_inv {U : K⟦X⟧} (hU : constantCoeff U ≠ 0) :
@@ -306,7 +306,7 @@ theorem residue_derivative_div_single_mul (m : ℤ) {U : K⟦X⟧} (hU : constan
   rw [derivative_single_mul_ofPowerSeries, mul_div_mul_left _ _ hs, add_div, mul_div_assoc,
     div_self hU', mul_one, div_eq_mul_inv, ofPowerSeries_inv hU, ← map_mul, map_add,
     residue_ofPowerSeries, zero_add, residue_intCast_mul, residue_single,
-    if_pos rfl, mul_one]
+    ite_eq_left rfl, mul_one]
 
 /-- `b:localargument`: for every nonzero Laurent series `F`, `Res F'/F dX` is the order of `F`,
 a zero order when positive and minus a pole order when negative. -/
@@ -335,9 +335,9 @@ theorem residue_zpow_mul_derivative_eq [CharZero K] {f : K⸨X⸩} (hf : f ≠ 0
   rw [residue_single]
   by_cases hj : j = -1
   · subst hj
-    rw [if_pos rfl, mul_one, zpow_neg_one, inv_mul_eq_div]
+    rw [ite_eq_left rfl, mul_one, zpow_neg_one, inv_mul_eq_div]
     exact residue_derivative_div f hf
-  · rw [if_neg hj, mul_zero]
+  · rw [ite_eq_right hj, mul_zero]
     exact residue_zpow_mul_derivative f hj
 
 /-! ### Composition with a power series -/
@@ -381,7 +381,7 @@ theorem comp_single_mul {g : K⟦X⟧} (hg0 : constantCoeff g = 0) (hg : g ≠ 0
   have hle : a ≤ A.order := by
     by_contra hlt
     apply coeff_order_eq_zero.not.2 hA0
-    rw [hcoeff, PowerSeries.coeff_coe, if_pos (by lia)]
+    rw [hcoeff, PowerSeries.coeff_coe, ite_eq_left (by lia)]
   obtain ⟨k, hk⟩ : ∃ k : ℕ, A.order = a + k := ⟨(A.order - a).toNat, by lia⟩
   have hPQ : P = X ^ k * A.powerSeriesPart := by
     apply ofPowerSeries_injective (Γ := ℤ)
@@ -497,7 +497,7 @@ variable [CharZero K]
 theorem residue_comp_mul_derivative_aux {g : K⟦X⟧} (hg0 : constantCoeff g = 0) (hg : g ≠ 0)
     (N : ℕ) (B : K⟦X⟧) :
     residue (ofPowerSeries ℤ K g ^ (-(N : ℤ)) * ofPowerSeries ℤ K (B.subst g) *
-        ofPowerSeries ℤ K (d⁄dX K g)) =
+        ofPowerSeries ℤ K (d⁄dX g)) =
       (ofPowerSeries ℤ K g).order * residue (single (-(N : ℤ)) 1 * ofPowerSeries ℤ K B) := by
   have hG : ofPowerSeries ℤ K g ≠ 0 := (map_ne_zero_iff _ ofPowerSeries_injective).2 hg
   have hsub : HasSubst g := HasSubst.of_constantCoeff_zero' hg0
@@ -538,7 +538,7 @@ theorem residue_comp_mul_derivative_aux {g : K⟦X⟧} (hg0 : constantCoeff g = 
 and every Laurent series `A`, `Res_{X=0} A(g(X)) g'(X) dX = m · Res_{Y=0} A(Y) dY`. -/
 theorem residue_comp_mul_derivative {g : K⟦X⟧} (hg0 : constantCoeff g = 0) (hg : g ≠ 0)
     (A : K⸨X⸩) :
-    residue (comp A g * ofPowerSeries ℤ K (d⁄dX K g)) =
+    residue (comp A g * ofPowerSeries ℤ K (d⁄dX g)) =
       (ofPowerSeries ℤ K g).order * residue A := by
   obtain ⟨N, B, rfl⟩ := exists_single_neg_mul A
   rw [comp_single_mul hg0 hg]
@@ -549,7 +549,7 @@ theorem residue_comp_mul_derivative {g : K⟦X⟧} (hg0 : constantCoeff g = 0) (
 theorem residue_comp_mul_derivative_of_eq {g u : K⟦X⟧} {c : K} {m : ℕ} (hc : c ≠ 0)
     (hm : 1 ≤ m) (hu : constantCoeff u = 1) (hg : g = PowerSeries.C c * X ^ m * u)
     (A : K⸨X⸩) :
-    residue (comp A g * ofPowerSeries ℤ K (d⁄dX K g)) = m * residue A := by
+    residue (comp A g * ofPowerSeries ℤ K (d⁄dX g)) = m * residue A := by
   have hU : constantCoeff (PowerSeries.C c * u) ≠ 0 := by
     rwa [map_mul, constantCoeff_C, hu, mul_one]
   have hG : ofPowerSeries ℤ K g =
@@ -570,7 +570,7 @@ theorem residue_comp_mul_derivative_of_eq {g u : K⟦X⟧} {c : K} {m : ℕ} (hc
 coordinate change `g = a_1 X + a_2 X^2 + ⋯`, `a_1 ≠ 0`. -/
 theorem residue_comp_mul_derivative_of_coeff_one {g : K⟦X⟧} (hg0 : constantCoeff g = 0)
     (hg1 : coeff 1 g ≠ 0) (A : K⸨X⸩) :
-    residue (comp A g * ofPowerSeries ℤ K (d⁄dX K g)) = residue A := by
+    residue (comp A g * ofPowerSeries ℤ K (d⁄dX g)) = residue A := by
   have hgne : g ≠ 0 := fun h => hg1 (by rw [h, map_zero])
   rw [residue_comp_mul_derivative hg0 hgne, order_ofPowerSeries_eq_one hg0 hg1, Int.cast_one,
     one_mul]
@@ -583,7 +583,7 @@ a power series with `G(0) = 0` and `G(F(X)) = X`. For `n ≥ 1` and every `H ∈
 theorem lagrange_burmann {F G : K⟦X⟧} (hF0 : constantCoeff F = 0) (hF1 : coeff 1 F ≠ 0)
     (hG0 : constantCoeff G = 0) (hGF : G.subst F = X) (H : K⟦X⟧) {n : ℕ} (hn : 1 ≤ n) :
     coeff n (H.subst G) = (n : K)⁻¹ *
-      (ofPowerSeries ℤ K (d⁄dX K H) * (single 1 1 / ofPowerSeries ℤ K F) ^ n).coeff
+      (ofPowerSeries ℤ K (d⁄dX H) * (single 1 1 / ofPowerSeries ℤ K F) ^ n).coeff
         ((n : ℤ) - 1) := by
   have hsubF : HasSubst F := HasSubst.of_constantCoeff_zero' hF0
   have hsubG : HasSubst G := HasSubst.of_constantCoeff_zero' hG0
@@ -591,7 +591,7 @@ theorem lagrange_burmann {F G : K⟦X⟧} (hF0 : constantCoeff F = 0) (hF1 : coe
   have hn0 : (n : K) ≠ 0 := by exact_mod_cast (by lia : n ≠ 0)
   -- Change of variables `Y = F(X)` with `m = 1`, applied to `A(Y) = H(G(Y)) Y^{-n-1}`.
   have h12 : coeff n (H.subst G) = residue (ofPowerSeries ℤ K F ^ (-(n : ℤ) - 1) *
-      ofPowerSeries ℤ K H * ofPowerSeries ℤ K (d⁄dX K F)) := by
+      ofPowerSeries ℤ K H * ofPowerSeries ℤ K (d⁄dX F)) := by
     have h := residue_comp_mul_derivative hF0 hFne
       (single (-(n : ℤ) - 1) 1 * ofPowerSeries ℤ K (H.subst G))
     rw [comp_single_mul hF0 hFne, subst_comp_subst_apply hsubG hsubF, hGF, X_subst,
@@ -599,9 +599,9 @@ theorem lagrange_burmann {F G : K⟦X⟧} (hF0 : constantCoeff F = 0) (hF1 : coe
     rw [h, residue_apply, coeff_single_mul, one_mul,
       show (-1 : ℤ) - (-(n : ℤ) - 1) = n by ring, ofPowerSeries_apply_coeff]
   -- The residue of `d(H F^{-n})` vanishes.
-  have h3 : residue (ofPowerSeries ℤ K F ^ (-(n : ℤ)) * ofPowerSeries ℤ K (d⁄dX K H)) =
+  have h3 : residue (ofPowerSeries ℤ K F ^ (-(n : ℤ)) * ofPowerSeries ℤ K (d⁄dX H)) =
       n * residue (ofPowerSeries ℤ K F ^ (-(n : ℤ) - 1) * ofPowerSeries ℤ K H *
-        ofPowerSeries ℤ K (d⁄dX K F)) := by
+        ofPowerSeries ℤ K (d⁄dX F)) := by
     have h := residue_derivative (ofPowerSeries ℤ K F ^ (-(n : ℤ)) * ofPowerSeries ℤ K H)
     rw [derivative_mul, derivative_ofPowerSeries,
       ← derivation_apply (ofPowerSeries ℤ K F ^ (-(n : ℤ))), Derivation.leibniz_zpow,
@@ -611,11 +611,11 @@ theorem lagrange_burmann {F G : K⟦X⟧} (hF0 : constantCoeff F = 0) (hF1 : coe
     push_cast at h
     linear_combination h
   -- `H'(X) (X/F)^n = X^n · F^{-n} H'(X)`.
-  have h4 : (ofPowerSeries ℤ K (d⁄dX K H) * (single 1 1 / ofPowerSeries ℤ K F) ^ n).coeff
+  have h4 : (ofPowerSeries ℤ K (d⁄dX H) * (single 1 1 / ofPowerSeries ℤ K F) ^ n).coeff
       ((n : ℤ) - 1) = residue (ofPowerSeries ℤ K F ^ (-(n : ℤ)) *
-        ofPowerSeries ℤ K (d⁄dX K H)) := by
-    have e : ofPowerSeries ℤ K (d⁄dX K H) * (single 1 (1 : K) / ofPowerSeries ℤ K F) ^ n =
-        single (n : ℤ) 1 * (ofPowerSeries ℤ K F ^ (-(n : ℤ)) * ofPowerSeries ℤ K (d⁄dX K H)) := by
+        ofPowerSeries ℤ K (d⁄dX H)) := by
+    have e : ofPowerSeries ℤ K (d⁄dX H) * (single 1 (1 : K) / ofPowerSeries ℤ K F) ^ n =
+        single (n : ℤ) 1 * (ofPowerSeries ℤ K F ^ (-(n : ℤ)) * ofPowerSeries ℤ K (d⁄dX H)) := by
       rw [div_pow, ← ofPowerSeries_X, ← map_pow, ofPowerSeries_X_pow, zpow_neg, zpow_natCast,
         div_eq_mul_inv]
       ring
@@ -628,7 +628,7 @@ theorem lagrange_burmann_powerSeries {F G : K⟦X⟧} (hF0 : constantCoeff F = 0
     (hF1 : coeff 1 F ≠ 0) (hG0 : constantCoeff G = 0) (hGF : G.subst F = X) (H : K⟦X⟧)
     {n : ℕ} (hn : 1 ≤ n) :
     coeff n (H.subst G) =
-      (n : K)⁻¹ * coeff (n - 1) (d⁄dX K H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) := by
+      (n : K)⁻¹ * coeff (n - 1) (d⁄dX H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) := by
   rw [lagrange_burmann hF0 hF1 hG0 hGF H hn, single_one_div_ofPowerSeries hF0 hF1, ← map_pow,
     ← map_mul, show (n : ℤ) - 1 = ((n - 1 : ℕ) : ℤ) by lia, ofPowerSeries_apply_coeff]
 
@@ -645,7 +645,7 @@ theorem lagrange_burmann_inverse {F G : K⟦X⟧} (hF0 : constantCoeff F = 0)
 theorem lagrange_burmann_substInv {F : K⟦X⟧} (hF0 : constantCoeff F = 0)
     (hF1 : coeff 1 F ≠ 0) (H : K⟦X⟧) {n : ℕ} (hn : 1 ≤ n) :
     coeff n (H.subst (F.substInvOfIsUnit (isUnit_iff_ne_zero.2 hF1))) =
-      (n : K)⁻¹ * coeff (n - 1) (d⁄dX K H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) :=
+      (n : K)⁻¹ * coeff (n - 1) (d⁄dX H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) :=
   lagrange_burmann_powerSeries hF0 hF1 (constantCoeff_substInvOfIsUnit _ _)
     (subst_substInvOfIsUnit_left F hF0 _) H hn
 
@@ -675,7 +675,7 @@ theorem surcomplex_residue_derivative_div (F : LaurentSeries Surcomplex.{u}) (hF
 theorem surcomplex_residue_comp_mul_derivative_of_eq {g u : PowerSeries Surcomplex.{u}}
     {c : Surcomplex.{u}} {m : ℕ} (hc : c ≠ 0) (hm : 1 ≤ m) (hu : constantCoeff u = 1)
     (hg : g = PowerSeries.C c * X ^ m * u) (A : LaurentSeries Surcomplex.{u}) :
-    residue (comp A g * ofPowerSeries ℤ Surcomplex.{u} (d⁄dX Surcomplex.{u} g)) =
+    residue (comp A g * ofPowerSeries ℤ Surcomplex.{u} (d⁄dX g)) =
       m * residue A :=
   residue_comp_mul_derivative_of_eq hc hm hu hg A
 
@@ -683,7 +683,7 @@ theorem surcomplex_residue_comp_mul_derivative_of_eq {g u : PowerSeries Surcompl
 are invariant under an invertible local coordinate change `g = a_1 X + a_2 X^2 + ⋯`. -/
 theorem surcomplex_residue_comp_mul_derivative_of_coeff_one {g : PowerSeries Surcomplex.{u}}
     (hg0 : constantCoeff g = 0) (hg1 : coeff 1 g ≠ 0) (A : LaurentSeries Surcomplex.{u}) :
-    residue (comp A g * ofPowerSeries ℤ Surcomplex.{u} (d⁄dX Surcomplex.{u} g)) = residue A :=
+    residue (comp A g * ofPowerSeries ℤ Surcomplex.{u} (d⁄dX g)) = residue A :=
   residue_comp_mul_derivative_of_coeff_one hg0 hg1 A
 
 /-- `b:lagrange`, formal identity, over the actual surcomplex numbers `K = No[i]`. -/
@@ -691,7 +691,7 @@ theorem surcomplex_lagrange_burmann {F G : PowerSeries Surcomplex.{u}}
     (hF0 : constantCoeff F = 0) (hF1 : coeff 1 F ≠ 0) (hG0 : constantCoeff G = 0)
     (hGF : G.subst F = X) (H : PowerSeries Surcomplex.{u}) {n : ℕ} (hn : 1 ≤ n) :
     coeff n (H.subst G) = (n : Surcomplex.{u})⁻¹ *
-      coeff (n - 1) (d⁄dX Surcomplex.{u} H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) :=
+      coeff (n - 1) (d⁄dX H * (PowerSeries.mk fun p => coeff (p + 1) F)⁻¹ ^ n) :=
   lagrange_burmann_powerSeries hF0 hF1 hG0 hGF H hn
 
 /-- `b:lagrange`, the coefficients of the inverse, over the actual surcomplex numbers

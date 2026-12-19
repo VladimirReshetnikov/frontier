@@ -43,7 +43,8 @@ def gaussianMap {S : Type u} [Ring S] (j : S) (hj : j ^ 2 = -1) : GaussianInt �
     intro x hx y hy
     have hx' : x = j := Set.mem_singleton_iff.mp hx
     have hy' : y = j := Set.mem_singleton_iff.mp hy
-    rw [hx', hy'])
+    rw [hx', hy']
+    exact fun h => (h rfl).elim)
   let r : A := ⟨j, Subring.subset_closure (Set.mem_singleton j)⟩
   have hr : r * r = ((-1 : ℤ) : A) := by
     apply Subtype.ext

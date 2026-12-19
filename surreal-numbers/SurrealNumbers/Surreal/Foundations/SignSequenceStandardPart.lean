@@ -180,6 +180,8 @@ def infinitesimalIdeal : Ideal FiniteElement.{u} := RingHom.ker standardPartHom.
 @[simp] theorem mem_infinitesimalIdeal (x : FiniteElement.{u}) :
     x ∈ infinitesimalIdeal ↔ IsInfinitesimal x.1 := mem_ker_standardPartHom x
 
+-- Match Mathlib's FiniteResidueField when synthesizing the local ring of finite elements.
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The infinitesimals form the valuation ring's native maximal ideal. -/
 theorem infinitesimalIdeal_eq_maximalIdeal :
     infinitesimalIdeal = IsLocalRing.maximalIdeal FiniteElement.{u} := by

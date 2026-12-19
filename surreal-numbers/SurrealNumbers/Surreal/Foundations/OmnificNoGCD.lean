@@ -85,7 +85,7 @@ theorem omnific_irrational_pair_not_principal (t : OmnificInteger.{u})
     (ht : t ∈ omnificPurelyInfiniteIdeal) (ht0 : t ≠ 0) (r : ℝ) (hr : Irrational r) :
     ¬ (Ideal.span {t, omnificRealScale r t ht}).IsPrincipal := by
   intro h
-  letI := h
+  let := h
   apply omnific_no_gcd_irrational_multiple t ht ht0 r hr
   exact ⟨_, IsBezout.gcd_dvd_left _ _, IsBezout.gcd_dvd_right _ _,
     fun _ ha hb => IsBezout.dvd_gcd ha hb⟩
@@ -101,14 +101,14 @@ theorem omnific_omega_sqrt_two_no_gcd :
 /-- The actual omnific ring admits no GCD monoid structure. -/
 theorem omnific_not_isGCDMonoid : ¬ IsGCDMonoid OmnificInteger.{u} := by
   rintro ⟨h⟩
-  letI := h
+  let := h
   apply omnific_omega_sqrt_two_no_gcd
   exact ⟨_, gcd_dvd_left _ _, gcd_dvd_right _ _, fun _ ha hb => dvd_gcd ha hb⟩
 
 /-- The actual omnific ring is not a Bezout domain. -/
 theorem omnific_not_isBezout : ¬ IsBezout OmnificInteger.{u} := by
   intro h
-  letI := h
+  let := h
   exact omnific_not_isGCDMonoid inferInstance
 
 end

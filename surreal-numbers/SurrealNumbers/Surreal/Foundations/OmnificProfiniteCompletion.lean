@@ -43,7 +43,7 @@ theorem omnificCongruenceQuotientEquiv_compatible {m n : Modulus} (h : m ≤ n)
 /-- Every quotient in the ordinary-modulus diagram is finite. -/
 theorem omnificCongruenceQuotient_finite (n : Modulus) :
     Finite (OmnificInteger.{u} ⧸ ideal OmnificInteger n) := by
-  letI : NeZero n.val := ⟨n.positive.ne'⟩
+  let : NeZero n.val := ⟨n.positive.ne'⟩
   let e := (omnificCongruenceQuotientEquiv.{u} n).trans (Int.quotientSpanNatEquivZMod n.val)
   exact Finite.of_injective e e.injective
 

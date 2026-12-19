@@ -36,8 +36,7 @@ private theorem regroup_nat_add_apply (s : SummableFamily Γ K (ℕ × ℕ)) (n 
   trans ∑ᶠ p, if p.1 + p.2 = n then (s p).coeff g else 0
   · convert (finsum_subtype_eq_finsum_cond (f := fun p => (s p).coeff g)
       (fun p => p.1 + p.2 = n)) using 1
-    · rfl
-    · simp only [finsum_eq_if]
+    simp only [finsum_eq_if]
   calc
     (∑ᶠ p, if p.1 + p.2 = n then (s p).coeff g else 0) =
         ∑ p ∈ _root_.Finset.HasAntidiagonal.antidiagonal n, if p.1 + p.2 = n then (s p).coeff g else 0 := by
@@ -49,7 +48,7 @@ private theorem regroup_nat_add_apply (s : SummableFamily Γ K (ℕ × ℕ)) (n 
     _ = ∑ p ∈ _root_.Finset.HasAntidiagonal.antidiagonal n, (s p).coeff g := by
       apply Finset.sum_congr rfl
       intro p hp
-      rw [if_pos (_root_.Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
+      rw [ite_eq_left (_root_.Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
 
 /-- The exponential family of a sum is a regrouping of the jointly
 strongly summable product family, by finite natural-number antidiagonals. -/
@@ -112,8 +111,7 @@ def infExpEquiv : Multiplicative (positiveOrderAddSubgroup Γ K) ≃*
   right_inv u := by
     apply Subtype.ext
     apply Units.ext
-    change infExp (infLog ((u.val : K⟦Γ⟧) - 1) u.property) _ = (u.val : K⟦Γ⟧)
-    rw [infExp_infLog, add_sub_cancel]
+    exact (infExp_infLog ((u.val : K⟦Γ⟧) - 1) u.property).trans (by rw [add_sub_cancel])
   map_mul' x y := by
     apply Subtype.ext
     apply Units.ext

@@ -43,7 +43,7 @@ def quadraticRoot (d : R) : quadraticQuotient d := AdjoinRoot.root (quadraticPol
 variable [Nontrivial R]
 
 @[simp] theorem quadraticPolynomial_natDegree (d : R) : (quadraticPolynomial d).natDegree = 2 :=
-  natDegree_X_pow_sub_C
+  natDegree_X_pow_sub_C d
 
 /-- The power basis, reindexed by exactly `Fin 2`. -/
 def quadraticBasis (d : R) : Basis (Fin 2) R (quadraticQuotient d) :=

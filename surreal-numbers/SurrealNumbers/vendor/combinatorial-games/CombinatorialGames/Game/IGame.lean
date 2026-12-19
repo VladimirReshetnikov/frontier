@@ -139,7 +139,7 @@ instance (p : Player) (x : IGame.{u}) : Small.{u} (x.moves p) := x.dest.2 p
 @[simp, game_cmp]
 theorem moves_ofSets (p) (st : Player → Set IGame) [Small.{u} (st left)] [Small.{u} (st right)] :
     !{st}.moves p = st p := by
-  dsimp [ofSets]; ext; rw [moves, QPF.Fix.dest_mk]
+  dsimp [ofSets, moves]; erw [QPF.Fix.dest_mk]
 
 @[simp]
 theorem ofSets_moves (x : IGame) : !{x.moves} = x := x.mk_dest
@@ -207,17 +207,18 @@ theorem subposition_wf : WellFounded Subposition := by
   rintro _ ⟨⟨st, hst⟩, rfl⟩
   constructor
   rintro y hy
-  rw [QPF.Fix.dest_mk, mem_iUnion] at hy
+  erw [QPF.Fix.dest_mk, mem_iUnion] at hy
   obtain ⟨_, ⟨_, h⟩, _, rfl⟩ := hy
   exact h
 
 -- We make no use of `IGame`'s definition from a `QPF` after this point.
 attribute [irreducible] IGame
 
-instance : IsWellFounded _ Subposition := ⟨subposition_wf⟩
-instance : WellFoundedRelation IGame := ⟨Subposition, instIsWellFoundedSubposition.wf⟩
+instance : WellFounded Subposition := subposition_wf
+instance : WellFoundedRelation IGame := ⟨Subposition, subposition_wf⟩
 
-theorem Subposition.irrefl (x : IGame) : ¬Subposition x x := _root_.irrefl x
+theorem Subposition.irrefl (x : IGame) : ¬Subposition x x :=
+  fun h ↦ subposition_wf.asymmetric x x h h
 
 theorem self_notMem_moves (p : Player) (x : IGame) : x ∉ x.moves p :=
   fun hx ↦ Subposition.irrefl x (.of_mem_moves hx)
@@ -877,8 +878,7 @@ instance : AddRightReflectLE IGame :=
 instance : AddLeftStrictMono IGame where
   elim x y z h := by
     apply lt_of_le_not_ge (add_le_add_right h.le x)
-    contrapose! h
-    exact (le_of_add_le_add_left h).not_gt
+    exact fun hle ↦ h.not_ge (le_of_add_le_add_left hle)
 
 instance : AddRightStrictMono IGame :=
   addRightStrictMono_of_addLeftStrictMono _
@@ -1211,7 +1211,7 @@ private theorem inv_eq'' {x : IGame} :
 
 private theorem inv_eq {x : IGame.{u}} (hx : 0 < x) :
     x⁻¹ = !{.range (InvTy.val x left) | .range (InvTy.val x right)} := by
-  rw [inv_eq'', if_pos hx, inv']
+  rw [inv_eq'', ite_eq_left hx, inv']
   rfl
 
 private theorem inv_eq' {x : IGame.{u}} (hx : 0 < x) :
@@ -1243,7 +1243,7 @@ def invOption (x y a : IGame) : IGame :=
 
 private theorem invOption_eq {x y a : IGame} (hy : 0 < y) :
     invOption x y a = (1 + (y - x) * a) * inv' y := by
-  rw [invOption, IGame.div_eq_mul_inv, inv_eq'', if_pos hy]
+  rw [invOption, IGame.div_eq_mul_inv, inv_eq'', ite_eq_left hy]
 
 theorem zero_mem_leftMoves_inv {x : IGame} (hx : 0 < x) : 0 ∈ x⁻¹ᴸ := by
   rw [inv_eq hx, leftMoves_ofSets]

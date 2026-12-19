@@ -98,7 +98,7 @@ theorem pow_finite_co_support_of_semiring {x : R⟦Γ⟧} (hx : 0 < x.orderTop) 
       order_le_of_coeff_ne_zero <| Function.mem_support.mp hi
   · rintro (_ | n) hn
     · exact Set.mem_union_right _ (Set.mem_singleton 0)
-    · rw [Set.mem_setOf_eq, pow_succ] at hn
+    · rw [Set.mem_ofPred_eq, pow_succ] at hn
       obtain ⟨i, hi, j, hj, rfl⟩ := support_mul_subset hn
       refine Set.mem_union_left _ ⟨n, Set.mem_iUnion.2 ⟨⟨j, i⟩, Set.mem_iUnion.2 ⟨?_, hi⟩⟩, rfl⟩
       simp only [mem_coe, mem_antidiagonal, mem_support, ne_eq, Set.mem_iUnion]
@@ -123,7 +123,7 @@ theorem ringPowers_eq_single_add (x : R⟦Γ⟧) (hx : 0 < x.orderTop) :
       (x • ringPowers x hx).embDomain ⟨Nat.succ, Nat.succ_injective⟩ := by
   refine SummableFamily.ext fun n => ?_
   rcases n with _ | n
-  · rw [SummableFamily.add_apply, SummableFamily.embDomain_notin_range]
+  · rw [SummableFamily.add_apply, SummableFamily.embDomain_of_notMem_range]
     · simp
     · rintro ⟨m, hm⟩
       exact Nat.succ_ne_zero m hm
@@ -306,7 +306,7 @@ theorem shiftResolvent_eq_const_coeff {S : Module.End k V} (hS : Function.Inject
     rwa [hneg, sub_zero, coeff_single_same, ← zero_nsmul η] at h
   | succ n ih =>
     have hpos : (n + 1) • η ≠ 0 := (nsmul_pos hη n.succ_ne_zero).ne'
-    rw [pow_succ, Module.End.mul_apply, hrec _ hpos, succ_nsmul, add_sub_cancel_right]
+    rw [pow_succ, mul_apply_eq_comp, hrec _ hpos, succ_nsmul, add_sub_cancel_right]
     exact ih
 
 /-- The family `n ↦ t^(nη) u_n`. When `u n` is the preimage of `f` under `S^(n+1)`, this is
@@ -364,7 +364,7 @@ theorem shiftResolvent_hsum_inverseSmoothFamily {S : Module.End k V}
   have hstep : ∀ n, S (u (n + 1)) = u n := by
     intro n
     apply Module.End.iterate_injective hS (n + 1)
-    rw [← Module.End.mul_apply, ← pow_succ, hu, hu]
+    rw [← mul_apply_eq_comp, ← pow_succ, hu, hu]
   have hzero : S (u 0) = f := by simpa using hu 0
   refine HahnModule.ext _ _ (funext fun γ => ?_)
   rw [coeff_shiftResolvent, Equiv.symm_apply_apply, Equiv.symm_apply_apply]

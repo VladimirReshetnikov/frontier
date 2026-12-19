@@ -245,7 +245,7 @@ every `x`, that is `Dom(c) = K`. -/
 theorem mem_strongDomain_C (c x : R⟦Γ⟧) : x ∈ strongDomain (PowerSeries.C c) := by
   show StronglySummable fun n => PowerSeries.coeff n (PowerSeries.C c) * x ^ n
   refine stronglySummable_of_eq_zero_of_ne 0 fun n hn => ?_
-  rw [PowerSeries.coeff_C, if_neg hn, zero_mul]
+  rw [PowerSeries.coeff_C, ite_eq_right hn, zero_mul]
 
 end Semiring
 
@@ -306,7 +306,7 @@ theorem mem_strongDomain_rescale_iff (q : R⟦Γ⟧) (f : PowerSeries R⟦Γ⟧)
 multipliers `(n + 1) x⁻¹` all have support in `supp(x⁻¹)`. -/
 theorem mem_strongDomain_derivative_of_mul_eq_one {f : PowerSeries R⟦Γ⟧} {x w : R⟦Γ⟧}
     (hw : x * w = 1) (hx : x ∈ strongDomain f) :
-    x ∈ strongDomain (PowerSeries.derivative R⟦Γ⟧ f) := by
+    x ∈ strongDomain (PowerSeries.derivative (R := R⟦Γ⟧) f) := by
   have h1 := stronglySummable_comp_injective
     (show StronglySummable fun n => PowerSeries.coeff n f * x ^ n from hx)
     (e := fun n => n + 1) fun a b hab => Nat.succ_injective hab
@@ -317,7 +317,7 @@ theorem mem_strongDomain_derivative_of_mul_eq_one {f : PowerSeries R⟦Γ⟧} {x
     apply hγ
     rw [← nsmul_eq_mul, coeff_nsmul, Pi.smul_apply, h0, smul_zero]
   have h2 := stronglySummable_mul_of_support_subset h1 w.isPWO_support hsupp
-  have heq : (fun n => PowerSeries.coeff n (PowerSeries.derivative R⟦Γ⟧ f) * x ^ n) =
+  have heq : (fun n => PowerSeries.coeff n (PowerSeries.derivative (R := R⟦Γ⟧) f) * x ^ n) =
       fun n => PowerSeries.coeff (n + 1) f * x ^ (n + 1) * (((n + 1 : ℕ) : R⟦Γ⟧) * w) := by
     funext n
     rw [PowerSeries.coeff_derivative, Nat.cast_succ]
@@ -325,7 +325,7 @@ theorem mem_strongDomain_derivative_of_mul_eq_one {f : PowerSeries R⟦Γ⟧} {x
         = PowerSeries.coeff (n + 1) f * ((n : R⟦Γ⟧) + 1) * x ^ n * (x * w) := by
           rw [hw, mul_one]
       _ = _ := by ring
-  show StronglySummable fun n => PowerSeries.coeff n (PowerSeries.derivative R⟦Γ⟧ f) * x ^ n
+  show StronglySummable fun n => PowerSeries.coeff n (PowerSeries.derivative (R := R⟦Γ⟧) f) * x ^ n
   rw [heq]
   exact h2
 
@@ -362,7 +362,7 @@ variable {Γ : Type*} [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ]
 /-- `hol:prop:closure`, differentiation, pointwise over a field: `Dom(f) ⊆ Dom(D_z f)`. At
 `x = 0` only the constant term contributes; for `x ≠ 0` the argument is a unit. -/
 theorem mem_strongDomain_derivative {k : Type*} [Field k] {f : PowerSeries k⟦Γ⟧} {x : k⟦Γ⟧}
-    (hx : x ∈ strongDomain f) : x ∈ strongDomain (PowerSeries.derivative k⟦Γ⟧ f) := by
+    (hx : x ∈ strongDomain f) : x ∈ strongDomain (PowerSeries.derivative (R := k⟦Γ⟧) f) := by
   rcases eq_or_ne x 0 with rfl | hx0
   · exact zero_mem_strongDomain _
   · exact mem_strongDomain_derivative_of_mul_eq_one (mul_inv_cancel₀ hx0) hx
@@ -374,7 +374,7 @@ monomial test (`hol:lem:inward`) it suffices to evaluate at the monomials `t^γ`
 units. -/
 theorem derivative_mem_entireSubalgebra {f : PowerSeries R⟦Γ⟧}
     (hf : f ∈ entireSubalgebra Γ R) :
-    PowerSeries.derivative R⟦Γ⟧ f ∈ entireSubalgebra Γ R := by
+    PowerSeries.derivative (R := R⟦Γ⟧) f ∈ entireSubalgebra Γ R := by
   rw [mem_entireSubalgebra, isStronglyEntire_iff_forall_single_mem] at hf ⊢
   intro γ
   refine mem_strongDomain_derivative_of_mul_eq_one (w := single (-γ) 1) ?_ (hf γ)
@@ -383,7 +383,7 @@ theorem derivative_mem_entireSubalgebra {f : PowerSeries R⟦Γ⟧}
 /-- `hol:prop:closure`, iterated differentiation: `D_z^r(E) ⊆ E` for every `r`. -/
 theorem iterate_derivative_mem_entireSubalgebra {f : PowerSeries R⟦Γ⟧}
     (hf : f ∈ entireSubalgebra Γ R) (r : ℕ) :
-    (⇑(PowerSeries.derivative R⟦Γ⟧))^[r] f ∈ entireSubalgebra Γ R := by
+    (⇑(PowerSeries.derivative (R := R⟦Γ⟧)))^[r] f ∈ entireSubalgebra Γ R := by
   induction r with
   | zero => exact hf
   | succ r ih =>
@@ -401,7 +401,7 @@ theorem entireSubalgebra_closure :
         f + g ∈ entireSubalgebra Γ R ∧ f * g ∈ entireSubalgebra Γ R) ∧
       (∀ q : R⟦Γ⟧, ∀ f ∈ entireSubalgebra Γ R,
         PowerSeries.rescale q f ∈ entireSubalgebra Γ R) ∧
-      ∀ f ∈ entireSubalgebra Γ R, PowerSeries.derivative R⟦Γ⟧ f ∈ entireSubalgebra Γ R :=
+      ∀ f ∈ entireSubalgebra Γ R, PowerSeries.derivative (R := R⟦Γ⟧) f ∈ entireSubalgebra Γ R :=
   ⟨fun c => Set.eq_univ_of_forall fun x => mem_strongDomain_C c x,
     fun _ hf _ hg => ⟨add_mem hf hg, mul_mem hf hg⟩,
     fun q _ hf => rescale_mem_entireSubalgebra q hf,

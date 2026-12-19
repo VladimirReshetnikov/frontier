@@ -105,10 +105,10 @@ theorem step_encode (t : Token) (s r : List (Language.ring.Term ℕ))
   · simp only [step, Option.some.injEq] at h
     subst r
     rfl
-  · fin_cases i <;> cases s with
-    | nil => simp [step] at h <;> subst r <;> simp
+  · cases s with
+    | nil => fin_cases i <;> simp [step] at h <;> subst r <;> simp
     | cons a s =>
-      cases s <;> simp [step] at h <;> subst r <;>
+      fin_cases i <;> cases s <;> simp [step] at h <;> subst r <;>
         simp [List.flatMap_cons, List.append_assoc]
 
 /-- Successful parsing preserves the entire input; no malformed suffix is discarded. -/

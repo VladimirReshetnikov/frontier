@@ -48,7 +48,7 @@ theorem omnific_small_ideal_isMaximal_iff (I : Ideal OmnificInteger.{u})
     · exact False.elim (omnificPurelyInfiniteIdeal_not_isMaximal (hI ▸ h))
     · exact hI
   · rintro ⟨p, hp, rfl⟩
-    letI : Fact p.Prime := ⟨hp⟩
+    let : Fact p.Prime := ⟨hp⟩
     exact omnific_prime_span_isMaximal p
 
 /-- Every small field quotient is an ordinary prime field, including its defining kernel. -/

@@ -59,7 +59,7 @@ private def tentativeCut {L R : Type (u + 1)} [Small.{u} L] [Small.{u} R]
 private theorem tentativeCut_realizes {L R : Type (u + 1)} [Small.{u} L] [Small.{u} R]
     (l : L → SignSequence.{u}) (r : R → SignSequence.{u}) (h : ∀ i j, l i < r j) :
     (∀ i, l i < tentativeCut l r) ∧ (∀ j, tentativeCut l r < r j) := by
-  rw [tentativeCut, dif_pos h]
+  rw [tentativeCut, dite_eq_left h]
   exact (indexedCut_realizes_iff l r h _).mp (cut_realizes _)
 
 private def addStep (x y : SignSequence.{u})
@@ -93,7 +93,7 @@ private def AddOptionBounds (f : SignSequence.{u} → SignSequence.{u} → SignS
 
 private theorem tentativeAdd_bounds (x y : SignSequence.{u}) : AddOptionBounds tentativeAdd x y := by
   induction x, y using Prod.GameAdd.recursion birthdayLT_wf birthdayLT_wf with
-  | IH x y ih =>
+  | ind x y ih =>
     have hlx (i : LeftIndex x) := ih (leftOption x i) y (Prod.GameAdd.fst i.val.property)
     have hrx (i : RightIndex x) := ih (rightOption x i) y (Prod.GameAdd.fst i.val.property)
     have hly (i : LeftIndex y) := ih x (leftOption y i) (Prod.GameAdd.snd i.val.property)
@@ -168,7 +168,7 @@ theorem add_eq_cut (x y : SignSequence.{u}) : x + y = cut (addCut x y) := by
   change tentativeAdd x y = _
   rw [tentativeAdd_eq]
   unfold tentativeCut
-  exact dif_pos (add_options_separated x y)
+  exact dite_eq_left (add_options_separated x y)
 
 /-- The addition cut has precisely the usual two families on each side. -/
 theorem addCut_realizes_iff (x y z : SignSequence.{u}) :
@@ -185,7 +185,7 @@ theorem addCut_realizes_iff (x y z : SignSequence.{u}) :
 exchanged, and all recursive sums agree by pair induction. -/
 theorem add_comm (x y : SignSequence.{u}) : x + y = y + x := by
   induction x, y using Prod.GameAdd.recursion birthdayLT_wf birthdayLT_wf with
-  | IH x y ih =>
+  | ind x y ih =>
     have hlx (i : LeftIndex x) := ih (leftOption x i) y (Prod.GameAdd.fst i.val.property)
     have hrx (i : RightIndex x) := ih (rightOption x i) y (Prod.GameAdd.fst i.val.property)
     have hly (i : LeftIndex y) := ih x (leftOption y i) (Prod.GameAdd.snd i.val.property)
@@ -243,7 +243,7 @@ theorem strictMono_of_option_bounds (f : SignSequence.{u} → SignSequence.{u})
     (hr : ∀ x (i : RightIndex x), f x < f (rightOption x i)) : StrictMono f := by
   intro x y
   induction x, y using Prod.GameAdd.recursion birthdayLT_wf birthdayLT_wf with
-  | IH x y ih =>
+  | ind x y ih =>
     intro hxy
     rcases (lt_iff_exists_option x y).mp hxy with ⟨i, hi⟩ | ⟨i, hi⟩
     · rcases lt_or_eq_of_le hi with hlt | heq

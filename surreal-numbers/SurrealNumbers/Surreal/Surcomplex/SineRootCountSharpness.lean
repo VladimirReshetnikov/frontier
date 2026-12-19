@@ -74,7 +74,7 @@ theorem root_iff_exists_unique_index (n : ℕ) (hn : 0 < n)
     trigonometricPolynomial (fourier n) θ = 0 ↔
       ∃! j : Fin (2 * n), finitePhase θ = finitePhase (angle n j.val) := by
   classical
-  haveI : NeZero (2 * n) := ⟨by omega⟩
+  have : NeZero (2 * n) := ⟨by omega⟩
   constructor
   · intro h
     have hr := (laurentSum_zero_iff_polynomial_root n (fourier n).coeff θ).mp

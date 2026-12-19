@@ -68,7 +68,7 @@ theorem gaussianOmnific_isIntegral_ofReal {x : SignSequence.{u}}
 /-- The imaginary unit is integral over the Gaussian omnific ring. -/
 theorem gaussianOmnific_I_isIntegral : IsIntegral GaussianOmnificInteger.{u} (I : Surcomplex.{u}) := by
   simpa only [ofComplex_I] using
-    (gaussianOmnific_ofComplex_isIntegral_iff.{u} Complex.I).mpr Complex.isIntegral_int_I
+    (gaussianOmnific_ofComplex_isIntegral_iff.{u} Complex.I).mpr (Complex.isIntegral_I ℤ)
 
 /-- The real normalization embeds as a subring of the Gaussian normalization. -/
 def realNormalizationToGaussian :

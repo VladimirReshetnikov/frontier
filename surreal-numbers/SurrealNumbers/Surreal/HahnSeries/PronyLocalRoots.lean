@@ -156,7 +156,7 @@ theorem exists_root_of_standardPart_coeff (g : Polynomial (nonnegativeSubring Γ
   have hrunit : IsUnit r :=
     (isUnit_iff_standardPart_ne_zero r).mpr (by rw [hru]; exact neg_ne_zero.mpr h1)
   let s : nonnegativeSubring Γ K := ↑hrunit.unit⁻¹
-  letI : Invertible s := ⟨r, hrunit.mul_val_inv, hrunit.val_inv_mul⟩
+  let : Invertible s := ⟨r, hrunit.mul_val_inv, hrunit.val_inv_mul⟩
   have hev : M.eval r * s ^ (m + 1) = h.eval s :=
     eval₂_reflect_mul_pow (RingHom.id _) s (m + 1) h hm.le
   have hs : h.eval s = 0 := by rw [← hev, hr.eq_zero, zero_mul]
@@ -229,7 +229,7 @@ theorem exists_dividedDifference {σ : Type*} [Fintype σ] [DecidableEq σ]
     obtain ⟨A, hA, hAs⟩ := hp
     refine ⟨fun j => A j * y' k + if j = k then MvPolynomial.eval y p else 0, ?_, fun j => ?_⟩
     · simp only [map_mul, MvPolynomial.eval_X, add_mul, Finset.sum_add_distrib, ite_mul,
-        zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+        zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       rw [show ∑ j, A j * y' k * (y' j - y j) = (∑ j, A j * (y' j - y j)) * y' k by
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl fun j _ => by ring, ← hA]
@@ -349,28 +349,28 @@ theorem existsUnique_root_mem_ball (hδ : ∀ i j, j ≠ i → (a i - a j).order
   have hs0 : ∀ k, s k ≠ 0 := by
     intro k
     by_cases hk : k = i
-    · simp only [s, if_pos hk]
+    · simp only [s, ite_eq_left hk]
       exact hτ0
-    · simp only [s, if_neg hk]
+    · simp only [s, ite_eq_right hk]
       exact sub_ne_zero.mpr ((injective_of_le_scale hδ).ne (Ne.symm hk))
   have hsa : ∀ k, (s k).orderTop ≤ (a i - a k).orderTop := by
     intro k
     by_cases hk : k = i
     · simp only [s, hk, sub_self, _root_.HahnSeries.orderTop_zero, le_top]
-    · simp only [s, if_neg hk, le_refl]
+    · simp only [s, ite_eq_right hk, le_refl]
   have hsδ : ∀ k, (s k).orderTop ≤ δ i := by
     intro k
     by_cases hk : k = i
-    · simp only [s, if_pos hk, hτv, le_refl]
-    · simp only [s, if_neg hk]
+    · simp only [s, ite_eq_left hk, hτv, le_refl]
+    · simp only [s, ite_eq_right hk]
       exact hδ i k hk
   have hsb : ∀ k, (s k).orderTop < (b k).orderTop := by
     intro k
     by_cases hk : k = i
-    · simp only [s, if_pos hk, hτv]
+    · simp only [s, ite_eq_left hk, hτv]
       rw [hk]
       exact hb i
-    · simp only [s, if_neg hk]
+    · simp only [s, ite_eq_right hk]
       rw [orderTop_sub_comm]
       exact (hδ k i (Ne.symm hk)).trans_lt (hb k)
   let e : Fin n → nonnegativeSubring Γ K := fun k =>
@@ -653,7 +653,7 @@ omit [IsOrderedAddMonoid Γ] in
 theorem orderTop_sub_le_nearestScale (ha : Function.Injective a) (i j : Fin n) (hji : j ≠ i) :
     (a i - a j).orderTop ≤ (nearestScale a i : Γ) := by
   have hj : j ∈ univ.erase i := mem_erase.mpr ⟨hji, mem_univ j⟩
-  rw [nearestScale, dif_pos ⟨j, hj⟩, ← _root_.HahnSeries.order_eq_orderTop_of_ne_zero
+  rw [nearestScale, dite_eq_left ⟨j, hj⟩, ← _root_.HahnSeries.order_eq_orderTop_of_ne_zero
     (sub_ne_zero.mpr (ha.ne (Ne.symm hji)))]
   exact WithTop.coe_le_coe.mpr (le_sup' (fun j => (a i - a j).order) hj)
 
@@ -666,14 +666,14 @@ theorem exists_orderTop_sub_eq_nearestScale (ha : Function.Injective a) (i : Fin
   obtain ⟨j, hj, hjeq⟩ := (univ.erase i).exists_mem_eq_sup' h fun j => (a i - a j).order
   have hji : j ≠ i := ne_of_mem_erase hj
   refine ⟨j, hji, ?_⟩
-  rw [nearestScale, dif_pos h, hjeq, ← _root_.HahnSeries.order_eq_orderTop_of_ne_zero
+  rw [nearestScale, dite_eq_left h, hjeq, ← _root_.HahnSeries.order_eq_orderTop_of_ne_zero
     (sub_ne_zero.mpr (ha.ne (Ne.symm hji)))]
 
 omit [IsOrderedAddMonoid Γ] in
 /-- With no other node, `nearestScale a i = 0`: the source's convention for `n = 1`. -/
 theorem nearestScale_of_not_nonempty {i : Fin n} (h : ¬(univ.erase i).Nonempty) :
     nearestScale a i = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 /-- `prony:lem:localroots` in the source's normalization: distinct nodes, the nearest-neighbour
 scales `δ_i = max_{j ≠ i} v(a_i - a_j)` and `v(b_i) > δ_i` for every `i`. -/

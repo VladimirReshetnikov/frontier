@@ -60,8 +60,8 @@ theorem trunc_add_single_of_le (F : SmallNormalForm.{u}) (a b : SignSequence.{u}
   simp only [coeff_trunc, coeff_add, coeff_single]
   by_cases hbc : b < c
   · have hca : c ≠ a := ne_of_gt (hab.trans_lt hbc)
-    simp only [if_pos hbc, if_neg hca, _root_.add_zero]
-  · simp only [if_neg hbc]
+    simp only [ite_eq_left hbc, ite_eq_right hca, _root_.add_zero]
+  · simp only [ite_eq_right hbc]
 
 /-- Appending an exponent below the whole support leaves the original form
 as the strict earlier truncation at that exponent. -/
@@ -124,7 +124,7 @@ theorem Approximates.extend {F : SmallNormalForm.{u}} {x : SignSequence.{u}}
     exact hr
   · have hc : coeff (residualExtension F x) b = coeff F b := by
       change coeff (F + single a r) b = coeff F b
-      simp only [coeff_add, coeff_single, if_neg hba, _root_.add_zero]
+      simp only [coeff_add, coeff_single, ite_eq_right hba, _root_.add_zero]
     have hbF : b ∈ support F := by simpa only [mem_support, hc] using hb
     have hab : a < b := h.leadingExponent_lt hne hbF
     have ht : trunc (residualExtension F x) b = trunc F b :=

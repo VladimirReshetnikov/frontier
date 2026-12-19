@@ -62,7 +62,7 @@ theorem cutEvaluation_single_isPrefix (a : SignSequence.{u}) (r : ℝ) :
   intro b hb
   have hba : b = a := by
     by_contra h
-    simp only [mem_support, coeff_single, if_neg h, ne_eq, not_true_eq_false] at hb
+    simp only [mem_support, coeff_single, ite_eq_right h, ne_eq, not_true_eq_false] at hb
   subst b
   simp [trunc_single_self]
   exact WithTop.coe_lt_top (a := (-a : SignSequence.{u}))

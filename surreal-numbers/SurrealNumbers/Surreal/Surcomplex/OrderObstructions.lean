@@ -36,7 +36,7 @@ theorem not_isRoot_X_sq_add_one {F : Type*} [Field F] [LinearOrder F]
 theorem orderedField_not_isAlgClosed (F : Type*) [Field F] [LinearOrder F]
     [IsStrictOrderedRing F] : ¬ IsAlgClosed F := by
   intro h
-  letI := h
+  let := h
   obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : F) (n := 2) (by decide)
   have hnonneg := sq_nonneg x
   rw [hx] at hnonneg
@@ -58,9 +58,9 @@ an ordered-ring multiplication. This quantifies over every possible order. -/
 theorem no_compatible_linearOrder (order : LinearOrder Surcomplex.{u}) :
     letI := order
     ¬ IsStrictOrderedRing Surcomplex.{u} := by
-  letI := order
+  let := order
   intro h
-  letI := h
+  let := h
   have hnonneg := sq_nonneg (I : Surcomplex.{u})
   rw [I_sq] at hnonneg
   exact (neg_neg_of_pos (zero_lt_one : (0 : Surcomplex.{u}) < 1)).not_ge hnonneg

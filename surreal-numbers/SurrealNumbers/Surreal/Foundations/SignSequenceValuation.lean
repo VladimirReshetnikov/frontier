@@ -29,7 +29,7 @@ private theorem valuationValue_le_iff (x y : SignSequence.{u}) :
   by_cases hy : y = 0
   · subst y
     simp [valuationValue]
-  simp only [valuationValue, if_neg hx, if_neg hy, WithTop.coe_le_coe, neg_le_neg_iff]
+  simp only [valuationValue, ite_eq_right hx, ite_eq_right hy, WithTop.coe_le_coe, neg_le_neg_iff]
   exact leadingExponent_le_iff hy hx
 
 private theorem valuationValue_add (x y : SignSequence.{u}) :

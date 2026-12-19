@@ -49,9 +49,9 @@ theorem canonicalGameGraph_move_simpler {x y : SignSequence.{u}} {p : Player}
     exact rightOption_simpler x i
 
 instance canonicalGameGraph_isWellFounded : canonicalGameGraph.IsWellFounded where
-  wf := ⟨simpler_wellFounded.mono (fun _ _ h => by
+  wf := simpler_wellFounded.mono (fun _ _ h => by
     obtain ⟨p, hp⟩ := h
-    exact canonicalGameGraph_move_simpler hp)⟩
+    exact canonicalGameGraph_move_simpler hp)
 
 /-- The raw game with exactly the canonical sign options. -/
 def toIGame (x : SignSequence.{u}) : IGame.{u} := canonicalGameGraph.toIGame x
@@ -85,7 +85,7 @@ private theorem toIGame_le_iff_options (x y : SignSequence.{u}) :
 private theorem toIGame_le_iff_both (x y : SignSequence.{u}) :
     (toIGame x ≤ toIGame y ↔ x ≤ y) ∧ (toIGame y ≤ toIGame x ↔ y ≤ x) := by
   induction x, y using Prod.GameAdd.recursion simpler_wellFounded simpler_wellFounded with
-  | IH x y ih =>
+  | ind x y ih =>
     constructor
     · rw [toIGame_le_iff_options, le_iff_options_lt]
       apply and_congr

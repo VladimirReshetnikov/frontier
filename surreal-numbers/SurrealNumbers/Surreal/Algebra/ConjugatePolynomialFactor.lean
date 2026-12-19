@@ -24,7 +24,7 @@ def rootQuadratic (z : Complexify F) : F[X] := (X - C z.re) ^ 2 + C (z.im ^ 2)
 theorem map_rootQuadratic (z : Complexify F) :
     (rootQuadratic z).map (algebraMap F (Complexify F)) =
       (X - C z) * (X - C (star z)) := by
-  letI : Infinite (Complexify F) :=
+  let : Infinite (Complexify F) :=
     Infinite.of_injective (algebraMap F (Complexify F)) (algebraMap F (Complexify F)).injective
   apply Polynomial.funext
   intro x
@@ -49,15 +49,17 @@ theorem rootQuadratic_pos (z : Complexify F) (hz : z.im ≠ 0) (x : F) :
   rw [eval_rootQuadratic]
   exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hz)
 
+omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- Real coefficients are fixed by coefficientwise conjugation. -/
 theorem conjugate_map_real (p : F[X]) :
     (p.map (algebraMap F (Complexify F))).map (starRingEnd (Complexify F)) =
       p.map (algebraMap F (Complexify F)) := by
-  apply Polynomial.ext
+  refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
   intro n
   simp only [coeff_map, starRingEnd_apply]
   apply QuadraticAlgebra.ext <;> simp
 
+omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- Every root of a real polynomial has a conjugate root. -/
 theorem isRoot_conjugate_map_real (p : F[X]) (z : Complexify F)
     (hz : (p.map (algebraMap F (Complexify F))).IsRoot z) :

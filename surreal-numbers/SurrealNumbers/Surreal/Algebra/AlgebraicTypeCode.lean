@@ -71,7 +71,7 @@ theorem checkType_encode_iff (δ φ : Language.ring.Formula (Fin 1)) :
     have he := RingFormulaCode.encode_injective (a₁ := ⟨0, a⟩) (a₂ := ⟨0, b⟩) h
     simpa using he
   simp only [checkType, Bool.or_eq_true, decide_eq_true_eq, checkNonvanishing_iff,
-    hi.eq_iff, AlgebraicOmittedType.formulas, Set.mem_insert_iff, Set.mem_image, Set.mem_setOf_eq]
+    hi.eq_iff, AlgebraicOmittedType.formulas, Set.mem_insert_iff, Set.mem_image, Set.mem_ofPred_eq]
   exact or_congr Iff.rfl (exists_congr fun _ => and_congr_right fun _ => eq_comm)
 
 end Surreal.AlgebraicTypeCode

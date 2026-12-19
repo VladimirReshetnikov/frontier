@@ -55,7 +55,7 @@ def infExpEquiv : Multiplicative infinitesimalAddSubgroup.{u} ≃*
     apply Subtype.ext
     apply Units.ext
     change infExp (infLog ((z.val : SignSequence.{u}) - 1) z.property) _ = (z.val : SignSequence.{u})
-    rw [infExp_infLog, add_sub_cancel]
+    exact (infExp_infLog ((z.val : SignSequence.{u}) - 1) z.property).trans (add_sub_cancel _ _)
   map_mul' x y := by
     apply Subtype.ext
     apply Units.ext
@@ -122,7 +122,7 @@ def infExpEquiv : Multiplicative infinitesimalAddSubgroup.{u} ≃*
     apply Subtype.ext
     apply Units.ext
     change infExp (infLog ((z.val : Surcomplex.{u}) - 1) z.property) _ = (z.val : Surcomplex.{u})
-    rw [infExp_infLog, add_sub_cancel]
+    exact (infExp_infLog ((z.val : Surcomplex.{u}) - 1) z.property).trans (add_sub_cancel _ _)
   map_mul' x y := by
     apply Subtype.ext
     apply Units.ext

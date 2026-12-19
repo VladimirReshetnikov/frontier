@@ -29,7 +29,7 @@ theorem omnific_unit_extension_small_module {B : Type v} [Ring B]
     (ι : OmnificInteger.{u} →+* B) (x : OmnificInteger.{u}) (hx : x ∈ omnificPurelyInfiniteIdeal)
     (hu : IsUnit (ι x)) (M : Type w) [AddCommGroup M] [Module B M] [Small.{u} M] :
     Subsingleton M := by
-  letI : Module OmnificInteger.{u} M := Module.compHom M ι
+  let : Module OmnificInteger.{u} M := Module.compHom M ι
   have hz (m : M) : m = 0 := hu.smul_eq_zero.mp (omnific_purelyInfinite_smul_small x hx m)
   exact ⟨fun a b => (hz a).trans (hz b).symm⟩
 
@@ -84,7 +84,7 @@ theorem gaussianOmnific_unit_extension_small_module {B : Type v} [Ring B]
     (ι : GaussianOmnificInteger.{u} →+* B) (x : GaussianOmnificInteger.{u})
     (hx : x ∈ gaussianOmnificPurelyInfiniteIdeal) (hu : IsUnit (ι x))
     (M : Type w) [AddCommGroup M] [Module B M] [Small.{u} M] : Subsingleton M := by
-  letI : Module GaussianOmnificInteger.{u} M := Module.compHom M ι
+  let : Module GaussianOmnificInteger.{u} M := Module.compHom M ι
   have hz (m : M) : m = 0 := hu.smul_eq_zero.mp (gaussianOmnific_purelyInfinite_smul_small x hx m)
   exact ⟨fun a b => (hz a).trans (hz b).symm⟩
 
@@ -113,7 +113,7 @@ theorem surcomplex_no_small_ringHom (S : Type v) [Ring S] [Nontrivial S] [Small.
 /-- Every small module over the actual surcomplex field is trivial. -/
 theorem surcomplex_small_module (M : Type v) [AddCommGroup M] [Module Surcomplex.{u} M]
     [Small.{u} M] : Subsingleton M := by
-  letI : Module SignSequence.{u} M := Module.compHom M ofReal
+  let : Module SignSequence.{u} M := Module.compHom M ofReal
   exact SignSequence.surreal_small_module M
 
 end

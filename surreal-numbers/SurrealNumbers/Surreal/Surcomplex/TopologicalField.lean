@@ -161,7 +161,7 @@ theorem positiveRealAxisNet_index_not_small : ¬ Small.{u} SignSequence.Positive
 theorem positiveRealAxisNet_range_not_small :
     ¬ Small.{u} (Set.range (positiveRealAxisNet : SignSequence.PositiveNetIndex.{u} → Surcomplex.{u})) := by
   intro h
-  letI := h
+  let := h
   exact positiveRealAxisNet_not_eventually_zero
     ((tendsto_nhds_iff_eventually_eq_of_small_range positiveRealAxisNet atTop 0).mp
       positiveRealAxisNet_tendsto_zero)

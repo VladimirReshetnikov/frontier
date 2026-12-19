@@ -151,7 +151,7 @@ theorem wickSum_eq_hsum {β : V → ℕ} (s : SummableFamily Γ R (sector α end
     (hs : ∀ q, s q = atom α ends g C β q) : wickSum α ends g C β = s.hsum := by
   have h : StronglySummable (atom α ends g C β) := ⟨s, hs⟩
   unfold wickSum
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   ext γ
   rw [SummableFamily.coeff_hsum, SummableFamily.coeff_hsum]
   exact finsum_congr fun q => by rw [Classical.choose_spec h q, hs q]
@@ -186,7 +186,7 @@ omit [Fintype V] in
 @[simp]
 theorem mem_truncFinset {β : V → ℕ} {N : ℕ} {q : sector α ends β} :
     q ∈ truncFinset α ends β N ↔ interactionOrder q.1 ≤ N := by
-  rw [truncFinset, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+  rw [truncFinset, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 /-- The truncated Wick sum `𝒵_{β,≤N}` of `wick:sec:observables`: the finite sum of the atoms
 `T_β(m, k)` with `|m| ≤ N`. -/
@@ -395,7 +395,7 @@ theorem orderTop_wickSum_zero_sub_one_pos_of_hilbertBasis [CharZero R] [Module �
     (hpos : ∀ h ∈ hilbertBasis (incidence α ends), 0 < wickWeight g C h) :
     0 < (wickSum α ends g C 0 - 1).orderTop :=
   orderTop_wickSum_zero_sub_one_pos_of_stronglySummable hg hC
-    (((main_tfae α ends hg hC).out 0 2).2 hpos)
+    (((main_tfae α ends hg hC).out 1 3).2 hpos)
 
 /-- `Z` is a unit on the diagramwise admissible domain (`wick:sec:observables`). -/
 theorem isUnit_wickSum_zero (h : 0 < (wickSum α ends g C 0 - 1).orderTop) :

@@ -30,7 +30,7 @@ theorem finiteField_nonsquares_mul {F : Type*} [Field F] [Fintype F] [DecidableE
 theorem exists_square_radicand (p : ℕ) (hp : p.Prime) :
     ∃ d : ℤ, (d = 13 ∨ d = 17 ∨ d = 221) ∧
       (d : ZMod p) ≠ 0 ∧ IsSquare (d : ZMod p) := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   by_cases h13 : p = 13
   · subst p
     exact ⟨17, Or.inr (Or.inl rfl), by decide, 2, by decide +revert⟩
@@ -67,7 +67,7 @@ theorem exists_square_root_seventeen_two_power (n : ℕ) :
 /-- Every odd prime power has a square root of one of the three radicands. -/
 theorem exists_square_root_odd_prime_power (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (n : ℕ) :
     ∃ d r : ℤ, (d = 13 ∨ d = 17 ∨ d = 221) ∧ (p : ℤ) ^ n ∣ r ^ 2 - d := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   obtain ⟨d, hd, hd0, r, hr⟩ := exists_square_radicand p hp
   have hr0 : r ≠ 0 := by intro hz; simp [hz] at hr; exact hd0 hr
   have hn2 : (2 : ZMod p) ≠ 0 := by
@@ -134,7 +134,7 @@ theorem exists_zmod_root (m : ℕ) (hm : m ≠ 0) : ∃ x : ZMod m, value x = 0 
 /-- An intersective root can be chosen as the least nonnegative residue representative. -/
 theorem exists_integer_root_mod_bounded (m : ℕ) (hm : 0 < m) :
     ∃ r : ℤ, 0 ≤ r ∧ r < (m : ℤ) ∧ (m : ℤ) ∣ value r := by
-  letI : NeZero m := ⟨Nat.ne_of_gt hm⟩
+  let : NeZero m := ⟨Nat.ne_of_gt hm⟩
   obtain ⟨x, hx⟩ := exists_zmod_root m (Nat.ne_of_gt hm)
   refine ⟨x.val, Int.natCast_nonneg _, by exact_mod_cast x.val_lt, ?_⟩
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp

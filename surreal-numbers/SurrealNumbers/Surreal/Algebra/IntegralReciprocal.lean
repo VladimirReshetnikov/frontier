@@ -25,7 +25,7 @@ theorem isIntegral_inv_iff (a : R) (ha : a ≠ 0) :
     have he : algebraMap R (integralClosure R F) a * b = 1 := by
       apply Subtype.ext
       exact mul_inv_cancel₀ haF
-    letI : FaithfulSMul R (integralClosure R F) :=
+    let : FaithfulSMul R (integralClosure R F) :=
       (faithfulSMul_iff_algebraMap_injective _ _).mpr (by
         intro a b hab
         apply FaithfulSMul.algebraMap_injective R F

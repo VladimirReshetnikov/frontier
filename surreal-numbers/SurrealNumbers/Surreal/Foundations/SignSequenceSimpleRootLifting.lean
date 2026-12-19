@@ -73,7 +73,7 @@ theorem exists_root_of_simple_residue (p : Polynomial FiniteElement.{u}) (c : �
     exact ⟨⟨Q.coeff n, hnonneg n⟩, rfl⟩
   obtain ⟨H, hH⟩ := (mem_lifts Q).mp hlift
   have hHp : H.map (finiteHahnEmbedding e he) = p := by
-    apply Polynomial.ext
+    refine AddMonoidAlgebra.ext (DFunLike.ext _ _ ?_)
     intro n
     apply Subtype.ext
     have hh := congrArg (fun q => q.coeff n) hH

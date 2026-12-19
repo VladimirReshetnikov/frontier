@@ -92,7 +92,7 @@ theorem mvFactorLiftCoeff_eq (p q : R[X]) (hp : p.Monic) (hpq : IsCoprime p q)
     mvFactorLiftCoeff p q hp hpq e d = factorCorrection p q hp hpq
       (e d - mvFactorLiftConvolution p q (mvFactorLiftCoeff p q hp hpq e) d) := by
   classical
-  rw [mvFactorLiftCoeff, if_neg hd]
+  rw [mvFactorLiftCoeff, ite_eq_right hd]
   unfold mvFactorLiftConvolution
   apply congrArg (factorCorrection p q hp hpq)
   apply congrArg (fun z => e d - z)
@@ -378,9 +378,9 @@ theorem existsUnique_mvFormal_factorization (p q : R[X]) (hp : p.Monic) (hpq : I
     · subst d
       change p * q + (e 0 : R[X]) = MvPowerSeries.constantCoeff H
       rw [he, hH0, Submodule.coe_zero, add_zero]
-    · rw [if_neg hd, zero_add]
+    · rw [ite_eq_right hd, zero_add]
       change (e d : R[X]) = MvPowerSeries.coeff d H
-      simp only [e, dif_neg hd]
+      simp only [e, dite_eq_right hd]
   simpa only [hshape] using existsUnique_mvFormal_factor_lift p q hp hpq e he
 
 end

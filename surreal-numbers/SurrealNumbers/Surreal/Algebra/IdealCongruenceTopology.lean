@@ -63,15 +63,15 @@ theorem closure_zero_of_hasBasis [TopologicalSpace R] [IsTopologicalRing R]
 /-- The closure of zero in a congruence topology is precisely the ideal intersection. -/
 theorem closure_zero :
     @closure R (topology I hI) {0} = (⨅ i, I i : Ideal R) := by
-  letI := topology I hI
-  letI := isTopologicalRing I hI
+  let := topology I hI
+  let := isTopologicalRing I hI
   exact closure_zero_of_hasBasis I (hasBasis_nhds_zero I hI)
 
 /-- Two points are indistinguishable exactly when their difference lies in every ideal. -/
 theorem inseparable_iff (x y : R) :
     @Inseparable R (topology I hI) x y ↔ x - y ∈ ⨅ i, I i := by
-  letI := topology I hI
-  letI := isTopologicalRing I hI
+  let := topology I hI
+  let := isTopologicalRing I hI
   rw [addGroup_inseparable_iff]
   change x - y ∈ closure ({0} : Set R) ↔ _
   rw [closure_zero]
@@ -79,8 +79,8 @@ theorem inseparable_iff (x y : R) :
 
 /-- A congruence topology is Hausdorff exactly when the ideal intersection is zero. -/
 theorem t2Space_iff : @T2Space R (topology I hI) ↔ (⨅ i, I i) = ⊥ := by
-  letI := topology I hI
-  letI := isTopologicalRing I hI
+  let := topology I hI
+  let := isTopologicalRing I hI
   rw [IsTopologicalAddGroup.t2Space_iff_zero_closed, ← closure_eq_iff_isClosed, closure_zero]
   constructor
   · intro h

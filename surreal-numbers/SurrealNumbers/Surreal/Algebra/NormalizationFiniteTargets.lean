@@ -42,7 +42,7 @@ theorem exists_integral_pow_eq_add_one (n : ℕ) (hn : 2 ≤ n) :
 /-- Rings with these power-equation solutions cannot map to a finite field. -/
 theorem no_finite_field_hom {A K : Type*} [CommRing A] [Field K] [Finite K]
     (hroot : ∀ n : ℕ, 2 ≤ n → ∃ x : A, x ^ n = x + 1) (f : A →+* K) : False := by
-  letI := Fintype.ofFinite K
+  let := Fintype.ofFinite K
   obtain ⟨x, hx⟩ := hroot (Fintype.card K) Fintype.one_lt_card
   have he := congrArg f hx
   simp only [map_pow, map_add, map_one, FiniteField.pow_card] at he
@@ -51,14 +51,14 @@ theorem no_finite_field_hom {A K : Type*} [CommRing A] [Field K] [Finite K]
 /-- The obstruction includes finite targets that are not commutative and arbitrary target universes. -/
 theorem no_finite_ring_hom {A R : Type*} [CommRing A] [Ring R] [Finite R] [Nontrivial R]
     (hroot : ∀ n : ℕ, 2 ≤ n → ∃ x : A, x ^ n = x + 1) (f : A →+* R) : False := by
-  letI : Finite (A ⧸ RingHom.ker f) :=
+  let : Finite (A ⧸ RingHom.ker f) :=
     Finite.of_injective f.quotientKerEquivRange f.quotientKerEquivRange.injective
-  letI : Nontrivial (A ⧸ RingHom.ker f) :=
+  let : Nontrivial (A ⧸ RingHom.ker f) :=
     f.quotientKerEquivRange.toEquiv.nontrivial
   obtain ⟨m, hm⟩ := Ideal.exists_maximal (A ⧸ RingHom.ker f)
-  letI := hm
-  letI := Ideal.Quotient.field m
-  letI : Finite ((A ⧸ RingHom.ker f) ⧸ m) :=
+  let := hm
+  let := Ideal.Quotient.field m
+  let : Finite ((A ⧸ RingHom.ker f) ⧸ m) :=
     Finite.of_surjective (Ideal.Quotient.mk m) Ideal.Quotient.mk_surjective
   exact no_finite_field_hom hroot ((Ideal.Quotient.mk m).comp (Ideal.Quotient.mk (RingHom.ker f)))
 
@@ -96,7 +96,7 @@ theorem normalization_no_finite_ring_hom {B A R : Type*}
 theorem finite_quotient_eq_top {A : Type*} [CommRing A]
     (ι : integralClosure ℤ ℝ →+* A) (J : Ideal A) [Finite (A ⧸ J)] : J = ⊤ := by
   by_contra h
-  letI := Ideal.Quotient.nontrivial_iff.mpr h
+  let := Ideal.Quotient.nontrivial_iff.mpr h
   exact no_finite_ring_hom_of_realAlgebraicIntegers ι (Ideal.Quotient.mk J)
 
 /-- Every proper ideal of such a ring has an infinite quotient. -/

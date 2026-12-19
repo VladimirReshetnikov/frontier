@@ -42,7 +42,6 @@ theorem polynomialAtInfinity_monomial (j : ℕ) (c : R) :
 theorem polynomialAtZero_eq_eval₂ (P : R[X]) :
     ((P : PowerSeries R) : R⸨X⸩) = P.eval₂ HahnSeries.C (HahnSeries.single 1 1) := by
   rw [← Polynomial.eval₂_C_X_eq_coe]
-  change (HahnSeries.ofPowerSeries ℤ R) (P.eval₂ PowerSeries.C PowerSeries.X) = _
   have hc : (HahnSeries.ofPowerSeries ℤ R).comp PowerSeries.C = HahnSeries.C := by
     exact RingHom.ext (fun r => HahnSeries.ofPowerSeries_C (Γ := ℤ) r)
   rw [Polynomial.hom_eval₂, hc, HahnSeries.ofPowerSeries_X]
@@ -51,7 +50,7 @@ theorem polynomialAtZero_eq_eval₂ (P : R[X]) :
 theorem polynomialAtInfinity_eq_reverse (P : R[X]) :
     polynomialAtInfinity P = ((P.reverse : PowerSeries R) : R⸨X⸩) *
       HahnSeries.single (-(P.natDegree : ℤ)) 1 := by
-  letI : Invertible (HahnSeries.single (-1) (1 : R) : R⸨X⸩) :=
+  let : Invertible (HahnSeries.single (-1) (1 : R) : R⸨X⸩) :=
     ⟨HahnSeries.single 1 1, by simp [HahnSeries.single_mul_single],
       by simp [HahnSeries.single_mul_single]⟩
   have h := Polynomial.eval₂_reverse_mul_pow HahnSeries.C
@@ -130,7 +129,7 @@ theorem coeff_quotientAtInfinity_monomial (P : R[X]) {j : ℕ} (hj : j < P.natDe
     rw [hexp]
     simp [he, PowerSeries.coeff_zero_eq_constantCoeff_apply]
   · have hneg : (1 : ℤ) - (-(j : ℤ) + P.natDegree) < 0 := by omega
-    simp [hneg, he, Polynomial.coeff_monomial]
+    simp [hneg, he]
 
 /-- A polynomial remainder contributes precisely its top coefficient to
 the `T¹` term of the formal quotient. -/

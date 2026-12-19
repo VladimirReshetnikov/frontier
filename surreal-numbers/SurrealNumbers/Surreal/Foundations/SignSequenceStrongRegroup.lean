@@ -62,7 +62,7 @@ theorem toHahnFamily_restrict (hf : StronglySummable f) (A : Set ι) :
 /-- A jointly summable family licenses the family of all sums over fibers. -/
 theorem StronglySummable.regroup (hf : StronglySummable f) (q : ι → κ) :
     StronglySummable
-      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict _)) := by
+      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict {i | q i = b})) := by
   apply stronglySummable_of_hahnFamily (Surreal.HahnSeries.regroup hf.toHahnFamily q)
   intro b
   rw [rawNormalForm_strongSum]
@@ -80,7 +80,7 @@ theorem toHahnFamily_regroup (hf : StronglySummable f) (q : ι → κ) :
 /-- Arbitrary regrouping of a small jointly summable family preserves its actual sum. -/
 theorem strongSum_regroup [Small.{u} κ] (hf : StronglySummable f) (q : ι → κ) :
     strongSum
-      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict _))
+      (fun b => strongSum (fun i : {i // q i = b} => f i.val) (hf.restrict {i | q i = b}))
       (hf.regroup q) = strongSum f hf := by
   apply rawNormalForm_injective
   rw [rawNormalForm_strongSum, rawNormalForm_strongSum, toHahnFamily_regroup,
@@ -111,7 +111,7 @@ theorem strongSum_comp_injective [Small.{u} κ] (hf : StronglySummable f) (k : �
     · obtain ⟨m, rfl⟩ := hn
       exact (_root_.HahnSeries.SummableFamily.embDomain_image
         (hf.comp_injective k hk).toHahnFamily ⟨k, hk⟩ (a := m)).symm
-    · rw [_root_.HahnSeries.SummableFamily.embDomain_notin_range
+    · rw [_root_.HahnSeries.SummableFamily.embDomain_of_notMem_range
         (hf.comp_injective k hk).toHahnFamily ⟨k, hk⟩ hn]
       change rawNormalForm (f n) = 0
       rw [hzero n hn, rawNormalForm_zero]

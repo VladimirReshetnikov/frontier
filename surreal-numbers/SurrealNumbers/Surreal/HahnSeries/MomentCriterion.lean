@@ -314,9 +314,9 @@ theorem exists_rowCoeff {m : ℕ → K⟦Γ⟧} {e : X → K} {γ : Γ} (h : Has
     ∃ F : Finset X, (∀ x, rowCoeff m e γ x ≠ 0 → x ∈ F) ∧
       ∀ n, (m n).coeff γ = ∑ x ∈ F, rowCoeff m e γ x * e x ^ n := by
   refine ⟨h.choose, fun x hx => ?_, fun n => ?_⟩
-  · rw [rowCoeff, dif_pos h] at hx
+  · rw [rowCoeff, dite_eq_left h] at hx
     exact Set.mem_of_indicator_ne_zero hx
-  · rw [rowCoeff, dif_pos h, h.choose_spec.choose_spec n]
+  · rw [rowCoeff, dite_eq_left h, h.choose_spec.choose_spec n]
     exact Finset.sum_congr rfl fun x hx => by
       rw [Set.indicator_of_mem (Finset.mem_coe.mpr hx)]
 
@@ -326,7 +326,7 @@ theorem rowCoeff_eq {m : ℕ → K⟦Γ⟧} {e : X → K} (he : Function.Injecti
     {F : Finset X} {c : X → K} (hrow : ∀ n, (m n).coeff γ = ∑ x ∈ F, c x * e x ^ n) :
     rowCoeff m e γ = (↑F : Set X).indicator c := by
   have h : HasFiniteRow m e γ := ⟨F, c, hrow⟩
-  rw [rowCoeff, dif_pos h]
+  rw [rowCoeff, dite_eq_left h]
   exact indicator_eq_of_powerSum_eq he fun n => (h.choose_spec.choose_spec n).symm.trans (hrow n)
 
 /-- `meas:eq:reassemble`: the reassembled weight `w_x = ∑_{γ ∈ S_m} c_{γ,x} t^γ`. It is a
@@ -373,7 +373,7 @@ theorem coeff_momentSeq (w : SummableFamily Γ K X) (e : X → K) {γ : Γ} {T :
 
 theorem coeff_momentSeq_eq_sum_support (w : SummableFamily Γ K X) (e : X → K) (γ : Γ) (n : ℕ) :
     (momentSeq w e n).coeff γ = ∑ x ∈ (w.coeff γ).support, (w x).coeff γ * e x ^ n :=
-  coeff_momentSeq w e (fun x hx => by simpa using hx) n
+  coeff_momentSeq w e (fun _ hx => Finsupp.mem_support_iff.mpr hx) n
 
 /-- Condition (b) is necessary: every row of an atomic moment sequence is finite. -/
 theorem hasFiniteRow_momentSeq (w : SummableFamily Γ K X) (e : X → K) (γ : Γ) :
@@ -405,8 +405,10 @@ theorem coeff_eq_indicator {e : X → K} (he : Function.Injective e) {w : Summab
       rw [← coeff_momentSeq_eq_sum_support w e γ n, hw, hrow]
   rw [← congrFun h x]
   by_cases hx : (w x).coeff γ = 0
-  · rw [hx, Set.indicator_of_notMem (by simpa using hx)]
-  · rw [Set.indicator_of_mem (by simpa using hx)]
+  · rw [hx, Set.indicator_of_notMem (show x ∉ (w.coeff γ).support from
+      fun h => Finsupp.mem_support_iff.mp h hx)]
+  · rw [Set.indicator_of_mem (show x ∈ (w.coeff γ).support from
+      Finsupp.mem_support_iff.mpr hx)]
 
 /-- `S_w = S_m`, as in the proof of `meas:thm:momentcriterion`: at an exponent of `S_w` the
 coefficient measure is a nonzero finite point measure, so not all of its moments vanish. -/

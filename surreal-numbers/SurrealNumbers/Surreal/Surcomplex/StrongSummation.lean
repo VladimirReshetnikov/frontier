@@ -71,7 +71,7 @@ private theorem co_support_rawNormalForm {ι : Type v} (f : ι → Surcomplex.{u
       {i | (SignSequence.rawNormalForm (f i).re).coeff a ≠ 0} ∪
         {i | (SignSequence.rawNormalForm (f i).im).coeff a ≠ 0} := by
   ext i
-  simp only [Set.mem_setOf_eq, Set.mem_union, coeff_rawNormalForm,
+  simp only [Set.mem_ofPred_eq, Set.mem_union, coeff_rawNormalForm,
     ne_eq, Complex.ext_iff, Complex.zero_re, Complex.zero_im, not_and_or]
 
 /-- Native complex strong summability is exactly coordinatewise actual strong summability. -/

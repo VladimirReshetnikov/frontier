@@ -41,8 +41,8 @@ The two endpoints are obtained by filling small separated cuts. -/
 theorem exists_Ioo_inter_subset_singleton (s : Set SignSequence.{u}) [Small.{u} s]
     (p : SignSequence.{u}) :
     ∃ a b, p ∈ Ioo a b ∧ Ioo a b ∩ s ⊆ {p} := by
-  letI : Small.{u} (s ∩ Iio p : Set SignSequence.{u}) := small_subset inter_subset_left
-  letI : Small.{u} (s ∩ Ioi p : Set SignSequence.{u}) := small_subset inter_subset_left
+  let : Small.{u} (s ∩ Iio p : Set SignSequence.{u}) := small_subset inter_subset_left
+  let : Small.{u} (s ∩ Ioi p : Set SignSequence.{u}) := small_subset inter_subset_left
   obtain ⟨a, ha, hap⟩ := exists_separator_of_small_sets (s ∩ Iio p) {p}
     (by intro x hx y hy; simpa only [mem_Iio, mem_singleton_iff.mp hy] using hx.2)
   obtain ⟨b, hpb, hb⟩ := exists_separator_of_small_sets {p} (s ∩ Ioi p)

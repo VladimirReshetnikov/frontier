@@ -106,7 +106,7 @@ theorem coordinates_of_mem_fineBall {z a : Surcomplex.{u}} {r : SignSequence.{u}
     (hr : 0 < r) (h : z ∈ fineBall a r) :
     |z.re - a.re| < r ∧ |z.im - a.im| < r := by
   have hs : (z.re - a.re) ^ 2 + (z.im - a.im) ^ 2 < r ^ 2 := by
-    simpa only [fineBall, mem_setOf_eq, normSq_eq, QuadraticAlgebra.re_sub,
+    simpa only [fineBall, mem_ofPred_eq, normSq_eq, QuadraticAlgebra.re_sub,
       QuadraticAlgebra.im_sub] using h
   constructor
   · apply (sq_lt_sq₀ (abs_nonneg _) hr.le).mp
@@ -150,7 +150,7 @@ theorem uniformity_hasBasis_normSq_sub :
     (𝓤 Surcomplex.{u}).HasBasis (fun r : SignSequence.{u} => 0 < r)
       (fun r => {p : Surcomplex.{u} × Surcomplex.{u} | normSq (p.1 - p.2) < r ^ 2}) := by
   rw [uniformity_eq_comap_nhds_zero_swapped Surcomplex.{u}]
-  simpa only [fineBall, Set.preimage_setOf_eq, sub_zero] using
+  simpa only [fineBall, Set.preimage_ofPred_eq, sub_zero] using
     (nhds_hasBasis_fineBall (0 : Surcomplex.{u})).comap
       (fun p : Surcomplex.{u} × Surcomplex.{u} => p.1 - p.2)
 
@@ -260,10 +260,10 @@ theorem eventually_constant_of_cauchy_small_range {ι : Type v}
     (f : ι → Surcomplex.{u}) [Small.{u} (Set.range f)] {l : Filter ι}
     (hf : Cauchy (Filter.map f l)) :
     ∃ i₀, ∀ᶠ i in l, f i = f i₀ := by
-  haveI : Small.{u} (Set.range (fun i => (f i).re)) := by
+  have : Small.{u} (Set.range (fun i => (f i).re)) := by
     rw [Set.range_comp']
     infer_instance
-  haveI : Small.{u} (Set.range (fun i => (f i).im)) := by
+  have : Small.{u} (Set.range (fun i => (f i).im)) := by
     rw [Set.range_comp']
     infer_instance
   have hre : Cauchy (Filter.map (fun i => (f i).re) l) := by
@@ -272,7 +272,7 @@ theorem eventually_constant_of_cauchy_small_range {ι : Type v}
     simpa only [Filter.map_map, Function.comp_def] using hf.map uniformContinuous_im
   obtain ⟨i₁, hi₁⟩ := SignSequence.eventually_constant_of_cauchy_small_range _ hre
   obtain ⟨i₂, hi₂⟩ := SignSequence.eventually_constant_of_cauchy_small_range _ him
-  haveI : NeBot l := (Filter.map_neBot_iff f).mp hf.1
+  have : NeBot l := (Filter.map_neBot_iff f).mp hf.1
   obtain ⟨i₀, hi₀⟩ := Filter.Eventually.exists (hi₁.and hi₂)
   refine ⟨i₀, (hi₁.and hi₂).mono ?_⟩
   intro i hi
@@ -295,7 +295,7 @@ theorem cauchy_map_iff_eventually_constant {ι : Type v}
     obtain ⟨i₀, hi₀⟩ := eventually_constant_of_cauchy_small_range f hf
     exact ⟨(Filter.map_neBot_iff f).mp hf.1, f i₀, hi₀⟩
   · rintro ⟨hl, a, ha⟩
-    letI := hl
+    let := hl
     exact (tendsto_nhds_of_eventually_eq ha).cauchy_map
 
 end

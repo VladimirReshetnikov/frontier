@@ -457,7 +457,7 @@ theorem span_jetVector_eq_top {I : Type*} (c : ℕ → 𝕜) {J : ℕ} (hc : ∀
     rw [Finset.sum_eq_single k₀]
     · simp
     · intro k _ hk
-      rw [if_neg]
+      rw [ite_eq_right]
       exact fun h => hk (Fin.ext h.symm)
     · simp
   have hR' : R' ≠ 0 := fun h => hk₀ (by rw [← hR'coeff, h, coeff_zero])
@@ -539,7 +539,7 @@ spans after every finite deletion. -/
 theorem span_sourceJetVector_compl_eq_top (J K : ℕ) {A : Set ℕ} (hA : A.Infinite)
     (F : Finset A) :
     span (RatFunc ℂ) ((fun n : A => sourceJetVector J K n) '' (↑F : Set A)ᶜ) = ⊤ := by
-  haveI := hA.to_subtype
+  have := hA.to_subtype
   exact span_jetVector_pow_eq_top halfFalling (fun j _ => halfFalling_ne_zero j) K (b := 2)
     (by simp) Subtype.val_injective F.finite_toSet.infinite_compl
 

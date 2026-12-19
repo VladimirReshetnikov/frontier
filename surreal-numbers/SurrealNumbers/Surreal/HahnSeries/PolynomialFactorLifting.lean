@@ -76,7 +76,7 @@ private theorem degree_sub_constant_residue_lt (H : Polynomial (nonnegativeSubri
     rw [Polynomial.degree_eq_natDegree hmon.ne_zero, Polynomial.degree_eq_natDegree hH.ne_zero,
       (hH.map _).natDegree_map, hH.natDegree_map]
   simpa only [Polynomial.degree_eq_natDegree hH.ne_zero] using
-    Polynomial.degree_sub_lt hdeg hH.ne_zero (hH.trans hmon.symm)
+    Polynomial.degree_sub_lt_left hdeg hH.ne_zero (hH.trans hmon.symm)
 
 /-- Every coefficient error after reduction has strictly positive Hahn order. -/
 theorem orderTop_coeff_sub_constant_residue_pos
@@ -213,7 +213,8 @@ theorem exists_monic_factorization_of_nonnegative_coefficients
     rw [Polynomial.coeff_map] at h
     exact h
   have hred₀ : H₀.map (standardPart Γ K) = p * q := by
-    apply Polynomial.ext
+    apply AddMonoidAlgebra.ext
+    apply Finsupp.ext
     intro n
     rw [Polynomial.coeff_map, standardPart_apply, hcoeff, hred]
   obtain ⟨⟨P, Q⟩, ⟨hP, hQ, hPd, hQd, hPred, hQred, hcop, hprod⟩, _⟩ :=

@@ -46,6 +46,7 @@ theorem splitPellMatrix_kernel_iff (r : ℝ) (hr : r ≠ 0) (v : Fin 3 → ℝ) 
       linarith
   · rintro ⟨t, rfl⟩
     ext j
+    change (splitPellMatrix r).mulVec ![t, 0, -t] j = 0
     fin_cases j <;> simp [Matrix.mulVec, dotProduct, splitPellMatrix, Fin.sum_univ_three]
 
 /-- The actual square-root-of-two factors have precisely the source's one-dimensional kernel. -/

@@ -38,7 +38,7 @@ theorem birthday_lt_omega0_iff_dyadic (x : SignSequence.{u}) :
     x.birthday < Ordinal.omega0 ↔ ∃ q : Dyadic, (q.toRat : SignSequence.{u}) = x := by
   constructor
   · intro hx
-    haveI : IGame.Short (toIGame x) := (short_toIGame_iff x).mpr hx
+    have : IGame.Short (toIGame x) := (short_toIGame_iff x).mpr hx
     refine ⟨IGame.toDyadic (toIGame x), ?_⟩
     apply (toSurreal_inj _ _).mp
     rw [toSurreal_ratCast]

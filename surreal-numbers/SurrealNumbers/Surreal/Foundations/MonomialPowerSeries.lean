@@ -39,10 +39,10 @@ theorem coeff_monomialEvaluation (g : SignSequence.{u}) (hg : 0 < g)
     coeff (normalForm (monomialEvaluation g hg f)) ((n : SignSequence) * (-g)) = f.coeff n := by
   rw [monomialEvaluation, powerSeriesEvaluation_eq_strongSum, coeff_normalForm_strongSum,
     finsum_eq_single _ n]
-  · rw [← omegaPower_nat_mul, normalForm_real_mul_omegaPower, coeff_single, if_pos rfl]
+  · rw [← omegaPower_nat_mul, normalForm_real_mul_omegaPower, coeff_single, ite_eq_left rfl]
   · intro k hk
     rw [← omegaPower_nat_mul, normalForm_real_mul_omegaPower, coeff_single]
-    exact if_neg (fun he => hk ((monomialEvaluation_exponents_injective g hg) he).symm)
+    exact ite_eq_right (fun he => hk ((monomialEvaluation_exponents_injective g hg) he).symm)
 
 /-- The substituted normal form has no exponents outside the displayed ordinary monomial powers. -/
 theorem coeff_monomialEvaluation_eq_zero (g : SignSequence.{u}) (hg : 0 < g)
@@ -51,7 +51,7 @@ theorem coeff_monomialEvaluation_eq_zero (g : SignSequence.{u}) (hg : 0 < g)
   rw [monomialEvaluation, powerSeriesEvaluation_eq_strongSum, coeff_normalForm_strongSum]
   apply finsum_eq_zero_of_forall_eq_zero
   intro n
-  rw [← omegaPower_nat_mul, normalForm_real_mul_omegaPower, coeff_single, if_neg (ha n)]
+  rw [← omegaPower_nat_mul, normalForm_real_mul_omegaPower, coeff_single, ite_eq_right (ha n)]
 
 /-- Distinct formal series give distinct actual surreal numbers under monomial substitution. -/
 theorem monomialEvaluation_injective (g : SignSequence.{u}) (hg : 0 < g) :

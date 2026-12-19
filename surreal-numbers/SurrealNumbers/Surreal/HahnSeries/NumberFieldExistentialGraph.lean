@@ -40,7 +40,7 @@ theorem numberFieldRestricted_quadratic_ideal_definable (δ : ℕ) (hn : ¬IsSqu
   refine ⟨TailoredExistentialGraphFormulas.ideal δ, ?_⟩
   ext a
   have ha : (fun _ : Fin 1 => a 0) = a := funext fun i => congrArg a (Subsingleton.elim _ i)
-  simpa only [ha, Set.mem_setOf_eq, SetLike.mem_coe] using
+  simpa only [ha, Set.mem_ofPred_eq, SetLike.mem_coe] using
     (numberFieldRestricted_native_quadratic_ideal_iff o j δ hn r hr (a 0)).symm
 
 variable [NumberField K] [CharZero L]

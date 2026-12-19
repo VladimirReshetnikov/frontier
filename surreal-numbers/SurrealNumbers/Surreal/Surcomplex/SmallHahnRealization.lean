@@ -15,7 +15,7 @@ noncomputable section
 
 private theorem small_real_support (F : _root_.HahnSeries (_root_.Surreal.{u}ᵒᵈ) ℂ)
     (hF : Small.{u} F.support) : Small.{u} (HahnSeries.realComplexHahnEquiv.symm F).re.support := by
-  letI := hF
+  let := hF
   apply small_subset (s := F.support)
   intro a ha hz
   apply ha
@@ -25,7 +25,7 @@ private theorem small_real_support (F : _root_.HahnSeries (_root_.Surreal.{u}ᵒ
 
 private theorem small_imaginary_support (F : _root_.HahnSeries (_root_.Surreal.{u}ᵒᵈ) ℂ)
     (hF : Small.{u} F.support) : Small.{u} (HahnSeries.realComplexHahnEquiv.symm F).im.support := by
-  letI := hF
+  let := hF
   apply small_subset (s := F.support)
   intro a ha hz
   apply ha

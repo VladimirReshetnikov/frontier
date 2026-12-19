@@ -36,8 +36,9 @@ polynomial ring at zero. -/
 def localTaylorEquiv (a : K) (m : ℕ) :
     (K[X] ⧸ nodeIdeal a m) ≃+* (K[X] ⧸ jetIdeal K m) :=
   Ideal.quotientEquiv (nodeIdeal a m) (jetIdeal K m) (taylorEquiv a).toRingEquiv (by
-    simp [nodeIdeal, jetIdeal, Ideal.map_span, taylorEquiv, taylorAlgHom,
-      Polynomial.taylor_apply])
+    rw [nodeIdeal, jetIdeal, Ideal.map_span, Set.image_singleton]
+    change Ideal.span ({X ^ m} : Set K[X]) = Ideal.span ({taylor a ((X - C a) ^ m)} : Set K[X])
+    simp [Polynomial.taylor_apply])
 
 /-- The local quotient isomorphism acts by Taylor translation on
 polynomial representatives. -/
@@ -92,7 +93,7 @@ theorem mk_taylor_eq_mk_truncated (a : K) (p : K[X]) (m : ℕ) :
   apply Ideal.mem_span_singleton.mpr
   apply Polynomial.X_pow_dvd_iff.mpr
   intro j hj
-  simp [coeff_monomial, hj]
+  simp [Finsupp.single_apply, hj]
 
 /-- The exact derivative-jet formula displayed in
 `polynomial:eq:finiteCRT`. Characteristic zero makes every factorial

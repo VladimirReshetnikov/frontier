@@ -13,7 +13,7 @@ import CombinatorialGames.Game.Functor
 import CombinatorialGames.Mathlib.Small
 import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Algebra.Ring.Defs
-import Mathlib.Data.Countable.Small
+import Mathlib.Basic.Countable.Small
 
 /-!
 # Loopy games
@@ -43,17 +43,13 @@ the relation `r a b ↔ a = x ∧ b = y` is a bisimulation between both games, w
 equality.
 -/
 
-open Set
+open Set Pointwise
 
 universe u v w
 
 variable {α : Type v} {β : Type w}
 
 /-! ### For Mathlib -/
-
-theorem Set.forall_mem_union {P : α → Prop} {s t : Set α} :
-    (∀ x ∈ s ∪ t, P x) ↔ (∀ x ∈ s, P x) ∧ (∀ x ∈ t, P x) := by
-  simp_rw [mem_union, or_imp, forall_and]
 
 -- This is problematic as an instance.
 theorem small_succ' (α : Type u) [Small.{v} α] : Small.{v + 1} α :=
@@ -145,6 +141,10 @@ theorem Subposition.trans_induction {motive : (x y : LGame) → Subposition x y 
   Subposition.tail_induction (fun p => of_mem_moves p x)
     (fun p y z hy hz ih => trans x y z hz (.of_mem_moves hy) ih (of_mem_moves p z y hy)) y hxy
 
+/-- Restrict the identity to a subtype using an implication of predicates. -/
+@[simp] private abbrev includeSubtype {P Q : α → Prop} (h : ∀ x, P x → Q x) :
+    Subtype P → Subtype Q := fun x ↦ ⟨x, h _ x.2⟩
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Two loopy games are equal when there exists a bisimulation between them.
 
@@ -157,16 +157,30 @@ theorem eq_of_bisim (r : LGame → LGame → Prop)
   refine QPF.Cofix.bisim r (fun x y hxy ↦ ?_) x y hxy
   choose s hs₁ hs₂ hs using H _ _ hxy
   simp_rw [Set.ext_iff, mem_image, Prod.exists, exists_and_right, exists_eq_right] at *
-  refine ⟨⟨fun p ↦ range (inclusion (hs p)), ?_⟩, ?_, ?_⟩
+  refine ⟨⟨fun p ↦ range (includeSubtype (hs p)), ?_⟩, ?_, ?_⟩
   · have this (p) : Small.{u} (s p) := small_subset (s := moves p x ×ˢ moves p y) fun z hz ↦
       ⟨(hs₁ p z.1).1 ⟨_, hz⟩, (hs₂ p z.2).1 ⟨_, hz⟩⟩
     rintro (_ | _) <;> infer_instance
-  all_goals
-    ext p z
-    revert z
-    specialize hs₁ p
-    specialize hs₂ p
-    cases p <;> simpa [GameFunctor.map_def, ← range_comp]
+  · ext p z
+    change z ∈ (fun a : {a : LGame × LGame // r a.1 a.2} ↦ a.1.1) ''
+      range (includeSubtype (hs p)) ↔ z ∈ moves p x
+    constructor
+    · rintro ⟨_, ⟨⟨⟨a, b⟩, hab⟩, rfl⟩, heq⟩
+      change a = z at heq
+      exact heq ▸ (hs₁ p a).mp ⟨b, hab⟩
+    · intro hz
+      obtain ⟨b, hb⟩ := (hs₁ p z).mpr hz
+      exact ⟨_, ⟨⟨(z, b), hb⟩, rfl⟩, rfl⟩
+  · ext p z
+    change z ∈ (fun a : {a : LGame × LGame // r a.1 a.2} ↦ a.1.2) ''
+      range (includeSubtype (hs p)) ↔ z ∈ moves p y
+    constructor
+    · rintro ⟨_, ⟨⟨⟨a, b⟩, hab⟩, rfl⟩, heq⟩
+      change b = z at heq
+      exact heq ▸ (hs₂ p b).mp ⟨a, hab⟩
+    · intro hz
+      obtain ⟨a, ha⟩ := (hs₂ p z).mpr hz
+      exact ⟨_, ⟨⟨(a, z), ha⟩, rfl⟩, rfl⟩
 
 /-- Two `LGame`s are equal when their move sets are.
 
@@ -203,8 +217,8 @@ private def dest (x : Shrink (Subtype (Reachable mov init))) :
     GameFunctor (Shrink (Subtype (Reachable mov init))) :=
   have hx := ((equivShrink _).symm x).2
   ⟨fun
-    | left => equivShrink _ '' range (inclusion fun _y hy ↦ .trans (.single (.inl hy)) hx)
-    | right => equivShrink _ '' range (inclusion fun _y hy ↦ .trans (.single (.inr hy)) hx),
+    | left => equivShrink _ '' range (includeSubtype fun _y hy ↦ .trans (.single (.inl hy)) hx)
+    | right => equivShrink _ '' range (includeSubtype fun _y hy ↦ .trans (.single (.inr hy)) hx),
     fun | left | right => inferInstance⟩
 
 private theorem unique (f g : Subtype (Reachable mov init) → LGame.{u})
@@ -229,7 +243,7 @@ def corec : LGame.{u} :=
 set_option backward.isDefEq.respectTransparency false in
 private theorem corec'_trans {x} (hx : Reachable mov init x)
   (y : Subtype (Reachable mov x)) :
-    corec' _ x y = corec' _ init (inclusion (fun _z hz ↦ .trans hz hx) y) := by
+    corec' _ x y = corec' _ init (includeSubtype (fun _z hz ↦ .trans hz hx) y) := by
   apply unique <;> ext _ p <;> cases p <;>
     simp [← range_comp, corec', QPF.Cofix.dest_corec, GameFunctor.map_def]
 

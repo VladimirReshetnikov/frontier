@@ -26,7 +26,7 @@ def omnificSmallModuleEquiv (M : Type v) [AddCommGroup M] [Small.{u} M] :
     Module OmnificInteger.{u} M ≃ Module ℤ M :=
   ModuleReflection.moduleEquiv omnificConstantCoeff omnificIntCast omnificConstantCoeff_intCast M
     (fun P => by
-      letI := P
+      let := P
       exact omnific_smul_small_eq_embedded_constant)
 
 /-- Every small abelian group has exactly one real omnific module structure. -/
@@ -91,7 +91,7 @@ def gaussianOmnificSmallModuleEquiv (M : Type v) [AddCommGroup M] [Small.{u} M] 
     Module GaussianOmnificInteger.{u} M ≃ Module GaussianInt M :=
   ModuleReflection.moduleEquiv gaussianOmnificConstantCoeff.{u} gaussianOmnificConstants.{u}
     gaussianOmnificConstantCoeff_constants M (fun P => by
-      letI := P
+      let := P
       exact gaussianOmnific_smul_small_eq_constant)
 
 /-- The underlying ordinary Gaussian module of a Gaussian omnific module. -/

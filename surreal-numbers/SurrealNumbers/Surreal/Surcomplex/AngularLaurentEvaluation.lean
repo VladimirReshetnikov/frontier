@@ -99,7 +99,7 @@ theorem sum_angular_orders_le (p : LaurentPolynomial Surcomplex.{u}) (hp : p ≠
   have h := sum_laurentSum_rootMultiplicities_le N p.coeff
     (exists_laurent_coefficient_ne_zero p hp N hN) S
     (fun θ hθ => by rw [← trigonometricPolynomial_eq_laurentSum p N hN]; exact hS θ hθ) hinj
-  simpa only [order_germ_at_finite_angle p hp N hN, ENat.toNat_coe] using h
+  simpa only [order_germ_at_finite_angle p hp N hN, ENat.toNat_natCast] using h
 
 end
 end Surreal.Surcomplex.AngularLaurent

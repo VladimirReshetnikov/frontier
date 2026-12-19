@@ -43,7 +43,7 @@ noncomputable def coefficients (p : Polynomial ℤ) : List ℤ :=
 @[simp] theorem coefficient_coefficients (p : Polynomial ℤ) (n : ℕ) :
     coefficient (coefficients p) n = p.coeff n := by
   by_cases hn : n < p.natDegree + 1
-  · simp only [coefficient, coefficients, List.getElem?_ofFn, dif_pos hn, Option.getD_some]
+  · simp only [coefficient, coefficients, List.getElem?_ofFn, dite_eq_left hn, Option.getD_some]
   · have hz := Polynomial.coeff_eq_zero_of_natDegree_lt (p := p) (by omega : p.natDegree < n)
     simp [coefficient, coefficients, hn, hz]
 
@@ -79,7 +79,7 @@ theorem coefficients_toPolynomial {l : List ℤ} (hl : Canonical l) :
     have h := coefficient_toPolynomial l i
     change (List.ofFn (fun j : Fin ((toPolynomial l).natDegree + 1) =>
       (toPolynomial l).coeff j.val))[i] = l[i]
-    rw [List.getElem_ofFn]
+    erw [List.getElem_ofFn]
     simpa only [coefficient, List.getElem?_eq_getElem hj, Option.getD_some] using h
 
 /-- A computational term constructor directly on finite signed coefficient lists. -/

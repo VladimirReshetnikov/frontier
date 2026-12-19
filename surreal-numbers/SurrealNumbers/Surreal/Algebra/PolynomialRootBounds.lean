@@ -159,7 +159,7 @@ theorem inv_one_add_lt_root_of_coeff_le (v : AbsoluteValue K F) (p : K[X])
   have hlc : p.reverse.leadingCoeff = p.coeff 0 := by
     simp [reverse_leadingCoeff, trailingCoeff, htrail]
   have hrev : p.reverse.IsRoot z⁻¹ := by
-    letI := invertibleOfNonzero hz0
+    let := invertibleOfNonzero hz0
     simpa [IsRoot.def, invOf_eq_inv, eval₂_id] using
       (eval₂_reverse_eq_zero_iff (RingHom.id K) z p).mpr (by simpa using hz)
   have hb := root_lt_one_add_of_coeff_le v p.reverse

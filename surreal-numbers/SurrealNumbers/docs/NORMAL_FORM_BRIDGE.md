@@ -18,7 +18,9 @@ The obligations are those in `found:eq:normalform`, `found:sub:bridge`, and
 The existing vendored revision is
 `3c6dcdbc1ce9e4a16f9b6aa16ee485a744568404` of `vihdzp/combinatorial-games`.
 Its [Surreal/HahnSeries/Basic.lean](https://raw.githubusercontent.com/vihdzp/combinatorial-games/3c6dcdbc1ce9e4a16f9b6aa16ee485a744568404/CombinatorialGames/Surreal/HahnSeries/Basic.lean)
-is now vendored byte for byte and used by
+is [vendored locally](../vendor/combinatorial-games/CombinatorialGames/Surreal/HahnSeries/Basic.lean)
+with the [Lean 4.36 compatibility patch](../vendor/combinatorial-games/compatibility.patch)
+and used by
 [`SmallNormalForm.lean`](../Surreal/Foundations/SmallNormalForm.lean).
 
 It provides `SurrealHahnSeries.{u} : Type (u + 1)`, an ordered field of real
@@ -27,8 +29,10 @@ constants include `mk`, `small_support`, `length`, `exp`, `coeffIdx`, `trunc`,
 `truncIdx`, `length_truncIdx`, `length_trunc_lt`, and `term`. It contains no
 evaluation map or normal-form equivalence with actual surreal numbers.
 
-The unmodified pinned file compiles with this repository's Lean/Mathlib 4.32
-toolchain. The initial independent transitive audit of its 106
+The original verification used the unmodified file under Lean/Mathlib 4.32.
+The 4.36 version uses the current well-foundedness class and conditional
+lemmas. It proves order preservation under support shrinking directly from
+the order isomorphism. The initial independent transitive audit of its 106
 `SurrealHahnSeries` declarations accepted only `propext`, `Classical.choice`,
 and `Quot.sound`. Its sole combinatorial-games import, `Surreal.Pow`, is
 already vendored; its other imports are Mathlib modules. The file has an

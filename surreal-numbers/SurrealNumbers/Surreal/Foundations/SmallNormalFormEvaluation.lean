@@ -66,7 +66,7 @@ private theorem cutEvaluation_eq_of_compatible (F : SmallNormalForm.{u}) (h : Ce
   rw [cutEvaluation_unfold]
   unfold cutEvaluationStep
   change (if h : CentersCompatible F then _ else 0) = _
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   rfl
 
 private theorem cutEvaluation_remainder_of_compatible (F : SmallNormalForm.{u})

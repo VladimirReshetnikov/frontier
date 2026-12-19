@@ -477,7 +477,7 @@ theorem circleMoment_re_pos [IsFiniteMeasure μ] (hT : ∀ᵐ z ∂μ, ‖z‖ =
     intro z
     simp [hPdef, Polynomial.eval_finsetSum]
   have hfin : {z : ℂ | ∑ k, x k * z ^ (k : ℕ) = 0}.Finite := by
-    simpa [Polynomial.IsRoot, heval] using Polynomial.finite_setOf_isRoot hP
+    simpa [Polynomial.IsRoot, heval] using Polynomial.finite_setOfPred_isRoot hP
   have hpos : 0 < μ {z : ℂ | ∑ k, x k * z ^ (k : ℕ) = 0}ᶜ := by
     obtain ⟨z₀, hz₀, hz₀'⟩ := (hsupp.sdiff hfin).nonempty
     exact (Measure.mem_support_iff_forall z₀).mp hz₀ _

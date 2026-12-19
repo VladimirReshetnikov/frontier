@@ -233,8 +233,8 @@ theorem small_squareRootOptionStages (x : SignSequence.{u})
     change Small.{u} p.1 ∧ Small.{u} p.2
     exact ⟨inferInstance, inferInstance⟩
   | succ n ih =>
-    letI := ih.1
-    letI := ih.2
+    let := ih.1
+    let := ih.2
     constructor <;> dsimp only [squareRootOptionStages, squareRootOptionStep] <;> infer_instance
 
 instance small_squareRootOptionStages_left (x : SignSequence.{u})
@@ -376,10 +376,10 @@ theorem exists_nonneg_sq (x : SignSequence.{u}) :
     have hl (i : L) : 0 ≤ l i ∧ l i ^ 2 = leftOption x i.val := (hL i).choose_spec
     have hr (i : RightIndex x) : 0 ≤ r i ∧ r i ^ 2 = rightOption x i := (hR i).choose_spec
     let p : Set SignSequence.{u} × Set SignSequence.{u} := ({0} ∪ Set.range l, Set.range r)
-    haveI : Small.{u} p.1 := by
+    have : Small.{u} p.1 := by
       change Small.{u} ({0} ∪ Set.range l : Set SignSequence.{u})
       infer_instance
-    haveI : Small.{u} p.2 := by
+    have : Small.{u} p.2 := by
       change Small.{u} (Set.range r)
       infer_instance
     have hp : IsSquareRootBracket x p := by
@@ -425,12 +425,12 @@ def sqrt (x : SignSequence.{u}) : SignSequence.{u} :=
 
 theorem sqrt_nonneg (x : SignSequence.{u}) : 0 ≤ sqrt x := by
   by_cases hx : 0 ≤ x
-  · rw [sqrt, dif_pos hx]
+  · rw [sqrt, dite_eq_left hx]
     exact (exists_nonneg_sq x hx).choose_spec.1
-  · rw [sqrt, dif_neg hx]
+  · rw [sqrt, dite_eq_right hx]
 
 @[simp] theorem sqrt_sq {x : SignSequence.{u}} (hx : 0 ≤ x) : sqrt x ^ 2 = x := by
-  rw [sqrt, dif_pos hx]
+  rw [sqrt, dite_eq_left hx]
   exact (exists_nonneg_sq x hx).choose_spec.2
 
 /-- Any nonnegative square root agrees with the constructed one. -/

@@ -1,6 +1,6 @@
 import Mathlib.Algebra.Order.Group.PiLex
 import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.Dimension.Free
@@ -148,11 +148,11 @@ theorem incr_sum {ι : Type*} [LinearOrder ι] (hE : IsQuadraticEnergy B E) (m :
     have hpair : ∑ i ∈ insert j A, ∑ k ∈ insert j A with i < k, (a i * a k) • B (v i) (v k) =
         ∑ i ∈ A, ∑ k ∈ A with i < k, (a i * a k) • B (v i) (v k) +
           ∑ i ∈ A, (a i * a j) • B (v i) (v j) := by
-      rw [sum_insert hjA, filter_insert, if_neg (lt_irrefl j),
+      rw [sum_insert hjA, filter_insert, ite_eq_right (lt_irrefl j),
         filter_false_of_mem (fun x hx => not_lt.mpr (hj x hx).le), sum_empty, zero_add,
         ← sum_add_distrib]
       refine sum_congr rfl fun i hi => ?_
-      rw [filter_insert, if_pos (hj i hi), sum_insert (fun h => hjA (mem_filter.mp h).1),
+      rw [filter_insert, ite_eq_left (hj i hi), sum_insert (fun h => hjA (mem_filter.mp h).1),
         add_comm]
     have hcross : B (a j • v j) (∑ i ∈ A, a i • v i) =
         ∑ i ∈ A, (a i * a j) • B (v i) (v j) := by
@@ -199,7 +199,7 @@ namespace IsQuadraticEnergy
 theorem sum_nsmul_incr_le (hE : IsQuadraticEnergy B E) (m : L) (A : Finset L) (c : L → ℕ)
     (hA : ∀ a ∈ A, ∀ a' ∈ A, 0 ≤ B a a') :
     ∑ a ∈ A, c a • incr E m a ≤ incr E m (∑ a ∈ A, c a • a) := by
-  letI : LinearOrder L := IsWellOrder.linearOrder WellOrderingRel
+  let : LinearOrder L := IsWellOrder.linearOrder WellOrderingRel
   rw [hE.incr_sum m A (fun a => a) c, add_assoc]
   refine le_add_of_nonneg_right (add_nonneg (sum_nonneg fun a ha => ?_)
     (sum_nonneg fun a ha => sum_nonneg fun a' ha' => ?_))
@@ -317,7 +317,7 @@ theorem exists_orthogonal_decomposition (hE : IsQuadraticEnergy B E) {S : Finset
     ∃ A ⊆ S, A.card ≤ Module.finrank ℤ L ∧ (∀ a ∈ A, ∀ a' ∈ A, a ≠ a' → B a a' = 0) ∧
       n - m = ∑ a ∈ A, a ∧ ∀ A' ⊆ A, ∀ l, E (m + ∑ a ∈ A', a) ≤ E l := by
   classical
-  letI : LinearOrder L := IsWellOrder.linearOrder WellOrderingRel
+  let : LinearOrder L := IsWellOrder.linearOrder WellOrderingRel
   obtain ⟨A, hAS, c, hcpos, hApos, hdec⟩ := hS.2 (n - m)
   have hdecomp := hE.incr_sum m A (fun a => a) c
   rw [← hdec] at hdecomp
@@ -467,7 +467,7 @@ theorem mem_voronoiCell_iff (ι : L →+ H) (B : H →+ H →+ Γ) (hB : ∀ x y
     abel
   have hcert := hF2.isGlobalMin_iff hS2 0
   simp only [hF0, incr, zero_add, sub_zero] at hcert
-  simp only [voronoiCell, Set.mem_setOf_eq, key, le_add_iff_nonneg_right]
+  simp only [voronoiCell, Set.mem_ofPred_eq, key, le_add_iff_nonneg_right]
   rw [hcert]
   simp only [hF, sub_nonneg]
 
@@ -586,11 +586,11 @@ theorem exists_firstLevel (hB : IsANAdmissible B L) {x : H} (hx : x ≠ 0) :
   rw [hj] at hkx
   have hjr : j < r := by
     by_contra h
-    simp only [flag, dif_neg h] at hkx
+    simp only [flag, dite_eq_right h] at hkx
     exact hkx hxj
   set jj : Fin r := ⟨j, hjr⟩
   have hkx' : ¬ (x ∈ flag B j ∧ ∀ y ∈ flag B j, B jj x y = 0) := by
-    simpa [flag, dif_pos hjr, radical] using hkx
+    simpa [flag, dite_eq_left hjr, radical] using hkx
   have hpos : 0 < B jj x x := by
     refine lt_of_le_of_ne (hB.psd jj x hxj) (fun h => hkx' ⟨hxj, fun y hy => ?_⟩)
     exact apply_eq_zero_of_psd (B jj) (hB.symm jj) _ (hB.psd jj) hxj hy h.symm

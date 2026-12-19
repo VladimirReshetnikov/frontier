@@ -45,7 +45,7 @@ calculation, including for nonreduced quotients. -/
 theorem quotient_leftMulMatrix (Q : R[X]) (i j : Fin P.natDegree) :
     Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hP).basis (AdjoinRoot.mk P Q) i j =
       ((Q * X ^ (j : ℕ)) %ₘ P).coeff i := by
-  rw [Algebra.leftMulMatrix_eq_repr_mul, (AdjoinRoot.powerBasis' hP).basis_eq_pow]
+  erw [Algebra.leftMulMatrix_eq_repr_mul, (AdjoinRoot.powerBasis' hP).basis_eq_pow]
   change (AdjoinRoot.powerBasis' hP).basis.repr
     (AdjoinRoot.mk P Q * AdjoinRoot.root P ^ (j : ℕ)) i = _
   rw [← AdjoinRoot.mk_X, ← map_pow, ← map_mul, quotient_powerBasis_repr,
