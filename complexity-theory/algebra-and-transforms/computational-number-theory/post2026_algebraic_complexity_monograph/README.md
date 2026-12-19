@@ -2,7 +2,7 @@
 
 [Topic](../README.md) · [Paper](post2026_algebraic_complexity_monograph.pdf) · [LaTeX source](post2026_algebraic_complexity_monograph.tex) · [Overview](../../../complexity-overview.pdf)
 
-Use Section 2 for Hecke corners and the links to [group convolution](../../fourier-algorithms/nonabelian_harmonic_complexity/README.md). Section 3 states the arithmetic inputs for prime witnesses. Section 4 combines the [binary-field algorithm](../../discrete-logarithms/binary-logarithms/README.md) with a separate odd-characteristic preprint.
+Use Section 2 for Hecke corners and the links to [group convolution](../../fourier-algorithms/nonabelian_harmonic_complexity/README.md). Section 3 states the arithmetic inputs for prime witnesses.
 
 Section 5 addresses relation lattices. Elliptic insertion requires the indicated affine-sphere evaluator from the [elliptic-curve method](../../discrete-logarithms/hexagon-source/README.md). The pairing construction needs separating characters at the appropriate exponent. Consult those hypotheses before using the running times.
 

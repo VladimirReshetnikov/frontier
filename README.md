@@ -1,6 +1,6 @@
 # Frontier research library
 
-Browse **985 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
+Browse **984 research directories** across **11 subjects** and **158 topics**. Each topic guide describes the problems and links to the manuscripts, source files and supporting material.
 
 Find an original ZIP, folder or PDF by name in the **[archive registry](REGISTRY.md)**. It lists versions in order of modification within each topic. For the complete timeline, use the [chronological TSV](archives.tsv).
 
@@ -29,7 +29,7 @@ See [comparisons across subjects](research-overview.pdf#page=36) for divisor law
 
 ## Browse by problem
 
-### [Complexity theory and algorithms](complexity-theory/README.md) · 332 packages · 334 indexed papers · 363 studies
+### [Complexity theory and algorithms](complexity-theory/README.md) · 331 packages · 333 indexed papers · 362 studies
 
 Running time, circuit size, space, reductions and exact algorithms. [Theorem overview](complexity-theory/complexity-overview.pdf) · [LaTeX source](complexity-theory/complexity-overview.tex)
 
@@ -138,7 +138,7 @@ Choose the physical observable. Gibbs traces, equilibrium and temperature thresh
 | Recovery | [Broadcasting and reconstruction on trees](combinatorics-and-probability/tree-reconstruction/README.md) · [Integer mixtures and causal discovery](combinatorics-and-probability/integer-unmixing/README.md) · [Channel inference and population recovery](complexity-theory/computation-and-information/population-recovery/README.md) |
 | Zeros | [Detecting zeta zeros through primes and subfields](number-theory/analytic/zeta-detection/README.md) · [Theta signs and central derivative matrices](number-theory/analytic/theta-inertia/README.md) · [Fourier zeros and minimal support radii](analysis/fourier-support/README.md) · [Geometric roots of sparse p-adic polynomials](number-theory/local-fields/padic-geometric-roots/README.md) |
 | Support | [Sparse annihilators of singular moduli](number-theory/singular-moduli/sparse-relations/README.md) · [Positive filters with prescribed transform zeros](analysis/positive-filters/README.md) · [Fourier zeros and minimal support radii](analysis/fourier-support/README.md) |
-| Lean | [PRA and iPRA proof audits](number-theory/riemann-hypothesis/README.md) or [binary discrete logarithms in English](complexity-theory/algebra-and-transforms/discrete-logarithms/binary-logarithms/README.en.md) |
+| Lean | [PRA and iPRA proof audits](number-theory/riemann-hypothesis/README.md) · [Enclosing simplices](geometry/tetrahedra/Lean/README.md) · [Surreal numbers](surreal-numbers/SurrealNumbers/README.md) |
 
 ## Using the collection
 

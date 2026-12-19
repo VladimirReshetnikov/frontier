@@ -4,12 +4,12 @@
 
 Start with the object being computed. Factoring, logarithms and ordinal arithmetic ask for explicit or compressed answers. Fourier transforms change bases, while convolution and algebra products also charge for multiplication.
 
-This area houses **50 packages**. Its topic guides index **59 studies in 54 papers**. Some studies are filed with a related subject. Study numbers match the overview.
+This area houses **49 packages**. Its topic guides index **58 studies in 53 papers**. Some studies are filed with a related subject. Study numbers match the overview.
 
 | Topic | Studies | What to look for |
 | --- | --- | --- |
 | [Computational number theory and lattice algorithms](computational-number-theory/README.md) | 36–37, 73–79, 275–281, 304, 309, 313 | Finite fields, factoring, lattice counts, class groups, sparse p-adic roots and Dirichlet mixtures. |
-| [Discrete logarithms](discrete-logarithms/README.md) | 34–35, 282 | Binary fields, vector bundles and the elliptic-curve discrete logarithm problem. |
+| [Discrete logarithms](discrete-logarithms/README.md) | 35, 282 | Elliptic curves and the generic model. |
 | [Algorithms for ordinal arithmetic](ordinal-arithmetic/README.md) | 38 | Cantor normal form, indexed symbols, output length and bounds for ordinal products and powers. |
 | [Fourier algorithms and convolution](fourier-algorithms/README.md) | 06–11, 80–89 | Finite groups, abelian and nonabelian Fourier circuits, convolution and shared transforms. |
 | [Algebra multiplication and quivers](algebra-multiplication/README.md) | 90–100, 362 | Path algebras, quivers, incidence products, radicals, invariant operators, Ore products, p-curvature and Hermite–Padé approximation. |

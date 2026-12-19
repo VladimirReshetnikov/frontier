@@ -23,8 +23,4 @@ Describes a proposed classical subexponential algorithm for elliptic curve discr
 - [tate.tex](tate.tex)
 - [windows.tex](windows.tex)
 
-## Nearby studies
-
-[Discrete logarithms in binary fields](../binary-logarithms/README.md)
-
 Original archive `hexagon-source.zip` · [Archive registry](../../../../REGISTRY.md)

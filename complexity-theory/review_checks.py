@@ -1,19 +1,12 @@
 """Finite examples for the complexity theory manuscripts. Run with Python 3.10+ and assertions enabled.
 
-Uses only the standard library. No research programs are imported. The source equality check reads two local TeX files.
+Uses only the standard library. No research programs are imported.
 Tests exemplify specific identities and counterexamples, not asymptotic theorems.
 """
-from pathlib import Path
 from collections import deque, defaultdict
 from fractions import Fraction as F
 from itertools import combinations, product, permutations
 from math import prod
-
-
-def check_interpolation():
-    base = Path(__file__).resolve().parent / 'algebra-and-transforms' / 'discrete-logarithms' / 'binary-logarithms' / 'paper'
-    assert (base / 'interpolation.tex').read_bytes() == (base / 'bundles' / 'interpolation.tex').read_bytes()
-    return '34   Interpolation sources agree'
 
 
 def check_counts():
@@ -198,6 +191,6 @@ def check_scalars():
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Use Python without -O, so assertions run.')
-    for run in (check_interpolation, check_counts, check_automata, check_transvection, check_graphs,
+    for run in (check_counts, check_automata, check_transvection, check_graphs,
                 check_row_codes, check_probes, check_scalars):
         print('PASS', run())

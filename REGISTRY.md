@@ -2,7 +2,7 @@
 
 [Library](README.md) · [All subjects in chronological order, TSV](archives.tsv)
 
-The registry indexes 866 sources in 979 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
+The registry indexes 865 sources in 978 source-backed research directories. Each row represents one ZIP, unpacked package folder or standalone PDF. Search for its exact name, a research term or a report title. For a mixed source, the study column links each independent paper and the shared material. The source appears once under the principal paper’s topic. The [paper index](source-manifests/bundle-papers.tsv) gives every destination and the [member map](source-manifests/bundle-files.tsv) locates the underlying files. Several sources may contribute to a single paper. Topic headings open reading lists with links to the papers and their LaTeX sources.
 
 Within each topic the rows run from oldest to newest by the supplied file or package folder modification time, captured before filing. Timestamps include the Pacific offset and all seven fractional digits. The [TSV](archives.tsv) also records UTC, the source Git tag, SHA-256, member count and destination.
 
@@ -161,7 +161,6 @@ Compare conductor recovery from noisy magnitudes with sparse character mixtures.
 | --- | --- | --- |
 | 2026-12-03 10:51:55.4169294-08:00 | `generic_information_law` | [Study 282 · Optimal generic information from discrete logarithms](complexity-theory/algebra-and-transforms/discrete-logarithms/generic_information_law/README.md) |
 | 2026-12-15 13:36:57.9316908-08:00 | `hexagon-source.zip` | [Discrete logarithms on elliptic curves](complexity-theory/algebra-and-transforms/discrete-logarithms/hexagon-source/README.md) |
-| 2026-12-15 13:41:11.5974981-08:00 | `binary-logarithms-source.zip` | [Discrete logarithms in binary fields](complexity-theory/algebra-and-transforms/discrete-logarithms/binary-logarithms/README.md) |
 
 #### [Fourier algorithms and convolution](complexity-theory/algebra-and-transforms/fourier-algorithms/README.md)
 
